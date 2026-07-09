@@ -15,6 +15,9 @@ private slots:
     void testZoomMinimumLimit();
     void testZoomMaximumLimit();
     void testResetZoom();
+    void testZoomToFit();
+    void testZoomToFitCentresTheTarget_data();
+    void testZoomToFitCentresTheTarget();
     void testFastMode();
     void testDragModeToggle();
 };
