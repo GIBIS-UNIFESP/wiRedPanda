@@ -20,4 +20,5 @@ private slots:
     void testZoomToFitCentresTheTarget();
     void testFastMode();
     void testDragModeToggle();
+    void testAccessibleNameSet(); // #14 accessibility sweep
 };
