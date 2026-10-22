@@ -18,9 +18,13 @@ private slots:
     void testRegenerationSwitchCountsWhenEmpty();
     void testFileRows_data();
     void testFileRows();
+    void testLoadCircuit();
     void testPrinters();
     void testOrientations();
     void testElementsById();
+    void testScopedRendering();
+    void testPortCountsAndOrientationPasses();
     void testLeftOutTypes();
     void testPixmapIdentity();
+    void testLabelSceneTransform();
 };
