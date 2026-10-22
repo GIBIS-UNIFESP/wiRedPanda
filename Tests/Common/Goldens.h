@@ -8,17 +8,23 @@
 
 #pragma once
 
+#include <functional>
+#include <memory>
+
 #include <QByteArray>
 #include <QList>
 #include <QPointF>
 #include <QString>
 #include <QStringList>
+#include <QTransform>
 #include <QVector>
 
+#include "App/Core/Application.h"
 #include "App/Core/Enums.h"
+#include "App/Element/GraphicElement.h"
+#include "App/Scene/Scene.h"
 
-class GraphicElement;
-class Scene;
+class WorkSpace;
 
 namespace TestUtils {
 
@@ -44,21 +50,33 @@ QString compareWithGolden(const QString &goldenPath, const QString &actual);
 QString compareWithGoldenBytes(const QString &goldenPath, const QByteArray &actual);
 
 /**
- * \brief Adds a QTest data row per file in \a directory matching \a nameFilters, named by its path relative to
- * \a directory, in name order, its "path" column holding the file's path; the caller has added that column.
+ * \brief Adds a QTest data row per file in \a directory matching \a nameFilters, named by \a tagPrefix followed by its
+ * path relative to \a directory, in name order, its "path" column holding the file's path; the caller has added that
+ * column. The prefix keeps the rows of several directories apart.
  * \details A missing directory adds one row instead, named after the directory, whose path is the directory, so
  * requireInputFile() fails it rather than the directory's files silently going untested.
  */
-void addFileRows(const QString &directory, const QStringList &nameFilters, bool recursive = false);
+void addFileRows(const QString &directory, const QStringList &nameFilters, bool recursive = false,
+                 const QString &tagPrefix = {});
 
 /// Returns an empty string when \a path is a readable file, or a message naming it otherwise.
 QString requireInputFile(const QString &path);
+
+/**
+ * \brief Loads the circuit at \a path into \a workspace as WorkSpace::load(QString) does, but without that function's
+ * backup and re-save of a file in an older format, which would write beside the inputs.
+ * \details A file that cannot be opened fails the running test; the caller checks QTest::currentTestFailed().
+ */
+void loadCircuit(WorkSpace &workspace, const QString &path);
 
 /// Formats \a value with four decimals, negative zero as zero, so a sign left by a rotation or flip is no difference.
 QString snapshotNumber(qreal value);
 
 /// Formats \a point as "x,y", each coordinate as snapshotNumber() writes it.
 QString snapshotPoint(const QPointF &point);
+
+/// Formats \a transform as "m11,m12,m21,m22,dx,dy", each as snapshotNumber() writes it.
+QString snapshotTransform(const QTransform &transform);
 
 /// Quotes \a text, escaped so it stays on one line and keeps its leading and trailing spaces.
 QString snapshotQuoted(const QString &text);
@@ -85,8 +103,70 @@ QString snapshotOrientation(const Orientation &orientation);
 /// Applies \a orientation to \a element.
 void orient(GraphicElement *element, const Orientation &orientation);
 
+/// Sets the output count of \a element, and its input count unless \a inputs is negative or the element is a Demux,
+/// whose inputs follow its outputs.
+void applyPortCounts(GraphicElement *element, int inputs, int outputs);
+
+/// Creates an element in \a scene before it is given its ports; the caller owns it.
+using ElementBuilder = std::function<std::unique_ptr<GraphicElement>(Scene *scene)>;
+
+/**
+ * \brief Describes one configuration in the sixteen orientations: in each, an element built by \a build is given its
+ * ports by \a applyPorts and then oriented, and \a describe's result is listed under \a header; a second element is
+ * oriented first and then given its ports, and its description is listed after \a differentText only where it differs
+ * from the first's, or \a sameText alone where none does. \a describe returns a QString or a QStringList.
+ */
+template <typename Describe>
+QStringList describeInOrientations(Scene *scene, const QString &header, const ElementBuilder &build,
+                                   const std::function<void(GraphicElement *)> &applyPorts, Describe describe,
+                                   const QString &sameText, const QString &differentText)
+{
+    QStringList lines{header};
+    QStringList otherOrder;
+    for (const auto &orientation : orientations()) {
+        const auto portsFirst = build(scene);
+        applyPorts(portsFirst.get());
+        orient(portsFirst.get(), orientation);
+        const auto portsFirstText = describe(portsFirst.get());
+        scene->removeItem(portsFirst.get());
+        lines << portsFirstText;
+
+        const auto orientedFirst = build(scene);
+        orient(orientedFirst.get(), orientation);
+        applyPorts(orientedFirst.get());
+        const auto orientedFirstText = describe(orientedFirst.get());
+        scene->removeItem(orientedFirst.get());
+        if (orientedFirstText != portsFirstText) {
+            otherOrder << orientedFirstText;
+        }
+    }
+
+    if (otherOrder.isEmpty()) {
+        lines << sameText;
+    } else {
+        lines << differentText << otherOrder;
+    }
+    return lines;
+}
+
 /// Returns the elements of \a scene in ascending id order.
 QVector<GraphicElement *> elementsById(const Scene *scene);
+
+/**
+ * \brief Turns Application::renderingEnabled on for its lifetime, then restores it. The suite runs with it off, and
+ * then a wire builds no path, so a golden of wire paths holds one from before the circuit is loaded.
+ */
+class ScopedRendering
+{
+public:
+    ScopedRendering() { Application::renderingEnabled = true; }
+    ~ScopedRendering() { Application::renderingEnabled = m_previous; }
+    ScopedRendering(const ScopedRendering &) = delete;
+    ScopedRendering &operator=(const ScopedRendering &) = delete;
+
+private:
+    const bool m_previous = Application::renderingEnabled;
+};
 
 /// What a dump writes for a type it should cover but cannot create; the golden then fails.
 inline constexpr char kNoCreator[] = "NO CREATOR";
@@ -100,6 +180,10 @@ bool leftOutOfDumps(ElementType type);
 
 /// Every element type the dumps cover, that is, every type not leftOutOfDumps(), in the order its name sorts.
 QList<ElementType> dumpedTypes();
+
+/// The IC the port layout and label goldens build, the 1-bit full adder: an IC lays out its ports and places its label
+/// from its definition rather than from its type.
+QString fullAdderIcFile();
 
 } // namespace TestUtils
 
@@ -118,4 +202,10 @@ public:
      * to fit the ports; "null" when there is no picture.
      */
     static QString pixmapIdentity(const GraphicElement *element);
+
+    /**
+     * \brief The scene transform of \a element's label: where its origin sits and how its glyphs are turned. The
+     * label is placed by fixed anchors, never by its text's size, so this does not depend on fonts.
+     */
+    static QTransform labelSceneTransform(const GraphicElement *element);
 };
