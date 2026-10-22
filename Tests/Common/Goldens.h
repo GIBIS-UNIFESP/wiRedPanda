@@ -12,6 +12,9 @@
 #include <memory>
 
 #include <QByteArray>
+#include <QColor>
+#include <QEvent>
+#include <QImage>
 #include <QList>
 #include <QPointF>
 #include <QString>
@@ -84,6 +87,12 @@ QString snapshotQuoted(const QString &text);
 /// Names \a status as its enumerator is spelled ("Unknown", "Inactive", "Active" or "Error").
 QString snapshotStatus(Status status);
 
+/// Builds the payload a Ctrl-drag that starts at \a from carries for \a items, as ClipboardManager::cloneDrag() writes
+/// it: the header, the press point, the centre of the elements (connections left out), then the items. A test that
+/// drops this payload sends the bytes the application's drag does only while the two writers agree, which a test
+/// comparing this with the drag's own payload checks.
+QByteArray cloneDragPayload(const QList<QGraphicsItem *> &items, const QPointF &from);
+
 /// Names \a type as its enumerator is spelled.
 QString snapshotType(ElementType type);
 
@@ -153,6 +162,44 @@ QStringList describeInOrientations(Scene *scene, const QString &header, const El
 QVector<GraphicElement *> elementsById(const Scene *scene);
 
 /**
+ * \brief Sends the scene mouse events a view sends for a pointer: each carries the scene position, the button, the
+ * buttons held, which Qt's item drag and the scene's wiring gestures read, and the modifiers, and, under a view, its
+ * viewport and the screen position, which the context menu reads. The scene itself records where each button went
+ * down for the item that grabs the pointer. A drag an event starts is cancelled where Qt's timers run during it, as on
+ * xcb, where QDrag::exec() would otherwise wait for a physical button; not on Windows, where it first waits for a
+ * physical mouse move in a loop that runs no Qt timer.
+ */
+class ScenePointer
+{
+public:
+    explicit ScenePointer(Scene *scene)
+        : m_scene(scene)
+    {
+    }
+
+    void press(const QPointF &pos, Qt::KeyboardModifiers modifiers = Qt::NoModifier,
+               Qt::MouseButton button = Qt::LeftButton);
+
+    /// A move with the held buttons: none while a wire follows the pointer after a click on a port.
+    void move(const QPointF &pos, Qt::KeyboardModifiers modifiers = Qt::NoModifier);
+
+    void release(const QPointF &pos, Qt::KeyboardModifiers modifiers = Qt::NoModifier,
+                 Qt::MouseButton button = Qt::LeftButton);
+
+    void click(const QPointF &pos, Qt::KeyboardModifiers modifiers = Qt::NoModifier,
+               Qt::MouseButton button = Qt::LeftButton);
+
+    /// A press, moves halfway and to \a to, and a release there.
+    void drag(const QPointF &from, const QPointF &to);
+
+private:
+    void send(QEvent::Type type, const QPointF &pos, Qt::MouseButton button, Qt::KeyboardModifiers modifiers);
+
+    Scene *m_scene;
+    Qt::MouseButtons m_held = Qt::NoButton;
+};
+
+/**
  * \brief Turns Application::renderingEnabled on for its lifetime, then restores it. The suite runs with it off, and
  * then a wire builds no path, so a golden of wire paths holds one from before the circuit is loaded.
  */
@@ -167,6 +214,26 @@ public:
 private:
     const bool m_previous = Application::renderingEnabled;
 };
+
+/**
+ * \brief How far two renders of the same pixels may differ in each channel: coverage is portable fixed-point, but
+ * blending rounds differently along different paint paths and per-SIMD variant. Two paths on one machine differ by up
+ * to 2; CI's renderers differ from the development machine's by up to 3 (i386 by 3 on 354 pixels of one wire image).
+ */
+inline constexpr int kPixelChannelTolerance = 3;
+
+/// The largest difference between \a a and \a b in any one channel, alpha included.
+int channelDifference(QRgb a, QRgb b);
+
+/**
+ * \brief Compares \a image with the PNG golden at \a goldenPath, each channel of each pixel within
+ * kPixelChannelTolerance, or writes it there as compareWithGolden() does when regeneratingGoldens().
+ * \details Both images are compared as premultiplied ARGB32. An image that differs is also saved in the temporary
+ * directory, named after the golden with ".actual.png", for inspection.
+ * \return An empty string on a match or a write; otherwise the file and both sizes, or the file, how many pixels differ
+ * by more than the tolerance, the largest such difference and the first such pixel.
+ */
+QString compareWithGoldenImage(const QString &goldenPath, const QImage &image);
 
 /// What a dump writes for a type it should cover but cannot create; the golden then fails.
 inline constexpr char kNoCreator[] = "NO CREATOR";
@@ -208,4 +275,7 @@ public:
      * label is placed by fixed anchors, never by its text's size, so this does not depend on fonts.
      */
     static QTransform labelSceneTransform(const GraphicElement *element);
+
+    /// The child item that draws \a element's label, so a dump of the scene's items can name it.
+    static const QGraphicsItem *label(const GraphicElement *element);
 };
