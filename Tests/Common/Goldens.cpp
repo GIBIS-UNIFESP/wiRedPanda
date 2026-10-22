@@ -5,16 +5,21 @@
 
 #include <algorithm>
 
+#include <QDataStream>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QGraphicsSimpleTextItem>
 #include <QMetaEnum>
 #include <QTest>
 #include <QVariant>
 
 #include "App/Element/GraphicElement.h"
+#include "App/IO/Serialization.h"
 #include "App/Scene/Scene.h"
+#include "App/Scene/Workspace.h"
+#include "Tests/Common/TestUtils.h"
 
 namespace TestUtils {
 
@@ -98,7 +103,7 @@ QString compareWithGoldenBytes(const QString &goldenPath, const QByteArray &actu
         .arg(goldenPath, QString::number(actual.size()), QString::number(expected.size()), QString::number(offset));
 }
 
-void addFileRows(const QString &directory, const QStringList &nameFilters, const bool recursive)
+void addFileRows(const QString &directory, const QStringList &nameFilters, const bool recursive, const QString &tagPrefix)
 {
     const QDir dir(directory);
     if (!dir.exists()) {
@@ -114,7 +119,7 @@ void addFileRows(const QString &directory, const QStringList &nameFilters, const
     }
     relativePaths.sort();
     for (const QString &relativePath : std::as_const(relativePaths)) {
-        QTest::newRow(qPrintable(relativePath)) << dir.filePath(relativePath);
+        QTest::newRow(qPrintable(tagPrefix + relativePath)) << dir.filePath(relativePath);
     }
 }
 
@@ -127,6 +132,15 @@ QString requireInputFile(const QString &path)
     return {};
 }
 
+void loadCircuit(WorkSpace &workspace, const QString &path)
+{
+    QFile file(path);
+    QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(path + ": " + file.errorString()));
+    QDataStream stream(&file);
+    const QVersionNumber version = Serialization::readPandaHeader(stream);
+    workspace.load(stream, version, QFileInfo(path).absolutePath());
+}
+
 QString snapshotNumber(const qreal value)
 {
     const QString text = QString::number(value, 'f', 4);
@@ -136,6 +150,13 @@ QString snapshotNumber(const qreal value)
 QString snapshotPoint(const QPointF &point)
 {
     return snapshotNumber(point.x()) + ',' + snapshotNumber(point.y());
+}
+
+QString snapshotTransform(const QTransform &transform)
+{
+    return QStringList({snapshotNumber(transform.m11()), snapshotNumber(transform.m12()), snapshotNumber(transform.m21()),
+                        snapshotNumber(transform.m22()), snapshotNumber(transform.dx()), snapshotNumber(transform.dy())})
+        .join(',');
 }
 
 QString snapshotQuoted(const QString &text)
@@ -178,6 +199,14 @@ void orient(GraphicElement *element, const Orientation &orientation)
     element->setFlippedY(orientation.flipY);
 }
 
+void applyPortCounts(GraphicElement *element, const int inputs, const int outputs)
+{
+    element->setOutputSize(outputs);
+    if ((inputs >= 0) && (element->elementType() != ElementType::Demux)) {
+        element->setInputSize(inputs);
+    }
+}
+
 QVector<GraphicElement *> elementsById(const Scene *scene)
 {
     QVector<GraphicElement *> elements = scene->unsortedElements();
@@ -208,6 +237,11 @@ QList<ElementType> dumpedTypes()
     return types;
 }
 
+QString fullAdderIcFile()
+{
+    return cpuComponentsDir() + "level2_full_adder_1bit.panda";
+}
+
 } // namespace TestUtils
 
 QString SnapshotAccess::pixmapIdentity(const GraphicElement *element)
@@ -226,4 +260,9 @@ QString SnapshotAccess::pixmapIdentity(const GraphicElement *element)
     const QString source = path.startsWith(':') ? path : QFileInfo(path).fileName();
     const bool oriented = appearance.m_pixmap.cacheKey() != appearance.m_basePixmap.cacheKey();
     return QString::number(size.width()) + 'x' + QString::number(size.height()) + ':' + source + (oriented ? ":oriented" : "");
+}
+
+QTransform SnapshotAccess::labelSceneTransform(const GraphicElement *element)
+{
+    return element->m_label->sceneTransform();
 }
