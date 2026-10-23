@@ -462,6 +462,26 @@ if(Qt6LinguistTools_FOUND)
         ${_lupdate_opts}
     )
 
+    # The translatable-strings golden (Tests/Unit/Ui/TestLanguageManager) compares every (context, source) pair
+    # update_translations extracts, written to the build directory with the same options and no global target, so
+    # update_translations and the committed catalogs are unchanged. Only building this target refreshes the file: it
+    # is outside all, and as a dependency it would run on every build, having no outputs. It collects its source
+    # targets at the end of the top-level directory, as qt_add_translations collects update_translations', so both
+    # read the same sources.
+    if(Qt6_VERSION VERSION_GREATER_EQUAL "6.7.0")
+        function(add_translatable_strings_lupdate)
+            qt_collect_translation_source_targets(source_targets)
+            qt_add_lupdate(
+                SOURCE_TARGETS ${source_targets}
+                TS_FILES ${CMAKE_BINARY_DIR}/translatable_strings.ts
+                LUPDATE_TARGET translatable_strings_lupdate
+                NO_GLOBAL_TARGET
+                OPTIONS -tr-function-alias tr+=PANDACEPTION -extensions cpp,h,ui -no-obsolete
+            )
+        endfunction()
+        cmake_language(DEFER DIRECTORY "${PROJECT_SOURCE_DIR}" CALL add_translatable_strings_lupdate)
+    endif()
+
     # Regenerate the Weblate-managed Exercise/Tour content catalog (App/Resources/Translations/
     # ExerciseTour/en.json) as part of the same command used for .ts sources, so contributors
     # still only need to remember one target. A separate custom target because lupdate can't
@@ -839,6 +859,7 @@ add_test(NAME TestSimulationHandler COMMAND test_wiredpanda TestSimulationHandle
 add_test(NAME TestThemeHandler COMMAND test_wiredpanda TestThemeHandler WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestICInline COMMAND test_wiredpanda TestICInline WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestIcons COMMAND test_wiredpanda TestIcons WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestIcPreviewSnapshot COMMAND test_wiredpanda TestIcPreviewSnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestInputElements COMMAND test_wiredpanda TestInputElements WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestInputRotary COMMAND test_wiredpanda TestInputRotary WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestLED COMMAND test_wiredpanda TestLED WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -941,6 +962,7 @@ add_test(NAME TestSettings COMMAND test_wiredpanda TestSettings WORKING_DIRECTOR
 add_test(NAME TestSignalDelegate COMMAND test_wiredpanda TestSignalDelegate WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSimulation COMMAND test_wiredpanda TestSimulation WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSimulationBlocker COMMAND test_wiredpanda TestSimulationBlocker WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestSimulationTraceSnapshot COMMAND test_wiredpanda TestSimulationTraceSnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestStackingSnapshot COMMAND test_wiredpanda TestStackingSnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestStatusOps COMMAND test_wiredpanda TestStatusOps WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSystemVerilogExport COMMAND test_wiredpanda TestSystemVerilogExport WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1054,8 +1076,8 @@ foreach(TEST TestDecoder8To256 TestMemorySettlingTime TestMUXDEMUXComprehensive 
 endforeach()
 
 # File and Simulation Tests - Integration category
-foreach(TEST TestArduino TestFeedback TestFiles TestIC TestICInline
-        TestLabelSnapshot TestPointerSnapshot TestPortLayoutSnapshot TestSceneSnapshot TestSimulation TestStackingSnapshot TestSystemVerilogExport TestWirePixelSnapshot TestWorkspace TestWorkspaceFileops)
+foreach(TEST TestArduino TestFeedback TestFiles TestIC TestICInline TestIcPreviewSnapshot
+        TestLabelSnapshot TestPointerSnapshot TestPortLayoutSnapshot TestSceneSnapshot TestSimulation TestSimulationTraceSnapshot TestStackingSnapshot TestSystemVerilogExport TestWirePixelSnapshot TestWorkspace TestWorkspaceFileops)
     set_tests_properties(${TEST} PROPERTIES LABELS "integration")
 endforeach()
 
@@ -1136,8 +1158,8 @@ set(ALL_TESTS
     TestLevel9MultiCycleCPU8Bit TestLevel9RegisterFile32X16 TestLevel9SingleCycleCPU8Bit
     TestDecoder8To256 TestMemorySettlingTime TestRAMCell1Bit TestSequential
     TestMUXDEMUXComprehensive
-    TestArduino TestFeedback TestFiles TestIC TestICInline
-    TestLabelSnapshot TestPointerSnapshot TestPortLayoutSnapshot TestSceneSnapshot TestSimulation TestStackingSnapshot TestSystemVerilogExport TestWirePixelSnapshot TestWorkspace TestWorkspaceFileops
+    TestArduino TestFeedback TestFiles TestIC TestICInline TestIcPreviewSnapshot
+    TestLabelSnapshot TestPointerSnapshot TestPortLayoutSnapshot TestSceneSnapshot TestSimulation TestSimulationTraceSnapshot TestStackingSnapshot TestSystemVerilogExport TestWirePixelSnapshot TestWorkspace TestWorkspaceFileops
     TestIcons TestWaveform TestAudioBox TestBuzzer TestClock TestClocksAdvanced
     TestComponents TestDisplays TestElementAppearance TestElementLabel TestElementProperties TestFeatures
     TestGeometry TestGraphicElementSerializer TestGraphicelementAdvanced TestInputElements TestInputRotary TestLED

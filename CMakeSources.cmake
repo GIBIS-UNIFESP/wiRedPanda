@@ -418,12 +418,14 @@ set(TEST_WIREDPANDA_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestFiles.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestIc.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestICInline.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestIcPreviewSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestLabelSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestMainWindowGui.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestPointerSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestPortLayoutSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSceneSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSimulation.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSimulationTraceSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestStackingSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSystemVerilogExport.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWirePixelSnapshot.cpp
@@ -649,12 +651,14 @@ set(TEST_WIREDPANDA_HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestFiles.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestIc.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestICInline.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestIcPreviewSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestLabelSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestMainWindowGui.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestPointerSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestPortLayoutSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSceneSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSimulation.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSimulationTraceSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestStackingSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSystemVerilogExport.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWirePixelSnapshot.h
