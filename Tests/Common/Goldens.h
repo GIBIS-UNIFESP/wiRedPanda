@@ -20,13 +20,17 @@
 #include <QString>
 #include <QStringList>
 #include <QTransform>
+#include <QTranslator>
 #include <QVector>
 
 #include "App/Core/Application.h"
 #include "App/Core/Enums.h"
 #include "App/Element/GraphicElement.h"
+#include "App/Element/PropertyDescriptor.h"
 #include "App/Scene/Scene.h"
 
+class IC;
+class Port;
 class WorkSpace;
 
 namespace TestUtils {
@@ -96,6 +100,9 @@ QByteArray cloneDragPayload(const QList<QGraphicsItem *> &items, const QPointF &
 /// Names \a type as its enumerator is spelled.
 QString snapshotType(ElementType type);
 
+/// Names the editable property kind \a type as its enumerator is spelled.
+QString snapshotPropertyKind(PropertyDescriptor::Type type);
+
 /// A quarter turn and the two flips the goldens cross.
 struct Orientation {
     int rotation;
@@ -157,6 +164,25 @@ QStringList describeInOrientations(Scene *scene, const QString &header, const El
     }
     return lines;
 }
+
+/**
+ * \brief Replaces every translatable string with a tag, as an interface in another language shows its strings. The tag
+ * carries letters, since the code generators keep only an identifier's letters, digits and underscores: a tag of
+ * brackets alone would vanish from identifiers and hide a translated name leaking into one.
+ */
+class TagEveryStringTranslator : public QTranslator
+{
+public:
+    QString translate(const char *context, const char *sourceText, const char *disambiguation, int n) const override
+    {
+        Q_UNUSED(context)
+        Q_UNUSED(disambiguation)
+        Q_UNUSED(n)
+        return QString("[tr %1]").arg(QString::fromUtf8(sourceText));
+    }
+
+    bool isEmpty() const override { return false; }
+};
 
 /// Returns the elements of \a scene in ascending id order.
 QVector<GraphicElement *> elementsById(const Scene *scene);
@@ -226,10 +252,17 @@ inline constexpr int kPixelChannelTolerance = 3;
 int channelDifference(QRgb a, QRgb b);
 
 /**
+ * \brief The colour a test paints over what compareWithGoldenImage() must not compare, such as text, whose glyphs each
+ * platform's font engine draws its own way.
+ */
+inline constexpr QRgb kMaskColour = 0xffff00ff;
+
+/**
  * \brief Compares \a image with the PNG golden at \a goldenPath, each channel of each pixel within
  * kPixelChannelTolerance, or writes it there as compareWithGolden() does when regeneratingGoldens().
- * \details Both images are compared as premultiplied ARGB32. An image that differs is also saved in the temporary
- * directory, named after the golden with ".actual.png", for inspection.
+ * \details Both images are compared as premultiplied ARGB32, a pixel that is kMaskColour in either one skipped, since
+ * a mask may fall a pixel apart on another platform. An image that differs is also saved in the temporary directory,
+ * named after the golden with ".actual.png", for inspection.
  * \return An empty string on a match or a write; otherwise the file and both sizes, or the file, how many pixels differ
  * by more than the tolerance, the largest such difference and the first such pixel.
  */
@@ -278,4 +311,8 @@ public:
 
     /// The child item that draws \a element's label, so a dump of the scene's items can name it.
     static const QGraphicsItem *label(const GraphicElement *element);
+
+    /// The ports of \a ic's inner input elements behind its input pins, or, when \a inputs is false, of its inner
+    /// output elements behind its output pins, in the pins' order.
+    static QVector<const Port *> icPinPorts(const IC *ic, bool inputs);
 };
