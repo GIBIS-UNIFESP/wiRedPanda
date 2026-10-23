@@ -128,9 +128,12 @@ Every logic type at its fewest and its most ports (Mux with 3 and 11 inputs, Dem
 16-segment displays are walked alone, by a seeded walk), wired and with the last input open; the six small fixtures,
 all 73 IC components, the four-gate perf IC and the IC-heavy circuit (24 steps of its one switch).
 
-- Clocks are frozen by never starting the simulation timer, which the test asserts, since `update()` advances clocks
-  only while the timer runs and `initialize()` sets them HIGH; a throttle disabler keeps each step complete whatever the
-  interactive mode says.
+- The simulation timer is never started, which the test asserts, since `update()` advances clocks only while the timer
+  runs: a clock holds the level the walk gives it. The circuit walk drives every input, clocks among them, so a clock's
+  edges reach the registers it feeds. A throttle disabler keeps each step complete whatever the interactive mode says.
+- A reset or clear style pin, named Reset, Clear or Preset, is held inactive and asserted once in 16 steps, so a memory's
+  or a counter's state builds up between resets. An active-low pin, named with a leading `~` or `-`, is inactive when
+  high.
 - Seeds are FNV-1a of the run's name, not `qHash`, which is seeded per process and differs between Qt builds, and two
   random draws in one call are sequenced explicitly, since argument evaluation order is the compiler's.
 - The untraced types are listed (IC, Clock, AudioBox, Buzzer, Text, Line), and a type without a creator fails rather
@@ -191,10 +194,10 @@ mouse is over the view and is not part of the defect.
 ### 3.10 IC previews
 
 Every component's port counts and whether its preview has ink (73 rows; two components have no preview, null at 0×0),
-each component's pins in order (the inner element's id, its port index and its label), which plan 2's regeneration of the
-components on the grid and plan 4's saved pin order must leave unchanged,
-and one preview's pixels: `level2_mux_8to1`, one of the three components whose labels stay inside the preview's
-bounds, with wires drawn and labels masked, within the pixel tolerance. Three traps:
+each component's pins in order (the inner element's id, its port index and its label), which plan 2's regeneration of
+the components on the grid and plan 4's saved pin order must leave unchanged, and one preview's pixels:
+`level2_mux_8to1`, one of the three components whose labels stay inside the preview's bounds, with wires drawn and
+labels masked, within the pixel tolerance. Three traps:
 
 - preview sizes follow the label font in 70 of 73 components (mapping "Sans Serif" to DejaVu Sans failed 65 rows, to
   Liberation Sans 48), so no size is pinned;
@@ -230,15 +233,16 @@ the translator are checked in both generators.
 
 ### 3.13 Translatable strings
 
-A CMake target with `update_translations`' options (including `-tr-function-alias tr+=PANDACEPTION`),
-`NO_GLOBAL_TARGET`, defined inside `Qt6LinguistTools_FOUND` and, as `master` sets those options, only on Qt 6.7 or later
-(`master`'s minimum is 6.2 until the Qt floor), extracts the (context, source) pairs (618 on the branch) to
-`build/translatable_strings.ts`, and a test compares them with a golden. Nothing but building that target refreshes the
-extraction: it is outside `all`, and as a build dependency it would run on every build, having no outputs. So the test
-skips until the target exists, and every check before a slice is finished, and CI, builds it before the suite. CI
-builds it on one job (Linux x86-64, Qt 6.9.3, the Qt the translation workflow refreshes catalogs with); extraction
-does not depend on the platform. A change that adds or removes strings builds the target and updates the golden in the
-same commit.
+A CMake target with `update_translations`' options (including `-tr-function-alias tr+=PANDACEPTION`) and its source
+targets, collected as it collects them, at the end of the top-level directory (naming `wiredpanda` and `wiredpanda_lib`
+alone would miss a string in any other target), `NO_GLOBAL_TARGET`, defined inside `Qt6LinguistTools_FOUND` and, as
+`master` sets those options, only on Qt 6.7 or later (`master`'s minimum is 6.2 until the Qt floor), extracts the
+(context, source) pairs (618 on the branch) to `build/translatable_strings.ts`, and a test compares them with a golden.
+Nothing but building that target refreshes the extraction: it is outside `all`, and as a build dependency it would run
+on every build, having no outputs. So the test skips until the target exists, and every check before a slice is
+finished, and CI, builds it before the suite. CI builds it on one job (Linux x86-64, Qt 6.9.3, the Qt the translation
+workflow refreshes catalogs with); extraction does not depend on the platform. A change that adds or removes strings
+builds the target and updates the golden in the same commit.
 
 ### 3.14 File format
 
@@ -320,7 +324,7 @@ is shown to fail with its fast path removed.
 
 ### 4.6 Fixes to `master` made on this branch
 
-Two defects of `master` failed this branch's CI, so each was fixed here by a commit of its own placed before the
+Three defects of `master` failed this branch's CI, so each was fixed here by a commit of its own placed before the
 goldens, which therefore show none of them (P1.D7):
 
 - **CI's MCP Integration Test (P1.30).** `install-qt-action` v4.4.1 puts its own Python, 3.14 or later, first on the
@@ -329,6 +333,10 @@ goldens, which therefore show none of them (P1.D7):
 - **The IC file watcher test on Windows (P1.31).** The test rewrites the watched file at once, and Qt's Windows watcher
   compares owner, group, permissions and the last-modified time, never the size, so a rewrite within one timestamp
   tick is no change; `windows-11-arm` failed it in 2 of 4 runs. The rewrite gets a later modification time.
+- **The editor's volume (P1.32).** The element editor set its volume slider to the volume times 100 truncated, and on
+  32-bit x86, whose x87 unit keeps the product in extended precision, the buzzer's default 0.35 showed as 34, failing
+  the editor-writes golden on CI's `debian-i386` job; in float arithmetic 0.53 and 0.59 do the same on every
+  platform. The slider takes the product rounded, and a test reads back every percent from 0 to 100.
 
 ## 5. Steps and slices
 
@@ -358,6 +366,7 @@ Each step is a ledger row; a slice is a stretch of steps checked as one, then pu
 | P1.20 | The two fast-path tests made able to fail (§4.5) | 5 |
 | P1.30 | CI's Python tooling on 3.14 (§4.6) | 1 |
 | P1.31 | The IC file watcher test's rewrite on Windows (§4.6) | 1 |
+| P1.32 | The editor's volume, rounded (§4.6) | 4 |
 
 The checks of §8 are rows too (P1.21 to P1.23); the fixes of §4.6 are numbered after the ledger's other rows, each in
 the slice whose CI it opened or whose push it came with.
@@ -394,8 +403,8 @@ user's choice between workable options).
   once plan 1 has landed.
 - **P1.D7. A fix made on this branch is plan 1's.** A `master` defect that fails this branch's CI is fixed here, before
   the goldens, by a commit of its own, and is plan 1's row; every other defect is plan 2's (P1.D6). Basis: the user's
-  choices of 2026-10-22 (P1.30, P1.31).
->
+  choices of 2026-10-22 (P1.30, P1.31) and 2026-10-23 (P1.32).
+
 ## 7. Risks
 
 | Risk | Mitigation |
