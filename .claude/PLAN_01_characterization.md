@@ -154,8 +154,8 @@ orientation applied both before and after the count. The 17 label-less types are
 synthetic circuit and the 2,000-element clocked fixture, at several scales and window positions. It cannot use
 `scene->render()`, since `Scene::drawBackground` adds the grid dots. Adaptive antialiasing is degraded only on the
 passes `GraphicsView::paintEvent` measures, so painting outside a view keeps it on, which the test asserts. Coverage is
-portable fixed-point but solid blending has per-SIMD variants, so each channel may differ by 2 and no pixel by more;
-that bound was never checked off the development machine, and it widens only on CI evidence (§8). Tests start on the
+portable fixed-point but solid blending has per-SIMD variants, so each channel may differ by 3 and no pixel by more;
+the bound was 2 until CI's renderers differed by more (P1.21), and it widens only on CI evidence (§8). Tests start on the
 System theme, so the test pins Light.
 
 ### 3.8 Stacking
@@ -164,14 +164,20 @@ A render of three overlapping elements with their ports is not a stacking check 
 paint opaque overlaps, so on the branch some reorders changed no pixel while others did (changing one element's z
 changed 1,007). Z-order goldens name every item (elements, ports, labels, wires, wireless indicators, the selection
 rectangle) of all 27 example and fixture circuits, and one more pins the order after undoing the delete, and the morph,
-of the bottom of three overlapping elements (on `master` the undo puts the restored element on top). The render itself
-is compared with Qt's own render of the scene, grid dots excluded. The branch never pinned the rubber band or a wire
-being routed across overlapping elements, which need a view and the pending-wire state; plan 1 adds them.
+of the bottom of three overlapping elements (on `master` the undo puts the restored element on top), and after the morph
+itself, before its undo, where the morphed element is re-added with its id too (plan 2's P2.43 changes these rows).
+The render itself is compared with Qt's own render of the scene, grid dots excluded. The branch never pinned the rubber
+band or a wire being routed across overlapping elements, which need a view and the pending-wire state; plan 1 adds
+them.
 
 ### 3.9 Snapping and the view
 
 Align (six edges and centres), distribute, rotate, flip, move and nudge, each with its undo and redo; drag, drop and
-paste through the real gestures. The zoom ladder in both directions, zoom to fit, `centerOn`, `ensureVisible`, the wheel
+paste through the real gestures. Every other site that decides a position has a row too: duplicate, the clone drop
+(Ctrl-drag, sent as events), the add without a drag, the split's node, and the MCP's `create_element`, `move_element`
+and `instantiate_ic` (through their handlers, as `TestElementHandler` drives them), each from an off-grid start where
+one exists, since an element placed before it joins the scene keeps an off-grid position and an undo then comes back
+snapped (plan 2's P2.42). The zoom ladder in both directions, zoom to fit, `centerOn`, `ensureVisible`, the wheel
 zoom's recentring, and the scroll position, with its rounding, in every row.
 
 The wheel zoom is a `master` defect the golden pins as it is, for plan 2. In `GraphicsView::wheelEvent`, `zoomIn()`
@@ -185,6 +191,8 @@ mouse is over the view and is not part of the defect.
 ### 3.10 IC previews
 
 Every component's port counts and whether its preview has ink (73 rows; two components have no preview, null at 0×0),
+each component's pins in order (the inner element's id, its port index and its label), which plan 2's regeneration of the
+components on the grid and plan 4's saved pin order must leave unchanged,
 and one preview's pixels: `level2_mux_8to1`, one of the three components whose labels stay inside the preview's
 bounds, with wires drawn and labels masked, within the pixel tolerance. Three traps:
 
@@ -400,9 +408,9 @@ user's choice between workable options).
 
 ## 8. Claims to check and open questions
 
-- **The wire-pixel bound on CI's renderers.** Each channel within 2 and no pixel more was measured on the development
-  machine only. The push of plan 1's branch runs the wire-pixel goldens on CI's machines; a failure there widens the
-  bound, with the CI evidence named (P1.21).
+- **The wire-pixel bound on CI's renderers.** Closed by P1.21: the bound is 3 per channel, widened from the 2 measured on
+  the development machine when CI's renderers differed by more. A later failure there widens it again, with the CI
+  evidence named.
 - **Gestures under the offscreen platform.** Whether `QDrag::exec()`, the clipboard and the zoom-to-selection bounds
   behave under the offscreen platform as on a desktop, and the hit grid's run time, were left open on the branch. Plan 1
   closes or records each (P1.22).
