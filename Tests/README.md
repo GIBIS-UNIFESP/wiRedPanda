@@ -48,6 +48,8 @@ Tests/
 │   ├── TestSimulation.cpp    # Core simulation engine tests
 │   ├── TestWorkspace.cpp     # Workspace and scene management
 │   └── TestWorkspaceFileops.cpp # Workspace file operations
+├── Perf/                     # Performance probe
+│   └── TestPerfProbe.cpp     # Phases Scripts/profile_probe.sh counts under callgrind
 ├── Unit/                     # Component-level unit tests
 │   ├── CodeGen/               # Code generation tests
 │   ├── Commands/             # Undo/Redo command tests
@@ -297,6 +299,16 @@ Unit tests validate individual components:
 - **TestWorkspace**: Workspace state management
 - **TestWorkspaceFileops**: File operations and persistence
 
+### Performance Probe
+
+- **TestPerfProbe** (label `perf`): one test function per phase (load, load then frames, an idle tick, add a wire, undo
+  it, move an element, delete one, frames, a pan, and the wires' lengths), each phase's work in its own never-inlined
+  function. It skips unless `WIREDPANDA_PERF_PROBE` is set, which only `Scripts/profile_probe.sh` sets; when it runs,
+  each phase works on `Tests/Fixtures/Perf/clocked_2000.panda`, or on the circuit in `PROBE_FILE`.
+  `Scripts/profile_probe.sh <phase|all|extents> [file.panda] [tree]` runs each phase under callgrind on the
+  relwithdebinfo build and prints its instruction count. `tree` is a checkout holding its own relwithdebinfo build, such
+  as a worktree of an earlier commit.
+
 ### Backward Compatibility Tests
 
 Located in `Tests/BackwardCompatibility/`, these directories contain .panda files from various wiRedPanda versions:
@@ -321,7 +333,12 @@ Provides the test environment setup and common helpers:
 - `setupTestEnvironment()`: Initialize Qt, graphics system, and global properties
 - `configureApp()`: Configure application metadata
 - `createWorkspace()`: Create isolated test workspace
-- `inputStatus()` / `outputStatus()`: Retrieve a port's input/output status
+- `inputStatus()` / `outputStatus()`: Return the `Status` a port holds (Inactive, Active, Unknown or Error), so a
+  test expecting 0 fails on Unknown or Error instead of reading it as 0; `level(bool)` turns an expected level into
+  the `Status` it is compared with, and `statusText()` prints one as `0`, `1`, `U` or `E`
+- `readMultiBitOutput()`: Read several ports as `Bits`, which keep each bit's `Status`. `Bits` equal a number only
+  when every bit is a level, print most significant bit first (`"01U1"`), and `value()` fails the running test on a
+  bit that is not a level. A test that reads a port directly treats a non-level as a failure, never as 0
 
 ### CpuTestUtils (Integration/IC/Tests/CpuTestUtils.h/cpp)
 

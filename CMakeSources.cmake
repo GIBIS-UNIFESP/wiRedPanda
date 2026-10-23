@@ -431,6 +431,7 @@ set(TEST_WIREDPANDA_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWirePixelSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWorkspace.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWorkspaceFileops.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Perf/TestPerfProbe.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Resources/TestIcons.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Runners/TestWiredpanda.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/System/TestBewavedDolphinGui.cpp
@@ -441,6 +442,7 @@ set(TEST_WIREDPANDA_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Commands/TestCommands.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestCommon.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestEnums.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestPortReaders.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestPriorities.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestRecentFiles.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestSettings.cpp
@@ -664,6 +666,7 @@ set(TEST_WIREDPANDA_HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWirePixelSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWorkspace.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWorkspaceFileops.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Perf/TestPerfProbe.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Resources/TestIcons.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Runners/RunnerUtils.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/System/TestBewavedDolphinGui.h
@@ -674,6 +677,7 @@ set(TEST_WIREDPANDA_HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Commands/TestCommands.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestCommon.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestEnums.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestPortReaders.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestPriorities.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestRecentFiles.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Common/TestSettings.h

@@ -684,7 +684,7 @@ void TestElementLogic::testNotGateViaBuilder()
     m_inputs.at(0)->setOutputValue(input);
     notGate.updateLogic();
 
-    QCOMPARE(notGate.outputValue() == Status::Active, expected);
+    QCOMPARE(notGate.outputValue(), TestUtils::level(expected));
 }
 
 // Comprehensive circuit-context test: NOT gate connected to AND gate (like in decoder)

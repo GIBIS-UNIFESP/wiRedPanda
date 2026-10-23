@@ -116,6 +116,8 @@
 #include "Tests/Integration/TestWirePixelSnapshot.h"
 #include "Tests/Integration/TestWorkspace.h"
 #include "Tests/Integration/TestWorkspaceFileops.h"
+// perf
+#include "Tests/Perf/TestPerfProbe.h"
 // resources
 #include "Tests/Resources/TestIcons.h"
 // system
@@ -130,6 +132,7 @@
 // unit/common
 #include "Tests/Unit/Common/TestCommon.h"
 #include "Tests/Unit/Common/TestEnums.h"
+#include "Tests/Unit/Common/TestPortReaders.h"
 #include "Tests/Unit/Common/TestPriorities.h"
 #include "Tests/Unit/Common/TestRecentFiles.h"
 #include "Tests/Unit/Common/TestSettings.h"
@@ -362,6 +365,7 @@ int main(int argc, char **argv)
         {"TestWirePixelSnapshot", []() -> QObject * { return new TestWirePixelSnapshot; }},
         {"TestWorkspace", []() -> QObject * { return new TestWorkspace; }},
         {"TestWorkspaceFileops", []() -> QObject * { return new TestWorkspaceFileops; }},
+        {"TestPerfProbe", []() -> QObject * { return new TestPerfProbe; }},
         {"TestIcons", []() -> QObject * { return new TestIcons; }},
         {"TestWaveform", []() -> QObject * { return new TestWaveform; }},
         {"TestBewavedDolphinGui", []() -> QObject * { return new TestBewavedDolphinGui; }},
@@ -371,6 +375,7 @@ int main(int argc, char **argv)
         {"TestCommands", []() -> QObject * { return new TestCommands; }},
         {"TestCommon", []() -> QObject * { return new TestCommon; }},
         {"TestEnums", []() -> QObject * { return new TestEnums; }},
+        {"TestPortReaders", []() -> QObject * { return new TestPortReaders; }},
         {"TestPriorities", []() -> QObject * { return new TestPriorities; }},
         {"TestRecentFiles", []() -> QObject * { return new TestRecentFiles; }},
         {"TestSettings", []() -> QObject * { return new TestSettings; }},
