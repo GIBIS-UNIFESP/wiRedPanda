@@ -834,7 +834,9 @@ void ElementEditor::inputLocked(const bool value)
 void ElementEditor::triggerChanged(const QString &cmd)
 {
     sentryBreadcrumb("ui", QStringLiteral("Trigger key: %1").arg(cmd));
-    if (const QString upper = cmd.toUpper(); upper != cmd) {
+    // A typed key is uppercased; the placeholder for a selection of different triggers, and an element's own trigger
+    // name that the editor fills in (such as "Space"), are shown as they are
+    if (const QString upper = cmd.toUpper(); (cmd != m_manyTriggers) && (cmd.size() == 1) && (upper != cmd)) {
         // Setting the uppercased text emits textChanged again, and that call applies it
         m_ui->lineEditTrigger->setText(upper);
         return;
