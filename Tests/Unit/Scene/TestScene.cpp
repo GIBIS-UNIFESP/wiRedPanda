@@ -1401,6 +1401,42 @@ void TestScene::testInlineLabelEditorStartWhileEditingCommitsPrevious()
     QCOMPARE(elmA->label(), QString("Renamed A"));
 }
 
+void TestScene::testPressOnTheEditedElementMakesOneUndoStep()
+{
+    // A press on the element whose label is open commits the label as one step, and the press changes nothing else: the
+    // label is not recorded a second time as part of the press
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    auto *gate = new And;
+    gate->setLabel("Original");
+    gate->setPos(100, 100);
+    scene->addItem(gate);
+
+    emit gate->inlineEditRequested(gate);
+    QGraphicsProxyWidget *proxy = nullptr;
+    QLineEdit *lineEdit = nullptr;
+    for (auto *item : scene->items()) {
+        if (auto *candidate = qgraphicsitem_cast<QGraphicsProxyWidget *>(item)) {
+            proxy = candidate;
+            lineEdit = qobject_cast<QLineEdit *>(candidate->widget());
+        }
+    }
+    QVERIFY(proxy != nullptr);
+    QVERIFY(lineEdit != nullptr);
+    proxy->setFocus();
+    lineEdit->setText("Renamed");
+    const int commandsBefore = scene->undoStack()->count();
+
+    QGraphicsSceneMouseEvent event(QEvent::GraphicsSceneMousePress);
+    event.setScenePos(gate->sceneBoundingRect().center());
+    event.setButton(Qt::LeftButton);
+    event.setButtons(Qt::LeftButton);
+    scene->mousePressEvent(&event);
+
+    QCOMPARE(gate->label(), QString("Renamed"));
+    QCOMPARE(scene->undoStack()->count(), commandsBefore + 1);
+}
+
 void TestScene::testDuplicateTxLabel_data()
 {
     QTest::addColumn<QStringList>("edits"); ///< "<node>:<label>:<mode>", the nodes of testDuplicateTxLabel().
