@@ -27,6 +27,7 @@
 #include "App/Scene/Scene.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
+#include "Tests/Common/Goldens.h"
 #include "Tests/Common/TestUtils.h"
 
 namespace {
@@ -1519,4 +1520,40 @@ void TestCommands::testElementsCommandElementsThrowsWhenItemMissing()
         threw = true;
     }
     QVERIFY2(threw, "ElementsCommand::elements() must throw when a tracked element can no longer be found");
+}
+
+void TestCommands::testUndoWithAPictureThatIsGoneShowsTheDefault()
+{
+    // A reset to the default picture is undone after the custom picture's file is gone: the undo restores the path,
+    // the switch draws its slot's default, and the stack steps; the redo steps back
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString png = dir.filePath("custom.png");
+    QImage red(64, 64, QImage::Format_ARGB32);
+    red.fill(Qt::red);
+    QVERIFY(red.save(png));
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *inputSwitch = new InputSwitch();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{inputSwitch}, scene));
+    inputSwitch->setAppearance(false, png);
+
+    QByteArray oldData;
+    QDataStream stream(&oldData, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    inputSwitch->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    inputSwitch->setAppearance(true, {});
+    scene->receiveCommand(new UpdateCommand({inputSwitch}, oldData, scene));
+    QVERIFY(QFile::remove(png));
+
+    scene->undoStack()->undo();
+    QCOMPARE(scene->undoStack()->index(), 1);
+    QCOMPARE(inputSwitch->externalFiles(), QStringList{png});
+    const InputSwitch fresh;
+    QCOMPARE(SnapshotAccess::pixmapIdentity(inputSwitch), SnapshotAccess::pixmapIdentity(&fresh));
+
+    scene->undoStack()->redo();
+    QCOMPARE(scene->undoStack()->index(), 2);
+    QVERIFY(inputSwitch->externalFiles().isEmpty());
 }
