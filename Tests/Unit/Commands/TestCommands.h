@@ -62,6 +62,7 @@ private slots:
     void testMorphPreservesFrequency();
     void testMorphDropsAndRestoresOutputConnection();
     void testMorphUndoSkipsRestoringConnectionToDeletedPeer();
+    void testUndoWithAPictureThatIsGoneShowsTheDefault();
 
     // Empty-target no-ops
     void testUpdateCommandWithNoElementsIsNoOp();
