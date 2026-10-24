@@ -1385,6 +1385,32 @@ void TestElementEditor::testLowercaseTriggerPushesOneCommand()
     QCOMPARE(inputSwitch->trigger(), QKeySequence());
 }
 
+void TestElementEditor::testManyTriggersPlaceholderKeepsItsCase()
+{
+    // The field uppercases a typed key; the placeholder it shows for a selection of different triggers is not one
+    WorkSpace workspace;
+    auto *switchA = new InputSwitch();
+    auto *switchB = new InputSwitch();
+    switchA->setTrigger(QKeySequence("A"));
+    switchB->setTrigger(QKeySequence("B"));
+    workspace.scene()->addItem(switchA);
+    workspace.scene()->addItem(switchB);
+
+    ElementEditor editor(&workspace);
+    editor.setScene(workspace.scene());
+    QUndoStack *undoStack = workspace.scene()->undoStack();
+    const int commandsBefore = undoStack->count();
+    switchA->setSelected(true);
+    switchB->setSelected(true);
+
+    auto *lineEdit = editor.findChild<QLineEdit *>("lineEditTrigger");
+    QVERIFY(lineEdit);
+    QCOMPARE(lineEdit->text(), editor.m_manyTriggers);
+    QCOMPARE(undoStack->count(), commandsBefore);
+    QCOMPARE(switchA->trigger(), QKeySequence("A"));
+    QCOMPARE(switchB->trigger(), QKeySequence("B"));
+}
+
 void TestElementEditor::testWritesMatchGolden()
 {
     // Each property kind every creatable type offers, written once through the editor's own widget or dialog: the
@@ -1497,4 +1523,25 @@ void TestElementEditor::testWritesMatchGolden()
     const QString golden = QString(QUOTE(CURRENTDIR)) + "/Integration/Properties/writes.txt";
     const QString mismatch = TestUtils::compareWithGolden(golden, lines.join('\n') + '\n');
     QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
+}
+
+void TestElementEditor::testSelectingAMultiCharacterTriggerShowsItsName()
+{
+    // The field shows an element's own trigger name as it is: a Space trigger reads "Space", not "SPACE", and the
+    // refill pushes no command. Only a key typed into the field is uppercased.
+    WorkSpace workspace;
+    auto *sw = new InputSwitch();
+    sw->setTrigger(QKeySequence(Qt::Key_Space));
+    workspace.scene()->addItem(sw);
+    ElementEditor editor(&workspace);
+    editor.setScene(workspace.scene());
+    workspace.scene()->clearSelection();
+    const int steps = workspace.scene()->undoStack()->count();
+    sw->setSelected(true);
+
+    auto *lineEdit = editor.findChild<QLineEdit *>("lineEditTrigger");
+    QVERIFY(lineEdit);
+    QCOMPARE(lineEdit->text(), QStringLiteral("Space"));
+    QCOMPARE(sw->trigger(), QKeySequence(Qt::Key_Space));
+    QCOMPARE(workspace.scene()->undoStack()->count(), steps);
 }
