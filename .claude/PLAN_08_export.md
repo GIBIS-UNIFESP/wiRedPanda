@@ -7,10 +7,10 @@ functional and has each exporter say where its output differs from what the appl
 against the simulator on every run, in CI, with a differential whose oracle cannot pass by checking nothing. External
 corpora run through the same differential for development.
 
-- **Depends on:** plans 1 to 7 and the Qt floor's plan, landed, since the plans run one at a time, in their
-  order (the plans' rules, §1): plan 6 (the netlist builder, with its order, its wireless resolution, its compiled
-  definitions and the open-input query P8.7 builds on them (plan 6 keeps no list of undriven inputs: an open input reads
-  its default, P5.D22); and the core, which the differential compares with, in lockstep with
+- **Depends on:** plans 1 to 7, the Qt floor's and the exception boundaries' plans, landed, since the plans run one
+  at a time, in their order (the plans' rules, §1): plan 6 (the netlist builder, with its order, its wireless
+  resolution, its compiled definitions and the open-input query P8.7 builds on them (plan 6 keeps no list of undriven
+  inputs: an open input reads its default, P5.D22); and the core, which the differential compares with, in lockstep with
   plan 5's reference); plan 7 (each element's delay, which the temporal SystemVerilog export reads and the Arduino
   export's note names); plan 5 (the spec's start, which the export follows); plan 4 (one shared definition per IC, from
   which the exporters read an instance's circuit); plan 3 (each port's untranslated source name); plan 2's exporter
