@@ -62,6 +62,10 @@ private slots:
     void testMorphPreservesFrequency();
     void testMorphDropsAndRestoresOutputConnection();
     void testMorphUndoSkipsRestoringConnectionToDeletedPeer();
+    // Undo restores the elements a morph replaced as they were
+    void testMorphUndoRestoresWhatTheNewTypeLacks();
+    void testMorphUndoRestoresInputsTheNewTypeCannotHave();
+    void testMorphUndoWithAPictureThatIsGoneShowsTheDefault();
     void testUndoWithAPictureThatIsGoneShowsTheDefault();
 
     // Empty-target no-ops
