@@ -13,13 +13,13 @@ jobs:
     permissions:
       contents: write  # needed to push to site branch
       actions: write   # needed to trigger site deployment
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     env:
       CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_ctime,include_file_mtime
 
     steps:
-    - uses: actions/checkout@v7.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         submodules: recursive
         fetch-depth: 0
@@ -45,7 +45,7 @@ jobs:
         # no extra aqt module is required ("qttools" isn't a valid aqt
         # module for Qt 6 — LinguistTools is part of the base install).
         cache: true
-        aqtversion: ==3.*
+        aqtversion: ==3.3.0
 
     - name: Setup Qt for WASM
       uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
@@ -56,10 +56,11 @@ jobs:
         arch: wasm_multithread
         modules: qtmultimedia qtimageformats
         cache: true
+        aqtversion: ==3.3.0
 
     - name: Setup emscripten
       run: |
-        git clone https://github.com/emscripten-core/emsdk
+        git clone --depth 1 --branch 3.1.70 https://github.com/emscripten-core/emsdk
         cd emsdk
         ./emsdk install 3.1.70
         ./emsdk activate 3.1.70
@@ -68,7 +69,7 @@ jobs:
       run: sudo apt-get update && sudo apt-get install -y ninja-build
 
     - name: Setup ccache
-      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # main
+      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
       with:
         key: wasm-${{ runner.os }}
 

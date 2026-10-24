@@ -51,15 +51,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025-vs2026]
+        os: [ubuntu-26.04, windows-2025-vs2026]
         qt: [6.8.3, 6.9.3]
         cmake_args: ['']
         include:
-          - { os: ubuntu-24.04, qt: '6.9.3', cmake_args: '-DENABLE_UNITY=OFF -DENABLE_PCH=OFF' }
-          - { os: ubuntu-24.04, qt: '6.9.3', cmake_args: '-DUNITY_BUILD_BATCH_SIZE=1000' }
+          - { os: ubuntu-26.04, qt: '6.9.3', cmake_args: '-DENABLE_UNITY=OFF -DENABLE_PCH=OFF' }
+          - { os: ubuntu-26.04, qt: '6.9.3', cmake_args: '-DUNITY_BUILD_BATCH_SIZE=1000' }
           - { os: macos-15, qt: '6.8.3', cmake_args: '', qt_host: mac, qt_arch: clang_64 }
           - { os: macos-26, qt: '6.9.3', cmake_args: '', qt_host: mac, qt_arch: clang_64 }
-          - { os: ubuntu-24.04-arm, qt: '6.9.3', cmake_args: '', qt_host: linux_arm64,   qt_arch: linux_gcc_arm64      }
+          - { os: ubuntu-26.04-arm, qt: '6.9.3', cmake_args: '', qt_host: linux_arm64,   qt_arch: linux_gcc_arm64      }
           - { os: windows-11-arm,   qt: '6.9.3', cmake_args: '', qt_host: windows_arm64, qt_arch: win64_msvc2022_arm64 }
 
 # =================================
@@ -75,12 +75,12 @@ jobs:
       CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_ctime,include_file_mtime
 
     steps:
-    - uses: actions/checkout@v7.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         submodules: recursive
         fetch-depth: 0
 
-    - uses: actions/setup-python@v7
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.14'
         cache: 'pip'
@@ -88,7 +88,6 @@ jobs:
 
     - name: Install Python Dependencies
       run: |
-        pip install --upgrade pip
         pip install -r MCP/Client/requirements.txt
 
     - name: Work around flaky packages.microsoft.com apt mirror
@@ -100,7 +99,7 @@ jobs:
       with:
         version: ${{ matrix.qt }}
         cache: true
-        aqtversion: ==3.*
+        aqtversion: ==3.3.0
         modules: qtmultimedia qtimageformats
         host: ${{ matrix.qt_host }}
         arch: ${{ matrix.qt_arch }}
@@ -130,7 +129,7 @@ jobs:
         Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $env:RUNNER_TEMP $name)
 
     - name: ccache
-      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # main
+      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
       with:
         key: ${{ matrix.os }}-${{ matrix.qt }}${{ contains(matrix.cmake_args, 'ENABLE_UNITY=OFF') && '-no-unity' || contains(matrix.cmake_args, 'BATCH_SIZE=1000') && '-mega-unity' || '' }}
 
@@ -143,8 +142,8 @@ jobs:
     # Crash-diagnostics setup: a crashed test only ever printed a bare signal number
     # before (see Scripts/ci_*.{sh,ps1} for the analysis side of this). core_pattern
     # is a kernel-wide (not per-shell) setting, so it only needs configuring once per
-    # job, unlike ulimit below. gdb is not preinstalled on GitHub's ubuntu-24.04 image
-    # (confirmed against actions/runner-images' own Ubuntu2404-Readme.md), unlike the
+    # job, unlike ulimit below. gdb is not preinstalled on GitHub's ubuntu-26.04 image
+    # (confirmed against actions/runner-images' own Ubuntu2604-Readme.md), unlike the
     # debian-i386 job's container, which installs it explicitly from scratch already.
     - name: Configure core dumps
       if: runner.os == 'Linux'
@@ -233,7 +232,7 @@ jobs:
 
     - name: Upload build artifacts on failure
       if: failure()
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: build-logs-${{ matrix.os }}-${{ matrix.qt }}${{ contains(matrix.cmake_args, 'ENABLE_UNITY=OFF') && '-no-unity' || contains(matrix.cmake_args, 'BATCH_SIZE=1000') && '-mega-unity' || '' }}
         # CMake 3.26+ writes CMakeConfigureLog.yaml (the old CMakeOutput.log /
@@ -266,18 +265,18 @@ jobs:
   build-linux-32bit:
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     name: debian-i386 Qt6 (32-bit)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
 
     steps:
-    - uses: actions/checkout@v7.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         submodules: recursive
         fetch-depth: 0
 
     - name: ccache
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.temp }}/ccache-i386
         key: i386-ccache-${{ github.sha }}
@@ -320,7 +319,14 @@ jobs:
         # $WORK_DIR) is what must appear here -- it reaches the same
         # bind-mounted directory from the container's side.
         sudo bash -c 'echo "/work/cores/%e.%p.%t" > /proc/sys/kernel/core_pattern'
+        # The seccomp profile is Docker's default (moby master,
+        # vendor/github.com/moby/profiles/seccomp/default.json, commit
+        # b006e92f1dfd32a3e61dd444c71d451a7ae67d33), passed explicitly. On
+        # ubuntu-26.04 runners the built-in default blocks sockets for i386
+        # containers ("socket: Function not implemented"), so DNS and apt fail;
+        # the same file lets them through. Kept on, unlike seccomp=unconfined.
         docker run --rm -i \
+          --security-opt seccomp="$PWD/.github/seccomp/i386-docker-default.json" \
           -v "$PWD":/src \
           -v "$WORK_DIR":/work \
           -v "$CACHE_DIR":/ccache \
@@ -365,7 +371,7 @@ jobs:
 
     - name: Upload build artifacts on failure
       if: failure()
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: build-logs-debian-i386
         # CMake 3.26+ writes CMakeConfigureLog.yaml (the old CMakeOutput.log /

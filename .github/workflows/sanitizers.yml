@@ -55,7 +55,7 @@ jobs:
       matrix:
         sanitizer: [asan, ubsan]
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     name: Ubuntu Qt6.9.3 (${{ matrix.sanitizer }})
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
 
@@ -66,7 +66,7 @@ jobs:
       CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_ctime,include_file_mtime
 
     steps:
-    - uses: actions/checkout@v7.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         submodules: recursive
         fetch-depth: 0
@@ -80,11 +80,11 @@ jobs:
       with:
         version: 6.9.3
         cache: true
-        aqtversion: ==3.*
+        aqtversion: ==3.3.0
         modules: qtmultimedia qtimageformats
 
     - name: ccache
-      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # main
+      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
       with:
         key: ${{ matrix.sanitizer }}-ubuntu-6.9.3
 
@@ -93,8 +93,8 @@ jobs:
     # of this). A hard crash under a sanitizer is rare (the sanitizer runtime
     # usually intercepts the underlying bug first), but when one does slip
     # through as a real SIGSEGV/SIGABRT, this is the only path to a backtrace.
-    # gdb is not preinstalled on GitHub's ubuntu-latest image (confirmed against
-    # actions/runner-images' own Ubuntu2404-Readme.md).
+    # gdb is not preinstalled on GitHub's ubuntu-26.04 image (confirmed against
+    # actions/runner-images' own Ubuntu2604-Readme.md).
     - name: Configure core dumps
       run: |
         sudo apt-get update -qq
@@ -150,7 +150,7 @@ jobs:
 
     - name: Upload build artifacts on failure
       if: failure() || steps.test-gui-headless.outcome == 'failure'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ matrix.sanitizer }}-build-logs
         path: |
