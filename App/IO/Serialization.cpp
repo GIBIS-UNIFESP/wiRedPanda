@@ -893,3 +893,12 @@ void Serialization::copyPandaFile(const QFileInfo &srcPath, const QFileInfo &des
         }
     }
 }
+
+QByteArray Serialization::elementSnapshot(const GraphicElement &element)
+{
+    QByteArray data;
+    QDataStream stream(&data, QIODevice::WriteOnly);
+    stream.setVersion(QDataStream::Qt_5_12); // the version writePandaHeader sets
+    element.save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    return data;
+}
