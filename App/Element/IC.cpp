@@ -158,9 +158,8 @@ void IC::load(QDataStream &stream, SerializationContext &context)
         if (exactMatch) {
             const QByteArray blobBytes = context.blobRegistry->value(name);
 
-            // A cosmetic property edit (e.g. the label field, live on every keystroke —
-            // see ElementEditor::apply()) re-serializes and reloads this IC via UpdateCommand
-            // even though neither the blob reference nor its content actually changed. For a
+            // A change pushed as an UpdateCommand (a property change, and its undo and redo) re-serializes
+            // and reloads this IC even though neither the blob reference nor its content actually changed. For a
             // large embedded sub-circuit, resetInternalState()+loadFromBlob() below is a full
             // teardown/rebuild of every internal element and connection -- skip it when
             // nothing this IC depends on has moved. Comparing blob bytes (not just the name)

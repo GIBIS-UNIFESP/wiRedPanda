@@ -39,6 +39,7 @@ private slots:
     void testUpdateCommandWirelessLabelRewiresChannel();
     void testUpdateCommandKeepsAWiredPresetOnItsWire();
     void testUpdateCommandKeepsAWiredOutputAtItsSimulatedValue();
+    void testTriggerEditUndoRestoresAKeyWithNoText();
     void testUpdateCommandNonWirelessNodeEditKeepsFastPath();
 
     // Connection commands
@@ -67,6 +68,17 @@ private slots:
     void testMorphUndoRestoresInputsTheNewTypeCannotHave();
     void testMorphUndoWithAPictureThatIsGoneShowsTheDefault();
     void testUndoWithAPictureThatIsGoneShowsTheDefault();
+
+    // SetPropertyCommand: one property of elements, its values before and after, merged within an edit session
+    void testSetPropertyCommandUndoesEachElementsValue();
+    void testSetPropertyCommandNamesEveryElementThatHasTheProperty();
+    void testSetPropertyCommandSetsAnInputsLockAndValue();
+    void testSetPropertyCommandFirstRedoLeavesTheValues();
+    void testSetPropertyCommandMergesASession();
+    void testSetPropertyCommandMergedBackIsNoStep();
+    void testSetPropertyCommandMergesOnlyTheSameChanges();
+    void testSetPropertyCommandRxLabelRewiresChannel();
+    void testSetPropertyCommandNonWirelessLabelDoesNotRebuild();
 
     // Empty-target no-ops
     void testUpdateCommandWithNoElementsIsNoOp();
