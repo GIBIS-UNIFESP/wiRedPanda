@@ -150,6 +150,39 @@ void TestGraphicsView::testResetZoom()
     QVERIFY(view->canZoomOut());
 }
 
+void TestGraphicsView::testViewGrownPastTheSceneKeepsItsCentre()
+{
+    // The scene rect is the visible area with its margin. Grown past it, the view must still show only what the rect
+    // covers, or the view cannot pan to the part outside it; and the scene point at its centre must stay put.
+    WorkSpace workspace;
+    auto *view = workspace.view();
+    layOutView(view);
+    workspace.scene()->resizeScene();
+    // The centre is the point Qt's centerOn places at width / 2.0, the convention the view itself centres by
+    const auto centreOf = [view] {
+        const QSizeF size = view->viewport()->size();
+        return view->viewportTransform().inverted().map(QPointF(size.width() / 2.0, size.height() / 2.0));
+    };
+    const QPointF centreBefore = centreOf();
+
+    // A hidden view defers its own resize and its viewport's to show(); both are sent, as a shown view would send them,
+    // the viewport's with the size it had before, as Qt gives it
+    const QSize oldViewport = view->viewport()->size();
+    view->resize(1600, 1200);
+    QResizeEvent resize(view->size(), QSize());
+    QCoreApplication::sendEvent(view, &resize);
+    QResizeEvent viewportResize(view->viewport()->size(), oldViewport);
+    QCoreApplication::sendEvent(view->viewport(), &viewportResize);
+
+    // Qt zeroes the scroll ranges of a rect smaller than the viewport, which is what leaves the view unable to pan
+    QVERIFY(view->horizontalScrollBar()->maximum() > view->horizontalScrollBar()->minimum());
+    QVERIFY(view->verticalScrollBar()->maximum() > view->verticalScrollBar()->minimum());
+    const QRectF visible = view->mapToScene(view->viewport()->rect()).boundingRect();
+    QVERIFY2(view->scene()->sceneRect().contains(visible),
+             "the grown view shows a part of the scene outside the scene rect");
+    QCOMPARE(centreOf(), centreBefore);
+}
+
 void TestGraphicsView::testZoomToFitCentresTheTarget_data()
 {
     QTest::addColumn<QRectF>("target");
@@ -302,6 +335,34 @@ void TestGraphicsView::testWheelEventZoomsOut()
     QApplication::sendEvent(view->viewport(), &wheel);
 
     QVERIFY(view->transform().m11() < scaleBefore);
+}
+
+void TestGraphicsView::testZoomToFitIgnoresARubberBandOutsideTheCircuit()
+{
+    // Fitting after a rubber band dragged far from the circuit, then an edit, gives the zoom fitting gives without
+    // the band: its item stays in the scene, hidden, with its last rectangle, and is not circuit
+    const auto fittedZoom = [](bool dragBand) {
+        WorkSpace workspace;
+        auto *scene = workspace.scene();
+        GraphicsView *view = workspace.view();
+        view->resize(800, 600);
+        auto *inputSwitch = new InputSwitch();
+        scene->addItem(inputSwitch);
+        if (dragBand) {
+            TestUtils::ScenePointer pointer(scene);
+            pointer.press(QPointF(3000, 3000));
+            pointer.move(QPointF(3200, 3200));
+            pointer.release(QPointF(3200, 3200));
+        }
+        auto *led = new Led();
+        led->setPos(64, 0);
+        scene->addItem(led);
+        scene->setPropertyUpdateRequired();
+        view->zoomToFit();
+        return view->transform().m11();
+    };
+
+    QCOMPARE(fittedZoom(true), fittedZoom(false));
 }
 
 void TestGraphicsView::testZoomToFitWithNoSceneIsNoOp()
