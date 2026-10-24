@@ -312,6 +312,12 @@ void Scene::setCircuitUpdateRequired()
     m_simulation.invalidate();
 }
 
+void Scene::setPlacementChanged()
+{
+    m_circuitBoundingRectDirty = true;
+    setAutosaveRequired();
+}
+
 void Scene::setPropertyUpdateRequired()
 {
     // Re-applying visibility ensures newly-added ports/wires respect the current
@@ -325,7 +331,7 @@ void Scene::setPropertyUpdateRequired()
     update();
 
     m_autosaveRequired = true;
-    m_itemsBoundingRectDirty = true;
+    m_circuitBoundingRectDirty = true;
 }
 
 const QVector<GraphicElement *> Scene::visibleElements() const
@@ -565,21 +571,21 @@ void Scene::receiveCommand(QUndoCommand *cmd)
     update();
 }
 
-QRectF Scene::cachedItemsBoundingRect() const
+QRectF Scene::cachedCircuitBoundingRect() const
 {
     // A live drag needs the item bounds to track the dragged element's currently-changing
     // position (see resizeScene()'s isDraggingElement() branch) -- a cached value would
     // stop the scene rect from expanding to follow it mid-drag.
     if (m_interaction.isDraggingElement()) {
-        return itemsBoundingRect();
+        return circuitBoundingRect();
     }
 
-    if (m_itemsBoundingRectDirty) {
-        m_cachedItemsBoundingRect = itemsBoundingRect();
-        m_itemsBoundingRectDirty = false;
+    if (m_circuitBoundingRectDirty) {
+        m_cachedCircuitBoundingRect = circuitBoundingRect();
+        m_circuitBoundingRectDirty = false;
     }
 
-    return m_cachedItemsBoundingRect;
+    return m_cachedCircuitBoundingRect;
 }
 
 QRectF Scene::circuitBoundingRect() const
@@ -686,11 +692,30 @@ QRectF quantizeOutward(const QRectF &rect)
     const qreal bottom = std::ceil(rect.bottom() / kSceneRectQuantum) * kSceneRectQuantum;
     return QRectF(QPointF(left, top), QPointF(right, bottom));
 }
+
+/// What the scene rect holds around what the view shows, in scene units: a rect no larger than the viewport is
+/// centred in it by Qt, which has no scroll position to keep.
+constexpr qreal kSceneRectMargin = 100.0;
+
+/**
+ * \brief Sets \a scene's rect to \a rect, the scene point at \a view's viewport corner staying there.
+ * \details The scroll bars' values do not say where the view is while Qt centres a rect smaller than the viewport,
+ * and a right-to-left view counts from the other end; the drift is in whole pixels, as the scroll position is.
+ */
+void setSceneRectKeepingView(QGraphicsScene *scene, QGraphicsView *view, const QRectF &rect)
+{
+    const QPointF corner = view->mapToScene(QPoint(0, 0));
+    scene->setSceneRect(rect);
+    const QPointF drift = view->viewportTransform().map(corner);
+    const int direction = view->isRightToLeft() ? -1 : 1;
+    view->horizontalScrollBar()->setValue(view->horizontalScrollBar()->value() + (direction * qRound(drift.x())));
+    view->verticalScrollBar()->setValue(view->verticalScrollBar()->value() + qRound(drift.y()));
+}
 } // namespace
 
 void Scene::resizeScene()
 {
-    const auto bounds = cachedItemsBoundingRect();
+    const auto bounds = cachedCircuitBoundingRect();
 
     if (m_interaction.isDraggingElement()) {
         // While dragging, only expand the scene rect (union with current rect).
@@ -719,10 +744,23 @@ void Scene::resizeScene()
             setSceneRect(quantizeOutward(tightRect));
             view->horizontalScrollBar()->setValue(hVal);
             view->verticalScrollBar()->setValue(vVal);
-        } else {
+        } else if (!tightRect.isNull()) {
+            // An empty circuit has no bounds: a null rect would hand the scene rect back to Qt, which grows it over
+            // every item
             setSceneRect(quantizeOutward(tightRect));
         }
     }
+}
+
+void Scene::growSceneOver(const QRectF &shown)
+{
+    const auto viewList = views();
+    if (viewList.isEmpty()) {
+        return;
+    }
+
+    const auto margined = shown.adjusted(-kSceneRectMargin, -kSceneRectMargin, kSceneRectMargin, kSceneRectMargin);
+    setSceneRectKeepingView(this, viewList.first(), quantizeOutward(sceneRect().united(margined)));
 }
 
 QUndoStack *Scene::undoStack()

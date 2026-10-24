@@ -141,7 +141,12 @@ private slots:
 
     // resizeScene() quantizes the scene rect so small interaction steps yield
     // bit-identical rects -- any changed rect makes Qt's BSP index re-insert every item.
+    void testResizeSceneIgnoresARubberBandOutsideTheCircuit();
+    void testCircuitBoundsLeaveOutAPortsHoverLabel();
+    void testResizeSceneWithoutAViewKeepsTheSceneRectOfAnEmptyCircuit();
     void testResizeSceneQuantizesSceneRect();
+    void testCachedBoundsFollowPlacementCommands_data();
+    void testCachedBoundsFollowPlacementCommands();
 
     // SceneInteraction, driven through Scene's real mouse-event pipeline (it has no public
     // accessor of its own, so it's only reachable this way -- see the port-hover tests above

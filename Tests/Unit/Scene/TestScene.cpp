@@ -42,6 +42,7 @@
 #include "App/IO/Serialization.h"
 #include "App/Scene/ClipboardManager.h"
 #include "App/Scene/Commands.h"
+#include "App/Scene/ConnectionManager.h"
 #include "App/Scene/GraphicsView.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/InlineLabelEditor.h"
@@ -50,6 +51,7 @@
 #include "App/Scene/Workspace.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
+#include "Tests/Common/Goldens.h"
 #include "Tests/Common/TestUtils.h"
 
 void TestScene::initTestCase()
@@ -2216,6 +2218,108 @@ void TestScene::testPortAtFindsPortsOnly()
 
     // Empty canvas.
     QVERIFY(!scene->portAt(QPointF(-500, -500)));
+}
+
+void TestScene::testCachedBoundsFollowPlacementCommands_data()
+{
+    QTest::addColumn<int>("command");
+
+    QTest::newRow("move") << 0;
+    QTest::newRow("rotate") << 1;
+    QTest::newRow("flip") << 2;
+}
+
+void TestScene::testCachedBoundsFollowPlacementCommands()
+{
+    // A command that moves an element must leave the cached circuit bounds recomputed: the bounds are read before the
+    // command, so a stale cache would not reach the element at its new place. Each command's redo() is checked.
+    QFETCH(int, command);
+    auto scene = std::make_unique<Scene>();
+    auto *first = ElementFactory::buildElement(ElementType::And);
+    auto *second = ElementFactory::buildElement(ElementType::And);
+    scene->addItem(first);
+    scene->addItem(second);
+    const QList<GraphicElement *> elements{first, second};
+    std::unique_ptr<QUndoCommand> placement;
+
+    if (command == 0) {
+        // MoveCommand takes its new positions from the elements when it is built, so build it with them moved
+        first->setPos(5000, 0);
+        second->setPos(5000, 100);
+        placement = std::make_unique<MoveCommand>(elements, QList<QPointF>{QPointF(0, 0), QPointF(0, 100)}, scene.get());
+        first->setPos(0, 0);
+        second->setPos(0, 100);
+    } else if (command == 1) {
+        first->setPos(0, 0);
+        second->setPos(0, 100);
+        placement = std::make_unique<RotateCommand>(elements, 90, scene.get());
+    } else {
+        // Flipped about the horizontal axis, the eight-input gate's taller ports reach past where the cache put them
+        first->setInputSize(8);
+        first->setPos(0, 0);
+        second->setPos(0, 100);
+        placement = std::make_unique<FlipCommand>(elements, 1, scene.get());
+    }
+
+    // The cache is read before the command, and the elements' bounds are then compared with it after the redo
+    const QRectF before = scene->cachedCircuitBoundingRect();
+    QVERIFY(before.contains(first->sceneBoundingRect()) && before.contains(second->sceneBoundingRect()));
+    placement->redo();
+
+    const QRectF after = scene->cachedCircuitBoundingRect();
+    QVERIFY2(after.contains(first->sceneBoundingRect()), "the cached bounds miss the first element after the command");
+    QVERIFY2(after.contains(second->sceneBoundingRect()), "the cached bounds miss the second element after the command");
+}
+
+void TestScene::testResizeSceneIgnoresARubberBandOutsideTheCircuit()
+{
+    // The rubber-band selection item stays in the scene, hidden, with its last rectangle: it is not circuit, so
+    // neither the circuit's bounds nor the scene rect reach it
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *andGate = ElementFactory::buildElement(ElementType::And);
+    andGate->setPos(100, 100);
+    scene->addItem(andGate);
+
+    TestUtils::ScenePointer pointer(scene);
+    pointer.press(QPointF(3000, 3000));
+    pointer.move(QPointF(3200, 3200));
+    pointer.release(QPointF(3200, 3200));
+    QCOMPARE(scene->circuitBoundingRect(), andGate->mapRectToScene(andGate->boundingRect() | andGate->childrenBoundingRect()));
+
+    scene->setPropertyUpdateRequired();
+    scene->resizeScene();
+    QVERIFY2(!scene->sceneRect().contains(QPointF(3100, 3100)),
+             qPrintable(QString("scene rect %1,%2 %3x%4")
+                            .arg(scene->sceneRect().x()).arg(scene->sceneRect().y())
+                            .arg(scene->sceneRect().width()).arg(scene->sceneRect().height())));
+}
+
+void TestScene::testCircuitBoundsLeaveOutAPortsHoverLabel()
+{
+    // A hovered port's label is drawn beside its element, in the scene but not circuit
+    Scene scene;
+    auto *andGate = ElementFactory::buildElement(ElementType::And);
+    andGate->setPos(100, 100);
+    scene.addItem(andGate);
+    const QRectF circuit = scene.circuitBoundingRect();
+    QCOMPARE(circuit, andGate->mapRectToScene(andGate->boundingRect() | andGate->childrenBoundingRect()));
+
+    andGate->outputPort(0)->setName("out"); // an unnamed port shows no label
+    const QRectF everyItemBefore = scene.itemsBoundingRect();
+    scene.connectionManager()->showHoverLabels(andGate->outputPort(0));
+    QVERIFY2(!everyItemBefore.contains(scene.itemsBoundingRect()), "the label must reach past the scene's items for this test to see it");
+    QCOMPARE(scene.circuitBoundingRect(), circuit);
+}
+
+void TestScene::testResizeSceneWithoutAViewKeepsTheSceneRectOfAnEmptyCircuit()
+{
+    // With no view, an empty circuit leaves nothing to fit, and a null scene rect would hand it back to Qt
+    Scene scene;
+    const QRectF rect(-256, -256, 512, 512);
+    scene.setSceneRect(rect);
+    scene.resizeScene();
+    QCOMPARE(scene.sceneRect(), rect);
 }
 
 void TestScene::testResizeSceneQuantizesSceneRect()

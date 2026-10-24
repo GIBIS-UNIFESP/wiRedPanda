@@ -362,7 +362,7 @@ void RotateCommand::undo()
         elm->setSelected(true);
     }
 
-    m_scene->setAutosaveRequired();
+    m_scene->setPlacementChanged();
 }
 
 void RotateCommand::redo()
@@ -395,7 +395,7 @@ void RotateCommand::redo()
         elm->setRotation(elm->rotation() + m_angle);
     }
 
-    m_scene->setAutosaveRequired();
+    m_scene->setPlacementChanged();
 }
 
 MoveCommand::MoveCommand(const QList<GraphicElement *> &list, const QList<QPointF> &oldPositions, Scene *scene, QUndoCommand *parent)
@@ -419,7 +419,7 @@ void MoveCommand::undo()
         elements.at(i)->setPos(m_oldPositions.at(i));
     }
 
-    m_scene->setAutosaveRequired();
+    m_scene->setPlacementChanged();
 }
 
 void MoveCommand::redo()
@@ -430,7 +430,7 @@ void MoveCommand::redo()
         elements.at(i)->setPos(m_newPositions.at(i));
     }
 
-    m_scene->setAutosaveRequired();
+    m_scene->setPlacementChanged();
 }
 
 UpdateCommand::UpdateCommand(const QList<GraphicElement *> &elements, const QByteArray &oldData, Scene *scene, QUndoCommand *parent)
@@ -1170,7 +1170,7 @@ void FlipCommand::redo()
                       : elm->setFlippedY(!elm->isFlippedY());
     }
 
-    m_scene->setAutosaveRequired();
+    m_scene->setPlacementChanged();
 }
 
 ChangePortSizeCommand::ChangePortSizeCommand(const QList<GraphicElement *> &elements, const int newPortSize, Scene *scene, const bool isInput, QUndoCommand *parent)
