@@ -199,11 +199,12 @@ bool SceneInteraction::mouseRelease(QGraphicsSceneMouseEvent *event)
             if (moved) {
                 m_scene->receiveCommand(new MoveCommand(liveElements, liveOldPositions, m_scene));
 
-                // Resize while m_draggingElement is still true, so this still takes
-                // resizeScene()'s expand-only branch like every other call during this
-                // gesture. Tightening here instead — after the flag is cleared below —
-                // would shrink the scene rect at the exact instant of mouse-up and jump
-                // the viewport to a different scroll position.
+                // Resize while m_draggingElement is still true, so this takes the same
+                // resizeScene() branch as every other call during this gesture. Either
+                // branch is safe at mouse-up: a placement change invalidates the cached
+                // circuit bounds (Scene::setPlacementChanged), so the tightening branch
+                // reads the current bounds, and setSceneRectKeepingView() keeps the view
+                // on the same scene point either way.
                 m_scene->resizeScene();
             }
         }

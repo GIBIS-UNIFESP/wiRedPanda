@@ -20,6 +20,9 @@ private slots:
     void testZoomMaximumLimit();
     void testResetZoom();
     void testZoomToFit();
+    void testZoomToFitCentresTheTarget_data();
+    void testZoomToFitCentresTheTarget();
+    void testViewGrownPastTheSceneKeepsItsCentre();
     void testFastMode();
     void testDragModeToggle();
     void testAccessibleNameSet(); // #14 accessibility sweep
@@ -33,6 +36,9 @@ private slots:
 
     // wheelEvent()'s zoom-out branch (zoom-in is covered by TestMainWindowGui).
     void testWheelEventZoomsOut();
+
+    // zoomToFit() fits the circuit, not a rubber band beside it.
+    void testZoomToFitIgnoresARubberBandOutsideTheCircuit();
 
     // zoomToFit()'s remaining branches: no scene, selection-only, non-Scene fallback, empty target.
     void testZoomToFitWithNoSceneIsNoOp();
