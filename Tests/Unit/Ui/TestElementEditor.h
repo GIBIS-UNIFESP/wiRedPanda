@@ -75,6 +75,7 @@ private slots:
     void testAudioBoxSetsAudioAndUpdatesLabel();
     void testAudioBoxChangeIsUndoable();
     void testAudioBoxChangeAppliesToEverySelectedBox();
+    void testLowercaseTriggerPushesOneCommand();
 
     void testWritesMatchGolden();
 };
