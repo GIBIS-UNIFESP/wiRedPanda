@@ -34,6 +34,7 @@ private slots:
     void testHandleInstantiateIcRejectsRelativeNameWithPathSeparator();
     void testHandleInstantiateIcRejectsMissingFile();
     void testHandleInstantiateIcInstantiatesRealFileBackedIc();
+    void testHandleInstantiateIcKeepsAPositionPastIntRange();
     void testHandleInstantiateIcInstantiatesViaAbsolutePath();
     void testHandleInstantiateIcInlineRejectsUnreadableFile();
     void testHandleInstantiateIcInlineDefaultsBlobNameToBaseName();

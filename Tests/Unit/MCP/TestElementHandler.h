@@ -38,6 +38,7 @@ private slots:
     void testHandleMoveElementRejectsNonNumericY();
     void testHandleMoveElementRejectsUnknownElement();
     void testHandleMoveElementMovesRealElementSnappedToGrid();
+    void testHandleMoveElementKeepsAPositionPastIntRange();
 
     void testHandleSetElementPropertiesRejectsMissingElementId();
     void testHandleSetElementPropertiesRejectsUnknownElement();
