@@ -26,4 +26,5 @@ private slots:
     void testPortConstGraphicElementAccessor();
     void testAttachAndDetachLeaveSiblingWiresAlone();
     void testSettingThePortsPlacesTheWire();
+    void testAPictureOfAnotherSizeReroutesTheWiresOfARotatedElement();
 };
