@@ -343,18 +343,22 @@ class SetElementPropertiesCommand(MCPCommand):
     class Parameters(BaseModel):
         element_id: Annotated[int, Field(gt=0)]
         label: str | None = Field(default=None)
-        color: str | None = Field(default=None)
+        color: Literal["White", "Red", "Green", "Blue", "Purple"] | None = Field(default=None)
         frequency: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
         rotation: Annotated[float, Field(allow_inf_nan=False)] | None = Field(default=None)
         delay: Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)] | None = None
-        trigger: str | None = Field(default=None, description="Keyboard shortcut for input elements")
+        trigger: str | None = Field(
+            default=None,
+            pattern=r"^[A-Za-z0-9 ]?$",
+            description="Keyboard shortcut for input elements",
+        )
         audio: str | None = Field(default=None)
         locked: bool | None = Field(default=None, description="Lock state for input elements")
         volume: (
             Annotated[float, Field(ge=0, le=1, allow_inf_nan=False, description="Volume for audio elements")] | None
         ) = None
         appearance: str | None = Field(default=None, description="Appearance path, or an empty string for the default")
-        appearance_index: Annotated[int, Field(ge=0)] | None = Field(
+        appearance_index: Annotated[int, Field(ge=0, le=2147483647)] | None = Field(
             default=None, description="State index for multi-state element appearances"
         )
         wireless_mode: Annotated[int, Field(ge=0, le=2)] | None = Field(
