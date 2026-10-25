@@ -76,6 +76,11 @@ bool ElementTabNavigator::eventFilter(QObject *obj, QEvent *event)
     auto *widget = qobject_cast<QWidget *>(obj);
     qsizetype pos = (total + elmPos + step) % total;
 
+    // Leaving the label field this way is leaving it, so a refused Tx label warns as it does on Return or focus-out
+    if (widget == m_editor->m_ui->lineEditElementLabel) {
+        m_editor->labelEditingFinished();
+    }
+
     // Advance until we find an element whose editor widget is actually enabled
     // (some elements don't expose the currently focused field, so we skip them).
     for (; pos != elmPos; pos = (total + pos + step) % total) {
