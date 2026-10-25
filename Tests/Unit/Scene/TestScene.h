@@ -104,6 +104,7 @@ private slots:
     void testUndoRestoresTheBottomElementAtTheBottom();
     void testDeleteUndoKeepsTheStackingOrder();
     void testPasteClipboardLegacyItemFormat();
+    void testNoItemMakesEveryMoveWalkTheScene();
 
     // ============================================================
     // Topological Sort Tests (4 tests)
