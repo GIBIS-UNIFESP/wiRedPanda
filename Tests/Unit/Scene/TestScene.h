@@ -105,6 +105,8 @@ private slots:
     void testUndoRestoresTheBottomElementAtTheBottom();
     void testDeleteUndoKeepsTheStackingOrder();
     void testPasteClipboardLegacyItemFormat();
+    void testPasteOfUnreadableItemsChangesNothing();
+    void testPasteOfUnreadableBlobChangesNothing();
     void testNoItemMakesEveryMoveWalkTheScene();
 
     // ============================================================
