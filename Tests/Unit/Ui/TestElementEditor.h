@@ -56,8 +56,12 @@ private slots:
 
     // A label or a mode that would give two Tx nodes one channel is refused
     void testRefusesALabelAnotherTxHas();
+    void testTabLeavingARefusedTxLabelWarns();
     void testRefusesTwoSelectedNodesBecomingOneTxChannel();
     void testRefusesALabelAnotherTxHasWithANonNodeSelected();
+    void testTypingPastAnotherTxsLabelDoesNotWarn();
+    void testFinishingOnAnotherTxsLabelWarnsAndRestoresTheField();
+    void testLeavingTheFieldOnASharedLabelDoesNotWarn();
 
     void testBlobNameEditingFinishedIgnoresUnchangedOrEmpty();
     void testBlobNameEditingFinishedRejectsCollision();
