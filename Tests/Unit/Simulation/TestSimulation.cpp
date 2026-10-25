@@ -6,6 +6,7 @@
 #include <chrono>
 
 #include <QElapsedTimer>
+#include <QTemporaryDir>
 
 #include "App/Core/Application.h"
 #include "App/Core/SimulationHost.h"
@@ -13,8 +14,10 @@
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/Clock.h"
+#include "App/Element/GraphicElements/DFlipFlop.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Element/IC.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
