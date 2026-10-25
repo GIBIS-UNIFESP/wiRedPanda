@@ -37,6 +37,8 @@ private slots:
     void testUpdateCommand();
     void testUpdateCommandPropertyEditDoesNotRebuild();
     void testUpdateCommandWirelessLabelRewiresChannel();
+    void testUpdateCommandKeepsAWiredPresetOnItsWire();
+    void testUpdateCommandKeepsAWiredOutputAtItsSimulatedValue();
     void testUpdateCommandNonWirelessNodeEditKeepsFastPath();
 
     // Connection commands
