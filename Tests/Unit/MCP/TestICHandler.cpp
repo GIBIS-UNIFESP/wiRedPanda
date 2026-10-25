@@ -337,6 +337,31 @@ void TestICHandler::testHandleInstantiateIcInstantiatesRealFileBackedIc()
     QCOMPARE(ic->pos(), QPointF(16, 24)); // snapped to gridSize/2=8: round(13/8)*8=16, round(27/8)*8=24
 }
 
+void TestICHandler::testHandleInstantiateIcKeepsAPositionPastIntRange()
+{
+    QTemporaryDir tmpDir;
+    QVERIFY(tmpDir.isValid());
+    writeLeafIcHandlerFixture(tmpDir.path() + "/leaf.panda");
+    const QString projectPath = tmpDir.path() + "/project.panda";
+    WorkSpace().save(projectPath);
+
+    MainWindow window;
+    window.loadPandaFile(projectPath);
+    ICHandler handler(&window, nullptr);
+
+    // 1e10 is a multiple of the snap unit, so the IC lands on it exactly, past the range of int.
+    const QJsonObject response
+        = handler.handleCommand("instantiate_ic", {{"ic_name", "leaf"}, {"x", 1e10}, {"y", -1e10}}, 1);
+    QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
+    const QJsonObject result = response["result"].toObject();
+    QCOMPARE(result["position"].toObject()["x"].toDouble(), 1e10);
+    QCOMPARE(result["position"].toObject()["y"].toDouble(), -1e10);
+
+    auto *ic = dynamic_cast<IC *>(window.currentTab()->scene()->itemById(result["element_id"].toInt()));
+    QVERIFY(ic);
+    QCOMPARE(ic->pos(), QPointF(1e10, -1e10));
+}
+
 void TestICHandler::testHandleInstantiateIcInstantiatesViaAbsolutePath()
 {
     QTemporaryDir icDir;
