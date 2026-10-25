@@ -61,6 +61,14 @@ const QList<Connection *> &Port::connections() const
     return m_connections;
 }
 
+namespace {
+
+/// The most wires a port keeps no index for. Up to this many, a duplicate check and a removal search the list, which
+/// is short; past it the port builds the index, so a clock's or a bus's fan-out never searches a long list.
+constexpr qsizetype kIndexedWireCount = 16;
+
+} // namespace
+
 void Port::attachConnection(Connection *conn)
 {
     if (!conn) {
@@ -68,9 +76,20 @@ void Port::attachConnection(Connection *conn)
     }
 
     // Guard against duplicate entries; Connection::setStartPort/setEndPort call connect()
-    // and may be called more than once during IC rewiring
-    if (!m_connections.contains(conn)) {
+    // and may be called more than once during IC rewiring. The index, when there is one, mirrors the list.
+    const bool present = m_connectionSet.isEmpty() ? m_connections.contains(conn) : m_connectionSet.contains(conn);
+    if (!present) {
         m_connections.append(conn);
+        if (m_connections.size() > kIndexedWireCount) {
+            if (m_connectionSet.isEmpty()) {
+                // Built once, when the port first passes the limit: the list already holds conn.
+                for (auto *wire : m_connections) {
+                    m_connectionSet.insert(wire);
+                }
+            } else {
+                m_connectionSet.insert(conn);
+            }
+        }
     }
 
     revalidateStatus();
@@ -78,7 +97,16 @@ void Port::attachConnection(Connection *conn)
 
 void Port::detachConnection(Connection *conn)
 {
-    m_connections.removeAll(conn);
+    // The list holds each wire once, so the search stops where it is found: at the front when wires go in the order
+    // they came, as when a circuit's wires are deleted or an IC's boundary wires move to its proxy nodes.
+    if (m_connectionSet.isEmpty()) {
+        m_connections.removeOne(conn);
+    } else if (m_connectionSet.remove(conn)) {
+        m_connections.removeOne(conn);
+        if (m_connections.size() <= kIndexedWireCount) {
+            m_connectionSet.clear();
+        }
+    }
 
     // Null out the port reference on the connection so it knows it is detached;
     // this prevents the connection from calling disconnect() again in its destructor
@@ -286,6 +314,7 @@ void Port::drainConnections(bool isInput)
     while (!m_connections.isEmpty()) {
         auto *conn = m_connections.constLast();
         m_connections.removeLast();
+        m_connectionSet.remove(conn);
         if (isInput) {
             conn->setEndPort(nullptr);
         } else {

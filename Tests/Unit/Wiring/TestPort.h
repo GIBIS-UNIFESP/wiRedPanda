@@ -33,4 +33,6 @@ private slots:
     void testInputPortIsValidRequiredVsOptionalUnconnected();
     void testOutputPortIsValidAlwaysTrueRegardlessOfConnections();
     void testHoverEnterAndLeaveChangeBrush();
+    void testFanOutGrowsLinearly();
+    void testConnectionIndexAcrossTheLimit();
 };
