@@ -193,7 +193,8 @@ void TestElementHandler::testHandleCreateElementCreatesRealElement()
 
     auto *element = elementById(window, id);
     QVERIFY(element);
-    QCOMPARE(element->pos(), QPointF(10, 20));
+    // Placed on the half grid, as every edit that decides a place puts an element
+    QCOMPARE(element->pos(), QPointF(8, 24));
 }
 
 void TestElementHandler::testHandleCreateElementAppliesLabel()
@@ -369,6 +370,24 @@ void TestElementHandler::testHandleMoveElementMovesRealElementSnappedToGrid()
 
     auto *element = elementById(window, id);
     QCOMPARE(element->pos(), QPointF(104, 96));
+}
+
+void TestElementHandler::testHandleMoveElementKeepsAPositionPastIntRange()
+{
+    MainWindow window;
+    ElementHandler handler(&window, nullptr);
+    const int id = createElement(handler, "And", 0, 0);
+
+    // 1e10 is a multiple of the snap unit, so the element lands on it exactly, past the range of int.
+    const QJsonObject response
+        = handler.handleCommand("move_element", {{"element_id", id}, {"x", 1e10}, {"y", -1e10}}, 1);
+    QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
+    const QJsonObject newPos = response["result"].toObject()["new_position"].toObject();
+    QCOMPARE(newPos["x"].toDouble(), 1e10);
+    QCOMPARE(newPos["y"].toDouble(), -1e10);
+
+    auto *element = elementById(window, id);
+    QCOMPARE(element->pos(), QPointF(1e10, -1e10));
 }
 
 // ============================================================================

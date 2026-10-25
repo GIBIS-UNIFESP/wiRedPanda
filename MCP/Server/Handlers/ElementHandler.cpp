@@ -7,7 +7,6 @@
 #include <QJsonArray>
 
 #include "App/Core/Common.h"
-#include "App/Core/Constants.h"
 #include "App/Core/Enums.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElement.h"
@@ -119,7 +118,7 @@ QJsonObject ElementHandler::handleCreateElement(const QJsonObject &params, const
                                    requestId, JsonRpcError::OperationFailed); // LCOV_EXCL_LINE
     } // LCOV_EXCL_LINE
 
-    element->setPos(x, y);
+    element->setPos(GraphicElement::snapToGrid({x, y}));
     if (!label.isEmpty()) {
         element->setLabel(label);
     }
@@ -251,9 +250,7 @@ QJsonObject ElementHandler::handleMoveElement(const QJsonObject &params, const Q
         return createErrorResponse(errorMsg, requestId, JsonRpcError::InvalidParams);
     }
 
-    const int snap = Constants::gridSize / 2;
-    const int x = qRound(params.value("x").toDouble() / snap) * snap;
-    const int y = qRound(params.value("y").toDouble() / snap) * snap;
+    const QPointF snapped = GraphicElement::snapToGrid({params.value("x").toDouble(), params.value("y").toDouble()});
 
     auto *element = validatedElement(params, "element_id", errorMsg);
     if (!element) {
@@ -268,7 +265,7 @@ QJsonObject ElementHandler::handleMoveElement(const QJsonObject &params, const Q
     }
 
     QPointF oldPos = element->pos();
-    QPointF newPos(x, y);
+    QPointF newPos = snapped;
 
     element->setPos(newPos);
 
