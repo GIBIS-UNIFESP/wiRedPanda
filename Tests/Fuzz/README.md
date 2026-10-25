@@ -134,8 +134,43 @@ keeps only the inputs that add coverage for it:
 
 ## Coverage
 
-To see which `App/` lines the corpus never reaches, build the coverage preset
-(source-based instrumentation, no sanitizers) and render an HTML report:
+A harness is improved in rounds, not by long blind runs: a short run of the
+harness grows its corpus, the corpus is replayed through the coverage build,
+the code the harness is meant to reach and does not is read off the report,
+and the harness, its seeds or `panda.dict` are changed to reach it; the
+rounds stop when one adds nothing. With both presets built, one round is:
+
+```bash
+./Tests/Fuzz/coverage-round.sh structured 300   # harness, seconds
+```
+
+It grows the harness's own corpus in `build-fuzzer/rounds/<harness>/corpus`,
+which every round reseeds with the repository's circuits as they are now (the
+seed corpus rebuilt and copied over the corpus's copies of the same names, so
+a regenerated circuit replaces its old copy), and writes the round's coverage
+of `App/` per file and per function to
+`build-fuzzer/rounds/<harness>/round-<n>/`, printing it next to the previous
+round's. It prints the round's peak memory and slowest input against the
+limits (2,048 MB, 30 s) and warns past three quarters of either: a harness
+running near a limit hides what crosses it, as `fuzz_codegen`'s rounds at up
+to 2,037 MB hid plan 2's P2.79 until a change to the harness pushed it over.
+`llvm-cov show build-fuzzer-coverage/fuzz_<harness>
+-instr-profile=<round>/coverage.profdata <source>` then shows a file's lines
+with their counts.
+
+`fuzz_clipboard` pastes clipboards, which no file in the repository holds: a
+whole `.panda` input is copied and pasted, and with `FUZZ_CLIPBOARD_SEED_DIR`
+set every clipboard it copies is written to that directory in the harness's
+clipboard layout (a flags byte, the blob registry's 2-byte little-endian
+length, the registry, then the items). Every round does this pass over the
+seed corpus itself, so the corpus holds real clipboards to mutate.
+`fuzz_codegen` builds a circuit from any input that is not a `.panda` file,
+which the seed corpus holds none of, so `coverage-round.sh` adds 64 inputs of
+fixed pseudo-random bytes (`structured-seed-*`) to its corpus.
+
+To see which `App/` lines the seed corpus never reaches across all the
+harnesses at once, build the coverage preset (source-based instrumentation,
+no sanitizers) and render an HTML report:
 
 ```bash
 cmake --preset fuzzer-coverage
