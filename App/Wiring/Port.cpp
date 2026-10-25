@@ -172,6 +172,12 @@ void Port::setName(const QString &name)
 void Port::setDefaultStatus(const Status defaultStatus)
 {
     m_defaultStatus = defaultStatus;
+    // A connected port keeps the status it has on its wire: an element sets its ports' defaults each time it lays them
+    // out, but an output's status is the simulated value it drives and an input's is pulled from its driver while the
+    // simulation runs. It takes the default when its wire goes (updateConnections()).
+    if (!m_connections.isEmpty()) {
+        return;
+    }
     setStatus(defaultStatus);
 }
 
