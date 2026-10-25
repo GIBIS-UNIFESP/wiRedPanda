@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileDevice>
+#include <QSaveFile>
 #include <QTemporaryDir>
 
 #include "App/IO/FileUtils.h"
@@ -186,5 +187,123 @@ void TestFileUtils::testFilesHaveSameContentUnreadableFileTreatedAsDifferent()
     QVERIFY(!FileUtils::filesHaveSameContent(QFileInfo(readablePath), QFileInfo(unreadablePath)));
 
     QFile::setPermissions(unreadablePath, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+#endif
+}
+
+void TestFileUtils::testCommitWhenWrittenReplacesTheTarget()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("target.txt");
+    QFile existing(path);
+    QVERIFY(existing.open(QIODevice::WriteOnly));
+    existing.write("old contents");
+    existing.close();
+
+    {
+        QSaveFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("new contents");
+        QVERIFY(FileUtils::commitWhenWritten(file));
+    }
+
+    QFile result(path);
+    QVERIFY(result.open(QIODevice::ReadOnly));
+    QCOMPARE(result.readAll(), QByteArray("new contents"));
+}
+
+void TestFileUtils::testCommitWhenWrittenKeepsTheTargetWhenAWriteFails()
+{
+    // A write past the file size limit fails at the flush; the commit is refused and the target keeps its contents.
+    // The flush check keeps the target: commit() alone must not replace it with the truncated file.
+#ifdef Q_OS_WIN
+    QSKIP("RLIMIT_FSIZE (used to force a deferred QSaveFile write failure) has no Windows equivalent");
+#else
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("target.txt");
+    QFile existing(path);
+    QVERIFY(existing.open(QIODevice::WriteOnly));
+    existing.write("old contents");
+    existing.close();
+
+    bool committed = true;
+    {
+        TestUtils::ScopedTinyFsizeLimit tinyLimit;
+        QSaveFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QByteArray(64, 'x'));
+        committed = FileUtils::commitWhenWritten(file);
+    }
+    QVERIFY(!committed);
+
+    QFile result(path);
+    QVERIFY(result.open(QIODevice::ReadOnly));
+    QCOMPARE(result.readAll(), QByteArray("old contents"));
+    QCOMPARE(QDir(dir.path()).entryList(QDir::Files).size(), 1);
+#endif
+}
+
+void TestFileUtils::testCommitWhenWrittenReplacesATargetTheWatcherHolds()
+{
+    // Qt's file watcher on Windows opens a watched file whenever its directory changes, as the save's own temporary
+    // file makes it change: the save replaces the target while the watcher holds it.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("target.txt");
+    QFile existing(path);
+    QVERIFY(existing.open(QIODevice::WriteOnly));
+    existing.write("old contents");
+    existing.close();
+
+    const TestUtils::ScopedWatcherOpen held(path);
+    QVERIFY(held.isOpen());
+    {
+        QSaveFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("new contents");
+        QVERIFY2(FileUtils::commitWhenWritten(file), qPrintable(file.errorString()));
+    }
+
+    QFile result(path);
+    QVERIFY(result.open(QIODevice::ReadOnly));
+    QCOMPARE(result.readAll(), QByteArray("new contents"));
+    QCOMPARE(QDir(dir.path()).entryList(QDir::Files).size(), 1);
+}
+
+void TestFileUtils::testCommitWhenWrittenKeepsATargetHeldWithoutDeleteSharing()
+{
+    // A reader that does not share deletion, as QFile reads on Windows, keeps the target: the save fails, says why,
+    // and leaves no temporary file.
+#ifndef Q_OS_WIN
+    QSKIP("Only Windows refuses to replace a file a reader holds open");
+#else
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("target.txt");
+    QFile existing(path);
+    QVERIFY(existing.open(QIODevice::WriteOnly));
+    existing.write("old contents");
+    existing.close();
+
+    QFile reader(path);
+    QVERIFY(reader.open(QIODevice::ReadOnly));
+    bool committed = true;
+    QString why;
+    {
+        QSaveFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("new contents");
+        committed = FileUtils::commitWhenWritten(file);
+        why = file.errorString();
+    }
+    reader.close();
+    QVERIFY(!committed);
+    QVERIFY(!why.isEmpty());
+
+    QFile result(path);
+    QVERIFY(result.open(QIODevice::ReadOnly));
+    QCOMPARE(result.readAll(), QByteArray("old contents"));
+    QCOMPARE(QDir(dir.path()).entryList(QDir::Files).size(), 1);
 #endif
 }
