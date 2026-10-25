@@ -13,8 +13,10 @@
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/Clock.h"
+#include "App/Element/GraphicElements/DFlipFlop.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Simulation/Simulation.h"
@@ -390,4 +392,177 @@ void TestSimulationUnit::testAGivenTimeSourceStepsTheClocks()
         sim->start();
         QCOMPARE(flipsOver(600), QList<int>({1, 501}));
     }
+}
+
+void TestSimulationUnit::testRebuildWhileStoppedDoesNotReplayTheStoppedTime()
+{
+    // A circuit built while stopped (an update() while stopped, then an edit) keeps the clock it already had. Two seconds
+    // stopped must move that clock's phase with them, so it flips once every half period after the start, not once per
+    // tick until it catches up with the stopped time.
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *sim = scene->simulation();
+    auto *clock = new Clock();
+    scene->addItem(clock);
+
+    std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
+    sim->setTimeSource([&now] { return now; });
+    sim->update(); // initialises while stopped, with no pause on record
+    now += std::chrono::seconds(2);
+    // A structural edit: the next start() rebuilds the simulation, from the kept clock's stale phase reference
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{new Clock()}, scene));
+    sim->start();
+    QVERIFY(clock->isOn(0));
+
+    QList<int> flips;
+    bool level = clock->isOn(0);
+    for (int tick = 1; tick <= 600; ++tick) {
+        now += std::chrono::milliseconds(1);
+        sim->update();
+        if (clock->isOn(0) != level) {
+            level = clock->isOn(0);
+            flips.append(tick);
+        }
+    }
+    QCOMPARE(flips, QList<int>({501}));
+    sim->stop();
+}
+
+void TestSimulationUnit::testRebuildKeepsClockLevel()
+{
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *clock = new Clock();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{clock}, scene));
+    auto *sim = scene->simulation();
+    // Locked, the clock does not follow wall time; its first build starts it HIGH.
+    clock->setLocked(true);
+    sim->update();
+    QCOMPARE(clock->isOn(), true);
+    clock->setOn(false);
+
+    // A structural edit elsewhere rebuilds the simulation; the clock keeps its level, and a clock the edit adds starts.
+    auto *added = new Clock();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{added}, scene));
+    sim->update();
+    QCOMPARE(clock->isOn(), false);
+    QCOMPARE(added->isOn(), true);
+
+    // A restart starts every clock afresh.
+    sim->restart();
+    sim->update();
+    QCOMPARE(clock->isOn(), true);
+}
+
+void TestSimulationUnit::testResumeAfterAPausedRebuildKeepsClockPhase()
+{
+    // A structural edit while paused rebuilds the simulation on the resume; the pause still shifts every clock, the
+    // kept one and the one the edit adds, so neither catches up on the pause one half-period per tick.
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *sim = scene->simulation();
+    auto *clock = new Clock();
+    clock->setFrequency(1.0);
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{clock}, scene));
+    sim->start();
+    sim->update();
+    sim->stop();
+
+    // Three half-periods of pause, under the clock's catch-up limit
+    QTest::qWait(1600);
+    auto *added = new Clock();
+    added->setFrequency(1.0);
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{added}, scene));
+    sim->start();
+    QVERIFY(!sim->m_hasPausedAt);
+
+    int toggles = 0;
+    int addedToggles = 0;
+    for (int tick = 0; tick < 3; ++tick) {
+        const bool level = clock->isOn();
+        const bool addedLevel = added->isOn();
+        sim->update();
+        toggles += (clock->isOn() != level) ? 1 : 0;
+        addedToggles += (added->isOn() != addedLevel) ? 1 : 0;
+    }
+    sim->stop();
+    QVERIFY2(toggles <= 1, qPrintable(QString("the kept clock toggled %1 times in 3 ticks").arg(toggles)));
+    QVERIFY2(addedToggles <= 1, qPrintable(QString("the added clock toggled %1 times in 3 ticks").arg(addedToggles)));
+}
+
+void TestSimulationUnit::testRebuildKeepsFlipFlopState_data()
+{
+    QTest::addColumn<bool>("inIC");
+    QTest::newRow("scene") << false;
+    QTest::newRow("inside an IC") << true;
+}
+
+void TestSimulationUnit::testRebuildKeepsFlipFlopState()
+{
+    QFETCH(bool, inIC);
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    CircuitBuilder builder(scene);
+    auto *data = new InputSwitch();
+    auto *clock = new InputSwitch();
+    auto *led = new Led();
+    builder.add(data, clock, led);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    if (inIC) {
+        // A sub-circuit holding the flip-flop element itself: one built from gates settles to a level of its own.
+        const QString icFile = dir.filePath("flipflop.panda");
+        {
+            WorkSpace definition;
+            CircuitBuilder inner(definition.scene());
+            auto *innerData = new InputSwitch();
+            auto *innerClock = new InputSwitch();
+            auto *flipFlop = new DFlipFlop();
+            auto *innerQ = new Led();
+            innerData->setLabel("D");
+            innerClock->setLabel("Clock");
+            innerQ->setLabel("Q");
+            innerClock->setPos(0, 64);
+            inner.add(innerData, innerClock, flipFlop, innerQ);
+            inner.connect(innerData, 0, flipFlop, 0);
+            inner.connect(innerClock, 0, flipFlop, 1);
+            inner.connect(flipFlop, 0, innerQ, 0);
+            definition.save(icFile);
+        }
+        auto *ic = new IC();
+        ic->loadFile(icFile, dir.path());
+        builder.add(ic);
+        builder.connect(data, 0, ic, "D");
+        builder.connect(clock, 0, ic, "Clock");
+        builder.connect(ic, "Q", led, 0);
+    } else {
+        auto *flipFlop = new DFlipFlop();
+        builder.add(flipFlop);
+        builder.connect(data, 0, flipFlop, 0);
+        builder.connect(clock, 0, flipFlop, 1);
+        builder.connect(flipFlop, 0, led, 0);
+    }
+    auto *sim = builder.initSimulation();
+
+    // A rising edge stores D = 1; then the clock falls and D goes to 0.
+    data->setOn(true);
+    clock->setOn(false);
+    sim->update();
+    clock->setOn(true);
+    sim->update();
+    clock->setOn(false);
+    data->setOn(false);
+    sim->update();
+    QCOMPARE(led->inputPort(0)->status(), Status::Active);
+
+    // A structural edit elsewhere rebuilds the simulation, with no edge: the flip-flop keeps its Q.
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{new And()}, scene));
+    sim->update();
+    QCOMPARE(led->inputPort(0)->status(), Status::Active);
+
+    // A restart starts it afresh.
+    sim->restart();
+    sim->update();
+    QCOMPARE(led->inputPort(0)->status(), Status::Inactive);
 }

@@ -78,7 +78,7 @@ void Simulation::update()
     // debug/asan/ubsan builds — much earlier than a tick-time crash.
     Q_ASSERT(m_initialized);
 
-    // Snapshot the topology vectors before iterating: if restart() is invoked
+    // Snapshot the topology vectors before iterating: if invalidate() is invoked
     // reentrantly while this tick is mid-flight, it clears and rebuilds
     // m_clocks/m_inputs/m_sequentialElements/m_sortedElements/m_outputs, which
     // would invalidate any in-flight range-for iterator over the members
@@ -122,7 +122,7 @@ void Simulation::update()
     // fixed point of the deterministic element functions; it can only be left by a
     // clock flip, an input-element change (both flagged through setOutputValue()'s
     // change detection -- user toggles included, they write the same way), or a
-    // structural edit (restart() clears m_atFixedPoint). Everything else recomputes
+    // structural edit (invalidate() clears m_atFixedPoint). Everything else recomputes
     // bit-identical outputs 1000x/s, which on large clocked circuits is almost every
     // tick. The flags are cleared as they are read so one flip triggers one sweep.
     bool sourceChanged = false;
@@ -299,6 +299,12 @@ void Simulation::updatePort(InputPort *port)
 
 void Simulation::restart()
 {
+    m_restartClocks = true;
+    invalidate();
+}
+
+void Simulation::invalidate()
+{
     // Invalidate the cached topology. Clearing the flag alone is not
     // enough: update() iterates m_sortedElements/m_clocks/m_inputs/m_outputs
     // before a re-initialize can run (for instance when Application::notify()
@@ -351,17 +357,22 @@ void Simulation::start()
 {
     qCDebug(zero) << "Starting simulation.";
 
-    if (!m_initialized) {
+    const bool wasInitialized = m_initialized;
+    if (!wasInitialized) {
+        // A rebuild while paused keeps the pause: its kept clocks' references and its new clocks' start are the
+        // pause's, so the shift below brings them all to now
         initialize();
-    } else if (m_hasPausedAt) {
+    }
+
+    if (m_hasPausedAt) {
         // Resuming after a stop(): the wall clock advanced while paused, so shift each
         // clock's phase reference by the pause duration. This prevents the burst of missed
         // toggles a stale reference would cause, WITHOUT resetting the clocks — resetClock()
         // forces the output HIGH and restarts the phase, which would feed a spurious rising
         // edge into every clock-driven circuit on each SimulationBlocker cycle (every
         // UpdateCommand redo/undo, including a plain InputSwitch click). Level and phase
-        // survive any pause/resume; only initialize() (Restart, rebuilds) gives clocks a
-        // fresh HIGH start via resetClock().
+        // survive any pause/resume and any rebuild; only a Restart, or a clock's first
+        // initialize(), gives it a fresh HIGH start via resetClock().
         const auto pause = m_now() - m_pausedAt;
         for (auto *clock : std::as_const(m_clocks)) {
             if (clock) {
@@ -369,7 +380,7 @@ void Simulation::start()
             }
         }
         m_hasPausedAt = false; // consumed; a repeated start() must not double-shift
-    } else {
+    } else if (wasInitialized) {
         // Initialized but with no recorded pause (e.g. initialize() ran directly via a
         // structural edit while stopped): the clocks' references are stale by an unknown
         // amount, so reset them to now.
@@ -453,7 +464,11 @@ bool Simulation::initialize()
 
     qCDebug(two) << "GENERATING SIMULATION LAYER.";
 
-    const auto globalTime = m_now();
+    // A rebuild keeps each existing clock's level and phase, as a resume does, so no flip-flop sees an edge from it;
+    // a Restart starts every clock afresh, and a new clock starts here. While paused, a new clock starts at the pause,
+    // so the resume's shift brings it to the moment the simulation runs again, as a kept clock is.
+    const bool restartClocks = m_restartClocks;
+    const auto globalTime = (m_hasPausedAt && !restartClocks) ? m_pausedAt : m_now();
 
     for (auto *item : std::as_const(items)) {
         if (!item) {
@@ -471,7 +486,9 @@ bool Simulation::initialize()
                 auto *clock = qobject_cast<Clock *>(element);
                 if (clock) {
                     m_clocks.append(clock);
-                    clock->resetClock(globalTime);
+                    if (restartClocks || !clock->hasPhase()) {
+                        clock->resetClock(globalTime);
+                    }
                 }
             }
 
@@ -490,9 +507,20 @@ bool Simulation::initialize()
 
     qCDebug(zero) << "Elements read: " << elements.size();
 
-    // Every clock was just reset to "now" above, so any pause recorded by stop() is stale —
-    // a later start() must not additionally shift the fresh references by the old pause.
-    m_hasPausedAt = false;
+    // After a Restart every clock was just reset to "now" above, so any pause recorded by stop() is stale —
+    // a later start() must not additionally shift the fresh references by the old pause. After a rebuild the
+    // pause still applies to every clock.
+    if (restartClocks) {
+        m_hasPausedAt = false;
+        m_restartClocks = false;
+    }
+
+    // A rebuild while stopped with no pause on record starts the clocks it keeps from this moment. Record that as a
+    // pause, so the next start() shifts every clock to the resume instead of replaying the stopped time as edges.
+    if (!m_timer.isActive() && !m_hasPausedAt) {
+        m_pausedAt = globalTime;
+        m_hasPausedAt = true;
+    }
 
     if (elements.empty()) {
         return false;
