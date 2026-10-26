@@ -33,6 +33,8 @@ private slots:
     void testGeneratePreviewPixmapWithNonFiniteBoundsIsNoOp();
     void testGeneratePreviewPixmapWithDegenerateAspectRatioIsEmpty();
     void testGeneratePreviewPixmapScalesAnExtentBeyondIntRange();
+    void testAPreviewShowsTheDefaultForAPictureThatIsGone();
+    void testAPreviewRendersOnlyWhenShown();
     void testLoadGrowsLinearlyInICs();
 
     // ICPreviewPopup::executeShow() and showForIC()'s remaining branches
@@ -40,6 +42,7 @@ private slots:
     void testShowForIcImmediateWhenAlreadyVisible();
     void testExecuteShowWithNullPendingIcIsNoOp();
     void testExecuteShowWithEmptyTitleAndNullPreviewHides();
+    void testPreviewOfAnOversizedDefinitionIsNotReadAgain();
     void testExecuteShowWithTitleAndPreviewShowsBoth();
     void testExecuteShowWithTitleButNullPreviewHidesImageOnly();
     void testEnterEventCancelsHide();
