@@ -16,8 +16,10 @@
 #include <QGraphicsSceneEvent>
 #include <QGraphicsSceneMouseEvent>
 #include <QHash>
+#include <QImage>
 #include <QKeySequence>
 #include <QList>
+#include <QLoggingCategory>
 #include <QMap>
 #include <QPixmap>
 #include <QPointF>
@@ -359,6 +361,87 @@ void TestICUnit::testGeneratePreviewPixmapScalesAnExtentBeyondIntRange()
              qPrintable(QString("a 2:1 extent made a %1x%2 preview").arg(preview.width()).arg(preview.height())));
 }
 
+void TestICUnit::testAPreviewShowsTheDefaultForAPictureThatIsGone()
+{
+    // The preview reads the IC's file again when shown: a picture its circuit names that is gone since the load shows
+    // its default there, as in the scene, instead of leaving the IC without a preview
+    QTemporaryDir subDir;
+    QVERIFY(subDir.isValid());
+    const QString png = subDir.filePath("custom.png");
+    QImage red(64, 64, QImage::Format_ARGB32);
+    red.fill(Qt::red);
+    QVERIFY(red.save(png));
+
+    WorkSpace innerWorkspace;
+    CircuitBuilder innerBuilder(innerWorkspace.scene());
+    InputSwitch innerSw;
+    Led innerLed;
+    innerBuilder.add(&innerSw, &innerLed);
+    innerBuilder.connect(&innerSw, 0, &innerLed, 0);
+    auto *gate = new And;
+    innerWorkspace.scene()->addItem(gate);
+    gate->setAppearance(false, png);
+    const QString innerPath = subDir.filePath("pictured.panda");
+    QCOMPARE(innerWorkspace.save(innerPath), WorkSpace::SaveOutcome::Saved);
+
+    IC ic;
+    ic.loadFile(innerPath, subDir.path());
+    QVERIFY(QFile::remove(png));
+    QVERIFY2(!ic.preview().isNull(), "a picture that is gone left the IC without a preview");
+}
+
+void TestICUnit::testAPreviewRendersOnlyWhenShown()
+{
+    // A preview is rendered when the popup first shows it, never by a load: an IC nested in another's circuit is never
+    // shown (fuzz_ic_file's ic_heavy.panda loaded as an IC held 7,494 previews, 1.2 GB), and a circuit of thousands of
+    // instances of one IC held a copy for each (ic_heavy.panda opened: 2,000 previews of 368 KB, 4.1 s and 1.17 GB).
+    QTemporaryDir subDir;
+    QVERIFY(subDir.isValid());
+
+    WorkSpace innerWorkspace;
+    CircuitBuilder innerBuilder(innerWorkspace.scene());
+    InputSwitch innerSw;
+    Led innerLed;
+    innerBuilder.add(&innerSw, &innerLed);
+    innerBuilder.connect(&innerSw, 0, &innerLed, 0);
+    const QString innerPath = subDir.path() + "/preview_inner.panda";
+    QCOMPARE(innerWorkspace.save(innerPath), WorkSpace::SaveOutcome::Saved);
+
+    WorkSpace outerWorkspace;
+    CircuitBuilder outerBuilder(outerWorkspace.scene());
+    InputSwitch outerSw;
+    auto *innerIc = new IC;
+    innerIc->loadFile(innerPath, subDir.path());
+    Led outerLed;
+    outerBuilder.add(&outerSw, innerIc, &outerLed);
+    outerBuilder.connect(&outerSw, 0, innerIc, 0);
+    outerBuilder.connect(innerIc, 0, &outerLed, 0);
+    const QString outerPath = subDir.path() + "/preview_outer.panda";
+    QCOMPARE(outerWorkspace.save(outerPath), WorkSpace::SaveOutcome::Saved);
+
+    IC ic;
+    ic.loadFile(outerPath, subDir.path());
+    QVERIFY2(ic.previewPixmap().isNull(), "a load renders no preview");
+
+    IC *nestedIc = nullptr;
+    for (auto *elm : ic.internalElements()) {
+        if (auto *candidate = qobject_cast<IC *>(elm)) {
+            QVERIFY2(!nestedIc, "the loaded IC holds one nested IC");
+            nestedIc = candidate;
+        }
+    }
+    QVERIFY(nestedIc);
+    QVERIFY2(nestedIc->previewPixmap().isNull(), "an IC inside the loaded one renders no preview");
+
+    QVERIFY2(!ic.preview().isNull(), "the preview renders when shown");
+    QCOMPARE(ic.previewPixmap().cacheKey(), ic.preview().cacheKey());
+    QVERIFY2(nestedIc->previewPixmap().isNull(), "rendering the loaded IC's preview renders none for its nested IC");
+
+    ic.loadFile(outerPath, subDir.path());
+    QVERIFY2(ic.previewPixmap().isNull(), "a reload drops the preview of the circuit it replaced");
+    QVERIFY(!ic.preview().isNull());
+}
+
 void TestICUnit::testLoadGrowsLinearlyInICs()
 {
     // IC::load() takes its ports' keys from the load's own record, not from the port map of every port loaded so far,
@@ -492,9 +575,48 @@ void TestICUnit::testExecuteShowWithNullPendingIcIsNoOp()
     QVERIFY(!popup.isVisible());
 }
 
+void TestICUnit::testPreviewOfAnOversizedDefinitionIsNotReadAgain()
+{
+    // A definition past the popup's element limit has no preview, and the hover does not read the definition again to
+    // find that out. Each read of a definition logs once, under the deserializer's category, so the count of those
+    // messages is the count of reads; the load's own read is counted first as a control.
+    QTemporaryDir subDir;
+    QVERIFY(subDir.isValid());
+    WorkSpace subWorkspace;
+    for (int i = 0; i <= ICPreviewPopup::MaxElementCount; ++i) {
+        subWorkspace.scene()->addItem(new And);
+    }
+    const QString subPath = subDir.path() + "/oversized_preview_probe.panda";
+    QCOMPARE(subWorkspace.save(subPath), WorkSpace::SaveOutcome::Saved);
+
+    static int reads = 0;
+    QLoggingCategory::setFilterRules(QStringLiteral("0.debug=true"));
+    const QtMessageHandler previous =
+        qInstallMessageHandler([](QtMsgType, const QMessageLogContext &, const QString &message) {
+            if (message == QStringLiteral("Finished deserializing.")) {
+                ++reads;
+            }
+        });
+
+    auto ic = std::make_unique<IC>();
+    reads = 0;
+    ic->loadFile(subPath, subDir.path());
+    const int readsByLoad = reads;
+    reads = 0;
+    const QPixmap preview = ic->preview();
+    const int readsByPreview = reads;
+
+    qInstallMessageHandler(previous);
+    QLoggingCategory::setFilterRules(QString());
+
+    QVERIFY2(readsByLoad > 0, "the load's read of the definition is counted");
+    QVERIFY2(preview.isNull(), "a definition past the element limit renders no preview");
+    QCOMPARE(readsByPreview, 0);
+}
+
 void TestICUnit::testExecuteShowWithEmptyTitleAndNullPreviewHides()
 {
-    IC ic; // unloaded: displayName() and previewPixmap() are both empty/null
+    IC ic; // unloaded: displayName() and preview() are both empty/null
     ICPreviewPopup popup;
     popup.showForIC(&ic, QPoint(50, 50)); // sets m_pendingIC without starting/waiting on the timer
 
@@ -519,7 +641,7 @@ void TestICUnit::testExecuteShowWithTitleAndPreviewShowsBoth()
     auto ic = std::make_unique<IC>();
     ic->loadFile(subPath, subDir.path());
     QVERIFY2(!ic->displayName().isEmpty(), "a loaded IC's display name is its file's basename");
-    QVERIFY2(!ic->previewPixmap().isNull(), "loadFile() generates a preview pixmap for a small sub-circuit");
+    QVERIFY2(!ic->preview().isNull(), "a small sub-circuit renders a preview");
 
     ICPreviewPopup popup;
     popup.showForIC(ic.get(), QPoint(50, 50));
@@ -542,7 +664,7 @@ void TestICUnit::testExecuteShowWithTitleButNullPreviewHidesImageOnly()
     auto ic = std::make_unique<IC>();
     ic->loadFile(subPath, subDir.path());
     QVERIFY2(!ic->displayName().isEmpty(), "a loaded IC's display name is its file's basename");
-    QVERIFY2(ic->previewPixmap().isNull(), "an empty sub-circuit must not produce a preview pixmap");
+    QVERIFY2(ic->preview().isNull(), "an empty sub-circuit must not produce a preview pixmap");
 
     ICPreviewPopup popup;
     popup.showForIC(ic.get(), QPoint(50, 50));
