@@ -632,8 +632,8 @@ QList<QGraphicsItem *> Serialization::deserialize(QDataStream &stream, Serializa
             }
 
             // A file reports a picture that does not load, once the element's state has picked the one it shows; a
-            // snapshot's restore shows the slot's default and goes on
-            if (context.purpose == SerializationPurpose::PortableFile) {
+            // preview's read shows the slot's default and goes on
+            if ((context.purpose == SerializationPurpose::PortableFile) && !context.fallBackOnFailedFiles) {
                 elm->reportFailedPicture();
             }
 
