@@ -173,3 +173,15 @@ tests, the build) are under "For contributors" at the end.
   floor does not, so the fix is for 6.7 builds.
 - The fuzz regressions name their fixtures and inputs in their banner and header, and a test refuses an unknown element
   type by name (P2.125 to P2.127).
+
+## Plan 2a, the Qt 6.8 floor
+
+Draft of what the floor changes that a user, a file or an MCP client can see, for the release notes of the version that
+ships it (QF.10). Nothing a user runs changes: the binaries are built as before. The build changes are under "For
+contributors".
+
+### For contributors
+
+- **The build needs Qt 6.8 or later and CMake 3.27 or later**, where it needed Qt 6.2 (QF.1, QF.3). The build documents
+  install both from one recipe, or name the distribution packages that ship Qt 6.8 or later; a build on Qt 6.2 to 6.7
+  no longer configures.
