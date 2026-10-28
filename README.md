@@ -23,7 +23,7 @@ Compiled binaries for Windows, Linux and macOS are available on the [releases pa
 **Requirements**:
 
 - CMake 3.27+
-- Qt 6.2+ (with Multimedia, Svg modules)
+- Qt 6.8+ (with Multimedia, Svg modules)
 - C++ compiler with C++20 support
 - Ninja build system:
   - Windows: `choco install ninja` or `scoop install ninja`
@@ -37,7 +37,7 @@ cmake --preset release
 cmake --build --preset release
 ```
 
-This process could take a while. Once concluded, the binary will be located at `build/wiredpanda` on Linux, `build/wiredpanda.app/Contents/MacOS/wiredpanda` on macOS, or `build/wiredpanda.exe` on Windows.
+This process could take a while. Once concluded, the binary will be located at `build-release/wiredpanda` on Linux, `build-release/wiredpanda.app/Contents/MacOS/wiredpanda` on macOS, or `build-release/wiredpanda.exe` on Windows.
 
 For detailed build instructions, check the [BUILD.md](BUILD.md) or visit the [wiki](https://github.com/GIBIS-UNIFESP/wiRedPanda/wiki/How-to-setup-environment).
 
