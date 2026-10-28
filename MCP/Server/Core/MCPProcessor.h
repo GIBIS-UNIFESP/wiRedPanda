@@ -12,6 +12,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QObject>
+#include <QSemaphore>
 #include <QStringList>
 #include <QTextStream>
 #include <QThread>
@@ -46,8 +47,11 @@ class StdinReader : public QThread
     Q_OBJECT
 
 public:
-    explicit StdinReader(QObject *parent = nullptr);
+    /// \a capacity is the most lines the reader may emit before the main thread takes one off its queue.
+    explicit StdinReader(int capacity, QObject *parent = nullptr);
     void requestStop();
+    /// Gives back one slot, called on the main thread as it takes a line off its queue.
+    void releaseSlot();
 
 protected:
     void run() override;
@@ -56,7 +60,11 @@ signals:
     void dataReceived(const QString &line);
 
 private:
+    /// Waits for a slot; false once a stop is requested first.
+    bool waitForSlot();
+
     std::atomic<bool> m_stopRequested{false};
+    QSemaphore m_slots;
 };
 #endif
 
@@ -85,6 +93,10 @@ public:
     /// duplicated magic number.
     static constexpr qint64 kMaxStdinLineBytes = 16 * 1024 * 1024; // 16 MB
 
+    /// Lines queued from stdin before reading pauses, so a client that writes faster than it reads responses blocks in
+    /// its own pipe instead of growing this process's queue. Reading resumes once the queue is down to half of this.
+    static constexpr qsizetype kMaxPendingStdinLines = 256;
+
     /// Appends \a data to \a buffer and returns every complete ('\n'-terminated) line found,
     /// removing them from \a buffer. If more than kMaxStdinLineBytes accumulates with no
     /// newline, clears \a buffer instead of growing it without bound — stdin is not a trusted
@@ -103,6 +115,14 @@ private slots:
 private:
     friend class TestMCPProcessor;
 
+    /// Queues \a lines and handles them one per pass of the event loop, so the work Qt defers to
+    /// the next pass (an added item's polish and indexing, a view's update) runs between two
+    /// requests as it does between two user actions.
+    void enqueueLines(const QStringList &lines);
+    void processNextLine();
+    /// The client closed its end: quits once every queued line has been handled.
+    void finishInput();
+
     void processCommand(const QString &line);
     void sendResponse(const QJsonObject &response);
     /// The client is gone: marks the main window disconnected, then quits the application.
@@ -111,11 +131,16 @@ private:
     MainWindow *m_mainWindow;
     std::unique_ptr<MCPValidator> m_validator;
     QTextStream m_stdout;
+    QStringList m_pendingLines;
+    bool m_nextLineQueued = false;
+    bool m_inputFinished = false;
 #ifdef Q_OS_WIN
     StdinReader *m_stdinReader = nullptr;
 #else
     QSocketNotifier *m_stdinNotifier = nullptr;
     QByteArray m_stdinBuffer;
+    /// Set while stdin is unwatched because the queue reached kMaxPendingStdinLines; cleared when reading resumes.
+    bool m_stdinPausedForQueue = false;
 #endif
 
     // Specialized handlers for different command domains
