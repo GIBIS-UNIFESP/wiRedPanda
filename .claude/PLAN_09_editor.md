@@ -83,7 +83,6 @@ four IC-preview signals and `openTruthTableRequested` to the session or the cont
 
 ### 1.3 Where the intended layers are crossed
 
-<<<<<<< HEAD
 `ItemWithId` reaches `SceneItemRegistry`; `ICLoader` reaches `Scene` (for `ICRegistry`'s bytes) and
 `Application::migrationEnabled`; `Connection` reaches `Scene` (antialiasing) and `Application::renderingEnabled`; both
 code generators reach `Scene` (`wirelessTxInputPorts`, `sortByTopology`) and walk each IC's internal elements;
