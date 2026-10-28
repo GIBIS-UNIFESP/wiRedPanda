@@ -879,6 +879,7 @@ void Scene::updateTheme()
 
 QList<QGraphicsItem *> Scene::items(Qt::SortOrder order) const
 {
+    ++m_wholeSceneQueries;
     return QGraphicsScene::items(order);
 }
 
