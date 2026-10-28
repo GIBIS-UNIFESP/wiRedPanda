@@ -37,14 +37,31 @@
 
 #ifdef Q_OS_WIN
 // StdinReader implementation (Windows only — see header).
-StdinReader::StdinReader(QObject *parent)
+StdinReader::StdinReader(int capacity, QObject *parent)
     : QThread(parent)
+    , m_slots(capacity)
 {
 }
 
 void StdinReader::requestStop()
 {
     m_stopRequested = true;
+}
+
+void StdinReader::releaseSlot()
+{
+    m_slots.release();
+}
+
+bool StdinReader::waitForSlot()
+{
+    // Wakes every 50 ms to see a stop request, so stopProcessing never waits on a reader parked here.
+    while (!m_stopRequested) {
+        if (m_slots.tryAcquire(1, 50)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void StdinReader::run()
@@ -77,7 +94,8 @@ void StdinReader::run()
 
         if (overflowed) {
             qWarning() << "MCPProcessor: stdin line exceeds" << MCPProcessor::kMaxStdinLineBytes << "bytes with no newline — dropping it";
-        } else if (!line.empty()) {
+        } else if (!line.empty() && waitForSlot()) {
+            // The main thread's queue holds at most kMaxPendingStdinLines: a line waits here for a free slot
             emit dataReceived(QString::fromStdString(line));
         }
 
@@ -153,10 +171,10 @@ void MCPProcessor::startProcessing()
 {
     // Start processing without sending automatic messages - follow MCP protocol.
 #ifdef Q_OS_WIN
-    m_stdinReader = new StdinReader(this);
-    connect(m_stdinReader, &StdinReader::dataReceived, this, &MCPProcessor::processIncomingData);
-    // EOF (client closed stdin) ends the thread — shut the processor down too.
-    connect(m_stdinReader, &StdinReader::finished, this, &MCPProcessor::quitApplication);
+    m_stdinReader = new StdinReader(static_cast<int>(kMaxPendingStdinLines), this);
+    connect(m_stdinReader, &StdinReader::dataReceived, this, [this](const QString &line) { enqueueLines({line}); });
+    // EOF (client closed stdin) ends the thread — shut the processor down once its lines are handled.
+    connect(m_stdinReader, &StdinReader::finished, this, &MCPProcessor::finishInput);
     m_stdinReader->start();
 #else
     // Event-driven, no thread: watch stdin in the main event loop. The fd is
@@ -183,6 +201,7 @@ void MCPProcessor::stopProcessing()
         m_stdinReader->wait();
     }
 #else
+    m_stdinPausedForQueue = false;
     if (m_stdinNotifier) {
         m_stdinNotifier->setEnabled(false);
     }
@@ -206,17 +225,21 @@ void MCPProcessor::onStdinReadable()
 
         if (bytesRead > 0) {
             const QByteArray chunk(buffer, static_cast<qsizetype>(bytesRead));
-            const QStringList lines = extractStdinLines(m_stdinBuffer, chunk);
-            for (const QString &line : lines) {
-                processIncomingData(line);
+            enqueueLines(extractStdinLines(m_stdinBuffer, chunk));
+            if (m_pendingLines.size() >= kMaxPendingStdinLines) {
+                // The queue is full: stop watching stdin, so the client's writes wait in its
+                // pipe until the queue drains
+                m_stdinPausedForQueue = true;
+                m_stdinNotifier->setEnabled(false);
+                return;
             }
             continue; // drain whatever else is buffered before yielding
         }
 
         if (bytesRead == 0) {
-            // EOF: the client closed stdin — shut the processor down cleanly.
+            // EOF: the client closed stdin — shut the processor down once its lines are handled.
             m_stdinNotifier->setEnabled(false);
-            quitApplication();
+            finishInput();
             return;
         }
 
@@ -231,9 +254,9 @@ void MCPProcessor::onStdinReadable()
         if (errno == EINTR) {
             continue; // interrupted by a signal; retry
         }
-        // Unrecoverable read error: stop watching and quit.
+        // Unrecoverable read error: stop watching and quit once the lines read are handled.
         m_stdinNotifier->setEnabled(false);
-        quitApplication();
+        finishInput();
         return;
     }
 }
@@ -258,6 +281,49 @@ QStringList MCPProcessor::extractStdinLines(QByteArray &buffer, const QByteArray
     }
 
     return lines;
+}
+
+void MCPProcessor::enqueueLines(const QStringList &lines)
+{
+    m_pendingLines.append(lines);
+    if (!m_nextLineQueued && !m_pendingLines.isEmpty()) {
+        m_nextLineQueued = true;
+        // Posted while Qt delivers posted events, this one waits for the next pass, after the timers and the work
+        // Qt queued for the previous request.
+        QMetaObject::invokeMethod(this, &MCPProcessor::processNextLine, Qt::QueuedConnection);
+    }
+}
+
+void MCPProcessor::processNextLine()
+{
+    m_nextLineQueued = false;
+    if (!m_pendingLines.isEmpty()) {
+        processIncomingData(m_pendingLines.takeFirst());
+#ifdef Q_OS_WIN
+        if (m_stdinReader) {
+            m_stdinReader->releaseSlot();
+        }
+#endif
+    }
+#ifndef Q_OS_WIN
+    if (m_stdinPausedForQueue && m_pendingLines.size() <= kMaxPendingStdinLines / 2) {
+        m_stdinPausedForQueue = false;
+        m_stdinNotifier->setEnabled(true);
+    }
+#endif
+    if (!m_pendingLines.isEmpty()) {
+        enqueueLines({});
+    } else if (m_inputFinished) {
+        quitApplication();
+    }
+}
+
+void MCPProcessor::finishInput()
+{
+    m_inputFinished = true;
+    if (!m_nextLineQueued && m_pendingLines.isEmpty()) {
+        quitApplication();
+    }
 }
 
 void MCPProcessor::processIncomingData(const QString &line)
