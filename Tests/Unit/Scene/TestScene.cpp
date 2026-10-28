@@ -2073,6 +2073,42 @@ void TestScene::testPasteOfUnreadableItemsChangesNothing()
     checkFailedPasteChangesNothing(workspace.scene());
 }
 
+void TestScene::testPasteOfAWireWhoseFarEndIsNotCopiedAddsNoPortlessWire()
+{
+    // A wire is selectable on its own, so a copy can take a wire whose far element it does not take. The paste has no
+    // port for that end and drops the wire: it adds the copied element and no wire without its ports.
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+
+    auto *source = ElementFactory::buildElement(ElementType::InputSwitch);
+    source->setPos(100, 100);
+    scene->addItem(source);
+    auto *target = ElementFactory::buildElement(ElementType::And);
+    target->setPos(300, 100);
+    scene->addItem(target);
+
+    auto *wire = new Connection();
+    wire->setStartPort(source->outputPort());
+    wire->setEndPort(target->inputPort(0));
+    scene->addItem(wire);
+    QCOMPARE(TestUtils::countConnections(scene), 1);
+
+    source->setSelected(true);
+    wire->setSelected(true);
+    scene->copyAction();
+    scene->clearSelection();
+
+    scene->pasteAction();
+
+    QCOMPARE(scene->elements().size(), 3);
+    QCOMPARE(TestUtils::countConnections(scene), 1);
+    for (auto *item : scene->items()) {
+        if (auto *conn = qgraphicsitem_cast<Connection *>(item)) {
+            QVERIFY2(conn->startPort() && conn->endPort(), "a wire without its ports reached the scene");
+        }
+    }
+}
+
 void TestScene::testNoItemMakesEveryMoveWalkTheScene()
 {
     // Each time an item with children moves, Qt calls isAncestorOf() on every item in the scene that has
