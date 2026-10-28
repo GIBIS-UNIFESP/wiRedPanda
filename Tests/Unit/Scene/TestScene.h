@@ -108,6 +108,8 @@ private slots:
     void testPasteOfUnreadableItemsChangesNothing();
     void testPasteOfUnreadableBlobChangesNothing();
     void testNoItemMakesEveryMoveWalkTheScene();
+    void testUndoOfAPasteGrowsLinearly();
+    void testUndoOfAPasteMakesNoWholeSceneQuery();
 
     // ============================================================
     // Topological Sort Tests (4 tests)
