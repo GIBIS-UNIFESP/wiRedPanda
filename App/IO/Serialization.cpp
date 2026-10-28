@@ -673,6 +673,15 @@ QList<QGraphicsItem *> Serialization::deserialize(QDataStream &stream, Serializa
                                    stream.device()->pos(), static_cast<int>(stream.status()));
             }
             // LCOV_EXCL_STOP
+
+            // A wire whose ports the stream does not hold joins nothing: it is dropped, not returned to be added to a
+            // scene or an IC. An undo's snapshot always holds the far end of each wire it saves (loadList records those
+            // elements), so its count of the items it restores still holds. A file or a clipboard selection may hold a
+            // wire whose other end it lacks, and that wire is dropped.
+            if (!conn->startPort() || !conn->endPort()) {
+                itemList.removeLast();
+                delete conn;
+            }
             break;
         }
 
