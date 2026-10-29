@@ -209,8 +209,8 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/UI/ICController.cpp:335` | `ICController::extractSelectedIC()` | Anything: the palette refreshed, rethrown (`:344`) | Stays: inside its `guardedSlot()` |
 | `App/UI/ICController.cpp:482` | `ICController::makeSelfContained()` | Anything: the embedded list refreshed, rethrown (`:493`) | Stays: inside its `guardedSlot()` |
 | `App/UI/WorkspaceManager.cpp:304` | `WorkspaceManager::loadPandaFile()` | A load that fails: the half-loaded tab closed, rethrown (`:317`) | Stays: cleans up for its callers, OPEN-Q's guarded since EB.6 |
-| `App/UI/WorkspaceManager.cpp:616` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
-| `App/UI/WorkspaceManager.cpp:714` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
+| `App/UI/WorkspaceManager.cpp:622` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
+| `App/UI/WorkspaceManager.cpp:720` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
 | `MCP/Server/Core/MCPProcessor.cpp:398` | `MCPProcessor::processCommand()` | Any `std::exception` from a request's handler: an error response | Stays: MCP's boundary |
 | `MCP/Server/Core/MCPProcessor.cpp:401` | `MCPProcessor::processCommand()` | Anything else: an error response | Stays: MCP's boundary |
 | `MCP/Server/Core/MCPValidator.cpp:58` | `MCPValidator::loadSchema()` | The schema's JSON parse error: `false` | Stays: a fallback |
@@ -322,7 +322,8 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/UI/MainWindow.cpp:1336` | `MainWindow::on_actionCheckForUpdates_triggered()` | Stays |
 | `App/UI/MainWindow.cpp:1344` | `MainWindow::on_actionShowMinimap_triggered()` | Stays |
 | `App/UI/WorkspaceManager.cpp:281` | `WorkspaceManager::newTab()` | Stays |
-| `App/UI/WorkspaceManager.cpp:386` | `WorkspaceManager::openFile()` | Stays |
-| `App/UI/WorkspaceManager.cpp:419` | `WorkspaceManager::saveFile()` | Stays |
-| `App/UI/WorkspaceManager.cpp:462` | `WorkspaceManager::saveFileAs()` | Stays |
-| `App/UI/WorkspaceManager.cpp:506` | `WorkspaceManager::reloadFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:329` | `WorkspaceManager::openPandaFile()` (EB.6) | Stays |
+| `App/UI/WorkspaceManager.cpp:391` | `WorkspaceManager::openFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:425` | `WorkspaceManager::saveFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:468` | `WorkspaceManager::saveFileAs()` | Stays |
+| `App/UI/WorkspaceManager.cpp:512` | `WorkspaceManager::reloadFile()` | Stays |
