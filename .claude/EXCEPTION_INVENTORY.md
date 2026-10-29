@@ -6,7 +6,8 @@ Taken 2026-10-29 on `02c-exception-boundaries` at the Qt ceiling's tip, with com
 135 `throw` sites (124 `PANDACEPTION`s, 11 bare rethrows, one `std::runtime_error`) in 85 functions, 42 `catch` sites
 (21 in `App/`, 21 in `MCP/`) and 83 `guardedSlot()` uses. Every `PANDACEPTION` is thrown where it is built.
 The fixes since take their sites out of the tables and keep the lines of the rest current: EB.5's first slice the
-commands' ten throws in `Commands.cpp`. EB.5 and EB.6 add six `guardedSlot()` uses, 88 since.
+commands' ten throws in `Commands.cpp`. EB.5 and EB.6 add eight `guardedSlot()` uses, 90 since, and EB.6 a catch
+and its rethrow in `openICInTab()`.
 
 Classes (that plan's §2): **B**, below a boundary, caught there; **E**, an expected condition, which needs a fallback, a
 refusal before anything changes, or a report where the user acted; **I**, a broken invariant, to be an assertion; **Q**,
@@ -25,17 +26,17 @@ trip only reloads nodes), which each fix narrows by reading.
 | Path | Where control enters | Boundary? |
 |---|---|---|
 | CLI | `Main.cpp`'s command-line modes, inside its `try` (`Main.cpp:443`) | Yes |
-| OPEN-G | Opening a file through a `guardedSlot()`: the Open dialog (`WorkspaceManager::loadPandaFile`'s callers in `WorkspaceManager.cpp:418`), Reload (`:521`), the autosave restore (`loadAutosaveFiles()`, its own catch at `:622`) | Yes |
-| OPEN-Q | Opening a file from a frame Qt owns: the Examples menu's lambda (`MainWindow.cpp:259`), `openRecentFile()` (connected at `:997`), `SceneUiBinder::loadFileRequested` (`:110`; a `.panda` file dropped on the scene, relayed at `SceneUiBinder.cpp:166` and `:170`), `ElementEditor::openSubcircuitFileRequested` (`:387`) and WebAssembly's file-content callback (`WorkspaceManager.cpp:407`). Since EB.6 each calls `WorkspaceManager::openPandaFile()` (`WorkspaceManager.cpp:327`), which runs `loadPandaFile()` inside `guardedSlot()` | Yes (EB.6) |
+| OPEN-G | Opening a file through a `guardedSlot()`: the Open dialog (`WorkspaceManager::loadPandaFile`'s callers in `WorkspaceManager.cpp:422`), Reload (`:525`), the autosave restore (`loadAutosaveFiles()`, its own catch at `:626`) | Yes |
+| OPEN-Q | Opening a file from a frame Qt owns: the Examples menu's lambda (`MainWindow.cpp:262`), `openRecentFile()` (connected at `:1002`), `SceneUiBinder::loadFileRequested` (`:113`; a `.panda` file dropped on the scene, relayed at `SceneUiBinder.cpp:166` and `:170`), `ElementEditor::openSubcircuitFileRequested` (`:392`) and WebAssembly's file-content callback (`WorkspaceManager.cpp:411`). Since EB.6 each calls `WorkspaceManager::openPandaFile()` (`WorkspaceManager.cpp:327`), which runs `loadPandaFile()` inside `guardedSlot()` | Yes (EB.6) |
 | UNDO | A command's `undo()` or `redo()`: `QUndoStack::push()` runs the first `redo()`, and `QUndoStack::undo()` and `redo()` the others; QtGui is built without unwinding, so a throw ends the process on macOS (P2.16) even under a `guardedSlot()`. Since EB.5 the scene's Undo and Redo actions call `Scene::undo()` and `redo()` inside `guardedSlot()`, which throw what a dropped command kept once the stack has returned; BeWavedDolphin's are still connected straight to its stack (`BeWavedDolphin.cpp:112`, `:113`) | **No** |
 | TIMER | `WorkSpace::autosave()`, connected straight to its debounce timer's `timeout` (`Workspace.cpp:79`) | **No** |
 | WATCH | `ICRegistry::onFileChanged()`, a queued slot wrapped in `guardedSlot()` (`ICRegistry.cpp:96`), its rethrow at `:126` caught there | Yes |
 | DROP | A drop's or a drag's event handler, no catch between: `Scene::dropEvent()` to `SceneDropHandler::handleNewElementDrop()` (builds the element, a file-backed IC loading its file) and `handleCloneDrag()` (deserializes the drag), `TrashButton::dropEvent()` and `ICDropZone`'s `dragEnterEvent()` and `dropEvent()` (`extractDragPayload()`, reading the drag's header). An IC dropped from the palette loads its file (`IC::loadFromDrop()`). A drop's data can come from another program or another wiRedPanda | **No** |
-| PALETTE | The palette's `addElementRequested`, connected to a lambda (`MainWindow.cpp:403`) that calls `Scene::addItem()`, `SceneDropHandler::addFromMimeData()`: builds the element, a file-backed IC loading its file. Since EB.6 the call runs inside `guardedSlot()` | Yes (EB.6) |
-| PASTE | Edit's Paste and Duplicate (and Copy, Cut, Delete, Clear Selection), each connected by `connectSceneAction()` (`MainWindow.cpp:450`) to a lambda, and the canvas menu's Paste (`Scene.cpp:1046`): `ClipboardManager::paste()` reads the clipboard, which another program or another wiRedPanda may have written, and deserializes it, reading everything before it changes anything. Since EB.6 both lambdas run the action inside `guardedSlot()` | Yes (EB.6) |
-| BUILD | Building a command, in whatever frame builds it, no catch between: the scene's key, mouse and double-click handlers (`Scene.cpp:1531`, `:1617`, `:1688`), the property shortcuts (`:932` to `:938`), a lambda at `Scene.cpp:158`, the inline label editor's lambdas (`InlineLabelEditor.cpp:73`, `:74`), the element editor's slots that apply an edit, and a main window lambda (`MainWindow.cpp:382`). `UpdateCommand`'s constructor reloads its old and new snapshots when the selection holds a wireless-capable element (a node), and `SplitCommand`'s checks its wire | **No** |
-| CHILD | `WorkSpace::onChildICBlobSaved()`, connected straight to a sub-circuit tab's `icBlobSaved` (`WorkspaceManager.cpp:368`), and `openICInTab()`, which saves through it: its rethrow (`Workspace.cpp:869`) crosses Qt's signal dispatch | **No** |
-| UI | Other slots and handlers with no catch that reach a throw: the main window's `retranslateUi()`, `updateTheme()` and `onCurrentTabChanged()` and lambdas at `MainWindow.cpp:1404` and `:1484`, the element editor's `contextMenu()` and `selectionChanged()`, `ElementTabNavigator`'s event filter, and `ICController::removeICFile()` | **No** |
+| PALETTE | The palette's `addElementRequested`, connected to a lambda (`MainWindow.cpp:408`) that calls `Scene::addItem()`, `SceneDropHandler::addFromMimeData()`: builds the element, a file-backed IC loading its file. Since EB.6 the call runs inside `guardedSlot()` | Yes (EB.6) |
+| PASTE | Edit's Paste and Duplicate (and Copy, Cut, Delete, Clear Selection), each connected by `connectSceneAction()` (`MainWindow.cpp:455`) to a lambda, and the canvas menu's Paste (`Scene.cpp:1046`): `ClipboardManager::paste()` reads the clipboard, which another program or another wiRedPanda may have written, and deserializes it, reading everything before it changes anything. Since EB.6 both lambdas run the action inside `guardedSlot()` | Yes (EB.6) |
+| BUILD | Building a command, in whatever frame builds it, no catch between: the scene's key, mouse and double-click handlers (`Scene.cpp:1531`, `:1617`, `:1688`), the property shortcuts (`:932` to `:938`), a lambda at `Scene.cpp:158`, the inline label editor's lambdas (`InlineLabelEditor.cpp:73`, `:74`), the element editor's slots that apply an edit, and a main window lambda (`MainWindow.cpp:385`). `UpdateCommand`'s constructor reloads its old and new snapshots when the selection holds a wireless-capable element (a node), and `SplitCommand`'s checks its wire | **No** |
+| CHILD | A sub-circuit's tab: opened by `WorkspaceManager::openICInTab()` (`WorkspaceManager.cpp:332`) from the scene's `openICRequested` (a lambda, `MainWindow.cpp:110`) and the element editor's Edit Sub-circuit (a lambda, `:385`), and saved into its parent's IC (`WorkSpace::saveChildICBlob()`, `Workspace.cpp:833`, rethrowing at `:872`). Since EB.6 both lambdas open it inside `guardedSlot()`, a blob that does not read closing the tab again (`WorkspaceManager.cpp:357`); the save calls the parent directly from `WorkSpace::save()` (`Workspace.cpp:324`), whose callers are guarded, before the tab is marked saved, instead of through `icBlobSaved` and Qt's signal dispatch | Yes (EB.6) |
+| UI | Other slots and handlers with no catch: the main window's `retranslateUi()`, `updateTheme()` and `onCurrentTabChanged()`, the exercise's and the tour's step lambdas (`MainWindow.cpp:1409`, `:1489`), the element editor's `contextMenu()` and `selectionChanged()`, and `ElementTabNavigator`'s event filter. Read for EB.6: they reach the factory's and the metadata's invariants (EB.9), and the context menu and the step lambdas push commands, whose rethrow from `Scene::receiveCommand()` is BUILD's (EB.13); the context menu's sub-circuit actions emit signals whose slots are guarded (OPEN-Q, CHILD). `ICController::removeICFile()`, listed here first, is reached only through a guarded lambda | No: EB.9, EB.13 |
 | CREATE | An element's constructor setting its built-in sound (`AudioBox`, `startAudio()`) or reading its metadata (`Buzzer`, every element through `GraphicElement`'s constructor) | Its caller's |
 | TEST-ONLY | `ArduinoCodeGen::generateTestbench()`, which only the tests call | n/a |
 | MCP | A request, inside `BaseHandler::tryCommand()` (`BaseHandler.h:57`) or the processor's own catches. A command pushed there runs its first `redo()` inside `QUndoStack::push()`, so a throw from it crosses QtGui before the catch: UNDO's case | Yes, except through a command |
@@ -144,13 +145,13 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/Scene/ICRegistry.cpp:370` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:368`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:378` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE, UNDO | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO (EB.5) |
 | `App/Scene/Workspace.cpp:293` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Workspace.cpp:374` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Workspace.cpp:398` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Workspace.cpp:481` | `WorkSpace::load()`: a file that is gone or does not open | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Workspace.cpp:490` | `WorkSpace::load()`: a file that is gone or does not open | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Workspace.cpp:732` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
-| `App/Scene/Workspace.cpp:743` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
-| `App/Scene/Workspace.cpp:869` | `WorkSpace::onChildICBlobSaved()`: rethrow (catch at `:866`) | CHILD | — | Q: CHILD (EB.6) |
+| `App/Scene/Workspace.cpp:377` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
+| `App/Scene/Workspace.cpp:401` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
+| `App/Scene/Workspace.cpp:484` | `WorkSpace::load()`: a file that is gone or does not open | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
+| `App/Scene/Workspace.cpp:493` | `WorkSpace::load()`: a file that is gone or does not open | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
+| `App/Scene/Workspace.cpp:735` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
+| `App/Scene/Workspace.cpp:746` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
+| `App/Scene/Workspace.cpp:872` | `WorkSpace::saveChildICBlob()`: rethrow (catch at `:869`); called from `WorkSpace::save()`, whose callers are boundaries (EB.6) | boundaries only | — | B: stays |
 | `App/UI/CircuitExporter.cpp:39` | `renderToPdf()`: an export that cannot be written | boundaries only | E | B: stays |
 | `App/UI/CircuitExporter.cpp:75` | `renderScaledImage()`: an image too large to render | boundaries only | E | B: stays |
 | `App/UI/CircuitExporter.cpp:90` | `renderToImage()`: an image that cannot be written | boundaries only | E | B: stays |
@@ -161,11 +162,12 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/UI/ExportController.cpp:76` | `ExportController::exportToSystemVerilog()`: an export that cannot be written | MCP | E | B: stays |
 | `App/UI/ExportController.cpp:95` | `ExportController::exportToWaveFormFile()`: an export that cannot be written | boundaries only | E | B: stays |
 | `App/UI/ICController.cpp:70` | `ICController::runAsOneStep()`: rethrow (catch at `:67`) | boundaries only | — | B: stays |
-| `App/UI/ICController.cpp:168` | `ICController::removeICFile()`: a file the trash refuses | UI | E | Q: UI (EB.6) |
+| `App/UI/ICController.cpp:168` | `ICController::removeICFile()`: a file the trash refuses; its one caller is the trash button's lambda inside `guardedSlot()` (`MainWindow.cpp:427`) | boundaries only | E | B: stays |
 | `App/UI/ICController.cpp:278` | `ICController::embedSelectedIC()`: rethrow (catch at `:269`) | boundaries only | — | B: stays |
 | `App/UI/ICController.cpp:337` | `ICController::extractSelectedIC()`: rethrow (catch at `:328`) | boundaries only | — | B: stays |
 | `App/UI/ICController.cpp:484` | `ICController::makeSelfContained()`: rethrow (catch at `:475`) | boundaries only | — | B: stays |
 | `App/UI/WorkspaceManager.cpp:310` | `WorkspaceManager::loadPandaFile()`: rethrow (catch at `:304`) | MCP, OPEN-Q | — | Q: OPEN-Q (EB.6) |
+| `App/UI/WorkspaceManager.cpp:358` | `WorkspaceManager::openICInTab()`: rethrow (catch at `:354`), added by EB.6; its callers are guarded (CHILD) | boundaries only | — | B: stays |
 | `App/Wiring/ConnectionSerializer.cpp:40` | `ConnectionSerializer::load()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `App/Wiring/ConnectionSerializer.cpp:50` | `ConnectionSerializer::load()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `MCP/Server/Core/MCPValidator.cpp:291` | `MCPValidator::qjsonToNlohmann()`: translated for its callers (catch at `:290`) | boundaries only | — | B: stays |
@@ -208,14 +210,15 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/Scene/ICRegistry.cpp:123` | `ICRegistry::onFileChanged()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:126`) | Stays: rethrows to its `guardedSlot()` (WATCH) |
 | `App/Scene/ICRegistry.cpp:284` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:286`) | Stays: rethrows to the IC controller's guarded slots |
 | `App/Scene/ICRegistry.cpp:368` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:370`) | Stays: rolls back for its callers, `:123`, `:284` and the extraction |
-| `App/Scene/Workspace.cpp:866` | `WorkSpace::onChildICBlobSaved()` | A target that does not reload: rolled back, the blob put back, rethrown (`:869`) | Q: the rethrow leaves a slot connected straight to the child tab's `icBlobSaved` (`WorkspaceManager.cpp:368`), through Qt's signal dispatch (EB.6) |
+| `App/Scene/Workspace.cpp:869` | `WorkSpace::saveChildICBlob()` | A target that does not reload: rolled back, the blob put back, rethrown (`:872`) | Stays: since EB.6 the child tab's `WorkSpace::save()` calls it directly (`:324`), its callers guarded, instead of through `icBlobSaved` |
 | `App/UI/ICController.cpp:67` | `ICController::runAsOneStep()` | A throw part way through the edits: those applied pushed as one step, rethrown (`:70`) | Stays: rethrows to the IC controller's guarded slots |
 | `App/UI/ICController.cpp:276` | `ICController::embedSelectedIC()` | Anything: the palette refreshed, rethrown (`:271`) | Stays: inside its `guardedSlot()` |
 | `App/UI/ICController.cpp:335` | `ICController::extractSelectedIC()` | Anything: the palette refreshed, rethrown (`:330`) | Stays: inside its `guardedSlot()` |
 | `App/UI/ICController.cpp:482` | `ICController::makeSelfContained()` | Anything: the embedded list refreshed, rethrown (`:477`) | Stays: inside its `guardedSlot()` |
-| `App/UI/WorkspaceManager.cpp:304` | `WorkspaceManager::loadPandaFile()` | A load that fails: the half-loaded tab closed, rethrown (`:310`) | Stays: cleans up for its callers; OPEN-Q's callers have no catch (EB.6) |
-| `App/UI/WorkspaceManager.cpp:622` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
-| `App/UI/WorkspaceManager.cpp:720` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
+| `App/UI/WorkspaceManager.cpp:304` | `WorkspaceManager::loadPandaFile()` | A load that fails: the half-loaded tab closed, rethrown (`:310`) | Stays: cleans up for its callers, OPEN-Q's guarded since EB.6 |
+| `App/UI/WorkspaceManager.cpp:354` | `WorkspaceManager::openICInTab()` | A blob that does not read: the tab closed, rethrown (`:358`), added by EB.6 | Stays: cleans up for its callers, which are guarded (CHILD) |
+| `App/UI/WorkspaceManager.cpp:626` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
+| `App/UI/WorkspaceManager.cpp:724` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
 
 ## `guardedSlot()` uses
 
@@ -268,48 +271,50 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/UI/ICController.cpp:426` | `ICController::makeSelfContained()` | Stays |
 | `App/UI/ICController.cpp:501` | `ICController::addEmbeddedICFromFile()` | Stays |
 | `App/UI/ICController.cpp:532` | `ICController::removeEmbeddedIC()` | Stays |
-| `App/UI/MainWindow.cpp:414` | `MainWindow::setupConnections()`: the palette's add (EB.6) | Stays |
-| `App/UI/MainWindow.cpp:424` | `MainWindow::setupConnections()` | Stays |
-| `App/UI/MainWindow.cpp:454` | `MainWindow::connectSceneAction()`: the Edit menu's scene actions (EB.6) | Stays |
-| `App/UI/MainWindow.cpp:489` | `MainWindow::on_actionExit_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:543` | `MainWindow::on_actionWires_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:553` | `MainWindow::on_actionRotateRight_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:562` | `MainWindow::on_actionRotateLeft_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:581` | `MainWindow::on_actionAbout_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:655` | `MainWindow::on_actionShortcuts_and_Tips_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:662` | `MainWindow::on_actionAboutQt_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:669` | `MainWindow::on_actionReportTranslationError_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:787` | `MainWindow::on_actionSelectAll_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:877` | `MainWindow::on_actionGates_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:914` | `MainWindow::on_actionZoomIn_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:925` | `MainWindow::on_actionZoomOut_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:936` | `MainWindow::on_actionResetZoom_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:947` | `MainWindow::on_actionZoomToFit_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1098` | `MainWindow::on_actionRestart_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1110` | `MainWindow::on_actionFastMode_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1119` | `MainWindow::on_actionWaveform_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1146` | `MainWindow::on_actionLightTheme_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1154` | `MainWindow::on_actionDarkTheme_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1162` | `MainWindow::on_actionSystemTheme_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1182` | `MainWindow::on_actionFlipHorizontally_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1193` | `MainWindow::on_actionFlipVertically_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1204` | `MainWindow::on_actionAlignLeft_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1215` | `MainWindow::on_actionAlignRight_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1226` | `MainWindow::on_actionAlignTop_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1237` | `MainWindow::on_actionAlignBottom_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1248` | `MainWindow::on_actionAlignHorizontalCenter_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1259` | `MainWindow::on_actionAlignVerticalCenter_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1270` | `MainWindow::on_actionDistributeHorizontally_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1281` | `MainWindow::on_actionDistributeVertically_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1302` | `MainWindow::on_actionFullscreen_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1310` | `MainWindow::on_actionMute_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1323` | `MainWindow::on_actionLabelsUnderIcons_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1332` | `MainWindow::on_actionICPreview_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1340` | `MainWindow::on_actionCheckForUpdates_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1348` | `MainWindow::on_actionShowMinimap_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:111` | `MainWindow::MainWindow()`: the scene's request to open a sub-circuit (EB.6) | Stays |
+| `App/UI/MainWindow.cpp:386` | `MainWindow::setupConnections()`: the element editor's Edit Sub-circuit (EB.6) | Stays |
+| `App/UI/MainWindow.cpp:419` | `MainWindow::setupConnections()`: the palette's add (EB.6) | Stays |
+| `App/UI/MainWindow.cpp:429` | `MainWindow::setupConnections()` | Stays |
+| `App/UI/MainWindow.cpp:459` | `MainWindow::connectSceneAction()`: the Edit menu's scene actions (EB.6) | Stays |
+| `App/UI/MainWindow.cpp:494` | `MainWindow::on_actionExit_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:548` | `MainWindow::on_actionWires_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:558` | `MainWindow::on_actionRotateRight_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:567` | `MainWindow::on_actionRotateLeft_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:586` | `MainWindow::on_actionAbout_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:660` | `MainWindow::on_actionShortcuts_and_Tips_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:667` | `MainWindow::on_actionAboutQt_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:674` | `MainWindow::on_actionReportTranslationError_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:792` | `MainWindow::on_actionSelectAll_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:882` | `MainWindow::on_actionGates_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:919` | `MainWindow::on_actionZoomIn_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:930` | `MainWindow::on_actionZoomOut_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:941` | `MainWindow::on_actionResetZoom_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:952` | `MainWindow::on_actionZoomToFit_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1103` | `MainWindow::on_actionRestart_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1115` | `MainWindow::on_actionFastMode_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1124` | `MainWindow::on_actionWaveform_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1151` | `MainWindow::on_actionLightTheme_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1159` | `MainWindow::on_actionDarkTheme_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1167` | `MainWindow::on_actionSystemTheme_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1187` | `MainWindow::on_actionFlipHorizontally_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1198` | `MainWindow::on_actionFlipVertically_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1209` | `MainWindow::on_actionAlignLeft_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1220` | `MainWindow::on_actionAlignRight_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1231` | `MainWindow::on_actionAlignTop_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1242` | `MainWindow::on_actionAlignBottom_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1253` | `MainWindow::on_actionAlignHorizontalCenter_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1264` | `MainWindow::on_actionAlignVerticalCenter_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1275` | `MainWindow::on_actionDistributeHorizontally_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1286` | `MainWindow::on_actionDistributeVertically_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1307` | `MainWindow::on_actionFullscreen_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1315` | `MainWindow::on_actionMute_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1328` | `MainWindow::on_actionLabelsUnderIcons_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1337` | `MainWindow::on_actionICPreview_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1345` | `MainWindow::on_actionCheckForUpdates_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1353` | `MainWindow::on_actionShowMinimap_triggered()` | Stays |
 | `App/UI/WorkspaceManager.cpp:281` | `WorkspaceManager::newTab()` | Stays |
 | `App/UI/WorkspaceManager.cpp:329` | `WorkspaceManager::openPandaFile()` (EB.6) | Stays |
-| `App/UI/WorkspaceManager.cpp:391` | `WorkspaceManager::openFile()` | Stays |
-| `App/UI/WorkspaceManager.cpp:425` | `WorkspaceManager::saveFile()` | Stays |
-| `App/UI/WorkspaceManager.cpp:468` | `WorkspaceManager::saveFileAs()` | Stays |
-| `App/UI/WorkspaceManager.cpp:512` | `WorkspaceManager::reloadFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:395` | `WorkspaceManager::openFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:429` | `WorkspaceManager::saveFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:472` | `WorkspaceManager::saveFileAs()` | Stays |
+| `App/UI/WorkspaceManager.cpp:516` | `WorkspaceManager::reloadFile()` | Stays |
