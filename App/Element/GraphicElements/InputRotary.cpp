@@ -348,22 +348,39 @@ void InputRotary::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void InputRotary::load(QDataStream &stream, SerializationContext &context)
+void InputRotary::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
 {
-    GraphicElement::load(stream, context);
-
     if (!VersionInfo::hasQMapFormat(context.version)) {
         // v1.x–4.0 stored currentPort as a bare int; locked added in v3.1
-        stream >> m_currentPort;
+        int currentPort = m_currentPort;
+        stream >> currentPort;
+        record.trailer.append(currentPort);
 
         if (VersionInfo::hasLockState(context.version)) {
-            stream >> m_locked;
+            bool locked = m_locked;
+            stream >> locked;
+            record.trailer.append(locked);
         }
     }
 
     if (VersionInfo::hasQMapFormat(context.version)) {
         // v4.1+ uses a key-value map
-        QMap<QString, QVariant> map = Serialization::readBoundedMetadata(stream);
+        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
+    }
+}
+
+void InputRotary::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+{
+    if (!VersionInfo::hasQMapFormat(context.version)) {
+        m_currentPort = record.trailer.constFirst().toInt();
+
+        if (VersionInfo::hasLockState(context.version)) {
+            m_locked = record.trailer.at(1).toBool();
+        }
+    }
+
+    if (VersionInfo::hasQMapFormat(context.version)) {
+        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
 
         if (map.contains("currentPort")) {
             m_currentPort = map.value("currentPort").toInt();

@@ -89,7 +89,45 @@ void GraphicElement::save(QDataStream &stream, SerializationOptions options) con
 
 void GraphicElement::load(QDataStream &stream, SerializationContext &context)
 {
+    if (VersionInfo::hasQMapFormat(context.version)) {
+        applyRecord(readRecord(stream, context), context);
+        return;
+    }
+
+    // An older format is loaded field by field, the type's own fields after the base ones, as it always was
     GraphicElementSerializer::load(*this, stream, context);
+    GraphicElementRecord record;
+    record.inputCount = inputSize();
+    record.outputCount = outputSize();
+    readTrailer(stream, context, record);
+    applyTrailer(record, context);
+}
+
+GraphicElementRecord GraphicElement::readRecord(QDataStream &stream, const SerializationContext &context) const
+{
+    GraphicElementRecord record = GraphicElementSerializer::readRecord(*this, stream);
+    readTrailer(stream, context, record);
+    GraphicElementSerializer::validateTrailer(stream);
+    return record;
+}
+
+void GraphicElement::applyRecord(const GraphicElementRecord &record, SerializationContext &context)
+{
+    GraphicElementSerializer::applyRecord(*this, record, context);
+    applyTrailer(record, context);
+}
+
+void GraphicElement::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
+{
+    Q_UNUSED(stream)
+    Q_UNUSED(context)
+    Q_UNUSED(record)
+}
+
+void GraphicElement::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+{
+    Q_UNUSED(record)
+    Q_UNUSED(context)
 }
 
 // ========== save / load ==========
@@ -100,7 +138,7 @@ void GraphicElementSerializer::save(const GraphicElement &element, QDataStream &
 
     // PortableFile streams elide everything the loader either derives or
     // reconstructs from constructor defaults (fresh elements only — see
-    // loadNewFormat's contains() guards). InMemorySnapshot streams write every
+    // applyRecord()'s contains() guards). InMemorySnapshot streams write every
     // field unconditionally: they are loaded back into EXISTING live elements
     // (undo, rollback), where a missing key would silently keep the current
     // value instead of restoring the snapshotted one.
@@ -220,12 +258,15 @@ void GraphicElementSerializer::load(GraphicElement &element, QDataStream &stream
     context.loadedInputKeys.clear();
     context.loadedOutputKeys.clear();
 
-    // Files before 4.1 used a flat sequential binary format; 4.1+ use a keyed QMap
-    // format that tolerates fields being added or reordered in future versions.
-    (!VersionInfo::hasQMapFormat(context.version)) ? loadOldFormat(element, stream, context) : loadNewFormat(element, stream, context);
+    // Files before 4.1 used a flat sequential binary format, read field by field; a keyed QMap (4.1+) goes through
+    // readRecord() and applyRecord() instead, from GraphicElement::load()
+    loadOldFormat(element, stream, context);
+    validatePortCounts(element, element.inputSize(), element.outputSize());
+    settle(element);
+}
 
-    validatePortCounts(element);
-
+void GraphicElementSerializer::settle(GraphicElement &element)
+{
     qCDebug(four) << "Updating port positions.";
     element.updatePortsProperties();
     // Apply the deserialized angle after ports are positioned so any non-rotatable element
@@ -262,9 +303,10 @@ void GraphicElementSerializer::loadOldFormat(GraphicElement &element, QDataStrea
 
 // ========== New format (4.1+) ==========
 
-void GraphicElementSerializer::loadNewFormat(GraphicElement &element, QDataStream &stream, SerializationContext &context)
+GraphicElementRecord GraphicElementSerializer::readRecord(const GraphicElement &element, QDataStream &stream)
 {
-    QMap<QString, QVariant> map = Serialization::readBoundedMetadata(stream);
+    GraphicElementRecord record;
+    record.map = Serialization::readBoundedMetadata(stream);
 
     // Check stream integrity after reading element properties map
     if (stream.status() != QDataStream::Ok) {
@@ -272,16 +314,57 @@ void GraphicElementSerializer::loadNewFormat(GraphicElement &element, QDataStrea
                            QString::number(stream.device()->pos()));
     }
 
+    // Every value that could fail the load is checked here, before any element changes: applyRecord() cannot
+    if (record.map.contains("pos")) {
+        validateFinitePos(record.map.value("pos").toPointF());
+    }
+
+    if (record.map.contains("rotation")) {
+        validateFiniteAngle(record.map.value("rotation").toReal());
+    }
+
+    record.inputs = readPortList(stream, "input ports");
+    record.outputs = readPortList(stream, "output ports");
+    record.appearances = readPortList(stream, "appearances");
+
+    // Unreachable: unlike Serialization::readBoundedMetadata() (which silently `break`s out of
+    // its per-entry loop on a stream error, leaving a bad status for its caller to notice),
+    // readPortList()'s own per-entry loop throws immediately on the same condition -- it can
+    // never return normally with a bad stream status for this redundant check to catch.
+    if (stream.status() != QDataStream::Ok) { // LCOV_EXCL_LINE
+        throw PANDACEPTION("Stream error reading appearances at position %1", // LCOV_EXCL_LINE
+                           QString::number(stream.device()->pos())); // LCOV_EXCL_LINE
+    } // LCOV_EXCL_LINE
+
+    // The counts the ports will have once applied: the loaders add and trim them, as applyRecord() does
+    record.inputCount = loadedPortCount(element.inputSize(), record.inputs.size(), element.minInputSize());
+    record.outputCount = loadedPortCount(element.outputSize(), record.outputs.size(), element.minOutputSize());
+    validatePortCounts(element, record.inputCount, record.outputCount);
+
+    // An appearance is refused by its position when it is past the slots the element has
+    const qsizetype slotCount = element.m_appearance.alternativeAppearances().size();
+    for (qsizetype index = 0; index < record.appearances.size(); ++index) {
+        if (index >= slotCount) {
+            throw PANDACEPTION("Appearance index %1 out of range (size=%2) — stream may be corrupt",
+                               QString::number(index),
+                               QString::number(slotCount));
+        }
+    }
+
+    return record;
+}
+
+void GraphicElementSerializer::applyRecord(GraphicElement &element, const GraphicElementRecord &record, SerializationContext &context)
+{
+    const QMap<QString, QVariant> &map = record.map;
+
+    // The position and the rotation were checked by readRecord()
     if (map.contains("pos")) {
-        const QPointF pos = map.value("pos").toPointF();
-        validateFinitePos(pos);
-        element.setPos(pos);
+        element.setPos(map.value("pos").toPointF());
     }
 
     if (map.contains("rotation")) {
-        const qreal angle = map.value("rotation").toReal();
-        validateFiniteAngle(angle);
-        element.m_orientation.setAngleRaw(angle);
+        element.m_orientation.setAngleRaw(map.value("rotation").toReal());
     }
 
     if (map.contains("label")) {
@@ -314,7 +397,7 @@ void GraphicElementSerializer::loadNewFormat(GraphicElement &element, QDataStrea
 
     // -------------------------------------------
 
-    QList<QMap<QString, QVariant>> inputMap = readPortList(stream, "input ports");
+    const QList<QMap<QString, QVariant>> &inputMap = record.inputs;
 
     int port = 0;
 
@@ -365,7 +448,7 @@ void GraphicElementSerializer::loadNewFormat(GraphicElement &element, QDataStrea
 
     // -------------------------------------------
 
-    QList<QMap<QString, QVariant>> outputMap = readPortList(stream, "output ports");
+    const QList<QMap<QString, QVariant>> &outputMap = record.outputs;
 
     port = 0;
 
@@ -415,26 +498,11 @@ void GraphicElementSerializer::loadNewFormat(GraphicElement &element, QDataStrea
 
     // -------------------------------------------
 
-    QList<QMap<QString, QVariant>> appearancesMap = readPortList(stream, "appearances");
-
-    // Unreachable: unlike Serialization::readBoundedMetadata() (which silently `break`s out of
-    // its per-entry loop on a stream error, leaving a bad status for its caller to notice),
-    // readPortList()'s own per-entry loop throws immediately on the same condition -- it can
-    // never return normally with a bad stream status for this redundant check to catch.
-    if (stream.status() != QDataStream::Ok) { // LCOV_EXCL_LINE
-        throw PANDACEPTION("Stream error reading appearances at position %1", // LCOV_EXCL_LINE
-                           QString::number(stream.device()->pos())); // LCOV_EXCL_LINE
-    } // LCOV_EXCL_LINE
+    const QList<QMap<QString, QVariant>> &appearancesMap = record.appearances;
 
     int index = 0;
 
     for (const auto &entry : std::as_const(appearancesMap)) {
-        if (index >= element.m_appearance.alternativeAppearances().size()) {
-            throw PANDACEPTION("Appearance index %1 out of range (size=%2) — stream may be corrupt",
-                               QString::number(index),
-                               QString::number(element.m_appearance.alternativeAppearances().size()));
-        }
-
         const QString name = entry.value("skinName").toString();
 
         // Slim streams write default (resource) slots as empty maps to keep
@@ -470,6 +538,8 @@ void GraphicElementSerializer::loadNewFormat(GraphicElement &element, QDataStrea
     // Advance the per-element counter so that the next element's fallback serialIds
     // use a different base (only relevant for V4.1.9–V4.3 files lacking serialId keys).
     ++context.nextLocalId;
+
+    settle(element);
 }
 
 // ========== Property loading helpers (old format) ==========
@@ -511,24 +581,34 @@ void GraphicElementSerializer::validateFiniteAngle(const qreal angle)
 /// the bounds: a truth table's key holds exactly the maximum rows and columns, so one more input
 /// reads past it when simulated. An IC is exempt: its bounds and ports come from its definition,
 /// which IC::load() reads after this.
-void GraphicElementSerializer::validatePortCounts(const GraphicElement &element)
+void GraphicElementSerializer::validatePortCounts(const GraphicElement &element, const int inputCount, const int outputCount)
 {
     if (element.elementType() == ElementType::IC) {
         return;
     }
 
-    if (element.inputSize() > element.maxInputSize()) {
+    if (inputCount > element.maxInputSize()) {
         throw PANDACEPTION("%1 with %2 input ports, above its maximum of %3 — stream may be corrupt",
                            element.objectName(),
-                           QString::number(element.inputSize()),
+                           QString::number(inputCount),
                            QString::number(element.maxInputSize()));
     }
 
-    if (element.outputSize() > element.maxOutputSize()) {
+    if (outputCount > element.maxOutputSize()) {
         throw PANDACEPTION("%1 with %2 output ports, above its maximum of %3 — stream may be corrupt",
                            element.objectName(),
-                           QString::number(element.outputSize()),
+                           QString::number(outputCount),
                            QString::number(element.maxOutputSize()));
+    }
+}
+
+/// Rejects a record whose type-specific fields were cut short. readBoundedMetadata() stops at the end of the stream
+/// without reporting it, so the stream's status is the only sign that a snapshot cut inside them was read.
+void GraphicElementSerializer::validateTrailer(const QDataStream &stream)
+{
+    if (stream.status() != QDataStream::Ok) {
+        throw PANDACEPTION("Stream error reading parameters at position %1",
+                           QString::number(stream.device()->pos()));
     }
 }
 

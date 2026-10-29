@@ -58,7 +58,8 @@ public:
     // --- Serialization ---
 
     void save(QDataStream &stream, SerializationOptions options) const override;
-    void load(QDataStream &stream, SerializationContext &context) override;
+    void readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const override;
+    void applyTrailer(const GraphicElementRecord &record, SerializationContext &context) override;
 
 private:
     void updateWirelessColor(Status status);

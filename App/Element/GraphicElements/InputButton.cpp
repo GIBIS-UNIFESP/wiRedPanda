@@ -87,18 +87,29 @@ void InputButton::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void InputButton::load(QDataStream &stream, SerializationContext &context)
+void InputButton::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
 {
-    GraphicElement::load(stream, context);
-
     if ((VersionInfo::hasLockState(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {
         // v3.1–4.0 stored the locked flag as a bare bool
-        stream >> m_locked;
+        bool locked = m_locked;
+        stream >> locked;
+        record.trailer.append(locked);
     }
 
     if (VersionInfo::hasQMapFormat(context.version)) {
         // v4.1+ uses a key-value map
-        QMap<QString, QVariant> map = Serialization::readBoundedMetadata(stream);
+        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
+    }
+}
+
+void InputButton::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+{
+    if ((VersionInfo::hasLockState(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {
+        m_locked = record.trailer.constFirst().toBool();
+    }
+
+    if (VersionInfo::hasQMapFormat(context.version)) {
+        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
 
         if (map.contains("locked")) {
             m_locked = map.value("locked").toBool();

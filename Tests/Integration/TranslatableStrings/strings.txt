@@ -311,6 +311,7 @@ GraphicElementSerializer	Stream error reading %1 count at position %2
 GraphicElementSerializer	Stream error reading %1 entry %2 at position %3
 GraphicElementSerializer	Stream error reading appearances at position %1
 GraphicElementSerializer	Stream error reading element properties at position %1
+GraphicElementSerializer	Stream error reading parameters at position %1
 GraphicsView	Circuit canvas
 GraphicsView	The circuit canvas. Drag elements here from the palette to build a circuit, drag between ports to wire them together, and drag a selection to move it.
 IC	IC
