@@ -5,6 +5,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <new>
+
+#if defined(Q_OS_LINUX)
+#include <sys/resource.h>
+#endif
 
 #include <QDataStream>
 #include <QFile>
@@ -39,11 +44,11 @@
 
 namespace {
 
-/// What qUncompress() warns of a truncated stream: an unexpected zlib error before Qt's fix for QTBUG-150081 (6.11.3,
-/// 6.12.0, and picked to 6.8), corrupted input after it; a distribution may carry the fix into an older Qt.
-QRegularExpression truncatedStreamWarning()
+/// Fails the running test on any warning: the payload's decompression is the project's, which warns of nothing, where
+/// qUncompress() warned of a bad stream and, before Qt 6.11.3 and 6.12.0, reached undefined behaviour on a truncated one.
+void failOnAnyWarning()
 {
-    return QRegularExpression(QStringLiteral(R"(^qUncompress(: Input data is corrupted| unexpected zlib error:  \(-5\))$)"));
+    QTest::failOnWarning(QRegularExpression(QStringLiteral(".*")));
 }
 
 } // namespace
@@ -497,7 +502,7 @@ void TestSerialization::testLegacyUncompressedPayloadLoads()
 void TestSerialization::testImplausibleCompressedSizeRejected()
 {
     // A crafted "compressed" payload whose 4-byte declared uncompressed size is
-    // implausible must be rejected before qUncompress() would allocate that many
+    // implausible must be rejected before its decompression would allocate that many
     // bytes -- the decompression-bomb guard in Serialization::readPayload().
     QByteArray bogus;
     QDataStream writeStream(&bogus, QIODevice::WriteOnly);
@@ -513,6 +518,87 @@ void TestSerialization::testImplausibleCompressedSizeRejected()
         QVERIFY2(!QString(e.what()).isEmpty(), "Exception should provide a meaningful error message");
     }
     QVERIFY2(threw, "Implausible decompressed payload size should be rejected");
+}
+
+void TestSerialization::testEmptyPayloadDeclaringASizeIsRefusedBeforeAllocating()
+{
+    // A payload that is only its size header, declaring 1 GiB, must be refused before the loader allocates that many
+    // bytes. Under an address-space limit that cannot hold the allocation, the allocation throws std::bad_alloc, so
+    // this fails when the check is absent and passes when the loader throws its own error.
+#if defined(Q_OS_LINUX) && !defined(__SANITIZE_ADDRESS__) && !defined(__SANITIZE_THREAD__) && !defined(__SANITIZE_MEMORY__)
+    QFile status(QStringLiteral("/proc/self/status"));
+    QVERIFY(status.open(QIODevice::ReadOnly));
+    quint64 vmSizeKiB = 0;
+    for (const QByteArray &line : status.readAll().split('\n')) {
+        if (line.startsWith("VmSize:")) {
+            vmSizeKiB = line.mid(7).trimmed().split(' ').first().toULongLong();
+        }
+    }
+    QVERIFY(vmSizeKiB > 0);
+
+    // Room for everything the process already maps, and 256 MiB more: well short of the 1 GiB the header declares.
+    rlimit saved{};
+    QVERIFY(getrlimit(RLIMIT_AS, &saved) == 0);
+    rlimit limited = saved;
+    limited.rlim_cur = (static_cast<rlim_t>(vmSizeKiB) * 1024) + (rlim_t{256} << 20);
+    QVERIFY(setrlimit(RLIMIT_AS, &limited) == 0);
+
+    QByteArray header(4, '\0');
+    qToBigEndian(quint32{1u << 30}, header.data());
+    QDataStream stream(header);
+    bool threw = false;
+    bool allocationFailed = false;
+    try {
+        Serialization::readPayload(stream, Versions::Rev100);
+    } catch (const Pandaception &) {
+        threw = true;
+    } catch (const std::bad_alloc &) {
+        allocationFailed = true;
+    }
+    QVERIFY(setrlimit(RLIMIT_AS, &saved) == 0);
+
+    QVERIFY2(!allocationFailed, "the loader allocated the declared size before refusing the empty stream");
+    QVERIFY2(threw, "an empty stream declaring a nonzero size should be rejected");
+#else
+    QSKIP("the address-space limit this checks is Linux-only, and sanitizers reserve more address space than it allows");
+#endif
+}
+
+void TestSerialization::testCompressedPayloadMustFillItsDeclaredSize_data()
+{
+    QTest::addColumn<qint64>("sizeChange");
+    QTest::addColumn<int>("appendedBytes");
+
+    QTest::newRow("header claims a byte more") << qint64{1} << 0;
+    QTest::newRow("header claims a byte less") << qint64{-1} << 0;
+    QTest::newRow("a byte follows the stream") << qint64{0} << 1;
+}
+
+void TestSerialization::testCompressedPayloadMustFillItsDeclaredSize()
+{
+    // qCompress() writes the payload's exact size before its stream, and nothing after the stream; a stream that does
+    // not fill exactly that size, or that is followed by bytes, is rejected
+    QFETCH(qint64, sizeChange);
+    QFETCH(int, appendedBytes);
+    const QByteArray payload(1000, 'x');
+    QByteArray compressed = qCompress(payload);
+    qToBigEndian(static_cast<quint32>(payload.size() + sizeChange), compressed.data());
+    compressed.append(QByteArray(appendedBytes, 'x'));
+    failOnAnyWarning();
+
+    QDataStream stream(compressed);
+    QVERIFY_THROWS_EXCEPTION(Pandaception, Serialization::readPayload(stream, Versions::Rev100));
+}
+
+void TestSerialization::testCompressedPayloadRoundTrips()
+{
+    // What qCompress() writes, the empty payload (its size header alone) among it, reads back as it was
+    failOnAnyWarning();
+    for (const QByteArray &payload : {QByteArray(), QByteArray("a"), QByteArray(100000, 'x')}) {
+        const QByteArray compressed = qCompress(payload);
+        QDataStream stream(compressed);
+        QCOMPARE(Serialization::readPayload(stream, Versions::Rev100), payload);
+    }
 }
 
 void TestSerialization::testSlimFormatElidesDefaults()
@@ -744,20 +830,13 @@ void TestSerialization::testCorruptedStream()
     data.resize(data.size() / 2);
 
     // Try to load - should handle gracefully or throw (not crash)
+    // The compressed payload ends before its stream does, so the load throws
     WorkSpace workspace2;
-    bool errorHandled = false;
-    QTest::ignoreMessage(QtWarningMsg, truncatedStreamWarning());
-    try {
-        QDataStream stream(data);
-        QVersionNumber version = Serialization::readPandaHeader(stream);
-        workspace2.load(stream, version, {});
-        // Check if stream detected error
-        errorHandled = (stream.status() != QDataStream::Ok);
-    } catch (const std::exception &) {
-        errorHandled = true;  // Exception is acceptable for corrupted stream
-    }
-
-    QVERIFY2(errorHandled, "Corrupted stream should be detected");
+    failOnAnyWarning();
+    QDataStream stream(data);
+    const QVersionNumber version = Serialization::readPandaHeader(stream);
+    QVERIFY_THROWS_EXCEPTION(Pandaception, workspace2.load(stream, version, {}));
+    QVERIFY(workspace2.scene()->elements().isEmpty());
 }
 
 // ============================================================================
@@ -1216,19 +1295,11 @@ void TestSerialization::testTruncatedFileRecovery()
     // Truncate to 70% of the file: the compressed payload is cut, so decompression fails before any record is read
     QByteArray truncatedData = fullData.left(fullData.size() * 7 / 10);
 
-    // Try to load truncated data - should fail gracefully
+    // The compressed payload ends before its stream does, so the load throws and adds nothing
     WorkSpace workspace2;
-    QTest::ignoreMessage(QtWarningMsg, truncatedStreamWarning());
-    try {
-        loadFromMemory(workspace2, truncatedData);
-        // If we get here, load succeeded despite truncation -- it must not have fabricated
-        // elements beyond the 2 that were actually saved.
-        QVERIFY2(workspace2.scene()->elements().size() <= 2,
-                 "A load that survives truncation must not exceed the originally saved element count");
-    } catch (const std::exception &e) {
-        // Expected behavior for corrupted file - exception provides clear error
-        QVERIFY2(!QString(e.what()).isEmpty(), "Exception should explain why the file is truncated");
-    }
+    failOnAnyWarning();
+    QVERIFY_THROWS_EXCEPTION(Pandaception, loadFromMemory(workspace2, truncatedData));
+    QVERIFY(workspace2.scene()->elements().isEmpty());
 }
 
 void TestSerialization::testInvalidUTF8InLabels()

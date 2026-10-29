@@ -25,6 +25,7 @@ Compiled binaries for Windows, Linux and macOS are available on the [releases pa
 - CMake 3.27+
 - Qt 6.8+ (with Multimedia, Svg modules)
 - C++ compiler with C++20 support
+- zlib: the system's on Linux and macOS (`zlib1g-dev` on Debian and Ubuntu), built from source on Windows and WebAssembly
 - Ninja build system:
   - Windows: `choco install ninja` or `scoop install ninja`
   - Linux: `apt install ninja-build` or `yum install ninja-build`

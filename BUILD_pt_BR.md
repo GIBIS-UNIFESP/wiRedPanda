@@ -22,7 +22,7 @@ não precisa ser tão novo.
 
 ```bash
 sudo apt-get update
-sudo apt-get install build-essential libgl1-mesa-dev libpulse-dev git python3 python3-pip python3-venv \
+sudo apt-get install build-essential zlib1g-dev libgl1-mesa-dev libpulse-dev git python3 python3-pip python3-venv \
     libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxkbcommon-x11-0 \
     libxrandr2 libwayland-cursor0 libwayland-egl1 -y
 python3 -m venv ~/venv
@@ -32,9 +32,10 @@ PATH=~/venv/bin:~/Qt/6.12.1/gcc_64/bin:$PATH
 export PATH
 ```
 
-Os pacotes `libxcb-*`, `libxkbcommon-x11-0`, `libxrandr2` e `libwayland-*` são os que os plugins de plataforma X11 e Wayland
-do Qt e seu backend multimídia carregam em tempo de execução; uma instalação de desktop normalmente já os tem. Em
-outras distribuições, instale os equivalentes com o seu gerenciador de pacotes e depois execute as cinco últimas linhas.
+`zlib1g-dev` são os cabeçalhos do zlib, com os quais o wiRedPanda lê seus arquivos. Os pacotes `libxcb-*`,
+`libxkbcommon-x11-0`, `libxrandr2` e `libwayland-*` são os que os plugins de plataforma X11 e Wayland do Qt e seu
+backend multimídia carregam em tempo de execução; uma instalação de desktop normalmente já os tem. Em outras
+distribuições, instale os equivalentes com o seu gerenciador de pacotes e depois execute as cinco últimas linhas.
 
 * macOS (com as ferramentas de linha de comando do Xcode: `xcode-select --install`)
 
@@ -53,9 +54,9 @@ também funcionam. Debian 12 e Ubuntu 22.04 e 24.04 trazem um Qt mais antigo.
 
 ```bash
 # Debian 13, Ubuntu 26.04
-sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-multimedia-dev qt6-svg-dev
+sudo apt install build-essential cmake ninja-build zlib1g-dev qt6-base-dev qt6-multimedia-dev qt6-svg-dev
 # Fedora
-sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtmultimedia-devel qt6-qtsvg-devel
+sudo dnf install gcc-c++ cmake ninja-build zlib-ng-compat-devel qt6-qtbase-devel qt6-qtmultimedia-devel qt6-qtsvg-devel
 # Baseado em Arch Linux
 sudo pacman -S base-devel cmake ninja qt6-base qt6-multimedia qt6-svg
 # macOS, com Homebrew

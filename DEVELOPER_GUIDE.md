@@ -81,7 +81,7 @@ The project is maintained by [GIBIS-UNIFESP](https://github.com/GIBIS-UNIFESP) a
 | Tests           | Qt Test Framework + CTest            |
 | CI/CD           | GitHub Actions                       |
 | Crash Reporting | Sentry (Crashpad/Breakpad)           |
-| Dependencies    | nlohmann/json, json-schema-validator |
+| Dependencies    | nlohmann/json, json-schema-validator, zlib |
 | i18n            | Qt Linguist / Weblate                |
 
 ---
@@ -124,7 +124,7 @@ Linux). Then the tools:
 
 ```bash
 # Debian and Ubuntu (CMake 3.27 or later: pip install cmake, as BUILD.md's recipe does, unless the distribution's cmake is that new)
-sudo apt install build-essential ninja-build ccache mold
+sudo apt install build-essential zlib1g-dev ninja-build ccache mold
 # Arch Linux
 sudo pacman -S base-devel cmake ninja ccache mold
 # macOS
