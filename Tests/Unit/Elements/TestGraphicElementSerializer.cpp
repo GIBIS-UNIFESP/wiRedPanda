@@ -170,7 +170,7 @@ void TestGraphicElementSerializer::testLoadOldFormatDrainsUnusedPriorityField()
     QCOMPARE(readStream.status(), QDataStream::Ok);
 }
 
-void TestGraphicElementSerializer::testLoadNewFormatPropertiesStreamErrorThrows()
+void TestGraphicElementSerializer::testReadRecordPropertiesStreamErrorThrows()
 {
     And gate;
 
@@ -188,14 +188,14 @@ void TestGraphicElementSerializer::testLoadNewFormatPropertiesStreamErrorThrows(
     QDataStream readStream(data);
     bool threw = false;
     try {
-        GraphicElementSerializer::loadNewFormat(gate, readStream, context);
+        gate.readRecord(readStream, context);
     } catch (const Pandaception &) {
         threw = true;
     }
     QVERIFY2(threw, "a truncated properties map must fail, not silently proceed with a partial map");
 }
 
-void TestGraphicElementSerializer::testLoadNewFormatAppearanceIndexOutOfRangeThrows()
+void TestGraphicElementSerializer::testReadRecordAppearanceIndexOutOfRangeThrows()
 {
     // Line has exactly 1 appearance slot; declare 2 entries in the stream.
     Line line;
@@ -216,11 +216,61 @@ void TestGraphicElementSerializer::testLoadNewFormatAppearanceIndexOutOfRangeThr
     QDataStream readStream(data);
     bool threw = false;
     try {
-        GraphicElementSerializer::loadNewFormat(line, readStream, context);
+        line.readRecord(readStream, context);
     } catch (const Pandaception &) {
         threw = true;
     }
     QVERIFY2(threw, "more appearance entries than the element's own slot count must be rejected");
+}
+
+void TestGraphicElementSerializer::testReadRecordDemuxPortCountMismatchThrows()
+{
+    // Two outputs take one select line, so a Demux needs two inputs. A record with three is refused by the read itself,
+    // before any live port changes; the same record with two inputs reads.
+    Demux demux;
+    const int inputsBefore = demux.inputSize();
+
+    QByteArray data;
+    QDataStream writeStream(&data, QIODevice::WriteOnly);
+    writeStream << quint32(0); // properties map: empty
+    writeStream << quint32(3); // input ports: three, where two are expected
+    for (int i = 0; i < 3; ++i) {
+        writeStream << quint32(0); // each input entry is itself an (empty) metadata map
+    }
+    writeStream << quint32(2); // output ports: two
+    for (int i = 0; i < 2; ++i) {
+        writeStream << quint32(0);
+    }
+    writeStream << quint32(0); // appearances: none
+
+    QHash<quint64, Port *> portMap;
+    SerializationContext context = {portMap, FormatRev::current, SerializationPurpose::PortableFile};
+
+    QDataStream readStream(data);
+    bool threw = false;
+    try {
+        demux.readRecord(readStream, context);
+    } catch (const Pandaception &) {
+        threw = true;
+    }
+    QVERIFY2(threw, "a Demux with an input count its outputs do not need must be refused");
+    QCOMPARE(demux.inputSize(), inputsBefore);
+
+    QByteArray valid;
+    QDataStream validStream(&valid, QIODevice::WriteOnly);
+    validStream << quint32(0); // properties map: empty
+    validStream << quint32(2); // input ports: two
+    for (int i = 0; i < 2; ++i) {
+        validStream << quint32(0);
+    }
+    validStream << quint32(2); // output ports: two
+    for (int i = 0; i < 2; ++i) {
+        validStream << quint32(0);
+    }
+    validStream << quint32(0); // appearances: none
+
+    QDataStream validReadStream(valid);
+    QVERIFY_THROWS_NO_EXCEPTION(demux.readRecord(validReadStream, context));
 }
 
 void TestGraphicElementSerializer::testLoadInputPortsImplausibleCountThrows()

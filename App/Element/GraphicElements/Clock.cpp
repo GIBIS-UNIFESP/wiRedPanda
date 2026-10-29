@@ -131,10 +131,8 @@ void Clock::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void Clock::load(QDataStream &stream, SerializationContext &context)
+void Clock::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
 {
-    GraphicElement::load(stream, context);
-
     if (!VersionInfo::hasClock(context.version)) {
         // Clock serialization was introduced in v1.1; nothing to read in earlier files
         return;
@@ -143,16 +141,37 @@ void Clock::load(QDataStream &stream, SerializationContext &context)
     if (!VersionInfo::hasQMapFormat(context.version)) {
         // v1.1–4.0 stored frequency as a bare float; locked state added in v3.1
         float freq; stream >> freq;
-        setFrequency(static_cast<double>(freq));
+        record.trailer.append(freq);
 
         if (VersionInfo::hasLockState(context.version)) {
-            stream >> m_locked;
+            bool locked = m_locked;
+            stream >> locked;
+            record.trailer.append(locked);
         }
     }
 
     if (VersionInfo::hasQMapFormat(context.version)) {
         // v4.1+ uses a key-value map so new properties can be added without breaking old files
-        QMap<QString, QVariant> map = Serialization::readBoundedMetadata(stream);
+        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
+    }
+}
+
+void Clock::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+{
+    if (!VersionInfo::hasClock(context.version)) {
+        return;
+    }
+
+    if (!VersionInfo::hasQMapFormat(context.version)) {
+        setFrequency(static_cast<double>(record.trailer.constFirst().toFloat()));
+
+        if (VersionInfo::hasLockState(context.version)) {
+            m_locked = record.trailer.at(1).toBool();
+        }
+    }
+
+    if (VersionInfo::hasQMapFormat(context.version)) {
+        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
 
         if (map.contains("frequency")) {
             setFrequency(map.value("frequency").toDouble());
