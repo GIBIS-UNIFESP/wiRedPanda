@@ -26,6 +26,7 @@
 #include "App/Core/SimulationHost.h"
 #include "App/Scene/ClipboardManager.h"
 #include "App/Scene/ConnectionManager.h"
+#include "App/Scene/DragPreview.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/InlineLabelEditor.h"
 #include "App/Scene/PropertyShortcutHandler.h"
@@ -38,6 +39,7 @@
 
 class GraphicElement;
 class GraphicsView;
+class QGraphicsPixmapItem;
 class IC;
 class ItemWithId;
 class Connection;
@@ -280,6 +282,10 @@ public:
     /// Returns the clipboard manager that handles copy, cut, paste and clone-drag.
     ClipboardManager *clipboardManager() { return &m_clipboardManager; }
 
+    /// Turns on or off the drag picture's render: while on, drawBackground() paints neither the background nor the grid,
+    /// so the picture holds the selection alone and not an opaque tile of the scene.
+    void setDragPictureRendering(bool rendering) { m_dragPictureRendering = rendering; }
+
     // --- Property Shortcut Handler ---
 
     /// Returns the handler for keyboard shortcuts that cycle element properties.
@@ -496,6 +502,8 @@ protected:
     /// \reimp
     void dragMoveEvent(QGraphicsSceneDragDropEvent *event) override;
     /// \reimp
+    void dragLeaveEvent(QGraphicsSceneDragDropEvent *event) override;
+    /// \reimp
     void dropEvent(QGraphicsSceneDragDropEvent *event) override;
     /// \reimp
     void keyPressEvent(QKeyEvent *event) override;
@@ -590,6 +598,9 @@ private:
     // reapplied lazily in drawBackground() (see its comment) rather than eagerly.
     bool m_visibilityDirty = false;
 
+    // Set by setDragPictureRendering() around a drag picture's render, which draws items alone (see drawBackground()).
+    bool m_dragPictureRendering = false;
+
     // Backing cache for cachedCircuitBoundingRect(); mutable since the accessor is const.
     // Set dirty by setPropertyUpdateRequired(), the same chokepoint every structural/
     // positional edit already funnels through.
@@ -614,6 +625,20 @@ private:
 
     // Drag-and-drop payload decoding (delegated to SceneDropHandler)
     SceneDropHandler m_dropHandler = SceneDropHandler(this);
+
+    /// The current in-process drag's picture, where the drop will put what it shows (see DragPreview); null while no
+    /// such drag is over the scene.
+    QGraphicsPixmapItem *m_dragGhost = nullptr;
+    /// The picture the ghost shows, and where the drop puts it: the palette's, or an IC's, which the scene builds.
+    DragPreview::Picture m_dragGhostPicture;
+    /// Set when the drag's picture is refused, so that the drag's moves do not ask for it again.
+    bool m_dragGhostRefused = false;
+
+    /// Shows the current drag's picture where a drop at \a scenePos would put it, creating it on the drag's first
+    /// event over the scene; a drag from another process has none.
+    void showDragGhost(QPointF scenePos, const QMimeData *mimeData);
+    /// Removes the drag's picture, when the drag leaves the scene or drops.
+    void hideDragGhost();
 
     // On-canvas inline label rename/edit (delegated to InlineLabelEditor)
     InlineLabelEditor m_inlineLabelEditor = InlineLabelEditor(this);

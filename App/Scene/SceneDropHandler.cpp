@@ -5,8 +5,11 @@
 
 #include <memory>
 
+#include <QGraphicsScene>
 #include <QGraphicsSceneDragDropEvent>
 #include <QMimeData>
+#include <QPainter>
+#include <QPixmap>
 #include <QtGlobal>
 
 #include "App/Core/Common.h"
@@ -36,23 +39,33 @@ bool SceneDropHandler::isSupportedDropFormat(const QMimeData *mimeData)
            || formats.contains(MimeType::CloneDrag);
 }
 
-void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
+namespace {
+
+/// The palette's payload in \a mimeData, read from the newer format when it has it, else from the legacy one.
+DragDropPayload readNewElementPayload(const QMimeData *mimeData)
 {
     // Both MIME types carry the same payload; the newer format has a namespaced key
     QByteArray itemData;
 
-    if (event->mimeData()->hasFormat(MimeType::DragDropLegacy)) {
-        itemData = event->mimeData()->data(MimeType::DragDropLegacy);
+    if (mimeData->hasFormat(MimeType::DragDropLegacy)) {
+        itemData = mimeData->data(MimeType::DragDropLegacy);
     }
 
-    if (event->mimeData()->hasFormat(MimeType::DragDrop)) {
-        itemData = event->mimeData()->data(MimeType::DragDrop);
+    if (mimeData->hasFormat(MimeType::DragDrop)) {
+        itemData = mimeData->data(MimeType::DragDrop);
     }
 
     QDataStream stream(&itemData, QIODevice::ReadOnly);
     Serialization::readPandaHeader(stream);
 
-    const auto payload = readDragDropPayload(stream);
+    return readDragDropPayload(stream);
+}
+
+} // namespace
+
+void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
+{
+    const auto payload = readNewElementPayload(event->mimeData());
 
     // Subtract the drag offset so the element lands under the original grab point
     QPointF pos = event->scenePos() - payload.offset;
@@ -84,6 +97,43 @@ void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
     qCDebug(zero) << "Adjusting the position of the element.";
     raw->setPos(GraphicElement::snapToGrid(pos));
     m_scene->resizeScene();
+}
+
+DragPreview::Picture SceneDropHandler::previewPicture(const QMimeData *mimeData)
+{
+    const auto payload = readNewElementPayload(mimeData);
+    if (payload.type != ElementType::IC) {
+        return {};
+    }
+
+    // Built and loaded as the drop builds and loads it, so the picture is the IC the drop puts down, ports included.
+    // An IC that no longer loads is refused here, and the drop reports it where it lands
+    std::unique_ptr<GraphicElement> element(ElementFactory::buildElement(payload.type));
+    try {
+        if (payload.isEmbedded) {
+            if (!m_scene->icRegistry()->initEmbeddedIC(static_cast<IC *>(element.get()), payload.blobName)) {
+                return {};
+            }
+        } else {
+            element->loadFromDrop(payload.icFileName, m_scene->contextDir());
+        }
+    } catch (const Pandaception &) {
+        return {};
+    }
+
+    element->setPos(QPointF());
+    const QRectF bounds = element->sceneBoundingRect();
+    QGraphicsScene preview;
+    preview.addItem(element.release());
+
+    QPixmap pixmap(bounds.size().toSize());
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    preview.render(&painter, QRectF(), bounds);
+    painter.end();
+
+    return {pixmap, QPointF(payload.offset), bounds.topLeft()};
 }
 
 void SceneDropHandler::handleCloneDrag(QGraphicsSceneDragDropEvent *event)
