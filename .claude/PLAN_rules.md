@@ -130,7 +130,7 @@ was ever finished.
   compiling each source alone, outside a unity batch and without the precompiled header, which CI's Build workflow
   does on every C++ change in its no-unity/PCH job, as do the sanitizer builds when they run (`CLAUDE.md`, "Building
   and testing"; the user's words of 2026-11-01, "doesnt ci already handles that too?"). The commits before the tip
-  are not checked one by one (the user's word of 2026-10-23). The push runs CI, which covers Qt 6.8 and 6.9, the
+  are not checked one by one (the user's word of 2026-10-23). The push runs CI, which covers Qt 6.8 and 6.12, the
   sanitizers and Apple clang, and a plan lands only on a green run. On `gpu-canvas` each phase was written without
   building it and built at its gate, which then found what the writing had missed: a debug gate passed a null
   dereference that GCC reports only at `-O2`, Qt 6.7.3's defects showed only once a gate ran it, and includes that a

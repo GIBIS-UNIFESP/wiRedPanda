@@ -105,6 +105,15 @@ void TestUpdateChecker::testReleaseAssetKey()
     QVERIFY(releaseAssetKey("BeOS", "x86_64").isEmpty());
 }
 
+void TestUpdateChecker::testMacOsFloor()
+{
+    // The floor is 14.4, the build's CMAKE_OSX_DEPLOYMENT_TARGET: no release is offered on an older macOS.
+    QVERIFY(!macOsMeetsFloor(QOperatingSystemVersion(QOperatingSystemVersion::MacOS, 13, 7)));
+    QVERIFY(!macOsMeetsFloor(QOperatingSystemVersion(QOperatingSystemVersion::MacOS, 14, 3)));
+    QVERIFY(macOsMeetsFloor(QOperatingSystemVersion(QOperatingSystemVersion::MacOS, 14, 4)));
+    QVERIFY(macOsMeetsFloor(QOperatingSystemVersion(QOperatingSystemVersion::MacOS, 15, 0)));
+}
+
 void TestUpdateChecker::testSafeGitHubUrl()
 {
     // Regression: a download URL from the (response-controlled) release data was used for a
