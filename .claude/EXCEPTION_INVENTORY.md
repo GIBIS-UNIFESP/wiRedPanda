@@ -173,6 +173,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/UI/ICController.cpp:337` | `ICController::extractSelectedIC()`: rethrow (catch at `:342`) | boundaries only | — | B: stays |
 | `App/UI/ICController.cpp:484` | `ICController::makeSelfContained()`: rethrow (catch at `:491`) | boundaries only | — | B: stays |
 | `App/UI/WorkspaceManager.cpp:310` | `WorkspaceManager::loadPandaFile()`: rethrow (catch at `:305`) | MCP, OPEN-Q | — | Q: OPEN-Q (EB.6) |
+| `App/UI/WorkspaceManager.cpp:358` | `WorkspaceManager::openICInTab()`: rethrow (catch at `:361`), added by EB.6; its callers are guarded (CHILD) | boundaries only | — | B: stays |
 | `App/Wiring/ConnectionSerializer.cpp:40` | `ConnectionSerializer::load()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `App/Wiring/ConnectionSerializer.cpp:50` | `ConnectionSerializer::load()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `MCP/Server/Core/MCPValidator.cpp:291` | `MCPValidator::qjsonToNlohmann()`: translated for its callers (catch at `:290`) | boundaries only | — | B: stays |
@@ -209,8 +210,9 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/UI/ICController.cpp:335` | `ICController::extractSelectedIC()` | Anything: the palette refreshed, rethrown (`:344`) | Stays: inside its `guardedSlot()` |
 | `App/UI/ICController.cpp:482` | `ICController::makeSelfContained()` | Anything: the embedded list refreshed, rethrown (`:493`) | Stays: inside its `guardedSlot()` |
 | `App/UI/WorkspaceManager.cpp:304` | `WorkspaceManager::loadPandaFile()` | A load that fails: the half-loaded tab closed, rethrown (`:317`) | Stays: cleans up for its callers, OPEN-Q's guarded since EB.6 |
-| `App/UI/WorkspaceManager.cpp:619` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
-| `App/UI/WorkspaceManager.cpp:717` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
+| `App/UI/WorkspaceManager.cpp:354` | `WorkspaceManager::openICInTab()` | A blob that does not read: the tab closed, the parent shown again, rethrown (`:369`), added by EB.6 | Stays: cleans up for its callers, which are guarded (CHILD) |
+| `App/UI/WorkspaceManager.cpp:626` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
+| `App/UI/WorkspaceManager.cpp:724` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
 | `MCP/Server/Core/MCPProcessor.cpp:398` | `MCPProcessor::processCommand()` | Any `std::exception` from a request's handler: an error response | Stays: MCP's boundary |
 | `MCP/Server/Core/MCPProcessor.cpp:401` | `MCPProcessor::processCommand()` | Anything else: an error response | Stays: MCP's boundary |
 | `MCP/Server/Core/MCPValidator.cpp:58` | `MCPValidator::loadSchema()` | The schema's JSON parse error: `false` | Stays: a fallback |
@@ -285,48 +287,50 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/UI/ICController.cpp:426` | `ICController::makeSelfContained()` | Stays |
 | `App/UI/ICController.cpp:501` | `ICController::addEmbeddedICFromFile()` | Stays |
 | `App/UI/ICController.cpp:532` | `ICController::removeEmbeddedIC()` | Stays |
-| `App/UI/MainWindow.cpp:414` | `MainWindow::setupConnections()`: the palette's add (EB.6) | Stays |
-| `App/UI/MainWindow.cpp:424` | `MainWindow::setupConnections()` | Stays |
-| `App/UI/MainWindow.cpp:454` | `MainWindow::connectSceneAction()`: the Edit menu's scene actions (EB.6) | Stays |
-| `App/UI/MainWindow.cpp:489` | `MainWindow::on_actionExit_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:543` | `MainWindow::on_actionWires_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:553` | `MainWindow::on_actionRotateRight_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:562` | `MainWindow::on_actionRotateLeft_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:581` | `MainWindow::on_actionAbout_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:655` | `MainWindow::on_actionShortcuts_and_Tips_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:662` | `MainWindow::on_actionAboutQt_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:669` | `MainWindow::on_actionReportTranslationError_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:787` | `MainWindow::on_actionSelectAll_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:877` | `MainWindow::on_actionGates_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:914` | `MainWindow::on_actionZoomIn_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:925` | `MainWindow::on_actionZoomOut_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:936` | `MainWindow::on_actionResetZoom_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:947` | `MainWindow::on_actionZoomToFit_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1098` | `MainWindow::on_actionRestart_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1110` | `MainWindow::on_actionFastMode_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1119` | `MainWindow::on_actionWaveform_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1146` | `MainWindow::on_actionLightTheme_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1154` | `MainWindow::on_actionDarkTheme_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1162` | `MainWindow::on_actionSystemTheme_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1182` | `MainWindow::on_actionFlipHorizontally_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1193` | `MainWindow::on_actionFlipVertically_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1204` | `MainWindow::on_actionAlignLeft_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1215` | `MainWindow::on_actionAlignRight_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1226` | `MainWindow::on_actionAlignTop_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1237` | `MainWindow::on_actionAlignBottom_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1248` | `MainWindow::on_actionAlignHorizontalCenter_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1259` | `MainWindow::on_actionAlignVerticalCenter_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1270` | `MainWindow::on_actionDistributeHorizontally_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1281` | `MainWindow::on_actionDistributeVertically_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1302` | `MainWindow::on_actionFullscreen_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1310` | `MainWindow::on_actionMute_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1323` | `MainWindow::on_actionLabelsUnderIcons_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1332` | `MainWindow::on_actionICPreview_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1340` | `MainWindow::on_actionCheckForUpdates_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1348` | `MainWindow::on_actionShowMinimap_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:111` | `MainWindow::MainWindow()`: the scene's request to open a sub-circuit (EB.6) | Stays |
+| `App/UI/MainWindow.cpp:386` | `MainWindow::setupConnections()`: the element editor's Edit Sub-circuit (EB.6) | Stays |
+| `App/UI/MainWindow.cpp:419` | `MainWindow::setupConnections()`: the palette's add (EB.6) | Stays |
+| `App/UI/MainWindow.cpp:429` | `MainWindow::setupConnections()` | Stays |
+| `App/UI/MainWindow.cpp:459` | `MainWindow::connectSceneAction()`: the Edit menu's scene actions (EB.6) | Stays |
+| `App/UI/MainWindow.cpp:494` | `MainWindow::on_actionExit_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:548` | `MainWindow::on_actionWires_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:558` | `MainWindow::on_actionRotateRight_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:567` | `MainWindow::on_actionRotateLeft_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:586` | `MainWindow::on_actionAbout_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:660` | `MainWindow::on_actionShortcuts_and_Tips_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:667` | `MainWindow::on_actionAboutQt_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:674` | `MainWindow::on_actionReportTranslationError_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:792` | `MainWindow::on_actionSelectAll_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:882` | `MainWindow::on_actionGates_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:919` | `MainWindow::on_actionZoomIn_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:930` | `MainWindow::on_actionZoomOut_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:941` | `MainWindow::on_actionResetZoom_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:952` | `MainWindow::on_actionZoomToFit_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1103` | `MainWindow::on_actionRestart_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1115` | `MainWindow::on_actionFastMode_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1124` | `MainWindow::on_actionWaveform_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1151` | `MainWindow::on_actionLightTheme_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1159` | `MainWindow::on_actionDarkTheme_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1167` | `MainWindow::on_actionSystemTheme_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1187` | `MainWindow::on_actionFlipHorizontally_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1198` | `MainWindow::on_actionFlipVertically_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1209` | `MainWindow::on_actionAlignLeft_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1220` | `MainWindow::on_actionAlignRight_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1231` | `MainWindow::on_actionAlignTop_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1242` | `MainWindow::on_actionAlignBottom_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1253` | `MainWindow::on_actionAlignHorizontalCenter_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1264` | `MainWindow::on_actionAlignVerticalCenter_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1275` | `MainWindow::on_actionDistributeHorizontally_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1286` | `MainWindow::on_actionDistributeVertically_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1307` | `MainWindow::on_actionFullscreen_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1315` | `MainWindow::on_actionMute_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1328` | `MainWindow::on_actionLabelsUnderIcons_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1337` | `MainWindow::on_actionICPreview_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1345` | `MainWindow::on_actionCheckForUpdates_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1353` | `MainWindow::on_actionShowMinimap_triggered()` | Stays |
 | `App/UI/WorkspaceManager.cpp:281` | `WorkspaceManager::newTab()` | Stays |
 | `App/UI/WorkspaceManager.cpp:329` | `WorkspaceManager::openPandaFile()` (EB.6) | Stays |
-| `App/UI/WorkspaceManager.cpp:388` | `WorkspaceManager::openFile()` | Stays |
-| `App/UI/WorkspaceManager.cpp:422` | `WorkspaceManager::saveFile()` | Stays |
-| `App/UI/WorkspaceManager.cpp:465` | `WorkspaceManager::saveFileAs()` | Stays |
-| `App/UI/WorkspaceManager.cpp:509` | `WorkspaceManager::reloadFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:395` | `WorkspaceManager::openFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:429` | `WorkspaceManager::saveFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:472` | `WorkspaceManager::saveFileAs()` | Stays |
+| `App/UI/WorkspaceManager.cpp:516` | `WorkspaceManager::reloadFile()` | Stays |
