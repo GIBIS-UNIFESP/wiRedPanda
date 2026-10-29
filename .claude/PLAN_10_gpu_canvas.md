@@ -411,7 +411,7 @@ user's choice between workable options).
 | Risk | Mitigation |
 |---|---|
 | The macOS GPU path is the default, but its speed is unmeasured | The startup probe and the CPU fallback; parity renders on the hosted runners' paravirtual Metal device; the crash tags |
-| A Qt minor release changes `QRhi`, or a distribution's Qt update breaks a private-API binary (mostly AUR) | All `QRhi` code in one target; CI on 6.8 and 6.9; an AUR `pkgrel` bump on Qt updates; bundled releases unaffected |
+| A Qt minor release changes `QRhi`, or a distribution's Qt update breaks a private-API binary (mostly AUR) | All `QRhi` code in one target; CI on 6.8 and 6.12; an AUR `pkgrel` bump on Qt updates; bundled releases unaffected |
 | Driver differences across platforms | Parity renders on llvmpipe and Metal; a manual pass |
 | Atlas churn when zooming with many custom bodies | The per-frame budget, the previous level scaled meanwhile, least-recently-used eviction |
 | A change that does not reach the mirror draws stale | The mirror follows plan 9's one change funnel; a dirty-marking test per kind of change and a from-scratch comparison |

@@ -65,6 +65,12 @@ QString releaseAssetKeyForThisBuild()
     return releaseAssetKey(currentPlatform(), QSysInfo::buildCpuArchitecture()); // "x86_64" / "arm64"
 }
 
+bool macOsMeetsFloor(const QOperatingSystemVersion &version)
+{
+    // 14.4 is CMAKE_OSX_DEPLOYMENT_TARGET in CMakeLists.txt: the DMG does not start on an older macOS
+    return version.majorVersion() > 14 || (version.majorVersion() == 14 && version.minorVersion() >= 4);
+}
+
 bool shouldOfferUpdate(const QString &tagName, const QVersionNumber &currentVersion, const QString &skippedVersion)
 {
     const QVersionNumber latest = QVersionNumber::fromString(tagName).normalized();
@@ -159,6 +165,10 @@ void UpdateChecker::onReplyFinished(QNetworkReply *reply)
 
     const QString version = doc.object().value("version").toString();
     if (!shouldOfferUpdate(version, AppVersion::current, Settings::updateCheckSkippedVersion())) {
+        return;
+    }
+    // The macOS DMG does not start below the build's deployment target, so no release is offered there
+    if (currentPlatform() == "macOS" && !macOsMeetsFloor(QOperatingSystemVersion::current())) {
         return;
     }
     const QVersionNumber latest = QVersionNumber::fromString(version).normalized();

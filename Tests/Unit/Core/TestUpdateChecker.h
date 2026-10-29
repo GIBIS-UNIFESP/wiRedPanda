@@ -17,6 +17,7 @@ private slots:
     void testUpdateAvailable();
     void testNoUpdate();
     void testReleaseAssetKey();
+    void testMacOsFloor();
     void testSafeGitHubUrl();
 
     void testOnReplyFinishedOffersNewerVersionWithMatchingAsset();
