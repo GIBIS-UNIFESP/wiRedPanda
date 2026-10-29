@@ -142,16 +142,16 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/IO/Serialization.cpp:802` | `Serialization::readPreamble()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (RegisterBlobCommand parses before its push) |
 | `App/IO/Serialization.cpp:866` | `Serialization::copyPandaFile()`: a file that cannot be copied | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/IO/Serialization.cpp:885` | `Serialization::copyPandaFile()`: a file that cannot be copied | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Commands.cpp:146` | `CommandUtils::findItems()`: an id not on the scene | UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:166` | `CommandUtils::findElements()`: an id not on the scene | UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:235` | `CommandUtils::loadItems()`: a snapshot that reads fewer elements than it recorded | UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:792` | `SplitCommand::SplitCommand()`: invalid connection ports | UI | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:798` | `SplitCommand::SplitCommand()`: invalid graphic elements | UI | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:837` | `SplitCommand::redo()`: a redo error (a split whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:842` | `SplitCommand::redo()`: an endPort that is null (a split whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:889` | `SplitCommand::undo()`: an undo error (a split whose target is gone) | UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:1324` | `ToggleTruthTableOutputCommand::redo()`: a truth table element not found (a toggle whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:1331` | `ToggleTruthTableOutputCommand::redo()`: a position out of range (a toggle whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
+| `App/Scene/Commands.cpp:149` | `CommandUtils::findItems()`: an id not on the scene | UNDO | I | Q: an assertion with a fallback (EB.5) |
+| `App/Scene/Commands.cpp:169` | `CommandUtils::findElements()`: an id not on the scene | UNDO | I | Q: an assertion with a fallback (EB.5) |
+| `App/Scene/Commands.cpp:238` | `CommandUtils::loadItems()`: a snapshot that reads fewer elements than it recorded | UNDO | I | Q: an assertion with a fallback (EB.5) |
+| `App/Scene/Commands.cpp:795` | `SplitCommand::SplitCommand()`: invalid connection ports | UI | I | Q: an assertion with a fallback (EB.5) |
+| `App/Scene/Commands.cpp:801` | `SplitCommand::SplitCommand()`: invalid graphic elements | UI | I | Q: an assertion with a fallback (EB.5) |
+| `App/Scene/Commands.cpp:840` | `SplitCommand::redo()`: a redo error (a split whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
+| `App/Scene/Commands.cpp:845` | `SplitCommand::redo()`: an endPort that is null (a split whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
+| `App/Scene/Commands.cpp:892` | `SplitCommand::undo()`: an undo error (a split whose target is gone) | UNDO | I | Q: an assertion with a fallback (EB.5) |
+| `App/Scene/Commands.cpp:1327` | `ToggleTruthTableOutputCommand::redo()`: a truth table element not found (a toggle whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
+| `App/Scene/Commands.cpp:1334` | `ToggleTruthTableOutputCommand::redo()`: a position out of range (a toggle whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
 | `App/Scene/ICRegistry.cpp:155` | `ICRegistry::onFileChanged()`: rethrow (catch at `:152`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:343` | `ICRegistry::embedICsByFile()`: rethrow (catch at `:345`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:365` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
@@ -176,10 +176,10 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/UI/ExportController.cpp:76` | `ExportController::exportToSystemVerilog()`: an export that cannot be written | MCP | E | B: stays |
 | `App/UI/ExportController.cpp:95` | `ExportController::exportToWaveFormFile()`: an export that cannot be written | boundaries only | E | B: stays |
 | `App/UI/ICController.cpp:70` | `ICController::runAsOneStep()`: rethrow (catch at `:67`) | boundaries only | — | B: stays |
-| `App/UI/ICController.cpp:165` | `ICController::removeICFile()`: a file the trash refuses; its one caller is the trash button's lambda inside `guardedSlot()` (`MainWindow.cpp:427`) | boundaries only | E | B: stays |
-| `App/UI/ICController.cpp:271` | `ICController::embedSelectedIC()`: rethrow (catch at `:283`) | boundaries only | — | B: stays |
-| `App/UI/ICController.cpp:330` | `ICController::extractSelectedIC()`: rethrow (catch at `:342`) | boundaries only | — | B: stays |
-| `App/UI/ICController.cpp:477` | `ICController::makeSelfContained()`: rethrow (catch at `:491`) | boundaries only | — | B: stays |
+| `App/UI/ICController.cpp:168` | `ICController::removeICFile()`: a file the trash refuses; its one caller is the trash button's lambda inside `guardedSlot()` (`MainWindow.cpp:427`) | boundaries only | E | B: stays |
+| `App/UI/ICController.cpp:278` | `ICController::embedSelectedIC()`: rethrow (catch at `:283`) | boundaries only | — | B: stays |
+| `App/UI/ICController.cpp:337` | `ICController::extractSelectedIC()`: rethrow (catch at `:342`) | boundaries only | — | B: stays |
+| `App/UI/ICController.cpp:484` | `ICController::makeSelfContained()`: rethrow (catch at `:491`) | boundaries only | — | B: stays |
 | `App/UI/WorkspaceManager.cpp:310` | `WorkspaceManager::loadPandaFile()`: rethrow (catch at `:305`) | MCP, OPEN-Q | — | Q: OPEN-Q (EB.6) |
 | `App/Wiring/ConnectionSerializer.cpp:40` | `ConnectionSerializer::load()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `App/Wiring/ConnectionSerializer.cpp:50` | `ConnectionSerializer::load()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
@@ -205,9 +205,9 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/SceneDropHandler.cpp:120` | `SceneDropHandler::previewPicture()` | An IC that does not load for the drag's ghost: no ghost, refused for the drag (the drop reports it where it lands) | Stays: a refusal; the drop reports the failure |
 | `App/Scene/Workspace.cpp:866` | `WorkSpace::saveChildICBlob()` | A target that does not reload: rolled back, the blob put back, rethrown (`:893`) | Stays: since EB.6 the child tab's `WorkSpace::save()` calls it directly (`:325`), its callers guarded, instead of through `icBlobSaved` |
 | `App/UI/ICController.cpp:67` | `ICController::runAsOneStep()` | A throw part way through the edits: those applied pushed as one step, rethrown (`:70`) | Stays: rethrows to the IC controller's guarded slots |
-| `App/UI/ICController.cpp:269` | `ICController::embedSelectedIC()` | Anything: the palette refreshed, rethrown (`:285`) | Stays: inside its `guardedSlot()` |
-| `App/UI/ICController.cpp:328` | `ICController::extractSelectedIC()` | Anything: the palette refreshed, rethrown (`:344`) | Stays: inside its `guardedSlot()` |
-| `App/UI/ICController.cpp:475` | `ICController::makeSelfContained()` | Anything: the embedded list refreshed, rethrown (`:493`) | Stays: inside its `guardedSlot()` |
+| `App/UI/ICController.cpp:276` | `ICController::embedSelectedIC()` | Anything: the palette refreshed, rethrown (`:285`) | Stays: inside its `guardedSlot()` |
+| `App/UI/ICController.cpp:335` | `ICController::extractSelectedIC()` | Anything: the palette refreshed, rethrown (`:344`) | Stays: inside its `guardedSlot()` |
+| `App/UI/ICController.cpp:482` | `ICController::makeSelfContained()` | Anything: the embedded list refreshed, rethrown (`:493`) | Stays: inside its `guardedSlot()` |
 | `App/UI/WorkspaceManager.cpp:304` | `WorkspaceManager::loadPandaFile()` | A load that fails: the half-loaded tab closed, rethrown (`:317`) | Stays: cleans up for its callers, OPEN-Q's guarded since EB.6 |
 | `App/UI/WorkspaceManager.cpp:616` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
 | `App/UI/WorkspaceManager.cpp:714` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
@@ -275,13 +275,13 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/UI/ExportController.cpp:187` | `ExportController::exportImageDialog()` | Stays |
 | `App/UI/ICController.cpp:77` | `ICController::addICFromFile()` | Stays |
 | `App/UI/ICController.cpp:136` | `ICController::showRemoveICHint()` | Stays |
-| `App/UI/ICController.cpp:221` | `ICController::embedSelectedIC()` | Stays |
-| `App/UI/ICController.cpp:283` | `ICController::extractSelectedIC()` | Stays |
-| `App/UI/ICController.cpp:342` | `ICController::embedICByFile()` | Stays |
-| `App/UI/ICController.cpp:381` | `ICController::extractICByBlobName()` | Stays |
-| `App/UI/ICController.cpp:419` | `ICController::makeSelfContained()` | Stays |
-| `App/UI/ICController.cpp:494` | `ICController::addEmbeddedICFromFile()` | Stays |
-| `App/UI/ICController.cpp:525` | `ICController::removeEmbeddedIC()` | Stays |
+| `App/UI/ICController.cpp:228` | `ICController::embedSelectedIC()` | Stays |
+| `App/UI/ICController.cpp:290` | `ICController::extractSelectedIC()` | Stays |
+| `App/UI/ICController.cpp:349` | `ICController::embedICByFile()` | Stays |
+| `App/UI/ICController.cpp:388` | `ICController::extractICByBlobName()` | Stays |
+| `App/UI/ICController.cpp:426` | `ICController::makeSelfContained()` | Stays |
+| `App/UI/ICController.cpp:501` | `ICController::addEmbeddedICFromFile()` | Stays |
+| `App/UI/ICController.cpp:532` | `ICController::removeEmbeddedIC()` | Stays |
 | `App/UI/MainWindow.cpp:423` | `MainWindow::setupConnections()` | Stays |
 | `App/UI/MainWindow.cpp:485` | `MainWindow::on_actionExit_triggered()` | Stays |
 | `App/UI/MainWindow.cpp:539` | `MainWindow::on_actionWires_triggered()` | Stays |
