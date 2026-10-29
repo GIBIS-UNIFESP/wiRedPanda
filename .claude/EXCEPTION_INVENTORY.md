@@ -5,6 +5,8 @@ The inventory of `PLAN_02c_exception_boundaries.md` (its §3), item EB.1 of `LED
 Taken 2026-10-29 on `02c-exception-boundaries` at the Qt ceiling's tip, with comments and string literals stripped:
 135 `throw` sites (124 `PANDACEPTION`s, 11 bare rethrows, one `std::runtime_error`) in 85 functions, 42 `catch` sites
 (21 in `App/`, 21 in `MCP/`) and 83 `guardedSlot()` uses. Every `PANDACEPTION` is thrown where it is built.
+The fixes since take their sites out of the tables and keep the lines of the rest current: EB.5's first slice the
+commands' ten throws in `Commands.cpp`.
 
 Classes (that plan's §2): **B**, below a boundary, caught there; **E**, an expected condition, which needs a fallback, a
 refusal before anything changes, or a report where the user acted; **I**, a broken invariant, to be an assertion; **Q**,
@@ -42,16 +44,6 @@ trip only reloads nodes), which each fix narrows by reading.
 
 | Site | In | Paths | Class | Disposition |
 |---|---|---|---|---|
-| `App/Scene/Commands.cpp:148` | `CommandUtils::findItems()`: an id the command recorded is not on the scene | UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:166` | `CommandUtils::findElements()`: the same, for elements | UNDO | I | Q: as `:148` (EB.5) |
-| `App/Scene/Commands.cpp:233` | `CommandUtils::loadItems()`: a snapshot restored fewer items than it recorded | UNDO | I | Q: as `:148` (EB.5). The snapshot's own throws (`deserialize()` and what it loads) are listed at their sites |
-| `App/Scene/Commands.cpp:786` | `SplitCommand`'s constructor: the wire has no start or end port | UNDO (its constructor runs before `push()`, from `SceneInteraction::mouseDoubleClick()`, an event handler, and MCP's split) | I | Q: as `:148` (EB.5); both callers pass a wire with both ports |
-| `App/Scene/Commands.cpp:792` | `SplitCommand`'s constructor: a port without its element | UNDO, as `:786` | I | Q: as `:148` (EB.5); every port has its element (`ElementPorts::addPort()`) |
-| `App/Scene/Commands.cpp:831` | `SplitCommand::redo()`: a wire or element it recorded is gone | UNDO | I | Q: as `:148` (EB.5) |
-| `App/Scene/Commands.cpp:836` | `SplitCommand::redo()`: the wire has no end port | UNDO | I | Q: as `:148` (EB.5) |
-| `App/Scene/Commands.cpp:883` | `SplitCommand::undo()`: a wire, node or element it recorded is gone | UNDO | I | Q: as `:148` (EB.5) |
-| `App/Scene/Commands.cpp:1318` | `ToggleTruthTableOutputCommand::redo()`: the truth table it recorded is gone | UNDO | I | Q: as `:148` (EB.5) |
-| `App/Scene/Commands.cpp:1325` | `ToggleTruthTableOutputCommand::redo()`: the position is outside the key | UNDO | I | Q: as `:148` (EB.5); both callers bound it first (`ElementEditor.cpp:944`, MCP's `ElementHandler.cpp:921`) |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:487` | `BewavedDolphin::saveToTxt()`: a waveform whose circuit changed | MCP | E | B: stays |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:612` | `BewavedDolphin::on_actionSetClockWave_triggered()`: no cells selected | boundaries only | E | B: stays |
 | `App/BeWavedDolphin/DolphinExporter.cpp:70` | `exportToPdf()`: a PDF that cannot be written | boundaries only | E | B: stays |
