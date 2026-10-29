@@ -8,7 +8,7 @@ row (`EB.4`, `EB.5`, ...) and a line in the log. Status: `todo`, `doing`, `done`
 the notes) or `dropped` (why, with the user's decision). The Commits column lists every commit of the item. Every
 status change gets a dated line in the log.
 
-**Branch:** `02c-exception-boundaries`, from `02b-qt-ceiling` at `10ea721bb`, created 2026-10-29.
+**Branch:** `02c-exception-boundaries`, from `02b-qt-ceiling` at `5b783f1f2`, created 2026-10-29.
 
 **Open decisions:** none.
 
@@ -41,3 +41,5 @@ status change gets a dated line in the log.
 - 2026-10-29: EB.1's inventory written: every throw, catch and `guardedSlot()` site, the throw
   sites' paths from clangd's call graph. EB.5 to EB.9 found, `todo`.
 - 2026-10-29: EB.1 done (`1677e9b69`).
+- 2026-10-29: rebased onto `02b-qt-ceiling` at `5b783f1f2`, the ceiling landed (QC.2 done); the hashes above
+  re-mapped.
