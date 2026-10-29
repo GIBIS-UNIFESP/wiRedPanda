@@ -221,34 +221,33 @@ QImage ClipboardManager::buildDragImage(Scene *scene, const QTransform &viewTran
     QImage image(mappedSize.toSize(), QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
 
+    scene->setDragPictureRendering(true);
     QPainter painter(&image);
-    // Opacity 0 makes the ghost transparent; the drag cursor shape still appears
-    painter.setOpacity(0.0);
     scene->render(&painter, QRectF(QPointF(), image.size()), sourceRect);
     painter.end();
+    scene->setDragPictureRendering(false);
 
     return image;
 }
 
-void ClipboardManager::cloneDrag(const QPointF &mousePos)
+DragPreview::Picture ClipboardManager::selectionDragPicture(const QPointF &mousePos)
 {
-    auto *view = m_scene->view();
-    sentryBreadcrumb("ui", QStringLiteral("Clone drag started"));
-    qCDebug(zero) << "Ctrl + Drag action triggered.";
     const auto selectedElements = m_scene->selectedElements();
 
     if (selectedElements.isEmpty()) {
-        return;
+        return {};
     }
 
-    // --- Build drag pixmap ---
-    // Temporarily hide non-selected items so the rendered image shows only
-    // the selection, giving the drag ghost the correct visual appearance
+    // Temporarily hide the visible non-selected items so the rendered image shows only the selection. An item that a
+    // visibility toggle already hid is left out, so showing them again below does not undo that toggle.
     const auto items = m_scene->items();
+    QList<QGraphicsItem *> hidden;
 
     for (auto *item : items) {
-        if (((item->type() == GraphicElement::Type) || (item->type() == Connection::Type)) && !item->isSelected()) {
+        if (((item->type() == GraphicElement::Type) || (item->type() == Connection::Type)) && !item->isSelected()
+            && item->isVisible()) {
             item->hide();
+            hidden.append(item);
         }
     }
 
@@ -261,13 +260,30 @@ void ClipboardManager::cloneDrag(const QPointF &mousePos)
     // 8px padding avoids clipping port handles at the bounding-rect edges
     rect = rect.adjusted(-8, -8, 8, 8);
 
-    const QImage image = buildDragImage(m_scene, view->transform(), rect);
+    // Rendered at the view's zoom and the screen's pixel ratio, so the picture is as sharp as the scene
+    auto *view = m_scene->view();
+    const qreal ratio = view ? view->devicePixelRatioF() : 1.0;
+    const QTransform transform = (view ? view->transform() : QTransform()) * QTransform::fromScale(ratio, ratio);
+    QPixmap pixmap = QPixmap::fromImage(buildDragImage(m_scene, transform, rect));
 
-    // Restore hidden items before the drag begins so the scene looks normal
-    for (auto *item : items) {
-        if (((item->type() == GraphicElement::Type) || (item->type() == Connection::Type)) && !item->isSelected()) {
-            item->show();
-        }
+    for (auto *item : hidden) {
+        item->show();
+    }
+
+    // Drawn at the selection's size in the scene, however many pixels the image holds
+    pixmap.setDevicePixelRatio(pixmap.width() / rect.width());
+    // The drop moves each element by the cursor's travel since the press, snapped: for elements on the grid, the
+    // selection's top-left moves to the snapped travel from where it is
+    return {pixmap, mousePos, rect.topLeft()};
+}
+
+void ClipboardManager::cloneDrag(const QPointF &mousePos)
+{
+    sentryBreadcrumb("ui", QStringLiteral("Clone drag started"));
+    qCDebug(zero) << "Ctrl + Drag action triggered.";
+
+    if (m_scene->selectedElements().isEmpty()) {
+        return;
     }
 
     // --- Serialize selection for drop target ---
@@ -283,13 +299,9 @@ void ClipboardManager::cloneDrag(const QPointF &mousePos)
 
     auto *drag = new QDrag(m_scene);
     drag->setMimeData(mimeData.release());
-    drag->setPixmap(QPixmap::fromImage(image));
-    // Hot-spot aligns the drag image to the original element positions under the cursor
-    // The press is on the selection, so the offset lies within the ghost image; it is held there before it becomes an int,
-    // since a selection spread past int's range would otherwise convert to a value that does not fit
-    const QPointF offset = view->transform().map(mousePos - rect.topLeft());
-    drag->setHotSpot(QPoint(qRound(qBound(0.0, offset.x(), qreal(image.width()))),
-                            qRound(qBound(0.0, offset.y(), qreal(image.height())))));
+    // The scene draws the copies where the drop will put them (see DragPreview); QDrag gets a blank pixmap, not no pixmap.
+    drag->setPixmap(DragPreview::blankQDragPixmap());
+    const DragPreview::Scope preview(selectionDragPicture(mousePos));
     SimulationBlocker blocker(m_scene->simulation());
     drag->exec(Qt::CopyAction, Qt::CopyAction);
 }
