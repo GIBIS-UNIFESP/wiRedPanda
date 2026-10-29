@@ -19,6 +19,7 @@ private slots:
     void testHandleNewElementDropAddsElementAtScenePosition();
     void testAddFromMimeDataAddsElementAtGivenScenePos();
     void testAddFromMimeDataKeepsDefaultPositionWhenScenePosOmitted();
+    void testAddFromMimeDataThatDoesNotReadReclaimsTheMimeData();
 
     // A drop grows the scene over what it adds and leaves the view where it was
     void testPaletteDropGrowsTheSceneOverTheElement();
