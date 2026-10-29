@@ -2,8 +2,8 @@
 
 ## On Windows
 
-Install Qt 6.12.1 with the [Qt online installer](https://www.qt.io/download), selecting these components:
-![qt6](https://github.com/user-attachments/assets/aedc8749-8b5c-4f4d-9c65-651b703dccea)
+Install Qt 6.12.1 with the [Qt online installer](https://www.qt.io/download), selecting under Qt 6.12.1 the MSVC 2022
+64-bit build and, under its Additional Libraries, Qt Multimedia, Qt Image Formats and Qt SVG.
 
 Then open CMakeLists.txt in Qt Creator and press Ctrl+R to build and run.
 
@@ -31,9 +31,10 @@ PATH=~/venv/bin:~/Qt/6.12.1/gcc_64/bin:$PATH
 export PATH
 ```
 
-`zlib1g-dev` is zlib's headers, with which wiRedPanda reads its files. The `libxcb-*`, `libxkbcommon-x11-0`, `libxrandr2` and `libwayland-*` packages are what Qt's X11 and Wayland platform plugins
-and its multimedia backend load at run time; a desktop install usually has them already. On other distributions,
-install their equivalents with your package manager, then run the last five lines.
+`zlib1g-dev` is zlib's headers, with which wiRedPanda reads its files. The `libxcb-*`, `libxkbcommon-x11-0`,
+`libxrandr2` and `libwayland-*` packages are what Qt's X11 and Wayland platform plugins and its multimedia backend load
+at run time; a desktop install usually has them already. On other distributions, install their equivalents with your
+package manager, then run the last five lines.
 
 * macOS (with the Xcode command line tools: `xcode-select --install`)
 

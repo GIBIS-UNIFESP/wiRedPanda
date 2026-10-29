@@ -2,8 +2,8 @@
 
 ## En Windows
 
-Instale Qt 6.12.1 con el [instalador en línea de Qt](https://www.qt.io/download), seleccionando estos componentes:
-![qt6](https://github.com/user-attachments/assets/aedc8749-8b5c-4f4d-9c65-651b703dccea)
+Instale Qt 6.12.1 con el [instalador en línea de Qt](https://www.qt.io/download), seleccionando en Qt 6.12.1 la
+compilación MSVC 2022 64-bit y, en sus Additional Libraries, Qt Multimedia y Qt Image Formats.
 
 Luego abra CMakeLists.txt en Qt Creator y presione Ctrl+R para compilar y ejecutar.
 
@@ -32,9 +32,10 @@ PATH=~/venv/bin:~/Qt/6.12.1/gcc_64/bin:$PATH
 export PATH
 ```
 
-`zlib1g-dev` son las cabeceras de zlib, con las que wiRedPanda lee sus archivos. Los paquetes `libxcb-*`, `libxkbcommon-x11-0`, `libxrandr2` y `libwayland-*` son los que cargan en tiempo de ejecución
-los complementos de plataforma X11 y Wayland de Qt y su backend multimedia; una instalación de escritorio normalmente ya los tiene.
-En otras distribuciones, instale sus equivalentes con su gestor de paquetes y luego ejecute las últimas cinco líneas.
+`zlib1g-dev` son las cabeceras de zlib, con las que wiRedPanda lee sus archivos. Los paquetes `libxcb-*`,
+`libxkbcommon-x11-0`, `libxrandr2` y `libwayland-*` son los que cargan en tiempo de ejecución los complementos de
+plataforma X11 y Wayland de Qt y su backend multimedia; una instalación de escritorio normalmente ya los tiene. En otras
+distribuciones, instale sus equivalentes con su gestor de paquetes y luego ejecute las últimas cinco líneas.
 
 * macOS (con las herramientas de línea de comandos de Xcode: `xcode-select --install`)
 
