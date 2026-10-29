@@ -21,6 +21,16 @@ private slots:
     void testAddFromMimeDataKeepsDefaultPositionWhenScenePosOmitted();
     void testAddFromMimeDataThatDoesNotReadReclaimsTheMimeData();
 
+    // The scene's picture of an in-process drag (DragPreview), where the drop will put what it shows
+    void testPaletteDragGhostIsWhereTheDropPutsTheElement();
+    void testIcDragGhostIsTheIcTheDropPuts();
+    void testIcDragGhostIsRefusedWhenTheIcDoesNotLoad();
+    void testCloneDragGhostIsWhereTheDropPutsTheCopies();
+    void testSelectionDragPictureKeepsHiddenItemsHidden();
+    void testBlankDragPixmapIsOneByOneAndTransparent();
+    void testDragGhostLeavesWithTheDrag();
+    void testDragFromAnotherProcessHasNoGhost();
+
     // A drop grows the scene over what it adds and leaves the view where it was
     void testPaletteDropGrowsTheSceneOverTheElement();
     void testCloneDropKeepsTheViewStill();

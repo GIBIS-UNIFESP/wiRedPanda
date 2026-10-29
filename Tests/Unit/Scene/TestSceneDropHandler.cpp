@@ -5,6 +5,7 @@
 
 #include <QCoreApplication>
 #include <QDataStream>
+#include <QGraphicsPixmapItem>
 #include <QGraphicsSceneEvent>
 #include <QMimeData>
 #include <QPointer>
@@ -17,10 +18,13 @@
 #include "App/Element/GraphicElements/And.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
+#include "App/Scene/ClipboardManager.h"
+#include "App/Scene/DragPreview.h"
 #include "App/Scene/GraphicsView.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/SceneDropHandler.h"
 #include "App/Scene/Workspace.h"
+#include "App/Wiring/Connection.h"
 #include "Tests/Common/TestUtils.h"
 
 namespace {
@@ -34,6 +38,18 @@ void sendDragEvent(Scene *scene, const QEvent::Type type, QMimeData *mimeData, c
     event.setProposedAction(Qt::CopyAction);
     event.setPossibleActions(Qt::CopyAction);
     QCoreApplication::sendEvent(scene, &event);
+}
+
+/// The scene's drag picture: the one top-level pixmap item, which no element or wire is.
+QGraphicsPixmapItem *dragGhost(Scene *scene)
+{
+    QGraphicsPixmapItem *ghost = nullptr;
+    for (auto *item : scene->items()) {
+        if (auto *pixmapItem = qgraphicsitem_cast<QGraphicsPixmapItem *>(item); pixmapItem && !item->parentItem()) {
+            ghost = pixmapItem;
+        }
+    }
+    return ghost;
 }
 
 } // namespace
@@ -259,6 +275,210 @@ void TestSceneDropHandler::testAddFromMimeDataThatDoesNotReadReclaimsTheMimeData
 
     QVERIFY(watcher.isNull());
     QCOMPARE(workspace.scene()->elements().size(), 0);
+}
+
+void TestSceneDropHandler::testPaletteDragGhostIsWhereTheDropPutsTheElement()
+{
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    ElementLabel label(ElementFactory::pixmap(ElementType::And), ElementType::And, "");
+    auto mimeData = std::unique_ptr<QMimeData>(label.mimeData());
+    const DragPreview::Scope preview(label.dragPicture());
+
+    // Off the grid, so the ghost and the drop both snap
+    sendDragEvent(scene, QEvent::GraphicsSceneDragEnter, mimeData.get(), QPointF(150, 133));
+    const QPointF dropPos(203, 197);
+    sendDragEvent(scene, QEvent::GraphicsSceneDragMove, mimeData.get(), dropPos);
+    auto *ghost = dragGhost(scene);
+    QVERIFY(ghost);
+    const QPointF ghostPos = ghost->pos();
+    QCOMPARE(ghost->boundingRect().size(), label.pixmap().deviceIndependentSize());
+
+    sendDragEvent(scene, QEvent::GraphicsSceneDrop, mimeData.get(), dropPos);
+    QVERIFY(!dragGhost(scene));
+    QCOMPARE(scene->elements().size(), 1);
+    QCOMPARE(scene->elements().constFirst()->pos(), ghostPos);
+}
+
+void TestSceneDropHandler::testIcDragGhostIsTheIcTheDropPuts()
+{
+    // Six inputs on the IC's left side reach past the 64 px body that the palette's icon is drawn at, so a ghost of the
+    // icon would show the wrong size and place
+    WorkSpace source;
+    for (int i = 0; i < 6; ++i) {
+        source.scene()->addItem(ElementFactory::buildElement(ElementType::InputSwitch));
+    }
+    source.scene()->addItem(ElementFactory::buildElement(ElementType::Led));
+    QByteArray bytes;
+    QDataStream stream(&bytes, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    source.save(stream);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->icRegistry()->registerBlob("sixinputs", bytes);
+    ElementLabel label(QPixmap(":/Components/Logic/ic-panda-embedded.svg"), ElementType::IC, "sixinputs", nullptr, true);
+    auto mimeData = std::unique_ptr<QMimeData>(label.mimeData());
+    const DragPreview::Scope preview(label.dragPicture());
+
+    sendDragEvent(scene, QEvent::GraphicsSceneDragEnter, mimeData.get(), QPointF(150, 133));
+    const QPointF dropPos(203, 197);
+    sendDragEvent(scene, QEvent::GraphicsSceneDragMove, mimeData.get(), dropPos);
+    auto *ghost = dragGhost(scene);
+    QVERIFY(ghost);
+    const QRectF ghostRect = ghost->sceneBoundingRect();
+    QVERIFY2(ghostRect.height() > 64, "the ghost must cover the IC's ports, which the 64 px icon does not");
+
+    sendDragEvent(scene, QEvent::GraphicsSceneDrop, mimeData.get(), dropPos);
+    QVERIFY(!dragGhost(scene));
+    QCOMPARE(scene->elements().size(), 1);
+    const auto *ic = scene->elements().constFirst();
+    QCOMPARE(ic->sceneBoundingRect().size(), ghostRect.size());
+    QCOMPARE(ic->sceneBoundingRect().topLeft(), ghostRect.topLeft());
+}
+
+void TestSceneDropHandler::testIcDragGhostIsRefusedWhenTheIcDoesNotLoad()
+{
+    // A file IC that is gone has no picture to show: the drag is still accepted and no ghost is drawn, nor is the IC
+    // loaded again on each move
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    ElementLabel label(QPixmap(":/Components/Logic/ic-panda.svg"), ElementType::IC, "missing-ic.panda");
+    auto mimeData = std::unique_ptr<QMimeData>(label.mimeData());
+    const DragPreview::Scope preview(label.dragPicture());
+
+    sendDragEvent(scene, QEvent::GraphicsSceneDragEnter, mimeData.get(), QPointF(150, 133));
+    sendDragEvent(scene, QEvent::GraphicsSceneDragMove, mimeData.get(), QPointF(203, 197));
+    QVERIFY(!dragGhost(scene));
+    QCOMPARE(scene->elements().size(), 0);
+}
+
+void TestSceneDropHandler::testCloneDragGhostIsWhereTheDropPutsTheCopies()
+{
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    auto *gate = new And();
+    gate->setPos(48, 48);
+    scene->addItem(gate);
+    gate->setSelected(true);
+    // Zoomed in, so the picture holds more pixels than the selection's size in the scene
+    workspace.view()->scale(2.0, 2.0);
+    // The scene's background brush is set only by updateTheme(), which WorkspaceManager calls; without it the scene
+    // has no background to paint, and the picture's corner would be clear whatever the drag does
+    scene->updateTheme();
+
+    const QPointF pressPos = gate->pos() + QPointF(20, 20);
+    const DragPreview::Picture picture = scene->clipboardManager()->selectionDragPicture(pressPos);
+    QVERIFY(!picture.pixmap.isNull());
+    const QSizeF sceneSize = gate->sceneBoundingRect().adjusted(-8, -8, 8, 8).size();
+    QVERIFY(picture.pixmap.width() > sceneSize.width());
+    // The picture covers the selection at its size in the scene, whatever the pixels it holds
+    QCOMPARE(picture.pixmap.deviceIndependentSize(), sceneSize);
+    // The corner is inside the padding, where no element is, and the scene's background is not drawn into the picture
+    QCOMPARE(picture.pixmap.toImage().pixelColor(0, 0).alpha(), 0);
+    const DragPreview::Scope preview(picture);
+
+    QByteArray itemData;
+    QDataStream stream(&itemData, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    stream << pressPos << gate->pos();
+    Serialization::serialize({gate}, stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    QMimeData mimeData;
+    mimeData.setData(MimeType::CloneDrag, itemData);
+
+    // A travel off the grid, so the ghost and the drop both snap
+    const QPointF dropPos = pressPos + QPointF(101, 37);
+    sendDragEvent(scene, QEvent::GraphicsSceneDragEnter, &mimeData, pressPos);
+    sendDragEvent(scene, QEvent::GraphicsSceneDragMove, &mimeData, dropPos);
+    auto *ghost = dragGhost(scene);
+    QVERIFY(ghost);
+    const QPointF ghostPos = ghost->pos();
+
+    sendDragEvent(scene, QEvent::GraphicsSceneDrop, &mimeData, dropPos);
+    QVERIFY(!dragGhost(scene));
+    QCOMPARE(scene->elements().size(), 2);
+    const auto selected = scene->selectedElements();
+    QCOMPARE(selected.size(), 1);
+    // The ghost's corner is as far from the copy as the picture's from the original
+    QCOMPARE(ghostPos - selected.constFirst()->pos(), picture.topLeft - gate->pos());
+}
+
+void TestSceneDropHandler::testSelectionDragPictureKeepsHiddenItemsHidden()
+{
+    // The picture hides the items it leaves out and shows them again afterwards. A wire, Node or gate that a visibility
+    // toggle hid must stay hidden, not come back until the next edit.
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    // An input is the selection: showGates(false) would hide a gate and so deselect it, and the picture would be empty
+    auto *selected = ElementFactory::buildElement(ElementType::InputSwitch);
+    selected->setPos(0, 0);
+    scene->addItem(selected);
+    selected->setSelected(true);
+    auto *source = new And();
+    source->setPos(200, 0);
+    scene->addItem(source);
+    auto *target = new And();
+    target->setPos(400, 0);
+    scene->addItem(target);
+    auto *wire = new Connection(nullptr);
+    wire->setStartPort(source->outputPort(0));
+    wire->setEndPort(target->inputPort(0));
+    scene->addItem(wire);
+    auto *node = ElementFactory::buildElement(ElementType::Node);
+    node->setPos(600, 0);
+    scene->addItem(node);
+
+    scene->showWires(false);
+    scene->showGates(false);
+    QVERIFY(!wire->isVisible());
+    QVERIFY(!node->isVisible());
+    QVERIFY(!source->isVisible());
+
+    const DragPreview::Picture picture = scene->clipboardManager()->selectionDragPicture(QPointF(20, 20));
+    QVERIFY2(!picture.pixmap.isNull(), "the selection should have been drawn, or nothing was hidden or shown");
+
+    QVERIFY2(!wire->isVisible(), "a wire hidden by show wires came back after the picture");
+    QVERIFY2(!node->isVisible(), "a Node hidden by show wires came back after the picture");
+    QVERIFY2(!source->isVisible(), "a gate hidden by show gates came back after the picture");
+}
+
+void TestSceneDropHandler::testBlankDragPixmapIsOneByOneAndTransparent()
+{
+    // The QDrag pixmap must be a real, blank image: a null one is replaced by a platform default that follows the cursor
+    const QPixmap blank = DragPreview::blankQDragPixmap();
+    QVERIFY2(!blank.isNull(), "a null pixmap lets the platform draw its default drag marker");
+    QCOMPARE(blank.size(), QSize(1, 1));
+    QCOMPARE(blank.toImage().pixelColor(0, 0).alpha(), 0);
+}
+
+void TestSceneDropHandler::testDragGhostLeavesWithTheDrag()
+{
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    ElementLabel label(ElementFactory::pixmap(ElementType::And), ElementType::And, "");
+    auto mimeData = std::unique_ptr<QMimeData>(label.mimeData());
+    const DragPreview::Scope preview(label.dragPicture());
+
+    sendDragEvent(scene, QEvent::GraphicsSceneDragEnter, mimeData.get(), QPointF(100, 100));
+    QVERIFY(dragGhost(scene));
+    sendDragEvent(scene, QEvent::GraphicsSceneDragLeave, mimeData.get(), QPointF(100, 100));
+    QVERIFY(!dragGhost(scene));
+    QVERIFY(scene->elements().isEmpty());
+}
+
+void TestSceneDropHandler::testDragFromAnotherProcessHasNoGhost()
+{
+    // Another process's drag sets no picture here; the scene accepts it and draws nothing
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    ElementLabel label(ElementFactory::pixmap(ElementType::And), ElementType::And, "");
+    auto mimeData = std::unique_ptr<QMimeData>(label.mimeData());
+
+    sendDragEvent(scene, QEvent::GraphicsSceneDragEnter, mimeData.get(), QPointF(100, 100));
+    sendDragEvent(scene, QEvent::GraphicsSceneDragMove, mimeData.get(), QPointF(120, 100));
+    QVERIFY(!dragGhost(scene));
+    sendDragEvent(scene, QEvent::GraphicsSceneDrop, mimeData.get(), QPointF(120, 100));
+    QCOMPARE(scene->elements().size(), 1);
 }
 
 void TestSceneDropHandler::testPaletteDropGrowsTheSceneOverTheElement()
