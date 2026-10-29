@@ -185,3 +185,22 @@ contributors".
 - **The build needs Qt 6.8 or later and CMake 3.27 or later**, where it needed Qt 6.2 (QF.1, QF.3). The build documents
   install both from one recipe, or name the distribution packages that ship Qt 6.8 or later; a build on Qt 6.2 to 6.7
   no longer configures.
+
+## Plan 2b, the Qt 6.12 ceiling
+
+Draft of what the ceiling changes that a user, a file or an MCP client can see, for the release notes of the version that
+ships it (QC.2). Each item names the ledger row it comes from.
+
+### For users
+
+- **Dragging an element into the scene shows its picture on every platform**, drawn by the app at the element's size and
+  at the drop position (QC.1). Before, the system drew it, and from Qt 6.10 on GNOME's Wayland session with Mutter before
+  50.2 no picture followed the cursor.
+- **The releases are built with Qt 6.12** (QC.2).
+- **macOS 14.4 or later is the minimum** (QC.10): the macOS release declares it, and the update checker offers no release
+  to an older macOS.
+
+### For contributors
+
+- **The project builds, tests and ships with Qt 6.12**: CI, the releases, the documents' recipes and the dev container,
+  whose Qt 6.12.1 takes Image Formats as CI does (QC.2). The floor stays at Qt 6.8, from plan 2a.
