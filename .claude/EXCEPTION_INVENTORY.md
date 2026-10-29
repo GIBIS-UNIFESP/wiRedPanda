@@ -142,16 +142,6 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/IO/Serialization.cpp:802` | `Serialization::readPreamble()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (RegisterBlobCommand parses before its push) |
 | `App/IO/Serialization.cpp:866` | `Serialization::copyPandaFile()`: a file that cannot be copied | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/IO/Serialization.cpp:885` | `Serialization::copyPandaFile()`: a file that cannot be copied | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Commands.cpp:149` | `CommandUtils::findItems()`: an id not on the scene | UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:169` | `CommandUtils::findElements()`: an id not on the scene | UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:238` | `CommandUtils::loadItems()`: a snapshot that reads fewer elements than it recorded | UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:795` | `SplitCommand::SplitCommand()`: invalid connection ports | UI | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:801` | `SplitCommand::SplitCommand()`: invalid graphic elements | UI | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:840` | `SplitCommand::redo()`: a redo error (a split whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:845` | `SplitCommand::redo()`: an endPort that is null (a split whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:892` | `SplitCommand::undo()`: an undo error (a split whose target is gone) | UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:1327` | `ToggleTruthTableOutputCommand::redo()`: a truth table element not found (a toggle whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
-| `App/Scene/Commands.cpp:1334` | `ToggleTruthTableOutputCommand::redo()`: a position out of range (a toggle whose target is gone) | UI, UNDO | I | Q: an assertion with a fallback (EB.5) |
 | `App/Scene/ICRegistry.cpp:155` | `ICRegistry::onFileChanged()`: rethrow (catch at `:152`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:343` | `ICRegistry::embedICsByFile()`: rethrow (catch at `:345`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:365` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
