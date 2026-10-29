@@ -151,13 +151,13 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/ICRegistry.cpp:443` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO: not reached, RegisterBlobCommand's redo stores bytes parsed before the push |
 | `App/Scene/Scene.cpp:708` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()`: UNDO and BUILD via `receiveCommand()`, MCP via `pushCommand()`, CHILD via `saveChildICBlob()` | UNDO, BUILD, MCP, CHILD | — | B: stays |
 | `App/Scene/Workspace.cpp:293` | `WorkSpace::save()`: a sub-circuit that does not read to embed, in a sub-circuit tab's save (`m_isInlineIC`) | CHILD, MCP | E | B: stays |
-| `App/Scene/Workspace.cpp:374` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Workspace.cpp:398` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Workspace.cpp:481` | `WorkSpace::load()`: a file that is gone or does not open | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Workspace.cpp:490` | `WorkSpace::load()`: a file that is gone or does not open | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Workspace.cpp:732` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
-| `App/Scene/Workspace.cpp:743` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
-| `App/Scene/Workspace.cpp:869` | `WorkSpace::saveChildICBlob()`: rethrow (catch at `:890`); called from `WorkSpace::save()`, whose callers are boundaries (EB.6) | boundaries only | — | B: stays |
+| `App/Scene/Workspace.cpp:377` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
+| `App/Scene/Workspace.cpp:401` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
+| `App/Scene/Workspace.cpp:484` | `WorkSpace::load()`: a file that is gone or does not open | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
+| `App/Scene/Workspace.cpp:493` | `WorkSpace::load()`: a file that is gone or does not open | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
+| `App/Scene/Workspace.cpp:735` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
+| `App/Scene/Workspace.cpp:746` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
+| `App/Scene/Workspace.cpp:872` | `WorkSpace::saveChildICBlob()`: rethrow (catch at `:890`); called from `WorkSpace::save()`, whose callers are boundaries (EB.6) | boundaries only | — | B: stays |
 | `App/UI/CircuitExporter.cpp:39` | `renderToPdf()`: an export that cannot be written | boundaries only | E | B: stays |
 | `App/UI/CircuitExporter.cpp:77` | `renderScaledImage()`: an image too large to render | boundaries only | E | B: stays |
 | `App/UI/CircuitExporter.cpp:94` | `renderToImage()`: an image that cannot be written | boundaries only | E | B: stays |
@@ -203,14 +203,14 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/ICRegistry.cpp:341` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:347`) | Stays: rethrows to the IC controller's guarded slots |
 | `App/Scene/ICRegistry.cpp:433` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:434`) | Stays: rolls back for its callers, `:152`, `:345` and the extraction |
 | `App/Scene/SceneDropHandler.cpp:120` | `SceneDropHandler::previewPicture()` | An IC that does not load for the drag's ghost: no ghost, refused for the drag (the drop reports it where it lands) | Stays: a refusal; the drop reports the failure |
-| `App/Scene/Workspace.cpp:866` | `WorkSpace::saveChildICBlob()` | A target that does not reload: rolled back, the blob put back, rethrown (`:893`) | Stays: since EB.6 the child tab's `WorkSpace::save()` calls it directly (`:325`), its callers guarded, instead of through `icBlobSaved` |
+| `App/Scene/Workspace.cpp:869` | `WorkSpace::saveChildICBlob()` | A target that does not reload: rolled back, the blob put back, rethrown (`:893`) | Stays: since EB.6 the child tab's `WorkSpace::save()` calls it directly (`:325`), its callers guarded, instead of through `icBlobSaved` |
 | `App/UI/ICController.cpp:67` | `ICController::runAsOneStep()` | A throw part way through the edits: those applied pushed as one step, rethrown (`:70`) | Stays: rethrows to the IC controller's guarded slots |
 | `App/UI/ICController.cpp:276` | `ICController::embedSelectedIC()` | Anything: the palette refreshed, rethrown (`:285`) | Stays: inside its `guardedSlot()` |
 | `App/UI/ICController.cpp:335` | `ICController::extractSelectedIC()` | Anything: the palette refreshed, rethrown (`:344`) | Stays: inside its `guardedSlot()` |
 | `App/UI/ICController.cpp:482` | `ICController::makeSelfContained()` | Anything: the embedded list refreshed, rethrown (`:493`) | Stays: inside its `guardedSlot()` |
 | `App/UI/WorkspaceManager.cpp:304` | `WorkspaceManager::loadPandaFile()` | A load that fails: the half-loaded tab closed, rethrown (`:317`) | Stays: cleans up for its callers, OPEN-Q's guarded since EB.6 |
-| `App/UI/WorkspaceManager.cpp:622` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
-| `App/UI/WorkspaceManager.cpp:720` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
+| `App/UI/WorkspaceManager.cpp:619` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
+| `App/UI/WorkspaceManager.cpp:717` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
 | `MCP/Server/Core/MCPProcessor.cpp:398` | `MCPProcessor::processCommand()` | Any `std::exception` from a request's handler: an error response | Stays: MCP's boundary |
 | `MCP/Server/Core/MCPProcessor.cpp:401` | `MCPProcessor::processCommand()` | Anything else: an error response | Stays: MCP's boundary |
 | `MCP/Server/Core/MCPValidator.cpp:58` | `MCPValidator::loadSchema()` | The schema's JSON parse error: `false` | Stays: a fallback |
@@ -326,7 +326,7 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/UI/MainWindow.cpp:1348` | `MainWindow::on_actionShowMinimap_triggered()` | Stays |
 | `App/UI/WorkspaceManager.cpp:281` | `WorkspaceManager::newTab()` | Stays |
 | `App/UI/WorkspaceManager.cpp:329` | `WorkspaceManager::openPandaFile()` (EB.6) | Stays |
-| `App/UI/WorkspaceManager.cpp:391` | `WorkspaceManager::openFile()` | Stays |
-| `App/UI/WorkspaceManager.cpp:425` | `WorkspaceManager::saveFile()` | Stays |
-| `App/UI/WorkspaceManager.cpp:468` | `WorkspaceManager::saveFileAs()` | Stays |
-| `App/UI/WorkspaceManager.cpp:512` | `WorkspaceManager::reloadFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:388` | `WorkspaceManager::openFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:422` | `WorkspaceManager::saveFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:465` | `WorkspaceManager::saveFileAs()` | Stays |
+| `App/UI/WorkspaceManager.cpp:509` | `WorkspaceManager::reloadFile()` | Stays |
