@@ -133,7 +133,7 @@ brew install cmake ninja ccache
 
 #### Windows
 
-1. Install [Qt 6.12.1](https://www.qt.io/download) with Multimedia and SVG modules.
+1. Install [Qt 6.12.1](https://www.qt.io/download) with the Qt Multimedia, Qt Image Formats and Qt SVG components, as [BUILD.md](BUILD.md) names them.
 2. Install [CMake](https://cmake.org/download/) and [Ninja](https://github.com/nicollasricas/ninja) (`choco install cmake ninja` or `scoop install cmake ninja`).
 3. Configure Visual Studio Build Tools 2022 or later.
 
