@@ -95,7 +95,7 @@ QByteArray buildOuterPanda(const QString &icFileName)
     s << static_cast<int>(65539);              // GraphicElement::Type discriminator
     s << static_cast<quint64>(22);             // ElementType::IC
 
-    // [1] Base map (GraphicElement::loadNewFormat reads pos/rotation/label/etc.)
+    // [1] Base map (GraphicElement::readRecord reads pos/rotation/label/etc.)
     QMap<QString, QVariant> baseProps;
     baseProps.insert("pos",      QVariant::fromValue(QPointF(100.0, 100.0)));
     baseProps.insert("rotation", QVariant(0.0));

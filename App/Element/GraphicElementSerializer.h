@@ -16,6 +16,7 @@
 #include <QVariant>
 
 class GraphicElement;
+struct GraphicElementRecord;
 class Port;
 class QDataStream;
 class QPointF;
@@ -56,8 +57,19 @@ public:
     static void load(GraphicElement &element, QDataStream &stream, SerializationContext &context);
 
 private:
+    friend class GraphicElement;
+
     static void loadOldFormat(GraphicElement &element, QDataStream &stream, SerializationContext &context);
-    static void loadNewFormat(GraphicElement &element, QDataStream &stream, SerializationContext &context);
+
+    /// Reads \a element's keyed-QMap fields from \a stream, checking each as it reads it, and changes nothing. The
+    /// element's type-specific fields are read by GraphicElement::readRecord() after these.
+    static GraphicElementRecord readRecord(const GraphicElement &element, QDataStream &stream);
+
+    /// Sets \a element's base fields from \a record, which readRecord() checked. Reads nothing and cannot fail.
+    static void applyRecord(GraphicElement &element, const GraphicElementRecord &record, SerializationContext &context);
+
+    /// Brings \a element's ports and orientation up to date once its fields are set, as every load ends.
+    static void settle(GraphicElement &element);
 
     /// Rejects a non-finite (NaN / ±inf) element position read from a crafted file
     /// (fuzz-hardening) — see the .cpp for why this must abort load rather than proceed.
@@ -69,7 +81,11 @@ private:
 
     /// Rejects a port count above the element type's maximum, which no save writes
     /// (fuzz-hardening) — see the .cpp for why this must abort load rather than proceed.
-    static void validatePortCounts(const GraphicElement &element);
+    static void validatePortCounts(const GraphicElement &element, int inputCount, int outputCount);
+
+    /// Rejects a record whose type-specific fields a snapshot cut short, which readBoundedMetadata() reads silently
+    /// (see the .cpp for why the stream's status is checked here).
+    static void validateTrailer(const QDataStream &stream);
 
     static void loadPos(GraphicElement &element, QDataStream &stream);
     static void loadRotation(GraphicElement &element, QDataStream &stream, const QVersionNumber &version);

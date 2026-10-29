@@ -232,18 +232,20 @@ void Demux::updateLogic()
     }
 }
 
-void Demux::load(QDataStream &stream, SerializationContext &context)
+void Demux::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
 {
-    GraphicElement::load(stream, context);
+    Q_UNUSED(stream)
+    Q_UNUSED(context)
 
     // The loader takes the port lists as the file gives them, and updateLogic() reads every
-    // select line the outputs need; a save always writes exactly those inputs.
-    const int expectedInputs = 1 + calculateSelectLines(outputSize());
-    if (inputSize() != expectedInputs) {
+    // select line the outputs need; a save always writes exactly those inputs. Checked here,
+    // on the counts the ports will have, so that the load cannot fail once it has begun.
+    const int expectedInputs = 1 + calculateSelectLines(record.outputCount);
+    if (record.inputCount != expectedInputs) {
         throw PANDACEPTION("%1 with %2 input ports for %3 outputs, where it has %4 — stream may be corrupt",
                            objectName(),
-                           QString::number(inputSize()),
-                           QString::number(outputSize()),
+                           QString::number(record.inputCount),
+                           QString::number(record.outputCount),
                            QString::number(expectedInputs));
     }
 }

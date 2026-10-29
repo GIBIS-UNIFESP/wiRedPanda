@@ -167,22 +167,34 @@ void Buzzer::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void Buzzer::load(QDataStream &stream, SerializationContext &context)
+void Buzzer::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
 {
-    GraphicElement::load(stream, context);
-
     if (!VersionInfo::hasAudio(context.version)) {
         return;
     }
 
     if (!VersionInfo::hasQMapFormat(context.version)) {
         // v2.4–4.0 stored the note name as a bare QString
-        const QString note = Serialization::readBoundedString(stream);
-        setAudio(note);
+        record.trailer.append(Serialization::readBoundedString(stream));
     }
 
     if (VersionInfo::hasQMapFormat(context.version)) {
-        QMap<QString, QVariant> map = Serialization::readBoundedMetadata(stream);
+        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
+    }
+}
+
+void Buzzer::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+{
+    if (!VersionInfo::hasAudio(context.version)) {
+        return;
+    }
+
+    if (!VersionInfo::hasQMapFormat(context.version)) {
+        setAudio(record.trailer.constFirst().toString());
+    }
+
+    if (VersionInfo::hasQMapFormat(context.version)) {
+        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
 
         // New format: frequency in Hz
         if (map.contains("frequency")) {
