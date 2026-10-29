@@ -695,6 +695,47 @@ QVector<DiffStep> generateDifferentialVectors(
     quint32 seed,
     int numSteps);
 
+/**
+ * @brief The message boxes on screen now: what Application::handleException() shows in interactive mode.
+ */
+inline QList<QMessageBox *> visibleMessageBoxes()
+{
+    QList<QMessageBox *> boxes;
+    for (auto *widget : QApplication::topLevelWidgets()) {
+        if (auto *box = qobject_cast<QMessageBox *>(widget); box && box->isVisible()) {
+            boxes.append(box);
+        }
+    }
+    return boxes;
+}
+
+/**
+ * @brief Turns Application::interactiveMode on for its lifetime, so a failure that a guarded slot reports is shown as
+ * a message box a test can count. The destructor restores the mode and closes the boxes shown meanwhile.
+ *
+ * Without it, the suite's default (interactiveMode off) makes a swallowed failure look the same as a reported one.
+ */
+struct ScopedInteractiveReports {
+    ScopedInteractiveReports() : m_previous(Application::interactiveMode)
+    {
+        Application::interactiveMode = true;
+    }
+
+    ~ScopedInteractiveReports()
+    {
+        Application::interactiveMode = m_previous;
+        for (auto *box : visibleMessageBoxes()) {
+            box->close();
+        }
+    }
+
+    ScopedInteractiveReports(const ScopedInteractiveReports &) = delete;
+    ScopedInteractiveReports &operator=(const ScopedInteractiveReports &) = delete;
+
+private:
+    bool m_previous;
+};
+
 } // namespace TestUtils
 
 /**
