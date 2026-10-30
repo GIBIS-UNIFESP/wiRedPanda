@@ -645,8 +645,7 @@ QHash<Element *, QVector<Element *>> Simulation::buildSuccessorGraph(
         for (auto *outputPort : elm->outputs()) {
             for (auto *conn : outputPort->connections()) {
                 if (auto *endPort = conn->endPort()) {
-                    auto *successor = endPort->element();
-                    if (successor) {
+                    if (auto *successor = endPort->element()) {
                         addEdge(elm, successor);
                     }
                 }
