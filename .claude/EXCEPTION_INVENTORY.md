@@ -188,6 +188,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/CodeGen/ArduinoCodeGen.cpp:1441` | `ArduinoCodeGen::generateTestbench()` | Anything: the stream restored, the file closed, rethrown (`:1444`) | Stays, as `:194` |
 | `App/Core/Application.cpp:110` | `Application::notify()` | Any `std::exception` from an event's dispatch: reported | Stays: the last-resort reporter (§2); nothing relies on it |
 | `App/Core/Application.h:141` | `Application::guardedSlot()` | Any `std::exception` from the slot's body: reported | Stays: the boundary of every guarded slot |
+| `App/Core/DragDropPayload.cpp:43` | `readDragDropPayload(const QMimeData *)` | A payload that does not read: no payload, the drag refused (EB.8) | Stays |
 | `App/Element/ICLoader.cpp:537` | `ICLoader::renderPreview()` | A definition that no longer loads: no preview | Stays: a fallback |
 | `App/IO/Serialization.cpp:931` | `Serialization::copyPandaFile()` | A copied file whose preamble does not read: its sub-circuits not followed | Stays: a fallback |
 | `App/Main.cpp:443` | `main()` | Any `std::exception` from the command-line modes: a message box or stderr | Stays: CLI's boundary |
@@ -204,7 +205,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/ICRegistry.cpp:152` | `ICRegistry::onFileChanged()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:155`) | Stays: rethrows to its `guardedSlot()` (WATCH) |
 | `App/Scene/ICRegistry.cpp:341` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:347`) | Stays: rethrows to the IC controller's guarded slots |
 | `App/Scene/ICRegistry.cpp:433` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:434`) | Stays: rolls back for its callers, `:152`, `:345` and the extraction |
-| `App/Scene/SceneDropHandler.cpp:120` | `SceneDropHandler::previewPicture()` | An IC that does not load for the drag's ghost: no ghost, refused for the drag (the drop reports it where it lands) | Stays: a refusal; the drop reports the failure |
+| `App/Scene/SceneDropHandler.cpp:103` | `SceneDropHandler::previewPicture()` | An IC that does not load for the drag's ghost: no ghost, refused for the drag (the drop reports it where it lands) | Stays: a refusal; the drop reports the failure |
 | `App/Scene/Workspace.cpp:772` | `WorkSpace::autosaveOnTimer()` | An autosave that fails: reported the first time of a run, inside `guardedSlot()` (`:781`), logged after (EB.7) | Stays |
 | `App/Scene/Workspace.cpp:885` | `WorkSpace::saveChildICBlob()` | A target that does not reload: rolled back, the blob put back, rethrown (`:893`) | Stays: since EB.6 the child tab's `WorkSpace::save()` calls it directly (`:325`), its callers guarded, instead of through `icBlobSaved` |
 | `App/UI/ICController.cpp:67` | `ICController::runAsOneStep()` | A throw part way through the edits: those applied pushed as one step, rethrown (`:70`) | Stays: rethrows to the IC controller's guarded slots |
@@ -276,6 +277,7 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/Scene/Scene.cpp:107` | `Scene::Scene()`: the Redo action's lambda (EB.5) | Stays |
 | `App/Scene/Scene.cpp:680` | `Scene::receiveCommand()`: every push of the interface (EB.13) | Stays |
 | `App/Scene/Scene.cpp:1072` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
+| `App/Scene/Scene.cpp:1515` | `Scene::dropEvent()`: the drop's handlers (EB.8) | Stays |
 | `App/Scene/Workspace.cpp:778` | `WorkSpace::autosaveOnTimer()`: the first failure of a run (EB.7) | Stays |
 | `App/Simulation/Simulation.cpp:54` | `Simulation::Simulation()` | Stays |
 | `App/UI/ExportController.cpp:114` | `ExportController::exportArduinoDialog()` | Stays |
