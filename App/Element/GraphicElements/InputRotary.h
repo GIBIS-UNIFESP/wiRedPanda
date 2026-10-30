@@ -106,6 +106,5 @@ protected:
 private:
     // --- Members ---
 
-    QPixmap m_rotary;
     int m_currentPort = 0;
 };
