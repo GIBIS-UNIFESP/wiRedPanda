@@ -97,3 +97,4 @@ status change gets a dated line in the log.
   (`42a47ad28`): a restore threw for a picture or a sound gone inside an IC's circuit. Tip checked: release suite
   227/227, five sources compiled alone, at `-O3` and with GCC 13, `fix_style.py` clean, the inventory check clean;
   no `tr()` string added or removed.
+- 2026-10-30: the UNDO path's BeWavedDolphin actions read: its command reaches no throw site, so they need no guard.
