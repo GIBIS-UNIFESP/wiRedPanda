@@ -150,7 +150,7 @@ int Buzzer::noteToFrequency(const QString &note)
 
 void Buzzer::save(QDataStream &stream, SerializationOptions options) const
 {
-    GraphicElement::save(stream, options);
+    Element::save(stream, options);
 
     const bool slim = (options.purpose == SerializationPurpose::PortableFile);
 
@@ -167,7 +167,7 @@ void Buzzer::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void Buzzer::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
+void Buzzer::readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const
 {
     if (!VersionInfo::hasAudio(context.version)) {
         return;
@@ -183,7 +183,7 @@ void Buzzer::readTrailer(QDataStream &stream, const SerializationContext &contex
     }
 }
 
-void Buzzer::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+void Buzzer::applyTrailer(const ElementRecord &record, SerializationContext &context)
 {
     if (!VersionInfo::hasAudio(context.version)) {
         return;
