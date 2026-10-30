@@ -48,3 +48,5 @@ every commit of the item. Every status change gets a dated log line.
   (`0dfa5a6a6`). Plan 2's commits folded, `02a-qt-floor` and this branch rebased, the hashes above re-mapped.
 - 2026-10-29: QC.2 done, CI green at `10ea721bb` (Build 40878535524, Sanitizers 40878535500, Lint 40878535545, API
   docs 40878535569). The ceiling has landed; QC.2b waits on the merge into `master`.
+- 2026-10-30: rebased onto plan 2's P2.97, the growth tests timed by the thread's CPU, with the two log lines QC.2d
+  added naming the unit, and P2.98, the update checker's failed reply from a local server; the hashes above re-mapped.
