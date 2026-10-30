@@ -159,7 +159,7 @@ QJsonObject ICHandler::handleInstantiateIC(const QJsonObject &params, const QJso
                                    requestId, JsonRpcError::InvalidParams);
     }
 
-    const QPointF pos = GraphicElement::snapToGrid({params.value("x").toDouble(), params.value("y").toDouble()});
+    const QPointF pos = Element::snapToGrid({params.value("x").toDouble(), params.value("y").toDouble()});
     QString label = params.value("label").toString(icName);
 
     return tryCommand([&]() -> QJsonObject { // LCOV_EXCL_LINE -- pattern 45: gcov misattributes this multi-line lambda-taking call's entry; the lambda body below is genuinely covered
@@ -322,7 +322,7 @@ QJsonObject ICHandler::handleEmbedIC(const QJsonObject &params, const QJsonValue
                                        requestId, JsonRpcError::ElementNotFound);
         }
 
-        auto *elm = dynamic_cast<GraphicElement *>(item);
+        auto *elm = dynamic_cast<Element *>(item);
         if (!elm || elm->elementType() != ElementType::IC) {
             return createErrorResponse("Element is not an IC", requestId, JsonRpcError::ValidationError);
         }

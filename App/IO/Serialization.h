@@ -18,7 +18,7 @@
 
 #include "App/IO/SerializationContext.h"
 
-class GraphicElement;
+class Element;
 class QGraphicsItem;
 class Port;
 
@@ -134,7 +134,7 @@ public:
      * \details Undo spliced these bytes after a panda header and reads them back at that version, so every snapshot
      * is written through here: a value such as a trigger's QKeySequence has a different type id below Qt 6.0.
      */
-    static QByteArray elementSnapshot(const GraphicElement &element);
+    static QByteArray elementSnapshot(const Element &element);
 
     /**
      * \brief Compresses \a payload (qCompress) and writes it to \a stream.

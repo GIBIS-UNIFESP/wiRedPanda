@@ -68,7 +68,7 @@ static_assert(kTruthTableKeyBits == 2048,
 } // namespace
 
 TruthTable::TruthTable(QGraphicsItem *parent)
-    : GraphicElement(ElementType::TruthTable, parent)
+    : Element(ElementType::TruthTable, parent)
 {
     // Laid out as [out0_row0..out0_rowN, out1_row0..out1_rowN, ...].
     // All outputs default to 0 (all-false table).
@@ -160,7 +160,7 @@ void TruthTable::generatePixmap()
     QPixmap sizingPixmap(size);
     sizingPixmap.fill(Qt::transparent);
     m_appearance.setRenderPixmap(sizingPixmap);
-    GraphicElement::update();
+    Element::update();
 }
 
 void TruthTable::drawBody(QPainter *painter)
@@ -247,13 +247,13 @@ void TruthTable::setkey(const QBitArray &key)
 
 void TruthTable::save(QDataStream &stream, SerializationOptions options) const
 {
-    GraphicElement::save(stream, options);
+    Element::save(stream, options);
     QMap<QString, QVariant> map;
     map.insert("key", m_key);
     stream << map;
 }
 
-void TruthTable::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
+void TruthTable::readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const
 {
     if (VersionInfo::hasTruthTableData(context.version)) {
         // Truth-table key (the output bit-array) was first serialized in v4.2
@@ -261,7 +261,7 @@ void TruthTable::readTrailer(QDataStream &stream, const SerializationContext &co
     }
 }
 
-void TruthTable::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+void TruthTable::applyTrailer(const ElementRecord &record, SerializationContext &context)
 {
     if (VersionInfo::hasTruthTableData(context.version)) {
         const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
