@@ -431,12 +431,9 @@ void IC::refresh()
 {
 }
 
-void IC::retranslate()
+QString IC::helpText() const
 {
-    Element::retranslate();
-    if (m_loaded) {
-        setToolTip(QString());
-    }
+    return m_loaded ? QString() : Element::helpText();
 }
 
 void IC::setLoadedBlob(const QByteArray &blob)

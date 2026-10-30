@@ -107,7 +107,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Element/ICLoader.cpp:246` | `ICLoader::loadFileDirectly()`: an IC's file that is gone or does not read: a snapshot restore reaches it (EB.4) | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `App/Element/ICLoader.cpp:330` | `ICLoader::migrateFile()`: an IC's file that cannot be migrated or backed up | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `App/Element/ICLoader.cpp:339` | `ICLoader::migrateFile()`: an IC's file that cannot be migrated or backed up | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
-| `App/Element/ICLoader.cpp:420` | `ICLoader::deserializeAndLoad()`: an IC's file that does not read | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
+| `App/Element/ICLoader.cpp:418` | `ICLoader::deserializeAndLoad()`: an IC's file that does not read | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `App/IO/FileUtils.cpp:103` | `writeHeldFiles()`: a file an IC held, written into a save's folder, that cannot be written | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/IO/FileUtils.h:39` | `copyToDir()`: a file that cannot be copied | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/IO/Serialization.cpp:43` | `readVersionNumber()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
@@ -153,7 +153,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/ICRegistry.cpp:382` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
 | `App/Scene/ICRegistry.cpp:445` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:432`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:453` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO: not reached, RegisterBlobCommand's redo stores bytes parsed before the push |
-| `App/Scene/Scene.cpp:721` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()`: UNDO and BUILD via `receiveCommand()`, MCP via `pushCommand()`, CHILD via `saveChildICBlob()` | UNDO, BUILD, MCP, CHILD | — | B: stays |
+| `App/Scene/Scene.cpp:722` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()`: UNDO and BUILD via `receiveCommand()`, MCP via `pushCommand()`, CHILD via `saveChildICBlob()` | UNDO, BUILD, MCP, CHILD | — | B: stays |
 | `App/Scene/SceneDropHandler.cpp:62` | `SceneDropHandler::handleNewElementDrop()`: a dropped sub-circuit this circuit does not hold | boundaries only | E | B: stays |
 | `App/Scene/SceneDropHandler.cpp:182` | `SceneDropHandler::addFromMimeData()`: a palette or paste sub-circuit this circuit does not hold | boundaries only | E | B: stays |
 | `App/Scene/Workspace.cpp:272` | `WorkSpace::save()`: a sub-circuit tab whose parent circuit was closed: the save fails, the tab stays unsaved | boundaries only | E | B: stays |
@@ -200,7 +200,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Core/Application.cpp:110` | `Application::notify()` | Any `std::exception` from an event's dispatch: reported | Stays: the last-resort reporter (§2); nothing relies on it |
 | `App/Core/Application.h:141` | `Application::guardedSlot()` | Any `std::exception` from the slot's body: reported | Stays: the boundary of every guarded slot |
 | `App/Core/DragDropPayload.cpp:43` | `readDragDropPayload(const QMimeData *)` | A payload that does not read: no payload, the drag refused (EB.8) | Stays |
-| `App/Element/ICLoader.cpp:546` | `ICLoader::renderPreview()` | A definition that no longer loads: no preview | Stays: a fallback |
+| `App/Element/ICLoader.cpp:544` | `ICLoader::renderPreview()` | A definition that no longer loads: no preview | Stays: a fallback |
 | `App/IO/Serialization.cpp:942` | `Serialization::copyPandaFile()` | A copied file whose preamble does not read: its sub-circuits not followed | Stays: a fallback |
 | `App/Main.cpp:445` | `main()` | Any `std::exception` from the command-line modes: a message box or stderr | Stays: CLI's boundary |
 | `App/Scene/ClipboardManager.cpp:140` | `ClipboardManager::paste()` | A blob registry that does not read: pasted without it | Stays: a fallback; the items' own read refuses the paste when they need a missing blob |
@@ -286,11 +286,11 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:1076` | `BewavedDolphin::on_actionAboutQt_triggered()` | Stays |
 | `App/Core/Application.h:137` | Its definition | Stays |
 | `App/Scene/ICRegistry.cpp:104` | `ICRegistry::onFileChanged()` | Stays |
-| `App/Scene/Scene.cpp:97` | `Scene::Scene()`: the Undo action's lambda (EB.5) | Stays |
-| `App/Scene/Scene.cpp:107` | `Scene::Scene()`: the Redo action's lambda (EB.5) | Stays |
-| `App/Scene/Scene.cpp:680` | `Scene::receiveCommand()`: every push of the interface (EB.13) | Stays |
-| `App/Scene/Scene.cpp:1080` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
-| `App/Scene/Scene.cpp:1523` | `Scene::dropEvent()`: the drop's handlers (EB.8) | Stays |
+| `App/Scene/Scene.cpp:98` | `Scene::Scene()`: the Undo action's lambda (EB.5) | Stays |
+| `App/Scene/Scene.cpp:108` | `Scene::Scene()`: the Redo action's lambda (EB.5) | Stays |
+| `App/Scene/Scene.cpp:681` | `Scene::receiveCommand()`: every push of the interface (EB.13) | Stays |
+| `App/Scene/Scene.cpp:1085` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
+| `App/Scene/Scene.cpp:1528` | `Scene::dropEvent()`: the drop's handlers (EB.8) | Stays |
 | `App/Scene/Workspace.cpp:781` | `WorkSpace::autosaveOnTimer()`: the first failure of a run (EB.7) | Stays |
 | `App/Simulation/Simulation.cpp:54` | `Simulation::Simulation()` | Stays |
 | `App/UI/ExportController.cpp:114` | `ExportController::exportArduinoDialog()` | Stays |
@@ -325,28 +325,28 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/UI/MainWindow.cpp:930` | `MainWindow::on_actionZoomOut_triggered()` | Stays |
 | `App/UI/MainWindow.cpp:941` | `MainWindow::on_actionResetZoom_triggered()` | Stays |
 | `App/UI/MainWindow.cpp:952` | `MainWindow::on_actionZoomToFit_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1103` | `MainWindow::on_actionRestart_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1115` | `MainWindow::on_actionFastMode_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1124` | `MainWindow::on_actionWaveform_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1151` | `MainWindow::on_actionLightTheme_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1159` | `MainWindow::on_actionDarkTheme_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1167` | `MainWindow::on_actionSystemTheme_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1187` | `MainWindow::on_actionFlipHorizontally_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1198` | `MainWindow::on_actionFlipVertically_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1209` | `MainWindow::on_actionAlignLeft_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1220` | `MainWindow::on_actionAlignRight_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1231` | `MainWindow::on_actionAlignTop_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1242` | `MainWindow::on_actionAlignBottom_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1253` | `MainWindow::on_actionAlignHorizontalCenter_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1264` | `MainWindow::on_actionAlignVerticalCenter_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1275` | `MainWindow::on_actionDistributeHorizontally_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1286` | `MainWindow::on_actionDistributeVertically_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1307` | `MainWindow::on_actionFullscreen_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1315` | `MainWindow::on_actionMute_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1328` | `MainWindow::on_actionLabelsUnderIcons_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1337` | `MainWindow::on_actionICPreview_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1345` | `MainWindow::on_actionCheckForUpdates_triggered()` | Stays |
-| `App/UI/MainWindow.cpp:1353` | `MainWindow::on_actionShowMinimap_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1099` | `MainWindow::on_actionRestart_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1111` | `MainWindow::on_actionFastMode_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1120` | `MainWindow::on_actionWaveform_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1147` | `MainWindow::on_actionLightTheme_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1155` | `MainWindow::on_actionDarkTheme_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1163` | `MainWindow::on_actionSystemTheme_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1183` | `MainWindow::on_actionFlipHorizontally_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1194` | `MainWindow::on_actionFlipVertically_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1205` | `MainWindow::on_actionAlignLeft_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1216` | `MainWindow::on_actionAlignRight_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1227` | `MainWindow::on_actionAlignTop_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1238` | `MainWindow::on_actionAlignBottom_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1249` | `MainWindow::on_actionAlignHorizontalCenter_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1260` | `MainWindow::on_actionAlignVerticalCenter_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1271` | `MainWindow::on_actionDistributeHorizontally_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1282` | `MainWindow::on_actionDistributeVertically_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1303` | `MainWindow::on_actionFullscreen_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1311` | `MainWindow::on_actionMute_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1324` | `MainWindow::on_actionLabelsUnderIcons_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1333` | `MainWindow::on_actionICPreview_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1341` | `MainWindow::on_actionCheckForUpdates_triggered()` | Stays |
+| `App/UI/MainWindow.cpp:1349` | `MainWindow::on_actionShowMinimap_triggered()` | Stays |
 | `App/UI/WorkspaceManager.cpp:281` | `WorkspaceManager::newTab()` | Stays |
 | `App/UI/WorkspaceManager.cpp:336` | `WorkspaceManager::openPandaFile()` (EB.6) | Stays |
 | `App/UI/WorkspaceManager.cpp:406` | `WorkspaceManager::openFile()` | Stays |

@@ -762,6 +762,26 @@ void TestCommands::testMorphCommand()
     QCOMPARE(scene->elements().first()->elementType(), ElementType::Or);
 }
 
+void TestCommands::testMorphUndoTextNamesTheTargetType()
+{
+    // The undo text names the type the elements become, not the type the first element had.
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *undoStack = scene->undoStack();
+
+    for (int i = 0; i < 2; ++i) {
+        QList<QGraphicsItem *> items{ElementFactory::buildElement(ElementType::And)};
+        scene->receiveCommand(new AddItemsCommand(items, scene));
+    }
+
+    QList<Element *> elements = scene->elements().toList();
+    scene->receiveCommand(new MorphCommand(elements, ElementType::Or, scene));
+
+    const QString undoText = undoStack->undoText();
+    QVERIFY2(undoText.endsWith(ElementFactory::translatedName(ElementType::Or)), qPrintable(undoText));
+    QVERIFY2(!undoText.contains(ElementFactory::translatedName(ElementType::And)), qPrintable(undoText));
+}
+
 void TestCommands::testMorphPreservesFlip()
 {
     // Regression: morphing an element dropped its mirror state (and audio/volume/delay).
