@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /** \file
- * \brief GraphicElementRecord: one element's new-format stream, read and checked before the element changes.
+ * \brief ElementRecord: one element's new-format stream, read and checked before the element changes.
  */
 
 #pragma once
@@ -15,14 +15,14 @@
 #include <QVariant>
 
 /**
- * \struct GraphicElementRecord
+ * \struct ElementRecord
  * \brief The values one element's new-format stream holds, read out of it before any of them is applied.
  *
- * GraphicElement::readRecord() fills one from a stream and checks it; GraphicElement::applyRecord() sets the element
+ * Element::readRecord() fills one from a stream and checks it; Element::applyRecord() sets the element
  * from it and cannot fail. A snapshot restore reads every element's record before it applies any, so a stream that
  * stops or holds a value no element can take changes nothing.
  */
-struct GraphicElementRecord
+struct ElementRecord
 {
     /// The element's own metadata map: position, rotation, label, trigger, orientation and the saved id.
     QMap<QString, QVariant> map;

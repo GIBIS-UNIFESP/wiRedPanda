@@ -12,8 +12,8 @@
 
 #include "App/Core/Application.h"
 #include "App/Core/SimulationHost.h"
+#include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/DFlipFlop.h"
@@ -264,7 +264,7 @@ void TestSimulationUnit::testCollectSequentialElementsSkipsNullElements()
     StubSimulationHost host;
     Simulation sim(&host);
 
-    QVector<GraphicElement *> elements{nullptr};
+    QVector<Element *> elements{nullptr};
     sim.collectSequentialElements(elements);
 
     QVERIFY(sim.m_sequentialElements.isEmpty());
@@ -450,9 +450,9 @@ void TestSimulationUnit::testTheFirstTxOnAChannelIsTheOneFirstByPosition()
     upper->setPos(0, 100);
     lower->setPos(0, 0);
 
-    for (const auto &elements : {QVector<GraphicElement *>{upper.get(), lower.get()},
-                                 QVector<GraphicElement *>{lower.get(), upper.get()}}) {
-        QCOMPARE(Simulation::buildTxMap(elements).value("CH"), static_cast<GraphicElement *>(lower.get()));
+    for (const auto &elements : {QVector<Element *>{upper.get(), lower.get()},
+                                 QVector<Element *>{lower.get(), upper.get()}}) {
+        QCOMPARE(Simulation::buildTxMap(elements).value("CH"), static_cast<Element *>(lower.get()));
         QCOMPARE(Scene::wirelessTxInputPorts(elements).value("CH"), lower->inputPort(0));
     }
 }
@@ -602,9 +602,9 @@ void TestSimulationUnit::testSuccessorGraphGrowsLinearlyInAFanOut()
     // time linear in its wires: each wire's gate once among its source's successors. Against the same wires one per
     // source, from 250 wires to 64,000 (TestUtils::fanOutGrowth()): 1.1 to 1.5 for linear listing with eight copies of
     // the test running at once, 20 for listing that finds a repeat by searching the list
-    const auto listsEachGateOnce = [](const QVector<GraphicElement *> &elements) {
+    const auto listsEachGateOnce = [](const QVector<Element *> &elements) {
         const auto successors = Simulation::buildSuccessorGraph(elements, {});
-        return std::all_of(elements.cbegin(), elements.cend(), [&successors](GraphicElement *element) {
+        return std::all_of(elements.cbegin(), elements.cend(), [&successors](Element *element) {
             return successors.value(element).size() == element->outputPort()->connections().size();
         });
     };
@@ -618,12 +618,12 @@ void TestSimulationUnit::testSuccessorGraphGrowsLinearlyInAFanOut()
 void TestSimulationUnit::testSuccessorGraphListsASuccessorOnce()
 {
     // Two wires into one gate, and a wireless pair also wired, each give one edge, in the order first reached
-    const std::unique_ptr<GraphicElement> notGate(ElementFactory::buildElement(ElementType::Not));
-    const std::unique_ptr<GraphicElement> andGate(ElementFactory::buildElement(ElementType::And));
-    const std::unique_ptr<GraphicElement> led(ElementFactory::buildElement(ElementType::Led));
+    const std::unique_ptr<Element> notGate(ElementFactory::buildElement(ElementType::Not));
+    const std::unique_ptr<Element> andGate(ElementFactory::buildElement(ElementType::And));
+    const std::unique_ptr<Element> led(ElementFactory::buildElement(ElementType::Led));
     const std::unique_ptr<Node> tx(qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node)));
     const std::unique_ptr<Node> rx(qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node)));
-    const auto wire = [](GraphicElement *from, GraphicElement *to, const int input) {
+    const auto wire = [](Element *from, Element *to, const int input) {
         auto *connection = new Connection();
         connection->setStartPort(from->outputPort());
         connection->setEndPort(to->inputPort(input));
@@ -638,8 +638,8 @@ void TestSimulationUnit::testSuccessorGraphListsASuccessorOnce()
     rx->setWirelessMode(WirelessMode::Rx);
     QCOMPARE(rx->inputPort()->connections().size(), 1);
 
-    const QVector<GraphicElement *> elements{notGate.get(), andGate.get(), led.get(), tx.get(), rx.get()};
+    const QVector<Element *> elements{notGate.get(), andGate.get(), led.get(), tx.get(), rx.get()};
     const auto successors = Simulation::buildSuccessorGraph(elements, Simulation::buildTxMap(elements));
-    QCOMPARE(successors.value(notGate.get()), (QVector<GraphicElement *>{andGate.get(), led.get()}));
-    QCOMPARE(successors.value(tx.get()), QVector<GraphicElement *>{rx.get()});
+    QCOMPARE(successors.value(notGate.get()), (QVector<Element *>{andGate.get(), led.get()}));
+    QCOMPARE(successors.value(tx.get()), QVector<Element *>{rx.get()});
 }

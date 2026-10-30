@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "App/Element/GraphicElement.h"
+#include "App/Element/Element.h"
 
 /**
  * \class TruthTable
@@ -16,7 +16,7 @@
  * \details The truth table is stored as a flat QBitArray (the key).  Clicking a
  * cell in the editor dialog toggles the corresponding output bit.
  */
-class TruthTable : public GraphicElement
+class TruthTable : public Element
 {
     Q_OBJECT
 
@@ -59,8 +59,8 @@ public:
     // --- Serialization ---
 
     /// \reimp
-    void readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const override;
-    void applyTrailer(const GraphicElementRecord &record, SerializationContext &context) override;
+    void readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const override;
+    void applyTrailer(const ElementRecord &record, SerializationContext &context) override;
     /// \reimp
     void save(QDataStream &stream, SerializationOptions options) const override;
 

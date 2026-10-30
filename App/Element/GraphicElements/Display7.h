@@ -9,7 +9,7 @@
 
 #include <memory>
 
-#include "App/Element/GraphicElement.h"
+#include "App/Element/Element.h"
 
 class Port;
 class QSvgRenderer;
@@ -21,7 +21,7 @@ class QSvgRenderer;
  * \details Each input port controls one segment (a–g + dp).  Supports red, green,
  * and blue color variants.
  */
-class Display7 : public GraphicElement
+class Display7 : public Element
 {
     Q_OBJECT
 
@@ -70,8 +70,8 @@ public:
     // --- Serialization ---
 
     /// \reimp
-    void readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const override;
-    void applyTrailer(const GraphicElementRecord &record, SerializationContext &context) override;
+    void readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const override;
+    void applyTrailer(const ElementRecord &record, SerializationContext &context) override;
 
     /// Serializes the color selection to \a stream.
     void save(QDataStream &stream, SerializationOptions options) const override;
