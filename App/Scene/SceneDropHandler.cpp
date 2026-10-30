@@ -32,40 +32,22 @@ SceneDropHandler::SceneDropHandler(Scene *scene)
 
 bool SceneDropHandler::isSupportedDropFormat(const QMimeData *mimeData)
 {
+    // A new element's payload is small, so one that does not read is refused while it is dragged; a clone's items are
+    // read when dropped
     const auto &formats = mimeData->formats();
-    return formats.contains(MimeType::DragDropLegacy)
-           || formats.contains(MimeType::CloneDragLegacy)
-           || formats.contains(MimeType::DragDrop)
-           || formats.contains(MimeType::CloneDrag);
+    return formats.contains(MimeType::CloneDragLegacy)
+           || formats.contains(MimeType::CloneDrag)
+           || readDragDropPayload(mimeData).has_value();
 }
-
-namespace {
-
-/// The palette's payload in \a mimeData, read from the newer format when it has it, else from the legacy one.
-DragDropPayload readNewElementPayload(const QMimeData *mimeData)
-{
-    // Both MIME types carry the same payload; the newer format has a namespaced key
-    QByteArray itemData;
-
-    if (mimeData->hasFormat(MimeType::DragDropLegacy)) {
-        itemData = mimeData->data(MimeType::DragDropLegacy);
-    }
-
-    if (mimeData->hasFormat(MimeType::DragDrop)) {
-        itemData = mimeData->data(MimeType::DragDrop);
-    }
-
-    QDataStream stream(&itemData, QIODevice::ReadOnly);
-    Serialization::readPandaHeader(stream);
-
-    return readDragDropPayload(stream);
-}
-
-} // namespace
 
 void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
 {
-    const auto payload = readNewElementPayload(event->mimeData());
+    // Both MIME types carry the same payload; one from another program that does not read is refused
+    const auto maybePayload = readDragDropPayload(event->mimeData());
+    if (!maybePayload) {
+        return;
+    }
+    const auto &payload = *maybePayload;
 
     // Subtract the drag offset so the element lands under the original grab point
     QPointF pos = event->scenePos() - payload.offset;
@@ -101,10 +83,11 @@ void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
 
 DragPreview::Picture SceneDropHandler::previewPicture(const QMimeData *mimeData)
 {
-    const auto payload = readNewElementPayload(mimeData);
-    if (payload.type != ElementType::IC) {
+    const auto maybePayload = readDragDropPayload(mimeData);
+    if (!maybePayload || maybePayload->type != ElementType::IC) {
         return {};
     }
+    const auto &payload = *maybePayload;
 
     // Built and loaded as the drop builds and loads it, so the picture is the IC the drop puts down, ports included.
     // An IC that no longer loads is refused here, and the drop reports it where it lands
