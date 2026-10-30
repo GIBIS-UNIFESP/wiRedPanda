@@ -297,7 +297,6 @@ enum class ElementProperty {
     Frequency,
     Delay,
     Volume,
-    Audio,
     Trigger,        ///< Held as the QKeySequence itself, so a key with no text survives undo.
     Wireless,       ///< A node's wireless mode; held as the WirelessMode's integer.
     Locked,         ///< An input's.

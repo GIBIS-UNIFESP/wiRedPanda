@@ -140,9 +140,6 @@
         "trigger": {
           "type": "string"
         },
-        "audio": {
-          "type": "string"
-        },
         "volume": {
           "type": "number"
         },
@@ -1655,10 +1652,6 @@
                   "description": "Keyboard shortcut for input elements: one letter, digit or a space (' '), or empty to clear",
                   "pattern": "^[A-Za-z0-9 ]?$"
                 },
-                "audio": {
-                  "type": "string",
-                  "description": "Audio file path (AudioBox) or note name (Buzzer)"
-                },
                 "locked": {
                   "type": "boolean",
                   "description": "Lock input element to prevent user interaction"
@@ -1859,10 +1852,6 @@
                   "type": "string",
                   "description": "Keyboard shortcut for input elements: one letter, digit or a space (' '), or empty to clear",
                   "pattern": "^[A-Za-z0-9 ]?$"
-                },
-                "audio": {
-                  "type": "string",
-                  "description": "Audio file path (AudioBox) or note name (Buzzer)"
                 },
                 "locked": {
                   "type": "boolean",

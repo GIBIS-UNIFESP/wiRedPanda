@@ -352,7 +352,6 @@ class SetElementPropertiesCommand(MCPCommand):
             pattern=r"^[A-Za-z0-9 ]?$",
             description="Keyboard shortcut for input elements",
         )
-        audio: str | None = Field(default=None)
         locked: bool | None = Field(default=None, description="Lock state for input elements")
         volume: (
             Annotated[float, Field(ge=0, le=1, allow_inf_nan=False, description="Volume for audio elements")] | None
