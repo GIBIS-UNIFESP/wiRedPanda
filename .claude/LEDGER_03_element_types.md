@@ -8,7 +8,7 @@ sub-ID of the item it belongs to (`P3.13a`, `P3.13b`, ...) and a line in the log
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
 every commit of the item. Every status change gets a dated line in the log.
 
-**Branch:** `03-element-types`, from `02c-exception-boundaries` at `dd502ee6e`, created 2026-10-30.
+**Branch:** `03-element-types`, from `02c-exception-boundaries` at `af761efd2`, created 2026-10-30.
 
 **Open decisions:** none.
 
@@ -51,7 +51,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-10-21: the Qt floor raised to 6.8 at the user's ruling ("go with 6.8"): blur filters render alike on every Qt
   it allows, so the body goldens compare every blurred pixel and need no blur masks (P3.2), and the row for the body
   goldens on Qt 6.7.3 went; the IC subclass's hand-over to plan 8, P3.27, is now P3.26.
-- 2026-10-30: the branch created from `02c-exception-boundaries` at `dd502ee6e`, the exception boundaries' plan done
+- 2026-10-30: the branch created from `02c-exception-boundaries` at `af761efd2`, the exception boundaries' plan done
   with CI green; P3.1 started.
 - 2026-10-30: P3.1 done (`e6cc048a9`). Corrected: §1's counts (the class grew with plans 2 to 2c; 42 element
   `qobject_cast`s, 134 in tests, 32 item casts, 3 `QPointer`s, 2,360 test constructions in 165 files, 219 `new IC(`);
@@ -73,3 +73,6 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-10-30: P3.4 done (`edc85fb14`), slice 2 started.
 - 2026-10-30: P3.5 done (`5ca57178e`); P3.6a found: a derived name's tooltip is set once.
 - 2026-10-30: P3.6 and P3.6a done (`25901d224`), slice 2 done.
+- 2026-10-30: macOS 26's `TestCommands::testLoadListGrowsLinearly` failed at P3.5's push (Build 41095180466);
+  probed on the macOS runners and fixed in plan 2 as P2.97 at the user's ruling; plan 2c's EB.14 moved to plan 2 as
+  P2.98 the same way; the branch rebased, the hashes above re-mapped.
