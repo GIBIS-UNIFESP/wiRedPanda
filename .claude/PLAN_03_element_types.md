@@ -255,13 +255,20 @@ In build order; each step's pitfalls from the branch follow it.
 Before any presenter replaces painting, goldens pin every type in all sixteen orientations and every picture state:
 gates at 2 and 8 inputs, on and off, every LED colour and code, display colours and segment patterns, every rotary
 count, Mux, Demux and truth-table counts, node modes and signal colours, audio playing, a custom PNG and SVG, an IC from
-a file and embedded. A text golden holds the bounds, pivot, item transform, picture and drawing children; one PNG atlas
-per type holds unselected and selected rows; memory types in both themes; about 4.1 MB in all. Rows plan 1's
-port-layout golden already pins (gate counts 3 to 7) stay out of the atlases.
+a file and embedded. A text golden holds the bounds, pivot, whole item transform (rotation and flips), picture and
+drawing children; one PNG atlas per type holds unselected and selected rows; memory types in both themes; about 4.5 MB
+in all. Rows plan 1's port-layout golden already pins (gate counts 3 to 7) stay out of the atlases, and so do the ports
+and the label, which plan 1's port-layout and label goldens pin: on `master` both are child items of the element.
 
-- The memory pictures' text is masked by its own glyph ink (each `<text>` drawn alone, upright at its transformed
-  centre, dilated by 2 px), and a Text's bounds beyond its picture are masked; the masks are checked to hold every
-  label.
+- The memory pictures' letters are outlines since plan 2 (P2.92), alike on every platform, so they are compared like
+  every other pixel; the branch masked each `<text>` by its own glyph ink. A Text's cell is its picture, and all of it
+  but the picture's inside, inset by the selection's corner radius and 2 px, is masked: its bounds hold its hint and
+  its label, so the selection outline over them falls where the font puts it, on any side of the picture. Checked by
+  tripling the hint's and the labels' font with the hint painted, against goldens made at the normal size.
+- Debian's 32-bit x86 Qt rasterises with x87 floating point, which rounds one antialiased pixel per Mux and Demux cell
+  (their round-joined corner) apart from every 64-bit build, the same Qt 6.8.2 on amd64 included. Those atlases have
+  their own goldens in `BodySnapshot/i386/`, read only there and compared as exactly; a check keeps each one a case's
+  atlas that still differs from the shared one. Shared goldens are regenerated on a 64-bit platform.
 - Pictures with a blur filter (`feGaussianBlur`: the clock, LED, switch, constant 1 and buzzer cases on the branch)
   render alike from Qt 6.8 on, so every pixel of them is compared. Before 6.8 they differ by up to 12 per channel, and
   the branch, whose CI ran 6.7.3, masked them there; the 6.8 floor leaves no Qt that needs the masks.
@@ -274,10 +281,11 @@ port-layout golden already pins (gate counts 3 to 7) stay out of the atlases.
 One compiler-checked commit renames `GraphicElement` to `Element`, `GraphicElementInput` to `ElementInput`,
 `GraphicElementSerializer` to `ElementSerializer` and `Port::graphicElement()` to `element()`, with the names that
 carry the old one (`m_graphicElement`, the theme's label colour field, the developer guide's anchor and tables), the
-test classes included (on the branch, 289 files). It keeps the translation contexts `GraphicElement` and
-`GraphicElementSerializer`, which the catalogues key on, and the `GraphicElements/` directory; include runs are
-re-sorted case-insensitively, as the tree does, and the source, test and label lists re-sorted. Meta-object class names
-reach neither files nor MCP output. The strings golden does not change.
+test classes included (on the branch, 289 files; here 293, with the fuzz harnesses and the exception inventory's
+rows). It keeps the translation contexts `GraphicElement` and `GraphicElementSerializer`, which the catalogues key on,
+and the `GraphicElements/` directory; include runs are re-sorted case-insensitively, as the tree does, and the source,
+test and label lists re-sorted. Meta-object class names reach neither files nor MCP output. The strings golden does
+not change.
 
 ### 3.3 Ports as data, with untranslated source names
 
@@ -287,14 +295,16 @@ reach neither files nor MCP output. The strings golden does not change.
   leave unset and lists every field an update changes: the attribute design depends on unset fields being left alone,
   and a real path carries it (an edit reloads a live Rx node, `setWirelessMode(Rx)` returns early, and only the update
   leaving the requirement alone keeps the input optional through the edit, its undo and its redo). An input no
-  attribute covers keeps its place; only a Demux file with surplus inputs reached that case, which plan 2's loader now
-  refuses.
+  attribute covers takes the base layout's place in its column, as a port whose attributes give no position does; only
+  a Demux file with surplus inputs reached that case, which plan 2's loader now refuses.
 - A port takes a name source, evaluated on each request until it gets an explicit name; the displays use it. A derived
   name and its untranslated source are given together, from one `QT_TR_NOOP` literal per port (a helper builds the
   shown name through the element's `tr()` and keeps the source), so no derived port lacks its source and the 40
   segment names cannot drift. `sourceName()` gives the source while the name is derived and the explicit name
-  otherwise, with no fallback to the translated text; an empty source fails a debug assertion. Tests: every port of
-  every type at each count has a source name; every untranslated port name equals its source. The exporters take
+  otherwise, with no fallback to the translated text; an empty source fails a debug assertion. Tests: every named port
+  of every type at each count has a source name (a port with no name, such as a gate's input, has none, as the
+  generators expect); every untranslated port name equals its source; a translator installed after the build changes
+  the 40 segment names and no source. A port's tooltip follows its name on demand with P3.6. The exporters take
   identifiers from these source names (plan 8), in place of the source names plan 2's ports hold beside their
   displayed ones.
 - An IC's pins are plan 4's: it derives their names from the circuit, for the pins and the file header alike, which
@@ -308,9 +318,12 @@ reach neither files nor MCP output. The strings golden does not change.
 with `setPortName()` and the main window's per-element retranslation pass. Help follows Qt's rule in
 `Scene::helpEvent()`: the topmost item with text, an element's text being its help text, a loaded IC having none (plan
 2's IC tooltip fix, kept). Readers of `objectName()` move to `translatedName()`, the same string: serializer logs and
-load errors, the Demux's load error, the morph's undo text, MCP's missing-port messages, test helpers. Tests: a name
-and help text, a translator installed after construction, an IC from a file, a blob and unloaded in two languages, a
-help event over an element, under a tooltip item and over empty space.
+load errors, the Demux's load error, the morph's undo text, the code generators' errors, MCP's missing-port messages,
+test helpers. An empty Text's hint is translated text in its body, so the scene's retranslation has each element
+measure it again (`languageChanged()`), the hook §3.11 uses for every body. A port carries no tooltip: over a port the
+help event shows hover labels, which read its name when shown. Tests: a name and help text, a translator installed
+after construction, an IC from a file, a blob and unloaded in two languages, a help event over an element, under a
+tooltip item and over empty space, a segment port's hover label under a translator installed after construction.
 
 ### 3.5 Descriptors and typed parameters
 
@@ -358,10 +371,19 @@ portable file keeping a default, the volume's float.
 Each slot of a type's descriptor has a key, each saved appearance names its slot, and an older file's positional list
 is read through the descriptor, which keeps the old positions, a dropped slot's included (P3.D8). Today the loader
 throws on an entry past a type's slots (`GraphicElementSerializer.cpp:431-433`), so no type can drop or reorder one.
-Text's second default picture, which nothing shows, then goes. It extends the current format, as every plan does:
-older files read as before, a file the application writes reads back and saves again byte for byte, and the extension
-is tested by reading files written before it (the backward-compatibility files and plan 1's payload goldens); the
-payload goldens of files with appearances change, each named by this cause.
+Text's second default picture, which nothing shows, then goes, and so does the rotary's arrow slot, which nothing
+shows either (P3.D8a). It extends the current format, as every plan does: older files read as before, a file the
+application writes reads back and saves again byte for byte, and the extension is tested by reading files written
+before it (the backward-compatibility files and plan 1's payload goldens).
+Each saved entry still sits at its slot's old position, empty maps between, so a released version, which reads the
+list by position and opens a newer file, reads each slot it knew as before. That version throws on an entry past its
+type's slots, so a slot a later plan adds gets the next position, and a file customising it is refused by every
+older version: the plan that first adds a slot says so in its own notes and in the release notes. A test holds every
+slot to a position.
+No payload golden changed (P3.17): a file saves only the slots showing a picture of the user's, no fixture's own
+elements show one, and the appearance lists the nested fixtures hold are their embedded ICs', older full lists of
+resource paths kept verbatim. No golden holds a keyed entry; the keyed format is held by the serializer's tests, a
+switch and an LED saved, read back and saved again byte for byte, from a file and from a snapshot.
 
 ### 3.8 The change funnel
 
@@ -405,11 +427,9 @@ the bounds move, nothing for a picture alone, and a report from a change that th
 - **Labels.** The model measures the label (anchor, turn, box) before the body at each flush; a presenter's default
   anchor is (0, 64), the node's (0, 32), the audio types' (64, 34), the truth table's and the IC's below the
   footprint, and the IC's label turns 90°. A label change is told once at the batch's end, and a port re-layout
-  reports Label only when the label moved. The box is, per line, the sum of the advances by
-  `ceil(QFontMetricsF::height())`; text with a combining mark is measured laid out, since HarfBuzz inserts a dotted
-  circle (U+25CC) for a broken syllable; the drawn area pads half a line height above and below and a quarter on each
-  side; Text's bounds take the label's box. `QStaticText` is not used, since it would change pixel goldens. In Qt 6
-  `QString::toUcs4()` returns `QList<uint>`.
+  reports Label only when the label moved. The box is the text as the label's child item lays it out (P3.D11),
+  measured in presentation with the layout `QGraphicsSimpleTextItem` uses, line by line; Text's bounds take the label's
+  box. The metric the label layer draws by comes with that layer in plan 9 (§2.5 there, P9.7).
 - **The element painter** draws the selection, then the body, wholly in the theme it is handed: one place for the
   selection rectangle the five painters repeat today. An element's own `paint()` equals the painter's in the current
   theme, which a test checks.
@@ -590,6 +610,11 @@ user's choice between workable options).
   the old positions, a dropped slot's included; Text's unused second default picture goes. It extends the current
   format. Basis: read on `master` (the loader throws on an appearance past a type's slots); the user's ruling,
   2026-10-20.
+- **P3.D8a. The rotary's arrow slot goes too,** its old position kept so older files read as before. Nothing shows it:
+  the presenter draws the arrow from its own resource; `ElementAppearance::setAppearance()` writes slot 0 alone; the
+  rotary has no `appearanceStates()` of its own, so the editor and MCP's `appearance_index` reach slot 0 alone; only a
+  hand-edited file could hold a custom arrow. Basis: read on the branch at P3.17 (the second session's review); the
+  user's ruling, 2026-11-01.
 - **P3.D9. The inventory of what constructs the element subclasses is taken where it is used,** on `master`, before
   the subclasses go: about 2,360 constructions in 165 test files, plus 219 `new IC(`; the tests move to the factory
   first, each deletion checked by the compiler. Basis: measured on `master` for the restart, and again on the branch at
@@ -599,6 +624,27 @@ user's choice between workable options).
   holds under any linker and any initialization order, and a test that links the model alone can install a stub.
   Basis: read on the branch (its static initializer held only because the file that defined it also defined the
   presenter lookup every caller used); the user's approval, 2026-10-21.
+- **P3.D11. The label box is the text as its child item lays it out,** measured in presentation with the layout
+  `QGraphicsSimpleTextItem` uses, while that item still draws the label; §3.9's metric (advances summed per line, a
+  line height rounded up, the drawn area padded, the dotted circle of a broken syllable) is the label layer's, which
+  draws the text itself, and comes with it in plan 9 (P9.7). A box measured otherwise would not be the text drawn, and
+  would move the bounds, the label editor and the label goldens. Basis: read on the branch (its metric was its label
+  layer's); P3.14b, 2026-10-31.
+- **P3.D12. The volume is a double end to end:** the float accessors go and a writer's double is kept as it is, but a
+  value that is exactly a float, as every earlier version kept the volume and its files hold it widened (the default
+  0.35 as 0.3499999940395355), is taken as that float's shortest decimal (0.35), the value the user set. The rule is
+  the spec's, so it reaches every stream an older version wrote (a file, an IC's file, a clipboard or a drag from an
+  older instance) and every writer. It moves only a double that is exactly a float whose shortest decimal (the float's
+  own shortest round-trip form, not the double's) is no float (0.30000001192092896 to 0.3); a double that is no float
+  (0.8) and one exact both ways (0.5, 0.375) are kept, and the decimal it gives is kept in turn, so it is idempotent and
+  a file read and saved again is byte for byte. Its one cost, accepted: a writer sending such a float's digits on
+  purpose (MCP's float32 noise) gets the decimal. No format revision: an older version reads a newer file's volume with
+  `toFloat()` as the same float as before, and opening a newer revision would keep it from saving the file. A volume
+  that is not finite (infinity, NaN) is refused, as the frequency's is: a file's loads as the default. The bound
+  to [0, 1] is the spec's range, which MCP takes (P3.19a). Supersedes §3.6's "the volume takes the nearest float", P3.10's
+  rule. Basis: the user's ruling, 2026-11-01 ("if done properly, it can handle migrating data from existing files"),
+  asked after P3.18a found the editor's float cast redundant with the spec's; the rule on the value in place of a
+  revision found while doing it (P3.29).
 
 ## 7. Risks
 
@@ -630,7 +676,8 @@ as it is.
   subclass, which outlives this plan, since its internal elements and its own serialization go later: plan 8's last
   step, which deletes the internal elements, folds it into the one element class (P8.15), closing P3.26.
 - **Plan 9:** one element class, the presenters, the appearance key for its sprites, the element painter, the outline
-  and decorations, the include check it extends to six layers; pointers to elements become ids there.
+  and decorations, the include check it extends to six layers; pointers to elements become ids there. The label's box
+  as its child item lays it out (P3.D11), which its label layer replaces with the metric it draws by (§2.5 there).
 - **Plan 10:** the appearance key and the presenters, which its GPU sprites draw from.
 
 ## 10. The branch's work, as evidence
