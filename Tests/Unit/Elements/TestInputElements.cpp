@@ -210,8 +210,8 @@ void TestInputElements::testInputSwitchLoadNewVersion()
 
 void TestInputElements::testInputSwitchLockingMechanism()
 {
-    // setOn(bool) is the direct/programmatic API and deliberately ignores m_locked -- only
-    // mousePressEvent()'s interactive path checks the lock. Actually engage the lock here so
+    // setOn(bool) is the direct/programmatic API and deliberately ignores the lock (ParamId::Locked) -- only
+    // the scene's press and release handling checks it. Actually engage the lock here so
     // the "doesn't affect setOn(bool) directly" claim is demonstrated, not just asserted by
     // a comment.
     InputSwitch inputSwitch;
@@ -451,8 +451,8 @@ void TestInputElements::testInputButtonLoadNewVersion()
 
 void TestInputElements::testInputButtonLockingMechanism()
 {
-    // setOn()/setOff() are the direct/programmatic API and deliberately ignore m_locked --
-    // only mousePressEvent()/mouseReleaseEvent()'s interactive paths check the lock. Actually
+    // setOn()/setOff() are the direct/programmatic API and deliberately ignore the lock (ParamId::Locked) --
+    // only the scene's press and release handling checks it. Actually
     // engage the lock here so that claim is demonstrated, not just asserted by a comment.
     InputButton inputButton;
     inputButton.setLocked(true);
