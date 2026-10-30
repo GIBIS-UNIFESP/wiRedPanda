@@ -680,7 +680,8 @@ QList<QGraphicsItem *> Serialization::deserialize(QDataStream &stream, Serializa
             }
 
             // A file reports a picture or a sound that does not load, once the element's state has picked the
-            // picture it shows; a snapshot's restore, and a preview's read, show or play the default and go on
+            // picture it shows; a snapshot's restore, an IC's circuit read inside one, and a preview's read show or play
+            // the default and go on
             if ((context.purpose == SerializationPurpose::PortableFile) && !context.fallBackOnFailedFiles) {
                 elm->reportFailedFiles();
             }
