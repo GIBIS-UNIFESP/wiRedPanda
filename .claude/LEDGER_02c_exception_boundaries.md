@@ -98,3 +98,8 @@ status change gets a dated line in the log.
   227/227, five sources compiled alone, at `-O3` and with GCC 13, `fix_style.py` clean, the inventory check clean;
   no `tr()` string added or removed.
 - 2026-10-30: the UNDO path's BeWavedDolphin actions read: its command reaches no throw site, so they need no guard.
+- 2026-10-30: CI at `18af370a8` and `9f2e1e04a` (Build 41060088428, 41062510941; Sanitizers 41060088354,
+  41062510533) failed EB.2's command-step test: it read the element's id after the step that deleted it (an
+  addition's undo, a deletion, a morph), a use after free ASan reported and macOS failed on, and GCC 13 at `-O3`
+  raised `-Wnull-dereference` on the id's fallback; the id is taken when the element is added. GCC 13 at `-O3`
+  fails the old test and passes the new; folded into the fix (`42a47ad28`).
