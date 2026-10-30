@@ -149,7 +149,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/ICRegistry.cpp:372` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
 | `App/Scene/ICRegistry.cpp:435` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:432`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:443` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO: not reached, RegisterBlobCommand's redo stores bytes parsed before the push |
-| `App/Scene/Scene.cpp:708` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()`: UNDO and BUILD via `receiveCommand()`, MCP via `pushCommand()`, CHILD via `saveChildICBlob()` | UNDO, BUILD, MCP, CHILD | — | B: stays |
+| `App/Scene/Scene.cpp:713` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()`: UNDO and BUILD via `receiveCommand()`, MCP via `pushCommand()`, CHILD via `saveChildICBlob()` | UNDO, BUILD, MCP, CHILD | — | B: stays |
 | `App/Scene/Workspace.cpp:293` | `WorkSpace::save()`: a sub-circuit that does not read to embed, in a sub-circuit tab's save (`m_isInlineIC`) | CHILD, MCP | E | B: stays |
 | `App/Scene/Workspace.cpp:377` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/Scene/Workspace.cpp:401` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
@@ -226,12 +226,12 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `MCP/Server/Handlers/BaseHandler.h:62` | `BaseHandler::tryCommand()` | Anything else: an error response | Stays, as `:59` |
 | `MCP/Server/Handlers/ConnectionHandler.cpp:109` | `ConnectionHandler::handleConnectElements()` | A throw from pushing the wire's `AddItemsCommand`: an error response | Stays, as `BaseHandler.h:59`: its body is a command's first `redo()`, which must not throw (EB.5) |
 | `MCP/Server/Handlers/ConnectionHandler.cpp:112` | `ConnectionHandler::handleConnectElements()` | Anything else, as `:109` | Stays, as `:109` |
-| `MCP/Server/Handlers/ElementHandler.cpp:257` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
-| `MCP/Server/Handlers/ElementHandler.cpp:260` | `ElementHandler::handleCreateElement()` | Anything else, as `:258` | Stays |
-| `MCP/Server/Handlers/ElementHandler.cpp:290` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays, as `ConnectionHandler.cpp:109` |
-| `MCP/Server/Handlers/ElementHandler.cpp:294` | `ElementHandler::handleCreateElement()` | Anything else, as `:291` | Stays, as `:291` |
-| `MCP/Server/Handlers/ElementHandler.cpp:430` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays, as `ConnectionHandler.cpp:109` |
-| `MCP/Server/Handlers/ElementHandler.cpp:434` | `ElementHandler::handleMoveElement()` | Anything else, as `:431` | Stays, as `:431` |
+| `MCP/Server/Handlers/ElementHandler.cpp:258` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
+| `MCP/Server/Handlers/ElementHandler.cpp:261` | `ElementHandler::handleCreateElement()` | Anything else, as `:258` | Stays |
+| `MCP/Server/Handlers/ElementHandler.cpp:291` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays, as `ConnectionHandler.cpp:109` |
+| `MCP/Server/Handlers/ElementHandler.cpp:295` | `ElementHandler::handleCreateElement()` | Anything else, as `:291` | Stays, as `:291` |
+| `MCP/Server/Handlers/ElementHandler.cpp:431` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays, as `ConnectionHandler.cpp:109` |
+| `MCP/Server/Handlers/ElementHandler.cpp:435` | `ElementHandler::handleMoveElement()` | Anything else, as `:431` | Stays, as `:431` |
 | `MCP/Server/Handlers/ICHandler.cpp:277` | `ICHandler::handleListICs()` | A listed IC file that does not load (`IC::loadFile()`): listed as without a valid definition | Stays: a fallback |
 | `MCP/Server/Handlers/ICHandler.cpp:288` | `ICHandler::handleListICs()` | A listed file whose header does not read: skipped | Stays: a fallback |
 
@@ -272,7 +272,8 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/Scene/ICRegistry.cpp:104` | `ICRegistry::onFileChanged()` | Stays |
 | `App/Scene/Scene.cpp:97` | `Scene::Scene()`: the Undo action's lambda (EB.5) | Stays |
 | `App/Scene/Scene.cpp:107` | `Scene::Scene()`: the Redo action's lambda (EB.5) | Stays |
-| `App/Scene/Scene.cpp:1057` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
+| `App/Scene/Scene.cpp:680` | `Scene::receiveCommand()`: every push of the interface (EB.13) | Stays |
+| `App/Scene/Scene.cpp:1072` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
 | `App/Simulation/Simulation.cpp:54` | `Simulation::Simulation()` | Stays |
 | `App/UI/ExportController.cpp:114` | `ExportController::exportArduinoDialog()` | Stays |
 | `App/UI/ExportController.cpp:136` | `ExportController::exportSystemVerilogDialog()` | Stays |
