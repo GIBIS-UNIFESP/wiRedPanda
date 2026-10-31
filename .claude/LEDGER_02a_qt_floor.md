@@ -7,7 +7,7 @@ sub-ID of the item it belongs to (`QF.4a`, `QF.4b`, ...) and a line in the log. 
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
 every commit of the item. Every status change gets a dated line in the log.
 
-**Branch:** `02a-qt-floor`, from `02-master-fixes` at `d11accc1b`, created 2026-10-28. One slice of one commit.
+**Branch:** `02a-qt-floor`, from `02-master-fixes` at `d77d666de`, created 2026-10-28. One slice of one commit.
 
 **Open decisions:** none.
 
@@ -40,5 +40,5 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-10-28: QF.1 to QF.6 done: CI green on `48244a14e`, Build 40798106953, Sanitizers 40798106948, Lint
   40798107241, API docs 40798107236, and the fresh distro workflow, started by hand, 40798106406 (Debian trixie,
   Ubuntu 26.04, the minimum CMake, aqtinstall on Ubuntu 24.04 and on macOS 15). The floor has landed.
-- 2026-10-29: rebased onto `02-master-fixes` at `424395ea9`, plan 2's folds from the Qt ceiling's CI (QC.2d,
+- 2026-10-29: rebased onto `02-master-fixes` at `27039c9dc`, plan 2's folds from the Qt ceiling's CI (QC.2d,
   QC.2e); the hashes above re-mapped.
