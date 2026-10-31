@@ -8,7 +8,7 @@ row (`EB.4`, `EB.5`, ...) and a line in the log. Status: `todo`, `doing`, `done`
 the notes) or `dropped` (why, with the user's decision). The Commits column lists every commit of the item. Every
 status change gets a dated line in the log.
 
-**Branch:** `02c-exception-boundaries`, from `02b-qt-ceiling` at `9342f2b4f`, created 2026-10-29.
+**Branch:** `02c-exception-boundaries`, from `02b-qt-ceiling` at `d558089a1`, created 2026-10-29.
 
 **Open decisions:** none.
 
@@ -46,12 +46,12 @@ status change gets a dated line in the log.
   sites read for plan 2's audit (AU.8), none of whose commands can throw today, go in the inventory.
 - 2026-10-28: EB.D2 and EB.D3 decided by the user: the rule kept by the inventory checked against the sources and a
   test per fixed site, no `noexcept`; an AudioBox restored with its sound gone plays its default. EB.2 and EB.3 `todo`.
-- 2026-10-29: the branch created from `02b-qt-ceiling` at `565551d2f`. EB.1 `doing`: the sites recounted (the
+- 2026-10-29: the branch created from `02b-qt-ceiling` at `e9b105e18`. EB.1 `doing`: the sites recounted (the
   inventory), the entry paths begun; clangd set up for navigation to trace callers.
 - 2026-10-29: EB.1's inventory written: every throw, catch and `guardedSlot()` site, the throw
   sites' paths from clangd's call graph. EB.5 to EB.9 found, `todo`.
 - 2026-10-29: EB.1 done (`1677e9b69`).
-- 2026-10-29: rebased onto `02b-qt-ceiling` at `0fe1aef23`, the ceiling landed (QC.2 done); the hashes above
+- 2026-10-29: rebased onto `02b-qt-ceiling` at `24724b02b`, the ceiling landed (QC.2 done); the hashes above
   re-mapped.
 - 2026-10-29: EB.3 done (`fd0f37f44`): the box plays its built-in sound; the inventory's AudioBox site moved to
   `reportFailedFiles()`, and EB.9 loses the built-in sound.
@@ -69,7 +69,7 @@ status change gets a dated line in the log.
   kept.
 - 2026-10-29: EB.5 done (`c32f50630`): a snapshot that does not read drops its command, nothing half loaded.
 - 2026-10-29: CI green at `c160244d5` (Build 40906915433, Sanitizers 40906915419, API docs 40906915418) and at
-  `0add5de5c` for EB.5 (Build 40966577050, Sanitizers 40966577062, API docs 40966577045); none skipped.
+  `1a430ab9a` for EB.5 (Build 40966577050, Sanitizers 40966577062, API docs 40966577045); none skipped.
 - 2026-10-29: EB.6 `doing`: OPEN-Q (`bebdce8a8`), PASTE (`bf1882f9a`) and PALETTE (`d698a8220`) report in their
   slots. EB.11 found and done (`9d6a07ed5`): stream-error messages left `%2` unfilled. EB.12 found and done
   (`b9067548a`): an added element's payload that does not read leaked.
@@ -77,7 +77,7 @@ status change gets a dated line in the log.
   and a sub-circuit that does not read leaves no tab; the UI path read, its throws EB.9's and EB.13's. EB.13 found,
   `todo`: a push that drops its command throws into the slot that pushed it.
 - 2026-10-30: CI green at `5f5171e8d` (Build 40971282786, Sanitizers 40971282663, API docs 40971282402) and at
-  `87ec6d3b0` for EB.6 (Build 40973622842, Sanitizers 40973622844, API docs 40973622872); none skipped.
+  `641d696e6` for EB.6 (Build 40973622842, Sanitizers 40973622844, API docs 40973622872); none skipped.
 - 2026-10-30: EB.D7 decided by the user: a push that drops is reported
   by the scene, a throwing `pushCommand()` kept for the MCP server and the sub-circuit save. EB.13 done
   (`ad84b9d72`).
@@ -110,7 +110,7 @@ status change gets a dated line in the log.
   missed the clone case and the report, closed and folded into the fix; the two failed-file report sites listed the
   UNDO path that EB.14 closed; §9's question had no row (EB.15, answered from P2.16's CI); the
   inventory's counts recounted by the check's script; CLAUDE.md gains GCC 13's `-O3` null-dereference.
-  Tip checked at `d66f41924`: release and debug suites 227/227.
+  Tip checked at `2103aa93b`: release and debug suites 227/227.
 - 2026-10-30: CI green at `f49d72cf2` (Build 41069500976, Sanitizers 41069501044, API docs 41069501292, Lint
   41069501290, Exception inventory 41069501128); none skipped.
 - 2026-10-30: rebased onto plan 2's P2.97, the growth tests timed by the thread's CPU, and P2.98, the update
