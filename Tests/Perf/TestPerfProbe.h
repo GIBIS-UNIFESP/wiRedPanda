@@ -10,7 +10,7 @@
  * \details Each phase's work is a never-inlined function in TestPerfProbe.cpp, so
  * `valgrind --tool=callgrind --toggle-collect='*::phaseX(*'` counts that phase alone;
  * Scripts/profile_probe.sh runs each phase that way and prints the instruction counts. The class is skipped
- * unless WIREDPANDA_PERF_PROBE is set, since its run takes about 20 seconds; with it set, it is a smoke test on
+ * unless WIREDPANDA_PERF_PROBE is set, since its run is slow; with it set, it is a smoke test on
  * Tests/Fixtures/Perf/clocked_2000.panda (or the circuit in PROBE_FILE). The probe is always compiled, so it
  * cannot rot.
  *
@@ -33,5 +33,7 @@ private slots:
     void deleteElement();
     void frames();
     void pan();
+    void run();
+    void runFitted();
     void wireExtents();
 };
