@@ -317,8 +317,8 @@ PortIds writeElementMap(QDataStream &s, FuzzedDataProvider &fdp,
         extra.insert("key", QVariant(key));
         s << extra;
     } else if (type == ET::IC) {
-        // IC::load checks "name" → "fileName" → "blobName" in order.
-        // Rotate through all three keys, and through the names IC::load resolves:
+        // IC::loadState checks "name" → "fileName" → "blobName" in order.
+        // Rotate through all three keys, and through the names IC::loadState resolves:
         // the flat blob and the nested one (2-level loading, the depth guard) by
         // exact name, the flat blob by its base name ("sub/fuzz_ic_base.panda" →
         // registry key "fuzz_ic_base"), and a name that is no blob, which falls
