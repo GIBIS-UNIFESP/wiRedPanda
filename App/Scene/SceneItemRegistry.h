@@ -8,9 +8,11 @@
 #pragma once
 
 #include <map>
+#include <optional>
 
 #include <QHash>
 #include <QSet>
+#include <QVector>
 
 class ItemWithId;
 
@@ -48,6 +50,9 @@ public:
     /// Returns how many registered items are elements: the scene's element count, kept as
     /// items are registered, unregistered and destroyed.
     [[nodiscard]] qsizetype elementCount() const;
+    /// Returns the registered elements in id order; nothing if one counted by elementCount() has no id on file: its id
+    /// forgotten, or another registered under it.
+    [[nodiscard]] std::optional<QVector<ItemWithId *>> elementsInIdOrder() const;
 
     /// Returns the highest id assigned so far.
     int lastId() const;
@@ -87,7 +92,8 @@ private:
     /// The registered elements, by identity rather than id, so an id collision or a
     /// forgotten id cannot drop one from the count.
     QSet<ItemWithId *> m_countedElements;
-    /// The registered items of each kind in id order, for nextOfKind().
+    /// The registered items of each kind in id order: nextOfKind() reads them, and elementsInIdOrder() gives
+    /// Scene::unsortedElements() the elements from them, so this order must match the scene's stacking.
     std::map<int, ItemWithId *> m_elementsInIdOrder;
     std::map<int, ItemWithId *> m_othersInIdOrder;
     int m_lastId = 0;
