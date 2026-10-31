@@ -10,7 +10,7 @@ EB.5's first slice takes out the commands' ten throws in `Commands.cpp` and its 
 adds a catch and its rethrow in `openICInTab()`, EB.7 and EB.8 a catch each; EB.9 takes out three throws and adds the
 reader's refusal of a type it cannot build; EB.5 to EB.13 add eleven `guardedSlot()` uses. Recounted 2026-10-30 by
 `Scripts/check_exception_inventory.py` (EB.2), which CI runs: 124 throw sites, 53 catches, and 93 `guardedSlot()` uses
-with its definition, 94 sites; the base's counts above are the same script's, run on `0fe1aef23`.
+with its definition, 94 sites; the base's counts above are the same script's, run on `24724b02b`.
 
 Classes (that plan's §2): **B**, below a boundary, caught there; **E**, an expected condition, which needs a fallback, a
 refusal before anything changes, or a report where the user acted; **I**, a broken invariant, to be an assertion; **Q**,
