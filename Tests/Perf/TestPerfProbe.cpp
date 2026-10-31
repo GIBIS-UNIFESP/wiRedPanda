@@ -5,10 +5,12 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 
 #include <QDataStream>
 #include <QFile>
 #include <QFileInfo>
+#include <QMap>
 #include <QScrollBar>
 #include <QTest>
 #include <QUndoStack>
@@ -30,6 +32,13 @@ namespace PerfProbe {
 
 constexpr QSize kFrameSize(1280, 800);
 
+/// A run's ticks, each followed by a frame.
+constexpr int kRunTicks = 8;
+
+/// The time a tick steps: just over the half-period of a clock at its default 1 Hz, which flips on the first tick past
+/// its half-period, so every tick flips every clock and every frame paints a changed circuit.
+constexpr std::chrono::milliseconds kTickStep(501);
+
 /// The circuit under measurement: PROBE_FILE if set, otherwise a fixture small enough for a smoke test.
 QString probeFile()
 {
@@ -44,6 +53,8 @@ struct Probe {
     WorkSpace workspace;
     Scene *scene = workspace.scene();
     Simulation *simulation = scene->simulation();
+    /// The time a run steps: its clock edges are the same however slowly the run goes, under callgrind or not.
+    std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
 };
 
 /// The ends of the wire the edit phases add.
@@ -89,7 +100,7 @@ WireEnds freeWireEnds(const Scene *scene)
 }
 
 /// Reads the circuit into the workspace and builds its simulation: what opening a file costs. The stream
-/// load never migrates the file on disk, which loading by file name does to an older format.
+/// load leaves out what opening by file name does after reading: it sets no current file and marks nothing changed.
 Q_NEVER_INLINE void phaseLoad(Probe &probe)
 {
     QDataStream stream(&probe.file);
@@ -109,6 +120,8 @@ bool prepare(Probe &probe)
     for (int i = 0; i < 5; ++i) {
         probe.simulation->update();
     }
+    // What the application does between a load and its first frame, so the counted phases do not do it.
+    QCoreApplication::processEvents();
     return probe.scene->elementCount() > 0;
 }
 
@@ -132,6 +145,15 @@ void paintFrame(GraphicsView *view, Scene *scene)
 {
     scene->restoreWireAntialiasing();
     view->viewport()->grab();
+}
+
+/// One frame and the event loop, run by a test function before its counted phase, never inside one. The first paint
+/// after a load does work the application does once, not per frame: Qt polishes every item the load added and builds
+/// the scene's index, so without this the counted frames of a phase would include it.
+void warmUp(GraphicsView *view, Scene *scene)
+{
+    paintFrame(view, scene);
+    QCoreApplication::processEvents();
 }
 
 /// Sets the view to 1:1 with the circuit's top left corner at the window's.
@@ -213,6 +235,73 @@ Q_NEVER_INLINE void phaseDelete(Probe &probe)
 {
     probe.scene->deleteAction();
     probe.simulation->update();
+}
+
+/// Starts the simulation on the probe's own time, as the application starts it after a load.
+void startRun(Probe &probe)
+{
+    probe.simulation->setTimeSource([&probe] { return probe.now; });
+    probe.simulation->start();
+}
+
+/// Clock outputs in the scene, and how many of them held their level through a tick. The counts are the run's own
+/// check that its clocks flipped at every frame, which the baseline's work depends on.
+struct RunCheck {
+    int clocks = 0;
+    int held = 0;
+};
+
+/// Simulates kRunTicks ticks of kTickStep each, painting a frame after every tick: the circuit running in view, its
+/// clocks flipping at every frame.
+Q_NEVER_INLINE RunCheck phaseRun(Probe &probe, GraphicsView *view)
+{
+    QVector<const OutputPort *> clockOutputs;
+    for (const auto *element : probe.scene->unsortedElements()) {
+        if (element->elementType() == ElementType::Clock && !element->outputs().isEmpty()) {
+            clockOutputs << element->outputs().first();
+        }
+    }
+    RunCheck check;
+    check.clocks = static_cast<int>(clockOutputs.size());
+    for (int tick = 0; tick < kRunTicks; ++tick) {
+        QVector<Enums::Status> before;
+        before.reserve(clockOutputs.size());
+        for (const auto *output : clockOutputs) {
+            before << output->status();
+        }
+        probe.now += kTickStep;
+        probe.simulation->update();
+        paintFrame(view, probe.scene);
+        for (qsizetype i = 0; i < clockOutputs.size(); ++i) {
+            if (clockOutputs.at(i)->status() == before.at(i)) {
+                ++check.held;
+            }
+        }
+    }
+    return check;
+}
+
+/// What a run did: its frames, and how many outputs end at each status. Two runs of one build print the same line, so
+/// their counts are of the same work.
+void reportRun(const Probe &probe)
+{
+    QMap<int, int> statuses;
+    for (const auto *element : probe.scene->unsortedElements()) {
+        for (const auto *port : element->outputs()) {
+            ++statuses[static_cast<int>(port->status())];
+        }
+    }
+    QStringList counts;
+    for (auto it = statuses.cbegin(); it != statuses.cend(); ++it) {
+        counts << QString("%1:%2").arg(it.key()).arg(it.value());
+    }
+    qInfo().noquote() << "RUN" << kRunTicks << "frames, outputs by status" << counts.join(' ');
+}
+
+/// phaseRun() with the whole circuit zoomed to fit: its own name, so the script collects it apart.
+Q_NEVER_INLINE RunCheck phaseRunFitted(Probe &probe, GraphicsView *view)
+{
+    return phaseRun(probe, view);
 }
 
 } // namespace PerfProbe
@@ -303,6 +392,7 @@ void TestPerfProbe::frames()
     QVERIFY2(PerfProbe::prepare(probe), qPrintable("No circuit in " + probe.file.fileName()));
     auto *view = PerfProbe::showView(probe.workspace);
     QCOMPARE(view->size(), PerfProbe::kFrameSize);
+    PerfProbe::warmUp(view, probe.scene);
     PerfProbe::phaseFrames(view, probe.scene);
 }
 
@@ -312,7 +402,42 @@ void TestPerfProbe::pan()
     QVERIFY2(PerfProbe::prepare(probe), qPrintable("No circuit in " + probe.file.fileName()));
     auto *view = PerfProbe::showView(probe.workspace);
     QCOMPARE(view->size(), PerfProbe::kFrameSize);
+    PerfProbe::warmUp(view, probe.scene);
     PerfProbe::phasePan(view, probe.scene);
+}
+
+void TestPerfProbe::run()
+{
+    PerfProbe::Probe probe;
+    QVERIFY2(PerfProbe::prepare(probe), qPrintable("No circuit in " + probe.file.fileName()));
+    auto *view = PerfProbe::showView(probe.workspace);
+    QCOMPARE(view->size(), PerfProbe::kFrameSize);
+    PerfProbe::showCircuitCorner(view, probe.scene);
+    PerfProbe::warmUp(view, probe.scene);
+    PerfProbe::startRun(probe);
+    const auto start = probe.now;
+    const auto check = PerfProbe::phaseRun(probe, view);
+    QCOMPARE(probe.now - start, PerfProbe::kRunTicks * PerfProbe::kTickStep);
+    QVERIFY2(check.clocks > 0, "the circuit has no clock, so no flip is checked");
+    QCOMPARE(check.held, 0);
+    PerfProbe::reportRun(probe);
+}
+
+void TestPerfProbe::runFitted()
+{
+    PerfProbe::Probe probe;
+    QVERIFY2(PerfProbe::prepare(probe), qPrintable("No circuit in " + probe.file.fileName()));
+    auto *view = PerfProbe::showView(probe.workspace);
+    QCOMPARE(view->size(), PerfProbe::kFrameSize);
+    view->zoomToFit();
+    PerfProbe::warmUp(view, probe.scene);
+    PerfProbe::startRun(probe);
+    const auto start = probe.now;
+    const auto check = PerfProbe::phaseRunFitted(probe, view);
+    QCOMPARE(probe.now - start, PerfProbe::kRunTicks * PerfProbe::kTickStep);
+    QVERIFY2(check.clocks > 0, "the circuit has no clock, so no flip is checked");
+    QCOMPARE(check.held, 0);
+    PerfProbe::reportRun(probe);
 }
 
 void TestPerfProbe::wireExtents()
