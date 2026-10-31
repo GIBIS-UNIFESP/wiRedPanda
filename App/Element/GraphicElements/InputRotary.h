@@ -69,11 +69,14 @@ public:
 
     // --- Visual ---
 
-    /// The element's bounds with every turn of the marks and the arrow, which lie outside a small picture.
-    QRectF boundingRect() const override;
+    /// Draws the rotary wheel with the indicator arrow pointing to the active port.
+    void drawBody(QPainter &painter) const override;
 
-    /// Paints the rotary wheel with the indicator arrow pointing to the active port.
-    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
+    /// The fixed 64x64 dial the marks and the arrow are drawn in, before its turn about the picture's centre.
+    static QRectF dialRect();
+
+    /// One position mark, in the place it is drawn in before its turn about the picture's centre.
+    static QRectF markRect();
 
     /// Refreshes the arrow direction and port positions.
     void refresh() override;
