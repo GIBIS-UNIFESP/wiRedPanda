@@ -884,17 +884,18 @@ add_test(NAME TestDialogs COMMAND test_wiredpanda TestDialogs WORKING_DIRECTORY 
 add_test(NAME TestDisplays COMMAND test_wiredpanda TestDisplays WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementAdvanced COMMAND test_wiredpanda TestElementAdvanced WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementAppearance COMMAND test_wiredpanda TestElementAppearance WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestElementBodySnapshot COMMAND test_wiredpanda TestElementBodySnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementChanges COMMAND test_wiredpanda TestElementChanges WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-add_test(NAME TestElementPictures COMMAND test_wiredpanda TestElementPictures WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-add_test(NAME TestElementPresenters COMMAND test_wiredpanda TestElementPresenters WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementFactory COMMAND test_wiredpanda TestElementFactory WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestBaseHandler COMMAND test_wiredpanda TestBaseHandler WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestConnectionHandler COMMAND test_wiredpanda TestConnectionHandler WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-add_test(NAME TestElementBodySnapshot COMMAND test_wiredpanda TestElementBodySnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementHandler COMMAND test_wiredpanda TestElementHandler WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementLabel COMMAND test_wiredpanda TestElementLabel WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementLogic COMMAND test_wiredpanda TestElementLogic WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementLogicErrors COMMAND test_wiredpanda TestElementLogicErrors WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestElementPainter COMMAND test_wiredpanda TestElementPainter WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestElementPictures COMMAND test_wiredpanda TestElementPictures WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestElementPresenters COMMAND test_wiredpanda TestElementPresenters WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementProperties COMMAND test_wiredpanda TestElementProperties WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementSerializer COMMAND test_wiredpanda TestElementSerializer WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestEnums COMMAND test_wiredpanda TestEnums WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1059,12 +1060,12 @@ add_test(NAME TestDragDropPayload COMMAND test_wiredpanda TestDragDropPayload WO
 add_test(NAME TestElement COMMAND test_wiredpanda TestElement WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementContextMenu COMMAND test_wiredpanda TestElementContextMenu WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementEditor COMMAND test_wiredpanda TestElementEditor WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestElementOutline COMMAND test_wiredpanda TestElementOutline WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementPalette COMMAND test_wiredpanda TestElementPalette WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementTabNavigator COMMAND test_wiredpanda TestElementTabNavigator WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestExportController COMMAND test_wiredpanda TestExportController WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestFileDialogProviderUnit COMMAND test_wiredpanda TestFileDialogProviderUnit WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestFileUtils COMMAND test_wiredpanda TestFileUtils WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-add_test(NAME TestElementOutline COMMAND test_wiredpanda TestElementOutline WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestGraphicsView COMMAND test_wiredpanda TestGraphicsView WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestICDropZone COMMAND test_wiredpanda TestICDropZone WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestICController COMMAND test_wiredpanda TestICController WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1148,7 +1149,7 @@ endforeach()
 
 # Element and Component Unit Tests - Unit category
 foreach(TEST TestBewavedDolphinGui TestAudioBox TestBuzzer TestClock TestClocksAdvanced TestComponents TestDisplays
-        TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel TestElementPictures
+        TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel TestElementPainter TestElementPictures
         TestElementPresenters TestElementProperties TestElementSerializer TestFeatures TestGeometry TestIcons
         TestInputElements TestInputRotary TestLED TestLogicGates TestMultiplexing TestParameters TestSequentialLogic
         TestTruthTable TestWaveform TestWirelessNode)
@@ -1258,7 +1259,7 @@ set(ALL_TESTS
     TestExerciseEngine TestTourEngine
     TestSimulationUnit TestWorkspaceUnit
     TestICFixtureLayout TestPerfProbe
-    TestModelIncludeCheck TestParameters TestElementChanges TestElementPresenters TestElementPictures)
+    TestModelIncludeCheck TestParameters TestElementChanges TestElementPainter TestElementPresenters TestElementPictures)
 foreach(TEST ${ALL_TESTS})
     set_tests_properties(${TEST} PROPERTIES FIXTURES_SETUP "non_gui_complete")
 endforeach()
