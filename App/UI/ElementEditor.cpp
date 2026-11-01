@@ -22,7 +22,6 @@
 #include "App/Core/ThemeManager.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInput.h"
-#include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
@@ -1012,7 +1011,7 @@ void ElementEditor::audioBox()
         elm->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
     }
     for (auto *elm : std::as_const(audioBoxes)) {
-        static_cast<AudioBox *>(elm)->setAudio(filePath);
+        elm->setAudio(filePath);
     }
     if (m_scene) {
         m_scene->receiveCommand(new UpdateCommand(audioBoxes, oldData, m_scene));
