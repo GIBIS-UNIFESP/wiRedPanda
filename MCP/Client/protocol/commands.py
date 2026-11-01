@@ -344,7 +344,9 @@ class SetElementPropertiesCommand(MCPCommand):
         element_id: Annotated[int, Field(gt=0)]
         label: str | None = Field(default=None)
         color: Literal["White", "Red", "Green", "Blue", "Purple"] | None = Field(default=None)
-        frequency: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+        frequency: Annotated[float, Field(allow_inf_nan=False)] | None = Field(
+            default=None, description="Refused by an element that does not take it"
+        )
         rotation: Annotated[float, Field(allow_inf_nan=False)] | None = Field(default=None)
         delay: Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)] | None = None
         trigger: str | None = Field(
