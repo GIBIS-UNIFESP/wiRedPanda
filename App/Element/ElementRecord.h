@@ -32,6 +32,8 @@ struct ElementRecord
     QList<QMap<QString, QVariant>> outputs;
     /// The alternative appearance list, one entry per slot the stream names.
     QList<QMap<QString, QVariant>> appearances;
+    /// The slot each entry of appearances applies to, by position in that list; -1 for an entry the type has no slot for.
+    QList<int> appearanceSlots;
     /// The type's own fields, after the base ones, in the order its readTrailer() read them.
     QList<QVariant> trailer;
     /// Whether the type has keyed parameters, so applyParameters() applies them and the rules that follow.
