@@ -242,12 +242,12 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `MCP/Server/Handlers/BaseHandler.h:62` | `BaseHandler::tryCommand()` | Anything else: an error response | Stays, as `:59` |
 | `MCP/Server/Handlers/ConnectionHandler.cpp:109` | `ConnectionHandler::handleConnectElements()` | A throw from pushing the wire's `AddItemsCommand`: an error response | Stays, as `BaseHandler.h:59`: its body is a command's first `redo()`, which must not throw (EB.5) |
 | `MCP/Server/Handlers/ConnectionHandler.cpp:112` | `ConnectionHandler::handleConnectElements()` | Anything else, as `:109` | Stays, as `:109` |
-| `MCP/Server/Handlers/ElementHandler.cpp:333` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
-| `MCP/Server/Handlers/ElementHandler.cpp:336` | `ElementHandler::handleCreateElement()` | Anything else, as `:255` | Stays |
-| `MCP/Server/Handlers/ElementHandler.cpp:366` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays, as `ConnectionHandler.cpp:109` |
-| `MCP/Server/Handlers/ElementHandler.cpp:370` | `ElementHandler::handleCreateElement()` | Anything else, as `:288` | Stays, as `:288` |
-| `MCP/Server/Handlers/ElementHandler.cpp:489` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays, as `ConnectionHandler.cpp:109` |
-| `MCP/Server/Handlers/ElementHandler.cpp:493` | `ElementHandler::handleMoveElement()` | Anything else, as `:430` | Stays, as `:430` |
+| `MCP/Server/Handlers/ElementHandler.cpp:324` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
+| `MCP/Server/Handlers/ElementHandler.cpp:327` | `ElementHandler::handleCreateElement()` | Anything else, as `:255` | Stays |
+| `MCP/Server/Handlers/ElementHandler.cpp:357` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays, as `ConnectionHandler.cpp:109` |
+| `MCP/Server/Handlers/ElementHandler.cpp:361` | `ElementHandler::handleCreateElement()` | Anything else, as `:288` | Stays, as `:288` |
+| `MCP/Server/Handlers/ElementHandler.cpp:480` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays, as `ConnectionHandler.cpp:109` |
+| `MCP/Server/Handlers/ElementHandler.cpp:484` | `ElementHandler::handleMoveElement()` | Anything else, as `:430` | Stays, as `:430` |
 | `MCP/Server/Handlers/ICHandler.cpp:277` | `ICHandler::handleListICs()` | A listed IC file that does not load (`IC::loadFile()`): listed as without a valid definition | Stays: a fallback |
 | `MCP/Server/Handlers/ICHandler.cpp:288` | `ICHandler::handleListICs()` | A listed file whose header does not read: skipped | Stays: a fallback |
 
