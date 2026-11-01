@@ -89,7 +89,7 @@ private slots:
     void testInlineLabelEditorRefusesADuplicateTxLabel();
     void testPressOnTheEditedElementMakesOneUndoStep();
     void testKeyPressOnTheLabelEditorIsTextNotATrigger();
-    void testInlineLabelEditorRecordsAPushOfAFileThatNoLongerReads();
+    void testInlineLabelEditorRelabelsAnICWithoutReadingItsFile();
     void testDuplicateTxLabelsNamesWhatArrived();
     void testPasteReportsDuplicateTxLabels();
     void testDuplicateReportsDuplicateTxLabels();
