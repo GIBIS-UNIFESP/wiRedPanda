@@ -35,7 +35,6 @@
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/Led.h"
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/IC.h"
 #include "App/Presentation/ElementPictures.h"
@@ -195,7 +194,7 @@ void TestElementEditor::testCreation()
 void TestElementEditor::testSetScene()
 {
     WorkSpace workspace;
-    auto *led = new Led;
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     workspace.scene()->addItem(led);
 
     ElementEditor editor(&workspace);
@@ -267,7 +266,7 @@ void TestElementEditor::testSetCurrentElementsGate()
 void TestElementEditor::testSetCurrentElementsLed()
 {
     WorkSpace workspace;
-    auto *led = new Led;
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     workspace.scene()->addItem(led);
 
     ElementEditor editor(&workspace);
@@ -295,7 +294,7 @@ void TestElementEditor::testSetCurrentElementsLed()
 void TestElementEditor::testAppearanceStateTileSelection()
 {
     WorkSpace workspace;
-    auto *led = new Led;
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     led->setInputSize(2);
     workspace.scene()->addItem(led);
 
@@ -634,7 +633,7 @@ void TestElementEditor::testUpdateElementAppearanceCancelledDialogIsNoOp()
 void TestElementEditor::testUpdateElementAppearanceViaTileGridUpdatesSelectedStateOnly()
 {
     WorkSpace workspace;
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     led->setInputSize(2); // 4 appearance states
     workspace.scene()->addItem(led);
 
@@ -803,7 +802,7 @@ void TestElementEditor::testPickingAPictureThatDoesNotLoadForAStateChangesNothin
     broken.close();
 
     WorkSpace workspace;
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     workspace.scene()->addItem(led);
 
     ElementEditor editor(&workspace);
@@ -2160,7 +2159,7 @@ void TestElementEditor::testTypingAFrequencyIsOneUndoStep()
 void TestElementEditor::testEachComboPickIsAnUndoStep()
 {
     WorkSpace workspace;
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     workspace.scene()->addItem(led);
     ElementEditor editor(&workspace);
     editor.setScene(workspace.scene());
@@ -2207,29 +2206,29 @@ void TestElementEditor::testUndoAndRedoRefillTheColourField()
 {
     // Undo and redo change the colour without a new selection, and the combo must show the colour the element now has
     WorkSpace workspace;
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     workspace.scene()->addItem(led);
     ElementEditor editor(&workspace);
     editor.setScene(workspace.scene());
     workspace.scene()->clearSelection();
     led->setSelected(true);
-    const QString colour = led->color();
+    const QString colour = led->param<QString>(ParamId::Colour);
 
     auto *combo = editor.findChild<QComboBox *>("comboBoxColor");
     combo->setCurrentIndex(combo->findData("Blue"));
-    QCOMPARE(led->color(), QString("Blue"));
+    QCOMPARE(led->param<QString>(ParamId::Colour), QString("Blue"));
 
     workspace.scene()->undoAction()->trigger();
-    QCOMPARE(led->color(), colour);
+    QCOMPARE(led->param<QString>(ParamId::Colour), colour);
     QCOMPARE(combo->currentData().toString(), colour);
 
     // The shown colour is the element's, so picking the other colour applies it again
     combo->setCurrentIndex(combo->findData("Blue"));
-    QCOMPARE(led->color(), QString("Blue"));
+    QCOMPARE(led->param<QString>(ParamId::Colour), QString("Blue"));
 
     workspace.scene()->undoAction()->trigger();
     workspace.scene()->redoAction()->trigger();
-    QCOMPARE(led->color(), QString("Blue"));
+    QCOMPARE(led->param<QString>(ParamId::Colour), QString("Blue"));
     QCOMPARE(combo->currentData().toString(), QString("Blue"));
 }
 
