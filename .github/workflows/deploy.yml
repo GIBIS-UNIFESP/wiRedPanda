@@ -216,10 +216,10 @@ jobs:
         # go-appimage publishes only a rolling "continuous" release, replaced by each of its builds, so the tool is
         # pinned by build number and checked by digest: when that build is replaced, the download fails here, and the
         # pin moves to the new build with its digest.
-        APPIMAGETOOL_BUILD=951
+        APPIMAGETOOL_BUILD=954
         case "$ARCH_TRIPLE" in
-          x86_64)  APPIMAGETOOL_SHA256=7c974f525d5bcde2712dd080e0b079a6c3802113a337f0ab142522dcefbf452d ;;
-          aarch64) APPIMAGETOOL_SHA256=5a5e2f00a866f9fcedc9e74ee7d35c0744bf83e50be8080425df2d81b2dde71e ;;
+          x86_64)  APPIMAGETOOL_SHA256=eca98d94d8e0ba2b1b6109610caa578a8d7fe2b010c102af85560dc29a0e492f ;;
+          aarch64) APPIMAGETOOL_SHA256=f06bd2d3fa599268992d27dc47e068b8e44ad2e16c080bc39b816199302e2e0c ;;
           *) echo "No pinned appimagetool for $ARCH_TRIPLE" >&2; exit 1 ;;
         esac
         wget -q "https://github.com/probonopd/go-appimage/releases/download/continuous/appimagetool-${APPIMAGETOOL_BUILD}-${ARCH_TRIPLE}.AppImage" \
