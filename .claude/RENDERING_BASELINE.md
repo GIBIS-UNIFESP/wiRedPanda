@@ -13,6 +13,7 @@ A relwithdebinfo build.
 | 2 | `1994a642c` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,970,251,552 | 3,463,272,333 | 225,322,558 | 620,623,122 | 52,511,646,927 | 10,642,411,072 |
 | 02a | `3a8bfebb3` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
 | 02b | `b060c198a` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
+| 02c | `7d72bdf75` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
 
 Plan 1's row was first taken before the warm-up (the probe's counted frames then included the first paint after each
 load): 20,661,867,938 / 3,744,965,284 / 187,668,977 / 620,535,775 / 52,476,187,621 / 10,637,974,430. The warm-up
@@ -45,3 +46,7 @@ font Noto Sans. `Scripts/profile_probe.sh baseline` prints these at each run.
 ## Plan 02b
 
 - Within 0.4% of the floor; every row is built with Qt 6.12.0, so the ceiling's move from 6.9.3 does not show here.
+
+## Plan 02c
+
+- Within 0.4% of the ceiling but `combinational_1000` zoomed to fit, 1.2% more.
