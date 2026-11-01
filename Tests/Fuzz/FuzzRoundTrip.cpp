@@ -67,8 +67,8 @@ std::unique_ptr<QTemporaryDir> g_dir;
 // would take a unit past about 10 s under ASan and is only loaded
 constexpr qsizetype kMaxCircuitElements = 1500;
 
-/// Returns whether \a a and \a b are the same value, a NaN the same as a NaN: a volume takes any value, and a file can
-/// hold a NaN one, which reads back as itself.
+/// Returns whether \a a and \a b are the same value, a NaN the same as a NaN. No parameter takes a non-finite value
+/// now, so the NaN case only guards a spec that would.
 bool sameValue(const ParamValue &a, const ParamValue &b)
 {
     const auto *x = std::get_if<double>(&a);
