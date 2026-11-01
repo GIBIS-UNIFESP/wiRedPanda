@@ -27,7 +27,6 @@
 #include "App/Core/Common.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementLabel.h"
-#include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/IC.h"
@@ -5475,7 +5474,7 @@ void TestICInline::testChildBlobSaveFailsWhenItsICIsGone()
 
     QVERIFY_THROWS_EXCEPTION(std::exception, ws.saveChildICBlob(987654, andBlob));
 
-    auto *notEmbedded = new And();
+    auto *notEmbedded = ElementFactory::buildElement(ElementType::And);
     ws.scene()->addItem(notEmbedded);
     QVERIFY_THROWS_EXCEPTION(std::exception, ws.saveChildICBlob(notEmbedded->id(), andBlob));
 
