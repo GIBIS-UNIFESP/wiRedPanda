@@ -602,34 +602,35 @@ bool ElementEditor::editable() const
     return !m_elements.isEmpty() && isEnabled() && m_scene;
 }
 
-void ElementEditor::setProperty(const ElementProperty property, const QVariant &value, const bool merges)
+QString ElementEditor::setProperty(const ElementProperty property, const ParamValue &value, const bool merges)
+{
+    QList<PropertyEdit> edits;
+    for (auto *elm : std::as_const(m_elements)) {
+        if (SetPropertyCommand::appliesTo(*elm, property)) {
+            edits.append({elm, property, value});
+        }
+    }
+    return applyEdits(edits, merges);
+}
+
+QString ElementEditor::applyEdits(const QList<PropertyEdit> &edits, const bool merges)
 {
     if (!editable()) {
-        return;
+        return {};
     }
     sentryBreadcrumb("ui", QStringLiteral("Element properties applied"));
     qCDebug(three) << "Apply.";
 
-    if (auto *command = SetPropertyCommand::apply(m_elements, property, value, m_scene, merges ? m_editSession : -1)) {
+    const auto [command, duplicate] = SetPropertyCommand::apply(edits, m_scene, merges ? m_editSession : -1);
+    if (command) {
         m_scene->receiveCommand(command);
     }
+    return duplicate;
 }
 
 void ElementEditor::endEditSession()
 {
     ++m_editSession;
-}
-
-QString ElementEditor::duplicateTxLabel(const std::optional<QString> &label, const std::optional<WirelessMode> mode) const
-{
-    // Every wireless node of the selection, a selection with other elements included, as the edit would leave it
-    QList<Scene::WirelessEdit> edits;
-    for (auto *elm : std::as_const(m_elements)) {
-        if (elm->hasWirelessMode()) {
-            edits.append({elm, label.value_or(elm->label()), mode.value_or(elm->wirelessMode())});
-        }
-    }
-    return m_scene->duplicateTxLabel(edits);
 }
 
 void ElementEditor::warnDuplicateTxLabel(const QString &duplicate)
@@ -646,23 +647,19 @@ void ElementEditor::labelChanged(const QString &label)
 {
     // A label typed one key at a time can pass through another Tx's channel on the way, so a refused one is not set
     // and the warning waits for the field to be left (labelEditingFinished())
-    if (!editable() || (label == m_manyLabels) || !duplicateTxLabel(label, std::nullopt).isEmpty()) {
+    if (!editable() || (label == m_manyLabels)) {
         return;
     }
-    setProperty(ElementProperty::Label, label, true);
+    setProperty(ElementProperty::label(), label, true);
 }
 
 void ElementEditor::labelEditingFinished()
 {
-    // editingFinished also comes from leaving the field unedited: a label the elements already have (two Tx nodes may
-    // share one from a file or a paste) is no edit to refuse
-    if (editable()) {
-        const QString label = m_ui->lineEditElementLabel->text();
-        const QString &first = m_elements.constFirst()->label();
-        const bool same = std::all_of(m_elements.cbegin(), m_elements.cend(),
-                                      [&first](const Element *elm) { return elm->label() == first; });
-        const bool kept = same ? (label == first) : (label == m_manyLabels);
-        if (const QString duplicate = kept ? QString() : duplicateTxLabel(label, std::nullopt); !duplicate.isEmpty()) {
+    // The field's text is set again, part of the session: labelChanged() set it, unless it was refused. editingFinished
+    // also comes from leaving the field unedited, and a label the elements already have (two Tx nodes may share one
+    // from a file or a paste) moves no channel, so it is no edit to refuse.
+    if (const QString label = m_ui->lineEditElementLabel->text(); editable() && (label != m_manyLabels)) {
+        if (const QString duplicate = setProperty(ElementProperty::label(), label, true); !duplicate.isEmpty()) {
             warnDuplicateTxLabel(duplicate);
         }
     }
@@ -674,26 +671,26 @@ void ElementEditor::colorChanged()
     // The item data is the untranslated colour name; the placeholder of a selection with many colours has none
     const QVariant color = m_ui->comboBoxColor->currentData();
     if (color.isValid()) {
-        setProperty(ElementProperty::Color, color.toString(), false);
+        setProperty(ElementProperty::parameter(ParamId::Colour), color.toString(), false);
     }
 }
 
 void ElementEditor::frequencyChanged(const double frequency)
 {
     if (m_ui->doubleSpinBoxFrequency->text() != m_manyFreq) {
-        setProperty(ElementProperty::Frequency, frequency, true);
+        setProperty(ElementProperty::parameter(ParamId::Frequency), frequency, true);
     }
 }
 
 void ElementEditor::delayChanged(const int eighths)
 {
     // The slider's -4 to 4 is the phase delay's -0.5 to 0.5 of the period
-    setProperty(ElementProperty::Delay, eighths / 8.0, m_ui->sliderDelay->isSliderDown());
+    setProperty(ElementProperty::parameter(ParamId::Delay), eighths / 8.0, m_ui->sliderDelay->isSliderDown());
 }
 
 void ElementEditor::volumeChanged(const int percent)
 {
-    setProperty(ElementProperty::Volume, static_cast<float>(percent) / 100.0f, m_ui->sliderVolume->isSliderDown());
+    setProperty(ElementProperty::parameter(ParamId::Volume), percent / 100.0, m_ui->sliderVolume->isSliderDown());
 }
 
 void ElementEditor::wirelessModeChanged(const int index)
@@ -702,10 +699,6 @@ void ElementEditor::wirelessModeChanged(const int index)
         return;
     }
     const auto mode = static_cast<WirelessMode>(index);
-    if (const QString duplicate = duplicateTxLabel(std::nullopt, mode); !duplicate.isEmpty()) {
-        warnDuplicateTxLabel(duplicate);
-        return;
-    }
 
     // setWirelessMode() hides the replaced port but does not delete connections
     // itself — that is handled here via DeleteItemsCommand so undo can restore them.
@@ -724,14 +717,27 @@ void ElementEditor::wirelessModeChanged(const int index)
         }
     }
 
+    QList<PropertyEdit> edits;
+    for (auto *elm : std::as_const(m_elements)) {
+        if (SetPropertyCommand::appliesTo(*elm, ElementProperty::parameter(ParamId::Wireless))) {
+            edits.append({elm, ElementProperty::parameter(ParamId::Wireless), index});
+        }
+    }
+    sentryBreadcrumb("ui", QStringLiteral("Element properties applied"));
+    const auto [command, duplicate] = SetPropertyCommand::apply(edits, m_scene);
+    if (!duplicate.isEmpty()) {
+        warnDuplicateTxLabel(duplicate);
+        return;
+    }
+
     // When the mode severs connections, the mode and the delete are one undo step.
     const bool needsMacro = !wirelessConnsToDelete.isEmpty();
     if (needsMacro) {
         m_scene->undoStack()->beginMacro(tr("Change wireless mode"));
     }
-
-    setProperty(ElementProperty::Wireless, index, false);
-
+    if (command) {
+        m_scene->receiveCommand(command);
+    }
     if (needsMacro) {
         m_scene->receiveCommand(new DeleteItemsCommand(wirelessConnsToDelete, m_scene));
         m_scene->undoStack()->endMacro();
@@ -825,9 +831,18 @@ void ElementEditor::outputIndexChanged(const int index)
 void ElementEditor::outputValueChanged(const QString &value)
 {
     // The placeholder of a selection with many values is no value
-    if (value != m_manyOV) {
-        setProperty(ElementProperty::Value, value.toInt(), false);
+    if (value == m_manyOV) {
+        return;
     }
+    // A rotary switch's value is the output it selects; any other input's is its level
+    QList<PropertyEdit> edits;
+    for (auto *elm : std::as_const(m_elements)) {
+        if (const std::optional<ElementProperty> property = SetPropertyCommand::valueProperty(*elm)) {
+            const ParamValue level = (property->id == ParamId::Position) ? ParamValue(value.toInt()) : ParamValue(value.toInt() != 0);
+            edits.append({elm, *property, level});
+        }
+    }
+    applyEdits(edits, false);
 }
 
 void ElementEditor::inputLocked(const bool value)
@@ -836,7 +851,7 @@ void ElementEditor::inputLocked(const bool value)
     // A click on the mixed box locks or unlocks every input, and the box then shows that one state
     m_ui->checkBoxLocked->setTristate(false);
     m_ui->checkBoxLocked->setCheckState(value ? Qt::Checked : Qt::Unchecked);
-    setProperty(ElementProperty::Locked, value, false);
+    setProperty(ElementProperty::parameter(ParamId::Locked), value, false);
 }
 
 void ElementEditor::triggerChanged(const QString &cmd)
@@ -851,7 +866,7 @@ void ElementEditor::triggerChanged(const QString &cmd)
     }
     if ((cmd != m_manyTriggers) && (cmd.size() <= 1)) {
         // The trigger is held as its key sequence: a key with no text (Qt::Key_unknown) would not survive undo as text
-        setProperty(ElementProperty::Trigger, QVariant::fromValue(QKeySequence(cmd)), true);
+        setProperty(ElementProperty::trigger(), QKeySequence(cmd), true);
     }
 }
 

@@ -110,14 +110,15 @@ private:
     /**
      * \brief Sets \a property of the selection to \a value, as one undo step (SetPropertyCommand).
      * \details When \a merges, later changes of the field are part of the step until the edit session ends
-     * (endEditSession()); otherwise the step stands alone.
+     * (endEditSession()); otherwise the step stands alone. Returns the channel the change would give two Tx nodes,
+     * refused, or an empty string (SetPropertyCommand::apply()).
      */
-    void setProperty(ElementProperty property, const QVariant &value, bool merges);
+    QString setProperty(ElementProperty property, const ParamValue &value, bool merges);
+
+    /// Sets \a edits as one undo step, which merges as setProperty()'s does when \a merges; returns as setProperty().
+    QString applyEdits(const QList<PropertyEdit> &edits, bool merges);
     /// Ends the edit session: a field's next change is an undo step of its own.
     void endEditSession();
-    /// Returns the label that giving the selected nodes \a label or \a mode (each when set; otherwise each node's own)
-    /// would give two Tx nodes (Scene::duplicateTxLabel()), or an empty string.
-    QString duplicateTxLabel(const std::optional<QString> &label, std::optional<WirelessMode> mode) const;
     /// Warns that two Tx nodes would share the channel \a duplicate, then shows the values the elements kept.
     void warnDuplicateTxLabel(const QString &duplicate);
     /// Leaving the label field: warns when its edited text is refused, and ends the edit session.
@@ -144,11 +145,11 @@ private:
     void rebuildAppearanceStateTiles(const QList<std::pair<int, QString>> &states);
     /// Slot: the user changed the desired input count via the input combo box.
     void inputIndexChanged(const int index);
-    /// Slot: the user toggled the interaction lock check box (ElementProperty::Locked).
+    /// Slot: the user toggled the interaction lock check box (ElementProperty::parameter(ParamId::Locked)).
     void inputLocked(const bool value);
     /// Slot: the user changed the desired output count via the output combo box.
     void outputIndexChanged(const int index);
-    /// Slot: the user changed an input's level or a rotary switch's position (ElementProperty::Value).
+    /// Slot: the user changed an input's level or a rotary switch's position (ElementProperty::parameter(ParamId::On) for an input's level, ParamId::Position for a rotary).
     void outputValueChanged(const QString &value);
     /// Slot: the scene selection changed; refreshes the editor state.
     void selectionChanged();

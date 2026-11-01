@@ -325,7 +325,13 @@ std::optional<ParamValue> fromVariant(const ParamSpec &spec, const QVariant &sto
         return ok ? std::optional<ParamValue>(number) : std::nullopt;
     }
     case 3: return ParamValue(stored.toString());
-    default: return ParamValue(stored.toBitArray());
+    case 4: return ParamValue(stored.toBitArray());
+    case 5: {
+        // A key sequence is stored as one, as the trigger is saved, or as its text by a file that held the text
+        const bool held = stored.metaType() == QMetaType::fromType<QKeySequence>();
+        return ParamValue(held ? stored.value<QKeySequence>() : QKeySequence(stored.toString()));
+    }
+    default: return std::nullopt;
     }
 }
 

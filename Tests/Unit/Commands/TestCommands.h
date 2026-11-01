@@ -89,12 +89,14 @@ private slots:
     void testSetPropertyCommandUndoesEachElementsValue();
     void testSetPropertyCommandNamesEveryElementThatHasTheProperty();
     void testSetPropertyCommandSetsAnInputsLockAndValue();
+    void testSetPropertyCommandSetsSeveralPropertiesAsOneStep();
     void testSetPropertyCommandFirstRedoLeavesTheValues();
     void testSetPropertyCommandMergesASession();
     void testSetPropertyCommandMergedBackIsNoStep();
     void testSetPropertyCommandMergesOnlyTheSameChanges();
     void testSetPropertyCommandRxLabelRewiresChannel();
     void testSetPropertyCommandNonWirelessLabelDoesNotRebuild();
+    void testSetPropertyCommandRefusesASecondTxOnAChannel();
 
     // Empty-target no-ops
     void testUpdateCommandWithNoElementsIsNoOp();
