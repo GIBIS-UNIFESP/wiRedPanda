@@ -12,7 +12,7 @@ updates:
       prefix: "ci"
       prefix-development: "ci"
       include: "scope"
-    reviewers:
+    assignees:
       - "darktorres"
     labels:
       - "dependencies"
@@ -39,7 +39,7 @@ updates:
       prefix: "ci"
       prefix-development: "ci"
       include: "scope"
-    reviewers:
+    assignees:
       - "darktorres"
     labels:
       - "dependencies"
