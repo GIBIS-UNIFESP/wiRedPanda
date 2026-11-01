@@ -112,7 +112,10 @@ private:
      * \details When \a merges, later changes of the field are part of the step until the edit session ends
      * (endEditSession()); otherwise the step stands alone.
      */
-    void setProperty(ElementProperty property, const QVariant &value, bool merges);
+    void setProperty(ElementProperty property, const ParamValue &value, bool merges);
+
+    /// Sets \a edits as one undo step, which merges as setProperty()'s does when \a merges.
+    void applyEdits(const QList<PropertyEdit> &edits, bool merges);
     /// Ends the edit session: a field's next change is an undo step of its own.
     void endEditSession();
     /// Returns the label that giving the selected nodes \a label or \a mode (each when set; otherwise each node's own)
@@ -144,11 +147,11 @@ private:
     void rebuildAppearanceStateTiles(const QList<std::pair<int, QString>> &states);
     /// Slot: the user changed the desired input count via the input combo box.
     void inputIndexChanged(const int index);
-    /// Slot: the user toggled the interaction lock check box (ElementProperty::Locked).
+    /// Slot: the user toggled the interaction lock check box (ElementProperty::parameter(ParamId::Locked)).
     void inputLocked(const bool value);
     /// Slot: the user changed the desired output count via the output combo box.
     void outputIndexChanged(const int index);
-    /// Slot: the user changed an input's level or a rotary switch's position (ElementProperty::Value).
+    /// Slot: the user changed an input's level or a rotary switch's position (ElementProperty::parameter(ParamId::On) for an input's level, ParamId::Position for a rotary).
     void outputValueChanged(const QString &value);
     /// Slot: the scene selection changed; refreshes the editor state.
     void selectionChanged();
