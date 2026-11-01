@@ -15,7 +15,8 @@ class TestElementHandler : public QObject
 
 private slots:
     void testSetElementPropertiesAcceptsNegativeClockDelay();
-    void testSetElementPropertiesRotatesAnICWhoseFileChangedKeepingItsCircuit();
+    void testSetElementPropertiesRotationOfAnICWhoseFileChangedThrows();
+    void testSetElementPropertiesRelabelsAnICWithoutReadingItsFile();
     void testSetElementPropertiesRejectsClockDelayOutOfRange();
 
     void testHandleCreateElementRejectsMissingParams();
