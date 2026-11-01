@@ -105,6 +105,11 @@ void Element::loadState(QDataStream &stream, SerializationContext &context)
     record.inputCount = inputSize();
     record.outputCount = outputSize();
     readTrailer(stream, context, record);
+
+    // The type refuses a state it cannot hold, checked before any of the record is applied
+    if (m_descriptor.checkLoad) {
+        m_descriptor.checkLoad(*this, record.inputCount, record.outputCount);
+    }
     applyTrailer(record, context);
     ElementSerializer::loadParameters(*this, stream, context);
 }
@@ -114,6 +119,11 @@ ElementRecord Element::readRecord(QDataStream &stream, const SerializationContex
     ElementRecord record = ElementSerializer::readRecord(*this, stream);
     readTrailer(stream, context, record);
     ElementSerializer::readParameters(*this, stream, context, record);
+
+    // The type refuses a state it cannot hold, checked on the counts the record gives before anything is applied
+    if (m_descriptor.checkLoad) {
+        m_descriptor.checkLoad(*this, record.inputCount, record.outputCount);
+    }
     return record;
 }
 
