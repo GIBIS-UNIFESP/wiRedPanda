@@ -240,9 +240,9 @@ alone would miss a string in any other target), `NO_GLOBAL_TARGET`, defined insi
 `master` sets those options, only on Qt 6.7 or later (`master`'s minimum is 6.2 until the Qt floor), extracts the
 (context, source) pairs (618 on the branch) to `build/translatable_strings.ts`, and a test compares them with a golden.
 Nothing but building that target refreshes the extraction: it is outside `all`, and as a build dependency it would run
-on every build, having no outputs. So the test skips until the target exists, and every check before a slice is
-finished, and CI, builds it before the suite. CI builds it on one job (Linux x86-64, Qt 6.9.3, the Qt the translation
-workflow refreshes catalogs with); extraction does not depend on the platform. A change that adds or removes strings
+on every build, having no outputs. So the test skips until the target exists. CI builds it before the suite on one job (Linux x86-64, Qt 6.9.3, the Qt the
+translation workflow refreshes catalogs with), and a local run must build the target first; extraction does not depend
+on the platform. A change that adds or removes strings
 builds the target and updates the golden in the same commit.
 
 ### 3.14 File format
@@ -464,7 +464,7 @@ user's choice between workable options).
 | A golden pins nothing | Each is broken on purpose once (P1.D1); the traps of §3 are each a row of their test |
 | Platforms differ in fonts, blending and zlib | Pictures recorded by size and source (P1.D2); fonts masked or shown to pass under Noto, DejaVu and Liberation Sans; the payload's header checked apart; the pixel bound widened only on CI evidence |
 | The suite grows slow | The probe runs only when asked for; no check doubles a test's loads; long tests measured on CI |
-| The strings golden compares a stale extraction | Its own target, built before the suite by every check and by CI on one job |
+| The strings golden compares a stale extraction | Its own target, built by CI on one job before the suite, and by a local run first (§3.13) |
 
 ## 8. Claims to check and open questions
 
