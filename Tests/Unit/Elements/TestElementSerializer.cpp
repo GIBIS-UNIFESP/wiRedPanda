@@ -19,10 +19,8 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementSerializer.h"
-#include "App/Element/GraphicElements/Demux.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
-#include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Workspace.h"
@@ -130,28 +128,28 @@ using TestElementSerializerHelpers::writePicture;
 void TestElementSerializer::testLoadRefusesPortCountsAboveTheTypeMaximum()
 {
     // A truth table's key holds exactly its maximum rows and columns, so one port more reads past it when simulated
-    TruthTable atMaximum;
+    Element atMaximum{ElementType::TruthTable};
     QVERIFY(loadsWithPorts(atMaximum, atMaximum.maxInputSize(), atMaximum.maxOutputSize()));
     QCOMPARE(atMaximum.inputSize(), 8);
     QCOMPARE(atMaximum.outputSize(), 8);
 
-    TruthTable oneInputMore;
+    Element oneInputMore{ElementType::TruthTable};
     QVERIFY(!loadsWithPorts(oneInputMore, oneInputMore.maxInputSize() + 1, oneInputMore.maxOutputSize()));
-    TruthTable oneOutputMore;
+    Element oneOutputMore{ElementType::TruthTable};
     QVERIFY(!loadsWithPorts(oneOutputMore, oneOutputMore.maxInputSize(), oneOutputMore.maxOutputSize() + 1));
 }
 
 void TestElementSerializer::testLoadRefusesDemuxInputsItsOutputsDoNotNeed()
 {
     // A Demux has its data input and the select lines its outputs need: 2 inputs for 2 outputs, 3 for 4, 4 for 8
-    Demux eightOutputs;
+    Element eightOutputs{ElementType::Demux};
     QVERIFY(loadsWithPorts(eightOutputs, 4, 8));
-    Demux fourOutputs;
+    Element fourOutputs{ElementType::Demux};
     QVERIFY(loadsWithPorts(fourOutputs, 3, 4));
 
-    Demux missingSelectLines;
+    Element missingSelectLines{ElementType::Demux};
     QVERIFY(!loadsWithPorts(missingSelectLines, 2, 8));
-    Demux surplusInputs;
+    Element surplusInputs{ElementType::Demux};
     QVERIFY(!loadsWithPorts(surplusInputs, 4, 2));
 }
 
@@ -296,8 +294,8 @@ void TestElementSerializer::testReadRecordDemuxPortCountMismatchThrows()
 {
     // Two outputs take one select line, so a Demux needs two inputs. A record with three is refused by the read itself,
     // before any live port changes; the same record with two inputs reads.
-    Demux demux;
-    const int inputsBefore = demux.inputSize();
+    const std::unique_ptr<Element> demux(ElementFactory::buildElement(ElementType::Demux));
+    const int inputsBefore = demux->inputSize();
 
     QByteArray data;
     QDataStream writeStream(&data, QIODevice::WriteOnly);
@@ -318,12 +316,12 @@ void TestElementSerializer::testReadRecordDemuxPortCountMismatchThrows()
     QDataStream readStream(data);
     bool threw = false;
     try {
-        demux.readRecord(readStream, context);
+        demux->readRecord(readStream, context);
     } catch (const Pandaception &) {
         threw = true;
     }
     QVERIFY2(threw, "a Demux with an input count its outputs do not need must be refused");
-    QCOMPARE(demux.inputSize(), inputsBefore);
+    QCOMPARE(demux->inputSize(), inputsBefore);
 
     QByteArray valid;
     QDataStream validStream(&valid, QIODevice::WriteOnly);
@@ -339,7 +337,7 @@ void TestElementSerializer::testReadRecordDemuxPortCountMismatchThrows()
     validStream << quint32(0); // appearances: none
 
     QDataStream validReadStream(valid);
-    QVERIFY_THROWS_NO_EXCEPTION(demux.readRecord(validReadStream, context));
+    QVERIFY_THROWS_NO_EXCEPTION(demux->readRecord(validReadStream, context));
 }
 
 void TestElementSerializer::testLoadInputPortsImplausibleCountThrows()
