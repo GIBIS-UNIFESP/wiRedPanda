@@ -11,6 +11,7 @@ A relwithdebinfo build.
 |---|---|---|---|---:|---:|---:|---:|---:|---:|
 | 1 | `d3491cfde`, with the warm-up of PERF-1 (2026-12-11) | 6.12.0 | GCC 15.2.0 | 19,598,320,115 | 3,316,535,435 | 117,322,164 | 407,693,767 | 50,756,154,401 | 9,402,962,614 |
 | 2 | `1994a642c` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,970,251,552 | 3,463,272,333 | 225,322,558 | 620,623,122 | 52,511,646,927 | 10,642,411,072 |
+| 02a | `3a8bfebb3` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
 
 Plan 1's row was first taken before the warm-up (the probe's counted frames then included the first paint after each
 load): 20,661,867,938 / 3,744,965,284 / 187,668,977 / 620,535,775 / 52,476,187,621 / 10,637,974,430. The warm-up
@@ -35,3 +36,7 @@ font Noto Sans. `Scripts/profile_probe.sh baseline` prints these at each run.
   `cachedItemsBoundingRect()`: its 1:1 corner and its fit show a slightly different part of each circuit, so
   `clocked_2000` at 1:1 paints 7% more wire, zoomed to fit 7% less, and `combinational_1000` at 1:1 more wire (+18%) and
   more elements (+35%). The drawing per item did not change; every later plan frames alike.
+
+## Plan 02a
+
+- Within 0.4% of plan 2: the floor changes what the code may use, not the Qt it is built with here (6.12.0).
