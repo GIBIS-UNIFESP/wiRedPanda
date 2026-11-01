@@ -86,6 +86,7 @@ Advanced development features supported:
 
 - **CRITICAL**: Always use `cmake --build --preset debug --target update_translations` to refresh `.ts` files — never call `lupdate` directly or use any other target.
 - This target passes `-tr-function-alias tr+=PANDACEPTION` so strings wrapped in the `PANDACEPTION()` macro are correctly extracted. Using any other invocation silently discards those strings.
+- The translatable-strings golden reads `<preset build dir>/translatable_strings.ts`, which only the `translatable_strings_lupdate` target builds. A local run of the suite must build that target first; CI's Linux x86-64 Qt 6.9.3 job builds it before the suite.
 - **Exercise/Tour content translations**: Exercise/Tour step text (`App/Resources/Exercises/*.json`, `App/Resources/Tours/*.json`) never passes through `tr()` — it's JSON, so `lupdate` can't see it. It goes through a *separate* Weblate "JSON file" component and a generated catalog, `App/Resources/Translations/ExerciseTour/en.json` (`Scripts/generate_exercise_tour_catalog.py`). Regenerating it is wired into the same `update_translations` target above — still one command. See "Exercise/Tour Content" below.
 
 ## Building and testing
@@ -107,10 +108,9 @@ What no single change owns: the pitfalls of building and testing this code base,
 - Unity builds put 8 sources in one translation unit, so names in anonymous namespaces and file-scope statics collide
   across neighbours: scan each batch, or put helpers in named namespaces. Adding a source shifts later batches, which
   can hide or reveal a missing include, and each target's precompiled header also supplies includes a source lacks.
-  So a changed source is compiled alone: its flags from `compile_commands.json`, minus the unity batch and the
-  `-include …/cmake_pch.hxx`, with `-fsyntax-only`. The check's negative controls, a source missing a project include
-  and one using a Qt class only the precompiled header includes, must both fail. CI also builds without unity (the
-  sanitizer presets) and with one large unity batch.
+  CI's Build workflow compiles each source alone on every C++ change, in its Ubuntu job without either ("(no
+  unity/PCH)"), so a missing include fails there; the Sanitizers workflow's presets turn both off too, but it skips
+  changes to `MCP/` and `Scripts/` alone. CI also builds with one large unity batch.
 - GCC passes test code that clang rejects under `-Werror`: `QWARN` (`QTest::qWarn`, deprecated since Qt 6.3; GCC does
   not warn inside a system header's macro expansion), a `float` passed as a `qreal` argument (clang's
   `-Wdouble-promotion`), and a lambda init-capture named after the structured binding it copies (`[inputs = inputs]`,
@@ -196,7 +196,7 @@ over matched settle windows.
 - Main project file: `CMakeLists.txt`
 - App code: `App/` directory
 - Tests: `Tests/` directory with comprehensive test suite
-- Test executable: single unified `test_wiredpanda` binary with 192 test classes (run via `ctest --preset debug`)
+- Test executable: single unified `test_wiredpanda` binary holding every test class (run via `ctest --preset debug`)
 
 ## Digital Logic Simulation
 
