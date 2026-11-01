@@ -121,6 +121,7 @@ class Led;
 class Connection;
 class Simulation;
 class QGraphicsScene;
+class QLineEdit;
 
 /**
  * @brief Macro for accessing test data directory
@@ -735,6 +736,9 @@ struct ScopedInteractiveReports {
 private:
     bool m_previous;
 };
+
+/// Returns the line edit of the label edit open in \a scene (InlineLabelEditor), or null when none is.
+QLineEdit *inlineLabelEditor(Scene *scene);
 
 } // namespace TestUtils
 

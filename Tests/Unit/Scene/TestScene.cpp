@@ -1423,7 +1423,7 @@ void TestScene::testPressOnTheEditedElementMakesOneUndoStep()
     gate->setPos(100, 100);
     scene->addItem(gate);
 
-    emit gate->inlineEditRequested(gate);
+    scene->doubleClicked(*gate);
     QGraphicsProxyWidget *proxy = nullptr;
     QLineEdit *lineEdit = nullptr;
     for (auto *item : scene->items()) {
