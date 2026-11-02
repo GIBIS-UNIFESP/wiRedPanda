@@ -38,6 +38,7 @@ private slots:
     void testLoadOfAnEmptyCircuitKeepsTheSceneRect();
     void testAutosaveSkipsInlineICTabs();
     void testAutosaveSkipsNewerVersionFile();
+    void testAWriteThatRecordsNothingKeepsTheLoadedPinOrder();
     void testAutosaveRemovesFileWhenUndoStackIsClean();
     void testAutosaveFallsBackToAppDataWhenProjectDirIsReadOnly();
     /// An autosave must never be written into the bundled Examples directory: .gitignore
@@ -46,6 +47,7 @@ private slots:
     /// fallback above; a dev checkout's is writable, so read-only-ness is not the test.
     void testAutosaveFallsBackToAppDataForBundledExamplesDir();
     void testAutosaveRemovesPreviousFileWhenProjectDirChanges();
+    void testOrderMapHoldsOnlyThePinsPresent();
     void testAutosaveThrowsWhenFileCannotBeOpened();
     void testAutosaveThrowsWhenCommitFails();
     void testAFailedAutosaveKeepsThePreviousFileRecorded();

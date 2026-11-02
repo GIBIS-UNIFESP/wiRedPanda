@@ -349,6 +349,40 @@ void TestICInline::testChildBlobPropagation()
     QCOMPARE(spy.size(), 1);
 }
 
+void TestICInline::testInlineTabSaveWritesThePinOrder()
+{
+    // The blob an inline tab saves carries the pin order and counts its file's header carries, so an embedded IC keeps
+    // the order its pins had
+    QByteArray blob = readFile(m_fixtureDir + "/simple_and.panda");
+    QVERIFY(!blob.isEmpty());
+
+    WorkSpace parent;
+    SimulationBlocker parentBlocker(parent.simulation());
+    parent.scene()->setContextDir(m_fixtureDir);
+    parent.scene()->icRegistry()->setBlob("order_test", blob);
+    auto *ic = new IC();
+    ic->setBlobName("order_test");
+    ic->loadFromBlob(blob, m_fixtureDir);
+    parent.scene()->addItem(ic);
+    const int icId = ic->id();
+
+    WorkSpace child;
+    SimulationBlocker childBlocker(child.simulation());
+    child.loadFromBlob(blob, &parent, icId, m_fixtureDir);
+
+    QSignalSpy spy(&child, &WorkSpace::icBlobSaved);
+    child.save(QString());
+    QCOMPARE(spy.size(), 1);
+
+    const QByteArray saved = spy.first().at(1).toByteArray();
+    QDataStream stream(saved);
+    const QMap<QString, QVariant> metadata = Serialization::readPreamble(stream).metadata;
+    QVERIFY2(metadata.contains("inputOrder"), "an inline tab's blob must carry the input pin order");
+    QVERIFY2(metadata.contains("outputOrder"), "an inline tab's blob must carry the output pin order");
+    QCOMPARE(metadata.value("inputOrder").toStringList().size(), ic->inputSize());
+    QCOMPARE(metadata.value("outputOrder").toStringList().size(), ic->outputSize());
+}
+
 void TestICInline::testInlineTabSaveThrowsWhenFileBackedIcMissingOnDisk()
 {
     // chain_b.panda contains chain_c as a file-backed (non-embedded) nested IC (see

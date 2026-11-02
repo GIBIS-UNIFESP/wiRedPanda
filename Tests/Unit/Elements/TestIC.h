@@ -46,6 +46,12 @@ private slots:
     void testSavedHeaderNamesAreThePinsSourceNames();
     void testPinNamesCarryNoGenericProperties();
     void testEmbeddedICPinNamesAreDerivedToo();
+    void testAnOlderFileKeepsItsPinsOrderByPosition();
+    void testLoadSnapsEveryElementToTheGrid();
+    void testASavedOrderGivesThePinsOrder();
+    void testASavedOrderIsKeptOnSave();
+    void testAMovedPinIsPlacedByItsPositionAtSave();
+    void testANewPinIsInsertedByPosition();
     void testLoadGrowsLinearlyInICs();
 
     // ICPreviewPopup::executeShow() and showForIC()'s remaining branches
@@ -87,6 +93,7 @@ private slots:
     // loadBoundaryElement()'s port-name proxying for a boundary input with
     // more than one port (e.g. InputRotary)
     void testLoadBoundaryElementProxiesMultiOutputInputPortNames();
+    void testAFileWithoutAnOrderGivesAMultiPortElementsPinsInPortOrder();
 
     // loadBoundaryPorts()'s summary qCDebug, only emitted at verbosity >= 4
     void testLoadBoundaryPortsLogsSummaryAtVerbosity();

@@ -18,6 +18,7 @@
 #include "App/Core/Application.h"
 #include "App/Core/Settings.h"
 #include "App/Element/ElementFactory.h"
+#include "App/Element/PinOrder.h"
 #include "App/Exercise/ExerciseEngine.h"
 #include "App/Exercise/ExerciseOverlay.h"
 #include "App/IO/Serialization.h"
@@ -547,6 +548,78 @@ void TestWorkspaceUnit::testAutosaveSkipsNewerVersionFile()
     QVERIFY(workspace.m_autosaveFileName.isEmpty());
 }
 
+void TestWorkspaceUnit::testAWriteThatRecordsNothingKeepsTheLoadedPinOrder()
+{
+    // A file gives the order B then A, though A stands above B. B moved away and written, as an autosave writes, must
+    // not keep the moved order: B back where it stood keeps the file's order
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("written_order.panda");
+    const QString again = dir.filePath("written_order_again.panda");
+    WorkSpace workspace;
+    auto *a = ElementFactory::buildElement(ElementType::InputButton);
+    a->setLabel(QStringLiteral("A"));
+    a->setPos(QPointF(0, 20));
+    auto *b = ElementFactory::buildElement(ElementType::InputButton);
+    b->setLabel(QStringLiteral("B"));
+    b->setPos(QPointF(100, 20));
+    workspace.scene()->addItem(a);
+    workspace.scene()->addItem(b);
+    const quint64 idA = PinOrder::liveKey(a->outputPort(0));
+    const quint64 idB = PinOrder::liveKey(b->outputPort(0));
+    QCOMPARE(workspace.save(path), WorkSpace::SaveOutcome::Saved);
+
+    // The file's order puts B first
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QDataStream readStream(&file);
+    auto preamble = Serialization::readPreamble(readStream);
+    file.close();
+    preamble.metadata[QStringLiteral("inputOrder")] = QStringList{QString::number(idB), QString::number(idA)};
+    QByteArray payload;
+    QDataStream payloadStream(&payload, QIODevice::WriteOnly);
+    payloadStream.setVersion(QDataStream::Qt_5_12);
+    payloadStream << preamble.metadata;
+    payload.append(preamble.remainingPayload);
+    QFile out(path);
+    QVERIFY(out.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    QDataStream outStream(&out);
+    Serialization::writePandaHeader(outStream);
+    Serialization::writePayload(outStream, payload);
+    out.close();
+
+    WorkSpace loaded;
+    loaded.load(path);
+    Element *loadedB = nullptr;
+    for (auto *elm : loaded.scene()->elements()) {
+        if (elm->label() == QStringLiteral("B")) {
+            loadedB = elm;
+        }
+    }
+    QVERIFY(loadedB);
+    const QPointF home = loadedB->pos();
+    loadedB->setPos(home + QPointF(0, 180));
+
+    // The write of an autosave: it writes the order the circuit holds and keeps none of it
+    QByteArray written;
+    QDataStream writer(&written, QIODevice::WriteOnly);
+    loaded.save(writer);
+
+    loadedB->setPos(home);
+    QCOMPARE(loaded.save(again), WorkSpace::SaveOutcome::Saved);
+
+    QFile saved(again);
+    QVERIFY(saved.open(QIODevice::ReadOnly));
+    QDataStream savedStream(&saved);
+    const auto preambleSaved = Serialization::readPreamble(savedStream);
+    const QStringList entries = preambleSaved.metadata.value(QStringLiteral("inputOrder")).toStringList();
+    QVector<quint64> ids;
+    for (const QString &entry : entries) {
+        ids.append(entry.toULongLong());
+    }
+    QCOMPARE(ids, (QVector<quint64>{idB, idA}));
+}
+
 void TestWorkspaceUnit::testAutosaveRemovesFileWhenUndoStackIsClean()
 {
     QTemporaryDir dir;
@@ -660,6 +733,27 @@ void TestWorkspaceUnit::testAutosaveRemovesPreviousFileWhenProjectDirChanges()
              "A new autosave file must be created in the new project directory");
 
     QFile::remove(workspace.m_autosaveFileName);
+}
+
+void TestWorkspaceUnit::testOrderMapHoldsOnlyThePinsPresent()
+{
+    // A pin deleted takes its entry in the pin order map with it, so after a save the map holds the pins that remain
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+    auto *first = ElementFactory::buildElement(ElementType::InputSwitch);
+    auto *second = ElementFactory::buildElement(ElementType::InputSwitch);
+    first->setPos(0, 0);
+    second->setPos(0, 100);
+    builder.add(first, second);
+    QCOMPARE(workspace.save(dir.filePath("pins.panda")), WorkSpace::SaveOutcome::Saved);
+    QCOMPARE(workspace.m_orderedAt.size(), qsizetype(2));
+
+    workspace.scene()->removeItem(second);
+    delete second;
+    QCOMPARE(workspace.save(dir.filePath("pins_after.panda")), WorkSpace::SaveOutcome::Saved);
+    QCOMPARE(workspace.m_orderedAt.size(), qsizetype(1));
 }
 
 void TestWorkspaceUnit::testAutosaveThrowsWhenFileCannotBeOpened()

@@ -10,7 +10,9 @@
 #include <QDataStream>
 #include <QDir>
 #include <QDirIterator>
+#include <QFile>
 #include <QFileInfo>
+#include <QTemporaryDir>
 #include <QTemporaryFile>
 
 #include "App/IO/Serialization.h"
@@ -234,6 +236,27 @@ void TestFiles::testSavedPayload()
     const QString golden = goldenDir + row.chopped(QStringLiteral(".panda").size()) + ".payload";
     const QString payloadMismatch = TestUtils::compareWithGoldenBytes(golden, payload);
     QVERIFY2(payloadMismatch.isEmpty(), qPrintable(payloadMismatch));
+
+    // The saved file reads back and saves again with the same payload, so a pin order and snapped positions survive a
+    // round trip.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString firstPath = dir.filePath("first.panda");
+    QFile firstFile(firstPath);
+    QVERIFY(firstFile.open(QIODevice::WriteOnly));
+    QVERIFY(firstFile.write(saved.data()) == saved.data().size());
+    firstFile.close();
+
+    WorkSpace reopened;
+    reopened.load(firstPath);
+    const QString secondPath = dir.filePath("second.panda");
+    QCOMPARE(reopened.save(secondPath), WorkSpace::SaveOutcome::Saved);
+
+    QFile secondFile(secondPath);
+    QVERIFY(secondFile.open(QIODevice::ReadOnly));
+    QDataStream secondStream(&secondFile);
+    const QVersionNumber secondVersion = Serialization::readPandaHeader(secondStream);
+    QCOMPARE(Serialization::readPayload(secondStream, secondVersion), payload);
 }
 
 void TestFiles::testEverySavedPayloadHasAnInput()

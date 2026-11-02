@@ -32,6 +32,7 @@ private slots:
 
     // Workspace inline tab
     void testInlineTabSaveLoad();
+    void testInlineTabSaveWritesThePinOrder();
     void testChildBlobPropagation();
     void testInlineTabSaveThrowsWhenFileBackedIcMissingOnDisk();
 

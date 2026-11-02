@@ -16,6 +16,7 @@
 #include <QSet>
 
 #include "App/Element/Element.h"
+#include "App/Element/PinOrder.h"
 #include "App/IO/SerializationContext.h"
 
 class Connection;
@@ -132,8 +133,9 @@ public:
         QStringList outputLabels;
     };
 
-    /// Scans \a elements for Input/Output groups, sorts by Y/X position, and builds labels.
-    static PortMetadata buildPortMetadata(const QVector<Element *> &elements);
+    /// The counts and the source-language labels (boundarySourceName()) of the pins \a inputs and \a outputs,
+    /// in the order given.
+    static PortMetadata buildPortMetadata(const QVector<PinRef> &inputs, const QVector<PinRef> &outputs);
 
     // --- Visual ---
 
