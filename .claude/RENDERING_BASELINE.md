@@ -14,6 +14,7 @@ A relwithdebinfo build.
 | 02a | `3a8bfebb3` | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
 | 02b | `b060c198a` | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
 | 02c | `7d72bdf75` | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
+| 3 | `a85e40cb9` | 6.12.0 | GCC 15.2.0 | 21,961,516,178 | 3,388,809,135 | 220,346,082 | 591,214,918 | 52,501,559,639 | 10,572,075,920 |
 
 ## Plan 1
 
@@ -43,8 +44,10 @@ A relwithdebinfo build.
 
 - Within 0.4% of the ceiling but `combinational_1000` zoomed to fit, 1.2% more.
 
-## Plan 3 (in progress)
+## Plan 3
 
-- Taken mid-plan, at the user's audit fixes (P3.9j, P3.12b): zoomed to fit, 2.2% less on `clocked_2000`, 7.0% less on
-  `combinational_1000` and 0.7% less on `ic_heavy` than plan 2c; at 1:1, 2.2% less on `combinational_1000`. The row at
-  plan 3's end replaces it.
+- Zoomed to fit, 2.2% less on `clocked_2000`, 5.9% less on `combinational_1000` and 0.6% less on `ic_heavy` than plan
+  2c; at 1:1, 2.2% less on `combinational_1000`, the others within 0.1%.
+- Within 0.05% of the count taken mid-plan (`3405e3661`, the audit fixes P3.9j and P3.12b), but `combinational_1000`
+  zoomed to fit, 1.25% more: all of it in glibc's allocator (`_int_malloc`, `unlink_chunk`), no drawing or element
+  function differing above callgrind_annotate's threshold.
