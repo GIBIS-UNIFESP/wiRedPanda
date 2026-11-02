@@ -444,9 +444,9 @@ void TestElementFactory::testEachTypeNamesItsKernel()
 
 void TestElementFactory::testEachKernelIsComputedByItsLogicOrDrivesItself()
 {
-    // A kind updateLogic() computes has its logic (KernelLogic), or, until its family's subclass goes (P3.23), a
-    // subclass that computes it; a source drives its outputs itself, by its rule, with no logic: a constant by its
-    // outputs' defaults, each a level, an input by its source level (testEachTypeNamesItsKernel), a clock by its phase.
+    // A kind updateLogic() computes has its logic (KernelLogic); a source drives its outputs itself, by its rule, with
+    // no logic: a constant by its outputs' defaults, each a level, an input by its source level
+    // (testEachTypeNamesItsKernel), a clock by its phase.
     // None and Instance have no logic: a decoration or an output computes nothing, an IC its definition.
     const QMetaEnum metaEnum = QMetaEnum::fromType<ElementType>();
     for (int i = 0; i < metaEnum.keyCount(); ++i) {
@@ -457,12 +457,11 @@ void TestElementFactory::testEachKernelIsComputedByItsLogicOrDrivesItself()
         const char *key = metaEnum.key(i);
         const KernelKind kind = ElementTypeDescriptor::of(type).kernel;
         const auto element = std::unique_ptr<Element>(ElementFactory::buildElement(type));
-        const bool ownClass = (element->metaObject() != &Element::staticMetaObject);
 
         if (KernelLogic::isSource(kind) || (kind == KernelKind::None) || (kind == KernelKind::Instance)) {
             QVERIFY2(!KernelLogic::of(kind), key);
         } else {
-            QVERIFY2(KernelLogic::of(kind) || ownClass, key);
+            QVERIFY2(KernelLogic::of(kind), key);
         }
         if (kind == KernelKind::Constant) {
             for (const auto *port : element->outputs()) {
@@ -489,9 +488,8 @@ void TestElementFactory::testAnOlderFilesPositionsReadAsTheSlotsTheyNamed_data()
     QTest::addColumn<QStringList>("pictures");
 
     // The picture at each position of each type's appearance list when files saved it by position, before slots had
-    // keys (plan 3's P3.17), and the positions of the slots dropped since. This table is the released format: a row
-    // extended is a slot added, which every older version refuses a file customising (PLAN_03 §3.7), not a stale
-    // fixture brought up to date
+    // keys, and the positions of the slots dropped since. This table is the released format: a row extended is a slot
+    // added, which every older version refuses a file customising, not a stale fixture brought up to date
     const QMap<ElementType, std::pair<QList<int>, QStringList>> positions{
         {ElementType::And, {{}, {":/Components/Logic/and.svg"}}},
         {ElementType::AudioBox, {{}, {":/Components/Output/AudioBox/audioboxOff.svg",

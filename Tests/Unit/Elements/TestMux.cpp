@@ -8,7 +8,6 @@
 
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Scene/Workspace.h"
 #include "Tests/Common/TestUtils.h"
 
@@ -28,9 +27,9 @@ void TestMux::testMuxSelection()
     WorkSpace workspace;
     CircuitBuilder builder(workspace.scene());
 
-    auto *data0 = new InputSwitch;
-    auto *data1 = new InputSwitch;
-    auto *sel = new InputSwitch;
+    auto *data0 = ElementFactory::buildElement(ElementType::InputSwitch);
+    auto *data1 = ElementFactory::buildElement(ElementType::InputSwitch);
+    auto *sel = ElementFactory::buildElement(ElementType::InputSwitch);
     auto *mux = ElementFactory::buildElement(ElementType::Mux);
     builder.add(data0, data1, sel, mux);
     builder.connect(data0, 0, mux, 0);
@@ -115,14 +114,14 @@ void TestMux::testMuxOutOfRangeSelect()
 
     const int numSelectLines = totalInputs - numDataInputs;
 
-    QVector<InputSwitch *> dataIn(numDataInputs);
+    QVector<Element *> dataIn(numDataInputs);
     for (auto *&sw : dataIn) {
-        sw = new InputSwitch();
+        sw = ElementFactory::buildElement(ElementType::InputSwitch);
         builder.add(sw);
     }
-    QVector<InputSwitch *> selIn(numSelectLines);
+    QVector<Element *> selIn(numSelectLines);
     for (auto *&sw : selIn) {
-        sw = new InputSwitch();
+        sw = ElementFactory::buildElement(ElementType::InputSwitch);
         builder.add(sw);
     }
 
@@ -151,6 +150,36 @@ void TestMux::testMuxOutOfRangeSelect()
     simulation->update();
 
     QCOMPARE(mux.outputValue(), Status::Unknown);
+}
+
+void TestMux::testMuxUnknownSelectWithAgreeingDataReadsTheData()
+{
+    // Two data inputs and one select line left unconnected, so the select reads Unknown. Where the data agree, the
+    // mux takes that value whichever input the select picks (§2.3): Active when both are Active, Inactive when both are
+    // Inactive. A mutant that forces the output Unknown on any non-level select fails both rows.
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+
+    QVector<Element *> dataIn(2);
+    for (auto *&sw : dataIn) {
+        sw = ElementFactory::buildElement(ElementType::InputSwitch);
+        builder.add(sw);
+    }
+    Element mux{ElementType::Mux};
+    mux.setInputSize(3);
+    builder.add(&mux);
+    for (int i = 0; i < 2; ++i) {
+        builder.connect(dataIn[i], 0, &mux, i);
+    }
+
+    auto *simulation = builder.initSimulation();
+    for (const bool level : {true, false}) {
+        for (auto *sw : dataIn) {
+            sw->setOn(level);
+        }
+        simulation->update();
+        QCOMPARE(mux.outputValue(), level ? Status::Active : Status::Inactive);
+    }
 }
 
 void TestMux::testMuxBigPivotsAtBoundingRectCenter()

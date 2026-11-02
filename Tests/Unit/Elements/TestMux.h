@@ -18,6 +18,7 @@ private slots:
     void testMuxPaintingSelected();
     void testMuxOutOfRangeSelect_data();
     void testMuxOutOfRangeSelect();
+    void testMuxUnknownSelectWithAgreeingDataReadsTheData();
 
     // Rotation/flip pivot on a "big" Mux (ports extend past the 64x64 body)
     void testMuxBigPivotsAtBoundingRectCenter();
