@@ -17,7 +17,6 @@
 
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Scene.h"
@@ -506,7 +505,7 @@ void TestDisplays::testRotaryMarksPastACustomPictureStayInTheBounds()
     QVERIFY(picture.save(path, "PNG"));
 
     WorkSpace workspace;
-    auto *rotary = dynamic_cast<InputRotary *>(ElementFactory::buildElement(ElementType::InputRotary));
+    auto *rotary = ElementFactory::buildElement(ElementType::InputRotary);
     QVERIFY(rotary);
     workspace.scene()->addItem(rotary);
     rotary->setAppearance(false, path);
