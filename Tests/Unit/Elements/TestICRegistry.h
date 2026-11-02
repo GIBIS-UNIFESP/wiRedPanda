@@ -70,6 +70,14 @@ private slots:
     void testEmbedThenUndoRestoresTheFileBackedIC();
     void testExtractThenUndoRestoresTheEmbeddedIC();
     void testReopenAfterGrowingUndoKeepsTheRestoredDefinition();
+    void testReopenChangedFileReloadsWithAnUndo();
+    void testReopenMissingFileKeepsTheCopy();
+    void testReopenedMissingFileReturnsAndReloads();
+    void testReopenedDocumentSavesAgainByteForByte();
+    void testOpenedFileCopyStaysOutOfTheRegistry();
+    void testFileCopyIsSavedInItsOwnEntry();
+    void testCopyOfAFileThatNestsCarriesNoCopies();
+    void testCopyHashIsTheFileAsTheRegistryRead();
     void testSaveWithoutUndoReopensTheNewDefinition();
     void testReloadAndUndoWhileTheSimulationRuns();
     void testFileInAnotherDirectoryReloads();
