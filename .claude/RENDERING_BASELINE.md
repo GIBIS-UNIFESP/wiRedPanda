@@ -11,9 +11,10 @@ A relwithdebinfo build.
 |---|---|---|---|---:|---:|---:|---:|---:|---:|
 | 1 | `d3491cfde`, with the warm-up of PERF-1 (2026-12-11) | 6.12.0 | GCC 15.2.0 | 19,598,320,115 | 3,316,535,435 | 117,322,164 | 407,693,767 | 50,756,154,401 | 9,402,962,614 |
 | 2 | `1994a642c` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,970,251,552 | 3,463,272,333 | 225,322,558 | 620,623,122 | 52,511,646,927 | 10,642,411,072 |
-| 02a | `3a8bfebb3` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
-| 02b | `b060c198a` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
-| 02c | `7d72bdf75` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
+| 02a | `fc75908cc` (the branch's copy of `3a8bfebb3`): open, not re-measured (QF.7) | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
+| 02b | `b060c198a`, off the stack: open, not re-measured (QC.6) | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
+| 02c | `7d72bdf75`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
+| 3 | `a85e40cb9`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,961,516,178 | 3,388,809,135 | 220,346,082 | 591,214,918 | 52,501,559,639 | 10,572,075,920 |
 
 Plan 1's row was first taken before the warm-up (the probe's counted frames then included the first paint after each
 load): 20,661,867,938 / 3,744,965,284 / 187,668,977 / 620,535,775 / 52,476,187,621 / 10,637,974,430. The warm-up
@@ -21,6 +22,15 @@ changes only the first frame of each phase, so the counts after it are the ones 
 
 Environment of the row: valgrind 3.26.0, glibc 2.43 (Ubuntu), an Intel Core i7-8700 at 3.20 GHz, and the sans-serif
 font Noto Sans. `Scripts/profile_probe.sh baseline` prints these at each run.
+
+**Open, 2026-12-18.** The probe run on the floor's tip (`a7def4500`, the App tree of `ef24e446b`'s branch) did not
+complete: `combinational_1000` fails the probe's own check, `check.clocks > 0` in `TestPerfProbe`'s `runFitted`
+and `run` (added by `f97d7adca`, "count the instructions of a circuit's frames as it runs"), because that circuit has
+no clock, so the baseline script exits 1. The other two circuits measured, `clocked_2000` at 20,936,537,015 (`run`) and
+2,998,907,492 (`runfit`), `ic_heavy` at 50,774,303,059 and 9,408,397,719. These are not comparable with the rows above:
+the probe has changed since (the rows' "before the warm-up", the fixtures regenerated in `4eff9a518`, and the
+`combinational_1000` run's count, 225 M above, 117 M in plan 1's row). No row is written until the user rules on the
+probe's check for a circuit with no clock (QF.7, QC.6).
 
 ## Plan 1
 
@@ -41,18 +51,26 @@ font Noto Sans. `Scripts/profile_probe.sh baseline` prints these at each run.
 
 ## Plan 02a
 
-- Within 0.4% of plan 2: the floor changes what the code may use, not the Qt it is built with here (6.12.0).
+- Open (QF.7): the row above is off the stack and the 2026-12-18 run did not complete. The earlier note, from that
+  row: within 0.4% of plan 2, the floor changing what the code may use, not the Qt it is built with here (6.12.0).
+  The count was taken before plan 2's P2.100 to P2.106, which later restacks put beneath the commit the row names;
+  plan 2's own row was taken before them too, so the comparison is like for like.
 
 ## Plan 02b
 
-- Within 0.4% of the floor; every row is built with Qt 6.12.0, so the ceiling's move from 6.9.3 does not show here.
+- Open (QC.6): the row above is off the stack. The earlier note, from that row: within 0.4% of the floor; every row is
+  built with Qt 6.12.0, so the ceiling's move from 6.9.3 does not show here.
 
 ## Plan 02c
 
-- Within 0.4% of the ceiling but `combinational_1000` zoomed to fit, 1.2% more.
+- Open: the row above is off the stack and not re-measured. The earlier note, from that row: within 0.4% of the
+  ceiling but `combinational_1000` zoomed to fit, 1.2% more.
 
-## Plan 3 (in progress)
+## Plan 3
 
-- Taken mid-plan, at the user's audit fixes (P3.9j, P3.12b): zoomed to fit, 2.2% less on `clocked_2000`, 7.0% less on
-  `combinational_1000` and 0.7% less on `ic_heavy` than plan 2c; at 1:1, 2.2% less on `combinational_1000`. The row at
-  plan 3's end replaces it.
+- Open: the row above is off the stack and not re-measured. The earlier note, from that row: zoomed to fit, 2.2% less
+  on `clocked_2000`, 5.9% less on `combinational_1000` and 0.6% less on `ic_heavy` than plan 2c; at 1:1, 2.2% less on
+  `combinational_1000`, the others within 0.1%.
+- Within 0.05% of the count taken mid-plan (`3405e3661`, the audit fixes P3.9j and P3.12b), but `combinational_1000`
+  zoomed to fit, 1.25% more: all of it in glibc's allocator (`_int_malloc`, `unlink_chunk`), no drawing or element
+  function differing above callgrind_annotate's threshold.
