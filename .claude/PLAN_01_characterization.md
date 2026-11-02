@@ -352,6 +352,8 @@ was fixed here by a commit of its own placed before the goldens, which therefore
   pinned by commit with its release named; the Qt installer takes aqtinstall 3.3.0; the release's sentry-cli and
   appimagetool are pinned and checked by digest, and its patched crates taken at a commit; emsdk is cloned at the
   release it installs; and pip is the one Python 3.14 brings.
+- **The tests' log on Windows (P1.41).** The test harness sets `QT_FORCE_STDERR_LOGGING` unless it is set, and the six
+  workflow settings that set it go, since Qt sends the log elsewhere when no console is attached.
 
 ### 4.7 The rendering baseline, run at the end of every plan
 
@@ -409,6 +411,7 @@ Each step is a ledger row; a slice is a stretch of steps checked as one, then pu
 | P1.38 | emsdk cloned at its release (§4.6) | 5 |
 | P1.39 | pip as Python ships it (§4.6) | 5 |
 | P1.40 | The rendering baseline: the simulation's time source, the probe's run phases, the record and plan 1's row (§4.7) | 5 |
+| P1.41 | The test harness sets QT_FORCE_STDERR_LOGGING, and the six CI settings it replaces go (§4.6) | 5 |
 
 The checks of §8 are rows too (P1.21 to P1.23); the fixes of §4.6 are numbered after the ledger's other rows, each in
 the slice whose CI it opened or whose push it came with.
