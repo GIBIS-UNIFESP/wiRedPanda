@@ -70,7 +70,8 @@ public:
      * from the version each spec means something, each as QVariant converts it to the spec's kind: a number that does
      * not read as one is dropped and keeps the element's value; a flag, a string and a bit array are what
      * QVariant gives;
-     * the descriptor's readOlderKeys and loaded follow.
+     * the descriptor's readOlderKeys follows; then, whatever the version, an input type (one with a sourceLevel)
+     * shows its levels on its outputs (Element::showSourceLevels()).
      */
     static void loadParameters(Element &element, QDataStream &stream, const SerializationContext &context);
 
