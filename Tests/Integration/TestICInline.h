@@ -11,6 +11,12 @@ class TestICInline : public QObject
     Q_OBJECT
 
 private slots:
+    void testEmbeddedICWireRedoesWithItsBlob();
+    void testRegisterBlobCommandRedoRestoresTheBytes();
+    void testRemoveBlobCommandKeepsTheWireOnUndoAndRedo();
+    void testRemoveEmbeddedICRedoRemovesItAgain();
+    void testRenameBlobCommandNestedReferenceUndoRedo();
+    void testRenameBlobCommandOntoAnotherBlobChangesNothing();
     void initTestCase();
     void cleanup();
 
