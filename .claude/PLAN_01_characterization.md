@@ -303,6 +303,9 @@ something:
   so each 1 Hz clock flips at every tick and a frame is painted after each; the test checks that every clock flips at
   every tick, which fails if the time source is not the one the simulation reads;
 - elements are picked in ascending id, never through `elements()`, whose topological order changes with the engine;
+- each counted test paints one frame and runs the event loop (`warmUp()`) before its phase, outside the collected
+  function, so the one-time work of the first paint after a load (Qt polishing the items the load added and building
+  the scene's index) is not counted as a frame's;
 - each phase is a `Q_NEVER_INLINE` function (MSVC on CI inlines otherwise), and the script collects `*::phaseX(*`, so
   `phaseLoad` does not match `phaseLoadThenFrames`;
 - CTest presets of schema version 3 ignore `filter`.
@@ -312,9 +315,6 @@ The environment variable's name is the same in the test, the script and the test
 ### 4.4 Test readers that tell a non-level from 0
 
 On `master`, `inputStatus()` and `outputStatus()` in `Tests/Common/TestUtils` return a `bool`, whether the port is
-- each counted test paints one frame and runs the event loop (`warmUp()`) before its phase, outside the collected
-  function, so the one-time work of the first paint after a load (Qt polishing the items the load added and building
-  the scene's index) is not counted as a frame's;
 Active, and `readMultiBitOutput()` sets a bit only for Active, so a test expecting 0 passes on Unknown or Error. They
 return the port's `Status` instead, and the multi-bit reader a value that carries each bit's status, equal to a number
 only when every bit is a level and printed as bits (`01U1`) when a comparison fails (P1.D5). On `master`, 99 test files
@@ -332,7 +332,8 @@ is shown to fail with its fast path removed.
 ### 4.6 Fixes to `master` made on this branch
 
 Three defects of `master` failed this branch's CI, and CI's unpinned versions were pinned at the user's word, so each
-was fixed here by a commit of its own placed before the goldens, which therefore show none of them (P1.D7):
+was fixed here by a commit of its own placed before the goldens, which therefore show none of them (P1.D7). Five fixes
+made after the goldens, P1.41 to P1.45, changed no golden and sit at the branch's end:
 
 - **CI's MCP Integration Test (P1.30).** `install-qt-action` v4.4.1 puts its own Python, 3.14 or later, first on the
   `PATH` after `build.yml` installed the MCP client's requirements into 3.12, so every Linux and macOS job failed
@@ -351,9 +352,21 @@ was fixed here by a commit of its own placed before the goldens, which therefore
   its declared ranges for every platform, which deptry and dependabot read through `requirements.in`; every action is
   pinned by commit with its release named; the Qt installer takes aqtinstall 3.3.0; the release's sentry-cli and
   appimagetool are pinned and checked by digest, and its patched crates taken at a commit; emsdk is cloned at the
-  release it installs; and pip is the one Python 3.14 brings.
+  release it installs; and pip is the one Python 3.14 brings. What still floats is accepted: the interpreter that
+  `install-qt-action` sets up in ten of its eleven installs, and the dependencies the action installs for aqtinstall.
 - **The tests' log on Windows (P1.41).** The test harness sets `QT_FORCE_STDERR_LOGGING` unless it is set, and the six
   workflow settings that set it go, since Qt sends the log elsewhere when no console is attached.
+- **The scripts' line endings (P1.42).** `fix_style.py`'s include pass and two generators write with `newline="\n"`, so
+  Windows does not write CRLF into the working copy.
+- **The failed-request tests (P1.43).** Both tests of a failed request asked `127.0.0.1:1` for a refused connection. On
+  macOS 15.8.2 a refused connection answers the follow-up `connect()` with `EISCONN`, so Qt 6.8 takes a request to a
+  closed port as made and waits for a reply that never comes. The tests now get HTTP 500 from a local server, and the
+  controller's test identifies the failure dialog by its text.
+- **The Windows ccache step (P1.44).** `hendrikmuhs/ccache-action` unpacks its Windows download with `unzip` in Git's
+  `sh.exe`, which the runner image 20261207.238.1 lacks. The Windows jobs install ccache 4.13.6 themselves, each zip
+  checked by its SHA-256, and the action skips its own download.
+- **The GUI suite off Linux (P1.45).** The macOS and Windows jobs ran the GUI suite with `continue-on-error`, so a GUI
+  failure there failed no build. The step fails the job now.
 
 ### 4.7 The rendering baseline, run at the end of every plan
 
@@ -412,6 +425,10 @@ Each step is a ledger row; a slice is a stretch of steps checked as one, then pu
 | P1.39 | pip as Python ships it (§4.6) | 5 |
 | P1.40 | The rendering baseline: the simulation's time source, the probe's run phases, the record and plan 1's row (§4.7) | 5 |
 | P1.41 | The test harness sets QT_FORCE_STDERR_LOGGING, and the six CI settings it replaces go (§4.6) | 5 |
+| P1.42 | The scripts write LF line endings (§4.6) | 5 |
+| P1.43 | Both failed-request tests, on macOS 15.8.2 (§4.6) | 5 |
+| P1.44 | The Windows ccache step, on an image without `unzip` (§4.6) | 5 |
+| P1.45 | The GUI suite fails the job off Linux (§4.6) | 5 |
 
 The checks of §8 are rows too (P1.21 to P1.23); the fixes of §4.6 are numbered after the ledger's other rows, each in
 the slice whose CI it opened or whose push it came with.
@@ -447,8 +464,8 @@ user's choice between workable options).
   2026-10-21 that every defect verified on `master` is plan 2's, and that the plans run one at a time, plan 2 starting
   once plan 1 has landed.
 - **P1.D7. A fix made on this branch is plan 1's.** A `master` defect that fails this branch's CI, or that the user asks
-  to fix at once, is fixed here, before the goldens, by a commit of its own, and is plan 1's row; every other defect is
-  plan 2's (P1.D6). Basis: the user's choices of 2026-10-22 (P1.30, P1.31) and 2026-10-23 (P1.32), their words of
+  to fix at once, is fixed here, before the goldens, by a commit of its own, and is plan 1's row; a fix made after the goldens changes
+  no golden and goes at the branch's end (P1.41, P1.42); every other defect is plan 2's (P1.D6). Basis: the user's choices of 2026-10-22 (P1.30, P1.31) and 2026-10-23 (P1.32), their words of
   2026-10-24 ("pin it now", "pin all of them"), and their ruling of 2026-10-24 that what was done in or before plan 1 is
   not plan 2's.
 - **P1.D8. The rendering baseline is the probe's, measured at every plan's end** (§4.7): instructions under callgrind,
