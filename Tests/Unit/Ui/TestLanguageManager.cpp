@@ -6,6 +6,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QLibraryInfo>
 #include <QSet>
 #include <QSignalSpy>
@@ -153,12 +154,20 @@ void TestLanguageManager::testFlagIconFallsBackToDefaultForUnknownLanguage()
 void TestLanguageManager::testTranslatableStringsMatchGolden()
 {
     // Every (context, source) pair the translatable_strings_lupdate target extracts into the build directory, sorted
-    // and unique. The target is not built by default, so the test skips until it has run; the checks before a slice
-    // is finished and one CI job build it before the suite.
+    // and unique. The target is not built by default, so the test skips until it has run, unless the variable that CI
+    // sets on the job that extracts the strings makes its absence a failure.
     const QString catalog = QCoreApplication::applicationDirPath() + "/translatable_strings.ts";
     if (!QFile::exists(catalog)) {
-        QSKIP("translatable_strings.ts is missing: build the translatable_strings_lupdate target first");
+        const QString missing = "translatable_strings.ts is missing: build the translatable_strings_lupdate target first";
+        if (!qEnvironmentVariableIsEmpty("WIREDPANDA_REQUIRE_STRINGS_CATALOG")) {
+            QFAIL(qPrintable(missing));
+        }
+        QSKIP(qPrintable(missing));
     }
+    // A catalog older than this binary predates the strings the binary was built with: a string changed since the
+    // catalog was extracted would otherwise be compared as if it were current.
+    QVERIFY2(QFileInfo(catalog).lastModified() >= QFileInfo(QCoreApplication::applicationFilePath()).lastModified(),
+             "translatable_strings.ts is older than this test binary: rebuild translatable_strings_lupdate");
 
     QFile file(catalog);
     QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(QString("Could not open %1").arg(catalog)));
