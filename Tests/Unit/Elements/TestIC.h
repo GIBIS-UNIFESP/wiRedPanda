@@ -40,6 +40,11 @@ private slots:
     void testAPreviewShowsTheDefaultForAPictureThatIsGone();
     void testAPreviewShowsTheDefaultForAPictureOneICDeeperThatIsGone();
     void testAPreviewRendersOnlyWhenShown();
+    void testPinNameIsDerivedAndShowsTheCurrentLanguage();
+    void testSavedHeaderHoldsNoInterfaceLanguage();
+    void testSavedHeaderNamesAreThePinsSourceNames();
+    void testPinNamesCarryNoGenericProperties();
+    void testEmbeddedICPinNamesAreDerivedToo();
     void testLoadGrowsLinearlyInICs();
 
     // ICPreviewPopup::executeShow() and showForIC()'s remaining branches
