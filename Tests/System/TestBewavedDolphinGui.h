@@ -172,6 +172,8 @@ private slots:
     void testActionLoadCancelled();
     void testActionExportToPdfCancelledAndBareNameAppendsExtension();
 
+    void testUndoCombinationalRevertsColumnGrowth();
+    void testUndoCombinationalRestoresColumnsItDrops();
 private:
     QTemporaryDir m_tempDir;
 };

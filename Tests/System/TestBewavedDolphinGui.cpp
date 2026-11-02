@@ -2414,3 +2414,45 @@ void TestBewavedDolphinGui::testActionExportToPdfCancelledAndBareNameAppendsExte
     guard.stub.saveResult = {"", ""};
     dolphin->findChild<QAction *>("actionExportToPdf")->trigger();
 }
+
+void TestBewavedDolphinGui::testUndoCombinationalRevertsColumnGrowth()
+{
+    // The combinational fill grows the grid's columns and fills its values. The undo reverts both: the values and the
+    // column count.
+    auto ws = createAndCircuit();
+    std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
+    // Two columns, so the fill of an AND's four input patterns has to grow the grid.
+    dolphin->setLength(2, false);
+    auto *model = dolphin->model();
+    const int columnsBefore = model->columnCount();
+    QCOMPARE(columnsBefore, 2);
+
+    auto *action = dolphin->findChild<QAction *>("actionCombinational");
+    QVERIFY(action);
+    action->trigger();
+    QVERIFY(model->columnCount() > columnsBefore);
+
+    dolphin->m_undoStack.undo();
+    QCOMPARE(model->columnCount(), columnsBefore);
+}
+
+void TestBewavedDolphinGui::testUndoCombinationalRestoresColumnsItDrops()
+{
+    // The AND has two inputs, so its truth table is four columns, and a fill of it shrinks a 32-column grid. The value
+    // past column four is in a column the fill drops, and undo grows the grid back: the value must come back with it.
+    auto ws = createAndCircuit();
+    std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
+    dolphin->setLength(32, false);
+    auto *model = dolphin->model();
+    dolphin->setCellValue(0, 20, 1);
+    QCOMPARE(model->index(0, 20).data().toInt(), 1);
+
+    auto *action = dolphin->findChild<QAction *>("actionCombinational");
+    QVERIFY(action);
+    action->trigger();
+    QCOMPARE(model->columnCount(), 4);
+
+    dolphin->m_undoStack.undo();
+    QCOMPARE(model->columnCount(), 32);
+    QCOMPARE(model->index(0, 20).data().toInt(), 1);
+}
