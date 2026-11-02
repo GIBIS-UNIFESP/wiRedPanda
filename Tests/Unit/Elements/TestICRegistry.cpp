@@ -693,3 +693,30 @@ void TestICRegistry::testRenameOverReloadsInstance()
              "the rename over the file must reach the instance");
     QCOMPARE(scene->undoStack()->count(), 1);
 }
+
+void TestICRegistry::testDeletedFileKeepsInstanceAndStack()
+{
+    // The file is deleted, then made again with one input: the instance keeps its definition meanwhile, and the new
+    // file reaches it.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("deleted.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *ic = addFileIC(builder, path, dir.path());
+
+    QSignalSpy definitionChangedSpy(scene->icRegistry(), &ICRegistry::definitionChanged);
+    QVERIFY(QFile::remove(path));
+    QVERIFY(definitionChangedSpy.wait());
+    QCOMPARE(ic->inputSize(), 2);
+    QCOMPARE(scene->undoStack()->count(), 0);
+
+    saveSwitchesToLeds(path, 1);
+    const bool reloaded = TestUtils::waitFor([&] { return ic->inputSize() == 1; });
+    QCOMPARE(reloaded, true);
+    QCOMPARE(scene->undoStack()->count(), 1);
+}

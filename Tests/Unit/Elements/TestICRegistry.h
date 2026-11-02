@@ -46,4 +46,5 @@ private slots:
     void testIdenticalRewriteAddsNoUndoStep();
     void testTouchOnlyAddsNoUndoStep();
     void testRenameOverReloadsInstance();
+    void testDeletedFileKeepsInstanceAndStack();
 };
