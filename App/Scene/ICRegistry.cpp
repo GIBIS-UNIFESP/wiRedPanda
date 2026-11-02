@@ -8,6 +8,7 @@
 #include <QCoreApplication>
 #include <QDataStream>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QThread>
@@ -61,6 +62,9 @@ void ICRegistry::invalidate(const QString &filePath)
 
 void ICRegistry::watchFile(const QString &filePath)
 {
+    // The bytes the instances were built from are cached here, so that a report whose bytes match them can be told apart
+    // from a change. An instance built before it reached a scene was read from disk, not from this cache.
+    cachedFileBytes(filePath);
     if (!m_fileWatcher.files().contains(filePath)) {
         m_fileWatcher.addPath(filePath);
     }
@@ -94,6 +98,18 @@ void ICRegistry::onFileChanged(const QString &filePath)
     // terminated the application on those platforms instead of reporting the load error.
     Application::guardedSlot(this, [this, &filePath] {
         qCDebug(zero) << "IC file changed:" << filePath;
+
+        // A report whose bytes are the ones the cache holds changes nothing: a touch, a second report of one save, or an
+        // editor's save of the same text. The watch is kept, and no reload or undo step follows.
+        if (QFileInfo::exists(filePath)) {
+            QFile file(filePath);
+            const QByteArray bytes = file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+            const auto cached = m_fileCache.constFind(filePath);
+            if (cached != m_fileCache.constEnd() && cached.value() == bytes) {
+                watchFile(filePath);
+                return;
+            }
+        }
 
         // Invalidate the cached definition so it's rebuilt on next access
         invalidate(filePath);
