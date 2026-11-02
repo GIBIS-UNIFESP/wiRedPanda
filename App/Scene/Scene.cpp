@@ -38,6 +38,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/IC.h"
+#include "App/Element/WirelessNode.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Presentation/ElementPresenter.h"
@@ -501,7 +502,7 @@ QString Scene::duplicateTxLabel(const QList<WirelessEdit> &edits) const
         return {};
     }
     for (auto *element : unsortedElements()) {
-        if ((element->wirelessMode() == WirelessMode::Tx) && !edited.contains(element)) {
+        if ((WirelessNode::mode(*element) == WirelessMode::Tx) && !edited.contains(element)) {
             if (const auto it = holders.find(element->label()); it != holders.end()) {
                 ++it.value();
             }
@@ -519,7 +520,7 @@ QString Scene::duplicateTxLabel(const QList<WirelessEdit> &edits) const
 QStringList Scene::duplicateTxLabels(const QList<QGraphicsItem *> &items) const
 {
     const auto txLabel = [](const Element *element) {
-        return (element->wirelessMode() == WirelessMode::Tx) ? element->label() : QString();
+        return (WirelessNode::mode(*element) == WirelessMode::Tx) ? element->label() : QString();
     };
 
     QSet<QString> arrived;
