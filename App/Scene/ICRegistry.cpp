@@ -3,7 +3,9 @@
 
 #include "App/Scene/ICRegistry.h"
 
+#include <algorithm>
 #include <memory>
+#include <utility>
 
 #include <QCoreApplication>
 #include <QDataStream>
@@ -32,6 +34,8 @@ ICRegistry::ICRegistry(Scene *scene)
 {
     connect(&m_fileWatcher, &QFileSystemWatcher::fileChanged,
             this, &ICRegistry::onFileChanged, Qt::QueuedConnection);
+    connect(&m_fileWatcher, &QFileSystemWatcher::directoryChanged,
+            this, &ICRegistry::onDirectoryChanged, Qt::QueuedConnection);
 }
 
 const QByteArray &ICRegistry::cachedFileBytes(const QString &filePath)
@@ -119,6 +123,15 @@ void ICRegistry::onFileChanged(const QString &filePath)
             m_fileWatcher.addPath(filePath);
         }
 
+        // A deleted file takes its watch with it, so its directory is watched for the file's return
+        if (!QFileInfo::exists(filePath)) {
+            m_absentFiles.insert(filePath);
+            const QString directory = QFileInfo(filePath).absolutePath();
+            if (!m_fileWatcher.directories().contains(directory)) {
+                m_fileWatcher.addPath(directory);
+            }
+        }
+
         // Reload all IC instances referencing this file
         const auto targets = findICsByFile(filePath);
         if (targets.isEmpty()) {
@@ -147,6 +160,28 @@ void ICRegistry::onFileChanged(const QString &filePath)
 
         emit definitionChanged(filePath);
     });
+}
+
+void ICRegistry::onDirectoryChanged(const QString &directory)
+{
+    // Each returned file is reloaded in a queued call of its own, so the reload is guarded like any file change
+    QStringList returned;
+    for (const auto &path : std::as_const(m_absentFiles)) {
+        if (QFileInfo(path).absolutePath() == directory && QFileInfo::exists(path)) {
+            returned.append(path);
+        }
+    }
+    for (const auto &path : std::as_const(returned)) {
+        m_absentFiles.remove(path);
+        QMetaObject::invokeMethod(this, [this, path] { onFileChanged(path); }, Qt::QueuedConnection);
+    }
+
+    const bool stillAbsent = std::any_of(m_absentFiles.cbegin(), m_absentFiles.cend(), [&directory](const QString &path) {
+        return QFileInfo(path).absolutePath() == directory;
+    });
+    if (!stillAbsent) {
+        m_fileWatcher.removePath(directory);
+    }
 }
 
 // --- Embedded IC blob storage ---
