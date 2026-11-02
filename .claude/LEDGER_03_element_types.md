@@ -179,7 +179,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   user's ruling, plan 4 amended with the measure; round 10 run without a timeout.
 - 2026-10-31: P3.27 added: the rendering baseline at the plan's end (plan 1's P1.40), measured mid-plan at `2c33767a1`;
   the row at the end replaces it.
-- 2026-10-31: P3.8a done (`dc56d682a`). Its tip check found `94240e3c8`'s inventory row for `Simulation.cpp`'s `guardedSlot()` left at line 40 when the commit moved the site to 41; folded into `d1a82755d`, the hashes re-mapped.
+- 2026-10-31: P3.8a done (`dc56d682a`). Its tip check found `c8d7dd668`'s inventory row for `Simulation.cpp`'s `guardedSlot()` left at line 40 when the commit moved the site to 41; folded into `d1a82755d`, the hashes re-mapped.
 - 2026-10-31: P3.15 done (`f74452429`). P3.28 added, from the second session's review of P3.14.
 - 2026-10-31: the second session's review of P3.8a, P3.14 and P3.15: P3.8a's label flag and live source levels, P3.14a's themed preview and P3.14b's plan text folded into their commits, P3.15's findings in it before it landed, P3.28 added; the hashes re-mapped.
 - 2026-11-01: CI's Build failed on its three Windows jobs (Qt 6.8.3 and 6.12.0 on windows-2025, Qt 6.12.0 on windows-11-arm) at `30b9cdc1b` and `156d8ebfd`: `Tests/Common/TestUtils.cpp`, which includes `<windows.h>`, named `fanOutGrowth()`'s parameters `small` and `large`, and `rpcndr.h` defines `small` as `char` (C2632). The parameters renamed `fewWires` and `manyWires` in `d1a82755d`, its commit, and the pitfall, with `hyper`, `near` and `far`, in `CLAUDE.md`'s Builds (`3e57fd8de`, a commit of its own, at the second session's review).
