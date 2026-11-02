@@ -37,17 +37,17 @@ private slots:
     // Element for why a real synthesized QTest mouse press isn't used here)
     void testSceneEventSwallowsCtrlClickPress();
 
-    // previousColor()/nextColor()/colorNameToIndex()'s fallback branches, for an element type
-    // that never overrides color() (e.g. And, whose base color() always returns "")
-    void testColorCycleFunctionsDefaultToWhiteForNonColoredElement();
+    // ElementColour::previous/next/indexOf's fallback for a name outside the cycle, for an element type
+    // without ParamId::Colour (e.g. And)
+    void testColourCycleStartsAtWhiteFromANameOutsideIt();
     void testColorNameToIndexUnknownColorDefaultsToZero();
 
     // isValid()'s propagate-invalid-downstream branch
     void testIsValidPropagatesErrorStatusToConnectedOutputs();
 
-    // Base setColor()/setAudio()/setVolume()/setFrequency()/setDelay() no-ops, and the
-    // blobName() default, for an element type that doesn't override any of them
-    void testBaseSettersAreNoOpsForUnsupportedProperties();
+    // Element::offersParam()/setParam() refusing a parameter the type's schema lacks, and the
+    // blobName() default, for an element type that doesn't override blobName()
+    void testATypeHasNoneOfTheParametersOnlyOthersHave();
     void testBlobNameDefaultsToEmptyForNonIcElement();
 
     // Mux, Demux and TruthTable draw their bodies in code
