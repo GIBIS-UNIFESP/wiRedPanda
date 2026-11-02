@@ -16,7 +16,6 @@
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/Node.h"
 #include "App/Element/IC.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
@@ -436,13 +435,13 @@ void TestSimulationUnit::testTheFirstTxOnAChannelIsTheOneFirstByPosition()
 {
     // Two Tx nodes on one channel: the simulation and the generators both take the one first by position (Y, then X),
     // whatever order the scene lists them in. The lower Tx is listed second, so a first-in-list rule takes the other.
-    auto *upperNode = qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node));
-    auto *lowerNode = qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node));
+    auto *upperNode = ElementFactory::buildElement(ElementType::Node);
+    auto *lowerNode = ElementFactory::buildElement(ElementType::Node);
     QVERIFY(upperNode);
     QVERIFY(lowerNode);
-    std::unique_ptr<Node> upper(upperNode);
-    std::unique_ptr<Node> lower(lowerNode);
-    for (Node *node : {upper.get(), lower.get()}) {
+    std::unique_ptr<Element> upper(upperNode);
+    std::unique_ptr<Element> lower(lowerNode);
+    for (Element *node : {upper.get(), lower.get()}) {
         node->setLabel("CH");
         node->setWirelessMode(WirelessMode::Tx);
     }
@@ -451,7 +450,7 @@ void TestSimulationUnit::testTheFirstTxOnAChannelIsTheOneFirstByPosition()
 
     for (const auto &elements : {QVector<Element *>{upper.get(), lower.get()},
                                  QVector<Element *>{lower.get(), upper.get()}}) {
-        QCOMPARE(Simulation::buildTxMap(elements).value("CH"), static_cast<Element *>(lower.get()));
+        QCOMPARE(Simulation::buildTxMap(elements).value("CH"), lower.get());
         QCOMPARE(Scene::wirelessTxInputPorts(elements).value("CH"), lower->inputPort(0));
     }
 }
