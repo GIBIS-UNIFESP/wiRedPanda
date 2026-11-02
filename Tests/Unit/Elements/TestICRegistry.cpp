@@ -23,6 +23,7 @@
 #include "App/Core/Common.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/IC.h"
+#include "App/Element/ICDefinition.h"
 #include "App/Element/ICLoader.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/ICRegistry.h"
@@ -1102,6 +1103,36 @@ void TestICRegistry::testCorruptFileKeepsInstanceAndStack()
     QCOMPARE(ic->inputSize(), 1);
 }
 
+void TestICRegistry::testCorruptElementsKeepInstanceAndDropItsDefinition()
+{
+    // A file whose header reads but whose elements do not: the reload throws after its definition is parsed. The instance
+    // keeps its inputs and its preview. The budget is 0 for the check, so a definition nothing holds is parsed again.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("bad-elements.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *ic = addFileIC(builder, path, dir.path());
+    QVERIFY(!ic->preview().isNull());
+
+    const QByteArray badBytes = buildBlobBytes({}, QByteArray("\x01\x02"));
+    writeBytes(path, badBytes);
+    const qsizetype budget = ICDefinition::budget();
+    ICDefinition::setBudget(0);
+    reportChanged(scene->icRegistry(), path);
+
+    QCOMPARE(ic->inputSize(), 2);
+    QVERIFY(!ic->preview().isNull());
+    const int parses = ICDefinition::parseCount();
+    QVERIFY(ICDefinition::acquire(path, badBytes) != nullptr);
+    QCOMPARE(ICDefinition::parseCount() - parses, 1);
+    ICDefinition::setBudget(budget);
+}
+
 void TestICRegistry::testEmptiedFileKeepsInstanceAndStack()
 {
     QTemporaryDir dir;
@@ -2008,4 +2039,37 @@ void TestICRegistry::testEmbedThenUndoThenRedoRestoresTheEmbeddedIC()
     QCOMPARE(ic->inputSize(), 1);
     QVERIFY(source->outputPort(0)->connections().isEmpty());
     QVERIFY(scene->icRegistry()->hasBlob("embedded_redo"));
+}
+
+void TestICRegistry::testFirstReloadBringsOneDefinition()
+{
+    // What a scene's first reload parses: one definition for the new bytes, however many instances of the file the scene
+    // holds, since the instances share the one the file was loaded to
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("first_reload.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    auto *first = new IC();
+    first->loadFile(path, dir.path());
+    builder.addElement(first);
+    auto *second = new IC();
+    second->loadFile(path, dir.path());
+    builder.addElement(second);
+    QCOMPARE(first->inputSize(), 2);
+    QCOMPARE(second->inputSize(), 2);
+
+    const int parses = ICDefinition::parseCount();
+    QSignalSpy definitionChangedSpy(scene->icRegistry(), &ICRegistry::definitionChanged);
+    saveSwitchesToLeds(path, 1);
+    reportChanged(scene->icRegistry(), path);
+    QCOMPARE(definitionChangedSpy.count(), 1);
+
+    QCOMPARE(first->inputSize(), 1);
+    QCOMPARE(second->inputSize(), 1);
+    QCOMPARE(ICDefinition::parseCount() - parses, 1);
 }

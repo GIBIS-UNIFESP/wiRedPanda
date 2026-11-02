@@ -58,6 +58,7 @@ private slots:
     void testEmbeddedICRedoRestoresTheBlobAndTheInstance();
     void testEmbedThenUndoThenRedoRestoresTheEmbeddedIC();
     void testCorruptFileKeepsInstanceAndStack();
+    void testCorruptElementsKeepInstanceAndDropItsDefinition();
     void testEmptiedFileKeepsInstanceAndStack();
     void testLockedFileKeepsInstanceAndStack();
     void testTwoWritesInARowSettleToTheLast();
@@ -84,4 +85,5 @@ private slots:
     void testFileInAnotherDirectoryReloads();
     void testNestedFileChangeReachesTheOuterInstance();
     void testUndoOfANestedFilesReloadRestoresIt();
+    void testFirstReloadBringsOneDefinition();
 };
