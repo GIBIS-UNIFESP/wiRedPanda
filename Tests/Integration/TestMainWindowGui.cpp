@@ -82,6 +82,21 @@ static void createMWFixture(const QString &path)
     ws.save(path);
 }
 
+/// A circuit whose switch drives its Led, so an IC built from it passes its input to its output.
+static void createWiredMWFixture(const QString &path)
+{
+    WorkSpace ws;
+    auto *sw = new InputSwitch();
+    auto *led = new Led();
+    sw->setPos(0, 0);
+    led->setPos(200, 0);
+    ws.scene()->addItem(sw);
+    ws.scene()->addItem(led);
+    CircuitBuilder builder(ws.scene());
+    builder.connect(sw, 0, led, 0);
+    ws.save(path);
+}
+
 static QTabWidget *findTabs(QWidget *w)
 {
     return w->findChild<QTabWidget *>("tab");
@@ -1511,9 +1526,10 @@ void TestMainWindowGui::testChangeDelay()
 
 /// Adds an embedded IC to a scene for testing.
 static IC *placeEmbeddedIC(Scene *scene, const QString &fixtureDir,
-                           const QString &blobName, const QPointF &pos = {100, 100})
+                           const QString &blobName, const QPointF &pos = {100, 100},
+                           const QString &circuit = "test_circuit.panda")
 {
-    const QString path = fixtureDir + "/test_circuit.panda";
+    const QString path = fixtureDir + "/" + circuit;
     QByteArray blob = ICTestHelpers::readFile(path);
     auto *reg = scene->icRegistry();
     auto *ic = new IC();
@@ -1688,7 +1704,8 @@ void TestMainWindowGui::testEmbeddedICSimulationAfterDeleteUndo()
     scene->addItem(swB);
     scene->addItem(led);
 
-    auto *ic = placeEmbeddedIC(scene, m_fixtureDir, "sim_test", {180, 100});
+    createWiredMWFixture(m_fixtureDir + "/wired_test.panda");
+    auto *ic = placeEmbeddedIC(scene, m_fixtureDir, "sim_test", {180, 100}, "wired_test.panda");
 
     CircuitBuilder builder(scene);
     builder.connect(swA, 0, ic, 0);
@@ -1707,6 +1724,8 @@ void TestMainWindowGui::testEmbeddedICSimulationAfterDeleteUndo()
     swA->setOn(true);
     sim->update();
     const Status outputOn = TestUtils::inputStatus(led);
+    // The checks after the undo compare with these two levels, so they must differ, or a broken IC would pass.
+    QCOMPARE_NE(outputOff, outputOn);
 
     // Delete IC, undo, re-simulate
     clickElement(view, ic);
