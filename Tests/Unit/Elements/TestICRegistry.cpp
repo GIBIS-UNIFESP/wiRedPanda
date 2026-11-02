@@ -14,6 +14,7 @@
 #include <QUndoStack>
 
 #include "App/Core/Common.h"
+#include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
@@ -102,6 +103,40 @@ void saveMinimalCircuit(const QString &path)
     Serialization::writePandaHeader(stream);
     ws.save(stream);
 }
+
+// Saves a circuit of \a count input switches, each driving its own LED: an IC of \a count inputs and outputs.
+void saveSwitchesToLeds(const QString &path, const int count)
+{
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+    for (int i = 0; i < count; ++i) {
+        auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
+        auto *led = ElementFactory::buildElement(ElementType::Led);
+        builder.add(sw, led);
+        builder.connect(sw, 0, led, 0);
+    }
+    QCOMPARE(workspace.save(path), WorkSpace::SaveOutcome::Saved);
+}
+
+// Runs \a write, which rewrites \a path, then gives the file a modification time two seconds after its own before the
+// rewrite. Qt's Windows watcher compares a file's owner, group, permissions and modification time, never its size, so a
+// rewrite that keeps the time is no change there.
+template <typename Write>
+void rewriteLater(const QString &path, Write write)
+{
+    const QDateTime before = QFileInfo(path).lastModified();
+    write();
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadWrite));
+    QVERIFY(file.setFileTime(before.addSecs(2), QFileDevice::FileModificationTime));
+}
+
+// Reports \a path to \a registry as the file watcher's fileChanged() does, on this thread: any reload has run when this
+// returns, so a check reads the state the report left, with no wait.
+void reportChanged(ICRegistry *registry, const QString &path)
+{
+    QVERIFY(QMetaObject::invokeMethod(registry, "onFileChanged", Qt::DirectConnection, Q_ARG(QString, path)));
+}
 } // namespace
 
 void TestICRegistry::testICRegistration()
@@ -136,14 +171,7 @@ void TestICRegistry::testICFileWatcher()
     // takes the "no targets" path and emits definitionChanged() synchronously after
     // invalidating, which QSignalSpy::wait() below robustly waits for.
     QSignalSpy definitionChangedSpy(registry, &ICRegistry::definitionChanged);
-    const QDateTime firstWrite = QFileInfo(path).lastModified();
-    writeChainedPandaFile(path, QStringLiteral("second_dep"));
-    // Qt's Windows watcher compares the modification time, never the size, so a rewrite within one tick of the first
-    // write would be no change there; the rewrite is given a later time.
-    QFile rewritten(path);
-    QVERIFY(rewritten.open(QIODevice::ReadWrite));
-    QVERIFY(rewritten.setFileTime(firstWrite.addSecs(2), QFileDevice::FileModificationTime));
-    rewritten.close();
+    rewriteLater(path, [&] { writeChainedPandaFile(path, QStringLiteral("second_dep")); });
     QVERIFY(definitionChangedSpy.wait());
 
     QVERIFY(file.open(QIODevice::ReadOnly));
@@ -244,8 +272,7 @@ void TestICRegistry::testOnFileChangedRewatchesAndEmitsWhenNoTargets()
     // Never call watchFile() -- the path is exists-on-disk but not in the watcher's file list,
     // which is exactly the "some OS removed the watch after a change event" re-add condition.
     QSignalSpy definitionChangedSpy(registry, &ICRegistry::definitionChanged);
-    QVERIFY(QMetaObject::invokeMethod(registry, "onFileChanged",
-                                      Qt::DirectConnection, Q_ARG(QString, path)));
+    reportChanged(registry, path);
 
     // No IC on the scene references this file, so onFileChanged() must emit immediately
     // without pushing an undo command.
@@ -557,4 +584,111 @@ void TestICRegistry::testRenameBlobSkipsSiblingBlobPredatingMetadata()
     // The sibling predates metadata support -- renameBlobReference() must bail out via its own
     // hasMetadata() guard rather than attempting to reinterpret bytes it can't safely parse.
     QCOMPARE(registry->blob("sibling"), siblingBytes);
+}
+
+namespace {
+// Builds a file-backed IC of \a path in \a scene and returns it, added to the scene.
+IC *addFileIC(CircuitBuilder &builder, const QString &path, const QString &contextDir)
+{
+    auto *ic = new IC();
+    ic->loadFile(path, contextDir);
+    builder.addElement(ic);
+    return ic;
+}
+} // namespace
+
+void TestICRegistry::testIdenticalRewriteAddsNoUndoStep()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("same.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *ic = addFileIC(builder, path, dir.path());
+
+    saveSwitchesToLeds(path, 2); // the same bytes again
+    reportChanged(scene->icRegistry(), path);
+    QCOMPARE(scene->undoStack()->count(), 0);
+    QCOMPARE(ic->inputSize(), 2);
+}
+
+void TestICRegistry::testTouchOnlyAddsNoUndoStep()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("touched.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *ic = addFileIC(builder, path, dir.path());
+
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadWrite));
+    QVERIFY(file.setFileTime(QFileInfo(path).lastModified().addSecs(2), QFileDevice::FileModificationTime));
+    file.close();
+    reportChanged(scene->icRegistry(), path);
+    QCOMPARE(scene->undoStack()->count(), 0);
+    QCOMPARE(ic->inputSize(), 2);
+}
+
+void TestICRegistry::testRenameOverReloadsInstance()
+{
+    // An editor's save: the new bytes go to a temporary file, which is renamed over the original.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("renamed.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *ic = addFileIC(builder, path, dir.path());
+
+    // The saved file carries a time two seconds after the original's, as a later save does: the watcher compares times.
+    const QString temporary = dir.filePath("renamed-saving.panda");
+    saveSwitchesToLeds(temporary, 1);
+    QFile saved(temporary);
+    QVERIFY(saved.open(QIODevice::ReadWrite));
+    QVERIFY(saved.setFileTime(QFileInfo(path).lastModified().addSecs(2), QFileDevice::FileModificationTime));
+    saved.close();
+    QVERIFY(QFile::remove(path));
+    QVERIFY(QFile::rename(temporary, path));
+    QVERIFY2(TestUtils::waitFor([&] { return ic->inputSize() == 1; }),
+             "the rename over the file must reach the instance");
+    QCOMPARE(scene->undoStack()->count(), 1);
+}
+
+void TestICRegistry::testDeletedFileKeepsInstanceAndStack()
+{
+    // The file is deleted, then made again with one input: the instance keeps its definition meanwhile, and the new
+    // file reaches it.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("deleted.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *ic = addFileIC(builder, path, dir.path());
+
+    QSignalSpy definitionChangedSpy(scene->icRegistry(), &ICRegistry::definitionChanged);
+    QVERIFY(QFile::remove(path));
+    QVERIFY(definitionChangedSpy.wait());
+    QCOMPARE(ic->inputSize(), 2);
+    QCOMPARE(scene->undoStack()->count(), 0);
+
+    saveSwitchesToLeds(path, 1);
+    const bool reloaded = TestUtils::waitFor([&] { return ic->inputSize() == 1; });
+    QCOMPARE(reloaded, true);
+    QCOMPARE(scene->undoStack()->count(), 1);
 }
