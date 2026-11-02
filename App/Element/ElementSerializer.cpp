@@ -449,8 +449,9 @@ void ElementSerializer::applyParameters(Element &element, const ElementRecord &r
 
 void ElementSerializer::applyLoadedRules(Element &element, const ElementTypeDescriptor &descriptor)
 {
-    if (descriptor.loaded) {
-        descriptor.loaded(element);
+    // Every load drives an input's levels on its outputs, unchanged ones and those of ports the load added included
+    if (descriptor.sourceLevel) {
+        element.showSourceLevels();
     }
 }
 
