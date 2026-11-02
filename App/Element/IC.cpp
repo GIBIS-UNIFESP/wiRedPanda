@@ -108,6 +108,17 @@ QByteArray IC::definitionFileBytes() const
     return m_filesRead.value(m_file);
 }
 
+QStringList IC::nestedFiles() const
+{
+    QStringList files;
+    for (auto it = m_filesRead.cbegin(); it != m_filesRead.cend(); ++it) {
+        if (it.key() != m_file) {
+            files.append(it.key());
+        }
+    }
+    return files;
+}
+
 void IC::loadFileCopy(const QString &fileName, const QByteArray &bytes, const QString &contextDir)
 {
     // A definition replaces the ports and the body, and names the file: one change, also when the load throws.
@@ -235,6 +246,11 @@ void IC::loadState(QDataStream &stream, SerializationContext &context)
                 // bogus non-path string. A file whose bytes are those this IC built keeps its circuit, as a blob
                 // does above: a label edit's undo builds nothing again
                 const auto file = ICLoader::fileBytes(*this, name, context.contextDir);
+                // Every file the snapshot carries must be the one this IC read: a nested file's change is a change too
+                bool carriedUnchanged = true;
+                for (auto it = carried.cbegin(); it != carried.cend(); ++it) {
+                    carriedUnchanged = carriedUnchanged && (m_filesRead.value(it.key()) == it.value());
+                }
                 // A file that is there but cannot be read is unchanged when the snapshot carries the bytes this IC
                 // read from it: an edit's undo then keeps the circuit, instead of failing the reload and dropping the command
                 const bool unreadable = !file && QFileInfo(ExternalFilePath::resolve(name, context.contextDir)).isFile();
@@ -242,7 +258,8 @@ void IC::loadState(QDataStream &stream, SerializationContext &context)
                                                        && (m_filesRead.value(file->first) == file->second)
                                                    : unreadable && carried.contains(m_file)
                                                        && (carried.value(m_file) == m_filesRead.value(m_file));
-                const bool fileUnchanged = (m_loaded || m_circuitAdopted) && !m_file.isEmpty() && ownFileUnchanged;
+                const bool fileUnchanged = (m_loaded || m_circuitAdopted) && !m_file.isEmpty() && ownFileUnchanged
+                                         && carriedUnchanged;
                 if (!fileUnchanged) {
                     loadFile(name, context.contextDir);
                 }

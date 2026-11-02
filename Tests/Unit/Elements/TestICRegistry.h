@@ -54,6 +54,7 @@ private slots:
     void testTouchOnlyAddsNoUndoStep();
     void testRenameOverReloadsInstance();
     void testDeletedFileKeepsInstanceAndStack();
+    void testDeletedNestedFileReturnsAndReloadsTheOuter();
     void testEmbeddedICRedoRestoresTheBlobAndTheInstance();
     void testEmbedThenUndoThenRedoRestoresTheEmbeddedIC();
     void testCorruptFileKeepsInstanceAndStack();
@@ -82,4 +83,5 @@ private slots:
     void testReloadAndUndoWhileTheSimulationRuns();
     void testFileInAnotherDirectoryReloads();
     void testNestedFileChangeReachesTheOuterInstance();
+    void testUndoOfANestedFilesReloadRestoresIt();
 };
