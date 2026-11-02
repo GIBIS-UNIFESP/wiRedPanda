@@ -644,6 +644,19 @@ void BewavedDolphin::on_actionCombinational_triggered()
     Application::guardedSlot(this, [this] {
         sentryBreadcrumb("waveform", QStringLiteral("Combinational mode"));
         const int truthTableSize = static_cast<int>((std::min)(static_cast<double>(SignalModel::kMaxColumns), std::pow(2, m_inputPorts)));
+        const int columnsBefore = m_model->columnCount();
+        // A fill shorter than the grid drops the columns past its end before the snapshot below, so their input values
+        // are taken here: undo grows the grid back and then puts them back.
+        const auto droppedIndexes = [this, truthTableSize, columnsBefore] {
+            QModelIndexList indexes;
+            for (const auto &idx : allCellIndexes(m_inputPorts, columnsBefore)) {
+                if (idx.column() >= truthTableSize) {
+                    indexes.append(idx);
+                }
+            }
+            return indexes;
+        }();
+        const auto [droppedCells, droppedValues] = snapshotCells(droppedIndexes);
         setLength(truthTableSize, false);
 
         qCDebug(zero) << "Setting the signal according to its columns and clock period.";
@@ -652,10 +665,24 @@ void BewavedDolphin::on_actionCombinational_triggered()
         DolphinEdits::combinational(*m_model, m_inputPorts, m_model->columnCount());
 
         qCDebug(zero) << "Running simulation.";
-        m_undoStack.push(new SetCellsCommand(m_model, cells, oldValues, [this] {
+        // The length and the values are one step: undo takes back the columns the fill added, with the values
+        auto *step = new SetLengthCommand(
+            [this](int length) { setLength(length, true); }, columnsBefore, m_model->columnCount(),
+            [this, droppedCells, droppedValues] {
+                if (droppedCells.isEmpty()) {
+                    return;
+                }
+                for (int i = 0; i < droppedCells.size(); ++i) {
+                    m_model->setValue(droppedCells.at(i).first, droppedCells.at(i).second, droppedValues.at(i));
+                }
+                m_edited = true;
+                run();
+            });
+        new SetCellsCommand(m_model, cells, oldValues, [this] {
             m_edited = true;
             run();
-        }));
+        }, step);
+        m_undoStack.push(step);
     });
 }
 
