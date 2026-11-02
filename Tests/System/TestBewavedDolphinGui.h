@@ -175,6 +175,7 @@ private slots:
 
     void testUndoCombinationalRevertsColumnGrowth();
     void testUndoCombinationalRestoresColumnsItDrops();
+    void testRedoCombinationalFillsTheCellsAgain();
 private:
     QTemporaryDir m_tempDir;
 };
