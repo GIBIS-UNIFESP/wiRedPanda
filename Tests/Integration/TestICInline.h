@@ -67,6 +67,7 @@ private slots:
     void testSetBlobNameOnFileBacked();
     void testLabelIndependentFromBlobName();
     void testBlobNameRenamePropagation();
+    void testUndoneLabelEditKeepsDerivedPinNames();
     void testBlobNameCollisionDuringRename();
     void testBlobNameSpecialCharacters();
     void testBlobVersionMigrationPath();

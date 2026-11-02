@@ -561,10 +561,6 @@ public:
 
     // --- Virtual Methods ---
 
-    /// Returns what the element is set to, for the name of an IC's port it is the boundary of: its type's descriptor
-    /// supplies the text (an LED's colour, a clock's frequency), or nothing.
-    virtual QString genericProperties();
-
     /// Brings what the element shows of its inputs up to them: an LED's slot, a display's segments (the descriptor's
     /// slotFollowsInputs and pictureFollowsInputs).
     virtual void refresh();

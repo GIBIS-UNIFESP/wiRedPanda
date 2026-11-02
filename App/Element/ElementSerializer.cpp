@@ -190,9 +190,11 @@ void ElementSerializer::save(const Element &element, QDataStream &stream, Serial
     // Port entries. Slim streams write empty maps for non-IC ports: the
     // serialId is derived from the element id above, and the loader ignores
     // non-IC port names anyway (updatePortsProperties() recomputes them at the
-    // end of every load; no UI path renames ports). The list itself still
-    // carries the port COUNT, which the loader needs to restore port sizes.
-    const bool keepNames = !slim || (element.elementType() == ElementType::IC);
+    // end of every load; no UI path renames ports). An IC's pin names are derived
+    // from its definition in the language shown, so a portable stream holds none,
+    // for any element. The list itself still carries the port COUNT, which the
+    // loader needs to restore port sizes.
+    const bool keepNames = !slim;
 
     QList<QMap<QString, QVariant>> inputMap;
 
@@ -614,9 +616,7 @@ void ElementSerializer::applyRecord(Element &element, const ElementRecord &recor
                 context.oldPtrToSerialId[oldPtr] = serialId;
             }
 
-            if (element.elementType() == ElementType::IC) {
-                element.m_ports.inputs().value(port)->setName(name);
-            }
+            // An existing port keeps its name: an IC's pins are named from its definition, in the language shown
         } else {
             quint64 oldPtr = input.value("ptr").toULongLong();
             element.m_ports.addPort(name, false);
@@ -664,9 +664,7 @@ void ElementSerializer::applyRecord(Element &element, const ElementRecord &recor
                 context.oldPtrToSerialId[oldPtr] = serialId;
             }
 
-            if (element.elementType() == ElementType::IC) {
-                element.m_ports.outputs().value(port)->setName(name);
-            }
+            // An existing port keeps its name: an IC's pins are named from its definition, in the language shown
         } else {
             quint64 oldPtr = output.value("ptr").toULongLong();
             element.m_ports.addPort(name, true);
@@ -869,11 +867,8 @@ void ElementSerializer::loadInputPort(Element &element, QDataStream &stream, Ser
     const QString name = Serialization::readBoundedString(stream);
     int flags;    stream >> flags;
 
-    if (port < element.m_ports.inputs().size()) {
-        if (element.elementType() == ElementType::IC) {
-            element.m_ports.inputs().value(port)->setName(name);
-        }
-    } else {
+    // An existing port keeps its name: an IC's pins are named from its definition, in the language shown
+    if (port >= element.m_ports.inputs().size()) {
         element.m_ports.addPort(name, false);
     }
 
@@ -904,11 +899,8 @@ void ElementSerializer::loadOutputPort(Element &element, QDataStream &stream, Se
     const QString name = Serialization::readBoundedString(stream);
     int flags;    stream >> flags;
 
-    if (port < element.m_ports.outputs().size()) {
-        if (element.elementType() == ElementType::IC) {
-            element.m_ports.outputs().value(port)->setName(name);
-        }
-    } else {
+    // An existing port keeps its name: an IC's pins are named from its definition, in the language shown
+    if (port >= element.m_ports.outputs().size()) {
         element.m_ports.addPort(name, true);
     }
 

@@ -38,8 +38,8 @@ private slots:
     void testLoadPixmapAppearanceNamesIndexOutOfRangeThrows();
     void testLoadPixmapAppearanceNamesAppliesResolvedPath();
 
-    // loadInputPort()/loadOutputPort()'s IC-only rename-existing-port branch
-    void testLoadInputOutputPortRenamesExistingIcPorts();
+    // loadInputPort()/loadOutputPort() keep an existing IC pin's name; a saved name goes only to a port the load adds
+    void testLoadInputOutputPortKeepsExistingIcPortNames();
 
     // Appearance slots saved by key, at the positions older versions read them by
     void testAFileSavesACustomSlotByKeyAtItsPosition();

@@ -20,9 +20,11 @@
 #include <QSaveFile>
 #include <QScopeGuard>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QTest>
 #include <QTimer>
+#include <QTranslator>
 
 #include "App/CodeGen/SystemVerilogCodeGen.h"
 #include "App/Core/Common.h"
@@ -1099,6 +1101,65 @@ void TestICInline::testLabelIndependentFromBlobName()
     ic.setLabel("CUSTOM");
     QCOMPARE(ic.blobName(), QString("my_gate"));
     QCOMPARE(ic.label(), QString("CUSTOM"));
+}
+
+namespace {
+
+/// Tags every translated string, as a translation would, so a pin's name asked for under it reads differently from its
+/// source.
+class TagTranslator : public QTranslator
+{
+public:
+    QString translate(const char *, const char *sourceText, const char * = nullptr, int = -1) const override
+    {
+        return QString::fromUtf8(sourceText) + QStringLiteral("_T");
+    }
+};
+
+} // namespace
+
+void TestICInline::testUndoneLabelEditKeepsDerivedPinNames()
+{
+    // A cosmetic edit of an embedded IC reloads it from its snapshot, and with its blob unchanged the sub-circuit is
+    // not loaded again. A pin the snapshot named under a translation must not keep that name once the translation is gone
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("display_undo.panda");
+    {
+        WorkSpace source;
+        source.scene()->addItem(ElementFactory::buildElement(ElementType::Display7));
+        QCOMPARE(source.save(path), WorkSpace::SaveOutcome::Saved);
+    }
+    const QByteArray blob = readFile(path);
+    QVERIFY(!blob.isEmpty());
+
+    WorkSpace ws;
+    ws.scene()->setContextDir(dir.path());
+    auto *ic = new IC();
+    embedIC(ic, blob, "display_undo", dir.path(), ws.scene()->icRegistry());
+    ws.scene()->addItem(ic);
+    QVERIFY(ic->outputSize() > 0);
+
+    TagTranslator tagger;
+    QCoreApplication::installTranslator(&tagger);
+    QVERIFY2(ic->outputPort(0)->name().contains(QStringLiteral("_T")),
+             "a pin's name is translated under the translation");
+
+    QByteArray oldData;
+    {
+        QDataStream stream(&oldData, QIODevice::WriteOnly);
+        Serialization::writePandaHeader(stream);
+        ic->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    }
+    QList<Element *> targets{ic};
+    ws.scene()->undoStack()->push(new UpdateCommand(targets, oldData, ws.scene()));
+    ws.scene()->undoStack()->undo();
+    ws.scene()->undoStack()->redo();
+
+    QCoreApplication::removeTranslator(&tagger);
+    QVERIFY2(!ic->outputPort(0)->name().contains(QStringLiteral("_T")),
+             "an undone and redone label edit must not freeze a pin's translated name");
+    QVERIFY(!ic->outputPort(0)->sourceName().contains(QStringLiteral("_T")));
 }
 
 void TestICInline::testBlobNameRenamePropagation()

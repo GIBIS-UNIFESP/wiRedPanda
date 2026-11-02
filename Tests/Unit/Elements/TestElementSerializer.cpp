@@ -450,14 +450,11 @@ void TestElementSerializer::testLoadPixmapAppearanceNamesAppliesResolvedPath()
     QCOMPARE(line.externalFiles(), QStringList{path});
 }
 
-void TestElementSerializer::testLoadInputOutputPortRenamesExistingIcPorts()
+void TestElementSerializer::testLoadInputOutputPortKeepsExistingIcPortNames()
 {
-    // loadInputPort()/loadOutputPort()'s "port < inputs().size()" branch (IC-only rename) is
-    // only reachable when the target element *already has* ports at load time -- true for IC
-    // specifically when an already-populated IC object is reloaded in place (e.g. an
-    // UpdateCommand undo/redo snapshot), not for a freshly constructed one (IC::loadState() populates
-    // its own ports from the sub-circuit blob *after* calling Element::loadState(), so a fresh
-    // IC always has 0 ports at the moment loadInputPort()/loadOutputPort() run).
+    // loadInputPort()/loadOutputPort() take a saved name only for a port the load adds. An IC that is already populated
+    // and reloaded in place (e.g. an UpdateCommand undo/redo snapshot) keeps the names its pins were derived with, in
+    // the language shown; a fresh IC has no ports at the moment these run, so its pins are all added here.
     QTemporaryDir subDir;
     QVERIFY(subDir.isValid());
 
@@ -483,23 +480,32 @@ void TestElementSerializer::testLoadInputOutputPortRenamesExistingIcPorts()
     QHash<quint64, Port *> portMap;
     SerializationContext context = {portMap, FormatRev::current, SerializationPurpose::PortableFile};
 
-    // Old-format input-port entry: ptr=1, a new name, flags=0. Reusing loadInputPorts() directly
-    // on the already-populated ic exercises the "port < size()" branch for its existing port 0.
+    // Old-format input-port entry: ptr=1, a saved name, flags=0. Reusing loadInputPorts() directly on the
+    // already-populated ic exercises the "port < size()" branch for its existing port 0: the pin keeps its object and
+    // its derived name.
+    Port *inputBefore = ic->inputPort(0);
+    const QString inputName = inputBefore->name();
     QByteArray inputData;
     QDataStream inputWrite(&inputData, QIODevice::WriteOnly);
     inputWrite << quint64(1); // 1 input port entry, matching the IC's existing single input
-    inputWrite << quint64(1) << QString("renamed_in") << 0;
+    inputWrite << quint64(1) << QString("saved_in") << 0;
     QDataStream inputRead(inputData);
     ElementSerializer::loadInputPorts(*ic, inputRead, context);
-    QCOMPARE(ic->inputPort(0)->name(), QString("renamed_in"));
+    QCOMPARE(ic->inputPort(0), inputBefore);
+    QCOMPARE(ic->inputPort(0)->name(), inputName);
+    QCOMPARE(portMap.value(1), inputBefore);
 
+    Port *outputBefore = ic->outputPort(0);
+    const QString outputName = outputBefore->name();
     QByteArray outputData;
     QDataStream outputWrite(&outputData, QIODevice::WriteOnly);
     outputWrite << quint64(1);
-    outputWrite << quint64(2) << QString("renamed_out") << 0;
+    outputWrite << quint64(2) << QString("saved_out") << 0;
     QDataStream outputRead(outputData);
     ElementSerializer::loadOutputPorts(*ic, outputRead, context);
-    QCOMPARE(ic->outputPort(0)->name(), QString("renamed_out"));
+    QCOMPARE(ic->outputPort(0), outputBefore);
+    QCOMPARE(ic->outputPort(0)->name(), outputName);
+    QCOMPARE(portMap.value(2), outputBefore);
 }
 
 void TestElementSerializer::testAFileSavesACustomSlotByKeyAtItsPosition()
