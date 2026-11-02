@@ -23,6 +23,7 @@
 #include "App/Element/IC.h"
 
 class Element;
+class ICDefinition;
 class QGraphicsItem;
 
 /**
@@ -84,9 +85,9 @@ public:
     /// inside one inherits both.
     static void withCarriedFiles(const Files &files, bool restoring, const std::function<void()> &load);
 
-    /// Renders \a ic's hover preview from the definition it loaded last, read again: its bytes, or its file. A
-    /// definition that no longer loads leaves the preview null.
-    static void renderPreview(IC &ic);
+    /// Renders the hover preview of \a definition, read from \a contextDir as a load reads it. A definition that no
+    /// longer loads renders a null preview.
+    static QPixmap renderPreview(const ICDefinition &definition, const QString &contextDir);
 
 private:
     static void loadFileDirectly(IC &ic, const QFileInfo &fileInfo);

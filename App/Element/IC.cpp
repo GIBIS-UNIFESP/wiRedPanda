@@ -14,6 +14,8 @@
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
 #include "App/Element/ICLoader.h"
+#include "App/Element/ICPreviewCache.h"
+#include "App/Element/ICPreviewPopup.h"
 #include "App/Element/ICSimulation.h"
 #include "App/IO/ExternalFilePath.h"
 #include "App/IO/Serialization.h"
@@ -362,13 +364,20 @@ void IC::setBlobName(const QString &name)
     changed(ElementChange::Parameter);
 }
 
-const QPixmap &IC::preview()
+QPixmap IC::preview()
 {
-    if (!m_previewRendered) {
-        m_previewRendered = true;
-        ICLoader::renderPreview(*this);
+    // Checked before the cache, which reads the definition to render: a circuit with no elements, or more than the popup
+    // draws, is never read for its preview
+    const bool drawn = m_previewElementCount > 0 && m_previewElementCount <= ICPreviewPopup::MaxElementCount;
+    if (!m_loaded || !m_definition || !drawn) {
+        return {};
     }
-    return m_previewPixmap;
+    return ICPreviewCache::preview(m_definition, m_previewContextDir);
+}
+
+void IC::forgetPreview()
+{
+    ICPreviewCache::forget(m_definition);
 }
 
 void IC::loadFromDrop(const QString &fileName, const QString &contextDir)

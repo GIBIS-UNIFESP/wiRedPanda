@@ -113,13 +113,14 @@ public:
     const QVector<Port *> &internalInputs() const { return m_internalInputs; }
     const QVector<Port *> &internalOutputs() const { return m_internalOutputs; }
 
-    /// Returns the hover preview of the designed circuit, rendering it on the first call after a load from the
-    /// definition the IC loaded, read again, so it shows what the user placed (buttons, switches, LEDs), not the
-    /// proxy Nodes that replace them. Null when the circuit is empty or too large, or its definition no longer loads.
-    const QPixmap &preview();
+    /// Returns the hover preview of the designed circuit, so it shows what the user placed (buttons, switches, LEDs),
+    /// not the proxy Nodes that replace them. It is rendered once per definition and directory (ICPreviewCache). Null
+    /// when the IC holds no circuit, the circuit is empty or too large, or it no longer loads.
+    QPixmap preview();
 
-    /// Returns the preview rendered so far: null until preview() renders it.
-    const QPixmap &previewPixmap() const { return m_previewPixmap; }
+    /// Drops this definition's hover preview, so the next preview() draws it again. A reload of a file the circuit
+    /// nests calls it: the preview reads those files from disk, and the definition can stay the same across that reload.
+    void forgetPreview();
 
     // --- Port metadata ---
 
@@ -220,9 +221,7 @@ private:
 
     // --- Members: Hover preview ---
 
-    QPixmap m_previewPixmap;           ///< The designed circuit, rendered by preview().
-    bool m_previewRendered = false;    ///< Whether preview() has rendered the circuit loaded last.
-    /// The bytes the circuit loaded last came from, for preview() to read again; empty when it came from m_file.
-    QByteArray m_previewSource;
-    QString m_previewContextDir;       ///< The directory the file-backed ICs it names resolve against.
+    QString m_previewContextDir;       ///< The directory the file-backed ICs the circuit names resolve against.
+    /// The elements the loaded circuit holds, counted at load: preview() reads no definition for a count it does not draw.
+    qsizetype m_previewElementCount = 0;
 };

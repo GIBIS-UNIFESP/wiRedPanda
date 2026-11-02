@@ -25,6 +25,7 @@
 #include "App/Element/IC.h"
 #include "App/Element/ICDefinition.h"
 #include "App/Element/ICLoader.h"
+#include "App/Element/ICPreviewCache.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
@@ -1918,6 +1919,42 @@ void TestICRegistry::testNestedFileChangeReachesTheOuterInstance()
 }
 
 // ─── Undo probes: the redo of an embed ───
+
+void TestICRegistry::testNestedChangeDrawsThePreviewAgain()
+{
+    // An outer IC's hover preview reads its nested file from disk. The nested file changes and the outer instance
+    // reloads: the definition is the same object, but the preview drawn from the old file must not be served again
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_preview_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_preview_outer.panda");
+    {
+        WorkSpace nester;
+        nester.scene()->setContextDir(dir.path());
+        CircuitBuilder nesterBuilder(nester.scene());
+        IC *nested = addFileIC(nesterBuilder, leafPath, dir.path());
+        auto *outerSwitch = ElementFactory::buildElement(ElementType::InputSwitch);
+        auto *outerLed = ElementFactory::buildElement(ElementType::Led);
+        nesterBuilder.add(outerSwitch, outerLed);
+        nesterBuilder.connect(outerSwitch, 0, nested, 1);
+        nesterBuilder.connect(nested, 1, outerLed, 0);
+        QCOMPARE(nester.save(outerPath), WorkSpace::SaveOutcome::Saved);
+    }
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *outer = addFileIC(builder, outerPath, dir.path());
+    QVERIFY(!outer->preview().isNull());
+
+    saveSwitchesToLeds(leafPath, 1);
+    reportChanged(scene->icRegistry(), leafPath);
+    const int before = ICPreviewCache::renderCount();
+    QVERIFY(!outer->preview().isNull());
+    QCOMPARE(ICPreviewCache::renderCount() - before, 1);
+}
 
 void TestICRegistry::testUndoOfANestedFilesReloadRestoresIt()
 {

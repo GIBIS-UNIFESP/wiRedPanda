@@ -84,6 +84,7 @@ private slots:
     void testReloadAndUndoWhileTheSimulationRuns();
     void testFileInAnotherDirectoryReloads();
     void testNestedFileChangeReachesTheOuterInstance();
+    void testNestedChangeDrawsThePreviewAgain();
     void testUndoOfANestedFilesReloadRestoresIt();
     void testFirstReloadBringsOneDefinition();
 };
