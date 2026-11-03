@@ -78,7 +78,7 @@ class AdvancedSequentialLogicTests(MCPTestBase):
             {
                 "description": "Initial state - Enable low (no change)",
                 "inputs": [False, False],
-                "outputs": [False, True],  # Assume initial state Q=0, ~Q=1
+                "outputs": ["unknown", "unknown"],  # A loop that was never set or reset holds Unknown
                 "clock_edge": "level",
                 "clock_level": False,
             },

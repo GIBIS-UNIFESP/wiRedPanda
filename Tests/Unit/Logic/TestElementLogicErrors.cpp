@@ -186,9 +186,10 @@ void TestElementLogicErrors::testInvalidOutputPortIndex()
     QCOMPARE(orGate.simOutputSize(), 1);
     QCOMPARE(notGate.simOutputSize(), 1);
 
-    QCOMPARE(andGate.outputValue(0), Status::Inactive);
-    QCOMPARE(orGate.outputValue(0), Status::Inactive);
-    QCOMPARE(notGate.outputValue(0), Status::Inactive);
+    // A combinational output is Unknown until its inputs decide it (§2.4)
+    QCOMPARE(andGate.outputValue(0), Status::Unknown);
+    QCOMPARE(orGate.outputValue(0), Status::Unknown);
+    QCOMPARE(notGate.outputValue(0), Status::Unknown);
 
     // Multi-output source
     Element input{ElementType::InputVcc};
@@ -196,13 +197,13 @@ void TestElementLogicErrors::testInvalidOutputPortIndex()
     input.setOutputValue(0, Status::Active);
     QCOMPARE(input.simOutputSize(), 4);
     QCOMPARE(input.outputValue(0), Status::Active);
-    QCOMPARE(input.outputValue(3), Status::Inactive);
+    QCOMPARE(input.outputValue(3), Status::Unknown);
 
     input.setOutputValue(1, true);
     input.setOutputValue(3, true);
     QCOMPARE(input.outputValue(0), Status::Active);
     QCOMPARE(input.outputValue(1), Status::Active);
-    QCOMPARE(input.outputValue(2), Status::Inactive);
+    QCOMPARE(input.outputValue(2), Status::Unknown);
     QCOMPARE(input.outputValue(3), Status::Active);
 }
 
@@ -212,10 +213,14 @@ void TestElementLogicErrors::testSelfLoopOscillation()
     initElm(notGate);
     notGate.connectPredecessor(0, &notGate, 0);
 
-    QCOMPARE(notGate.outputValue(), Status::Inactive);
+    // Unknown at power-on, as every combinational output (§2.4); a loop fed only by Unknown stays Unknown
+    QCOMPARE(notGate.outputValue(), Status::Unknown);
 
     notGate.updateLogic();
-    QCOMPARE(notGate.outputValue(), Status::Active);
+    QCOMPARE(notGate.outputValue(), Status::Unknown);
+
+    // Seeded with a defined level, the loop oscillates
+    notGate.setOutputValue(0, Status::Active);
 
     notGate.updateLogic();
     QCOMPARE(notGate.outputValue(), Status::Inactive);
@@ -269,10 +274,10 @@ void TestElementLogicErrors::testResetSimStateWithMoreSimOutputsThanPorts()
 
     andGate.resetSimState();
 
-    // Slot 0 has a real port to read a default from; slots 1-2 don't and fall back to Inactive.
-    QCOMPARE(andGate.outputValue(0), Status::Inactive);
-    QCOMPARE(andGate.outputValue(1), Status::Inactive);
-    QCOMPARE(andGate.outputValue(2), Status::Inactive);
+    // Slot 0 has a real port to read a default from; slots 1-2 don't and fall back to Unknown (§2.4).
+    QCOMPARE(andGate.outputValue(0), Status::Unknown);
+    QCOMPARE(andGate.outputValue(1), Status::Unknown);
+    QCOMPARE(andGate.outputValue(2), Status::Unknown);
 }
 
 void TestElementLogicErrors::testInvalidPropagatesChain()

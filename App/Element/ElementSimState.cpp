@@ -11,11 +11,9 @@ void ElementSimState::reset(const QVector<OutputPort *> &outputPorts)
     // Reset each output slot to the port's power-on default so that the next
     // BeWavedDolphin sweep starts from a known, reproducible state. The kernel's history is
     // Element::resetSimState()'s, which takes it from the type's descriptor.
+    // A combinational output with no default starts Unknown until its inputs decide it (§2.4).
     for (int i = 0; i < m_outputs.size(); ++i) {
-        const Status def = (i < outputPorts.size())
-                               ? outputPorts.at(i)->defaultValue()
-                               : Status::Inactive;
-        m_outputs[i] = (def == Status::Unknown) ? Status::Inactive : def;
+        m_outputs[i] = (i < outputPorts.size()) ? outputPorts.at(i)->defaultValue() : Status::Unknown;
     }
     m_outputChanged = true;
 }
@@ -43,16 +41,10 @@ void ElementSimState::initVectors(int inputCount, int outputCount, const QVector
     }
     m_outputs.resize(outputCount);
     m_staged.resize(outputCount);
-    // Initialize outputs from port default statuses when they're explicitly set
-    // (e.g., flip-flop Q'=Active), otherwise default to Inactive.
-    // Using Inactive (not Unknown) ensures gate-level feedback loops can settle.
+    // Initialize outputs from port default statuses when they're explicitly set (e.g., flip-flop Q'=Active),
+    // otherwise Unknown: a combinational output is Unknown until its inputs decide it (§2.4).
     for (int i = 0; i < outputCount; ++i) {
-        if (i < outputPorts.size()) {
-            const Status def = outputPorts.at(i)->defaultValue();
-            m_outputs[i] = (def == Status::Unknown) ? Status::Inactive : def;
-        } else {
-            m_outputs[i] = Status::Inactive;
-        }
+        m_outputs[i] = (i < outputPorts.size()) ? outputPorts.at(i)->defaultValue() : Status::Unknown;
     }
     m_outputChanged = false;
 }

@@ -1,7 +1,7 @@
 inputs=6 observed=8
-  0: 10 10 10 10 1 1 1 1
-  1: 10 10 10 10 1 1 1 1
-  2: 10 10 10 10 1 1 1 1
+  0: UU UU UU UU U U U U
+  1: UU UU UU UU U U U U
+  2: UU UU UU UU U U U U
   3: 01 10 10 10 0 1 1 1
   4: 01 10 10 10 0 1 1 1
   5: 01 10 10 10 0 1 1 1

@@ -154,6 +154,10 @@ public:
     /// Drives the simulation's outputs of an input the user operates from its levels, at each update.
     void updateSourceOutputs();
 
+    /// Sets an input the user operates to its levels when its simulation state is built or reset (§2.4), so its outputs
+    /// start at what it drives, not Unknown. Other elements keep the power-on values their ports declare.
+    void updateSourceOutputsAtPowerOn();
+
     // --- Element Type & Identity ---
 
     /// Returns the group this element belongs to.
