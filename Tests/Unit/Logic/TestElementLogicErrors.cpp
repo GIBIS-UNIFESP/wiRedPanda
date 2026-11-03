@@ -25,18 +25,21 @@ void TestElementLogicErrors::testNullPredecessor()
     andGate.updateLogic();
     QCOMPARE(andGate.outputValue(), Status::Unknown);
 
+    // AND(0, open) is 0: the dominating level decides, as for any input (plan 5, §2.2)
     input.setOutputValue(false);
     andGate.updateLogic();
-    QCOMPARE(andGate.outputValue(), Status::Unknown);
+    QCOMPARE(andGate.outputValue(), Status::Inactive);
 
     Element orGate{ElementType::Or};
     initElm(orGate);
     orGate.connectPredecessor(0, &input, 0);
 
+    // OR(1, open) is 1: the dominating level decides, as for AND(0, open) above
     input.setOutputValue(true);
     orGate.updateLogic();
-    QCOMPARE(orGate.outputValue(), Status::Unknown);
+    QCOMPARE(orGate.outputValue(), Status::Active);
 
+    // OR(0, open) is the open input's Unknown
     input.setOutputValue(false);
     orGate.updateLogic();
     QCOMPARE(orGate.outputValue(), Status::Unknown);
@@ -290,12 +293,13 @@ void TestElementLogicErrors::testInvalidPropagatesChain()
     notGate.updateLogic();
     QCOMPARE(notGate.outputValue(), Status::Unknown);
 
+    // AND(0, open) is 0, so the NOT after it is 1
     input.setOutputValue(false);
     andGate.updateLogic();
-    QCOMPARE(andGate.outputValue(), Status::Unknown);
+    QCOMPARE(andGate.outputValue(), Status::Inactive);
 
     notGate.updateLogic();
-    QCOMPARE(notGate.outputValue(), Status::Unknown);
+    QCOMPARE(notGate.outputValue(), Status::Active);
 }
 
 void TestElementLogicErrors::testBoolOverloadMapsToStatus()
@@ -356,7 +360,7 @@ void TestElementLogicErrors::testFlipFlopNoSpuriousEdgeAfterInvalidInputs()
     dff.updateLogic();
 
     // Inputs go invalid, and the clock rises during the invalid period.
-    // (Outputs are clobbered to Unknown by design while inputs are invalid.)
+    // (An Unknown D is read both ways at the edge: the readings store different values, so Q is Unknown.)
     d.setOutputValue(Status::Unknown);
     dff.updateLogic();
     clk.setOutputValue(true);

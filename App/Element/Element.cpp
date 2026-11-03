@@ -952,6 +952,7 @@ void Element::resetSimState()
 {
     m_sim.reset(m_ports.outputs());
     m_sim.kernelState() = m_descriptor.kernelState;
+    m_sim.setKernelFresh(true);
     // A parameter that is simulation state too starts afresh with it
     for (const ParamSpec &spec : m_descriptor.parameters) {
         if (spec.resetsWithSimulation) {
@@ -971,6 +972,8 @@ void Element::saveSimState(QVector<Status> &out) const
 
 void Element::restoreSimState(const QVector<Status> &in, int &cursor)
 {
+    // A restored history is the element's own, so its next sample is not a fresh one
+    m_sim.setKernelFresh(false);
     for (int i = 0; i < static_cast<int>(m_sim.outputSize()); ++i) {
         if (cursor >= in.size()) {
             return; // LCOV_EXCL_LINE -- save/restore are always paired over the same element set

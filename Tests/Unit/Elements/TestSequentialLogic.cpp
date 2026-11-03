@@ -677,21 +677,20 @@ void TestSequentialLogic::testDFlipFlopLatchesTheDBeforeTheEdge()
     QCOMPARE(dff.outputValue(1), Status::Inactive);
 }
 
-void TestSequentialLogic::testFirstEvaluationWithTheClockHighIsAnEdge_data()
+void TestSequentialLogic::testFirstEvaluationWithTheClockHighFabricatesNoEdge_data()
 {
     QTest::addColumn<ElementType>("type");
     QTest::addColumn<Status>("q");
 
-    // The power-on history holds a low clock and the data the old flip-flops started with: a D flip-flop's high D,
-    // a T flip-flop's high T and a JK flip-flop's high J and K, so a clock high at the first evaluation latches a
-    // high Q from those, whatever the data inputs are; an SR flip-flop's S and R start low and keep its Q
-    QTest::newRow("D") << ElementType::DFlipFlop << Status::Active;
-    QTest::newRow("T") << ElementType::TFlipFlop << Status::Active;
-    QTest::newRow("JK") << ElementType::JKFlipFlop << Status::Active;
+    // A fresh node takes its history from its inputs, so a clock high at its first evaluation is no edge (plan 5,
+    // §2.6): Q stays at its power-on state, low, whatever the data inputs are
+    QTest::newRow("D") << ElementType::DFlipFlop << Status::Inactive;
+    QTest::newRow("T") << ElementType::TFlipFlop << Status::Inactive;
+    QTest::newRow("JK") << ElementType::JKFlipFlop << Status::Inactive;
     QTest::newRow("SR") << ElementType::SRFlipFlop << Status::Inactive;
 }
 
-void TestSequentialLogic::testFirstEvaluationWithTheClockHighIsAnEdge()
+void TestSequentialLogic::testFirstEvaluationWithTheClockHighFabricatesNoEdge()
 {
     QFETCH(ElementType, type);
     QFETCH(Status, q);
@@ -743,15 +742,15 @@ void TestSequentialLogic::testFlipFlopHistoryFollowsResetSaveAndRestore()
     dff.updateLogic();
     QCOMPARE(dff.outputValue(0), Status::Active);
 
-    // A reset takes the history back to power-on's, whose low clock makes the clock still high an edge again, and
-    // whose high D it latches although D is now low
+    // A reset makes the node fresh: its history is taken from its inputs, so the clock already high is no edge, and D
+    // (now low) is not latched (plan 5, §2.6)
     sources[0].setOutputValue(Status::Inactive);
     dff.updateLogic();
     QCOMPARE(dff.outputValue(0), Status::Active);
     dff.resetSimState();
     QCOMPARE(dff.outputValue(0), Status::Inactive);
     dff.updateLogic();
-    QCOMPARE(dff.outputValue(0), Status::Active);
+    QCOMPARE(dff.outputValue(0), Status::Inactive);
 }
 
 // ============================================================================

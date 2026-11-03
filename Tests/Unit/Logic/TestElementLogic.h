@@ -35,6 +35,7 @@ private slots:
     void testJKFlipFlop();
     void testSRFlipFlop_data();
     void testSRFlipFlop();
+    void testSRFlipFlopNotPermittedIsUnknown();
     void testTFlipFlop_data();
     void testTFlipFlop();
     void testXnor_data();

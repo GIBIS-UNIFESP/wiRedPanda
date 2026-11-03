@@ -450,14 +450,16 @@ void TestTruthTable::testMouseDoubleClickRequestsEditor()
     QVERIFY(!TestUtils::inlineLabelEditor(&scene));
 }
 
-void TestTruthTable::testDisconnectedInputsAreUnknown()
+void TestTruthTable::testDisconnectedInputsReadTheirDefault()
 {
+    // The inputs read their Unknown defaults both ways; the default table is all 0, so every reading agrees on 0
+    // (plan 5, §2.2 and §2.3)
     Element truthTable{ElementType::TruthTable};
     TestUtils::initElm(truthTable);
     truthTable.updateLogic();
 
     for (int i = 0; i < truthTable.outputSize(); ++i) {
-        QCOMPARE(truthTable.outputValue(i), Status::Unknown);
+        QCOMPARE(truthTable.outputValue(i), Status::Inactive);
     }
 }
 

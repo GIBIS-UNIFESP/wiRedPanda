@@ -67,14 +67,21 @@ public:
      * for unconnected-input defaults and multi-driver conflict detection.
      * \param inputPorts Input ports, read for unconnected-input defaults and multi-driver
      * conflict detection.
-     * \param allowUnknown When true, only a truly unconnected Unknown input fails (combinational
-     * domination rules can still short-circuit); when false any Unknown/Error fails.
-     * \return true if simulation can proceed; false (all outputs set Unknown) otherwise.
+     * \details No input fails the node: an Unknown or Error input reaches its kernel, which reads it both ways.
      */
-    bool updateInputs(bool allowUnknown, const QVector<InputPort *> &inputPorts);
+    void updateInputs(const QVector<InputPort *> &inputPorts);
 
-    /// Decodes \a count select-line statuses starting at \a offset into a binary index.
-    int decodeSelectValue(int offset, int count) const;
+    /// Whether the kernel has not evaluated since its history was set (a new or reset node): its first sample takes
+    /// the history from the inputs, so the node fabricates no edge (plan 5, §2.6). Returns the flag and clears it.
+    bool takeKernelFresh()
+    {
+        const bool fresh = m_kernelFresh;
+        m_kernelFresh = false;
+        return fresh;
+    }
+
+    /// Sets whether the next evaluation is the node's first (see takeKernelFresh()).
+    void setKernelFresh(const bool fresh) { m_kernelFresh = fresh; }
 
     /// Returns the four-state value on output slot \a index (Unknown if out of range).
     Status outputValue(const int index = 0) const
@@ -153,4 +160,5 @@ private:
     ClockPhase m_clockPhase;
     bool m_outputChanged = false;
     bool m_deferCommit = false;
+    bool m_kernelFresh = true; ///< The kernel has not evaluated since its history was set (takeKernelFresh()).
 };

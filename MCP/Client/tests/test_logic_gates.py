@@ -140,12 +140,12 @@ class LogicGateTests(MCPTestBase):
         if not await self.assert_success(resp, "Start AND gate with an unconnected input"):
             return False
 
-        # The unconnected input is Unknown, and the And reads Unknown whatever the other input is
+        # The unconnected input is Unknown: a low input decides the And, and a high one leaves it Unknown
         return await self.validate_truth_table(
             [mapping[1]],
             [mapping[3]],
             [
-                {"inputs": [False], "outputs": ["unknown"]},
+                {"inputs": [False], "outputs": [False]},
                 {"inputs": [True], "outputs": ["unknown"]},
             ],
             "AND gate with an unconnected input",

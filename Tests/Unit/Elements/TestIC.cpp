@@ -289,7 +289,7 @@ void TestICUnit::testLoadedIcWithDisconnectedInputIsUnknown()
     // Build a tiny real sub-circuit (the established WorkSpace::save() + IC::loadFile()
     // technique) so the loaded IC has genuine internal elements and m_sortedInternalElements is
     // non-empty, then drive it with its own input port left disconnected, exercising
-    // ICSimulation::update()'s/resettle()'s "!simUpdateInputsAllowUnknown()" guard.
+    // ICSimulation::update()'s/resettle()'s input read, which an Unknown port no longer fails (§2.0).
     QTemporaryDir subDir;
     QVERIFY(subDir.isValid());
 
@@ -310,7 +310,7 @@ void TestICUnit::testLoadedIcWithDisconnectedInputIsUnknown()
 
     // ICLoader derives an input port's default status from its internal boundary element's
     // status *at load time* (Inactive here, since InputSwitch defaults off) -- force it to
-    // Unknown directly so the disconnected port genuinely fails simUpdateInputsAllowUnknown(),
+    // Unknown directly so the disconnected port genuinely reads Unknown,
     // rather than "successfully" resolving to a definite level nothing actually drove.
     ic->inputPort(0)->setDefaultStatus(Status::Unknown);
 

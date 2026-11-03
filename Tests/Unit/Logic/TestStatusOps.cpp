@@ -703,9 +703,9 @@ void TestStatusOps::testDFlipFlopUnknownInputHolds()
     clk.setOutputValue(S::Inactive);
 
     dff.updateLogic();
-    // Unknown propagates via simUpdateInputs
-    QCOMPARE(dff.outputValue(0), S::Unknown);
-    QCOMPARE(dff.outputValue(1), S::Unknown);
+    // No edge, so the power-on state holds: an Unknown D is read both ways and neither reading samples (§2.3)
+    QCOMPARE(dff.outputValue(0), S::Inactive);
+    QCOMPARE(dff.outputValue(1), S::Active);
 }
 
 void TestStatusOps::testDFlipFlopUnknownClockNoEdge()
@@ -826,17 +826,17 @@ void TestStatusOps::testTFlipFlopUnknownInput()
     QCOMPARE(tff.outputValue(0), S::Inactive);
     QCOMPARE(tff.outputValue(1), S::Active);
 
-    // Unknown on T input → blocks
+    // An Unknown T with no edge holds Q (§2.3)
     t.setOutputValue(S::Unknown);
     tff.updateLogic();
-    QCOMPARE(tff.outputValue(0), S::Unknown);
-    QCOMPARE(tff.outputValue(1), S::Unknown);
+    QCOMPARE(tff.outputValue(0), S::Inactive);
+    QCOMPARE(tff.outputValue(1), S::Active);
 
-    // Error on T input → also blocks
+    // An Error T with no edge: the clock did not rise, so Q holds whatever T is (§2.3, §2.6)
     t.setOutputValue(S::Error);
     tff.updateLogic();
-    QCOMPARE(tff.outputValue(0), S::Unknown);
-    QCOMPARE(tff.outputValue(1), S::Unknown);
+    QCOMPARE(tff.outputValue(0), S::Inactive);
+    QCOMPARE(tff.outputValue(1), S::Active);
 }
 
 void TestStatusOps::testSRFlipFlopUnknownPresetClear()
@@ -899,11 +899,11 @@ void TestStatusOps::testDLatchUnknownInput()
     QCOMPARE(latch.outputValue(0), S::Active);
     QCOMPARE(latch.outputValue(1), S::Inactive);
 
-    // Error on Enable → blocks
+    // An Error on Enable reads both ways: enabled, Q follows D (1); disabled, Q holds 1, so both readings agree
     en.setOutputValue(S::Error);
     latch.updateLogic();
-    QCOMPARE(latch.outputValue(0), S::Unknown);
-    QCOMPARE(latch.outputValue(1), S::Unknown);
+    QCOMPARE(latch.outputValue(0), S::Active);
+    QCOMPARE(latch.outputValue(1), S::Inactive);
 }
 
 void TestStatusOps::testSRLatchUnknownInput()
@@ -929,10 +929,10 @@ void TestStatusOps::testSRLatchUnknownInput()
 }
 
 // ============================================================
-// simUpdateInputs vs simUpdateInputsAllowUnknown
+// Inputs read both ways: no input fails its node
 // ============================================================
 
-void TestStatusOps::testUpdateInputsBlocksUnknown()
+void TestStatusOps::testUnknownDataHoldsWithoutEdge()
 {
     Element dff{ElementType::DFlipFlop};
     Element d{ElementType::InputVcc};
@@ -950,12 +950,13 @@ void TestStatusOps::testUpdateInputsBlocksUnknown()
     prst.setOutputValue(S::Active);
     clr.setOutputValue(S::Active);
 
+    // An Unknown D with no edge: the clock did not rise, so Q holds its power-on state (§2.3, §2.6)
     dff.updateLogic();
-    QCOMPARE(dff.outputValue(0), S::Unknown);
-    QCOMPARE(dff.outputValue(1), S::Unknown);
+    QCOMPARE(dff.outputValue(0), S::Inactive);
+    QCOMPARE(dff.outputValue(1), S::Active);
 }
 
-void TestStatusOps::testUpdateInputsBlocksError()
+void TestStatusOps::testErrorDataHoldsWithoutEdge()
 {
     Element dff{ElementType::DFlipFlop};
     Element d{ElementType::InputVcc};
@@ -974,11 +975,11 @@ void TestStatusOps::testUpdateInputsBlocksError()
     clr.setOutputValue(S::Active);
 
     dff.updateLogic();
-    QCOMPARE(dff.outputValue(0), S::Unknown);  // simUpdateInputs forces Unknown on Error
-    QCOMPARE(dff.outputValue(1), S::Unknown);
+    QCOMPARE(dff.outputValue(0), S::Inactive);  // no edge: the Error on D is read both ways and holds Q
+    QCOMPARE(dff.outputValue(1), S::Active);
 }
 
-void TestStatusOps::testUpdateInputsAllowUnknownPassesThrough()
+void TestStatusOps::testDominantLevelBeatsUnknownInput()
 {
     Element gate{ElementType::And}; Element in0{ElementType::InputVcc}, in1{ElementType::InputVcc};
     initElm(gate); initSrc(in0); initSrc(in1);
@@ -992,7 +993,7 @@ void TestStatusOps::testUpdateInputsAllowUnknownPassesThrough()
     QCOMPARE(gate.outputValue(), S::Inactive);  // Inactive dominates Unknown
 }
 
-void TestStatusOps::testUpdateInputsAllowUnknownBlocksNullPredecessor()
+void TestStatusOps::testOpenInputReadsItsDefault()
 {
     Element gate{ElementType::And}; Element in0{ElementType::InputVcc};
     initElm(gate); initSrc(in0);

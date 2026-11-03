@@ -590,33 +590,17 @@ public:
     /**
      * \brief Snapshots each predecessor's output into the simulation input cache.
      *
-     * If any predecessor output is Unknown or Error, all outputs are set to
-     * Unknown and the method returns \c false so that sequential elements
-     * (flip-flops, latches) can skip computation with incomplete data.
-     * Unconnected inputs (null predecessor) use the corresponding port's
-     * defaultStatus(), replacing the old global GND/VCC approach.
-     *
-     * \return \c true if all inputs are Active or Inactive (simulation can proceed).
+     * No input fails the element: an Unknown or Error input reaches its kernel, which reads it both ways (plan 5, §2.0).
+     * Unconnected inputs (null predecessor) use the corresponding port's defaultStatus(), replacing the old global
+     * GND/VCC approach.
      */
-    bool simUpdateInputs() { return m_sim.updateInputs(false, m_ports.inputs()); }
+    void simUpdateInputs() { m_sim.updateInputs(m_ports.inputs()); }
 
-    /**
-     * \brief Like simUpdateInputs(), but allows Unknown/Error values through.
-     * \details Combinational gates use this so their domination rules
-     * (e.g. AND(0, X) = 0) can short-circuit even with unknown inputs.
-     * Only a truly unconnected input (null predecessor whose port default
-     * is Unknown) triggers an early all-outputs-Unknown return.
-     */
-    bool simUpdateInputsAllowUnknown() { return m_sim.updateInputs(true, m_ports.inputs()); }
+    /// Returns whether the kernel's next evaluation is the element's first (ElementSimState::takeKernelFresh()).
+    bool takeKernelFresh() { return m_sim.takeKernelFresh(); }
 
-    /**
-     * \brief Decodes \a count select-line statuses from simInputs() into a binary index.
-     * \param offset  Index of the first select-line input in simInputs().
-     * \param count   Number of select lines to read.
-     * \return An integer where bit i is 1 if simInputs()[offset+i] == Active.
-     * \details Used by Mux and Demux to convert select-line signals into a data-port index.
-     */
-    int decodeSelectValue(int offset, int count) const { return m_sim.decodeSelectValue(offset, count); }
+    /// Sets whether the kernel's next evaluation is the element's first (ElementSimState::setKernelFresh()).
+    void setKernelFresh(const bool fresh) { m_sim.setKernelFresh(fresh); }
 
     /// The history the kernel keeps between evaluations (ElementTypeDescriptor::kernelState): a flip-flop's last clock,
     /// then the data inputs it last sampled.
