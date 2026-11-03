@@ -254,7 +254,7 @@ over matched settle windows.
 
 - **Clock Elements**: Only true event-driven components with configurable frequencies
 - **Logic Gates**: Immediate response, no timing simulation
-- **Sequential Elements**: Edge-triggered state changes without setup/hold timing
+- **Sequential Elements**: Edge-triggered state changes; a data change inside an edge's round reads Unknown (a setup violation), with no timing margins modelled
 - **Update Order**: Priority-based topological sorting prevents race conditions
 
 ### Code Evidence
@@ -304,7 +304,7 @@ if (const auto interval = halfPeriodOf(element); elapsed > interval) {
 #### ⚠️ **Deliberate Real-World Omissions**
 
 - **No propagation delays**: Real gates have nanosecond delays
-- **No setup/hold constraints**: Real flip-flops need timing margins
+- **No setup/hold margins**: Real flip-flops need timing margins; a data change inside an edge's round reads Unknown (a violation), and no margin is modelled otherwise
 - **No hazards/glitches**: Real circuits can have temporary incorrect outputs
 - **No clock domain issues**: Real systems have multiple clocks and skew
 - **No physical limitations**: Missing fan-out, drive strength, power concerns
