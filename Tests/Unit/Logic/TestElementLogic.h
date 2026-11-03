@@ -29,6 +29,12 @@ private slots:
     void testDemux();
     void testDFlipFlop_data();
     void testDFlipFlop();
+    void testDataChangeAtEdgeReadsUnknown_data();
+    void testDataChangeAtEdgeReadsUnknown();
+    void testToggleChangeAtEdgeReadsUnknown();
+    void testTFlipFlopToggleFromQAndNotQHighIsUnknown();
+    void testJKDataChangeAtEdgeReadsUnknown();
+    void testSRDataChangeAtEdgeReadsUnknown();
     void testDLatch_data();
     void testDLatch();
     void testJKFlipFlop_data();
