@@ -83,10 +83,8 @@ void ICSimulation::update(IC &ic)
         return;
     }
 
-    // Permissive mode so ICs can propagate Unknown through their internal elements.
-    if (!ic.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    // An Unknown input propagates through the IC's internal elements, as through any node
+    ic.simUpdateInputs();
 
     pushInputsToBoundary(ic);
 
@@ -111,9 +109,7 @@ void ICSimulation::resettle(IC &ic)
         return;
     }
 
-    if (!ic.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    ic.simUpdateInputs();
 
     pushInputsToBoundary(ic);
 

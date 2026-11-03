@@ -3,9 +3,11 @@
 
 #include "App/Simulation/KernelLogic.h"
 
+#include <initializer_list>
 #include <utility>
 
 #include <QBitArray>
+#include <QVarLengthArray>
 
 #include "App/Core/StatusOps.h"
 #include "App/Element/Element.h"
@@ -13,308 +15,344 @@
 
 namespace KernelLogicDetail {
 
-// The gates fold every input, an Unknown or Error one included, so a dominating input decides (AND(0, X) = 0)
+/// The statuses a kernel reads, each one a reading: its inputs, then its history, then its stored outputs.
+using Statuses = QVarLengthArray<Status, 16>;
+
+/// One reading of those statuses: a level for each (true is Active).
+using Readings = QVarLengthArray<bool, 16>;
+
+/// The two outputs of a memory kernel in one reading: Q, then ~Q.
+using Pair = std::pair<Status, Status>;
+
+/// Returns whether \a s is Unknown, or Unknown carrying the Error tag.
+inline bool isUnknownLike(const Status s)
+{
+    return (s == Status::Unknown) || (s == Status::Error);
+}
+
+/// Returns the status of a level.
+inline Status levelStatus(const bool high)
+{
+    return high ? Status::Active : Status::Inactive;
+}
+
+/**
+ * \brief Reads a kernel's inputs both ways (plan 5, §2.0 and §2.3).
+ * \details \a kernel maps one reading, a level for every input, to the output, Unknown where the reading is outside
+ * the element's domain. The result is the value every reading of the Unknown inputs agrees on. Where they disagree it
+ * is Unknown, tagged Error only if every deciding input carries the tag (StatusOps::unknownFold, P5.36). An input
+ * decides when some reading of the others gives two different outputs for its two levels.
+ */
+template <typename Inputs, typename Kernel>
+Status readBothWays(const Inputs &inputs, const Kernel &kernel)
+{
+    QVarLengthArray<int, 16> open; // the Unknown and Error inputs
+    Readings levels(inputs.size());
+    for (int i = 0; i < static_cast<int>(inputs.size()); ++i) {
+        if (isUnknownLike(inputs[i])) {
+            open.append(i);
+        } else {
+            levels[i] = (inputs[i] == Status::Active);
+        }
+    }
+
+    // Reading c gives the open input j the level of bit j of c
+    const auto reading = [&](const quint64 c) {
+        for (int j = 0; j < open.size(); ++j) {
+            levels[open[j]] = (((c >> j) & 1U) != 0);
+        }
+        return kernel(levels);
+    };
+    const quint64 readings = quint64{1} << open.size();
+    const Status first = reading(0);
+    bool agree = true;
+    for (quint64 c = 1; agree && (c < readings); ++c) {
+        agree = (reading(c) == first);
+    }
+    if (agree) {
+        return first;
+    }
+
+    bool allTagged = true;
+    for (int j = 0; j < open.size(); ++j) {
+        const quint64 bit = quint64{1} << j;
+        bool decides = false;
+        for (quint64 c = 0; !decides && (c < readings); ++c) {
+            decides = ((c & bit) == 0) && (reading(c) != reading(c | bit));
+        }
+        if (decides && (inputs[open[j]] != Status::Error)) {
+            allTagged = false;
+        }
+    }
+    return StatusOps::unknownFold(allTagged);
+}
+
+// The gates keep their closed forms (a dominating value, parity), which are the same function as the both-ways
+// reading: an Unknown input beside a dominating level decides the gate (AND(0, X) = 0)
 
 void andGate(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     element.setOutputValue(StatusOps::statusAndAll(element.simInputs()));
 }
 
 void orGate(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     element.setOutputValue(StatusOps::statusOrAll(element.simInputs()));
 }
 
 void nandGate(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     element.setOutputValue(StatusOps::statusNot(StatusOps::statusAndAll(element.simInputs())));
 }
 
 void norGate(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     element.setOutputValue(StatusOps::statusNot(StatusOps::statusOrAll(element.simInputs())));
 }
 
 void xorGate(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     element.setOutputValue(StatusOps::statusXorAll(element.simInputs()));
 }
 
 void xnorGate(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     element.setOutputValue(StatusOps::statusNot(StatusOps::statusXorAll(element.simInputs())));
 }
 
 void notGate(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     element.setOutputValue(StatusOps::statusNot(element.simInputs().at(0)));
 }
 
-// The memory kernels sample their data at their control inputs' levels or edges. A flip-flop's history
-// (Element::kernelState()) holds its last clock, then the data inputs it last sampled: an edge latches what the data
-// were at the previous evaluation, which gives the zero setup time.
-
-/// Sets the asynchronous overrides, the active-low ~Preset and ~Clear, on \a q0 and \a q1: either one low decides.
-void applyOverrides(const Status preset, const Status clear, Status &q0, Status &q1)
+/// Returns the number that \a count select lines from \a offset read as, the first the least significant bit.
+int selectValue(const Readings &levels, const int offset, const int count)
 {
-    if ((preset == Status::Inactive) || (clear == Status::Inactive)) {
-        q0 = (preset == Status::Inactive) ? Status::Active : Status::Inactive;
-        q1 = (clear == Status::Inactive) ? Status::Active : Status::Inactive;
+    int value = 0;
+    for (int i = 0; i < count; ++i) {
+        if (levels[offset + i]) {
+            value |= (1 << i);
+        }
     }
+    return value;
+}
+
+// The memory kernels sample their data at their control inputs' levels or edges. Each one's history (its last clock,
+// then the data inputs it last sampled) is the element's kernel state. A fresh node takes its history from its inputs,
+// so its first sample fabricates no edge (plan 5, §2.6). Presets and clears are asynchronous and active low.
+
+/// Applies the asynchronous overrides to \a q: an asserted ~Preset sets Q, an asserted ~Clear clears it, and with both
+/// asserted both outputs are Active (the state plan 5 §2.0 names as out of domain for a JK). With neither, \a q stands.
+Pair withOverrides(const Pair q, const bool presetLow, const bool clearLow)
+{
+    if (presetLow || clearLow) {
+        return {levelStatus(presetLow), levelStatus(clearLow)};
+    }
+    return q;
+}
+
+/**
+ * \brief Runs a memory kernel: \a step gives its two outputs for one reading of its statuses.
+ * \param element    The memory element, whose inputs are read and whose history and outputs are kept and set.
+ * \param inputCount The number of inputs, which the readings list first.
+ * \param history    The input each history entry samples: the last clock first (input 1 for a flip-flop).
+ * \param step       The kernel's rule: the two outputs for one reading.
+ * \details The readings are the inputs, the history and the stored outputs, each one a reading (§2.3). The clock and
+ * its last level are one signal: when both are Unknown the clock did not rise (§2.3), so the last level reads Active.
+ */
+template <typename Step>
+void runMemory(Element &element, const int inputCount, const std::initializer_list<int> history, const Step &step)
+{
+    element.simUpdateInputs();
+    const QVector<Status> &inputs = element.simInputs();
+    QVector<Status> &kept = element.kernelState();
+    if (element.takeKernelFresh()) {
+        int k = 0;
+        for (const int source : history) {
+            kept[k++] = inputs.at(source);
+        }
+    }
+
+    Statuses reads;
+    for (const Status s : inputs) {
+        reads.append(s);
+    }
+    for (const Status s : kept) {
+        reads.append(s);
+    }
+    for (const Status s : element.simOutputs()) {
+        reads.append(s);
+    }
+    if ((history.size() > 0) && isUnknownLike(reads[inputCount]) && isUnknownLike(inputs.at(1))) {
+        reads[inputCount] = Status::Active;
+    }
+
+    const auto first = [&step](const Readings &levels) { return step(levels).first; };
+    const auto second = [&step](const Readings &levels) { return step(levels).second; };
+    const Status q0 = readBothWays(reads, first);
+    const Status q1 = readBothWays(reads, second);
+
+    int k = 0;
+    for (const int source : history) {
+        kept[k++] = inputs.at(source);
+    }
+    element.setOutputValue(0, q0);
+    element.setOutputValue(1, q1);
 }
 
 void dFlipFlop(Element &element)
 {
-    QVector<Status> &kept = element.kernelState(); // last clock, last D
-    if (!element.simUpdateInputs()) {
-        // Forget the last clock level while inputs are invalid: edge detection requires the last clock Inactive, so
-        // recovery with the clock already high cannot fabricate a rising edge from stale state.
-        kept[0] = Status::Unknown;
-        return;
-    }
-    Status q0 = element.simOutputs().at(0);
-    Status q1 = element.simOutputs().at(1);
-    const Status d = element.simInputs().at(0);
-    const Status clk = element.simInputs().at(1);
-
-    if ((clk == Status::Active) && (kept[0] == Status::Inactive)) {
-        q0 = kept[1];
-        q1 = (kept[1] == Status::Active) ? Status::Inactive : Status::Active;
-    }
-    applyOverrides(element.simInputs().at(2), element.simInputs().at(3), q0, q1);
-    kept[0] = clk;
-    kept[1] = d;
-    element.setOutputValue(0, q0);
-    element.setOutputValue(1, q1);
+    // Inputs: data, clock, ~Preset, ~Clear. History: last clock, last data.
+    runMemory(element, 4, {1, 0}, [](const Readings &r) -> Pair {
+        // r: 0 data, 1 clock, 2 ~Preset, 3 ~Clear, 4 last clock, 5 last data, 6 Q, 7 ~Q
+        const bool rise = !r[4] && r[1];
+        Pair q{levelStatus(r[6]), levelStatus(r[7])};
+        if (rise) {
+            q = {levelStatus(r[5]), levelStatus(!r[5])};
+        }
+        return withOverrides(q, !r[2], !r[3]);
+    });
 }
 
 void tFlipFlop(Element &element)
 {
-    QVector<Status> &kept = element.kernelState(); // last clock, last T
-    if (!element.simUpdateInputs()) {
-        kept[0] = Status::Unknown; // as the D flip-flop's
-        return;
-    }
-    Status q0 = element.simOutputs().at(0);
-    Status q1 = element.simOutputs().at(1);
-    const Status t = element.simInputs().at(0);
-    const Status clk = element.simInputs().at(1);
-
-    if ((clk == Status::Active) && (kept[0] == Status::Inactive) && (kept[1] == Status::Active)) {
-        q0 = (q0 == Status::Active) ? Status::Inactive : Status::Active;
-        q1 = (q1 == Status::Active) ? Status::Inactive : Status::Active;
-    }
-    applyOverrides(element.simInputs().at(2), element.simInputs().at(3), q0, q1);
-    kept[0] = clk;
-    kept[1] = t;
-    element.setOutputValue(0, q0);
-    element.setOutputValue(1, q1);
+    // Inputs: toggle, clock, ~Preset, ~Clear. History: last clock, last toggle.
+    runMemory(element, 4, {1, 0}, [](const Readings &r) -> Pair {
+        // r: 0 toggle, 1 clock, 2 ~Preset, 3 ~Clear, 4 last clock, 5 last toggle, 6 Q, 7 ~Q
+        const bool rise = !r[4] && r[1];
+        Pair q{levelStatus(r[6]), levelStatus(r[7])};
+        if (rise && r[5]) {
+            q = {levelStatus(!r[6]), levelStatus(!r[7])};
+        }
+        return withOverrides(q, !r[2], !r[3]);
+    });
 }
 
 void jkFlipFlop(Element &element)
 {
-    QVector<Status> &kept = element.kernelState(); // last clock, last J, last K
-    if (!element.simUpdateInputs()) {
-        kept[0] = Status::Unknown; // as the D flip-flop's
-        return;
-    }
-    Status q0 = element.simOutputs().at(0);
-    Status q1 = element.simOutputs().at(1);
-    const Status j = element.simInputs().at(0);
-    const Status clk = element.simInputs().at(1);
-    const Status k = element.simInputs().at(2);
-
-    if ((clk == Status::Active) && (kept[0] == Status::Inactive)) {
-        if ((kept[1] == Status::Active) && (kept[2] == Status::Active)) {
-            std::swap(q0, q1);
-        } else if (kept[1] == Status::Active) {
-            q0 = Status::Active;
-            q1 = Status::Inactive;
-        } else if (kept[2] == Status::Active) {
-            q0 = Status::Inactive;
-            q1 = Status::Active;
+    // Inputs: J, clock, K, ~Preset, ~Clear. History: last clock, last J, last K.
+    runMemory(element, 5, {1, 0, 2}, [](const Readings &r) -> Pair {
+        // r: 0 J, 1 clock, 2 K, 3 ~Preset, 4 ~Clear, 5 last clock, 6 last J, 7 last K, 8 Q, 9 ~Q
+        const bool rise = !r[5] && r[1];
+        Pair q{levelStatus(r[8]), levelStatus(r[9])};
+        if (rise) {
+            if (r[6] && r[7]) {
+                // From Q = ~Q = 1, which a preset and a clear reach, the toggle is out of domain (§2.0)
+                q = (r[8] && r[9]) ? Pair{Status::Unknown, Status::Unknown}
+                                   : Pair{levelStatus(r[9]), levelStatus(r[8])};
+            } else if (r[6]) {
+                q = {Status::Active, Status::Inactive};
+            } else if (r[7]) {
+                q = {Status::Inactive, Status::Active};
+            }
         }
-    }
-    applyOverrides(element.simInputs().at(3), element.simInputs().at(4), q0, q1);
-    kept[0] = clk;
-    kept[1] = j;
-    kept[2] = k;
-    element.setOutputValue(0, q0);
-    element.setOutputValue(1, q1);
+        return withOverrides(q, !r[3], !r[4]);
+    });
 }
 
 void srFlipFlop(Element &element)
 {
-    QVector<Status> &kept = element.kernelState(); // last clock, last S, last R
-    if (!element.simUpdateInputs()) {
-        kept[0] = Status::Unknown; // as the D flip-flop's
-        return;
-    }
-    Status q0 = element.simOutputs().at(0);
-    Status q1 = element.simOutputs().at(1);
-    const Status s = element.simInputs().at(0);
-    const Status clk = element.simInputs().at(1);
-    const Status r = element.simInputs().at(2);
-
-    if ((clk == Status::Active) && (kept[0] == Status::Inactive)) {
-        if ((kept[1] == Status::Active) && (kept[2] == Status::Active)) {
-            q0 = Status::Active;
-            q1 = Status::Active;
-        } else if (kept[1] != kept[2]) {
-            q0 = kept[1];
-            q1 = kept[2];
+    // Inputs: S, clock, R, ~Preset, ~Clear. History: last clock, last S, last R.
+    runMemory(element, 5, {1, 0, 2}, [](const Readings &r) -> Pair {
+        // r: 0 S, 1 clock, 2 R, 3 ~Preset, 4 ~Clear, 5 last clock, 6 last S, 7 last R, 8 Q, 9 ~Q
+        const bool rise = !r[5] && r[1];
+        Pair q{levelStatus(r[8]), levelStatus(r[9])};
+        if (rise) {
+            if (r[6] && r[7]) {
+                q = {Status::Unknown, Status::Unknown}; // S = R = 1 is out of domain (§2.0)
+            } else if (r[6] != r[7]) {
+                q = {levelStatus(r[6]), levelStatus(r[7])};
+            }
         }
-    }
-    applyOverrides(element.simInputs().at(3), element.simInputs().at(4), q0, q1);
-    kept[0] = clk;
-    kept[1] = s;
-    kept[2] = r;
-    element.setOutputValue(0, q0);
-    element.setOutputValue(1, q1);
+        return withOverrides(q, !r[3], !r[4]);
+    });
 }
 
 void dLatch(Element &element)
 {
-    if (!element.simUpdateInputs()) {
-        return;
-    }
-    Status q0 = element.simOutputs().at(0);
-    Status q1 = element.simOutputs().at(1);
-    const Status d = element.simInputs().at(0);
-
-    // Level-sensitive: Q follows D while Enable is high
-    if (element.simInputs().at(1) == Status::Active) {
-        q0 = d;
-        q1 = (d == Status::Active) ? Status::Inactive : Status::Active;
-    }
-    element.setOutputValue(0, q0);
-    element.setOutputValue(1, q1);
+    // Inputs: data, enable. Level-sensitive: Q follows D while Enable is high.
+    runMemory(element, 2, {}, [](const Readings &r) -> Pair {
+        // r: 0 data, 1 enable, 2 Q, 3 ~Q
+        if (r[1]) {
+            return {levelStatus(r[0]), levelStatus(!r[0])};
+        }
+        return {levelStatus(r[2]), levelStatus(r[3])};
+    });
 }
 
 void srLatch(Element &element)
 {
-    if (!element.simUpdateInputs()) {
-        return;
-    }
-    Status q0 = element.simOutputs().at(0);
-    Status q1 = element.simOutputs().at(1);
-    const Status set = element.simInputs().at(0);
-    const Status reset = element.simInputs().at(1);
-
-    if ((set == Status::Active) && (reset == Status::Active)) {
-        q0 = Status::Inactive;
-        q1 = Status::Inactive;
-    } else if (set == Status::Active) {
-        q0 = Status::Active;
-        q1 = Status::Inactive;
-    } else if (reset == Status::Active) {
-        q0 = Status::Inactive;
-        q1 = Status::Active;
-    }
-    element.setOutputValue(0, q0);
-    element.setOutputValue(1, q1);
+    // Inputs: set, reset. S = R = 1 is the gate network's both outputs low, which is defined, not out of domain.
+    runMemory(element, 2, {}, [](const Readings &r) -> Pair {
+        // r: 0 set, 1 reset, 2 Q, 3 ~Q
+        if (r[0] && r[1]) {
+            return {Status::Inactive, Status::Inactive};
+        }
+        if (r[0]) {
+            return {Status::Active, Status::Inactive};
+        }
+        if (r[1]) {
+            return {Status::Inactive, Status::Active};
+        }
+        return {levelStatus(r[2]), levelStatus(r[3])};
+    });
 }
 
 // The routing kernels read their select lines as a number, input 0 of them the least significant bit
-// (Element::decodeSelectValue()). Any select line Unknown or Error makes the routing indeterminate, and so does a value
-// that addresses no data input or output, possible whenever their count is not a power of two: what is routed then is
-// Unknown, not a select line read back as data or an index past the ports.
+// (selectValue()). A select line that is Unknown reads both ways, and so does a value that addresses no data input or
+// output, possible whenever their count is not a power of two: what is routed then is Unknown.
 
 void mux(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     const int selectLines = KernelLogic::muxSelectLines(element.inputSize());
     const int dataInputs = element.inputSize() - selectLines;
-    for (int i = 0; i < selectLines; ++i) {
-        const Status select = element.simInputs().at(dataInputs + i);
-        if ((select == Status::Unknown) || (select == Status::Error)) {
-            element.setOutputValue(select);
-            return;
-        }
-    }
-
-    const int selected = element.decodeSelectValue(dataInputs, selectLines);
-    element.setOutputValue((selected < dataInputs) ? element.simInputs().at(selected) : Status::Unknown);
+    element.setOutputValue(readBothWays(element.simInputs(), [&](const Readings &levels) {
+        const int selected = selectValue(levels, dataInputs, selectLines);
+        return (selected < dataInputs) ? levelStatus(levels[selected]) : Status::Unknown;
+    }));
 }
 
 void demux(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     const int outputs = element.outputSize();
     const int selectLines = KernelLogic::demuxSelectLines(outputs);
-    for (int i = 0; i < selectLines; ++i) {
-        const Status select = element.simInputs().at(1 + i);
-        if ((select == Status::Unknown) || (select == Status::Error)) {
-            for (int output = 0; output < outputs; ++output) {
-                element.setOutputValue(output, select);
-            }
-            return;
-        }
-    }
-
-    const int selected = element.decodeSelectValue(1, selectLines);
-    const Status data = element.simInputs().at(0);
     for (int output = 0; output < outputs; ++output) {
-        if (selected >= outputs) {
-            element.setOutputValue(output, Status::Unknown);
-        } else {
-            element.setOutputValue(output, (output == selected) ? data : Status::Inactive);
-        }
+        element.setOutputValue(output, readBothWays(element.simInputs(), [&](const Readings &levels) {
+            const int selected = selectValue(levels, 1, selectLines);
+            if (selected >= outputs) {
+                return Status::Unknown;
+            }
+            return (selected == output) ? levelStatus(levels[0]) : Status::Inactive;
+        }));
     }
 }
 
 void truthTable(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
-
-    // Any input Unknown or Error leaves the row undetermined
-    for (const Status input : element.simInputs()) {
-        if ((input == Status::Unknown) || (input == Status::Error)) {
-            for (int output = 0; output < element.outputSize(); ++output) {
-                element.setOutputValue(output, input);
-            }
-            return;
-        }
-    }
+    element.simUpdateInputs();
 
     // The row is the inputs read MSB-first (input 0 the most significant bit). The table holds a full column of rows,
     // one per pattern of the most inputs the type takes (its descriptor's, as the table's size is), for each output in
     // turn
-    quint32 row = 0;
-    for (const Status input : element.simInputs()) {
-        row = (row << 1) | ((input == Status::Active) ? 1U : 0U);
-    }
     const qsizetype rows = qsizetype{1} << element.descriptor().maxInputSize;
     const QBitArray &table = element.param<QBitArray>(ParamId::Table);
     for (int output = 0; output < element.outputSize(); ++output) {
-        element.setOutputValue(output, table.at((rows * output) + static_cast<qsizetype>(row)));
+        element.setOutputValue(output, readBothWays(element.simInputs(), [&](const Readings &levels) {
+            quint32 row = 0;
+            for (const bool level : levels) {
+                row = (row << 1) | (level ? 1U : 0U);
+            }
+            return levelStatus(table.at((rows * output) + static_cast<qsizetype>(row)));
+        }));
     }
 }
 
@@ -323,18 +361,12 @@ void truthTable(Element &element)
 
 void node(Element &element)
 {
-    const auto carry = [&element](const Status status) {
-        if (WirelessNode::mode(element) != WirelessMode::None) {
-            element.setParam(ParamId::Carried, static_cast<int>(status));
-        }
-    };
-    if (!element.simUpdateInputsAllowUnknown()) {
-        carry(Status::Unknown);
-        return;
-    }
+    element.simUpdateInputs();
     const Status status = element.simInputs().at(0);
     element.setOutputValue(status);
-    carry(status);
+    if (WirelessNode::mode(element) != WirelessMode::None) {
+        element.setParam(ParamId::Carried, static_cast<int>(status));
+    }
 }
 
 } // namespace KernelLogicDetail
