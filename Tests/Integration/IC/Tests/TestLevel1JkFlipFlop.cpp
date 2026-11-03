@@ -86,9 +86,14 @@ struct JkFlipFlopFixture {
 
     void resetToKnownState()
     {
+        // Q powers on Unknown, and the gate-built master-slave stays Unknown through a clock pulse (ternary simulation
+        // cannot see that J=0, K=1 holds Q at 0 from an Unknown state), so the known state comes from the asynchronous
+        // clear, which forces the latches
+        presetIn->setOn(true);
+        clearIn->setOn(false);
+        sim->update();
         jIn->setOn(false);
         kIn->setOn(true);
-        presetIn->setOn(true);
         clearIn->setOn(true);
         clockPulse();
     }
