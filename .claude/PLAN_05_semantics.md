@@ -86,15 +86,17 @@ level to be 0, so an X-to-1 clock is no edge; Verilog's `posedge` includes 0-to-
 one of them: it applies the same reading to edges and to sampling. Its parts:
 
 - **Values.** The four values of §2.1. Error is an Unknown whose cause is a driver conflict: where an Unknown and an
-  Error meet, the result is Unknown. Ruling 1: a fourth value, or a tag on Unknown.
+  Error meet, the result is Unknown. Decided (P5.28, 2026-11-03): Error is a tag on Unknown, not a fourth value of the
+  algebra; the exporters and the colours read the tag.
 - **Functions.** Every kernel and memory sample outputs the value that every completion of its Unknown and Error inputs
   agrees on; where they disagree, Unknown if an Unknown decides it, else Error (§2.3). No input is special: an unconnected input reads its port's default. The
   gates' closed forms (a dominating level, parity) are the same function. This replaces the clause of §2.2 that an
   unconnected Unknown default outputs Unknown.
 - **Events and sampling.** A clock edge is read like an input: a flip-flop samples in each reading in which its clock
   rises, and where the samples disagree on the stored value, it stores Unknown. A clock that goes Unknown then Active
-  is one such case, as is data that changes in the edge's round (§2.6, the same rule). Ruling 3: the round case differs
-  from master, which samples the old data; this is the change the spec makes.
+  is one such case, as is data that changes in the edge's round (§2.6, the same rule). Decided (P5.30, 2026-11-03): the
+  round case is Unknown where the old and new data differ. Master samples the old data there; that is the change the
+  spec makes, and CLAUDE.md's "no setup/hold constraints" line changes with it.
 - **Out of domain.** An input combination that the element's definition leaves undefined outputs Unknown: a JK from
   Q = ~Q = 1, a flip-flop with S = R = 1, a select that addresses no input. A latch's S = R = 1 is defined by its gate
   network (both outputs 0), so it is not out of domain.
@@ -823,8 +825,9 @@ user's choice between workable options).
   completion of its Unknown inputs agrees on; an open input reads its default; the out-of-domain combinations output
   Unknown; no node fails as a whole. It extends P5.D6 to the open inputs of §2.2 and makes the two readings of an
   uncertain edge the same rule as data. Basis: read (the gate tables of IEEE 1164 and Kleene's logic, and the
-  standards' disagreement on edges; nothing run). The user agreed to the single algebra on 2026-11-03; the three rulings
-  in §7 are open, and the code follows them, not this row.
+  standards' disagreement on edges; nothing run). The user agreed to the single algebra on 2026-11-03 and ruled the three
+  points of §7 the same day (P5.28 a tag, P5.29 the table's forbidden rows, P5.30 Unknown where data differs). The code
+  follows the spec's amendment (P5.31), not this row.
 
 ## 7. Claims to check and open questions
 
@@ -850,19 +853,23 @@ user's choice between workable options).
   only the units that read a change is measured against the current one, slot by slot, before it replaces it.
 - **The reset source in the reference** (P5.27): its reading, its draws in the random circuits and its tests land with
   plan 6's element type; the spec states its rule now.
-- **Ruling 1 (P5.28): Error as a fourth value or a tag on Unknown** (§2.0). Recommended: a tag. The algebra is the same
-  either way; a tag keeps the exporters' `E` and the colours, and matches the standards, which have one unknown value.
-  Open: an AND of an Error and an Active is Error under §2.3 (no Unknown reading decides it). As a tag on Unknown it
-  would be Unknown. Which of the two it is decides the ruling. Master gives Error.
+- **Ruling 1 (P5.28): Error as a fourth value or a tag on Unknown** (§2.0). Decided on 2026-11-03, the user's choice B:
+  a tag on Unknown. Basis: the single algebra, and the standards' one unknown value. Consequence: an AND of an Error and
+  an Active is Unknown with the Error tag; master and §2.3 today give Error. Open, to be stated in the spec before the
+  code: which tag a result carries when two causes meet (an Error and an Unknown already give Unknown; two Errors from
+  different drivers need a rule). Recommended: the Error tag survives only where every uncertain input carries it.
 - **Ruling 2 (P5.29): whether a primitive must match its gate construction on every row** (§2.0). Decided on 2026-11-03,
   the user's "yes": the table declares its forbidden rows (Unknown), and constructions are checked on the valid rows
   only. Basis: read (the textbooks mark S = R = 1 as forbidden, the datasheets mark the JK's preset-and-clear state
   indeterminate; a physical race depends on delays a zero-delay netlist does not have). The alternative, that every
   row of a construction defines the primitive, was rejected because a forbidden row would then depend on which build
   was written.
-- **Ruling 3 (P5.30): the round-sampling change from master** (§2.0, §2.6). Recommended: accept. Master samples the old
-  data in the edge's round; the rule gives Unknown where old and new differ, as a real flip-flop does on a setup
-  violation. Open: whether the change ships with plan 5 or plan 6's core.
+- **Ruling 3 (P5.30): the round-sampling change from master** (§2.0, §2.6). Decided on 2026-11-03, the user's choice A:
+  Unknown where the old and new data differ, as a real flip-flop gives on a setup violation. Consequences: circuits
+  whose data changes in an edge's round change their traces, and their goldens are regenerated in the commit that
+  makes the change; CLAUDE.md's "No setup/hold constraints" line is amended in its own commit to say that such a change
+  is a violation, while no margin is modelled otherwise. It ships with the code on this branch (P5.32), as the fixes
+  stay in plan 5 by the user's ruling of 2026-11-03.
 
 ## 8. Risks
 
