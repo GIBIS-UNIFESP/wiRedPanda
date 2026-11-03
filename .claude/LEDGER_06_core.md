@@ -51,6 +51,8 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P6.33 | The stamp of a user change: its resolution, set by the runner, measured against P5.33 (§6) | todo | | Set before the runner's functional tick is timed; a rule goes into plan 5's spec first |
 | P6.34 | The Error tag's encoding in the status byte, with the size test and plan 1's payload goldens unchanged (§6, P5.28) | todo | | Chosen with §2.1's layout; checked by the size test and the goldens |
 | P6.35 | The open-input flag removed from the netlist (§2.3) and the kernels (§2.4): an open input reads its default's constant, checked against the reference's kernels on open Unknown defaults | todo | | Changed with plan 5's P5.32; the scene goldens with an open input beside a dominating level change and are named |
+| P6.36 | The cost of the tag rule and warning W1: a per-instant pass over the uncertain inputs, on the worst cases with delays on and off, against the timings before it (§6) | todo | | Measured on a release build, interleaved pairs (CLAUDE.md, profiling); a static fallback only with a spec change first |
+| P6.37 | Warning W2 in the builder: a gate's required input with no wire, once per build, optional inputs silent (§2.3) | todo | | Shown to fail: a mutant that warns for an optional input; the warning sorted with the others |
 
 ## Log
 
@@ -58,3 +60,4 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-10-21: P6.30's bound decided by the user ("go ahead"): one deadline for both modes, P6.D11; the row keeps the
   timing of the worst single instants.
 - 2026-11-03: Plan 6 amended for the single algebra: the open-input flag is dropped from the netlist and kernels (P6.35); the stamp of a user change (P6.33) and the Error tag's encoding (P6.34) are open rows. Plan 6 difference table gains the flag's row. Documentation only.
+- 2026-11-03: Plan 6 amended for the rulings: the builder warns W2 (P6.37); the core computes the tag rule and raises W1 once per node per build (§2.5), its cost measured (P6.36). Documentation only.

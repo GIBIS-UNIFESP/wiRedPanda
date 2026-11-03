@@ -143,6 +143,8 @@ From the registry's elements in ascending id, or from a given list in its order,
   limit a constructor parameter, for tests);
 - one iterative Tarjan pass that numbers the components in topological order, the members in compressed rows, checked
   by a test against a reachability oracle;
+- warning W2 (plan 5 §2.0): a gate's required input with no wire, from the port's required flag, once per build, naming
+  the gate and the input; an optional input left open (a preset, a clear) gives no warning;
 - the input limits asserted: 11 inputs for a node with outputs, 5 for a memory node (P6.D4);
 - a failed build (nesting, a wire from outside the circuit, an IC output with nothing behind it) keeps the previous
   netlist, its cache and the ports' slots; a successful one sets every top-level port's slot (−1 until then, reading
@@ -191,7 +193,13 @@ random ticks that move one switch a tick, so every change has one cause and the 
   changed sources are seeded, a source seeded back to its published level drops its pending publication, and an
   instant with nothing forced, flagged or due does not run;
 - per-node state with no list searches, so sampling stays linear in the flip-flops on one clock (`temporal-engine`
-  sampled on pointer-keyed hashes, quadratic: 609 ms per edge pair at 8,000 flip-flops).
+  sampled on pointer-keyed hashes, quadratic: 609 ms per edge pair at 8,000 flip-flops);
+- the tag rule and warning W1 (plan 5 §2.0, P5.36, P5.37): a combinational node's result carries the Error tag only if
+  every deciding input carries it, and W1 is raised, once per node per build, where a tagged input decides a result
+  that the tag rule drops. Finding the deciding inputs means reading each uncertain input both ways, which the gates'
+  closed forms do not do; a per-instant pass over the uncertain inputs is the extra work. The closed forms stay where
+  they agree with that reading on every tag pattern (checked before use), and the cost is measured against plan 6's
+  timings (P6.36).
 
 A check that must hold in release is not an assertion: a snapshot restored onto another build is a fatal error in every
 build (an assertion compiles out in release and would corrupt silently).
@@ -559,6 +567,9 @@ user's choice between workable options).
   made, and does not say at what resolution. That resolution decides how often a click and a clock edge share an
   instant in functional mode (P5.33). Decided by this plan's runner, then measured; the resolution goes in the spec
   first if it is a rule.
+- **The cost of the tag rule and warning W1** (P6.36): the per-instant pass over uncertain inputs, measured on the
+  worst cases of §2.8 with delays on and off, against the timings before the change. If the pass costs more than the
+  budget allows, the closed-form path stays and the warning moves to a static "may" form, which the spec states first.
 - **The Error tag's encoding in the status byte** (P6.34): the tag of plan 5's P5.28 (Unknown with a cause) needs a
   bit or a second value in the one byte of §2.1. The choice keeps the size test and plan 1's payload goldens unchanged,
   and the exporters read it when plan 8 lands.
