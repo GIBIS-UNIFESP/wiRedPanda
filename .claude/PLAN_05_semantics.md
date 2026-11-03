@@ -3,8 +3,9 @@
 One spec of the simulation's rules, for both modes; oracles that check those rules exactly without sharing them, the
 temporal one new; a test-only reference simulator that implements the spec by definition and agrees with the oracles
 on random circuits, ICs included, and on every step of every shipped walk; and the spec's traces of plan 1's walks,
-each difference from `master`'s engine named by its cause, for plan 6's switch to match. It is documentation and test
-code only: the application keeps `master`'s engine until plan 6.
+each difference from `master`'s engine named by its cause, for plan 6's switch to match. The branch changes the engine
+where a ruling or an audit finding needs it (the user's ruling, 2026-11-03: `506c9cda7`, the kernels that read both
+ways, stays on this branch); the rest of the engine change, and the switch to the spec as the shipped engine, is plan 6.
 
 - **Depends on:** plans 1 to 4, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
   plans run one at a time, in their order (the plans' rules, §1): plan 1's simulation traces (every logic type, the six
