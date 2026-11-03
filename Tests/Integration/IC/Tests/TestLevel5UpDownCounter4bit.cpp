@@ -20,7 +20,7 @@ using CPUTestUtils::loadBuildingBlockIC;
 struct UpDownCounter4bitFixture {
     std::unique_ptr<WorkSpace> workspace;
     IC *ic = nullptr;
-    Element *clk = nullptr, *dir = nullptr, *en = nullptr;
+    Element *clk = nullptr, *dir = nullptr, *en = nullptr, *resetIn = nullptr;
     Element *counterOut[4] = {};
     Simulation *sim = nullptr;
 
@@ -32,7 +32,8 @@ struct UpDownCounter4bitFixture {
         clk = ElementFactory::buildElement(ElementType::InputSwitch);
         dir = ElementFactory::buildElement(ElementType::InputSwitch);
         en = ElementFactory::buildElement(ElementType::InputSwitch);
-        builder.add(clk, dir, en);
+        resetIn = ElementFactory::buildElement(ElementType::InputSwitch);
+        builder.add(clk, dir, en, resetIn);
 
         ic = loadBuildingBlockIC("level5_up_down_counter_4bit.panda");
         builder.add(ic);
@@ -40,6 +41,7 @@ struct UpDownCounter4bitFixture {
         builder.connect(clk, 0, ic, "Clock");
         builder.connect(dir, 0, ic, "Direction");
         builder.connect(en, 0, ic, "Enable");
+        builder.connect(resetIn, 0, ic, "Reset");
 
         for (int i = 0; i < 4; ++i) {
             counterOut[i] = ElementFactory::buildElement(ElementType::Led);
@@ -61,11 +63,15 @@ struct UpDownCounter4bitFixture {
 
     void initializeToValue(int targetValue)
     {
+        // A synchronous clear: Reset high across one clock edge, since the counter reads Unknown from power-on
         clk->setOn(false);
         en->setOn(true);
         dir->setOn(true);
+        resetIn->setOn(true);
         sim->update();
         clockCycle(sim, clk);
+        resetIn->setOn(false);
+        sim->update();
 
         for (int i = 0; i < targetValue; ++i) {
             clockCycle(sim, clk);
@@ -92,6 +98,22 @@ void TestLevel5UpDownCounter4Bit::cleanup()
         s_level5UpDownCounter4bit->sim->restart();
         s_level5UpDownCounter4bit->sim->update();
     }
+}
+
+void TestLevel5UpDownCounter4Bit::testPowerOnUnknownUntilReset()
+{
+    // The counter has no reset until Reset is driven: from power-on it reads Unknown, and counting keeps it so
+    auto &f = *s_level5UpDownCounter4bit;
+
+    f.dir->setOn(true);
+    f.en->setOn(true);
+    f.sim->update();
+    clockCycle(f.sim, f.clk);
+    clockCycle(f.sim, f.clk);
+    QVERIFY(!f.readValue().isLevel());
+
+    f.initializeToValue(0);
+    QCOMPARE(f.readValue(), 0);
 }
 
 void TestLevel5UpDownCounter4Bit::testUpDownCounter_data()

@@ -14,6 +14,8 @@ private slots:
     void cleanupTestCase();
     void cleanup();
 
+    void testPowerOnUnknownUntilReset();
+
     void testModuloCounter_data();
     void testModuloCounter();
     void testOverflow();

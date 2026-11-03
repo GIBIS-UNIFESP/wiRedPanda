@@ -831,6 +831,7 @@ class CounterBuilder(ICBuilderBase):
         load_id = None
         data_ids = []
         modulo_ids = []
+        reset_id = None
 
         if mode == "loadable":
             load_id = await self.create_element("InputSwitch", input_x, 100.0 + VERTICAL_STAGE_SPACING, "Load")
@@ -853,6 +854,10 @@ class CounterBuilder(ICBuilderBase):
                     return False
                 modulo_ids.append(m_id)
             vcc_id = await self.create_element("InputVcc", input_x, 100.0 + (5 * VERTICAL_STAGE_SPACING), "Vcc")
+            # Reset defaults low (no-op) for an embedder that leaves it unconnected
+            reset_id = await self.create_element("InputSwitch", input_x, 100.0 + (6 * VERTICAL_STAGE_SPACING), "Reset")
+            if reset_id is None:
+                return False
         else:
             vcc_id = await self.create_element("InputVcc", input_x, 140.0, "Vcc")
 
@@ -913,6 +918,8 @@ class CounterBuilder(ICBuilderBase):
         comparator_id = None
         not_equal_id = None
         gate_and_ids = []
+        not_reset_id = None
+        reset_and_ids = []
 
         if mode == "loadable":
             mux_x = xor_or_x + HORIZONTAL_GATE_SPACING
@@ -940,7 +947,21 @@ class CounterBuilder(ICBuilderBase):
                 if and_id is None:
                     return False
                 gate_and_ids.append(and_id)
-            dff_x = gate_and_x + HORIZONTAL_GATE_SPACING
+            # Reset gating: D = gate_and AND NOT(Reset), a synchronous clear that forces D to 0 on the clock edge
+            not_reset_id = await self.create_element(
+                "Not", gate_and_x, 100.0 + (6 * VERTICAL_STAGE_SPACING), "not_reset"
+            )
+            if not_reset_id is None:
+                return False
+            reset_and_x = gate_and_x + HORIZONTAL_GATE_SPACING
+            for i in range(4):
+                and_id = await self.create_element(
+                    "And", reset_and_x, 100.0 + (i * VERTICAL_STAGE_SPACING), f"reset_and{i}"
+                )
+                if and_id is None:
+                    return False
+                reset_and_ids.append(and_id)
+            dff_x = reset_and_x + HORIZONTAL_GATE_SPACING
         else:
             dff_x = xor_or_x + HORIZONTAL_GATE_SPACING
 
@@ -1067,12 +1088,18 @@ class CounterBuilder(ICBuilderBase):
                 return False
             if not await self.connect(comparator_id, overflow_id, source_port_label="Equal"):
                 return False
+            if not await self.connect(reset_id, not_reset_id):
+                return False
             for i in range(4):
                 if not await self.connect(xor_or_ids[i], gate_and_ids[i]):
                     return False
                 if not await self.connect(not_equal_id, gate_and_ids[i], target_port=1):
                     return False
-                if not await self.connect(gate_and_ids[i], dff_ids[i], target_port_label="D"):
+                if not await self.connect(gate_and_ids[i], reset_and_ids[i], target_port=0):
+                    return False
+                if not await self.connect(not_reset_id, reset_and_ids[i], target_port=1):
+                    return False
+                if not await self.connect(reset_and_ids[i], dff_ids[i], target_port_label="D"):
                     return False
 
         output_file = str(IC_COMPONENTS_DIR / f"{output_name}.panda")

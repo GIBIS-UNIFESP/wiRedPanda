@@ -5,7 +5,7 @@
 """
 Create 4-bit Up/Down Counter IC
 
-Inputs: CLK (Clock), Direction (0=Count Down, 1=Count Up), Enable
+Inputs: CLK (Clock), Direction (0=Count Down, 1=Count Up), Enable, Reset
 Outputs: Q[0-3] (4-bit count value)
 
 Architecture (built from level1_d_flip_flop ICs):
@@ -14,6 +14,7 @@ Architecture (built from level1_d_flip_flop ICs):
 - Decrement logic (borrow chain using NOT(Q) signals)
 - Direction mux selects between increment and decrement
 - Enable mux selects between count and hold
+- Reset (synchronous, active high, default low) forces D to 0 on the clock edge
 
 Increment logic:
   inc[0] = NOT(Q0)
@@ -29,7 +30,7 @@ Decrement logic (borrow chain):
 
 Selection:
   count_val[i] = Mux(dec[i], inc[i], Direction)
-  D[i] = Mux(Q[i], count_val[i], Enable)
+  D[i] = Mux(Q[i], count_val[i], Enable) AND NOT(Reset)
 
 Usage:
     python create_level5_up_down_counter_4bit.py
@@ -75,7 +76,12 @@ class UpDownCounter4BitBuilder(ICBuilderBase):
         if vcc_id is None:
             return False
 
-        await self.log("  Created inputs: CLK, Direction, Enable, Vcc")
+        # Reset defaults low (no-op) for an embedder that leaves it unconnected
+        reset_id = await self.create_element("InputSwitch", input_x, 100.0 + (4 * VERTICAL_STAGE_SPACING), "Reset")
+        if reset_id is None:
+            return False
+
+        await self.log("  Created inputs: CLK, Direction, Enable, Vcc, Reset")
 
         # ========== Create NOT gates for Q outputs (used by both inc and dec) ==========
         not_q_ids = []
@@ -218,9 +224,24 @@ class UpDownCounter4BitBuilder(ICBuilderBase):
 
         await self.log("  Created direction and enable muxes")
 
+        # ========== RESET GATING (D = enable mux AND NOT Reset) ==========
+        not_reset_x = en_mux_x + HORIZONTAL_GATE_SPACING
+        not_reset_id = await self.create_element("Not", not_reset_x, 100.0 + (4 * VERTICAL_STAGE_SPACING), "not_reset")
+        if not_reset_id is None:
+            return False
+        reset_and_ids = []
+        reset_and_x = not_reset_x + HORIZONTAL_GATE_SPACING
+        for i in range(4):
+            and_id = await self.create_element(
+                "And", reset_and_x, 100.0 + (i * VERTICAL_STAGE_SPACING), f"reset_and{i}"
+            )
+            if and_id is None:
+                return False
+            reset_and_ids.append(and_id)
+
         # ========== D FLIP-FLOPS ==========
         dff_ids = []
-        dff_x = en_mux_x + HORIZONTAL_GATE_SPACING
+        dff_x = reset_and_x + HORIZONTAL_GATE_SPACING
         for i in range(4):
             ff_id = await self.instantiate_ic(
                 "level1_d_flip_flop", dff_x, 100.0 + (i * VERTICAL_STAGE_SPACING), f"FF{i}"
@@ -267,9 +288,15 @@ class UpDownCounter4BitBuilder(ICBuilderBase):
             if not await self.connect(dff_ids[i], not_q_ids[i], source_port_label="Q"):
                 return False
 
-        # ========== Connect Enable mux outputs to FF D inputs ==========
+        # ========== Connect Enable mux outputs, gated by NOT Reset, to FF D inputs ==========
+        if not await self.connect(reset_id, not_reset_id):
+            return False
         for i in range(4):
-            if not await self.connect(en_mux_ids[i], dff_ids[i], target_port_label="D"):
+            if not await self.connect(en_mux_ids[i], reset_and_ids[i], target_port=0):
+                return False
+            if not await self.connect(not_reset_id, reset_and_ids[i], target_port=1):
+                return False
+            if not await self.connect(reset_and_ids[i], dff_ids[i], target_port_label="D"):
                 return False
 
         # ========== INCREMENT CARRY CHAIN ==========
