@@ -77,7 +77,7 @@ The rules the branch arrived at after two corrections, stated here as plan 5 sta
 against its oracles (§4) before the spec states it. They hold in both modes: functional mode is the same rules with
 every delay zero and the clocks on wall time.
 
-### 2.0 One algebra (proposed, P5.D22; three rulings open, §7)
+### 2.0 One algebra (P5.D22, decided 2026-11-03; the two-cause tag rule open, §7)
 
 Every node computes one function of its four-valued inputs, read both ways (§2.3). The gate tables, IEEE 1164's
 (AND, OR, NOT, XOR) and Kleene's strong three-valued logic are this function; Eichelberger's ternary simulation, which
@@ -85,13 +85,14 @@ Every node computes one function of its four-valued inputs, read both ways (§2.
 level to be 0, so an X-to-1 clock is no edge; Verilog's `posedge` includes 0-to-X and X-to-1), so the spec states no
 one of them: it applies the same reading to edges and to sampling. Its parts:
 
-- **Values.** The four values of §2.1. Error is an Unknown whose cause is a driver conflict: where an Unknown and an
-  Error meet, the result is Unknown. Decided (P5.28, 2026-11-03): Error is a tag on Unknown, not a fourth value of the
-  algebra; the exporters and the colours read the tag.
-- **Functions.** Every kernel and memory sample outputs the value that every completion of its Unknown and Error inputs
-  agrees on; where they disagree, Unknown if an Unknown decides it, else Error (§2.3). No input is special: an unconnected input reads its port's default. The
-  gates' closed forms (a dominating level, parity) are the same function. This replaces the clause of §2.2 that an
-  unconnected Unknown default outputs Unknown.
+- **Values.** The three values of §2.1 and a tag. An Unknown carries the tag Error when its cause is a driver conflict
+  (P5.28, decided 2026-11-03: Error is a tag, not a fourth value of the algebra). Wherever the spec says Error, it means
+  an Unknown carrying the tag. The exporters and the colours read the tag. The tag on a result is set by the rule of §7
+  (P5.36, open).
+- **Functions.** Every kernel and memory sample outputs the value that every completion of its Unknown inputs (tagged
+  or not) agrees on; where they disagree, the result is Unknown, tagged as §7 sets (§2.3). No input is special: an
+  unconnected input reads its port's default. The gates' closed forms (a dominating level, parity) are the same
+  function. This replaces the clause of §2.2 that an unconnected Unknown default outputs Unknown.
 - **Events and sampling.** A clock edge is read like an input: a flip-flop samples in each reading in which its clock
   rises, and where the samples disagree on the stored value, it stores Unknown. A clock that goes Unknown then Active
   is one such case, as is data that changes in the edge's round (§2.6, the same rule). Decided (P5.30, 2026-11-03): the
@@ -115,9 +116,9 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 
 ### 2.1 Values and time
 
-- Four values, one byte each: Inactive, Active, Unknown and Error. In their order Unknown is below the two levels and
-  Error, which are unordered among themselves (the flat order): an input lowered to Unknown may lower an output to
-  Unknown, never move it to another value.
+- Three values and a tag, one byte each in storage: Inactive, Active and Unknown, where an Unknown may carry the tag
+  Error (§2.0). In their order Unknown is below the two levels (the flat order): an input lowered to Unknown may lower
+  an output to Unknown, never move it to another value. A tag changes no order.
 - Time is simulated nanoseconds in temporal mode. In functional mode every delay is zero, and the clocks and the user's
   changes run on wall time. An instant is one time, settled in rounds.
 
@@ -125,9 +126,8 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 
 - One node per element that computes: logic, memory, sources and clocks. A junction, an IC pin and a wireless Tx or Rx
   alias the slot that drives them, inside loops too, and cost no time; ICs are flattened into their nodes.
-- An input nothing drives reads its port's default, and a combinational node with such an input whose default is
-  Unknown outputs Unknown. A loop of aliases with no node in it reads Unknown. (Proposed for change by §2.0 and P5.D22:
-  the node reads the default as §2.3 reads any input, so a dominating level decides the gate.)
+- An input nothing drives reads its port's default, and a combinational node reads that default as §2.3 reads any
+  input, so a dominating level decides the gate (P5.D22). A loop of aliases with no node in it reads Unknown.
 - A net with more than one driver reads Error and warns once: two wires into an input, a label on more than one Tx in
   a scope, or an Rx that a wire also reaches.
 - Wireless labels resolve once per scope (the top level and each IC instance), after the IC boundaries are mapped: an
@@ -138,8 +138,8 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 ### 2.3 What each node computes
 
 - Every kernel and every memory sample reads an Unknown or Error input both as Inactive and as Active, and outputs what
-  every reading agrees on; where the readings disagree, Unknown if a reading is Unknown or an Unknown input decides it,
-  else Error (IEEE 1164 ranks Unknown first). Mux, Demux, truth tables and memory samples read both ways explicitly;
+  every reading agrees on; where the readings disagree, the result is Unknown, tagged as §2.0 and §7 set (IEEE 1164
+  ranks Unknown first). Mux, Demux, truth tables and memory samples read both ways explicitly;
   the gates keep closed forms (a dominating value, parity) that give the same result.
 - So every kernel is monotone in the flat order, with one exception the edge rule makes: a flip-flop's clock kept at
   Unknown has no edge.
@@ -876,6 +876,18 @@ user's choice between workable options).
   makes the change; CLAUDE.md's "No setup/hold constraints" line is amended in its own commit to say that such a change
   is a violation, while no margin is modelled otherwise. It ships with the code on this branch (P5.32), as the fixes
   stay in plan 5 by the user's ruling of 2026-11-03.
+- **Open ruling (P5.36): the tag of a result with two causes** (§2.0, §2.3). The value is Unknown in every such case;
+  the open question is the tag. A deciding input is an Unknown whose reading as Active or as Inactive changes the
+  result; an Error that does not decide (AND of an Error and an Inactive) gives Inactive, untagged. Options:
+  1. **Unknown first (recommended).** The result carries Error only if every deciding Unknown input carries it. An Error
+     with an Active gives Error; an Error with a plain Unknown gives a plain Unknown. This keeps the ranking the user
+     chose for decision 1 (Unknown first). Cost: a conflict is hidden behind another unknown.
+  2. **Error first.** The result carries Error if any deciding input carries it. Pro: a conflict shows wherever it
+     reaches downstream, the diagnostic reading of master's Error. Con: inside the tag, it reverses the ranking of
+     decision 1.
+  3. **The tag ends at its source.** A gate's output is always a plain Unknown, and only the element that produces the
+     conflict shows Error. Pro: no combination rule. Con: the exporters and the colours lose the conflict downstream.
+  Until this is ruled, the spec states the value and not the tag; P5.31 (the spec amendment) waits on it.
 
 ## 8. Risks
 
