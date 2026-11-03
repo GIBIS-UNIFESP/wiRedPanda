@@ -13,6 +13,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <QScopeGuard>
 #include <QThread>
 
 #include "App/Core/Application.h"
@@ -142,12 +143,23 @@ void ICRegistry::onFileChanged(const QString &filePath)
             watchAbsent(filePath);
         }
 
-        // The instances of the file reload, and so do the instances of the files that nest it
-        const QStringList nesting = filesNesting(filePath);
-        if (!findICsByFile(filePath).isEmpty() || nesting.isEmpty()) {
-            reloadFile(filePath);
+        // A file gone keeps the hash it was last read with, so a copy saved while it stays gone keeps that hash
+        if (!QFileInfo::exists(filePath)) {
+            const auto lastRead = m_fileCache.constFind(filePath);
+            if (lastRead != m_fileCache.constEnd() && !lastRead.value().isEmpty()) {
+                m_goneFileHashes.insert(QFileInfo(filePath).absoluteFilePath(), ICLoader::fileHash(lastRead.value()));
+            }
         }
-        for (const auto &file : nesting) {
+
+        // The change is real, so the cache gives up the reported file's bytes even when only the files nesting it reload:
+        // it then holds what the instances read, and a later report of these bytes, or a change back, is told apart
+        invalidate(filePath);
+        const auto recache = qScopeGuard([this, &filePath] {
+            if (QFileInfo::exists(filePath)) {
+                watchFile(filePath);
+            }
+        });
+        for (const auto &file : filesToReload(filePath)) {
             reloadFile(file);
         }
     });
@@ -169,10 +181,33 @@ QStringList ICRegistry::filesNesting(const QString &filePath) const
     return files;
 }
 
+QStringList ICRegistry::filesToReload(const QString &filePath) const
+{
+    // The instances of the file reload, and so do the instances of the files that nest it
+    QStringList files;
+    const QStringList nesting = filesNesting(filePath);
+    if (!findICsByFile(filePath).isEmpty() || nesting.isEmpty()) {
+        files.append(filePath);
+    }
+    files.append(nesting);
+    files.removeDuplicates();
+    return files;
+}
+
+QByteArray ICRegistry::savedHashOfGoneFile(const QString &filePath) const
+{
+    return m_goneFileHashes.value(QFileInfo(filePath).absoluteFilePath());
+}
+
 void ICRegistry::reloadFile(const QString &filePath)
 {
     // Forget the file's cached bytes, so the next read is from disk
     invalidate(filePath);
+
+    // A file back on disk is read again, so its hash is the one it reads now, not the one the copy was saved with
+    if (QFileInfo::exists(filePath)) {
+        m_goneFileHashes.remove(QFileInfo(filePath).absoluteFilePath());
+    }
 
     // Re-add the watch (some OS remove it after a file change event)
     if (!m_fileWatcher.files().contains(filePath) && QFileInfo::exists(filePath)) {
@@ -226,6 +261,8 @@ void ICRegistry::reloadFile(const QString &filePath)
 
 void ICRegistry::reloadChangedFileCopies(const QMap<QString, QByteArray> &copies, const QString &contextDir)
 {
+    // The changed files reload together, so a file that nests two of them reloads once
+    QStringList reloads;
     for (auto it = copies.cbegin(); it != copies.cend(); ++it) {
         QByteArray savedHash;
         QByteArray savedBytes;
@@ -233,12 +270,28 @@ void ICRegistry::reloadChangedFileCopies(const QMap<QString, QByteArray> &copies
             continue;
         }
         const QString path = QFileInfo(ExternalFilePath::resolve(it.key(), contextDir)).absoluteFilePath();
-        // A file that is gone keeps its copy, and one unchanged since the save is the copy's own definition
+        // A file that is gone keeps its copy, and a save writes the hash it was saved with back; one unchanged since
+        // the save is the copy's own definition
         QFile file(path);
-        if (!file.open(QIODevice::ReadOnly) || ICLoader::fileHash(file.readAll()) == savedHash) {
+        if (!file.open(QIODevice::ReadOnly)) {
+            m_goneFileHashes.insert(path, savedHash);
             continue;
         }
-        reloadFile(path);
+        if (ICLoader::fileHash(file.readAll()) == savedHash) {
+            continue;
+        }
+        reloads.append(filesToReload(path));
+    }
+    reloads.removeDuplicates();
+    for (const auto &file : std::as_const(reloads)) {
+        // A changed file that no longer reads keeps its copy: reloadFile() rolls its instances back to it, and the
+        // document still opens with what it saved
+        try {
+            reloadFile(file);
+        } catch (const std::exception &e) {
+            qCWarning(zero) << "open: changed IC file" << file << "kept as its document's copy, it does not read:"
+                            << e.what();
+        }
     }
 }
 

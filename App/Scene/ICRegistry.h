@@ -118,9 +118,13 @@ public:
     static void rollbackCaptured(const QList<Element *> &elements, const QByteArray &snapshot, Scene *scene,
                                  const QByteArray &blob);
 
-    /// Reloads each file-backed IC whose file a document's copy shows changed on disk, as a
+    /// Reloads each file-backed IC whose file a document's copy shows changed on disk, and the files nesting it, as a
     /// change in the session does, so the undo of the reload returns to the copy. A file gone or unchanged keeps its copy.
     void reloadChangedFileCopies(const QMap<QString, QByteArray> &copies, const QString &contextDir);
+
+    /// Returns the hash of \a filePath while it stays gone: the hash it was last read with, or the one its copy was
+    /// saved with when the document opened without it. Empty when neither is known.
+    QByteArray savedHashOfGoneFile(const QString &filePath) const;
 
 signals:
     /// Emitted when an IC definition file changes on disk, after the IC instances built from it are reloaded.
@@ -144,6 +148,10 @@ private:
 
     /// Returns the files of the scene's IC instances whose circuits nest \a filePath, other than \a filePath itself.
     QStringList filesNesting(const QString &filePath) const;
+
+    /// Returns the files to reload after \a filePath changed: its own when it has instances (or nothing nests it), and
+    /// the files that nest it, each once.
+    QStringList filesToReload(const QString &filePath) const;
 
     /// Maximum recursion depth for makeBlobSelfContained()'s dependency walk. Cycle detection via
     /// its \c visited set alone doesn't bound a long, non-cyclic chain of distinct legitimate
@@ -173,6 +181,7 @@ private:
     Scene *m_scene;                          ///< Owning scene.
     QMap<QString, QByteArray> m_fileCache;   ///< Cached file reads for file-backed ICs (path → bytes).
     QSet<QString> m_absentFiles;             ///< Watched IC files that are deleted; their directories are watched for their return.
+    QMap<QString, QByteArray> m_goneFileHashes; ///< Saved hash of each copy whose file was gone (path → hash).
     QMap<QString, QByteArray> m_blobs;       ///< Embedded IC blob storage (name → .panda bytes).
     QFileSystemWatcher m_fileWatcher;        ///< Watches IC source files for external modifications.
 };

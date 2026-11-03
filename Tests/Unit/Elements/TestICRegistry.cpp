@@ -14,6 +14,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QRectF>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QUndoCommand>
@@ -24,6 +25,7 @@
 #include "App/Element/ElementFactory.h"
 #include "App/Element/IC.h"
 #include "App/Element/ICDefinition.h"
+#include "App/Element/ICLoader.h"
 #include "App/Element/ICLoader.h"
 #include "App/Element/ICPreviewCache.h"
 #include "App/IO/Serialization.h"
@@ -916,6 +918,32 @@ IC *addFileIC(CircuitBuilder &builder, const QString &path, const QString &conte
     builder.addElement(ic);
     return ic;
 }
+
+// Saves to \a outerPath a circuit that nests the file \a leafPath, with one input switch wired to its second input.
+void saveNestingFile(const QString &contextDir, const QString &leafPath, const QString &outerPath)
+{
+    WorkSpace nester;
+    nester.scene()->setContextDir(contextDir);
+    CircuitBuilder builder(nester.scene());
+    IC *nested = addFileIC(builder, leafPath, contextDir);
+    auto *outerSwitch = ElementFactory::buildElement(ElementType::InputSwitch);
+    auto *outerLed = ElementFactory::buildElement(ElementType::Led);
+    builder.add(outerSwitch, outerLed);
+    builder.connect(outerSwitch, 0, nested, 1);
+    builder.connect(nested, 1, outerLed, 0);
+    QVERIFY(nester.save(outerPath) == WorkSpace::SaveOutcome::Saved);
+}
+
+// Returns the first IC inside \a ic, or nothing when it holds none.
+IC *innerICOf(const IC *ic)
+{
+    for (auto *elm : ic->internalElements()) {
+        if (elm->elementType() == ElementType::IC) {
+            return static_cast<IC *>(elm);
+        }
+    }
+    return nullptr;
+}
 } // namespace
 
 void TestICRegistry::testIdenticalRewriteAddsNoUndoStep()
@@ -1565,6 +1593,118 @@ void TestICRegistry::testReopenChangedFileReloadsWithAnUndo()
     QCOMPARE(reopenedIC->inputSize(), 1);
 }
 
+void TestICRegistry::testOldFormatNestedFileGoneOpensFromTheCopy()
+{
+    // box.panda (2.3.3) holds jkflipflop, which nests dflipflop in the old format. The document keeps copies of both,
+    // so a nested file gone from disk does not fail the open: the copy stands for it, as it does for a newer file
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QDir fixtures(TestUtils::backwardCompatibilityDir());
+    for (const QString &name : {QStringLiteral("box.panda"), QStringLiteral("dflipflop.panda"),
+                                QStringLiteral("jkflipflop.panda"), QStringLiteral("input.panda"),
+                                QStringLiteral("display-3bits.panda"), QStringLiteral("display-4bits.panda")}) {
+        QVERIFY(QFile::copy(fixtures.filePath(QStringLiteral("v2.3.3/%1").arg(name)), dir.filePath(name)));
+    }
+
+    WorkSpace opened;
+    opened.scene()->setContextDir(dir.path());
+    opened.load(dir.filePath("box.panda"));
+    const QString docPath = dir.filePath("doc.panda");
+    QCOMPARE(opened.save(docPath), WorkSpace::SaveOutcome::Saved);
+    QVERIFY(QFile::remove(dir.filePath("dflipflop.panda")));
+
+    const auto portCounts = [](WorkSpace &workspace) {
+        QList<int> counts;
+        for (auto *elm : workspace.scene()->elements()) {
+            if (elm->elementType() == ElementType::IC) {
+                const auto *ic = static_cast<IC *>(elm);
+                counts.append(ic->inputSize());
+                counts.append(ic->outputSize());
+            }
+        }
+        return counts;
+    };
+    QVERIFY(!portCounts(opened).isEmpty());
+
+    WorkSpace reopened;
+    QVERIFY_THROWS_NO_EXCEPTION(reopened.load(docPath));
+    QCOMPARE(portCounts(reopened), portCounts(opened));
+}
+
+void TestICRegistry::testUndoOfAnEditKeepsTheCircuitWhenTheFileCannotBeRead()
+{
+    // A label edit of a file-backed IC, and then its file is there but cannot be read. The undo of the edit gives the
+    // label back: the snapshot holds the bytes the IC read, so the undo does not need the file
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("unread_label.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    auto *ic = new IC();
+    ic->loadFile(path, dir.path());
+    builder.addElement(ic);
+    const QString before = ic->label();
+
+    QByteArray oldData;
+    {
+        QDataStream stream(&oldData, QIODevice::WriteOnly);
+        Serialization::writePandaHeader(stream);
+        ic->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    }
+    ic->setLabel("EDITED");
+    scene->receiveCommand(new UpdateCommand({ic}, oldData, scene));
+    QCOMPARE(ic->label(), QStringLiteral("EDITED"));
+
+    // The file stays where it is and cannot be read; the watcher reports it, which drops the cached bytes
+    QVERIFY(QFile::setPermissions(path, QFileDevice::WriteOwner));
+    const auto restoreReadable = qScopeGuard([&] {
+        QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    });
+    QFile probeRead(path);
+    if (probeRead.open(QIODevice::ReadOnly)) {
+        QSKIP("this user reads the file whatever its permissions, so it cannot be unreadable here");
+    }
+    reportChanged(scene->icRegistry(), path);
+
+    scene->undoStack()->undo();
+    QCOMPARE(ic->label(), before);
+}
+
+void TestICRegistry::testReopenUnreadableChangedFileKeepsTheCopy()
+{
+    // A document saved with a file-backed IC, and the file changed on disk to bytes that do not read before the
+    // document is opened: the document still opens, and its IC keeps the copy's two inputs.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("open_unreadable.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    addFileIC(builder, path, dir.path());
+
+    const QString savedPath = dir.filePath("open_unreadable_doc.panda");
+    QCOMPARE(workspace.save(savedPath), WorkSpace::SaveOutcome::Saved);
+    rewriteLater(path, [&] { writeBytes(path, QByteArray("not a circuit at all")); });
+
+    WorkSpace reopened;
+    QVERIFY_THROWS_NO_EXCEPTION(reopened.load(savedPath));
+    IC *reopenedIC = nullptr;
+    for (auto *elm : reopened.scene()->elements()) {
+        if (elm->elementType() == ElementType::IC) {
+            reopenedIC = static_cast<IC *>(elm);
+        }
+    }
+    QVERIFY(reopenedIC);
+    QCOMPARE(reopenedIC->inputSize(), 2);
+}
+
 void TestICRegistry::testReopenMissingFileKeepsTheCopy()
 {
     // A document saved with a file-backed IC, and the file deleted before the document is opened: the document's copy
@@ -1790,6 +1930,73 @@ void TestICRegistry::testCopyHashIsTheFileAsTheRegistryRead()
     QVERIFY(reopened.scene()->undoStack()->canUndo());
 }
 
+void TestICRegistry::testSavedWithoutEditKeepsTheHashOfAMissingFile()
+{
+    // A document opened with its IC file gone, saved with no edit: its copy keeps the hash it was saved with, so the
+    // file's return unchanged reopens with no reload and no undo step
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("hash_missing.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    addFileIC(builder, path, dir.path());
+    const QString firstPath = dir.filePath("hash_missing_first.panda");
+    QCOMPARE(workspace.save(firstPath), WorkSpace::SaveOutcome::Saved);
+    QVERIFY(QFile::remove(path));
+
+    WorkSpace opened;
+    opened.load(firstPath);
+    const QString secondPath = dir.filePath("hash_missing_second.panda");
+    QCOMPARE(opened.save(secondPath), WorkSpace::SaveOutcome::Saved);
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace again;
+    again.load(secondPath);
+    QVERIFY(!again.scene()->undoStack()->canUndo());
+}
+
+void TestICRegistry::testSavedAfterTheFileIsDeletedKeepsItsHash()
+{
+    // A file deleted during the session, and saved while it stays gone, keeps the hash it was last read with: the copy
+    // is not saved with an empty hash
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("deleted_session.panda");
+    saveSwitchesToLeds(path, 2);
+    QFile original(path);
+    QVERIFY(original.open(QIODevice::ReadOnly));
+    const QByteArray originalBytes = original.readAll();
+    original.close();
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    addFileIC(builder, path, dir.path());
+
+    QVERIFY(QFile::remove(path));
+    reportChanged(scene->icRegistry(), path);
+
+    const QString savedPath = dir.filePath("deleted_session_doc.panda");
+    QCOMPARE(workspace.save(savedPath), WorkSpace::SaveOutcome::Saved);
+
+    QFile saved(savedPath);
+    QVERIFY(saved.open(QIODevice::ReadOnly));
+    QByteArray savedBytes = saved.readAll();
+    QDataStream savedStream(&savedBytes, QIODevice::ReadOnly);
+    const QMap<QString, QByteArray> copies =
+        Serialization::deserializeFileCopies(Serialization::readPreamble(savedStream).metadata);
+    QVERIFY(copies.contains("deleted_session.panda"));
+    QByteArray hash;
+    QByteArray copied;
+    QVERIFY(ICLoader::unpackFileCopy(copies.value("deleted_session.panda"), hash, copied));
+    QCOMPARE(hash, ICLoader::fileHash(originalBytes));
+}
+
 void TestICRegistry::testSaveWithoutUndoReopensTheNewDefinition()
 {
     // The control: a reload not undone is saved as the file's definition, and reopens as the file has it.
@@ -2001,6 +2208,241 @@ void TestICRegistry::testUndoOfANestedFilesReloadRestoresIt()
     scene->undoStack()->undo();
     QVERIFY(innerOf(outer));
     QCOMPARE(innerOf(outer)->inputSize(), 2);
+}
+
+void TestICRegistry::testNestedFileReportedTwiceReloadsOnce()
+{
+    // A second report of one save of a nested file changes nothing: the outer instance reloads once, as one undo step,
+    // whose undo returns the inner IC to the definition it had
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_twice_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_twice_outer.panda");
+    saveNestingFile(dir.path(), leafPath, outerPath);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *outer = addFileIC(builder, outerPath, dir.path());
+    const int steps = scene->undoStack()->count();
+
+    saveSwitchesToLeds(leafPath, 1);
+    reportChanged(scene->icRegistry(), leafPath);
+    reportChanged(scene->icRegistry(), leafPath);
+    QCOMPARE(scene->undoStack()->count(), steps + 1);
+    QVERIFY(innerICOf(outer));
+    QCOMPARE(innerICOf(outer)->inputSize(), 1);
+
+    scene->undoStack()->undo();
+    QVERIFY(innerICOf(outer));
+    QCOMPARE(innerICOf(outer)->inputSize(), 2);
+}
+
+void TestICRegistry::testNestedFileChangedBackReloads()
+{
+    // A nested file changed and then changed back: the second change reloads too, so the inner IC is the file's again
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_back_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_back_outer.panda");
+    saveNestingFile(dir.path(), leafPath, outerPath);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *outer = addFileIC(builder, outerPath, dir.path());
+
+    saveSwitchesToLeds(leafPath, 1);
+    reportChanged(scene->icRegistry(), leafPath);
+    QVERIFY(innerICOf(outer));
+    QCOMPARE(innerICOf(outer)->inputSize(), 1);
+
+    saveSwitchesToLeds(leafPath, 2);
+    reportChanged(scene->icRegistry(), leafPath);
+    QVERIFY(innerICOf(outer));
+    QCOMPARE(innerICOf(outer)->inputSize(), 2);
+}
+
+void TestICRegistry::testReopenAfterANestedReloadKeepsItsDefinition()
+{
+    // A nested file's reload, saved and reopened with the file as it is, needs no reload on opening; the same after the
+    // reload's undo keeps the definition the undo restored, as an own file's does
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_reopen_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_reopen_outer.panda");
+    saveNestingFile(dir.path(), leafPath, outerPath);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    addFileIC(builder, outerPath, dir.path());
+    saveSwitchesToLeds(leafPath, 1);
+    reportChanged(scene->icRegistry(), leafPath);
+
+    const auto reopen = [&](const QString &savedPath) {
+        WorkSpace reopened;
+        reopened.load(savedPath);
+        IC *reopenedIC = nullptr;
+        for (auto *elm : reopened.scene()->elements()) {
+            if (elm->elementType() == ElementType::IC) {
+                reopenedIC = static_cast<IC *>(elm);
+            }
+        }
+        const IC *inner = reopenedIC ? innerICOf(reopenedIC) : nullptr;
+        return std::pair(inner ? inner->inputSize() : -1, reopened.scene()->undoStack()->canUndo());
+    };
+
+    const QString reloadedPath = dir.filePath("nest_reopen_reloaded.panda");
+    QCOMPARE(workspace.save(reloadedPath), WorkSpace::SaveOutcome::Saved);
+    QCOMPARE(reopen(reloadedPath), std::pair(1, false));
+
+    scene->undoStack()->undo();
+    const QString undonePath = dir.filePath("nest_reopen_undone.panda");
+    QCOMPARE(workspace.save(undonePath), WorkSpace::SaveOutcome::Saved);
+    QCOMPARE(reopen(undonePath), std::pair(2, false));
+}
+
+void TestICRegistry::testNestedFileIsCopiedInTheDocument()
+{
+    // The document keeps a copy of the file its IC nests as well, under the nested file's own name
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_copy_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_copy_outer.panda");
+    saveNestingFile(dir.path(), leafPath, outerPath);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    addFileIC(builder, outerPath, dir.path());
+
+    const QString savedPath = dir.filePath("nest_copy_doc.panda");
+    QCOMPARE(workspace.save(savedPath), WorkSpace::SaveOutcome::Saved);
+
+    QFile saved(savedPath);
+    QVERIFY(saved.open(QIODevice::ReadOnly));
+    QByteArray savedBytes = saved.readAll();
+    QDataStream savedStream(&savedBytes, QIODevice::ReadOnly);
+    const QMap<QString, QVariant> metadata = Serialization::readPreamble(savedStream).metadata;
+    QCOMPARE(Serialization::deserializeFileCopies(metadata).keys(),
+             (QList<QString>{"nest_copy_leaf.panda", "nest_copy_outer.panda"}));
+}
+
+void TestICRegistry::testNestedFileGoneKeepsItsCopy()
+{
+    // The nested file is deleted before the document is opened: the copy of it is the definition the outer IC's circuit
+    // loads, so the document opens with the circuit it had, and the inner IC keeps its link to the file
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_gone_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_gone_outer.panda");
+    saveNestingFile(dir.path(), leafPath, outerPath);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    addFileIC(builder, outerPath, dir.path());
+
+    const QString savedPath = dir.filePath("nest_gone_doc.panda");
+    QCOMPARE(workspace.save(savedPath), WorkSpace::SaveOutcome::Saved);
+    QVERIFY(QFile::remove(leafPath));
+
+    WorkSpace reopened;
+    reopened.load(savedPath);
+    IC *reopenedIC = nullptr;
+    for (auto *elm : reopened.scene()->elements()) {
+        if (elm->elementType() == ElementType::IC) {
+            reopenedIC = static_cast<IC *>(elm);
+        }
+    }
+    QVERIFY(reopenedIC);
+    QVERIFY(innerICOf(reopenedIC));
+    QCOMPARE(innerICOf(reopenedIC)->inputSize(), 2);
+    QCOMPARE(innerICOf(reopenedIC)->file(), QFileInfo(leafPath).absoluteFilePath());
+    QVERIFY(!reopened.scene()->undoStack()->canUndo());
+}
+
+void TestICRegistry::testNestedFileChangedSinceSaveReloadsWithAnUndo()
+{
+    // The nested file changed on disk before the document is opened: the outer IC's circuit reloads it as one step, and
+    // the undo of that step returns the inner IC to the nested file the document kept
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_changed_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_changed_outer.panda");
+    saveNestingFile(dir.path(), leafPath, outerPath);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    addFileIC(builder, outerPath, dir.path());
+
+    const QString savedPath = dir.filePath("nest_changed_doc.panda");
+    QCOMPARE(workspace.save(savedPath), WorkSpace::SaveOutcome::Saved);
+    rewriteLater(leafPath, [&] { saveSwitchesToLeds(leafPath, 1); });
+
+    WorkSpace reopened;
+    reopened.load(savedPath);
+    IC *reopenedIC = nullptr;
+    for (auto *elm : reopened.scene()->elements()) {
+        if (elm->elementType() == ElementType::IC) {
+            reopenedIC = static_cast<IC *>(elm);
+        }
+    }
+    QVERIFY(reopenedIC);
+    QVERIFY(innerICOf(reopenedIC));
+    QCOMPARE(innerICOf(reopenedIC)->inputSize(), 1);
+    QVERIFY(reopened.scene()->undoStack()->canUndo());
+
+    reopened.scene()->undoStack()->undo();
+    QCOMPARE(innerICOf(reopenedIC)->inputSize(), 2);
+
+    reopened.scene()->undoStack()->redo();
+    QCOMPARE(innerICOf(reopenedIC)->inputSize(), 1);
+}
+
+void TestICRegistry::testNestedFileCopyRoundTripsByteForByte()
+{
+    // A document holding a nested file's copy reads back and saves again with the same bytes
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_round_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_round_outer.panda");
+    saveNestingFile(dir.path(), leafPath, outerPath);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    addFileIC(builder, outerPath, dir.path());
+
+    const QString firstPath = dir.filePath("nest_round_first.panda");
+    QCOMPARE(workspace.save(firstPath), WorkSpace::SaveOutcome::Saved);
+
+    WorkSpace reopened;
+    reopened.load(firstPath);
+    const QString secondPath = dir.filePath("nest_round_second.panda");
+    QCOMPARE(reopened.save(secondPath), WorkSpace::SaveOutcome::Saved);
+
+    QFile first(firstPath);
+    QFile second(secondPath);
+    QVERIFY(first.open(QIODevice::ReadOnly));
+    QVERIFY(second.open(QIODevice::ReadOnly));
+    QCOMPARE(second.readAll(), first.readAll());
 }
 
 void TestICRegistry::testEmbeddedICRedoRestoresTheBlobAndTheInstance()
