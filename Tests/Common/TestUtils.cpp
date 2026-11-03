@@ -629,12 +629,22 @@ QVector<DiffStep> generateDifferentialVectors(
     // (settles q=1) and a faithful gate-level export (settles q=0) resolve
     // oppositely. Pulse it HIGH then release so both begin the checked stimulus
     // from the same defined state; it stays inactive (LOW) for the random body.
+    // A synchronous reset (one gated into a D path) acts only on a clock edge, so
+    // the clock is pulsed while it is asserted; an asynchronous one ignores the edge.
     if (!asyncHighIdx.isEmpty()) {
         for (const int idx : asyncHighIdx) {
             switches[idx]->setParam(ParamId::On, true);               // assert reset/seed
         }
         settle();
         recordSetup();
+        if (clockIdx >= 0) {
+            switches[clockIdx]->setParam(ParamId::On, true);          // rising edge under reset
+            settle();
+            recordSetup();
+            switches[clockIdx]->setParam(ParamId::On, false);
+            settle();
+            recordSetup();
+        }
         for (const int idx : asyncHighIdx) {
             switches[idx]->setParam(ParamId::On, false);              // release; state now held
         }
