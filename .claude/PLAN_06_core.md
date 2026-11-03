@@ -130,8 +130,8 @@ From the registry's elements in ascending id, or from a given list in its order,
   indices, with four constant slots first, so an open input reads its default's constant slot with no branch; the
   power-on value of every slot (a source's level, a clock at its waveform's level at time 0 (P5.D36), a combinational output Unknown, memory at its power-on
   state); the elements that own the nodes; the successors, inverted from the inputs, deduplicated, in compressed sparse
-  rows; a flag per node for an open input whose default is Unknown, decided by the input's own wires, not by the value
-  it reads (a gate fed through a junction takes no shortcut);
+  rows, with no flag for an open input: every input reads its slot, an open one its default's constant, so a gate fed
+  through a junction and a gate with an open input are computed the same way (P5.D22, §2.0 of plan 5);
 - junctions, IC pins and wireless Tx and Rx as aliases, walked to the driving slot; a net with more than one driver
   reads Error and warns once, the warnings sorted; a loop of aliases with no node reads Unknown; wireless labels
   resolved once per scope (the top level and each IC instance), after the boundaries are mapped; an empty label joins no channel, and an Rx with no Tx in its scope reads its input's default and raises W3 once per build, sorted with the others (P5.D34);
@@ -159,7 +159,7 @@ nodes are compared with plan 5's reference, which flattens the same circuits its
 ### 2.4 The kernels
 
 Free functions over the netlist and an array of slot values, reading through slot indices without allocating:
-combinational kinds evaluate into an output buffer, the open-Unknown flag first; memory kinds keep a small state (the
+combinational kinds evaluate into an output buffer; memory kinds keep a small state (the
 stored Q and ~Q, the last control levels, whether the node is fresh), one function deciding whether to sample and one
 storing; sources give a constant's power-on value (an IC's constants have no element), an input's level read when
 asked, and a clock's timing from its frequency, phase and lock, with its level and next edge (both clamping a negative
@@ -391,12 +391,13 @@ One change moves the application onto the core, the old engine running until the
 | A clock pays owed edges one per tick, so a clock above 500 Hz runs slow | Dropped: every due edge runs at its own time |
 | A clock lagging over five seconds forces itself HIGH and restarts its phase | Dropped: no clock lags |
 | An unlocked clock pays the edges owed since its lock, one per tick | Dropped: an unlock drops the missed edges |
-| Memory samples the previous evaluation's inputs (zero setup time) | Already dropped by plan 5 (P5.30): data changing at an edge reads by plan 5's rules |
-| A non-level input writes Unknown into a memory element's published outputs, which its commit then overwrites, so `updateLogic()` called directly and a running simulation disagree | Already dropped by plan 5 (P5.32): non-levels read both ways, one answer on every path |
 | A rebuild keeps each clock's level and phase, and each kept element's outputs | Kept: plan 2's rebuild (P2.25) |
 | A resume after an edit made while paused shifts the clocks | Kept: running time, as plan 2 leaves it (P2.82) |
 | A connected input shows its wire, not its default | Kept: ports show the published slots |
 | The user's Restart starts every clock and output afresh | Kept as a power-on of the core, or dropped, by name: an open decision for the user, with a runner test either way |
+| Memory samples the previous evaluation's inputs (zero setup time) | Dropped: data changing at an edge reads by plan 5's rules |
+| An open input whose default is Unknown outputs Unknown before the kernel runs (the open-Unknown flag) | Dropped: an open input reads its default, as every input does (P5.D22, plan 5 §2.0) |
+| A non-level input writes Unknown into a memory element's published outputs, which its commit then overwrites, so `updateLogic()` called directly and a running simulation disagree | Dropped: non-levels read both ways, one answer on every path |
 
 - **Goldens:** plan 5's spec traces become the traces, `master`'s frozen ones and the causes file going with the old
   engine's trace test; every other golden that changes (the scene goldens that record a connected IC clock pin's
@@ -554,6 +555,13 @@ user's choice between workable options).
 - **No release between this plan's switch and plan 8's landing** (P6.32), plan 7 landing in between: until plan 8
   lands, the exporters follow the Tx and read `master`'s order and Unknown, where the simulator reads Error and its own
   rules; a release in between would ship that disagreement. Closed when plan 8 lands.
+- **The stamp of a user change** (P6.33): plan 5 §2.12 says the runner stamps each user change with the time it was
+  made, and does not say at what resolution. That resolution decides how often a click and a clock edge share an
+  instant in functional mode (P5.33). Decided by this plan's runner, then measured; the resolution goes in the spec
+  first if it is a rule.
+- **The Error tag's encoding in the status byte** (P6.34): the tag of plan 5's P5.28 (Unknown with a cause) needs a
+  bit or a second value in the one byte of §2.1. The choice keeps the size test and plan 1's payload goldens unchanged,
+  and the exporters read it when plan 8 lands.
 
 ## 7. Risks
 

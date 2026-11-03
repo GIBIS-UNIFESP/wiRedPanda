@@ -46,11 +46,15 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P6.28 | The measurement after the plan (§2.16) | todo | | Tick, rebuild, status gather and memory on the named fixtures, both modes, against `master`'s engine; sampling linear in the flip-flops on one clock |
 | P6.29 | Whether an IC's first reload in a scene always brings another definition (§6) | todo | | With plan 4's P4.9: what the core's node ranges do across it |
 | P6.30 | A tick's bound: one deadline for both modes (P6.D11); the worst single instants timed (§6) | todo | | Shown to fail: a functional tick on the ring of latches with pulsing inputs that runs past its deadline; a running time that runs ahead of a core behind it (the backlog grows); a lower round budget, if one instant stalls, goes into the spec first, and to the user |
-| P6.31 | What the user sees new: the reset source's picture and icon (§6) | todo | | Shown to the user before their slices are finished |
+| P6.31 | What the user sees new: the reset source's picture and icon, a display's and an LED's non-level (§6) | todo | | Shown to the user before their slices are finished |
 | P6.32 | No release between this plan's switch and plan 8's landing, plan 7 landing in between (§6) | carried (to plan 8's landing) | | Closed when plan 8 lands |
+| P6.33 | The stamp of a user change: its resolution, set by the runner, measured against P5.33 (§6) | todo | | Set before the runner's functional tick is timed; a rule goes into plan 5's spec first |
+| P6.34 | The Error tag's encoding in the status byte, with the size test and plan 1's payload goldens unchanged (§6, P5.28) | todo | | Chosen with §2.1's layout; checked by the size test and the goldens |
+| P6.35 | The open-input flag removed from the netlist (§2.3) and the kernels (§2.4): an open input reads its default's constant, checked against the reference's kernels on open Unknown defaults | todo | | Changed with plan 5's P5.32; the scene goldens with an open input beside a dominating level change and are named |
 
 ## Log
 
 - 2026-10-21: the plan file and this ledger written on `gpu-canvas`, every row `todo`.
 - 2026-10-21: P6.30's bound decided by the user ("go ahead"): one deadline for both modes, P6.D11; the row keeps the
   timing of the worst single instants.
+- 2026-11-03: Plan 6 amended for the single algebra: the open-input flag is dropped from the netlist and kernels (P6.35); the stamp of a user change (P6.33) and the Error tag's encoding (P6.34) are open rows. Plan 6 difference table gains the flag's row. Documentation only.
