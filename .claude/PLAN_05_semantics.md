@@ -77,6 +77,34 @@ The rules the branch arrived at after two corrections, stated here as plan 5 sta
 against its oracles (§4) before the spec states it. They hold in both modes: functional mode is the same rules with
 every delay zero and the clocks on wall time.
 
+### 2.0 One algebra (proposed, P5.D22; three rulings open, §7)
+
+Every node computes one function of its four-valued inputs, read both ways (§2.3). The gate tables, IEEE 1164's
+(AND, OR, NOT, XOR) and Kleene's strong three-valued logic are this function; Eichelberger's ternary simulation, which
+§2.7 uses, is its loop form. The standards that decide clock edges disagree (VHDL's `rising_edge` needs the previous
+level to be 0, so an X-to-1 clock is no edge; Verilog's `posedge` includes 0-to-X and X-to-1), so the spec states no
+one of them: it applies the same reading to edges and to sampling. Its parts:
+
+- **Values.** The four values of §2.1. Error is an Unknown whose cause is a driver conflict: where an Unknown and an
+  Error meet, the result is Unknown. Ruling 1: a fourth value, or a tag on Unknown.
+- **Functions.** Every kernel and memory sample outputs the value that every completion of its Unknown and Error inputs
+  agrees on; where they disagree, Unknown if an Unknown decides it, else Error (§2.3). No input is special: an unconnected input reads its port's default. The
+  gates' closed forms (a dominating level, parity) are the same function. This replaces the clause of §2.2 that an
+  unconnected Unknown default outputs Unknown.
+- **Events and sampling.** A clock edge is read like an input: a flip-flop samples in each reading in which its clock
+  rises, and where the samples disagree on the stored value, it stores Unknown. A clock that goes Unknown then Active
+  is one such case, as is data that changes in the edge's round (§2.6, the same rule). Ruling 3: the round case differs
+  from master, which samples the old data; this is the change the spec makes.
+- **Out of domain.** An input combination that the element's definition leaves undefined outputs Unknown: a JK from
+  Q = ~Q = 1, a flip-flop with S = R = 1, a select that addresses no input. A latch's S = R = 1 is defined by its gate
+  network (both outputs 0), so it is not out of domain.
+- **Primitives and gate constructions.** Where a primitive has a race-free gate-level construction, the primitive gives
+  the construction's result on every four-valued input; the reference checks this by building the netlist. Ruling 2:
+  whether this is a rule, or only a test that a primitive is checked against one.
+- **No blanket overrides.** No node fails as a whole because an input is Unknown or Error. The failed-input path of
+  `shouldFail` and the memory freeze on Unknown go; a memory node reads its inputs as every other node does. This is a
+  consequence of the rule above and is implemented only after the rulings.
+
 ### 2.1 Values and time
 
 - Four values, one byte each: Inactive, Active, Unknown and Error. In their order Unknown is below the two levels and
@@ -90,7 +118,8 @@ every delay zero and the clocks on wall time.
 - One node per element that computes: logic, memory, sources and clocks. A junction, an IC pin and a wireless Tx or Rx
   alias the slot that drives them, inside loops too, and cost no time; ICs are flattened into their nodes.
 - An input nothing drives reads its port's default, and a combinational node with such an input whose default is
-  Unknown outputs Unknown. A loop of aliases with no node in it reads Unknown.
+  Unknown outputs Unknown. A loop of aliases with no node in it reads Unknown. (Proposed for change by §2.0 and P5.D22:
+  the node reads the default as §2.3 reads any input, so a dominating level decides the gate.)
 - A net with more than one driver reads Error and warns once: two wires into an input, a label on more than one Tx in
   a scope, or an Rx that a wire also reaches.
 - Wireless labels resolve once per scope (the top level and each IC instance), after the IC boundaries are mapped: an
@@ -788,6 +817,12 @@ user's choice between workable options).
 - **P5.D21. A clock reaching a divergent Unknown may have seen an edge,** so its memory node stores Unknown (§2.10).
   Basis: the exact oracle with delays, run as a probe on the branch (its findings in `b28bb61ad` on `gpu-canvas`),
   found the core and the reference holding where the flip-flop may be 0 or 1 (§4.10); the user's "yes" of 2026-10-21.
+- **P5.D22. Proposed: one algebra, read both ways (§2.0).** Every node computes the function of its inputs that every
+  completion of its Unknown inputs agrees on; an open input reads its default; the out-of-domain combinations output
+  Unknown; no node fails as a whole. It extends P5.D6 to the open inputs of §2.2 and makes the two readings of an
+  uncertain edge the same rule as data. Basis: read (the gate tables of IEEE 1164 and Kleene's logic, and the
+  standards' disagreement on edges; nothing run). The user agreed to the single algebra on 2026-11-03; the three rulings
+  in §7 are open, and the code follows them, not this row.
 
 ## 7. Claims to check and open questions
 
@@ -813,6 +848,16 @@ user's choice between workable options).
   only the units that read a change is measured against the current one, slot by slot, before it replaces it.
 - **The reset source in the reference** (P5.27): its reading, its draws in the random circuits and its tests land with
   plan 6's element type; the spec states its rule now.
+- **Ruling 1 (P5.28): Error as a fourth value or a tag on Unknown** (§2.0). Recommended: a tag. The algebra is the same
+  either way; a tag keeps the exporters' `E` and the colours, and matches the standards, which have one unknown value.
+  Open: an AND of an Error and an Active is Error under §2.3 (no Unknown reading decides it). As a tag on Unknown it
+  would be Unknown. Which of the two it is decides the ruling. Master gives Error.
+- **Ruling 2 (P5.29): whether a primitive must match its gate construction** (§2.0). Recommended: yes, as a checked
+  rule where the construction is race-free. It settles the flip-flop's S = R = 1 by its construction, not by taste,
+  and decides the JK from Q = ~Q = 1 the same way where a race-free build exists. Open: what counts as race-free.
+- **Ruling 3 (P5.30): the round-sampling change from master** (§2.0, §2.6). Recommended: accept. Master samples the old
+  data in the edge's round; the rule gives Unknown where old and new differ, as a real flip-flop does on a setup
+  violation. Open: whether the change ships with plan 5 or plan 6's core.
 
 ## 8. Risks
 
