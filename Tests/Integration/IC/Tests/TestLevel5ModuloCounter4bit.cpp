@@ -22,6 +22,7 @@ struct ModuloCounter4bitFixture {
     std::unique_ptr<WorkSpace> workspace;
     IC *ic = nullptr;
     Element *clk = nullptr;
+    Element *resetIn = nullptr;
     Element *moduloIn[4] = {};
     Element *counterOut[4] = {};
     Element *overflowOut = nullptr;
@@ -33,12 +34,14 @@ struct ModuloCounter4bitFixture {
         CircuitBuilder builder(workspace->scene());
 
         clk = ElementFactory::buildElement(ElementType::InputSwitch);
-        builder.add(clk);
+        resetIn = ElementFactory::buildElement(ElementType::InputSwitch);
+        builder.add(clk, resetIn);
 
         ic = loadBuildingBlockIC("level5_modulo_counter_4bit.panda");
         builder.add(ic);
 
         builder.connect(clk, 0, ic, "Clock");
+        builder.connect(resetIn, 0, ic, "Reset");
 
         for (int i = 0; i < 4; ++i) {
             moduloIn[i] = ElementFactory::buildElement(ElementType::InputSwitch);
@@ -58,9 +61,12 @@ struct ModuloCounter4bitFixture {
 
     void resetCounter()
     {
-        clk->setOn(false);
+        // A synchronous clear: Reset high across one clock edge, since the counter reads Unknown from power-on
+        resetIn->setOn(true);
         sim->update();
         clockCycle(sim, clk);
+        resetIn->setOn(false);
+        sim->update();
     }
 
     TestUtils::Bits readValue()
@@ -131,6 +137,24 @@ void TestLevel5ModuloCounter4Bit::testModuloCounter()
 // wrap, and clear at every other count. Walk two full mod-5 periods and check
 // the invariant at each step — robust to the counter's warm-up offset since it
 // correlates Overflow against the actually-observed count.
+void TestLevel5ModuloCounter4Bit::testPowerOnUnknownUntilReset()
+{
+    // The counter has no reset until Reset is driven: from power-on it reads Unknown, and counting keeps it so
+    auto &f = *s_level5ModuloCounter4bit;
+
+    const int modulo = 5;
+    for (int i = 0; i < 4; ++i) {
+        f.moduloIn[i]->setOn((modulo >> i) & 1);
+    }
+    f.sim->update();
+    clockCycle(f.sim, f.clk);
+    clockCycle(f.sim, f.clk);
+    QVERIFY(!f.readValue().isLevel());
+
+    f.resetCounter();
+    QCOMPARE(f.readValue(), 0);
+}
+
 void TestLevel5ModuloCounter4Bit::testOverflow()
 {
     auto &f = *s_level5ModuloCounter4bit;
