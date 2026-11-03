@@ -17,4 +17,7 @@ private slots:
     void testLevelsMatchMaster();
     void testRuleIsMonotoneInTheFlatOrder();
     void testNonLevelsReadBothWays();
+    void testSelectLinesAreCountedByHand();
+    void testMemoryIsMonotoneOffTheKeptClock();
+    void testMemoryHoldsLoadsAndKeepsItsClock();
 };
