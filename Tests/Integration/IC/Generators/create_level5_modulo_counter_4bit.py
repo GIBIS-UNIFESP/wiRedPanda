@@ -5,7 +5,7 @@
 """
 Create 4-bit Modulo-N Counter IC
 
-Inputs: CLK (Clock), Modulo[0-3] (4-bit modulo value)
+Inputs: CLK (Clock), Modulo[0-3] (4-bit modulo value), Reset (synchronous)
 Outputs: Q[0-3] (4-bit count value), Overflow (pulse when count wraps)
 
 Architecture (built from level1_d_flip_flop ICs):
@@ -13,7 +13,7 @@ Architecture (built from level1_d_flip_flop ICs):
 - Increment logic (same carry chain as binary counter)
 - level3_comparator_4bit_equality IC compares NEXT value with modulo
 - When next_count == modulo, force D inputs to 0 (reset on next clock)
-- D[i] = inc[i] AND NOT(equal)
+- D[i] = inc[i] AND NOT(equal) AND NOT(Reset)
 
 Modulo Counter behavior (counts 0 to N-1, then wraps):
 - Counts 0, 1, 2, ..., N-1, 0, 1, ...
