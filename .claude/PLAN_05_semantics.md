@@ -96,7 +96,9 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
   rises, and where the samples disagree on the stored value, it stores Unknown. A clock that goes Unknown then Active
   is one such case, as is data that changes in the edge's round (§2.6, the same rule). Decided (P5.30, 2026-11-03): the
   round case is Unknown where the old and new data differ. Master samples the old data there; that is the change the
-  spec makes, and CLAUDE.md's "no setup/hold constraints" line changes with it.
+  spec makes, and CLAUDE.md's "no setup/hold constraints" line changes with it. In temporal mode "the edge's round" is
+  the instant of an exact coincidence of arrival times, so the rule detects exact coincidence only; a near miss within a
+  delay is accepted, as a zero-setup model accepts it (no setup window is modelled).
 - **Out of domain.** An input combination that the element's definition leaves undefined outputs Unknown: a JK from
   Q = ~Q = 1, a flip-flop with S = R = 1, a select that addresses no input. A latch's S = R = 1 is defined by its gate
   network (both outputs 0), so it is not out of domain.
@@ -104,7 +106,9 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
   its forbidden rows (an SR flip-flop with S = R = 1, a JK from Q = ~Q = 1 reached by a preset and a clear) output
   Unknown by declaration, not by any construction. Each primitive is checked against a gate-level construction on every
   valid row, one input changing at a time, by the reference; a construction is not required to agree on a forbidden
-  row, and a student's build may differ there. Ruling 2 (P5.29) settled this way on 2026-11-03.
+  row, and a student's build may differ there. Ruling 2 (P5.29) settled this way on 2026-11-03. The comparison is of
+  settled values: after each instant, not the timing of a publication (a construction's delay differs from its
+  primitive's, plan 6 §2.2) and not a transient a construction shows during a valid change.
 - **No blanket overrides.** No node fails as a whole because an input is Unknown or Error. The failed-input path of
   `shouldFail` and the memory freeze on Unknown go; a memory node reads its inputs as every other node does. This is a
   consequence of the rule above and is implemented only after the rulings.
@@ -193,7 +197,9 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
   between events, within a limit of its own; past that, or past four inputs that move at will (3^4 combinations), a
   fallback in which every changed input reads Unknown in A, and what A makes Unknown pulses. Each settle past the work
   limit is counted.
-- A ternary loop cannot oscillate: a ring that cannot settle settles at Unknown.
+- A zero-delay ternary loop cannot oscillate: a ring that cannot settle settles at Unknown. A loop through delayed nodes
+  is not zero-delay: it runs in time, and it can oscillate there. An Unknown ring stays Unknown in either mode, since
+  NOT of Unknown is Unknown.
 
 ### 2.8 Pulses and divergent Unknowns
 
