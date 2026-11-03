@@ -98,9 +98,11 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 - **Out of domain.** An input combination that the element's definition leaves undefined outputs Unknown: a JK from
   Q = ~Q = 1, a flip-flop with S = R = 1, a select that addresses no input. A latch's S = R = 1 is defined by its gate
   network (both outputs 0), so it is not out of domain.
-- **Primitives and gate constructions.** Where a primitive has a race-free gate-level construction, the primitive gives
-  the construction's result on every four-valued input; the reference checks this by building the netlist. Ruling 2:
-  whether this is a rule, or only a test that a primitive is checked against one.
+- **Primitives and gate constructions.** A primitive's table is its specification, as in the textbooks and datasheets:
+  its forbidden rows (an SR flip-flop with S = R = 1, a JK from Q = ~Q = 1 reached by a preset and a clear) output
+  Unknown by declaration, not by any construction. Each primitive is checked against a gate-level construction on every
+  valid row, one input changing at a time, by the reference; a construction is not required to agree on a forbidden
+  row, and a student's build may differ there. Ruling 2 (P5.29) settled this way on 2026-11-03.
 - **No blanket overrides.** No node fails as a whole because an input is Unknown or Error. The failed-input path of
   `shouldFail` and the memory freeze on Unknown go; a memory node reads its inputs as every other node does. This is a
   consequence of the rule above and is implemented only after the rulings.
@@ -852,9 +854,12 @@ user's choice between workable options).
   either way; a tag keeps the exporters' `E` and the colours, and matches the standards, which have one unknown value.
   Open: an AND of an Error and an Active is Error under §2.3 (no Unknown reading decides it). As a tag on Unknown it
   would be Unknown. Which of the two it is decides the ruling. Master gives Error.
-- **Ruling 2 (P5.29): whether a primitive must match its gate construction** (§2.0). Recommended: yes, as a checked
-  rule where the construction is race-free. It settles the flip-flop's S = R = 1 by its construction, not by taste,
-  and decides the JK from Q = ~Q = 1 the same way where a race-free build exists. Open: what counts as race-free.
+- **Ruling 2 (P5.29): whether a primitive must match its gate construction on every row** (§2.0). Decided on 2026-11-03,
+  the user's "yes": the table declares its forbidden rows (Unknown), and constructions are checked on the valid rows
+  only. Basis: read (the textbooks mark S = R = 1 as forbidden, the datasheets mark the JK's preset-and-clear state
+  indeterminate; a physical race depends on delays a zero-delay netlist does not have). The alternative, that every
+  row of a construction defines the primitive, was rejected because a forbidden row would then depend on which build
+  was written.
 - **Ruling 3 (P5.30): the round-sampling change from master** (§2.0, §2.6). Recommended: accept. Master samples the old
   data in the edge's round; the rule gives Unknown where old and new differ, as a real flip-flop does on a setup
   violation. Open: whether the change ships with plan 5 or plan 6's core.
