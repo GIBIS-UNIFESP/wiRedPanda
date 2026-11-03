@@ -53,9 +53,9 @@ private slots:
     void testDLatchUnknownInput();
     void testSRLatchUnknownInput();
 
-    // --- updateInputs vs updateInputsAllowUnknown ---
-    void testUpdateInputsBlocksUnknown();
-    void testUpdateInputsBlocksError();
-    void testUpdateInputsAllowUnknownPassesThrough();
-    void testUpdateInputsAllowUnknownBlocksNullPredecessor();
+    // --- inputs read both ways: no input fails its node ---
+    void testUnknownDataHoldsWithoutEdge();
+    void testErrorDataHoldsWithoutEdge();
+    void testDominantLevelBeatsUnknownInput();
+    void testOpenInputReadsItsDefault();
 };

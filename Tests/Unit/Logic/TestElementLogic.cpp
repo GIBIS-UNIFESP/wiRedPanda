@@ -436,8 +436,6 @@ void TestElementLogic::testSRFlipFlop_data()
 
     QTest::newRow("Q=1 (0,1,1,0)") << false << true << true << false << true << true << false << true << false;
     QTest::newRow("Q=1 (0,1,1,0) st1") << false << true << true << false << true << true << true << true << false;
-    QTest::newRow("Not permitted (0,1,1,1)") << false << true << true << true << true << true << false << true << true;
-    QTest::newRow("Not permitted (0,1,1,1) st1") << false << true << true << true << true << true << true << true << true;
 }
 
 void TestElementLogic::testSRFlipFlop()
@@ -484,6 +482,157 @@ void TestElementLogic::testSRFlipFlop()
 
     QCOMPARE(elm.outputValue(0), expectedQ ? Status::Active : Status::Inactive);
     QCOMPARE(elm.outputValue(1), expectedNotQ ? Status::Active : Status::Inactive);
+}
+
+void TestElementLogic::testSRFlipFlopNotPermittedIsUnknown()
+{
+    // S = R = 1 at a rising edge is out of domain (plan 5, §2.0): both outputs are Unknown
+    Element elm{ElementType::SRFlipFlop}; initElm(elm);
+    for (int port = 0; port < 5; ++port) {
+        elm.connectPredecessor(port, m_inputs.at(port), 0);
+    }
+    elm.updateLogic();
+
+    // The previous cycle: clock Inactive, S and R Active
+    m_inputs.at(0)->setOutputValue(true);
+    m_inputs.at(1)->setOutputValue(false);
+    m_inputs.at(2)->setOutputValue(true);
+    m_inputs.at(3)->setOutputValue(true);
+    m_inputs.at(4)->setOutputValue(true);
+    elm.updateLogic();
+
+    // The rising edge
+    m_inputs.at(1)->setOutputValue(true);
+    elm.updateLogic();
+
+    QCOMPARE(elm.outputValue(0), Status::Unknown);
+    QCOMPARE(elm.outputValue(1), Status::Unknown);
+}
+
+void TestElementLogic::testSRFlipFlopNotPermittedWithQHighIsUnknown()
+{
+    // The same edge with the stored Q high: an earlier set stores Q = 1, then S = R = 1 at the next rising edge
+    Element elm{ElementType::SRFlipFlop}; initElm(elm);
+    for (int port = 0; port < 5; ++port) {
+        elm.connectPredecessor(port, m_inputs.at(port), 0);
+    }
+    elm.updateLogic();
+
+    // Set: clock Inactive, S Active, R Inactive, then the rising edge
+    m_inputs.at(0)->setOutputValue(true);
+    m_inputs.at(1)->setOutputValue(false);
+    m_inputs.at(2)->setOutputValue(false);
+    m_inputs.at(3)->setOutputValue(true);
+    m_inputs.at(4)->setOutputValue(true);
+    elm.updateLogic();
+    m_inputs.at(1)->setOutputValue(true);
+    elm.updateLogic();
+    QCOMPARE(elm.outputValue(0), Status::Active);
+
+    // Clock Inactive, S and R Active, then the rising edge: out of domain, with Q high
+    m_inputs.at(1)->setOutputValue(false);
+    m_inputs.at(2)->setOutputValue(true);
+    elm.updateLogic();
+    m_inputs.at(1)->setOutputValue(true);
+    elm.updateLogic();
+
+    QCOMPARE(elm.outputValue(0), Status::Unknown);
+    QCOMPARE(elm.outputValue(1), Status::Unknown);
+}
+
+void TestElementLogic::testTFlipFlopToggleFromQAndNotQHighIsUnknown()
+{
+    // A preset and a clear held low together store Q = ~Q = 1, out of domain (§2.0). A toggle at the next rise is then
+    // Unknown, where the flip-flop would otherwise store 00 and the following rise 11
+    Element elm{ElementType::TFlipFlop}; initElm(elm);
+    for (int port = 0; port < 4; ++port) {
+        elm.connectPredecessor(port, m_inputs.at(port), 0);
+    }
+    m_inputs.at(0)->setOutputValue(true);   // toggle
+    m_inputs.at(1)->setOutputValue(false);  // clock
+    m_inputs.at(2)->setOutputValue(false);  // ~Preset
+    m_inputs.at(3)->setOutputValue(false);  // ~Clear
+    elm.updateLogic();
+    QCOMPARE(elm.outputValue(0), Status::Active);
+    QCOMPARE(elm.outputValue(1), Status::Active);
+
+    // Both overrides released, the clock still low: the stored Q = ~Q = 1 holds
+    m_inputs.at(2)->setOutputValue(true);
+    m_inputs.at(3)->setOutputValue(true);
+    elm.updateLogic();
+
+    // The rising edge with the toggle high
+    m_inputs.at(1)->setOutputValue(true);
+    elm.updateLogic();
+
+    QCOMPARE(elm.outputValue(0), Status::Unknown);
+    QCOMPARE(elm.outputValue(1), Status::Unknown);
+}
+
+void TestElementLogic::testToggleChangeAtEdgeReadsUnknown()
+{
+    // The toggle changes in the update the clock rises: the old toggle holds the stored Unknown, the new one toggles
+    // it, and the readings differ, so the flip-flop stores Unknown (plan 5, §2.6)
+    Element elm{ElementType::TFlipFlop}; initElm(elm);
+    for (int port = 0; port < 4; ++port) {
+        elm.connectPredecessor(port, m_inputs.at(port), 0);
+    }
+    m_inputs.at(0)->setOutputValue(false);  // toggle
+    m_inputs.at(1)->setOutputValue(false);  // clock
+    m_inputs.at(2)->setOutputValue(true);   // ~Preset
+    m_inputs.at(3)->setOutputValue(true);   // ~Clear
+    elm.updateLogic();
+
+    m_inputs.at(0)->setOutputValue(true);
+    m_inputs.at(1)->setOutputValue(true);
+    elm.updateLogic();
+
+    QCOMPARE(elm.outputValue(0), Status::Unknown);
+    QCOMPARE(elm.outputValue(1), Status::Unknown);
+}
+
+void TestElementLogic::testJKDataChangeAtEdgeReadsUnknown()
+{
+    // J changes in the update the clock rises, with K held low: the old J holds the stored Unknown, the new J sets it
+    Element elm{ElementType::JKFlipFlop}; initElm(elm);
+    for (int port = 0; port < 5; ++port) {
+        elm.connectPredecessor(port, m_inputs.at(port), 0);
+    }
+    m_inputs.at(0)->setOutputValue(false);  // J
+    m_inputs.at(1)->setOutputValue(false);  // clock
+    m_inputs.at(2)->setOutputValue(false);  // K
+    m_inputs.at(3)->setOutputValue(true);   // ~Preset
+    m_inputs.at(4)->setOutputValue(true);   // ~Clear
+    elm.updateLogic();
+
+    m_inputs.at(0)->setOutputValue(true);
+    m_inputs.at(1)->setOutputValue(true);
+    elm.updateLogic();
+
+    QCOMPARE(elm.outputValue(0), Status::Unknown);
+    QCOMPARE(elm.outputValue(1), Status::Unknown);
+}
+
+void TestElementLogic::testSRDataChangeAtEdgeReadsUnknown()
+{
+    // S changes in the update the clock rises, with R held low: the old S holds the stored Unknown, the new S sets it
+    Element elm{ElementType::SRFlipFlop}; initElm(elm);
+    for (int port = 0; port < 5; ++port) {
+        elm.connectPredecessor(port, m_inputs.at(port), 0);
+    }
+    m_inputs.at(0)->setOutputValue(false);  // S
+    m_inputs.at(1)->setOutputValue(false);  // clock
+    m_inputs.at(2)->setOutputValue(false);  // R
+    m_inputs.at(3)->setOutputValue(true);   // ~Preset
+    m_inputs.at(4)->setOutputValue(true);   // ~Clear
+    elm.updateLogic();
+
+    m_inputs.at(0)->setOutputValue(true);
+    m_inputs.at(1)->setOutputValue(true);
+    elm.updateLogic();
+
+    QCOMPARE(elm.outputValue(0), Status::Unknown);
+    QCOMPARE(elm.outputValue(1), Status::Unknown);
 }
 
 void TestElementLogic::testTFlipFlop_data()

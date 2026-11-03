@@ -35,11 +35,11 @@ private slots:
     void testSRFlipFlopResetSimState();
     void testTFlipFlopResetSimState();
 
-    // A flip-flop's kernel history (Element::kernelState()): an edge latches the data of the evaluation before, the
-    // power-on history is its descriptor's, and a reset, a save and a restore carry it
-    void testDFlipFlopLatchesTheDBeforeTheEdge();
-    void testFirstEvaluationWithTheClockHighIsAnEdge_data();
-    void testFirstEvaluationWithTheClockHighIsAnEdge();
+    // A flip-flop's kernel history (Element::kernelState()): a fresh node (after a reset) takes its history from its
+    // inputs, and a save and a restore carry it
+    void testDFlipFlopDataChangingAtTheEdgeIsUnknown();
+    void testFirstEvaluationWithTheClockHighFabricatesNoEdge_data();
+    void testFirstEvaluationWithTheClockHighFabricatesNoEdge();
     void testFlipFlopHistoryFollowsResetSaveAndRestore();
 
     // A presenter draws the picture of the theme it is handed, never the current one's; the body is every theme's

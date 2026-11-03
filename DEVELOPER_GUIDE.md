@@ -672,9 +672,7 @@ struct ElementInfo<ElementType::And> {
 ```cpp
 void andGate(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     element.setOutputValue(StatusOps::statusAndAll(element.simInputs()));
 }
 
@@ -689,7 +687,7 @@ KernelLogic::Logic KernelLogic::of(const KernelKind kind)
 
 **What happens in `Element::updateLogic()`:** it runs `KernelLogic::of(descriptor.kernel)`, here `andGate()`:
 
-1. `simUpdateInputsAllowUnknown()` reads the current value from each connected predecessor's output port (or uses the port's default if unconnected). Returns `false` if a required input has no value — the element does nothing this cycle.
+1. `simUpdateInputs()` copies the current value of each connected predecessor's output port into the element, or the port's default if unconnected; an input with two drivers reads Error. It does not fail: the kernel reads the copies with `simInputs()`.
 2. `simInputs()` returns a `QVector<Status>` snapshot of all input values.
 3. `StatusOps::statusAndAll()` ANDs all inputs together using the four-state logic rules.
 4. `setOutputValue()` writes the result to output port 0. If the value changed, the element is flagged for downstream propagation.
@@ -737,7 +735,7 @@ void dFlipFlop(Element &element)
 
 Key differences from combinational gates:
 
-- Uses `simUpdateInputs()` (strict) instead of `simUpdateInputsAllowUnknown()`.
+- Reads its inputs with `simUpdateInputs()` like the gates, but reads Unknown and Error inputs both ways where its result depends on them (P5.36), rather than passing them through.
 - Keeps its last clock and data inputs across cycles for edge detection, in `Element::kernelState()`, which the base
   `resetSimState()`, `saveSimState()` and `restoreSimState()` reset, save and restore after the outputs.
 - Has its own port layout, from its descriptor's attributes (Clock pin at bottom-left, Preset at top, etc.).
@@ -808,12 +806,9 @@ All signals in wiRedPanda use four states, defined in `App/Core/Enums.h`:
 
 This matters for simulation correctness: a combinational gate can produce a determinate output even when some inputs are unconnected or unknown, which matches real-world digital logic behavior.
 
-### Strict vs. Permissive Input Updates
+### Reading Inputs
 
-Elements choose which input-reading strategy to use:
-
-- **`simUpdateInputsAllowUnknown()`** (permissive) — Used by combinational gates. Allows `Unknown`/`Error` through so domination rules can resolve them. Only fails if a port is truly unconnected with no default.
-- **`simUpdateInputs()`** (strict) — Used by sequential elements. Any `Unknown` or `Error` input causes the element to propagate `Unknown` to all outputs and bail out. Sequential elements need complete, valid data.
+Every kernel starts with `simUpdateInputs()`, which copies the inputs and does not fail. A combinational gate combines the values with `StatusOps`, so an Unknown or Error input passes through the gate's own domination rules. The flip-flops, latches, muxes, demuxes and truth tables read their Unknown and Error inputs both ways (P5.36): the result is the value every reading agrees on, or Unknown, tagged Error only when every deciding input carries the tag.
 
 ---
 
@@ -1650,9 +1645,7 @@ its kernel's logic; it has no class of its own.
 ```cpp
 void bufferGate(Element &element)
 {
-    if (!element.simUpdateInputsAllowUnknown()) {
-        return;
-    }
+    element.simUpdateInputs();
     element.setOutputValue(element.simInputs().at(0)); // Pass input through
 }
 

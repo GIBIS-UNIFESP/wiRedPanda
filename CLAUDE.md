@@ -265,9 +265,7 @@ over matched settle windows.
 m_timer.setInterval(1ms);
 
 // Immediate combinational logic with 4-state Status (andGate, App/Simulation/KernelLogic.cpp)
-if (!element.simUpdateInputsAllowUnknown()) {
-    return;
-}
+element.simUpdateInputs();
 element.setOutputValue(StatusOps::statusAndAll(element.simInputs()));  // Zero delay
 
 // Real-time clock timing (ClockTiming::update) — advance by exactly one
