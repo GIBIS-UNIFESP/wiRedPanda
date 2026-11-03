@@ -436,8 +436,6 @@ void TestElementLogic::testSRFlipFlop_data()
 
     QTest::newRow("Q=1 (0,1,1,0)") << false << true << true << false << true << true << false << true << false;
     QTest::newRow("Q=1 (0,1,1,0) st1") << false << true << true << false << true << true << true << true << false;
-    QTest::newRow("Not permitted (0,1,1,1)") << false << true << true << true << true << true << false << true << true;
-    QTest::newRow("Not permitted (0,1,1,1) st1") << false << true << true << true << true << true << true << true << true;
 }
 
 void TestElementLogic::testSRFlipFlop()
@@ -484,6 +482,31 @@ void TestElementLogic::testSRFlipFlop()
 
     QCOMPARE(elm.outputValue(0), expectedQ ? Status::Active : Status::Inactive);
     QCOMPARE(elm.outputValue(1), expectedNotQ ? Status::Active : Status::Inactive);
+}
+
+void TestElementLogic::testSRFlipFlopNotPermittedIsUnknown()
+{
+    // S = R = 1 at a rising edge is out of domain (plan 5, §2.0): both outputs are Unknown
+    Element elm{ElementType::SRFlipFlop}; initElm(elm);
+    for (int port = 0; port < 5; ++port) {
+        elm.connectPredecessor(port, m_inputs.at(port), 0);
+    }
+    elm.updateLogic();
+
+    // The previous cycle: clock Inactive, S and R Active
+    m_inputs.at(0)->setOutputValue(true);
+    m_inputs.at(1)->setOutputValue(false);
+    m_inputs.at(2)->setOutputValue(true);
+    m_inputs.at(3)->setOutputValue(true);
+    m_inputs.at(4)->setOutputValue(true);
+    elm.updateLogic();
+
+    // The rising edge
+    m_inputs.at(1)->setOutputValue(true);
+    elm.updateLogic();
+
+    QCOMPARE(elm.outputValue(0), Status::Unknown);
+    QCOMPARE(elm.outputValue(1), Status::Unknown);
 }
 
 void TestElementLogic::testTFlipFlop_data()

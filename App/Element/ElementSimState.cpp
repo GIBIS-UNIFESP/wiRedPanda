@@ -57,7 +57,7 @@ void ElementSimState::initVectors(int inputCount, int outputCount, const QVector
     m_outputChanged = false;
 }
 
-bool ElementSimState::updateInputs(bool allowUnknown, const QVector<InputPort *> &inputPorts)
+void ElementSimState::updateInputs(const QVector<InputPort *> &inputPorts)
 {
     for (int index = 0; index < m_connections.size(); ++index) {
         auto *pred = m_connections.at(index).sourceElement;
@@ -73,31 +73,7 @@ bool ElementSimState::updateInputs(bool allowUnknown, const QVector<InputPort *>
             }
         }
 
-        // allowUnknown: only fail for truly unconnected inputs that return Unknown.
-        // !allowUnknown: fail for any Unknown or Error value.
-        const bool shouldFail = allowUnknown ? (val == Status::Unknown && !pred)
-                                             : (val == Status::Unknown || val == Status::Error);
-        if (shouldFail) {
-            for (auto &out : m_outputs) {
-                if (out != Status::Unknown) {
-                    m_outputChanged = true;
-                }
-                out = Status::Unknown;
-            }
-            return false;
-        }
+        // No input fails the node: every kernel reads an Unknown or Error input both ways (plan 5, §2.0)
         m_inputs[index] = val;
     }
-    return true;
-}
-
-int ElementSimState::decodeSelectValue(int offset, int count) const
-{
-    int selectValue = 0;
-    for (int i = 0; i < count; i++) {
-        if (m_inputs.at(offset + i) == Status::Active) {
-            selectValue |= (1 << i);
-        }
-    }
-    return selectValue;
 }
