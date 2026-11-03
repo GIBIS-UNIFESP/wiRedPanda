@@ -321,6 +321,53 @@ void TestElementLogic::testDLatch()
     QCOMPARE(elm.outputValue(1), expectedQ ? Status::Inactive : Status::Active);
 }
 
+void TestElementLogic::testDataChangeAtEdgeReadsUnknown_data()
+{
+    QTest::addColumn<bool>("oldData");
+    QTest::addColumn<bool>("newData");
+    QTest::addColumn<bool>("expectedUnknown");
+
+    // The clock rises in the same update as the data changes: the flip-flop samples the old data where it differs
+    // from the new, which the rule (plan 5, §2.6) reads as Unknown; with no change it stores the data
+    QTest::newRow("0 to 1") << false << true << true;
+    QTest::newRow("1 to 0") << true << false << true;
+    QTest::newRow("0 stays 0") << false << false << false;
+    QTest::newRow("1 stays 1") << true << true << false;
+}
+
+void TestElementLogic::testDataChangeAtEdgeReadsUnknown()
+{
+    QFETCH(bool, oldData);
+    QFETCH(bool, newData);
+    QFETCH(bool, expectedUnknown);
+
+    Element elm{ElementType::DFlipFlop}; initElm(elm);
+    elm.connectPredecessor(0, m_inputs.at(0), 0);
+    elm.connectPredecessor(1, m_inputs.at(1), 0);
+    elm.connectPredecessor(2, m_inputs.at(2), 0);
+    elm.connectPredecessor(3, m_inputs.at(3), 0);
+
+    // Clock low, old data: the flip-flop's history takes the old data
+    m_inputs.at(0)->setOutputValue(oldData);
+    m_inputs.at(1)->setOutputValue(false);
+    m_inputs.at(2)->setOutputValue(true);   // ~Preset and ~Clear are active low: held inactive
+    m_inputs.at(3)->setOutputValue(true);
+    elm.updateLogic();
+
+    // Clock rises with the new data in the same update
+    m_inputs.at(0)->setOutputValue(newData);
+    m_inputs.at(1)->setOutputValue(true);
+    elm.updateLogic();
+
+    if (expectedUnknown) {
+        QCOMPARE(elm.outputValue(0), Status::Unknown);
+        QCOMPARE(elm.outputValue(1), Status::Unknown);
+    } else {
+        QCOMPARE(elm.outputValue(0), newData ? Status::Active : Status::Inactive);
+        QCOMPARE(elm.outputValue(1), newData ? Status::Inactive : Status::Active);
+    }
+}
+
 void TestElementLogic::testJKFlipFlop_data()
 {
     QTest::addColumn<bool>("lastClk");

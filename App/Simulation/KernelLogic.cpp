@@ -194,6 +194,20 @@ void runMemory(Element &element, const int inputCount, const std::initializer_li
         reads[inputCount] = Status::Active;
     }
 
+    // A clock that rises in this round samples the data it last saw. Data that changed in the same round reads Unknown
+    // where its old and new levels differ: the sample the kernel takes is Unknown there, so the readings disagree and
+    // the stored value is Unknown (plan 5, §2.6, P5.30).
+    if ((history.size() > 0) && (inputs.at(1) == Status::Active) && (kept[0] == Status::Inactive)) {
+        int k = 0;
+        for (const int source : history) {
+            if ((k > 0) && !isUnknownLike(inputs.at(source)) && !isUnknownLike(kept[k])
+                && (inputs.at(source) != kept[k])) {
+                reads[inputs.size() + k] = Status::Unknown;
+            }
+            ++k;
+        }
+    }
+
     const auto first = [&step](const Readings &levels) { return step(levels).first; };
     const auto second = [&step](const Readings &levels) { return step(levels).second; };
     const Status q0 = readBothWays(reads, first);
