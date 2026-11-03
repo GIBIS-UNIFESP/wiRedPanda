@@ -13,6 +13,22 @@
 #include "App/Wiring/Connection.h"
 #include "Tests/Common/TestUtils.h"
 
+namespace {
+
+/// Starts the ring at defined levels. From power-on the ring is Unknown, a fixed point of the Kleene reads (§2.4), and a
+/// single driven output is recomputed from its Unknown input on the first pass, so every inverter is driven: an odd
+/// ring has no consistent state of defined levels, so the defined ring changes on every pass and never settles.
+void seedRing(Scene *scene)
+{
+    for (auto *elem : scene->elements()) {
+        if (elem->elementType() == ElementType::Not) {
+            elem->setOutputValue(0, Status::Active);
+        }
+    }
+}
+
+} // namespace
+
 // ============================================================
 // Convergence Detection Tests
 // ============================================================
@@ -225,10 +241,9 @@ void TestFeedback::testConvergenceSpeedVariation()
     Simulation sim1(scene1.get());
     sim1.update();
     Simulation sim2(scene2.get());
-    QTest::ignoreMessage(QtDebugMsg, QRegularExpression(".*converge.*"));
     sim2.update();
 
-    auto minConvergenceIterations = [](Scene *scene) -> int {
+    auto minConvergenceIterations = [](Scene *scene, const bool seeded) -> int {
         const auto elements = scene->elements();
         for (int n = 1; n <= Simulation::kMaxSettleIterations; ++n) {
             // resetSimState() restarts every output at its power-on default, so each attempt
@@ -237,6 +252,9 @@ void TestFeedback::testConvergenceSpeedVariation()
             for (auto *elem : elements) {
                 elem->resetSimState();
             }
+            if (seeded) {
+                seedRing(scene);
+            }
             if (Simulation::iterativeSettle(elements, n)) {
                 return n;
             }
@@ -244,10 +262,10 @@ void TestFeedback::testConvergenceSpeedVariation()
         return -1; // did not converge within the budget
     };
 
-    const int srLatchIterations = minConvergenceIterations(scene1.get());
-    const int ringOscillatorIterations = minConvergenceIterations(scene2.get());
+    const int srLatchIterations = minConvergenceIterations(scene1.get(), false);
+    const int ringOscillatorIterations = minConvergenceIterations(scene2.get(), true);
 
-    // Empirically: the SR latch converges in 2 iterations; the odd-length ring oscillator
+    // Empirically: the SR latch converges in 2 iterations; the seeded odd-length ring oscillator
     // does not converge within the kMaxSettleIterations budget at all (-1).
     QCOMPARE(srLatchIterations, 2);
     QCOMPARE(ringOscillatorIterations, -1);
@@ -259,13 +277,16 @@ void TestFeedback::testConvergenceSpeedVariation()
 
 void TestFeedback::testRingOscillatorWarningAfterMaxIterations()
 {
-    // The odd-length ring oscillator never converges within kMaxSettleIterations (confirmed
+    // The seeded odd-length ring oscillator never converges within kMaxSettleIterations (confirmed
     // by testConvergenceSpeedVariation) -- Simulation::update() must log a debug warning about
     // it. QTest::ignoreMessage() fails the test if the message never appears.
     std::unique_ptr<Scene> scene(createRingOscillator());
     QVERIFY2(scene != nullptr, "Failed to create feedback circuit");
 
     Simulation sim(scene.get());
+    sim.update();
+    seedRing(scene.get());
+    sim.invalidate();
     QTest::ignoreMessage(QtDebugMsg, QRegularExpression(".*did not converge after 10 iterations.*"));
     sim.update();
 }
@@ -313,6 +334,9 @@ void TestFeedback::testWarningMessageContent()
     Simulation sim(scene.get());
     QSignalSpy warningSpy(&sim, &Simulation::simulationWarning);
 
+    sim.update();
+    seedRing(scene.get());
+    sim.invalidate();
     QTest::ignoreMessage(QtDebugMsg, QRegularExpression(".*did not converge.*"));
     sim.update();
 
