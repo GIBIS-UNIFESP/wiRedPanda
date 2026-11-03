@@ -77,7 +77,7 @@ The rules the branch arrived at after two corrections, stated here as plan 5 sta
 against its oracles (§4) before the spec states it. They hold in both modes: functional mode is the same rules with
 every delay zero and the clocks on wall time.
 
-### 2.0 One algebra (P5.D22, decided 2026-11-03; the two-cause tag rule open, §7)
+### 2.0 One algebra (P5.D22, decided 2026-11-03; the tag rule and the warnings ruled, §7)
 
 Every node computes one function of its four-valued inputs, read both ways (§2.3). The gate tables, IEEE 1164's
 (AND, OR, NOT, XOR) and Kleene's strong three-valued logic are this function; Eichelberger's ternary simulation, which
@@ -87,8 +87,8 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 
 - **Values.** The three values of §2.1 and a tag. An Unknown carries the tag Error when its cause is a driver conflict
   (P5.28, decided 2026-11-03: Error is a tag, not a fourth value of the algebra). Wherever the spec says Error, it means
-  an Unknown carrying the tag. The exporters and the colours read the tag. The tag on a result is set by the rule of §7
-  (P5.36, open).
+  an Unknown carrying the tag. The exporters and the colours read the tag. A result carries the tag only as §7 rules
+  (P5.36, decided).
 - **Functions.** Every kernel and memory sample outputs the value that every completion of its Unknown inputs (tagged
   or not) agrees on; where they disagree, the result is Unknown, tagged as §7 sets (§2.3). No input is special: an
   unconnected input reads its port's default. The gates' closed forms (a dominating level, parity) are the same
@@ -876,18 +876,20 @@ user's choice between workable options).
   makes the change; CLAUDE.md's "No setup/hold constraints" line is amended in its own commit to say that such a change
   is a violation, while no margin is modelled otherwise. It ships with the code on this branch (P5.32), as the fixes
   stay in plan 5 by the user's ruling of 2026-11-03.
-- **Open ruling (P5.36): the tag of a result with two causes** (§2.0, §2.3). The value is Unknown in every such case;
-  the open question is the tag. A deciding input is an Unknown whose reading as Active or as Inactive changes the
-  result; an Error that does not decide (AND of an Error and an Inactive) gives Inactive, untagged. Options:
-  1. **Unknown first (recommended).** The result carries Error only if every deciding Unknown input carries it. An Error
-     with an Active gives Error; an Error with a plain Unknown gives a plain Unknown. This keeps the ranking the user
-     chose for decision 1 (Unknown first). Cost: a conflict is hidden behind another unknown.
-  2. **Error first.** The result carries Error if any deciding input carries it. Pro: a conflict shows wherever it
-     reaches downstream, the diagnostic reading of master's Error. Con: inside the tag, it reverses the ranking of
-     decision 1.
-  3. **The tag ends at its source.** A gate's output is always a plain Unknown, and only the element that produces the
-     conflict shows Error. Pro: no combination rule. Con: the exporters and the colours lose the conflict downstream.
-  Until this is ruled, the spec states the value and not the tag; P5.31 (the spec amendment) waits on it.
+- **Ruled: the tag of a result with two causes (P5.36, decided 2026-11-03: Unknown first).** The value is Unknown in
+  every such case. A deciding input is an Unknown whose reading as Active or as Inactive changes the result. A result
+  carries the tag Error only if every deciding input carries it: an Error with an Active gives Error, an Error with a
+  plain Unknown gives a plain Unknown, and an Error that does not decide (AND of an Error and an Inactive) gives
+  Inactive, untagged. The ranking is the one of decision 1 (Unknown first). Where the tag is dropped while a tagged input
+  decides the result, the warning W1 of §2.0 names the node, so a conflict hidden behind another unknown is still
+  reported.
+- **Warnings (§2.0, decided 2026-11-03).** Two warnings, both shown once per node per build, both naming the gate:
+  - **W1, a hidden conflict:** at an instant, a tagged Unknown decides a node's result and a plain Unknown decides it
+    too, so the tag is dropped. Dynamic: it is raised when the instant happens, in both modes, and the reference
+    raises it on the same instants.
+  - **W2, an unconnected required input:** a gate's required input has no wire, so it reads its default. Static: it is
+    raised at the build, from the port's required flag, and it is not raised for an optional input (a preset or a
+    clear left open).
 
 ## 8. Risks
 
