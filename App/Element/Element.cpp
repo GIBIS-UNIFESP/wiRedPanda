@@ -962,6 +962,15 @@ void Element::resetSimState()
             restoreParam(spec.id, spec.defaultValue);
         }
     }
+    updateSourceOutputsAtPowerOn();
+}
+
+void Element::updateSourceOutputsAtPowerOn()
+{
+    // A source is its level from the start (§2.4), not Unknown: its parameters say what it drives
+    if (m_descriptor.sourceLevel) {
+        updateSourceOutputs();
+    }
 }
 
 void Element::saveSimState(QVector<Status> &out) const
@@ -1004,6 +1013,7 @@ void Element::connectPredecessor(const int inputIndex, Element *source, const in
 void Element::initSimulationVectors(const int inputCount, const int outputCount, const bool keepOutputs)
 {
     m_sim.initVectors(inputCount, outputCount, m_ports.outputs(), keepOutputs);
+    updateSourceOutputsAtPowerOn();
 }
 
 int Element::minOutputSize() const

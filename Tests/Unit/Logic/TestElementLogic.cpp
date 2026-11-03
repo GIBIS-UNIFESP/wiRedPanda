@@ -122,19 +122,19 @@ void TestElementLogic::testSource()
 /**
  * Test: LogicSource with multiple outputs — each output is independently
  * settable and readable. The constructor default applies only to output 0;
- * remaining outputs start Inactive.
+ * remaining outputs start Unknown until driven (§2.4).
  */
 void TestElementLogic::testSourceMultiOutput()
 {
-    // output 0 = Active, outputs 1-3 = Inactive
+    // output 0 = Active; outputs 1-3 have no port to take a level from, so they are Unknown until driven (§2.4)
     Element src{ElementType::InputVcc};
     src.initSimulationVectors(0, 4);
     src.setOutputValue(0, Status::Active);
 
     QCOMPARE(src.outputValue(0), Status::Active);
-    QCOMPARE(src.outputValue(1), Status::Inactive);
-    QCOMPARE(src.outputValue(2), Status::Inactive);
-    QCOMPARE(src.outputValue(3), Status::Inactive);
+    QCOMPARE(src.outputValue(1), Status::Unknown);
+    QCOMPARE(src.outputValue(2), Status::Unknown);
+    QCOMPARE(src.outputValue(3), Status::Unknown);
 
     // Each output is independently settable
     src.setOutputValue(1, true);
@@ -142,7 +142,7 @@ void TestElementLogic::testSourceMultiOutput()
 
     QCOMPARE(src.outputValue(0), Status::Active);
     QCOMPARE(src.outputValue(1), Status::Active);
-    QCOMPARE(src.outputValue(2), Status::Inactive);
+    QCOMPARE(src.outputValue(2), Status::Unknown);
     QCOMPARE(src.outputValue(3), Status::Active);
 
     // Clearing one does not affect others
