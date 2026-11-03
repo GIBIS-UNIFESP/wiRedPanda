@@ -20,4 +20,5 @@ private slots:
     void testSelectLinesAreCountedByHand();
     void testMemoryIsMonotoneOffTheKeptClock();
     void testMemoryHoldsLoadsAndKeepsItsClock();
+    void testMemoryMatchesMasterOnStableData();
 };
