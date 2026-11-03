@@ -1,17 +1,17 @@
 inputs=6 observed=8
-  0: 10 10 10 10 1 1 1 1
-  1: 10 10 10 10 1 1 1 1
-  2: 01 01 01 01 0 0 0 0
-  3: 01 01 01 01 0 0 0 0
-  4: 01 01 01 01 0 0 0 0
-  5: 01 01 01 01 0 0 0 0
-  6: 10 01 01 01 1 0 0 0
-  7: 10 01 01 01 1 0 0 0
-  8: 10 01 01 01 1 0 0 0
-  9: 10 01 01 01 1 0 0 0
-  10: 10 01 01 01 1 0 0 0
-  11: 01 10 01 01 0 1 0 0
-  12: 01 10 01 01 0 1 0 0
+  0: UU UU UU UU U U U U
+  1: UU UU UU UU U U U U
+  2: UU UU UU UU U U U U
+  3: UU UU UU UU U U U U
+  4: UU UU UU UU U U U U
+  5: UU UU UU UU U U U U
+  6: UU UU UU UU U U U U
+  7: UU UU UU UU U U U U
+  8: UU UU UU UU U U U U
+  9: UU UU UU UU U U U U
+  10: UU UU UU UU U U U U
+  11: UU UU UU UU U U U U
+  12: UU UU UU UU U U U U
   13: 01 01 10 01 0 0 1 0
   14: 01 01 10 01 0 0 1 0
   15: 10 10 01 10 1 1 0 1
