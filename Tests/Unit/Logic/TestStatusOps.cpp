@@ -41,11 +41,11 @@ void TestStatusOps::testStatusAnd_data()
     QTest::newRow("U AND 1") << S::Unknown  << S::Active   << S::Unknown;
     QTest::newRow("U AND U") << S::Unknown  << S::Unknown  << S::Unknown;
 
-    // Error propagation (Error > Unknown)
+    // The Error tag survives only when every deciding input carries it (Unknown first, P5.36)
     QTest::newRow("1 AND X") << S::Active   << S::Error    << S::Error;
     QTest::newRow("X AND 1") << S::Error    << S::Active   << S::Error;
-    QTest::newRow("X AND U") << S::Error    << S::Unknown  << S::Error;
-    QTest::newRow("U AND X") << S::Unknown  << S::Error    << S::Error;
+    QTest::newRow("X AND U") << S::Error    << S::Unknown  << S::Unknown;
+    QTest::newRow("U AND X") << S::Unknown  << S::Error    << S::Unknown;
     QTest::newRow("X AND X") << S::Error    << S::Error    << S::Error;
 }
 
@@ -80,11 +80,11 @@ void TestStatusOps::testStatusOr_data()
     QTest::newRow("U OR 0") << S::Unknown  << S::Inactive << S::Unknown;
     QTest::newRow("U OR U") << S::Unknown  << S::Unknown  << S::Unknown;
 
-    // Error propagation
+    // Error tag: kept with a deciding Error alone, dropped where a plain Unknown also decides
     QTest::newRow("0 OR X") << S::Inactive << S::Error    << S::Error;
     QTest::newRow("X OR 0") << S::Error    << S::Inactive << S::Error;
-    QTest::newRow("X OR U") << S::Error    << S::Unknown  << S::Error;
-    QTest::newRow("U OR X") << S::Unknown  << S::Error    << S::Error;
+    QTest::newRow("X OR U") << S::Error    << S::Unknown  << S::Unknown;
+    QTest::newRow("U OR X") << S::Unknown  << S::Error    << S::Unknown;
     QTest::newRow("X OR X") << S::Error    << S::Error    << S::Error;
 }
 
@@ -133,13 +133,13 @@ void TestStatusOps::testStatusXor_data()
     QTest::newRow("1 XOR U") << S::Active   << S::Unknown  << S::Unknown;
     QTest::newRow("U XOR U") << S::Unknown  << S::Unknown  << S::Unknown;
 
-    // Error takes priority over Unknown
+    // XOR has no dominating value, so a plain Unknown beside an Error leaves the result plain
     QTest::newRow("X XOR 0") << S::Error    << S::Inactive << S::Error;
     QTest::newRow("0 XOR X") << S::Inactive << S::Error    << S::Error;
     QTest::newRow("X XOR 1") << S::Error    << S::Active   << S::Error;
     QTest::newRow("1 XOR X") << S::Active   << S::Error    << S::Error;
-    QTest::newRow("X XOR U") << S::Error    << S::Unknown  << S::Error;
-    QTest::newRow("U XOR X") << S::Unknown  << S::Error    << S::Error;
+    QTest::newRow("X XOR U") << S::Error    << S::Unknown  << S::Unknown;
+    QTest::newRow("U XOR X") << S::Unknown  << S::Error    << S::Unknown;
     QTest::newRow("X XOR X") << S::Error    << S::Error    << S::Error;
 }
 
@@ -169,11 +169,12 @@ void TestStatusOps::testStatusAndAll()
     // Unknown without Inactive → Unknown
     QCOMPARE(StatusOps::statusAndAll({S::Active, S::Unknown, S::Active}), S::Unknown);
 
-    // Error without Inactive → Error (Error > Unknown)
+    // Error without Inactive → Error (its tag: the only Unknown carries it)
     QCOMPARE(StatusOps::statusAndAll({S::Active, S::Error, S::Active}), S::Error);
 
-    // Error before Unknown in scan order
-    QCOMPARE(StatusOps::statusAndAll({S::Active, S::Error, S::Unknown}), S::Error);
+    // A plain Unknown beside an Error decides too, so the tag is dropped, whatever the scan order
+    QCOMPARE(StatusOps::statusAndAll({S::Active, S::Error, S::Unknown}), S::Unknown);
+    QCOMPARE(StatusOps::statusAndAll({S::Active, S::Unknown, S::Error}), S::Unknown);
 
     // Single element
     QCOMPARE(StatusOps::statusAndAll({S::Active}), S::Active);
@@ -199,8 +200,9 @@ void TestStatusOps::testStatusOrAll()
     // Error without Active → Error
     QCOMPARE(StatusOps::statusOrAll({S::Inactive, S::Error, S::Inactive}), S::Error);
 
-    // Error before Unknown in scan order
-    QCOMPARE(StatusOps::statusOrAll({S::Inactive, S::Error, S::Unknown}), S::Error);
+    // A plain Unknown beside an Error drops the tag, whatever the scan order
+    QCOMPARE(StatusOps::statusOrAll({S::Inactive, S::Error, S::Unknown}), S::Unknown);
+    QCOMPARE(StatusOps::statusOrAll({S::Inactive, S::Unknown, S::Error}), S::Unknown);
 
     // Single element
     QCOMPARE(StatusOps::statusOrAll({S::Active}), S::Active);
@@ -221,10 +223,11 @@ void TestStatusOps::testStatusXorAll()
     QCOMPARE(StatusOps::statusXorAll({S::Active, S::Unknown}), S::Unknown);
     QCOMPARE(StatusOps::statusXorAll({S::Inactive, S::Unknown}), S::Unknown);
 
-    // Error takes priority over Unknown (consistent with AND/OR folds)
+    // An Error is a tag on an Unknown: alone it keeps the tag, beside a plain Unknown it does not
     QCOMPARE(StatusOps::statusXorAll({S::Active, S::Error}), S::Error);
-    QCOMPARE(StatusOps::statusXorAll({S::Unknown, S::Error}), S::Error);
-    QCOMPARE(StatusOps::statusXorAll({S::Error, S::Unknown}), S::Error);
+    QCOMPARE(StatusOps::statusXorAll({S::Unknown, S::Error}), S::Unknown);
+    QCOMPARE(StatusOps::statusXorAll({S::Error, S::Unknown}), S::Unknown);
+    QCOMPARE(StatusOps::statusXorAll({S::Error, S::Error}), S::Error);
 
     // Single element
     QCOMPARE(StatusOps::statusXorAll({S::Active}), S::Active);
