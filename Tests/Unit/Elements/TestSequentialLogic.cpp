@@ -646,8 +646,8 @@ void TestSequentialLogic::testTFlipFlopResetSimState()
 
 void TestSequentialLogic::testDFlipFlopLatchesTheDBeforeTheEdge()
 {
-    // The edge latches the D its flip-flop sampled at the evaluation before, not the D of the edge's own evaluation:
-    // the zero setup time. A D that rises with the clock is latched at the next edge.
+    // A D that changes in the edge's round reads Unknown at that edge, where its old and new levels differ (plan 5,
+    // §2.6, P5.30): the flip-flop stores Unknown there, and the next edge latches the D as it stands.
     Element dff{ElementType::DFlipFlop};
     ElementArray sources{ElementType::InputVcc, 4}; // D, Clock, ~Preset, ~Clear
     TestUtils::initElm(dff);
@@ -666,8 +666,8 @@ void TestSequentialLogic::testDFlipFlopLatchesTheDBeforeTheEdge()
     sources[0].setOutputValue(Status::Active);
     sources[1].setOutputValue(Status::Active);
     dff.updateLogic();
-    QCOMPARE(dff.outputValue(0), Status::Inactive);
-    QCOMPARE(dff.outputValue(1), Status::Active);
+    QCOMPARE(dff.outputValue(0), Status::Unknown);
+    QCOMPARE(dff.outputValue(1), Status::Unknown);
 
     sources[1].setOutputValue(Status::Inactive);
     dff.updateLogic();
