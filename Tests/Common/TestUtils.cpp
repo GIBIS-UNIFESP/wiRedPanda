@@ -652,7 +652,8 @@ QVector<DiffStep> generateDifferentialVectors(
         recordSetup();
     }
 
-    for (int s = 0; s < numSteps; ++s) {
+    // One random stimulus step; `sample` takes each state the step passes through.
+    auto randomStep = [&](const auto &sample) {
         // Randomise non-clock, non-async inputs (stable across the clock pulse so
         // an edge-triggered element captures a defined value).
         for (int i = 0; i < switches.size(); ++i) {
@@ -682,17 +683,40 @@ QVector<DiffStep> generateDifferentialVectors(
             // and the export's evaluation order). Sampling at clock-HIGH also
             // makes the check edge-polarity sensitive.
             settle();
-            record();                       // new data, clock LOW
+            sample();                       // new data, clock LOW
             switches[clockIdx]->setParam(ParamId::On, true);
             settle();
-            record();                       // rising edge (data stable)
+            sample();                       // rising edge (data stable)
             switches[clockIdx]->setParam(ParamId::On, false);
             settle();
-            record();                       // falling edge (data stable)
+            sample();                       // falling edge (data stable)
         } else {
             settle();
-            record();
+            sample();
         }
+    };
+    const auto allLevels = [&]() {
+        for (auto *led : leds) {
+            const Status status = inputStatus(led, 0);
+            if ((status != Status::Active) && (status != Status::Inactive)) {
+                return false;
+            }
+        }
+        return true;
+    };
+
+    // Warm-up (SETUP, not checked): a circuit with no reset (a counter loaded
+    // only by its Load input, a shift register) reads Unknown until its random
+    // stimulus has driven it to a defined state, so those steps run unrecorded
+    // until every output is a level. Bounded: a circuit still Unknown after the
+    // bound fails in the checked run below.
+    constexpr int kWarmupSteps = 64;
+    for (int w = 0; (w < kWarmupSteps) && !allLevels(); ++w) {
+        randomStep(recordSetup);
+    }
+
+    for (int s = 0; s < numSteps; ++s) {
+        randomStep(record);
     }
 
     return steps;
