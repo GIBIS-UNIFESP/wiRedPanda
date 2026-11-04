@@ -37,6 +37,8 @@ private slots:
     void testSRDataChangeAtEdgeReadsUnknown();
     void testDLatch_data();
     void testDLatch();
+    void testDataChangeAtLatchCloseReadsUnknown_data();
+    void testDataChangeAtLatchCloseReadsUnknown();
     void testJKFlipFlop_data();
     void testJKFlipFlop();
     void testSRFlipFlop_data();

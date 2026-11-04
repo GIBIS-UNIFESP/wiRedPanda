@@ -51,7 +51,7 @@ struct ElementInfo<ElementType::SRFlipFlop> {
             };
             return Element::attributesAt(attributes, index);
         };
-        // Its kernel's history at power-on: last clock, last S, last R
+        // Its kernel's history, which a fresh node takes from its inputs: last clock, last S, last R
         descriptor.kernelState = {Status::Inactive, Status::Inactive, Status::Inactive};
         return descriptor;
     }

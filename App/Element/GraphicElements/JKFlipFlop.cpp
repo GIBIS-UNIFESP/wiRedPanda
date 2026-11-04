@@ -52,7 +52,7 @@ struct ElementInfo<ElementType::JKFlipFlop> {
             };
             return Element::attributesAt(attributes, index);
         };
-        // Its kernel's history at power-on: last clock, last J, last K
+        // Its kernel's history, which a fresh node takes from its inputs: last clock, last J, last K
         descriptor.kernelState = {Status::Inactive, Status::Active, Status::Active};
         return descriptor;
     }

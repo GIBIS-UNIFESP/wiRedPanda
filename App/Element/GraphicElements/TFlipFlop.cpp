@@ -49,7 +49,7 @@ struct ElementInfo<ElementType::TFlipFlop> {
             };
             return Element::attributesAt(attributes, index);
         };
-        // Its kernel's history at power-on: last clock, last T
+        // Its kernel's history, which a fresh node takes from its inputs: last clock, last T
         descriptor.kernelState = {Status::Inactive, Status::Active};
         return descriptor;
     }
