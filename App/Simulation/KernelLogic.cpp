@@ -158,17 +158,22 @@ Pair withOverrides(const Pair q, const bool presetLow, const bool clearLow)
     return q;
 }
 
+/// The edge a memory kernel's data is sampled on: a flip-flop on its clock's rise, a latch on its enable's fall (closing)
+enum class Sampling { Rise, Close };
+
 /**
  * \brief Runs a memory kernel: \a step gives its two outputs for one reading of its statuses.
  * \param element    The memory element, whose inputs are read and whose history and outputs are kept and set.
  * \param inputCount The number of inputs, which the readings list first.
  * \param history    The input each history entry samples: the last clock first (input 1 for a flip-flop).
  * \param step       The kernel's rule: the two outputs for one reading.
+ * \param sampling   The edge the data is sampled on (§2.6): the clock's rise, or a latch's closing.
  * \details The readings are the inputs, the history and the stored outputs, each one a reading (§2.3). The clock and
  * its last level are one signal: when both are Unknown the clock did not rise (§2.3), so the last level reads Active.
  */
 template <typename Step>
-void runMemory(Element &element, const int inputCount, const std::initializer_list<int> history, const Step &step)
+void runMemory(Element &element, const int inputCount, const std::initializer_list<int> history, const Step &step,
+               const Sampling sampling = Sampling::Rise)
 {
     element.simUpdateInputs();
     const QVector<Status> &inputs = element.simInputs();
@@ -197,7 +202,8 @@ void runMemory(Element &element, const int inputCount, const std::initializer_li
     // A clock that rises in this round samples the data it last saw. Data that changed in the same round reads Unknown
     // where its old and new levels differ: the sample the kernel takes is Unknown there, so the readings disagree and
     // the stored value is Unknown (plan 5, §2.6, P5.30).
-    if ((history.size() > 0) && (inputs.at(1) == Status::Active) && (kept[0] == Status::Inactive)) {
+    if ((sampling == Sampling::Rise) && (history.size() > 0) && (inputs.at(1) == Status::Active)
+        && (kept[0] == Status::Inactive)) {
         int k = 0;
         for (const int source : history) {
             if ((k > 0) && !isUnknownLike(inputs.at(source)) && !isUnknownLike(kept[k])
@@ -205,6 +211,17 @@ void runMemory(Element &element, const int inputCount, const std::initializer_li
                 reads[inputs.size() + k] = Status::Unknown;
             }
             ++k;
+        }
+    }
+
+    // A latch that closes in this round, where its data changed, stores Unknown: its held outputs read Unknown, so
+    // both readings of each output agree on nothing (plan 5, §2.6, P5.30a). The data is the history's second entry.
+    if ((sampling == Sampling::Close) && (history.size() > 0) && (inputs.at(1) == Status::Inactive)
+        && (kept[0] == Status::Active)) {
+        const int stored = static_cast<int>(inputs.size() + kept.size());
+        if (!isUnknownLike(inputs.at(0)) && !isUnknownLike(kept[1]) && (inputs.at(0) != kept[1])) {
+            reads[stored] = Status::Unknown;
+            reads[stored + 1] = Status::Unknown;
         }
     }
 
@@ -292,13 +309,14 @@ void srFlipFlop(Element &element)
 void dLatch(Element &element)
 {
     // Inputs: data, enable. Level-sensitive: Q follows D while Enable is high.
-    runMemory(element, 2, {}, [](const Readings &r) -> Pair {
-        // r: 0 data, 1 enable, 2 Q, 3 ~Q
+    // History: last enable, last data. Closing is the enable's fall, where the data's old level is the one it held.
+    runMemory(element, 2, {1, 0}, [](const Readings &r) -> Pair {
+        // r: 0 data, 1 enable, 2 last enable, 3 last data, 4 Q, 5 ~Q
         if (r[1]) {
             return {levelStatus(r[0]), levelStatus(!r[0])};
         }
-        return {levelStatus(r[2]), levelStatus(r[3])};
-    });
+        return {levelStatus(r[4]), levelStatus(r[5])};
+    }, Sampling::Close);
 }
 
 void srLatch(Element &element)

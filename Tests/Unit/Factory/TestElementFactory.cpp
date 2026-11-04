@@ -470,13 +470,14 @@ void TestElementFactory::testEachKernelIsComputedByItsLogicOrDrivesItself()
             }
         }
 
-        // A flip-flop's kernel keeps its last clock and the data inputs it last sampled, which its logic reads by
-        // place; no other kind keeps a history
+        // A flip-flop's kernel keeps its last clock and the data inputs it last sampled, and a latch its last enable
+        // and data, which its logic reads by place; no other kind keeps a history
         const QMap<KernelKind, qsizetype> history{
             {KernelKind::DFlipFlop, 2},
             {KernelKind::TFlipFlop, 2},
             {KernelKind::JKFlipFlop, 3},
             {KernelKind::SRFlipFlop, 3},
+            {KernelKind::DLatch, 2},
         };
         QCOMPARE(ElementTypeDescriptor::of(type).kernelState.size(), history.value(kind, 0));
     }

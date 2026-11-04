@@ -607,7 +607,7 @@ public:
     void setKernelFresh(const bool fresh) { m_sim.setKernelFresh(fresh); }
 
     /// The history the kernel keeps between evaluations (ElementTypeDescriptor::kernelState): a flip-flop's last clock,
-    /// then the data inputs it last sampled.
+    /// then the data inputs it last sampled; a latch's last enable, then its last data.
     QVector<Status> &kernelState() { return m_sim.kernelState(); }
 
     /// A clock's phase (ClockTiming), which the element keeps through a rebuild of the simulation.

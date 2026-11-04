@@ -22,6 +22,8 @@ struct ElementInfo<ElementType::DLatch> {
     {
         auto descriptor = descriptorFromConstraints(constraints);
         descriptor.kernel = KernelKind::DLatch;
+        // Its kernel's history at power-on: last enable, last D
+        descriptor.kernelState = {Status::Inactive, Status::Inactive};
         // The Light theme's picture; presentation shows its Dark sibling in the Dark theme (ElementPictures::themed())
         descriptor.pixmapPath = QStringLiteral(":/Components/Memory/Light/D-latch.svg");
         descriptor.appearanceSlots = {{"body", descriptor.pixmapPath}};
