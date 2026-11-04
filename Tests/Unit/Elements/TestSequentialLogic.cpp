@@ -172,15 +172,29 @@ void TestSequentialLogic::testDLatchBehavior()
     QCOMPARE(TestUtils::inputStatus(&ledQ), Status::Active);
     QCOMPARE(TestUtils::inputStatus(&ledNQ), Status::Inactive);
 
-    // Enable=0, D→0: latched → Q stays 1
+    // Enable=0, D held at 1: latched → Q stays 1
     swEnable.setOn(false);
-    swD.setOn(false);
     sim->update();
     QCOMPARE(TestUtils::inputStatus(&ledQ), Status::Active);
     QCOMPARE(TestUtils::inputStatus(&ledNQ), Status::Inactive);
 
+    // Enable=1, D→0: transparent → Q=0
+    swEnable.setOn(true);
+    swD.setOn(false);
+    sim->update();
+    QCOMPARE(TestUtils::inputStatus(&ledQ), Status::Inactive);
+    QCOMPARE(TestUtils::inputStatus(&ledNQ), Status::Active);
+
+    // Enable=0 and D→1 in one update: the latch closes as its data changes, so it stores Unknown (§2.6)
+    swEnable.setOn(false);
+    swD.setOn(true);
+    sim->update();
+    QCOMPARE(TestUtils::inputStatus(&ledQ), Status::Unknown);
+    QCOMPARE(TestUtils::inputStatus(&ledNQ), Status::Unknown);
+
     // Enable=1, D=0: transparent again → Q=0
     swEnable.setOn(true);
+    swD.setOn(false);
     sim->update();
     QCOMPARE(TestUtils::inputStatus(&ledQ), Status::Inactive);
     QCOMPARE(TestUtils::inputStatus(&ledNQ), Status::Active);

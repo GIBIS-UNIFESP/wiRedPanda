@@ -321,6 +321,61 @@ void TestElementLogic::testDLatch()
     QCOMPARE(elm.outputValue(1), expectedQ ? Status::Inactive : Status::Active);
 }
 
+void TestElementLogic::testDataChangeAtLatchCloseReadsUnknown_data()
+{
+    QTest::addColumn<bool>("oldEnable");
+    QTest::addColumn<bool>("newEnable");
+    QTest::addColumn<bool>("oldData");
+    QTest::addColumn<bool>("newData");
+    QTest::addColumn<bool>("expectedUnknown");
+    QTest::addColumn<bool>("expectedQ");
+
+    // The enable falls in the same update as the data changes: the latch closes as its data changes, so it stores
+    // Unknown where the old and new data differ (plan 5, §2.6, P5.30a). Where they agree, or the latch does not close,
+    // it stores the value its rule gives
+    QTest::newRow("closes, data 0 to 1") << true << false << false << true << true << false;
+    QTest::newRow("closes, data 1 to 0") << true << false << true << false << true << true;
+    QTest::newRow("closes, data holds 0") << true << false << false << false << false << false;
+    QTest::newRow("closes, data holds 1") << true << false << true << true << false << true;
+    QTest::newRow("opens, data 0 to 1") << false << true << false << true << false << true;
+    QTest::newRow("stays open, data 1 to 0") << true << true << true << false << false << false;
+    QTest::newRow("stays closed, data 0 to 1") << false << false << false << true << false << false;
+}
+
+void TestElementLogic::testDataChangeAtLatchCloseReadsUnknown()
+{
+    QFETCH(bool, oldEnable);
+    QFETCH(bool, newEnable);
+    QFETCH(bool, oldData);
+    QFETCH(bool, newData);
+    QFETCH(bool, expectedUnknown);
+    QFETCH(bool, expectedQ);
+
+    Element elm{ElementType::DLatch}; initElm(elm);
+    elm.connectPredecessor(0, m_inputs.at(0), 0);
+    elm.connectPredecessor(1, m_inputs.at(1), 0);
+    elm.setOutputValue(0, false);
+    elm.setOutputValue(1, true);
+
+    // Old data and enable: the latch's history takes them
+    m_inputs.at(0)->setOutputValue(oldData);
+    m_inputs.at(1)->setOutputValue(oldEnable);
+    elm.updateLogic();
+
+    // New data and enable in the same update
+    m_inputs.at(0)->setOutputValue(newData);
+    m_inputs.at(1)->setOutputValue(newEnable);
+    elm.updateLogic();
+
+    if (expectedUnknown) {
+        QCOMPARE(elm.outputValue(0), Status::Unknown);
+        QCOMPARE(elm.outputValue(1), Status::Unknown);
+    } else {
+        QCOMPARE(elm.outputValue(0), expectedQ ? Status::Active : Status::Inactive);
+        QCOMPARE(elm.outputValue(1), expectedQ ? Status::Inactive : Status::Active);
+    }
+}
+
 void TestElementLogic::testDataChangeAtEdgeReadsUnknown_data()
 {
     QTest::addColumn<bool>("oldData");
