@@ -764,6 +764,31 @@ addresses no output makes every demux output Unknown, as §2.0 says.
 - *K10, K11, K15:* ruled on 2026-11-09 (§3.6); K13, K14: the engine's loop timing (P5.30b), which the spec's ternary
   settle makes moot; K16: the reference reads the inner element's level itself.
 
+**Second pass (2026-11-09).** The first pass left out the clocks, the sources, the output elements, the truth table's
+indexing, parameter edits against the fixed-point skip, snapshots and BeWavedDolphin, and a check of every rule of §2
+against the tests §4.4 and §4.5 list, then the exporters and the MCP. This pass read them (no probe needed beyond the
+first pass's). The temporal rules (§2.10 to §2.12's temporal parts) have no code on this branch: their corner cases are
+the reference's (P5.7) and plan 7's, listed in §4.4 and §4.10.
+
+| # | Corner case | Spec | HEAD | Row |
+|---|---|---|---|---|
+| K18 | A clock's delay, a phase offset as a fraction of the period (the editor's tooltip): the editor offers ±0.5 (`sliderDelay`, ±4 eighths), a file or the MCP ±1 (`Clock.cpp`, range [-1, 1]) | Not stated: §2.4's "HIGH shifted by their phase" and §2.11's `phase + k · half period` (k ≥ 1) hold the start HIGH through a delay, and put the first edge before time 0 for an advance of more than a half period | `ClockTiming::reset()` starts HIGH and shifts the reference by the delay unreduced, so only an advance of less than a half period (-0.5 < d ≤ 0) gives the shifted waveform. An advance of a half period or more falls at the first tick, from a HIGH the shifted waveform does not have (at -1, a whole period and the same waveform as 0, it rises again at the next tick); a delay d > 0 holds the start HIGH for (1 + 2d) half periods, where the shifted waveform is LOW for the first d periods, so 0.5 runs in step with an undelayed clock for a half period and 1 holds HIGH for three. Both ends of the editor's range are among them | P5.7a |
+| K19 | An output element at Unknown or Error | Not stated (§2 says what a node computes, not how an output shows it) | An LED (`Led.cpp:64`) and a segment display (`PicturePresenters.cpp:272`, 296) light only on Active, so Unknown and Error look like 0, while wires, ports and the wireless indicator colour all four values; after P5.40 most outputs power on Unknown and look off | P5.43a |
+| K20 | The tag rule (P5.36, P5.D32) in the kernel checks | Every kernel's tag equals the rule written out: Error only where every deciding input carries it | §4.5's checks compare values, not tags; no check computes the deciding inputs apart from `readBothWays` | P5.5a |
+| K21 | The memory kinds over every order with a non-level among the patterns | §2.6 applies to an Unknown or Error input as to a level (§2.0) | §4.8 takes the kinds through patterns of switches, levels only, so P5.30e and P5.30f's cases are outside it | P5.11a |
+| K22 | Rules of §2 with no hand-written test in §4.4 | Each rule has a test (§4.4), each broken once | Missing: a clock that goes Unknown then Active may rise (P5.D31); a tag change is no event (P5.D33); a trip never makes memory sample a cone that has not settled (§2.9); a source seeded back to its published level drops its pending publication (§2.12); a new combinational node at a rebuild starts at its result against the published values, and a morphed node starts fresh (§2.14); an unconnected IC input reads its inner element's level, a clock pin Unknown (§2.13, with P5.4c) | P5.6a, P5.7b, P5.8a |
+| K23 | The SystemVerilog export's power-on | The spec's start: gates in loops unseeded (§2.4, §9's plan 8) | `SystemVerilogCodeGen::highLow()` seeds each feedback gate's `reg` with `1'b0` from its port's status, which is Unknown at power-on since P5.40, so the export starts at 0 where the engine starts Unknown; the generate-mode warm-up (P5.42b) hides it | Plan 8 (§9) |
+| K24 | Comments that state the old start | Comments state live constraints | `SystemVerilogCodeGen.cpp:66` and 79 and `ElementSimState.h:59` say `reset()` coerces an Unknown power-on default to Inactive, which P5.40 (`cf0938d5a`) removed | P5.40a |
+
+Checked and agreeing in the second pass: the MCP reports a port's four values by name (`ElementHandler.cpp:486`), its
+boolean `value` reading Unknown and Error as false, as its comment says; the Arduino export is two-state by its target; the truth table's editor and kernel agree on its rows (input 0 the most
+significant bit, `ElementEditor.cpp:869` and `KernelLogic.cpp:381`); a truth table's toggle invalidates the simulation on
+redo and undo (`Commands.cpp:1560`); the other parameters a kernel reads (a clock's frequency, delay and lock; a switch's,
+button's and rotary's level) are read live or flag a source change, so the fixed-point skip sees them; BeWavedDolphin's
+sweep starts every kernel fresh (`resetSimState()`) and puts the live outputs and histories back afterwards; a wire with
+no driver at its start reads the input's default, in the kernel and on the port; an output with two wires shows Error
+on the port and unlit on its picture.
+
 ### 3.6 The rulings of 2026-11-09 and their validation
 
 The user took the most proper option for each of the ledger's seven open decisions on 2026-11-09, churn and cost not
