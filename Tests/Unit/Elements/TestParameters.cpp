@@ -71,6 +71,7 @@ QString name(const ParamId id)
     case ParamId::Lit:       return QStringLiteral("Lit");
     case ParamId::Carried:   return QStringLiteral("Carried");
     case ParamId::Wired:     return QStringLiteral("Wired");
+    case ParamId::Mark:      return QStringLiteral("Mark");
     }
     return {};
 }
@@ -153,13 +154,15 @@ void TestParameters::testEachTypeHasTheParametersOfItsSchema_data()
         {ElementType::InputRotary, {"Position 0 currentPort", "Locked false locked"}},
         {ElementType::Clock, {"On false -", "Locked false locked", "Frequency 1 frequency", "Delay 0 delay"}},
         {ElementType::Node, {"Wireless 0 wirelessMode", "Carried -1 -", "Wired true -"}},
-        {ElementType::Led, {"Colour \"White\" color", "Lit 0 -"}},
+        {ElementType::Led, {"Colour \"White\" color", "Lit 0 -", "Mark 0 -"}},
         {ElementType::Display7, {"Colour \"Red\" color"}},
         {ElementType::Display14, {"Colour \"Red\" color"}},
         {ElementType::Display16, {"Colour \"Red\" color"}},
-        {ElementType::Buzzer, {"Frequency 1047 frequency", "Volume 0.34999999999999998 volume", "Playing false -"}},
+        {ElementType::Buzzer,
+         {"Frequency 1047 frequency", "Volume 0.34999999999999998 volume", "Playing false -", "Mark 0 -"}},
         {ElementType::AudioBox,
-         {"AudioFile \":/Components/Output/Audio/wiredpanda.wav\" audiobox", "Volume 0.5 volume", "Playing false -"}},
+         {"AudioFile \":/Components/Output/Audio/wiredpanda.wav\" audiobox", "Volume 0.5 volume", "Playing false -",
+          "Mark 0 -"}},
         {ElementType::TruthTable, {"Table bits 0/2048 key"}},
     };
 

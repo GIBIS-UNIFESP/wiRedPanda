@@ -468,3 +468,8 @@ void TestAudioBox::testLoadOldFormatBareAudioPath()
     QCOMPARE(readStream.status(), QDataStream::Ok);
     QCOMPARE(audioBox.param<QString>(ParamId::AudioFile), absolutePath);
 }
+
+void TestAudioBox::testPlaysOnActiveOnlyAndMarksUnknownAndError()
+{
+    AudioElementTestHelpers::testPlaysOnActiveOnlyAndMarksUnknownAndError(ElementType::AudioBox);
+}

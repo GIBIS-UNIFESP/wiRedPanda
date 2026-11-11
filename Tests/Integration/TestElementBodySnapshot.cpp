@@ -170,6 +170,31 @@ void driveInputs(Element *element, const quint32 pattern)
     Simulation::updatePlaying(element);
 }
 
+/// Drives \a element's inputs with \a statuses, port 0 first, as driveInputs() does with levels: each from a source in
+/// the element's scene whose output carries its status, which a wire keeps on the input wherever the element is turned.
+void driveStatuses(Element *element, const QList<Status> &statuses)
+{
+    CircuitBuilder builder(qobject_cast<Scene *>(element->scene()));
+    for (int index = 0; index < element->inputSize(); ++index) {
+        auto *source = ElementFactory::buildElement(ElementType::InputVcc);
+        builder.add(source);
+        builder.connect(source, 0, element, index);
+        source->outputPort()->setStatus(statuses.value(index, Status::Inactive));
+    }
+    element->refresh();
+    Simulation::updatePlaying(element);
+}
+
+/// The statuses \a pattern names, port 0 first: 0, 1, U (Unknown) or E (Error).
+QList<Status> statusesOf(const QString &pattern)
+{
+    QList<Status> statuses;
+    for (const QChar c : pattern) {
+        statuses.append((c == u'1') ? Status::Active : (c == u'U') ? Status::Unknown : (c == u'E') ? Status::Error : Status::Inactive);
+    }
+    return statuses;
+}
+
 /// Has \a node's simulation see \a status on its input, which colours its wireless indicator.
 void driveNode(Element *node, const Status status)
 {
@@ -236,6 +261,24 @@ QList<BodyState> ledStates(const CustomPictures &custom)
                        driveInputs(e, 1U);
                        e->setAppearance(false, custom.png());
                    }});
+    // Unknown and Error, marked over the unlit picture (plan 5, §2.16), port 1 first
+    for (const char *pattern : {"U", "E"}) {
+        states.append({QString("in=1 Red %1").arg(QLatin1String(pattern)), [pattern](Element *e) {
+                           e->setParam(ParamId::Colour, QStringLiteral("Red"));
+                           driveStatuses(e, statusesOf(QString::fromLatin1(pattern)));
+                       }});
+    }
+    for (const char *pattern : {"1U00", "1E00", "UUUU"}) {
+        states.append({QString("in=4 %1").arg(QLatin1String(pattern)), [pattern](Element *e) {
+                           e->setInputSize(4);
+                           driveStatuses(e, statusesOf(QString::fromLatin1(pattern)));
+                       }});
+    }
+    states.append({"in=1 Red E custom.png", [&custom](Element *e) {
+                       e->setParam(ParamId::Colour, QStringLiteral("Red"));
+                       driveStatuses(e, {Status::Error});
+                       e->setAppearance(false, custom.png());
+                   }});
     return states;
 }
 
@@ -261,13 +304,21 @@ QList<BodyState> displayStates(const int inputs, const CustomPictures &custom)
                        driveInputs(e, all);
                        e->setAppearance(false, custom.svg());
                    }});
+    // Each segment by its own input: the first Unknown, the second Error, the third lit (plan 5, §2.16)
+    states.append({"Red U E 1", [](Element *e) {
+                       e->setParam(ParamId::Colour, QStringLiteral("Red"));
+                       driveStatuses(e, statusesOf(QStringLiteral("UE1")));
+                   }});
     return states;
 }
 
 /// An audio output's input is wired: one that is not is not valid, and stays silent whatever its input reads.
 QList<BodyState> audioStates()
 {
-    return {{"stopped", [](Element *e) { driveInputs(e, 0U); }}, {"playing", [](Element *e) { driveInputs(e, 1U); }}};
+    return {{"stopped", [](Element *e) { driveInputs(e, 0U); }},
+            {"playing", [](Element *e) { driveInputs(e, 1U); }},
+            {"Unknown", [](Element *e) { driveStatuses(e, {Status::Unknown}); }},
+            {"Error", [](Element *e) { driveStatuses(e, {Status::Error}); }}};
 }
 
 QList<BodyState> rotaryStates(const CustomPictures &custom)

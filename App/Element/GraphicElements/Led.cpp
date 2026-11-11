@@ -10,6 +10,7 @@
 #include "App/Element/ElementColour.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
+#include "App/Element/OutputMark.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/IO/VersionInfo.h"
@@ -50,12 +51,17 @@ struct ElementInfo<ElementType::Led> {
      */
 
     /// The slot \a element shows: a single input's off or on picture of its colour (an even slot and the next), or the
-    /// code of two to four inputs in the palettes' slots.
+    /// code of two to four inputs in the palettes' slots. While an input is not a level, the LED shows no code: its
+    /// unlit picture, over which the presenter marks Unknown or Error (ParamId::Mark, plan 5, §2.16).
     static int shownSlot(const Element &element)
     {
         const QVector<InputPort *> &inputs = element.inputs();
-        if (!std::all_of(inputs.cbegin(), inputs.cend(), [](const InputPort *input) { return input->isValid(); })) {
-            return 0;
+        const bool levels = std::all_of(inputs.cbegin(), inputs.cend(), [](const InputPort *input) {
+            return (input->status() == Status::Inactive) || (input->status() == Status::Active);
+        });
+        if (!levels) {
+            // The colour's off slot for a single input; for more, slot 18, the palettes' unlit picture (LedOff.svg)
+            return (element.inputSize() == 1) ? 2 * ElementColour::indexOf(element.param<QString>(ParamId::Colour)) : 18;
         }
 
         // The inputs' levels as a binary number, the first input its lowest bit
@@ -178,6 +184,7 @@ struct ElementInfo<ElementType::Led> {
             },
             // The slot shown changes as refresh() reads the inputs, not as the colour or the inputs change
             {.id = ParamId::Lit, .defaultValue = 0, .showsPicture = true},
+            OutputMark::spec(),
         };
         descriptor.readBeforeMap = [](Element &element, QDataStream &stream, const SerializationContext &context) {
             // From 1.1 to 4.0 the colour was a bare string

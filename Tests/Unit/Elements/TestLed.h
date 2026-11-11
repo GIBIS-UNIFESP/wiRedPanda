@@ -31,6 +31,14 @@ private slots:
     void testShownSlotFourInputs();
     void testShownSlotWithTwoDriversOnAnInput();
 
+    /// A single-input LED shows Unknown and Error each apart from 0 and from 1, in every colour and both themes, by a
+    /// mark, not a hue alone (plan 5, §2.16).
+    void testUnknownAndErrorShowApartFromLevels_data();
+    void testUnknownAndErrorShowApartFromLevels();
+    /// An LED of two to four inputs shows its code only when every input is a level; otherwise Unknown, or Error when
+    /// every input that is not a level is Error.
+    void testAMultiInputLedShowsACodeOnlyOfLevels_data();
+    void testAMultiInputLedShowsACodeOnlyOfLevels();
     // Port properties tests
     void testUpdatePortsProperties();
     void testPortNamesAfterUpdate();

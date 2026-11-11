@@ -39,7 +39,7 @@ struct BodyContext {
 struct AppearanceKey {
     ElementType type = ElementType::Unknown; ///< The type whose own drawing the body has; Unknown for a picture alone.
     std::optional<PictureId> picture; ///< The picture shown, named in the Light theme (ElementPictures::themed()).
-    quint32 state = 0;                ///< What the type draws over its picture, packed by its presenter.
+    quint64 state = 0;                ///< What the type draws over its picture, packed by its presenter.
     QRectF footprint;                 ///< The footprint a FootprintPresenter draws over; null for a picture.
     qreal rotation = 0; ///< The turn the body counter-orients labels or an icon for, in [0, 360); 0 when it has none.
     bool flipX = false; ///< The flips the body counter-orients labels or an icon for; false when it has none.

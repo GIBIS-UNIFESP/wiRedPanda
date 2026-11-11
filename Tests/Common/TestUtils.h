@@ -395,6 +395,10 @@ private:
  */
 double fanOutGrowth(const std::function<bool(const QVector<Element *> &)> &pass, int fewWires, int manyWires);
 
+/// Draws \a element's body as its presenter paints it in \a theme, at twice its size, on a transparent image of its
+/// bounds; in gray levels when \a gray, so that two bodies told apart by their hue alone draw alike.
+QImage drawBody(const Element &element, Theme theme, bool gray = false);
+
 /**
  * @brief RAII poller that dismisses modal dialogs/message boxes for as long as it lives.
  *

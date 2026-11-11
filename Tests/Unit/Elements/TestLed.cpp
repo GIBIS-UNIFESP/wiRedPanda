@@ -4,6 +4,7 @@
 #include "Tests/Unit/Elements/TestLed.h"
 
 #include <memory>
+#include <tuple>
 
 #include <QDataStream>
 #include <QFile>
@@ -14,8 +15,10 @@
 
 #include "App/Core/Common.h"
 #include "App/Element/Element.h"
+#include "App/Element/ElementColour.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Presentation/ElementPictures.h"
+#include "App/Presentation/ElementPresenter.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Wiring/Connection.h"
@@ -250,23 +253,155 @@ void TestLED::testShownSlotFourInputs()
 
 void TestLED::testShownSlotWithTwoDriversOnAnInput()
 {
-    // Two wires into one input are no level the LED can show: it shows its first slot, whatever its port reads
+    // Two wires into one input are no level the LED can show: its port reads Error whatever it is set to, so the LED
+    // shows its colour's unlit picture, marked Error
     Element first{ElementType::InputSwitch};
     Element second{ElementType::InputSwitch};
     Element led{ElementType::Led};
+    led.setParam(ParamId::Colour, QStringLiteral("Red"));
     Connection one;
     one.setStartPort(first.outputPort());
     one.setEndPort(led.inputPort());
     led.inputPort()->setStatus(Status::Active);
     led.refresh();
-    QCOMPARE(led.param<int>(ParamId::Lit), 1);
+    QCOMPARE(led.param<int>(ParamId::Lit), 3);
+    QCOMPARE(static_cast<Status>(led.param<int>(ParamId::Mark)), Status::Inactive);
 
     Connection other;
     other.setStartPort(second.outputPort());
     other.setEndPort(led.inputPort());
     led.inputPort()->setStatus(Status::Active);
     led.refresh();
-    QCOMPARE(led.param<int>(ParamId::Lit), 0);
+    QCOMPARE(led.inputPort()->status(), Status::Error);
+    QCOMPARE(led.param<int>(ParamId::Lit), 2);
+    QCOMPARE(static_cast<Status>(led.param<int>(ParamId::Mark)), Status::Error);
+}
+
+namespace LedTestDetail {
+
+/// The status a pattern's character names: 0, 1, U (Unknown) or E (Error).
+Status statusOf(const QChar c)
+{
+    switch (c.toLatin1()) {
+    case '1': return Status::Active;
+    case 'U': return Status::Unknown;
+    case 'E': return Status::Error;
+    default:  return Status::Inactive;
+    }
+}
+
+/// Sets \a led's inputs to \a pattern, port 1 first, and refreshes it.
+void showPattern(Element &led, const QString &pattern)
+{
+    for (int i = 0; i < pattern.size(); ++i) {
+        led.inputPort(i)->setStatus(statusOf(pattern.at(i)));
+    }
+    led.refresh();
+}
+
+} // namespace LedTestDetail
+
+void TestLED::testUnknownAndErrorShowApartFromLevels_data()
+{
+    QTest::addColumn<QString>("colour");
+    for (const char *colour : {"White", "Red", "Green", "Blue", "Purple"}) {
+        QTest::newRow(colour) << QString::fromLatin1(colour);
+    }
+}
+
+void TestLED::testUnknownAndErrorShowApartFromLevels()
+{
+    QFETCH(QString, colour);
+
+    Element led{ElementType::Led};
+    led.setParam(ParamId::Colour, colour);
+    const int off = 2 * ElementColour::indexOf(colour);
+    const QList<Status> values{Status::Inactive, Status::Active, Status::Unknown, Status::Error};
+    const ElementPresenter &presenter = ElementPresenter::of(ElementType::Led);
+    for (const Theme theme : {Theme::Light, Theme::Dark}) {
+        QList<QImage> drawn;
+        QList<AppearanceKey> keys;
+        for (const Status value : values) {
+            led.inputPort()->setStatus(value);
+            led.refresh();
+            // Neither Unknown nor Error lights it: it shows its unlit picture, with their mark
+            const bool marked = (value == Status::Unknown) || (value == Status::Error);
+            QCOMPARE(led.param<int>(ParamId::Lit), off + ((value == Status::Active) ? 1 : 0));
+            QCOMPARE(static_cast<Status>(led.param<int>(ParamId::Mark)), marked ? value : Status::Inactive);
+            drawn.append(TestUtils::drawBody(led, theme, true));
+            keys.append(presenter.appearanceKey(led));
+        }
+        // Each of the four draws otherwise than the others in gray levels, where a hue alone tells none apart, and has
+        // a key of its own
+        for (int i = 0; i < values.size(); ++i) {
+            for (int j = i + 1; j < values.size(); ++j) {
+                const QString pair = QString("%1 and %2, theme %3")
+                                         .arg(TestUtils::snapshotStatus(values.at(i)), TestUtils::snapshotStatus(values.at(j)))
+                                         .arg(static_cast<int>(theme));
+                QVERIFY2(drawn.at(i) != drawn.at(j), qPrintable(pair + " draw alike"));
+                QVERIFY2(!(keys.at(i) == keys.at(j)), qPrintable(pair + " have one key"));
+            }
+        }
+    }
+}
+
+void TestLED::testAMultiInputLedShowsACodeOnlyOfLevels_data()
+{
+    QTest::addColumn<QString>("pattern");
+    QTest::addColumn<int>("slot");
+    QTest::addColumn<Status>("mark");
+
+    // Port 1 first. The unlit picture is slot 18; a code of levels shows its own slot, unmarked
+    const QList<std::tuple<const char *, int, Status>> rows{
+        {"1000", 11, Status::Inactive},
+        {"1U00", 18, Status::Unknown},
+        {"1E00", 18, Status::Error},
+        {"UUUU", 18, Status::Unknown},
+        {"EEEE", 18, Status::Error},
+        {"UE00", 18, Status::Unknown}, // a plain Unknown among them
+        {"EE10", 18, Status::Error},
+        {"U1", 18, Status::Unknown},
+        {"0E1", 18, Status::Error},
+    };
+    for (const auto &[pattern, slot, mark] : rows) {
+        QTest::newRow(pattern) << QString::fromLatin1(pattern) << slot << mark;
+    }
+}
+
+void TestLED::testAMultiInputLedShowsACodeOnlyOfLevels()
+{
+    using namespace LedTestDetail;
+    QFETCH(QString, pattern);
+    QFETCH(int, slot);
+    QFETCH(Status, mark);
+
+    Element led{ElementType::Led};
+    led.setInputSize(static_cast<int>(pattern.size()));
+    showPattern(led, pattern);
+    QCOMPARE(led.param<int>(ParamId::Lit), slot);
+    QCOMPARE(static_cast<Status>(led.param<int>(ParamId::Mark)), mark);
+    if (mark == Status::Inactive) {
+        return;
+    }
+
+    // Drawn apart, in gray levels, from the unlit picture unmarked (the code that shows slot 18: input 4 alone of four,
+    // none of two or three) and from the code of its levels with every other input 0
+    const ElementPresenter &presenter = ElementPresenter::of(ElementType::Led);
+    QString levels = pattern;
+    levels.replace(u'U', u'0').replace(u'E', u'0');
+    const QString unlit = (pattern.size() == 4) ? QStringLiteral("0001") : QString(pattern.size(), u'0');
+    for (const Theme theme : {Theme::Light, Theme::Dark}) {
+        const QImage shown = TestUtils::drawBody(led, theme, true);
+        const AppearanceKey key = presenter.appearanceKey(led);
+        for (const QString &other : {unlit, levels}) {
+            Element plain{ElementType::Led};
+            plain.setInputSize(static_cast<int>(pattern.size()));
+            showPattern(plain, other);
+            QVERIFY2(TestUtils::drawBody(plain, theme, true) != shown, qPrintable(pattern + " draws as " + other));
+            QVERIFY2(!(presenter.appearanceKey(plain) == key), qPrintable(pattern + " has the key of " + other));
+        }
+        showPattern(led, pattern);
+    }
 }
 
 // ============================================================================
