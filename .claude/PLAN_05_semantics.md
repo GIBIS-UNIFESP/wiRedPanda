@@ -1277,6 +1277,7 @@ rulings are not a stretch of their own, since each landed with its own commit an
 | P5.31b | The guide's "Four-State Logic" section and `CLAUDE.md`'s code evidence describe the strict input path P5.32 removed | A |
 | P5.32 | The code for the algebra: the folds, the kernels, the blanket failure path and the start (§4.16) | A |
 | P5.32a | A mutation check of each audit finding's test (§3.4) | A |
+| P5.32c | The unit tests the mutation check found missing: F4 on the D and T, F10, F3a, F3b and F9 (§3.4) | A |
 | P5.32b | A restart starts each kernel afresh, so it fabricates no edge (§3.5, K12) | A |
 | P5.33 | Check: how often ruling 3 fires in functional runs (§2.12, P5.D12) | A |
 | P5.34 | Check: how often ruling 3 fires in temporal runs with delays (§4.3) | A |
