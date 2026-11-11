@@ -97,4 +97,10 @@ private slots:
     void testUnlockDropsAnOddAndAnEvenNumberOfMissedEdges();
     void testUnlockAtAnEdgeTimeRunsThatEdge();
     void testCopyResumesWithItsPublicationsInFlight();
+
+    // Rebuilds and the mode switch
+    void testModeSwitchKeepsEveryValue();
+    void testRebuildKeepsTheStateOfSurvivingNodesAndFabricatesNoEdge();
+    void testGateThatLosesAnInputKeepsItsOutput();
+    void testIcInstanceKeepsItsStateAcrossARebuildAndAReloadThatKeepsItsDefinition();
 };
