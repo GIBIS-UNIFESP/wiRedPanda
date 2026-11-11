@@ -7,7 +7,8 @@
 
 /**
  * \brief The reference simulator's hand-written cases (plan 5, §4.4), each derived from the spec by hand: power-on and
- * the kernels, memory and rounds, and pulses.
+ * the kernels, memory and rounds, pulses, and latches and loops. Every case with a loop runs its instants under a
+ * timeout.
  */
 class TestReferenceSimulator : public QObject
 {
@@ -35,4 +36,22 @@ private slots:
     void testDataPulseMeetsAnEdgeInItsTick();
     void testAndPassesAPulseOnceItsOtherInputRises();
     void testPulseThatMovesAGateMakesItPulse();
+
+    // Latches and loops
+    void testLatchReleasedFromBothSidesSettlesToUnknown();
+    void testCrossCoupledLatchSetsAndHolds();
+    void testFreeRunningRingSettlesToUnknown();
+    void testLoopThatEveryOrderSettlesToALevelKeepsIt();
+    void testOneEventReachingALoopByTwoPathsReadsUnknown();
+    void testLoopPastFiveEventsFollowsTheSubsetsOfItsEvents();
+    void testLoopPastTheWorkLimitTakesTheOrdersWithAAlone();
+    void testLoopPastBothLimitsTakesTheFallback();
+    void testLoopWithMoreThanFourMovingInputsTakesTheFallback();
+
+    // Memory and rounds, through loops
+    void testTwoSwitchesReleasedAtOnceRaceIntoANorLatch();
+    void testGateBuiltRegisterClockingAnElementSamplesItsOldOutput();
+    void testLevel1JkComponentResetsAndHoldsAndRacesToSet();
+    void testGateBuiltCounterRacesAtItsFirstEdge();
+    void testGateBuiltRegisterWithAHoldMuxHoldsOnCleanEdges();
 };
