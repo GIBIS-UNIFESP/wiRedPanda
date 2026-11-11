@@ -12,6 +12,8 @@
 #include <utility>
 
 #include <QFileInfo>
+#include <QPointF>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include "App/Element/Element.h"
@@ -55,14 +57,41 @@ public:
         return element;
     }
 
+    /// Adds a clock of \a frequency Hz and the delay \a delay, a fraction of its period.
+    Element *clock(const double frequency, const double delay = 0.0)
+    {
+        auto *element = add(ElementType::Clock);
+        element->setParam(ParamId::Frequency, frequency);
+        element->setParam(ParamId::Delay, delay);
+        return element;
+    }
+
     /// Adds an instance of the IC component \a file, from the integration tests' components.
     Element *component(const QString &file)
     {
+        return instance(TestUtils::cpuComponentsDir() + file);
+    }
+
+    /// Adds an instance of the IC file \a path.
+    IC *instance(const QString &path)
+    {
         auto *ic = new IC();
-        const QString path = TestUtils::cpuComponentsDir() + file;
         ic->loadFile(path, QFileInfo(path).absolutePath());
         m_builder.addElement(ic);
         return ic;
+    }
+
+    /// Adds \a element, built by the caller.
+    void place(Element *element)
+    {
+        m_builder.addElement(element);
+    }
+
+    /// Takes \a element, with its wires, out of the circuit and deletes it.
+    void remove(Element *element)
+    {
+        m_workspace->scene()->removeItem(element);
+        delete element;
     }
 
     /// Wires output \a fromPort of \a from to input \a toPort of \a to.
@@ -171,6 +200,29 @@ void runInstant(ReferenceSimulator &simulator)
 {
     withTimeout([&simulator] { simulator.runInstant(); });
 }
+
+/// The reference simulator of \a circuit in \a mode, each element at its delay in \a delays, its power-on run within
+/// the timeout.
+ReferenceSimulator poweredOn(const Circuit &circuit, const ReferenceSimulator::Mode mode,
+                             const ReferenceSimulator::Delays &delays = {})
+{
+    return withTimeout([&circuit, mode, &delays] { return ReferenceSimulator(circuit.scene(), mode, delays); });
+}
+
+/// Runs a tick of \a simulator to \a time within the timeout.
+void tickTo(ReferenceSimulator &simulator, const qint64 time)
+{
+    withTimeout([&simulator, time] { simulator.tickTo(time); });
+}
+
+/// Runs a settle of \a simulator within \a budget instants, within the timeout, and returns the instants it ran.
+int settle(ReferenceSimulator &simulator, const int budget)
+{
+    return withTimeout([&simulator, budget] { return simulator.settle(budget); });
+}
+
+/// A millisecond, in the reference's nanoseconds.
+constexpr qint64 kMs = 1'000'000;
 
 /// A clean pulse of the switch \a clock: a rise and a fall, each an instant of its own.
 void clockPulse(ReferenceSimulator &simulator, const Element *clock)
@@ -1533,4 +1585,69 @@ void TestReferenceSimulator::testRoundBudgetStopsAnInstantWithItsPublicationsInF
         QCOMPARE(pair(simulator, stages.last()), kHigh);
         QCOMPARE(simulator.counters().budgetStops, stopped ? 1 : 0);
     }
+}
+
+namespace TestReferenceSimulatorDetail {
+
+/// A clock's waveform as the ruling of §3.7 (R8, P5.D36) gives it at 10 Hz, its period 100 ms: its level at power-on,
+/// and the times, in milliseconds, at which it changes.
+struct Waveform
+{
+    double delay;
+    bool start;
+    QVector<int> changes;
+};
+
+const QVector<Waveform> kPhaseRuling{
+    {-1.0, true, {50, 100}},
+    {-0.75, false, {25, 75}},
+    {-0.5, false, {50, 100}},
+    {-0.25, true, {25, 75}},
+    {0.0, true, {50, 100}},
+    {0.25, false, {25, 75, 125}},
+    {0.5, false, {50, 100, 150}},
+    {0.75, true, {25, 75, 125, 175}},
+    {1.0, true, {50, 100, 150, 200}},
+};
+
+/// Each waveform of the ruling, run by a 10 Hz clock in \a mode: the level at power-on, and at each change the level
+/// before it at its time and the other one a nanosecond after. The failures, named by their delays.
+QStringList phaseRulingFailures(const ReferenceSimulator::Mode mode)
+{
+    QStringList failures;
+    for (const Waveform &waveform : kPhaseRuling) {
+        Circuit circuit;
+        auto *clock = circuit.clock(10.0, waveform.delay);
+        ReferenceSimulator simulator = poweredOn(circuit, mode);
+        bool level = waveform.start;
+        QStringList seen;
+        const auto check = [&](const QString &at) {
+            if (simulator.output(clock) != (level ? Status::Active : Status::Inactive)) {
+                seen << at;
+            }
+        };
+        check(QStringLiteral("power-on"));
+        for (const int change : waveform.changes) {
+            tickTo(simulator, change * kMs);
+            check(QStringLiteral("%1 ms").arg(change));
+            level = !level;
+            tickTo(simulator, (change * kMs) + 1);
+            check(QStringLiteral("%1 ms + 1 ns").arg(change));
+        }
+        if (!seen.isEmpty()) {
+            failures << QStringLiteral("delay %1 at %2").arg(waveform.delay).arg(seen.join(QStringLiteral(", ")));
+        }
+    }
+    return failures;
+}
+
+} // namespace TestReferenceSimulatorDetail
+
+void TestReferenceSimulator::testClockDelayIsAPhase()
+{
+    // A clock's delay d, from -1 to 1, is a phase: HIGH at t when (t - d · P) mod P < P / 2, powering on at that level
+    // at time 0, its edges the changes after time 0, so d and d ± 1 are one waveform and ±0.5 the inverted clock
+    // (§2.11, P5.D36). The waveforms are the ruling's (§3.7, R8), at 10 Hz
+    const QStringList failures = phaseRulingFailures(ReferenceSimulator::Mode::Functional);
+    QVERIFY2(failures.isEmpty(), qPrintable(failures.join(QStringLiteral("; "))));
 }
