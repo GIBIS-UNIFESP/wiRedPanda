@@ -73,7 +73,8 @@ Status openPinLevel(const PandaElement &record, const int port)
 ReferenceNetlist::ReferenceNetlist(const Scene *scene)
     : m_contextDir(scene->contextDir())
 {
-    const QVector<Element *> elements = scene->elements();
+    // The elements in id order, without the app's topological sort, so no order but the reference's own is in play
+    const QVector<Element *> elements = scene->unsortedElements();
     for (const Element *element : elements) {
         if (element->elementType() == ElementType::IC) {
             const auto *ic = static_cast<const IC *>(element);
@@ -99,6 +100,20 @@ ReferenceNetlist::~ReferenceNetlist() = default;
 NetDriver ReferenceNetlist::driver(const Element *element, const int port) const
 {
     return m_drivers.value(element).value(port);
+}
+
+QVector<const Element *> ReferenceNetlist::elements() const
+{
+    QVector<const Element *> all;
+    for (const auto &scope : m_scopes) {
+        all.append(scope->elements);
+    }
+    return all;
+}
+
+bool ReferenceNetlist::isTopLevel(const Element *element) const
+{
+    return !m_scopes.empty() && m_scopes.front()->elements.contains(element);
 }
 
 const ReferenceNetlist::Scope *ReferenceNetlist::buildScope(const QVector<Element *> &elements, const Element *instance,
@@ -140,7 +155,7 @@ const ReferenceNetlist::Scope *ReferenceNetlist::buildScope(const QVector<Elemen
         }
         if (inside) {
             m_loading.append(m_icFiles.value(element));
-            const Scope *child = buildScope(inside->workspace->scene()->elements(), element, scope, inside);
+            const Scope *child = buildScope(inside->workspace->scene()->unsortedElements(), element, scope, inside);
             m_loading.removeLast();
             m_insides.insert(element, child);
         } else {
