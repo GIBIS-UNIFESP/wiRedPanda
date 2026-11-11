@@ -250,3 +250,8 @@ void TestBuzzer::testLoadBeforeAudioExisted()
     // load() must have returned before touching anything Buzzer-specific.
     QCOMPARE(buzzer.param<double>(ParamId::Frequency), 1234.0);
 }
+
+void TestBuzzer::testPlaysOnActiveOnlyAndMarksUnknownAndError()
+{
+    AudioElementTestHelpers::testPlaysOnActiveOnlyAndMarksUnknownAndError(ElementType::Buzzer);
+}
