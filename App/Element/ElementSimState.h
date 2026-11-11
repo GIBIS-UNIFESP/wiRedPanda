@@ -45,8 +45,8 @@ public:
     };
 
     /// Allocates the I/O vectors and seeds outputs from \a outputPorts default statuses, unless \a keepOutputs and the
-    /// output count is unchanged: a rebuild keeps the outputs of an element it keeps.
-    void initVectors(int inputCount, int outputCount, const QVector<OutputPort *> &outputPorts, bool keepOutputs);
+    /// output count is unchanged: a rebuild keeps the outputs of an element it keeps. Returns whether it kept them.
+    bool initVectors(int inputCount, int outputCount, const QVector<OutputPort *> &outputPorts, bool keepOutputs);
 
     /// The history the element's kernel keeps between evaluations (ElementTypeDescriptor::kernelState).
     QVector<Status> &kernelState() { return m_kernelState; }
