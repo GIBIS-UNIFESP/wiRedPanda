@@ -87,4 +87,5 @@ private slots:
     void testTieThePassFindsRunsThePassAgain();
     void testTieFromUnknownPublishesAPulse();
     void testClockReachingADivergentUnknownThroughDelaysMayHaveSeenAnEdge();
+    void testSourceSeededBackToItsPublishedLevelDropsItsPendingChange();
 };
