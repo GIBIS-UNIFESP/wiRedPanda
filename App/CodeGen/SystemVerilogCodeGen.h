@@ -102,7 +102,7 @@ private:
     static QString highLow(Status val);
 
     /// Four-state literal for a value that must stay undefined (1'bx for Unknown/Error).
-    /// Contrast highLow(), which is deliberately power-on-safe.
+    /// Contrast highLow(), which is deliberately two-state.
     static QString fourState(Status val);
     /// Strips characters that are illegal in SystemVerilog identifiers.
     static QString removeForbiddenChars(const QString &input);
