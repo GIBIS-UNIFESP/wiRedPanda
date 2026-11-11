@@ -63,11 +63,13 @@ SystemVerilogCodeGen::SystemVerilogCodeGen(const QString &fileName, const QVecto
 
 QString SystemVerilogCodeGen::highLow(const Status val)
 {
-    // POWER-ON-SAFE, deliberately two-state: a non-definite status becomes 1'b0. This mirrors
-    // ElementSimState::reset(), which coerces an Unknown power-on default to Inactive, so the
-    // generated module starts where the engine starts -- which is what the iverilog differential
-    // compares. It is also what keeps a seeded feedback `reg` from x-locking instead of settling.
-    // For a value that must stay undefined, use fourState() below.
+    // Deliberately two-state: a non-definite status becomes 1'b0, which keeps a seeded feedback
+    // `reg` from x-locking instead of settling. The engine does not start there: an output with no
+    // port default powers on Unknown (ElementSimState::reset() and initVectors() seed each output
+    // with its port's default), so a feedback gate's status is Unknown at power-on and the
+    // generated module starts it at 0 where the engine starts it Unknown. The generate-mode
+    // warm-up hides the difference from the iverilog differential; the export's power-on is plan
+    // 8's (K23). For a value that must stay undefined, use fourState() below.
     return (val == Status::Active) ? "1'b1" : "1'b0";
 }
 
@@ -75,9 +77,8 @@ QString SystemVerilogCodeGen::fourState(const Status val)
 {
     // SystemVerilog is four-state, so unlike every other place a Status meets something narrower,
     // nothing here forces a collapse. Used where Unknown genuinely means "nothing drives this" --
-    // an unconnected input's default, whose Unknown the engine propagates as Unknown (only
-    // reset() coerces, and only at power-on). Emitting 1'b0 there would export a disconnected
-    // input as a confident logic 0.
+    // an unconnected input's default, whose Unknown the engine propagates as Unknown. Emitting
+    // 1'b0 there would export a disconnected input as a confident logic 0.
     switch (val) {
     case Status::Active:   return "1'b1";
     case Status::Inactive: return "1'b0";

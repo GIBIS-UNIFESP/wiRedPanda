@@ -56,7 +56,7 @@ public:
     ClockPhase &clockPhase() { return m_clockPhase; }
     const ClockPhase &clockPhase() const { return m_clockPhase; }
 
-    /// Resets each output slot to its port's power-on default (Unknown coerced to Inactive).
+    /// Resets each output slot to its port's power-on default: Unknown for an output with no default (§2.4).
     void reset(const QVector<OutputPort *> &outputPorts);
 
     /// Records that simulation input \a inputIndex is driven by \a source output \a outputPort.
