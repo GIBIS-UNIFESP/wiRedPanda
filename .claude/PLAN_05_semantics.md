@@ -1274,6 +1274,7 @@ rulings are not a stretch of their own, since each landed with its own commit an
 | P5.30h | Per-kind tests of the edge rule: T, JK, SR (§3.5, K17) | A |
 | P5.31 | The spec amended for the algebra: §2.0 as the rules, §2.1 and §2.3 for the tag, §2.2's open-input clause (§2.0, §6) | A |
 | P5.31a | The spec amended for the rulings of 2026-11-09 (§3.6, P5.D30 to P5.D34) and of 2026-11-11: the clock's phase and what the outputs show (§3.7, P5.D36, P5.D37) | A |
+| P5.31b | The guide's "Four-State Logic" section and `CLAUDE.md`'s code evidence describe the strict input path P5.32 removed | A |
 | P5.32 | The code for the algebra: the folds, the kernels, the blanket failure path and the start (§4.16) | A |
 | P5.32a | A mutation check of each audit finding's test (§3.4) | A |
 | P5.32b | A restart starts each kernel afresh, so it fabricates no edge (§3.5, K12) | A |
