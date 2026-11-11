@@ -83,7 +83,7 @@ ReferenceNetlist::ReferenceNetlist(const Scene *scene)
             }
         }
     }
-    buildScope(elements, nullptr, nullptr, nullptr);
+    buildScope(elements, nullptr, nullptr, nullptr, {});
     for (const auto &scope : m_scopes) {
         for (const Element *element : scope->elements) {
             QVector<NetDriver> drivers;
@@ -117,13 +117,22 @@ bool ReferenceNetlist::isTopLevel(const Element *element) const
 }
 
 const ReferenceNetlist::Scope *ReferenceNetlist::buildScope(const QVector<Element *> &elements, const Element *instance,
-                                                            const Scope *outer, const Definition *definition)
+                                                            const Scope *outer, const Definition *definition,
+                                                            const Place &at)
 {
     m_scopes.push_back(std::make_unique<Scope>());
     Scope *scope = m_scopes.back().get();
     scope->outer = outer;
     scope->instance = instance;
     for (const Element *element : elements) {
+        // A top-level element stands for itself; one inside an IC by its index in its definition's elements
+        Place place = at;
+        if (instance) {
+            place.path.append(static_cast<int>(scope->elements.size()));
+        } else {
+            place.top = element;
+        }
+        m_places.insert(element, place);
         scope->elements.append(element);
     }
     if (definition) {
@@ -143,6 +152,9 @@ const ReferenceNetlist::Scope *ReferenceNetlist::buildScope(const QVector<Elemen
             continue;
         }
         const Definition *inside = nullptr;
+        if (!instance) {
+            m_readingFor = element;
+        }
         if (!m_icFiles.contains(element)) {
             // An embedded IC has no file to read its definition from, so it is not flattened: it is counted as an error
             recordError(QStringLiteral("embedded ic %1").arg(address(element)));
@@ -155,7 +167,8 @@ const ReferenceNetlist::Scope *ReferenceNetlist::buildScope(const QVector<Elemen
         }
         if (inside) {
             m_loading.append(m_icFiles.value(element));
-            const Scope *child = buildScope(inside->workspace->scene()->unsortedElements(), element, scope, inside);
+            const Scope *child = buildScope(inside->workspace->scene()->unsortedElements(), element, scope, inside,
+                                            m_places.value(element));
             m_loading.removeLast();
             m_insides.insert(element, child);
         } else {
@@ -168,8 +181,10 @@ const ReferenceNetlist::Scope *ReferenceNetlist::buildScope(const QVector<Elemen
 const ReferenceNetlist::Definition *ReferenceNetlist::loadDefinition(const QString &path)
 {
     QFile file(path);
-    const std::optional<PandaFile> read = file.open(QIODevice::ReadOnly) ? readPandaFile(file.readAll())
-                                                                          : std::nullopt;
+    const QByteArray bytes = file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    const std::optional<PandaFile> read = file.isOpen() ? readPandaFile(bytes) : std::nullopt;
+    // The top-level IC was built from this file's definition, as it reads now, wherever the file is (§2.14)
+    m_definitionsRead[m_readingFor].append(QByteArray::number(bytes.size()) + ':' + bytes);
     if (!read) {
         recordError(QStringLiteral("definition %1").arg(path));
         return nullptr;

@@ -43,6 +43,12 @@ struct Node
     int selectLines = 0; ///< A Mux's or a Demux's select lines.
     QBitArray table;     ///< A truth table's bits, a column of rows for each output.
     qsizetype rows = 0;  ///< A truth table's rows per output.
+    qint64 delay = 0;    ///< Its delay in temporal mode, in nanoseconds (§2.10); zero in functional mode.
+    bool clock = false;  ///< Whether it is a clock (§2.11).
+    qint64 half = 1;     ///< A clock's half period, in nanoseconds.
+    qint64 phase = 0;    ///< A clock's delay as a time, d · P: its grid is phase + k · half.
+    bool locked = false; ///< Whether a clock is locked, so stopped (§2.11).
+    QString key;         ///< Where it stands, by which a rebuild finds it again (§2.14).
 };
 
 /// The circuit's reading, shared by every copy of a simulator and never changed.
@@ -51,9 +57,10 @@ struct Topology
     std::shared_ptr<const ReferenceNetlist> netlist; ///< Keeps the IC insides the nodes point at alive.
     QVector<Node> nodes;
     int slotCount = 0;
-    QVector<int> order;                ///< The combinational nodes outside the loops, in topological order.
+    QVector<int> order;                ///< The zero-delay combinational nodes outside the loops, in topological order.
     QVector<QVector<int>> loops;       ///< The members of each zero-delay loop.
     QVector<int> memory;               ///< The memory nodes.
+    QVector<int> delayed;              ///< The combinational nodes with a delay (§2.10).
     QHash<const Element *, int> nodeOf;
     /// What the inputs of each top-level element that computes nothing read.
     QHash<const Element *, QVector<Input>> shown;
@@ -101,8 +108,8 @@ bool computesNothing(const ElementType type)
     }
 }
 
-/// The level output \a port of the source \a element powers on at (§2.4): a switch's, a button's or a rotary's own,
-/// a constant's, and a clock's at time 0 by its phase (§2.11).
+/// The level output \a port of the source \a element powers on at (§2.4): a switch's, a button's or a rotary's own, and
+/// a constant's. A clock's is its phase's (clockLevelAt()).
 Status powerOnLevel(const Element &element, const int port)
 {
     switch (element.elementType()) {
@@ -110,15 +117,63 @@ Status powerOnLevel(const Element &element, const int port)
         return Status::Active;
     case ElementType::InputGnd:
         return Status::Inactive;
-    case ElementType::Clock: {
-        // HIGH at time t when (t - d * P) mod P < P / 2, so at time 0 when (-d) mod 1 < 1 / 2
-        const double delay = element.param<double>(ParamId::Delay);
-        const double phase = -delay - std::floor(-delay);
-        return levelStatus(phase < 0.5);
-    }
     default:
         return levelStatus(element.isOn(port));
     }
+}
+
+/// \a value modulo \a modulus, in [0, modulus) whatever the sign of \a value.
+qint64 floorMod(const qint64 value, const qint64 modulus)
+{
+    const qint64 rest = value % modulus;
+    return (rest < 0) ? rest + modulus : rest;
+}
+
+/// \a value divided by \a modulus, rounded down whatever the sign of \a value.
+qint64 floorDiv(const qint64 value, const qint64 modulus)
+{
+    return (value - floorMod(value, modulus)) / modulus;
+}
+
+/// The latest time of \a clock's grid, `d · P + k · half period`, at or before \a time: the start of the half period
+/// \a time is in (§2.11).
+qint64 clockGridAtOrBefore(const Node &clock, const qint64 time)
+{
+    return time - floorMod(time - clock.phase, clock.half);
+}
+
+/// The level of \a clock's waveform at \a time: HIGH when `(t - d · P) mod P < P / 2`, so in the even half periods
+/// from its phase (§2.11). The delay is a phase, so d and d ± 1 give one waveform.
+Status clockLevelAt(const Node &clock, const qint64 time)
+{
+    return levelStatus(floorMod(floorDiv(time - clock.phase, clock.half), 2) == 0);
+}
+
+/// A 64-bit FNV-1a hash of \a bytes, as text; qHash is seeded per process.
+QString fnv1a(const QByteArray &bytes)
+{
+    std::uint64_t hash = 14695981039346656037ULL;
+    for (const char byte : bytes) {
+        hash ^= static_cast<std::uint8_t>(byte);
+        hash *= 1099511628211ULL;
+    }
+    return QString::number(hash, 16);
+}
+
+/// Where \a element stands (§2.14): its top-level element's id and type and, inside an IC, the definitions the IC was
+/// built from and the index path to it, with its own type.
+QString keyOf(const ReferenceNetlist &netlist, const Element *element)
+{
+    const ReferenceNetlist::Place place = netlist.place(element);
+    QString key = QStringLiteral("%1:%2").arg(place.top->id()).arg(static_cast<int>(place.top->elementType()));
+    if (!place.path.isEmpty()) {
+        key += QLatin1Char('#') + fnv1a(netlist.definitionsOf(place.top));
+        for (const int index : place.path) {
+            key += QLatin1Char('/') + QString::number(index);
+        }
+        key += QLatin1Char(':') + QString::number(static_cast<int>(element->elementType()));
+    }
+    return key;
 }
 
 /// The select lines of a Mux of \a inputs inputs, which address the data inputs before them.
@@ -206,6 +261,13 @@ bool isCombinational(const Node &node)
         || (node.kind == Kind::TruthTable);
 }
 
+/// Whether \a node is combinational with no delay, so publishes within its round; a loop through a delayed node runs
+/// in time and is no zero-delay loop (§2.7, §2.10).
+bool isZeroDelay(const Node &node)
+{
+    return isCombinational(node) && (node.delay == 0);
+}
+
 /// The zero-delay loops among the combinational nodes, by Kosaraju's algorithm: the strongly connected components with
 /// more than one member or a member that reads itself. \a readers lists, for each node, the nodes that read it.
 QVector<QVector<int>> zeroDelayLoops(const QVector<Node> &nodes, const QVector<QVector<int>> &readers)
@@ -222,7 +284,7 @@ QVector<QVector<int>> zeroDelayLoops(const QVector<Node> &nodes, const QVector<Q
     QBitArray visited(count);
     QVector<int> finished;
     for (int root = 0; root < count; ++root) {
-        if (visited.at(root) || !isCombinational(nodes.at(root))) {
+        if (visited.at(root) || !isZeroDelay(nodes.at(root))) {
             continue;
         }
         QVector<std::pair<int, int>> stack{{root, 0}};
@@ -231,7 +293,7 @@ QVector<QVector<int>> zeroDelayLoops(const QVector<Node> &nodes, const QVector<Q
             auto &[node, next] = stack.last();
             if (next < readers.at(node).size()) {
                 const int reader = readers.at(node).at(next++);
-                if (!visited.at(reader) && isCombinational(nodes.at(reader))) {
+                if (!visited.at(reader) && isZeroDelay(nodes.at(reader))) {
                     visited[reader] = true;
                     stack.append({reader, 0});
                 }
@@ -256,7 +318,7 @@ QVector<QVector<int>> zeroDelayLoops(const QVector<Node> &nodes, const QVector<Q
             const int node = stack.takeLast();
             members.append(node);
             for (const int driver : drivers.at(node)) {
-                if ((component.at(driver) < 0) && isCombinational(nodes.at(driver))) {
+                if ((component.at(driver) < 0) && isZeroDelay(nodes.at(driver))) {
                     component[driver] = *it;
                     stack.append(driver);
                 }
@@ -271,7 +333,82 @@ QVector<QVector<int>> zeroDelayLoops(const QVector<Node> &nodes, const QVector<Q
     return loops;
 }
 
-std::shared_ptr<const Topology> readCircuit(const Scene *scene)
+/// Gives each node of \a topology its delay from \a delays, and finds the zero-delay loops, the other zero-delay
+/// combinational nodes in topological order, the memory nodes and the delayed combinational nodes.
+void arrange(Topology &topology, const QHash<const Element *, qint64> &delays)
+{
+    QVector<int> slotNode(topology.slotCount, -1);
+    topology.order.clear();
+    topology.loops.clear();
+    topology.memory.clear();
+    topology.delayed.clear();
+    for (int index = 0; index < topology.nodes.size(); ++index) {
+        Node &node = topology.nodes[index];
+        node.loop = -1;
+        // Sources have no delay: a clock's edges fall on its grid (§2.11). Question for the plan: §4.4 takes each
+        // element's delay from the caller, who names the top level's elements only, so a node inside an IC has none
+        node.delay = (node.kind == Kind::Source) ? 0 : std::max<qint64>(0, delays.value(node.element, 0));
+        for (int output = 0; output < node.outputs; ++output) {
+            slotNode[node.firstSlot + output] = index;
+        }
+        if (node.kind == Kind::Memory) {
+            topology.memory.append(index);
+        } else if (isCombinational(node) && (node.delay > 0)) {
+            topology.delayed.append(index);
+        }
+    }
+
+    // The zero-delay loops, and the other zero-delay combinational nodes in topological order, ties to the lower index
+    QVector<QVector<int>> readers(topology.nodes.size());
+    for (int index = 0; index < topology.nodes.size(); ++index) {
+        for (const Input &input : topology.nodes.at(index).inputs) {
+            if (input.slot >= 0) {
+                const int driver = slotNode.at(input.slot);
+                if (!readers.at(driver).contains(index)) {
+                    readers[driver].append(index);
+                }
+            }
+        }
+    }
+    topology.loops = zeroDelayLoops(topology.nodes, readers);
+    for (int loop = 0; loop < topology.loops.size(); ++loop) {
+        for (const int member : topology.loops.at(loop)) {
+            topology.nodes[member].loop = loop;
+        }
+    }
+    const auto ordered = [&topology](const int index) {
+        const Node &node = topology.nodes.at(index);
+        return isZeroDelay(node) && (node.loop < 0);
+    };
+    QVector<int> waiting(topology.nodes.size(), 0);
+    for (int index = 0; index < topology.nodes.size(); ++index) {
+        for (const int reader : readers.at(index)) {
+            if (ordered(index) && ordered(reader)) {
+                ++waiting[reader];
+            }
+        }
+    }
+    QVector<bool> placed(topology.nodes.size(), false);
+    for (bool progress = true; progress;) {
+        progress = false;
+        for (int index = 0; index < topology.nodes.size(); ++index) {
+            if (!ordered(index) || placed.at(index) || (waiting.at(index) > 0)) {
+                continue;
+            }
+            placed[index] = true;
+            topology.order.append(index);
+            for (const int reader : readers.at(index)) {
+                if (ordered(reader)) {
+                    --waiting[reader];
+                }
+            }
+            progress = true;
+            break;
+        }
+    }
+}
+
+std::shared_ptr<const Topology> readCircuit(const Scene *scene, const QHash<const Element *, qint64> &delays)
 {
     auto topology = std::make_shared<Topology>();
     topology->netlist = std::make_shared<const ReferenceNetlist>(scene);
@@ -293,6 +430,13 @@ std::shared_ptr<const Topology> readCircuit(const Scene *scene)
                 continue;
             }
             node.kind = Kind::Source;
+            if (type == ElementType::Clock) {
+                // Whole nanoseconds: the half period, P / 2, and the delay as a time, d · P, each to the nearest
+                node.clock = true;
+                node.half = std::max<qint64>(1, std::llround(5.0e8 / element->param<double>(ParamId::Frequency)));
+                node.phase = std::llround(element->param<double>(ParamId::Delay) * 2.0 * static_cast<double>(node.half));
+                node.locked = element->isLocked();
+            }
         } else if (isGate(type)) {
             node.kind = Kind::Gate;
         } else if (type == ElementType::Mux) {
@@ -311,6 +455,7 @@ std::shared_ptr<const Topology> readCircuit(const Scene *scene)
             ++topology->unsupported;
             continue;
         }
+        node.key = keyOf(netlist, element);
         node.firstSlot = topology->slotCount;
         topology->slotCount += node.outputs;
         topology->nodeOf.insert(element, static_cast<int>(topology->nodes.size()));
@@ -345,71 +490,15 @@ std::shared_ptr<const Topology> readCircuit(const Scene *scene)
         }
         return inputs;
     };
-    QVector<int> slotNode(topology->slotCount, -1);
-    for (int index = 0; index < topology->nodes.size(); ++index) {
-        Node &node = topology->nodes[index];
+    for (Node &node : topology->nodes) {
         node.inputs = inputsOf(node.element);
-        for (int output = 0; output < node.outputs; ++output) {
-            slotNode[node.firstSlot + output] = index;
-        }
-        if (node.kind == Kind::Memory) {
-            topology->memory.append(index);
-        }
     }
     for (const Element *element : netlist.elements()) {
         if (netlist.isTopLevel(element) && !topology->nodeOf.contains(element) && (element->inputSize() > 0)) {
             topology->shown.insert(element, inputsOf(element));
         }
     }
-
-    // The zero-delay loops, and the other combinational nodes in topological order, ties to the lower index
-    QVector<QVector<int>> readers(topology->nodes.size());
-    for (int index = 0; index < topology->nodes.size(); ++index) {
-        for (const Input &input : topology->nodes.at(index).inputs) {
-            if (input.slot >= 0) {
-                const int driver = slotNode.at(input.slot);
-                if (!readers.at(driver).contains(index)) {
-                    readers[driver].append(index);
-                }
-            }
-        }
-    }
-    topology->loops = zeroDelayLoops(topology->nodes, readers);
-    for (int loop = 0; loop < topology->loops.size(); ++loop) {
-        for (const int member : topology->loops.at(loop)) {
-            topology->nodes[member].loop = loop;
-        }
-    }
-    const auto ordered = [&topology](const int index) {
-        const Node &node = topology->nodes.at(index);
-        return isCombinational(node) && (node.loop < 0);
-    };
-    QVector<int> waiting(topology->nodes.size(), 0);
-    for (int index = 0; index < topology->nodes.size(); ++index) {
-        for (const int reader : readers.at(index)) {
-            if (ordered(index) && ordered(reader)) {
-                ++waiting[reader];
-            }
-        }
-    }
-    QVector<bool> placed(topology->nodes.size(), false);
-    for (bool progress = true; progress;) {
-        progress = false;
-        for (int index = 0; index < topology->nodes.size(); ++index) {
-            if (!ordered(index) || placed.at(index) || (waiting.at(index) > 0)) {
-                continue;
-            }
-            placed[index] = true;
-            topology->order.append(index);
-            for (const int reader : readers.at(index)) {
-                if (ordered(reader)) {
-                    --waiting[reader];
-                }
-            }
-            progress = true;
-            break;
-        }
-    }
+    arrange(*topology, delays);
     return topology;
 }
 
@@ -417,6 +506,47 @@ std::shared_ptr<const Topology> readCircuit(const Scene *scene)
 int subsets(const int count)
 {
     return 1 << count;
+}
+
+/// For each output of the combinational \a node at \a values, whether it is Unknown and some levels of the inputs at
+/// \a marked, one level for each slot they read, make it a level: so its Unknown stands for one level in each order
+/// as theirs do (§2.8, §2.10).
+QVector<bool> decidedByLevels(const Node &node, const QVector<Status> &values, const QVector<int> &marked)
+{
+    QVector<int> markedSlots;
+    for (const int input : marked) {
+        if (!markedSlots.contains(node.inputs.at(input).slot)) {
+            markedSlots.append(node.inputs.at(input).slot);
+        }
+    }
+    const QVector<Status> outputs = compute(node, values);
+    QVector<bool> decided(node.outputs, false);
+    for (int levels = 0; !marked.isEmpty() && (levels < subsets(static_cast<int>(markedSlots.size()))); ++levels) {
+        QVector<Status> reading = values;
+        for (const int input : marked) {
+            const qsizetype position = markedSlots.indexOf(node.inputs.at(input).slot);
+            reading[input] = levelStatus(((levels >> position) & 1) != 0);
+        }
+        const QVector<Status> at = compute(node, reading);
+        for (int output = 0; output < node.outputs; ++output) {
+            decided[output] = decided.at(output) || (!isLevel(outputs.at(output)) && isLevel(at.at(output)));
+        }
+    }
+    return decided;
+}
+
+/// Whether \a node is a flip-flop, whose input 1 is its clock (§2.10's covering rule).
+bool isFlipFlop(const Node &node)
+{
+    switch (node.type) {
+    case ElementType::DFlipFlop:
+    case ElementType::TFlipFlop:
+    case ElementType::JKFlipFlop:
+    case ElementType::SRFlipFlop:
+        return true;
+    default:
+        return false;
+    }
 }
 
 /// A 64-bit FNV-1a hash of the integers added, so a round finds the earlier states it may repeat without comparing
@@ -875,17 +1005,38 @@ std::optional<QVector<LoopPoint>> followOrders(LoopIteration &iteration, const L
 using namespace ReferenceSimulatorDetail;
 
 ReferenceSimulator::ReferenceSimulator(const Scene *scene)
-    : m_topology(readCircuit(scene))
+    : ReferenceSimulator(scene, Mode::Functional)
+{
+}
+
+ReferenceSimulator::ReferenceSimulator(const Scene *scene, const Mode mode, const Delays &delays)
+    : m_topology(readCircuit(scene, (mode == Mode::Temporal) ? delays : Delays{}))
+    , m_mode(mode)
+{
+    powerOn();
+}
+
+void ReferenceSimulator::powerOn()
 {
     const Topology &topology = *m_topology;
     m_counters.unsupported = topology.unsupported;
 
-    // Power-on (§2.4): sources at their levels, memory at Q low and ~Q high, and every combinational output Unknown
+    // Power-on (§2.4) at time 0: sources at their levels, clocks at the level their phase gives at time 0, each from
+    // the latest time of its grid at or before it (§2.11), memory at Q low and ~Q high, and every combinational output
+    // Unknown
+    m_time = 0;
     m_values.fill(Status::Unknown, topology.slotCount);
     m_divergent.fill(false, topology.slotCount);
+    m_covering.fill(false, topology.slotCount);
     m_memory.resize(topology.nodes.size());
-    for (const Node &node : topology.nodes) {
-        if (node.kind == Kind::Source) {
+    m_clocks.resize(topology.nodes.size());
+    m_scheduled.resize(topology.nodes.size());
+    for (int index = 0; index < topology.nodes.size(); ++index) {
+        const Node &node = topology.nodes.at(index);
+        if (node.clock) {
+            m_clocks[index].reference = clockGridAtOrBefore(node, 0);
+            m_values[node.firstSlot] = clockLevelAt(node, 0);
+        } else if (node.kind == Kind::Source) {
             for (int output = 0; output < node.outputs; ++output) {
                 m_values[node.firstSlot + output] = powerOnLevel(*node.element, output);
             }
@@ -899,8 +1050,19 @@ ReferenceSimulator::ReferenceSimulator(const Scene *scene)
 
 void ReferenceSimulator::set(const Element *source, const bool level, const int port)
 {
+    queue(source, level, port, std::nullopt);
+}
+
+void ReferenceSimulator::setAt(const qint64 time, const Element *source, const bool level, const int port)
+{
+    queue(source, level, port, time);
+}
+
+void ReferenceSimulator::queue(const Element *source, const bool level, const int port,
+                               const std::optional<qint64> time)
+{
     const int index = m_topology->nodeOf.value(source, -1);
-    if ((index < 0) || (m_topology->nodes.at(index).kind != Kind::Source)) {
+    if ((index < 0) || (m_topology->nodes.at(index).kind != Kind::Source) || m_topology->nodes.at(index).clock) {
         return;
     }
     // A rotary selects one output at a time, so selecting one deselects the others
@@ -915,6 +1077,18 @@ void ReferenceSimulator::set(const Element *source, const bool level, const int 
     }
     for (const auto &[output, high] : std::as_const(levels)) {
         const int slot = node.firstSlot + output;
+        if (time) {
+            // A timed change runs in the instant of its time, against the value then; a later change at the same time
+            // replaces it
+            m_timed.erase(std::remove_if(m_timed.begin(), m_timed.end(),
+                                         [slot, time](const TimedChange &change) {
+                                             return (change.change.slot == slot) && (change.time == *time);
+                                         }),
+                          m_timed.end());
+            m_timed.append({*time, {slot, levelStatus(high), false, index}});
+            continue;
+        }
+        // An untimed change seeded back to its source's published level drops the change it had queued (§2.12)
         m_changes.erase(std::remove_if(m_changes.begin(), m_changes.end(),
                                        [slot](const Publication &change) { return change.slot == slot; }),
                         m_changes.end());
@@ -924,15 +1098,320 @@ void ReferenceSimulator::set(const Element *source, const bool level, const int 
     }
 }
 
-void ReferenceSimulator::runInstant()
+bool ReferenceSimulator::seedsDue() const
 {
+    return !m_changes.isEmpty() || !m_inFlight.isEmpty() || m_rebuilt;
+}
+
+void ReferenceSimulator::runSeeds(QVector<Publication> alsoDue)
+{
+    // The publications in flight land with the untimed changes, the start of a tick, a settle or an instant; after a
+    // rebuild, every input is seeded: the instant visits every unit (§2.12)
     QVector<Publication> changes;
     std::swap(changes, m_inFlight);
     changes.append(m_changes);
     m_changes.clear();
-    if (!changes.isEmpty()) {
-        runRounds(changes, false);
+    changes.append(alsoDue);
+    const bool rebuilt = m_rebuilt;
+    m_rebuilt = false;
+    if (!changes.isEmpty() || rebuilt) {
+        runInstantAt(m_time, changes, rebuilt);
     }
+}
+
+void ReferenceSimulator::runInstant()
+{
+    runSeeds({});
+}
+
+void ReferenceSimulator::runInstantAt(const qint64 time, QVector<Publication> changes, const bool visitAll)
+{
+    m_time = time;
+    runRounds(std::move(changes), visitAll);
+}
+
+std::optional<qint64> ReferenceSimulator::nextDue(const bool clocks) const
+{
+    // The earliest time a clock edge (where \a clocks holds), a delayed publication or a timed change is due, a timed
+    // change made before the current time being due at once
+    std::optional<qint64> next;
+    const auto consider = [&next](const qint64 time) {
+        if (!next || (time < *next)) {
+            next = time;
+        }
+    };
+    const Topology &topology = *m_topology;
+    for (int index = 0; index < topology.nodes.size(); ++index) {
+        const Node &node = topology.nodes.at(index);
+        if (clocks && node.clock && !node.locked) {
+            consider(m_clocks.at(index).reference + node.half);
+        }
+        if (m_scheduled.at(index)) {
+            consider(m_scheduled.at(index)->time);
+        }
+    }
+    for (const TimedChange &change : m_timed) {
+        consider(std::max(change.time, m_time));
+    }
+    return next;
+}
+
+QVector<ReferenceSimulator::Publication> ReferenceSimulator::dueAt(const qint64 time, const bool clocks)
+{
+    // Everything due at \a time, each change a cause of its own: the clock edges, each advancing its reference by
+    // exactly a half period (§2.11), the delayed publications, as plain values (§2.8), and the timed changes
+    const Topology &topology = *m_topology;
+    QVector<Publication> due;
+    for (int index = 0; index < topology.nodes.size(); ++index) {
+        const Node &node = topology.nodes.at(index);
+        if (clocks && node.clock && !node.locked && (m_clocks.at(index).reference + node.half == time)) {
+            m_clocks[index].reference = time;
+            const Status level = (m_values.at(node.firstSlot) == Status::Active) ? Status::Inactive : Status::Active;
+            due.append({node.firstSlot, level, false, index});
+        }
+        if (m_scheduled.at(index) && (m_scheduled.at(index)->time == time)) {
+            const Scheduled scheduled = *m_scheduled.at(index);
+            m_scheduled[index].reset();
+            for (int output = 0; output < node.outputs; ++output) {
+                const int slot = node.firstSlot + output;
+                if (scheduled.values.at(output) != m_values.at(slot)) {
+                    due.append({slot, scheduled.values.at(output), false, index, false, scheduled.covering.at(output)});
+                }
+            }
+        }
+    }
+    QVector<TimedChange> later;
+    for (const TimedChange &change : std::as_const(m_timed)) {
+        if (std::max(change.time, m_time) != time) {
+            later.append(change);
+        } else if (change.change.value != m_values.at(change.change.slot)) {
+            due.append(change.change);
+        }
+    }
+    m_timed = later;
+    return due;
+}
+
+void ReferenceSimulator::tickTo(const qint64 time)
+{
+    if (time < m_time) {
+        return;
+    }
+    if (m_mode == Mode::Temporal) {
+        // The user's changes first, as an instant of their own; then the window drained, each time an instant
+        if (seedsDue()) {
+            runSeeds({});
+        }
+        for (std::optional<qint64> next = nextDue(true); next && (*next < time); next = nextDue(true)) {
+            runInstantAt(*next, dueAt(*next, true), false);
+        }
+        m_time = time;
+        return;
+    }
+
+    // Everything due before \a time, in time order, each distinct time an instant: the untimed changes at the tick's
+    // start, with anything else due then. Question for the plan: §2.12 seeds an untimed change "at the start of the
+    // tick"; read as the time the last tick reached, so it shares an instant with an edge due then (one due exactly
+    // at the last tick's time, which "more than a half period" left to this one)
+    if (seedsDue()) {
+        const std::optional<qint64> next = nextDue(true);
+        runSeeds((next && (*next == m_time) && (*next < time)) ? dueAt(m_time, true) : QVector<Publication>{});
+    }
+    for (std::optional<qint64> next = nextDue(true); next && (*next < time); next = nextDue(true)) {
+        runInstantAt(*next, dueAt(*next, true), false);
+    }
+    m_time = time;
+}
+
+int ReferenceSimulator::settle(const int budget)
+{
+    // Instants while one is due, each at the earliest time something is due, within the budget; no clock is seeded.
+    // In functional mode time is wall time, which only a tick moves, so only what is due at the current time runs
+    const qint64 start = m_time;
+    int ran = 0;
+    while (true) {
+        const std::optional<qint64> next = (m_mode == Mode::Temporal) ? nextDue(false) : std::nullopt;
+        const bool seeds = seedsDue();
+        if (!seeds && !next) {
+            break;
+        }
+        if (ran == budget) {
+            ++m_counters.settleStops;
+            break;
+        }
+        if (seeds) {
+            runSeeds({});
+        } else if (next) {
+            runInstantAt(*next, dueAt(*next, false), false);
+        }
+        ++ran;
+    }
+
+    // The temporal clocks are held for the simulated time the settle took, a locked one like the others: a lock
+    // changes what a clock shows, not where its edges fall (§2.11)
+    if (m_mode == Mode::Temporal) {
+        for (int index = 0; index < m_topology->nodes.size(); ++index) {
+            if (m_topology->nodes.at(index).clock) {
+                m_clocks[index].reference += m_time - start;
+            }
+        }
+    }
+    return ran;
+}
+
+void ReferenceSimulator::setMode(const Mode mode, const Delays &delays)
+{
+    // Every value is kept, Unknown included, and nothing is seeded: only the delays change, and with them the loops.
+    // Question for the plan: §2.14 does not say what becomes of a publication pending at the switch; it is kept and
+    // lands at its time, so nothing in flight is lost
+    auto topology = std::make_shared<Topology>(*m_topology);
+    arrange(*topology, (mode == Mode::Temporal) ? delays : Delays{});
+    m_topology = topology;
+    m_mode = mode;
+}
+
+void ReferenceSimulator::rebuild(const Scene *scene, const Delays &delays)
+{
+    const std::shared_ptr<const Topology> old = m_topology;
+    m_topology = readCircuit(scene, (m_mode == Mode::Temporal) ? delays : Delays{});
+    const Topology &topology = *m_topology;
+    m_counters.unsupported = topology.unsupported;
+    QHash<QString, int> oldIndex;
+    for (int index = 0; index < old->nodes.size(); ++index) {
+        oldIndex.insert(old->nodes.at(index).key, index);
+    }
+
+    const QVector<Status> oldValues = m_values;
+    const QVector<bool> oldCovering = m_covering;
+    const QVector<MemoryState> oldMemory = m_memory;
+    const QVector<ClockState> oldClocks = m_clocks;
+    const QVector<std::optional<Scheduled>> oldScheduled = m_scheduled;
+    m_values.fill(Status::Unknown, topology.slotCount);
+    m_divergent.fill(false, topology.slotCount);
+    m_covering.fill(false, topology.slotCount);
+    m_memory = QVector<MemoryState>(topology.nodes.size());
+    m_clocks = QVector<ClockState>(topology.nodes.size());
+    m_scheduled = QVector<std::optional<Scheduled>>(topology.nodes.size());
+
+    // A node whose element keeps its place and output count keeps its published outputs; a new element, or one morphed
+    // to another type, is a new node (§2.14)
+    QVector<int> fresh;
+    for (int index = 0; index < topology.nodes.size(); ++index) {
+        const Node &node = topology.nodes.at(index);
+        const int was = oldIndex.value(node.key, -1);
+        const bool survives = (was >= 0) && (old->nodes.at(was).outputs == node.outputs);
+        if (survives) {
+            const Node &before = old->nodes.at(was);
+            for (int output = 0; output < node.outputs; ++output) {
+                m_values[node.firstSlot + output] = oldValues.at(before.firstSlot + output);
+                m_covering[node.firstSlot + output] = oldCovering.at(before.firstSlot + output);
+            }
+            m_scheduled[index] = oldScheduled.at(was);
+        }
+        if (node.clock) {
+            if (survives) {
+                // A clock keeps its reference; unlocked by this rebuild, it drops the edges it missed: those of its grid
+                // since its reference that a never-locked clock ran, before the current time, each advancing the
+                // reference by a half period and the odd count flipping it (§2.11)
+                m_clocks[index] = oldClocks.at(was);
+                if (old->nodes.at(was).locked && !node.locked) {
+                    const qint64 missed = std::max<qint64>(
+                        0, floorDiv(m_time - m_clocks.at(index).reference + node.half - 1, node.half) - 1);
+                    m_clocks[index].reference += missed * node.half;
+                    if ((missed % 2) != 0) {
+                        Status &level = m_values[node.firstSlot];
+                        level = (level == Status::Active) ? Status::Inactive : Status::Active;
+                    }
+                }
+            } else {
+                // Question for the plan: §2.11 powers a clock on at time 0 and says nothing of one a rebuild adds; it
+                // starts at its waveform's level at the current time, from the latest time of its grid at or before it
+                m_clocks[index].reference = clockGridAtOrBefore(node, m_time);
+                m_values[node.firstSlot] = clockLevelAt(node, m_time);
+            }
+        } else if (node.kind == Kind::Source) {
+            for (int output = 0; !survives && (output < node.outputs); ++output) {
+                m_values[node.firstSlot + output] = powerOnLevel(*node.element, output);
+            }
+        } else if (node.kind == Kind::Memory) {
+            // A memory node keeps its stored state and last control levels when its kind and port counts are
+            // unchanged, and otherwise starts fresh: Q low, its control levels from the published inputs (§2.14).
+            // Question for the plan: one whose input count changes keeps its id and output count, so it keeps its
+            // published outputs too; read so, its slots show them until its fresh sample publishes what it stores
+            const bool keepsState = survives && (old->nodes.at(was).inputs.size() == node.inputs.size());
+            if (keepsState) {
+                m_memory[index] = oldMemory.at(was);
+            } else if (!survives) {
+                m_values[node.firstSlot] = Status::Inactive;
+                m_values[node.firstSlot + 1] = Status::Active;
+            }
+        } else if (!survives) {
+            fresh.append(index);
+        }
+    }
+
+    // The changes queued and the publications in flight follow their nodes; those of a node that did not survive go
+    QHash<int, int> survivor;
+    for (int index = 0; index < topology.nodes.size(); ++index) {
+        const int was = oldIndex.value(topology.nodes.at(index).key, -1);
+        if ((was >= 0) && (old->nodes.at(was).outputs == topology.nodes.at(index).outputs)) {
+            survivor.insert(was, index);
+        }
+    }
+    QVector<int> oldSlotNode(old->slotCount, -1);
+    for (int index = 0; index < old->nodes.size(); ++index) {
+        for (int output = 0; output < old->nodes.at(index).outputs; ++output) {
+            oldSlotNode[old->nodes.at(index).firstSlot + output] = index;
+        }
+    }
+    const auto follow = [&](QVector<Publication> &publications) {
+        QVector<Publication> kept;
+        for (Publication publication : std::as_const(publications)) {
+            const int was = oldSlotNode.at(publication.slot);
+            if (!survivor.contains(was)) {
+                continue;
+            }
+            const int now = survivor.value(was);
+            publication.slot = topology.nodes.at(now).firstSlot + (publication.slot - old->nodes.at(was).firstSlot);
+            publication.cause = survivor.value(publication.cause, now);
+            kept.append(publication);
+        }
+        publications = kept;
+    };
+    follow(m_changes);
+    follow(m_inFlight);
+    QVector<TimedChange> timed;
+    for (const TimedChange &change : std::as_const(m_timed)) {
+        QVector<Publication> one{change.change};
+        follow(one);
+        if (!one.isEmpty()) {
+            timed.append({change.time, one.first()});
+        }
+    }
+    m_timed = timed;
+
+    // A new combinational node starts at its result against the published values, not at its power-on Unknown; new
+    // nodes that read each other take theirs in passes until none changes, which ends, since every kernel is monotone
+    // and each starts at Unknown. Question for the plan: §2.14 does not say where a new node in a zero-delay loop
+    // starts; read so, it starts at what those passes give it, and the loop settles from there
+    for (bool changed = true; changed;) {
+        changed = false;
+        for (const int index : std::as_const(fresh)) {
+            const Node &node = topology.nodes.at(index);
+            QVector<Status> inputs;
+            for (const Input &input : node.inputs) {
+                inputs.append((input.slot >= 0) ? m_values.at(input.slot) : input.constant);
+            }
+            const QVector<Status> outputs = compute(node, inputs);
+            for (int output = 0; output < node.outputs; ++output) {
+                if (m_values.at(node.firstSlot + output) != outputs.at(output)) {
+                    m_values[node.firstSlot + output] = outputs.at(output);
+                    changed = true;
+                }
+            }
+        }
+    }
+    m_rebuilt = true;
 }
 
 QVector<Status> ReferenceSimulator::observed(const Element *element) const
@@ -966,7 +1445,7 @@ void ReferenceSimulator::runRounds(QVector<Publication> changes, bool visitAll)
     QVector<RoundState> states;
     QVector<std::uint64_t> hashes;
     const auto stateOf = [this](const QVector<Publication> &due) {
-        RoundState state{m_values, m_divergent, m_memory, due};
+        RoundState state{m_values, m_divergent, m_covering, m_memory, due, m_scheduled};
         std::sort(state.pending.begin(), state.pending.end(),
                   [](const Publication &a, const Publication &b) { return a.slot < b.slot; });
         StateHash hash;
@@ -975,6 +1454,12 @@ void ReferenceSimulator::runRounds(QVector<Publication> changes, bool visitAll)
         }
         for (const bool mark : std::as_const(state.divergent)) {
             hash.add(mark ? 1 : 0);
+        }
+        for (const bool mark : std::as_const(state.covering)) {
+            hash.add(mark ? 1 : 0);
+        }
+        for (const std::optional<Scheduled> &scheduled : std::as_const(state.scheduled)) {
+            hash.add(scheduled ? static_cast<int>(scheduled->time) : -1);
         }
         for (const MemoryState &memory : std::as_const(state.memory)) {
             hash.add(static_cast<int>(memory.stored.q));
@@ -990,6 +1475,7 @@ void ReferenceSimulator::runRounds(QVector<Publication> changes, bool visitAll)
             hash.add(publication.pulse ? 1 : 0);
             hash.add(publication.cause);
             hash.add(publication.divergent ? 1 : 0);
+            hash.add(publication.covering ? 1 : 0);
         }
         return std::pair{std::move(state), hash.value()};
     };
@@ -1023,7 +1509,7 @@ void ReferenceSimulator::runRounds(QVector<Publication> changes, bool visitAll)
         states.append(start.first);
         hashes.append(start.second);
 
-        pending = runRound(pending);
+        pending = runRound(pending, m_counters.rounds == 0);
         ++m_counters.rounds;
         visitAll = false;
     }
@@ -1031,25 +1517,70 @@ void ReferenceSimulator::runRounds(QVector<Publication> changes, bool visitAll)
     m_divergent.fill(false);
 }
 
-QVector<ReferenceSimulator::Publication> ReferenceSimulator::runRound(const QVector<Publication> &applied)
+QVector<ReferenceSimulator::Publication> ReferenceSimulator::runRound(const QVector<Publication> &due,
+                                                                      const bool firstRound)
 {
     const Topology &topology = *m_topology;
-    QVector<Reading> round(topology.slotCount);
-    for (int slot = 0; slot < topology.slotCount; ++slot) {
-        const bool divergent = m_divergent.at(slot);
-        round[slot] = {m_values.at(slot), m_values.at(slot), -1, false, divergent, divergent};
-    }
-    for (const Publication &publication : applied) {
-        Reading &reading = round[publication.slot];
-        reading.now = publication.value;
-        reading.cause = publication.cause;
-        reading.pulse = publication.pulse;
-        reading.divergent = publication.divergent;
+    QVector<Publication> applied = due;
+    QVector<Reading> round;
+    QVector<int> merged;
+    while (true) {
+        round = QVector<Reading>(topology.slotCount);
+        for (int slot = 0; slot < topology.slotCount; ++slot) {
+            const bool divergent = m_divergent.at(slot);
+            round[slot] = {m_values.at(slot), m_values.at(slot), -1, false, divergent, divergent, m_covering.at(slot)};
+        }
+        for (const Publication &publication : std::as_const(applied)) {
+            Reading &reading = round[publication.slot];
+            reading.now = publication.value;
+            reading.cause = publication.cause;
+            reading.pulse = publication.pulse;
+            reading.divergent = publication.divergent;
+            reading.covering = publication.covering;
+        }
+        for (const int index : topology.order) {
+            evaluateCombinational(index, round);
+        }
+
+        // A delayed node whose publication falls due in the instant's first round, as one of its inputs changes from
+        // another cause, publishes the merge of its old value and the due one, and its readers run again: the tie the
+        // pass found undoes the pass, which runs again from the round's start with the merge (§2.10)
+        QVector<int> ties;
+        for (int position = 0; firstRound && (position < applied.size()); ++position) {
+            const int cause = applied.at(position).cause;
+            if ((cause < 0) || (topology.nodes.at(cause).delay == 0) || topology.nodes.at(cause).clock
+                || merged.contains(cause) || ties.contains(cause)) {
+                continue;
+            }
+            for (const Input &input : topology.nodes.at(cause).inputs) {
+                if (input.slot < 0) {
+                    continue;
+                }
+                const Reading &reading = round.at(input.slot);
+                const bool changes = reading.pulse || !sameValue(reading.before, reading.now);
+                if (changes && (reading.cause != cause)) {
+                    ties.append(cause);
+                    break;
+                }
+            }
+        }
+        if (ties.isEmpty()) {
+            break;
+        }
+        for (Publication &publication : applied) {
+            const Status old = m_values.at(publication.slot);
+            if (ties.contains(publication.cause) && !sameValue(old, publication.value)) {
+                // The merge: Unknown, one level in each order, or a pulse where the old value was Unknown (§2.8)
+                publication.value = Status::Unknown;
+                publication.pulse = !isLevel(old);
+                publication.divergent = true;
+                publication.covering = true;
+            }
+        }
+        m_counters.ties += static_cast<int>(ties.size());
+        merged.append(ties);
     }
 
-    for (const int index : topology.order) {
-        evaluateCombinational(index, round);
-    }
     QVector<Publication> published;
     for (const int index : topology.memory) {
         sampleMemory(index, round, published);
@@ -1057,12 +1588,54 @@ QVector<ReferenceSimulator::Publication> ReferenceSimulator::runRound(const QVec
     for (int loop = 0; loop < topology.loops.size(); ++loop) {
         settleLoop(loop, round, published);
     }
+    for (const int index : topology.delayed) {
+        evaluateDelayed(index, round);
+    }
 
     for (int slot = 0; slot < topology.slotCount; ++slot) {
         m_values[slot] = round.at(slot).now;
         m_divergent[slot] = round.at(slot).divergent;
+        m_covering[slot] = round.at(slot).covering;
     }
     return published;
+}
+
+void ReferenceSimulator::evaluateDelayed(const int index, const QVector<Reading> &round)
+{
+    // A delayed node evaluates at its inputs' new values, a pulse among them swallowed, and schedules its result
+    // (§2.8, §2.10)
+    const Node &node = m_topology->nodes.at(index);
+    QVector<Status> inputs;
+    QVector<int> marked;
+    for (int input = 0; input < node.inputs.size(); ++input) {
+        const Reading reading = readingOf(input, index, round);
+        inputs.append(reading.now);
+        if ((node.inputs.at(input).slot >= 0) && (reading.divergent || reading.covering)) {
+            marked.append(input);
+        }
+    }
+    QVector<Status> published;
+    for (int output = 0; output < node.outputs; ++output) {
+        published.append(round.at(node.firstSlot + output).now);
+    }
+    schedule(index, compute(node, inputs), decidedByLevels(node, inputs, marked), published);
+}
+
+void ReferenceSimulator::schedule(const int index, const QVector<Status> &values, const QVector<bool> &covering,
+                                  const QVector<Status> &published)
+{
+    // A result the node has pending, or has published with none pending, changes nothing. Any other supersedes the
+    // pending one (inertial delay): back at the published values, the node publishes nothing; otherwise it publishes
+    // at t + d (§2.10)
+    std::optional<Scheduled> &pending = m_scheduled[index];
+    if (values == (pending ? pending->values : published)) {
+        return;
+    }
+    if (values == published) {
+        pending.reset();
+        return;
+    }
+    pending = Scheduled{m_time + m_topology->nodes.at(index).delay, values, covering};
 }
 
 QVector<ReferenceSimulator::Publication> ReferenceSimulator::trip(const QVector<RoundState> &cycle,
@@ -1219,6 +1792,18 @@ void ReferenceSimulator::evaluateCombinational(const int index, QVector<Reading>
         }
     }
 
+    // An Unknown output descends from a divergent one where some levels of its divergent or covering inputs make it a
+    // level (§2.10)
+    QVector<Status> nowValues;
+    QVector<int> coveringInputs;
+    for (int input = 0; input < inputCount; ++input) {
+        nowValues.append(inputs.at(input).now);
+        if ((node.inputs.at(input).slot >= 0) && (inputs.at(input).divergent || inputs.at(input).covering)) {
+            coveringInputs.append(input);
+        }
+    }
+    const QVector<bool> covered = decidedByLevels(node, nowValues, coveringInputs);
+
     for (int output = 0; output < node.outputs; ++output) {
         Reading &result = round[node.firstSlot + output];
         const Status old = result.before;
@@ -1226,6 +1811,7 @@ void ReferenceSimulator::evaluateCombinational(const int index, QVector<Reading>
         const bool markNow = !isLevel(next) && marked.at(output);
         const bool markTurns = !isLevel(old) && !isLevel(next) && (result.wasDivergent != markNow);
         result.divergent = markNow;
+        result.covering = covered.at(output);
 
         // A node may pulse where, in some set of the events, the levels of its pulsing inputs change its output; an
         // output that stays Unknown while its divergent mark turns on or off moved in some order (§2.8)
@@ -1282,11 +1868,28 @@ void ReferenceSimulator::sampleMemory(const int index, const QVector<Reading> &r
     }
     const int inputCount = static_cast<int>(node.inputs.size());
     QVector<Reading> inputs;
-    QVector<int> divergent;
     for (int input = 0; input < inputCount; ++input) {
         inputs.append(readingOf(input, index, round));
+    }
+
+    // The covering rule (§2.10, P5.25): a flip-flop whose clock reaches Unknown from a level through a divergent
+    // Unknown, one level in each order, may have seen an edge, so its clock moves at will, as a pulse's does: it stores
+    // Unknown where an edge would change what it holds. A clock taken to an Unknown that is no level holds (§2.3).
+    // Question for the plan: §2.8 lands a delayed publication "as a plain value", and the rule exists for a clock
+    // reached through delays (§4.10); read so, the divergent mark ends with its instant and a covering mark, that the
+    // Unknown descends from a divergent one, crosses delays and gates and stays while the slot keeps its Unknown
+    Reading &clock = inputs[1];
+    if (isFlipFlop(node) && !clock.pulse && !isLevel(clock.now) && (clock.divergent || clock.covering)
+        && isLevel(state.last.at(1))) {
+        clock.pulse = true;
+    }
+
+    QVector<int> divergent;
+    bool covering = false;
+    for (int input = 0; input < inputCount; ++input) {
         const int slot = node.inputs.at(input).slot;
-        if (!inputs.last().pulse && (inputs.last().divergent || inputs.last().wasDivergent)
+        covering = covering || ((slot >= 0) && !isLevel(inputs.at(input).now) && inputs.at(input).covering);
+        if (!inputs.at(input).pulse && (inputs.at(input).divergent || inputs.at(input).wasDivergent)
             && !divergent.contains(slot)) {
             divergent.append(slot);
         }
@@ -1388,6 +1991,22 @@ void ReferenceSimulator::sampleMemory(const int index, const QVector<Reading> &r
     const QVector<Status> previous{before.q, before.notQ};
     const QVector<Status> next{state.stored.q, state.stored.notQ};
     const QVector<bool> split{disagree(qs), disagree(notQs)};
+    // An Unknown output descends from a divergent one where the orders disagree on it, where it was divergent, where an
+    // input that reads such an Unknown changed it, or where it keeps one it had (§2.10)
+    QVector<bool> coveringNow;
+    for (int output = 0; output < 2; ++output) {
+        const Reading &own = round.at(node.firstSlot + output);
+        coveringNow.append(!isLevel(next.at(output))
+                           && (split.at(output) || own.divergent || covering
+                               || (sameValue(next.at(output), previous.at(output)) && own.covering)));
+    }
+    if (node.delay > 0) {
+        // A delayed memory node publishes its stored outputs at t + d, as plain values: the delay swallows a pulse
+        // (§2.8, §2.10)
+        schedule(index, next, coveringNow,
+                 {round.at(node.firstSlot).now, round.at(node.firstSlot + 1).now});
+        return;
+    }
     for (int output = 0; output < 2; ++output) {
         const int slot = node.firstSlot + output;
         const bool markBefore = round.at(slot).divergent;
@@ -1396,7 +2015,7 @@ void ReferenceSimulator::sampleMemory(const int index, const QVector<Reading> &r
         const bool pulse = (moves.at(output) >= 2) || (staysUnknown && (moves.at(output) >= 1))
             || (staysUnknown && (markBefore != markNow));
         if ((next.at(output) != previous.at(output)) || pulse || (markBefore != markNow)) {
-            published.append({slot, next.at(output), pulse, index, markNow});
+            published.append({slot, next.at(output), pulse, index, markNow, coveringNow.at(output)});
         }
     }
 }
@@ -1563,6 +2182,11 @@ void ReferenceSimulator::settleLoop(const int loop, const QVector<Reading> &roun
     // member. A slot publishes as a pulse where some way moved it twice, or moved it while the merge keeps its
     // published Unknown, or where it stays Unknown while its divergent mark turns; every new Unknown is divergent, as
     // is one from orders or branches that disagree (§2.7, §2.8)
+    // An Unknown descends from a divergent one where it is divergent, where an input from outside that reads such an
+    // Unknown changed it, or where it keeps one it had (§2.10)
+    const bool coveredFromOutside = std::any_of(readings.cbegin(), readings.cend(), [](const Reading &reading) {
+        return !isLevel(reading.now) && (reading.divergent || reading.covering);
+    });
     for (int position = 0; position < loopSlots.size(); ++position) {
         const Reading &own = round.at(loopSlots.at(position));
         QVector<Status> values;
@@ -1576,8 +2200,9 @@ void ReferenceSimulator::settleLoop(const int loop, const QVector<Reading> &roun
         const bool staysUnknown = !isLevel(own.now) && !isLevel(value);
         const bool pulse = (moves >= 2) || (staysUnknown && (moves >= 1))
             || (staysUnknown && (own.divergent != markNow)) || madeUnknown.at(position);
+        const bool covering = !isLevel(value) && (markNow || coveredFromOutside || (staysUnknown && own.covering));
         if ((value != own.now) || pulse || (own.divergent != markNow)) {
-            published.append({loopSlots.at(position), value, pulse, publishers.at(position), markNow});
+            published.append({loopSlots.at(position), value, pulse, publishers.at(position), markNow, covering});
         }
     }
 }
@@ -1599,13 +2224,18 @@ QVector<ReferenceSimulator::Publication> ReferenceSimulator::sampleFresh()
         }
         state.fresh = false;
         state.last = inputs;
-        const ReferenceMemory before = state.stored;
-        state.stored = referenceMemoryStep(node.type, inputs, inputs, before);
-        if (state.stored.q != before.q) {
-            published.append({node.firstSlot, state.stored.q, false, index});
+        state.stored = referenceMemoryStep(node.type, inputs, inputs, state.stored);
+        // What it stores against what its slots show: a node fresh at a rebuild may show other outputs (§2.14)
+        const QVector<Status> stored{state.stored.q, state.stored.notQ};
+        const QVector<Status> shown{m_values.at(node.firstSlot), m_values.at(node.firstSlot + 1)};
+        if (node.delay > 0) {
+            schedule(index, stored, {false, false}, shown);
+            continue;
         }
-        if (state.stored.notQ != before.notQ) {
-            published.append({node.firstSlot + 1, state.stored.notQ, false, index});
+        for (int output = 0; output < 2; ++output) {
+            if (stored.at(output) != shown.at(output)) {
+                published.append({node.firstSlot + output, stored.at(output), false, index});
+            }
         }
     }
     return published;

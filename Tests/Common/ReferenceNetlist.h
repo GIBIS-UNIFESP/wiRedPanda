@@ -5,6 +5,7 @@
 
 #include <memory>
 
+#include <QByteArray>
 #include <QHash>
 #include <QSet>
 #include <QString>
@@ -71,6 +72,21 @@ public:
     /// Whether \a element is one of the top level's elements, not one inside an IC.
     [[nodiscard]] bool isTopLevel(const Element *element) const;
 
+    /// Where an element of the flattened circuit stands (§2.14): the top-level element it is or is inside, and the
+    /// index path through the ICs nested in that one, each index the element's place in its definition's elements.
+    struct Place
+    {
+        const Element *top = nullptr;
+        QVector<int> path;
+    };
+
+    /// Returns where \a element stands in the flattened circuit.
+    [[nodiscard]] Place place(const Element *element) const { return m_places.value(element); }
+
+    /// Returns the definitions the top-level IC \a ic was built from: the bytes of each definition file read for it,
+    /// nested ones included, in the order they were read. Empty for an IC that was not flattened.
+    [[nodiscard]] QByteArray definitionsOf(const Element *ic) const { return m_definitionsRead.value(ic); }
+
 private:
     /// A pin of an IC's inside: the element and the port of it the pin stands for.
     struct PinSlot
@@ -101,7 +117,7 @@ private:
     };
 
     const Scope *buildScope(const QVector<Element *> &elements, const Element *instance, const Scope *outer,
-                            const Definition *definition);
+                            const Definition *definition, const Place &at);
     const Definition *loadDefinition(const QString &path);
     NetDriver resolveInput(const Element *element, int port, const Scope *scope, QSet<const Element *> path);
     NetDriver follow(const Element *element, int outPort, const Scope *scope, QSet<const Element *> path);
@@ -115,4 +131,7 @@ private:
     QHash<const Element *, const Scope *> m_insides;  ///< Each IC instance's inside; null when it has none.
     QHash<const Element *, QVector<NetDriver>> m_drivers;
     QSet<QString> m_errorNets;
+    QHash<const Element *, Place> m_places;             ///< Where each element of the flattened circuit stands.
+    QHash<const Element *, QByteArray> m_definitionsRead; ///< The definition files each top-level IC was built from.
+    const Element *m_readingFor = nullptr;              ///< The top-level IC whose definitions are being read.
 };
