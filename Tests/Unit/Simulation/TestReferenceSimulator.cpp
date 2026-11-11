@@ -2264,3 +2264,176 @@ void TestReferenceSimulator::testCopyResumesWithItsPublicationsInFlight()
     }
     QCOMPARE(copy.counters().instants, simulator.counters().instants);
 }
+
+void TestReferenceSimulator::testModeSwitchKeepsEveryValue()
+{
+    // A switch between the modes keeps every value, Unknown included, and seeds nothing (§2.14): at power-on in temporal
+    // mode a Not of 10 ns is still Unknown, its result pending, and a latch holds an Unknown. Switched to functional
+    // mode, both stay, no instant runs, and the Not's publication lands at its time; switched back, the Not takes
+    // its delay again
+    Circuit circuit;
+    auto *source = circuit.input(false);
+    auto *inverted = circuit.gate(ElementType::Not, {source});
+    auto *either = circuit.add(ElementType::Or, 2);
+    circuit.wire(circuit.input(false), 0, either, 0);
+    Circuit::open(either, 1, Status::Unknown);
+    auto *latch = circuit.add(ElementType::DLatch);
+    circuit.wire(either, 0, latch, 0);
+    circuit.wire(circuit.add(ElementType::InputVcc), 0, latch, 1);
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{inverted, 10}});
+    const int instants = simulator.counters().instants;
+    QCOMPARE(simulator.output(inverted), Status::Unknown);
+    QCOMPARE(pair(simulator, latch), kUnknown);
+    simulator.setMode(ReferenceSimulator::Mode::Functional);
+    QCOMPARE(simulator.mode(), ReferenceSimulator::Mode::Functional);
+    QCOMPARE(simulator.output(inverted), Status::Unknown);
+    QCOMPARE(pair(simulator, latch), kUnknown);
+    QCOMPARE(simulator.counters().instants, instants);
+    tickTo(simulator, 11);
+    QCOMPARE(simulator.output(inverted), Status::Active);
+    // In functional mode every delay is zero: the Not answers in the instant of its input's change
+    simulator.set(source, true);
+    tickTo(simulator, 12);
+    QCOMPARE(simulator.output(inverted), Status::Inactive);
+    simulator.set(source, false);
+    tickTo(simulator, 13);
+    QCOMPARE(simulator.output(inverted), Status::Active);
+    simulator.setMode(ReferenceSimulator::Mode::Temporal, {{inverted, 10}});
+    QCOMPARE(simulator.output(inverted), Status::Active);
+    QCOMPARE(pair(simulator, latch), kUnknown);
+    simulator.set(source, true);
+    tickTo(simulator, 23);
+    QCOMPARE(simulator.output(inverted), Status::Active);
+    tickTo(simulator, 24);
+    QCOMPARE(simulator.output(inverted), Status::Inactive);
+}
+
+void TestReferenceSimulator::testRebuildKeepsTheStateOfSurvivingNodesAndFabricatesNoEdge()
+{
+    // A D flip-flop holds 1 with its clock high and its data back at 0. A rebuild that adds an element keeps its stored
+    // state and its last clock level, so the clock, still high, makes no edge and it holds 1 (§2.14)
+    Circuit circuit;
+    auto *data = circuit.input(false);
+    auto *clock = circuit.input(false);
+    auto *flipFlop = flipFlopOf(circuit, data, clock);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    simulator.set(data, true);
+    runInstant(simulator);
+    simulator.set(clock, true);
+    runInstant(simulator);
+    simulator.set(data, false);
+    runInstant(simulator);
+    QCOMPARE(pair(simulator, flipFlop), kHigh);
+    const int instants = simulator.counters().instants;
+    circuit.gate(ElementType::Not, {data});
+    simulator.rebuild(circuit.scene());
+    QCOMPARE(pair(simulator, flipFlop), kHigh);
+    runInstant(simulator);
+    QCOMPARE(simulator.counters().instants, instants + 1);
+    QCOMPARE(pair(simulator, flipFlop), kHigh);
+}
+
+void TestReferenceSimulator::testGateThatLosesAnInputKeepsItsOutput()
+{
+    // An And of three switches at 1 clocks a toggle flip-flop. It loses an input: its element keeps its id and output
+    // count, so it keeps its published output whatever its inputs did, and the flip-flop sees no edge, in both modes;
+    // in temporal mode, at 5 ns, the review of temporal-engine's shrunk gate restarted at Unknown and fabricated one
+    // (§2.14, P5.D19)
+    for (const auto mode : {ReferenceSimulator::Mode::Functional, ReferenceSimulator::Mode::Temporal}) {
+        Circuit circuit;
+        auto *gate = circuit.gate(ElementType::And, {circuit.input(true), circuit.input(true), circuit.input(true)});
+        auto *clear = circuit.input(false);
+        auto *toggle = toggleOf(circuit, gate, clear);
+        const ReferenceSimulator::Delays delays{{gate, 5}};
+
+        ReferenceSimulator simulator = poweredOn(circuit, mode, delays);
+        settle(simulator, 7);
+        simulator.set(clear, true);
+        settle(simulator, 7);
+        QCOMPARE(simulator.output(gate), Status::Active);
+        QCOMPARE(pair(simulator, toggle), kLow);
+        TestUtils::applyPortCounts(gate, 2, 1);
+        simulator.rebuild(circuit.scene(), delays);
+        QCOMPARE(simulator.output(gate), Status::Active);
+        settle(simulator, 7);
+        tickTo(simulator, simulator.time() + 20);
+        QCOMPARE(simulator.output(gate), Status::Active);
+        QCOMPARE(pair(simulator, toggle), kLow);
+    }
+}
+
+namespace TestReferenceSimulatorDetail {
+
+/// Saves as the IC file \a name in \a dir a D flip-flop behind the input pins D and C and the output pin Q, with
+/// \a extra an unwired Not besides, so the definition differs and the pins do not; returns its path.
+QString saveRegister(const QString &dir, const QString &name, const bool extra)
+{
+    WorkSpace workspace;
+    workspace.scene()->setContextDir(dir);
+    CircuitBuilder builder(workspace.scene());
+    const auto labelled = [](const ElementType type, const QString &label, const QPointF position) {
+        auto *element = ElementFactory::buildElement(type);
+        element->setLabel(label);
+        element->setPos(position);
+        return element;
+    };
+    auto *data = labelled(ElementType::InputSwitch, QStringLiteral("D"), {0, 0});
+    auto *clock = labelled(ElementType::InputSwitch, QStringLiteral("C"), {0, 100});
+    auto *flipFlop = labelled(ElementType::DFlipFlop, {}, {100, 0});
+    auto *q = labelled(ElementType::Led, QStringLiteral("Q"), {200, 0});
+    builder.add(data, clock, flipFlop, q);
+    builder.connect(data, 0, flipFlop, 0);
+    builder.connect(clock, 0, flipFlop, 1);
+    builder.connect(flipFlop, 0, q, 0);
+    if (extra) {
+        builder.addElement(labelled(ElementType::Not, {}, {300, 300}));
+    }
+    const QString path = dir + QLatin1Char('/') + name + QStringLiteral(".panda");
+    workspace.save(path);
+    return path;
+}
+
+} // namespace TestReferenceSimulatorDetail
+
+void TestReferenceSimulator::testIcInstanceKeepsItsStateAcrossARebuildAndAReloadThatKeepsItsDefinition()
+{
+    // An IC of a D flip-flop holds 1. Its node inside survives a rebuild, placed by the IC's id and its index path, and
+    // a reload of the same definition; a reload that brings another definition, the same pins and one more element,
+    // starts it fresh, at Q low (§2.14)
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString same = saveRegister(dir.path(), QStringLiteral("register"), false);
+    const QString other = saveRegister(dir.path(), QStringLiteral("register-and-not"), true);
+    Circuit circuit;
+    auto *data = circuit.input(false);
+    auto *clock = circuit.input(false);
+    IC *ic = circuit.instance(same);
+    circuit.wire(data, 0, ic, QStringLiteral("D"));
+    circuit.wire(clock, 0, ic, QStringLiteral("C"));
+    auto *shown = circuit.add(ElementType::Led);
+    circuit.wire(ic, QStringLiteral("Q"), shown, 0);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(simulator.output(shown), Status::Inactive);
+    simulator.set(data, true);
+    runInstant(simulator);
+    clockPulse(simulator, clock);
+    QCOMPARE(simulator.output(shown), Status::Active);
+
+    circuit.add(ElementType::Led);
+    simulator.rebuild(circuit.scene());
+    runInstant(simulator);
+    QCOMPARE(simulator.output(shown), Status::Active);
+
+    ic->loadFile(same, dir.path());
+    simulator.rebuild(circuit.scene());
+    runInstant(simulator);
+    QCOMPARE(simulator.output(shown), Status::Active);
+
+    ic->loadFile(other, dir.path());
+    simulator.rebuild(circuit.scene());
+    runInstant(simulator);
+    QCOMPARE(simulator.output(shown), Status::Inactive);
+}
