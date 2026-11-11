@@ -41,4 +41,7 @@ private slots:
 
     // UpdateCommand undo/redo round-trip
     void testUpdateCommandUndoRedoPreservesFullAudioPath();
+
+    /// Plays on Active only; its picture shows Unknown and Error by a mark, as an LED's (plan 5, §2.16).
+    void testPlaysOnActiveOnlyAndMarksUnknownAndError();
 };

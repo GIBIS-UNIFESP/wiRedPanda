@@ -1324,6 +1324,102 @@ T Led
   in=1 Red on custom.png rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-30.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
   in=1 Red on custom.png rot=270.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
   in=1 Red on custom.png rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-30.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red U rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=0.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=0.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=90.0000 flipX=0 flipY=0 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=90.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=90.0000 flipX=0 flipY=1 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=90.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=180.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=180.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=270.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=270.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red U rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=0.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=0.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=90.0000 flipX=0 flipY=0 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=90.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=90.0000 flipX=0 flipY=1 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=90.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=180.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=180.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=270.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=270.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=0.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=0.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=90.0000 flipX=0 flipY=0 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=90.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=90.0000 flipX=0 flipY=1 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=90.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=180.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=180.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=270.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=270.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1U00 rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=0.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=0.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=90.0000 flipX=0 flipY=0 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=90.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=90.0000 flipX=0 flipY=1 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=90.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=180.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=180.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=270.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=270.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 1E00 rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=0.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=0.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=90.0000 flipX=0 flipY=0 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=90.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=90.0000 flipX=0 flipY=1 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=90.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=180.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=180.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,70.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=270.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=270.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=4 UUUU rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-6.0000,64.0000,70.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Led/LedOff.svg
+  in=1 Red E custom.png rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,102.0000,48.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=0.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,102.0000,48.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,102.0000,48.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=0.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,102.0000,48.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=90.0000 flipX=0 flipY=0 bounds=0.0000,-30.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=90.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=90.0000 flipX=0 flipY=1 bounds=0.0000,-30.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=90.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=180.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,102.0000,48.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,102.0000,48.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=180.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,102.0000,48.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,102.0000,48.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=270.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-30.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=270.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
+  in=1 Red E custom.png rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-30.0000,96.0000,78.0000 centre=48.0000,24.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=96x48:custom.png
 T Display7
   White all rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
   White all rot=0.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
@@ -1469,6 +1565,22 @@ T Display7
   Red all custom.svg rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-26.0000,82.0000,90.0000 centre=40.0000,20.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=80x40:custom.svg
   Red all custom.svg rot=270.0000 flipX=0 flipY=1 bounds=-2.0000,-10.0000,82.0000,76.0000 centre=40.0000,20.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=80x40:custom.svg
   Red all custom.svg rot=270.0000 flipX=1 flipY=1 bounds=-2.0000,-26.0000,82.0000,90.0000 centre=40.0000,20.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=80x40:custom.svg
+  Red U E 1 rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=0.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=0.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=90.0000 flipX=0 flipY=0 bounds=0.0000,-6.0000,64.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=90.0000 flipX=1 flipY=0 bounds=0.0000,-6.0000,64.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=90.0000 flipX=0 flipY=1 bounds=0.0000,-6.0000,64.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=90.0000 flipX=1 flipY=1 bounds=0.0000,-6.0000,64.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=180.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=180.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=270.0000 flipX=0 flipY=0 bounds=0.0000,-6.0000,64.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-6.0000,64.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=270.0000 flipX=0 flipY=1 bounds=0.0000,-6.0000,64.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
+  Red U E 1 rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-6.0000,64.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_off.svg
 T Display14
   White all rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,-14.0000,76.0000,124.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
   White all rot=0.0000 flipX=1 flipY=0 bounds=-6.0000,-14.0000,76.0000,124.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
@@ -1614,6 +1726,22 @@ T Display14
   Red all custom.svg rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-26.0000,130.0000,90.0000 centre=40.0000,20.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=80x40:custom.svg
   Red all custom.svg rot=270.0000 flipX=0 flipY=1 bounds=-50.0000,-10.0000,130.0000,76.0000 centre=40.0000,20.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=80x40:custom.svg
   Red all custom.svg rot=270.0000 flipX=1 flipY=1 bounds=-50.0000,-26.0000,130.0000,90.0000 centre=40.0000,20.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=80x40:custom.svg
+  Red U E 1 rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,-14.0000,76.0000,124.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=0.0000 flipX=1 flipY=0 bounds=-6.0000,-14.0000,76.0000,124.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,-46.0000,76.0000,124.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=0.0000 flipX=1 flipY=1 bounds=-6.0000,-46.0000,76.0000,124.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=90.0000 flipX=0 flipY=0 bounds=-46.0000,-6.0000,124.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=90.0000 flipX=1 flipY=0 bounds=-46.0000,-6.0000,124.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=90.0000 flipX=0 flipY=1 bounds=-14.0000,-6.0000,124.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=90.0000 flipX=1 flipY=1 bounds=-14.0000,-6.0000,124.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=180.0000 flipX=0 flipY=0 bounds=-6.0000,-46.0000,76.0000,124.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,-46.0000,76.0000,124.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=180.0000 flipX=0 flipY=1 bounds=-6.0000,-14.0000,76.0000,124.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,-14.0000,76.0000,124.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=270.0000 flipX=0 flipY=0 bounds=-14.0000,-6.0000,124.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=270.0000 flipX=1 flipY=0 bounds=-14.0000,-6.0000,124.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=270.0000 flipX=0 flipY=1 bounds=-46.0000,-6.0000,124.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
+  Red U E 1 rot=270.0000 flipX=1 flipY=1 bounds=-46.0000,-6.0000,124.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_14_off.svg
 T Display16
   White all rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,-14.0000,76.0000,140.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
   White all rot=0.0000 flipX=1 flipY=0 bounds=-6.0000,-14.0000,76.0000,140.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
@@ -1759,6 +1887,22 @@ T Display16
   Red all custom.svg rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-26.0000,146.0000,90.0000 centre=40.0000,20.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=80x40:custom.svg
   Red all custom.svg rot=270.0000 flipX=0 flipY=1 bounds=-66.0000,-10.0000,146.0000,76.0000 centre=40.0000,20.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=80x40:custom.svg
   Red all custom.svg rot=270.0000 flipX=1 flipY=1 bounds=-66.0000,-26.0000,146.0000,90.0000 centre=40.0000,20.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=80x40:custom.svg
+  Red U E 1 rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,-14.0000,76.0000,140.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=0.0000 flipX=1 flipY=0 bounds=-6.0000,-14.0000,76.0000,140.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,-62.0000,76.0000,140.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=0.0000 flipX=1 flipY=1 bounds=-6.0000,-62.0000,76.0000,140.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=90.0000 flipX=0 flipY=0 bounds=-62.0000,-6.0000,140.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=90.0000 flipX=1 flipY=0 bounds=-62.0000,-6.0000,140.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=90.0000 flipX=0 flipY=1 bounds=-14.0000,-6.0000,140.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=90.0000 flipX=1 flipY=1 bounds=-14.0000,-6.0000,140.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=180.0000 flipX=0 flipY=0 bounds=-6.0000,-62.0000,76.0000,140.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,-62.0000,76.0000,140.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=180.0000 flipX=0 flipY=1 bounds=-6.0000,-14.0000,76.0000,140.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,-14.0000,76.0000,140.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=270.0000 flipX=0 flipY=0 bounds=-14.0000,-6.0000,140.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=270.0000 flipX=1 flipY=0 bounds=-14.0000,-6.0000,140.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=270.0000 flipX=0 flipY=1 bounds=-62.0000,-6.0000,140.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
+  Red U E 1 rot=270.0000 flipX=1 flipY=1 bounds=-62.0000,-6.0000,140.0000,76.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Output/Counter/counter_16_off.svg
 T Buzzer
   stopped rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
   stopped rot=0.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
@@ -1792,6 +1936,38 @@ T Buzzer
   playing rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-6.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOn.svg
   playing rot=270.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOn.svg
   playing rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-6.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOn.svg
+  Unknown rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=0.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=0.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=90.0000 flipX=0 flipY=0 bounds=0.0000,-6.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=90.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=90.0000 flipX=0 flipY=1 bounds=0.0000,-6.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=90.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=180.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=180.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=270.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-6.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=270.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Unknown rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-6.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=0.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=0.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=90.0000 flipX=0 flipY=0 bounds=0.0000,-6.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=90.0000 flipX=1 flipY=0 bounds=0.0000,0.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=90.0000 flipX=0 flipY=1 bounds=0.0000,-6.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=90.0000 flipX=1 flipY=1 bounds=0.0000,0.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=180.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=180.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=270.0000 flipX=0 flipY=0 bounds=0.0000,0.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=270.0000 flipX=1 flipY=0 bounds=0.0000,-6.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=270.0000 flipX=0 flipY=1 bounds=0.0000,0.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
+  Error rot=270.0000 flipX=1 flipY=1 bounds=0.0000,-6.0000,68.0000,74.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/Buzzer/BuzzerOff.svg
 T AudioBox
   stopped rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
   stopped rot=0.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=-1.0000,0.0000,0.0000,1.0000,68.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
@@ -1825,6 +2001,38 @@ T AudioBox
   playing rot=270.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,-1.0000,-1.0000,0.0000,68.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOn.svg
   playing rot=270.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,1.0000,1.0000,0.0000,0.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOn.svg
   playing rot=270.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,1.0000,-1.0000,0.0000,68.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOn.svg
+  Unknown rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=0.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=-1.0000,0.0000,0.0000,1.0000,68.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,-1.0000,0.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=0.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=-1.0000,0.0000,0.0000,-1.0000,68.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=90.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,1.0000,-1.0000,0.0000,68.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=90.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,1.0000,1.0000,0.0000,0.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=90.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,-1.0000,-1.0000,0.0000,68.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=90.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,-1.0000,1.0000,0.0000,0.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=180.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=-1.0000,0.0000,0.0000,-1.0000,68.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,-1.0000,0.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=180.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=-1.0000,0.0000,0.0000,1.0000,68.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=270.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,-1.0000,1.0000,0.0000,0.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=270.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,-1.0000,-1.0000,0.0000,68.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=270.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,1.0000,1.0000,0.0000,0.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Unknown rot=270.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,1.0000,-1.0000,0.0000,68.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=0.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=-1.0000,0.0000,0.0000,1.0000,68.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=0.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,-1.0000,0.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=0.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=-1.0000,0.0000,0.0000,-1.0000,68.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=90.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,1.0000,-1.0000,0.0000,68.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=90.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,1.0000,1.0000,0.0000,0.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=90.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,-1.0000,-1.0000,0.0000,68.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=90.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,-1.0000,1.0000,0.0000,0.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=180.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=-1.0000,0.0000,0.0000,-1.0000,68.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=180.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,-1.0000,0.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=180.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=-1.0000,0.0000,0.0000,1.0000,68.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=180.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=270.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,-1.0000,1.0000,0.0000,0.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=270.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,-1.0000,-1.0000,0.0000,68.0000,68.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=270.0000 flipX=0 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,1.0000,1.0000,0.0000,0.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
+  Error rot=270.0000 flipX=1 flipY=1 bounds=-6.0000,0.0000,74.0000,68.0000 centre=34.0000,34.0000 xf=0.0000,1.0000,-1.0000,0.0000,68.0000,0.0000 pix=68x68::/Components/Output/AudioBox/audioboxOff.svg
 T DLatch
   default rot=0.0000 flipX=0 flipY=0 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=1.0000,0.0000,0.0000,1.0000,0.0000,0.0000 pix=64x64::/Components/Memory/Light/D-latch.svg
   default rot=0.0000 flipX=1 flipY=0 bounds=-6.0000,0.0000,76.0000,64.0000 centre=32.0000,32.0000 xf=-1.0000,0.0000,0.0000,1.0000,64.0000,0.0000 pix=64x64::/Components/Memory/Light/D-latch.svg:oriented

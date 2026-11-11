@@ -7,6 +7,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
+#include "App/Element/OutputMark.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/IO/VersionInfo.h"
@@ -51,6 +52,7 @@ struct ElementInfo<ElementType::Buzzer> {
             },
             AudioOutput::volumeSpec(AudioOutput::kBuzzerVolume),
             AudioOutput::playingSpec(),
+            OutputMark::spec(),
         };
         descriptor.readBeforeMap = [](Element &element, QDataStream &stream, const SerializationContext &context) {
             // From 2.4 to 4.0 the tone was a bare note name
