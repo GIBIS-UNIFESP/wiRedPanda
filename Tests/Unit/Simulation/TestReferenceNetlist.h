@@ -20,6 +20,7 @@ private slots:
     void testTwoWiresIntoAnInputReadError();
     void testReceiverReadsItsTransmitter();
     void testDuplicatedChannelReadsError();
+    void testEmptyLabelIsNoChannel();
     void testWiredReceiverReadsError();
     void testAliasLoopReadsUnknown();
     void testOrderDoesNotChangeTheDrivers();

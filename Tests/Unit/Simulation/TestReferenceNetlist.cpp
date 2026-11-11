@@ -173,6 +173,30 @@ void TestReferenceNetlist::testDuplicatedChannelReadsError()
     QCOMPARE(netlist.errorNets(), 1);
 }
 
+void TestReferenceNetlist::testEmptyLabelIsNoChannel()
+{
+    // A transmitter and a receiver with an empty label are on no channel (§2.2): the receiver reads Unknown, as one with
+    // no transmitter does, and two transmitters with an empty label are no duplicated channel
+    for (const int transmitters : {1, 2}) {
+        auto workspace = TestUtils::createWorkspace();
+        CircuitBuilder builder(workspace->scene());
+        auto *receiver = node(WirelessMode::Rx, {});
+        auto *led = make(ElementType::Led);
+        builder.add(receiver, led);
+        builder.connect(receiver, 0, led, 0);
+        for (int index = 0; index < transmitters; ++index) {
+            auto *input = make(ElementType::InputSwitch);
+            auto *transmitter = node(WirelessMode::Tx, {});
+            builder.add(input, transmitter);
+            builder.connect(input, 0, transmitter, 0);
+        }
+
+        const ReferenceNetlist netlist(workspace->scene());
+        QVERIFY2(netlist.driver(led, 0).kind == NetKind::Unknown, qPrintable(QString::number(transmitters)));
+        QCOMPARE(netlist.errorNets(), 0);
+    }
+}
+
 void TestReferenceNetlist::testWiredReceiverReadsError()
 {
     auto workspace = TestUtils::createWorkspace();
