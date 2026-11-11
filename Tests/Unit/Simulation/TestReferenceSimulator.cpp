@@ -2056,3 +2056,211 @@ void TestReferenceSimulator::testSourceSeededBackToItsPublishedLevelDropsItsPend
         QCOMPARE(simulator.counters().instants, instants);
     }
 }
+
+namespace TestReferenceSimulatorDetail {
+
+/// Three Nots of 10 ns in a chain from a switch at 0, and their delays: from power-on they settle at 10, 20 and 30 ns.
+struct DelayedChain
+{
+    QVector<Element *> stages;
+    ReferenceSimulator::Delays delays;
+};
+
+DelayedChain delayedChain(Circuit &circuit)
+{
+    DelayedChain chain;
+    Element *last = circuit.input(false);
+    for (int stage = 0; stage < 3; ++stage) {
+        last = circuit.gate(ElementType::Not, {last});
+        chain.stages.append(last);
+        chain.delays.insert(last, 10);
+    }
+    return chain;
+}
+
+/// A toggle flip-flop clocked by \a clock, its ~Clear from \a clear.
+Element *toggleOf(Circuit &circuit, Element *clock, Element *clear)
+{
+    auto *toggle = circuit.add(ElementType::TFlipFlop);
+    circuit.wire(circuit.add(ElementType::InputVcc), 0, toggle, 0);
+    circuit.wire(clock, 0, toggle, 1);
+    circuit.wire(clear, 0, toggle, 3);
+    return toggle;
+}
+
+} // namespace TestReferenceSimulatorDetail
+
+void TestReferenceSimulator::testSettleRunsWhileAnInstantIsDueAndHoldsTheClocks()
+{
+    // A settle runs instants while one is due, each at the earliest time something is due, and seeds no clock: three
+    // delayed Nots settle at 10, 20 and 30 ns, so it runs three instants and stops. It holds the temporal clocks for the
+    // 30 ns it took, so a 10 Hz clock falls at 50 ms + 30 ns (§2.11, §2.12)
+    Circuit circuit;
+    auto *clock = circuit.clock(10.0);
+    const DelayedChain chain = delayedChain(circuit);
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, chain.delays);
+    QCOMPARE(outputs(simulator, chain.stages), (QVector<Status>{Status::Unknown, Status::Unknown, Status::Unknown}));
+    QCOMPARE(settle(simulator, 7), 3);
+    QCOMPARE(simulator.time(), 30);
+    QCOMPARE(outputs(simulator, chain.stages), (QVector<Status>{Status::Active, Status::Inactive, Status::Active}));
+    QCOMPARE(simulator.counters().settleStops, 0);
+    QCOMPARE(simulator.output(clock), Status::Active);
+    tickTo(simulator, (50 * kMs) + 30);
+    QCOMPARE(simulator.output(clock), Status::Active);
+    tickTo(simulator, (50 * kMs) + 31);
+    QCOMPARE(simulator.output(clock), Status::Inactive);
+}
+
+void TestReferenceSimulator::testSettleStopsAtItsBudget()
+{
+    // A Nand of 10 ns that reads an enable and itself oscillates once enabled, so an instant is always due: a settle
+    // of 5 instants runs the enable's and four of the ring's, then stops at its budget, as does one of none (§2.12)
+    Circuit circuit;
+    auto *enable = circuit.input(false);
+    auto *ring = circuit.add(ElementType::Nand, 2);
+    circuit.wire(enable, 0, ring, 0);
+    circuit.wire(ring, 0, ring, 1);
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{ring, 10}});
+    QCOMPARE(settle(simulator, 7), 1);
+    QCOMPARE(simulator.counters().settleStops, 0);
+    simulator.set(enable, true);
+    QCOMPARE(settle(simulator, 5), 5);
+    QCOMPARE(simulator.counters().settleStops, 1);
+    QCOMPARE(simulator.time(), 50);
+    QCOMPARE(settle(simulator, 0), 0);
+    QCOMPARE(simulator.counters().settleStops, 2);
+}
+
+void TestReferenceSimulator::testSettleSamplesAFreshMemoryNode()
+{
+    // A rebuild adds a D flip-flop whose ~Preset is held low: a new memory node, at Q low until it samples. The settle
+    // runs the rebuild's instant, in which the fresh node samples once a round publishes nothing, so its preset
+    // applies (§2.6, §2.12, §2.14)
+    Circuit circuit;
+    circuit.input(false);
+    ReferenceSimulator simulator = poweredOn(circuit);
+    auto *flipFlop = circuit.add(ElementType::DFlipFlop);
+    circuit.wire(circuit.add(ElementType::InputGnd), 0, flipFlop, 2);
+    simulator.rebuild(circuit.scene());
+    QCOMPARE(pair(simulator, flipFlop), kLow);
+    QCOMPARE(settle(simulator, 1), 1);
+    QCOMPARE(pair(simulator, flipFlop), kHigh);
+    QCOMPARE(settle(simulator, 1), 0);
+}
+
+void TestReferenceSimulator::testSettleHoldMovesALockedClocksGridLikeAnUnlockedOnes()
+{
+    // Two 10 Hz clocks, one locked: a settle of 30 ns holds both, a lock changes what a clock shows, not where its
+    // edges fall (§2.11). Unlocked at 120 ms, after two edges it missed at 50 ms + 30 ns and 100 ms + 30 ns, the locked
+    // one matches its twin at every later tick
+    Circuit circuit;
+    auto *twin = circuit.clock(10.0);
+    auto *locked = circuit.clock(10.0);
+    locked->setLocked(true);
+    const DelayedChain chain = delayedChain(circuit);
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, chain.delays);
+    QCOMPARE(settle(simulator, 7), 3);
+    tickTo(simulator, 120 * kMs);
+    QCOMPARE(simulator.output(twin), Status::Active);
+    QCOMPARE(simulator.output(locked), Status::Active);
+    locked->setLocked(false);
+    simulator.rebuild(circuit.scene(), chain.delays);
+    for (const qint64 time : {(150 * kMs) + 30, (150 * kMs) + 31, (200 * kMs) + 30, (200 * kMs) + 31}) {
+        tickTo(simulator, time);
+        QCOMPARE(simulator.output(locked), simulator.output(twin));
+    }
+    QCOMPARE(simulator.output(locked), Status::Active);
+}
+
+void TestReferenceSimulator::testUnlockDropsAnOddAndAnEvenNumberOfMissedEdges()
+{
+    // A 10 Hz clock locked from power-on stops. Unlocked at 120 ms it has missed two edges, at 170 ms three: it shows
+    // the level its schedule gives, the missed edges dropped, not replayed, so the toggle flip-flop it clocks counts
+    // none of them, and from then on it matches a never-locked twin at every tick. The rises at 200, 300 and 400 ms
+    // toggle it three times (§2.11, P5.D15)
+    for (const qint64 unlock : {120 * kMs, 170 * kMs}) {
+        Circuit circuit;
+        auto *twin = circuit.clock(10.0);
+        auto *locked = circuit.clock(10.0);
+        locked->setLocked(true);
+        auto *vcc = circuit.add(ElementType::InputVcc);
+        auto *toggle = toggleOf(circuit, locked, vcc);
+
+        ReferenceSimulator simulator = poweredOn(circuit);
+        tickTo(simulator, unlock);
+        QCOMPARE(simulator.output(locked), Status::Active);
+        QCOMPARE(simulator.output(twin), (unlock == 120 * kMs) ? Status::Active : Status::Inactive);
+        locked->setLocked(false);
+        simulator.rebuild(circuit.scene());
+        QCOMPARE(simulator.output(locked), simulator.output(twin));
+        for (qint64 time = unlock + 1; time <= (400 * kMs) + 1; time += 10 * kMs) {
+            tickTo(simulator, time);
+            QCOMPARE(simulator.output(locked), simulator.output(twin));
+            if (time < 200 * kMs) {
+                QCOMPARE(pair(simulator, toggle), kLow);
+            }
+        }
+        QCOMPARE(pair(simulator, toggle), kHigh);
+    }
+}
+
+void TestReferenceSimulator::testUnlockAtAnEdgeTimeRunsThatEdge()
+{
+    // A 10 Hz clock locked from power-on and unlocked at exactly 100 ms, the time of a rise. A tick runs the edges due
+    // before its time, so neither the clock nor its never-locked twin has run that rise: only the fall at 50 ms is
+    // missed and dropped. The rise then runs at the next tick, for both, and the toggle flip-flop the unlocked clock
+    // drives counts it, as the twin's does (§2.11)
+    Circuit circuit;
+    auto *twin = circuit.clock(10.0);
+    auto *locked = circuit.clock(10.0);
+    locked->setLocked(true);
+    auto *vcc = circuit.add(ElementType::InputVcc);
+    auto *toggle = toggleOf(circuit, locked, vcc);
+    auto *twinToggle = toggleOf(circuit, twin, vcc);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    tickTo(simulator, 100 * kMs);
+    QCOMPARE(simulator.output(twin), Status::Inactive);
+    QCOMPARE(simulator.output(locked), Status::Active);
+    locked->setLocked(false);
+    simulator.rebuild(circuit.scene());
+    QCOMPARE(simulator.output(locked), Status::Inactive);
+    tickTo(simulator, (100 * kMs) + 1);
+    QCOMPARE(simulator.output(twin), Status::Active);
+    QCOMPARE(simulator.output(locked), Status::Active);
+    QCOMPARE(pair(simulator, twinToggle), kHigh);
+    // The unlock's flip is written into the clock's slot with no instant of its own, and the rebuild's instant shares
+    // its time with the rise, so the toggle reads the clock high before and after: plan 5's P5.8b
+    QEXPECT_FAIL("", "P5.8b: an unlock's flip that shares an instant with the next edge hides that edge", Abort);
+    QCOMPARE(pair(simulator, toggle), kHigh);
+}
+
+void TestReferenceSimulator::testCopyResumesWithItsPublicationsInFlight()
+{
+    // A copy is a snapshot that resumes exactly, its publications in flight included (§2.14): a Not of 10 ns has its
+    // fall pending and a switch has a change timed for 40 ns when the copy is taken, and the copy and the run each go
+    // on to show both, apart from each other
+    Circuit circuit;
+    auto *source = circuit.input(false);
+    auto *inverted = circuit.gate(ElementType::Not, {source});
+    auto *timed = circuit.input(false);
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{inverted, 10}});
+    tickTo(simulator, 20);
+    simulator.set(source, true);
+    tickTo(simulator, 25);
+    simulator.setAt(40, timed, true);
+    QCOMPARE(simulator.output(inverted), Status::Active);
+    ReferenceSimulator copy = simulator;
+    for (ReferenceSimulator *run : {&copy, &simulator}) {
+        tickTo(*run, 31);
+        QCOMPARE(run->output(inverted), Status::Inactive);
+        QCOMPARE(run->output(timed), Status::Inactive);
+        tickTo(*run, 41);
+        QCOMPARE(run->output(timed), Status::Active);
+    }
+    QCOMPARE(copy.counters().instants, simulator.counters().instants);
+}
