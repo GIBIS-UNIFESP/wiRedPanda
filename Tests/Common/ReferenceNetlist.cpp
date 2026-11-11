@@ -40,6 +40,36 @@ QString address(const void *pointer)
 
 } // namespace
 
+namespace ReferenceNetlistDetail {
+
+/**
+ * \brief What output \a port of the input element \a record stands for when its IC's instance leaves the pin
+ * unconnected: the level that element has inside the IC, as the file holds it (§2.13).
+ * \details A switch keeps its level under "isOn". A button's level is not kept in a file, so a loaded one is released.
+ * A rotary keeps its position under "currentPort", and a position out of its outputs' range selects the first, as the
+ * rotary's own parameter takes it. A clock pin is required and reads Unknown.
+ */
+Status openPinLevel(const PandaElement &record, const int port)
+{
+    switch (record.type) {
+    case ElementType::InputSwitch:
+        return record.parameters.value(QStringLiteral("isOn")).toBool() ? Status::Active : Status::Inactive;
+    case ElementType::InputButton:
+        return Status::Inactive;
+    case ElementType::InputRotary: {
+        int position = record.parameters.value(QStringLiteral("currentPort")).toInt();
+        if ((position < 0) || (position >= record.outputKeys.size())) {
+            position = 0;
+        }
+        return (position == port) ? Status::Active : Status::Inactive;
+    }
+    default:
+        return Status::Unknown;
+    }
+}
+
+} // namespace ReferenceNetlistDetail
+
 ReferenceNetlist::ReferenceNetlist(const Scene *scene)
     : m_contextDir(scene->contextDir())
 {
@@ -84,6 +114,7 @@ const ReferenceNetlist::Scope *ReferenceNetlist::buildScope(const QVector<Elemen
     if (definition) {
         scope->inputPins = definition->inputs;
         scope->outputPins = definition->outputs;
+        scope->openLevels = definition->openLevels;
     }
 
     const QVector<const Element *> members = scope->elements;
@@ -189,9 +220,16 @@ const ReferenceNetlist::Definition *ReferenceNetlist::loadDefinition(const QStri
 
     // The pins are the file's, in its pin order: an input pin is an output port of an input element, an output pin an
     // input port of an output element
+    QHash<quint64, Status> openLevels;
+    for (const PandaElement &record : read->elements) {
+        for (int port = 0; port < record.outputKeys.size(); ++port) {
+            openLevels.insert(record.outputKeys.at(port), ReferenceNetlistDetail::openPinLevel(record, port));
+        }
+    }
     for (const quint64 key : read->pinOrder(true)) {
         const Slot slot = outputSlots.value(key);
         definition->inputs.append({slot.element, slot.port});
+        definition->openLevels.append(openLevels.value(key, Status::Unknown));
     }
     for (const quint64 key : read->pinOrder(false)) {
         const Slot slot = inputSlots.value(key);
@@ -244,6 +282,11 @@ NetDriver ReferenceNetlist::follow(const Element *element, const int outPort, co
         if ((slot.element == element) && (slot.port == outPort)) {
             if (pin >= scope->instance->inputSize()) {
                 return {NetKind::Unknown};
+            }
+            if (scope->instance->inputPort(pin)->connections().isEmpty()) {
+                // Nothing is wired to the instance's input, so the pin reads the level of the input element it stands
+                // for inside the IC, read from the file, not the instance port's default (§2.13)
+                return {NetKind::Default, nullptr, -1, scope->openLevels.value(pin, Status::Unknown)};
             }
             return resolveInput(scope->instance, pin, scope->outer, path);
         }
