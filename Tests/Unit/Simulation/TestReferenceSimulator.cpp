@@ -1401,3 +1401,136 @@ void TestReferenceSimulator::testFallbackPulsesWhatAMakesUnknown()
         QCOMPARE(pair(simulator, flipFlop), (count > 3) ? kUnknown : kLow);
     }
 }
+
+void TestReferenceSimulator::testLatchFeedingItselfTripsThroughItsSamples()
+{
+    // Two D latches, each with its data the Not of its Q: enabled, a latch samples its own change every round, so its
+    // rounds repeat a state, and it trips: it stores Unknown. The warning comes once, at the first trip (§2.9)
+    Circuit circuit;
+    QVector<Element *> enables;
+    QVector<Element *> latches;
+    for (int latch = 0; latch < 2; ++latch) {
+        enables.append(circuit.input(false));
+        latches.append(circuit.add(ElementType::DLatch));
+        circuit.wire(circuit.gate(ElementType::Not, {latches.last()}), 0, latches.last(), 0);
+        circuit.wire(enables.last(), 0, latches.last(), 1);
+    }
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(pair(simulator, latches.at(0)), kLow);
+    QCOMPARE(simulator.counters().trips, 0);
+    for (int latch = 0; latch < 2; ++latch) {
+        simulator.set(enables.at(latch), true);
+        runInstant(simulator);
+        QCOMPARE(pair(simulator, latches.at(latch)), kUnknown);
+        QCOMPARE(simulator.counters().trips, latch + 1);
+        QCOMPARE(simulator.counters().budgetStops, 0);
+        QCOMPARE(simulator.counters().oscillationWarnings, 1);
+    }
+    QCOMPARE(pair(simulator, latches.at(0)), kUnknown);
+}
+
+void TestReferenceSimulator::testFlipFlopDrivenByItsOwnOutputsTrips()
+{
+    // A D flip-flop whose ~Preset reads its Q and whose ~Clear reads its ~Q: at power-on Q low asserts the preset,
+    // which takes Q high and asserts the clear, and so on, a round each, until the rounds repeat a state and it trips.
+    // Its Unknowns then reach the preset and the clear together; in the order that takes the clear's input to Unknown
+    // first, the preset, still asserted, takes Q from the stored Unknown to 1, and Q goes back to Unknown with the
+    // preset's input: a move while the merge keeps Unknown, so Q pulses (§2.8). The pulse comes back through the
+    // preset the same, a second trip, which does not read it again. A clock alone cannot trip in zero delay, since a
+    // flip-flop's Q falls only at an edge its own change ends (§2.9)
+    Circuit circuit;
+    auto *flipFlop = flipFlopOf(circuit, circuit.input(false), circuit.input(false));
+    circuit.wire(flipFlop, 0, flipFlop, 2);
+    circuit.wire(flipFlop, 1, flipFlop, 3);
+
+    const ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(pair(simulator, flipFlop), kUnknown);
+    QCOMPARE(simulator.counters().trips, 2);
+    QCOMPARE(simulator.counters().oscillationWarnings, 1);
+    QCOMPARE(simulator.counters().budgetStops, 0);
+}
+
+void TestReferenceSimulator::testLatchedPulseThatComesBackTrips()
+{
+    // A transparent D latch whose data is the Or of a Xor that may pulse and of its own Q: the latch passes the pulse
+    // on as a pulse of its Q, which comes back through the Or as the same pulse, so the third round would repeat the
+    // second's state, its pulses included. The latch published only pulses, and it cycled: it trips (§2.9)
+    Circuit circuit;
+    QVector<Element *> toggle;
+    auto *latch = circuit.add(ElementType::DLatch);
+    circuit.wire(circuit.input(true), 0, latch, 1);
+    auto *data = circuit.add(ElementType::Or, 2);
+    circuit.wire(pulses(circuit, 1, toggle).first(), 0, data, 0);
+    circuit.wire(latch, 0, data, 1);
+    circuit.wire(data, 0, latch, 0);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(pair(simulator, latch), kLow);
+    for (const Element *source : std::as_const(toggle)) {
+        simulator.set(source, true);
+    }
+    runInstant(simulator);
+    QCOMPARE(pair(simulator, latch), kUnknown);
+    QCOMPARE(simulator.counters().trips, 1);
+    QCOMPARE(simulator.counters().rounds, 3);
+}
+
+void TestReferenceSimulator::testTripLetsTheLogicSettleBeforeMemorySamplesIt()
+{
+    // A D latch feeding itself through a Not, and a flip-flop whose data is that Not, clocked by a switch: the trip's
+    // Unknown reaches the Not in a round, so the logic settles at Unknown, and the flip-flop, which did not cycle,
+    // loads that Unknown at its next edge (§2.9)
+    Circuit circuit;
+    auto *enable = circuit.input(false);
+    auto *latch = circuit.add(ElementType::DLatch);
+    auto *inverted = circuit.gate(ElementType::Not, {latch});
+    circuit.wire(inverted, 0, latch, 0);
+    circuit.wire(enable, 0, latch, 1);
+    auto *clock = circuit.input(false);
+    auto *flipFlop = flipFlopOf(circuit, inverted, clock);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    simulator.set(enable, true);
+    runInstant(simulator);
+    QCOMPARE(simulator.counters().trips, 1);
+    QCOMPARE(pair(simulator, latch), kUnknown);
+    QCOMPARE(simulator.output(inverted), Status::Unknown);
+    QCOMPARE(pair(simulator, flipFlop), kLow);
+    simulator.set(clock, true);
+    runInstant(simulator);
+    QCOMPARE(pair(simulator, flipFlop), kUnknown);
+}
+
+void TestReferenceSimulator::testRoundBudgetStopsAnInstantWithItsPublicationsInFlight()
+{
+    // A ripple chain of toggle flip-flops, each clocked by the last one's Q: a rise of the first clock takes a round
+    // per stage, and a round more applies the last stage's publication. 999 stages take the budget's 1,000 rounds
+    // exactly; 1,000 stages are stopped by it, the last stage's publication in flight, which lands at the next instant
+    // (§2.9). The budget is the spec's number, so a changed constant fails here and not only the cases built from it
+    QCOMPARE(ReferenceSimulator::kRoundBudget, 1000);
+    for (const int count : {ReferenceSimulator::kRoundBudget - 1, ReferenceSimulator::kRoundBudget}) {
+        Circuit circuit;
+        auto *clock = circuit.input(false);
+        auto *vcc = circuit.add(ElementType::InputVcc);
+        QVector<Element *> stages;
+        for (int stage = 0; stage < count; ++stage) {
+            auto *flipFlop = circuit.add(ElementType::TFlipFlop);
+            circuit.wire(vcc, 0, flipFlop, 0);
+            circuit.wire(stages.isEmpty() ? clock : stages.last(), 0, flipFlop, 1);
+            stages.append(flipFlop);
+        }
+
+        ReferenceSimulator simulator = poweredOn(circuit);
+        simulator.set(clock, true);
+        runInstant(simulator);
+        const bool stopped = (count == ReferenceSimulator::kRoundBudget);
+        QCOMPARE(simulator.counters().rounds, ReferenceSimulator::kRoundBudget);
+        QCOMPARE(simulator.counters().budgetStops, stopped ? 1 : 0);
+        QCOMPARE(pair(simulator, stages.at(count - 2)), kHigh);
+        QCOMPARE(pair(simulator, stages.last()), stopped ? kLow : kHigh);
+        runInstant(simulator);
+        QCOMPARE(pair(simulator, stages.last()), kHigh);
+        QCOMPARE(simulator.counters().budgetStops, stopped ? 1 : 0);
+    }
+}
