@@ -6,15 +6,25 @@
 #include "App/Element/Element.h"
 #include "App/Wiring/Port.h"
 
+namespace {
+
+/// Sets each output to its port's power-on default; an output with no port starts Unknown until its inputs decide it
+/// (§2.4).
+void seedOutputs(QVector<Status> &outputs, const QVector<OutputPort *> &outputPorts)
+{
+    for (int i = 0; i < outputs.size(); ++i) {
+        outputs[i] = (i < outputPorts.size()) ? outputPorts.at(i)->defaultValue() : Status::Unknown;
+    }
+}
+
+} // namespace
+
 void ElementSimState::reset(const QVector<OutputPort *> &outputPorts)
 {
     // Reset each output slot to the port's power-on default so that the next
     // BeWavedDolphin sweep starts from a known, reproducible state. The kernel's history is
     // Element::resetSimState()'s, which takes it from the type's descriptor.
-    // A combinational output with no default starts Unknown until its inputs decide it (§2.4).
-    for (int i = 0; i < m_outputs.size(); ++i) {
-        m_outputs[i] = (i < outputPorts.size()) ? outputPorts.at(i)->defaultValue() : Status::Unknown;
-    }
+    seedOutputs(m_outputs, outputPorts);
     m_outputChanged = true;
 }
 
@@ -26,7 +36,7 @@ void ElementSimState::connectPredecessor(int inputIndex, Element *source, int ou
     m_connections[inputIndex] = {source, outputPort};
 }
 
-void ElementSimState::initVectors(int inputCount, int outputCount, const QVector<OutputPort *> &outputPorts,
+bool ElementSimState::initVectors(int inputCount, int outputCount, const QVector<OutputPort *> &outputPorts,
                                   bool keepOutputs)
 {
     m_connections.fill({}, inputCount);
@@ -37,16 +47,15 @@ void ElementSimState::initVectors(int inputCount, int outputCount, const QVector
     if (keepOutputs && (m_outputs.size() == outputCount)) {
         m_staged.resize(outputCount);
         m_outputChanged = false;
-        return;
+        return true;
     }
     m_outputs.resize(outputCount);
     m_staged.resize(outputCount);
     // Initialize outputs from port default statuses when they're explicitly set (e.g., flip-flop Q'=Active),
     // otherwise Unknown: a combinational output is Unknown until its inputs decide it (§2.4).
-    for (int i = 0; i < outputCount; ++i) {
-        m_outputs[i] = (i < outputPorts.size()) ? outputPorts.at(i)->defaultValue() : Status::Unknown;
-    }
+    seedOutputs(m_outputs, outputPorts);
     m_outputChanged = false;
+    return false;
 }
 
 void ElementSimState::updateInputs(const QVector<InputPort *> &inputPorts)
