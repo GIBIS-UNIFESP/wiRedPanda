@@ -346,6 +346,7 @@ set(TEST_UTILS_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/RandomCircuit.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/ReferenceKernels.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/ReferenceNetlist.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/ReferenceSimulator.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/TestUtils.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/TraceEngine.cpp
 )
@@ -357,6 +358,7 @@ set(TEST_UTILS_HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/RandomCircuit.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/ReferenceKernels.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/ReferenceNetlist.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/ReferenceSimulator.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/StubFileDialogProvider.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/StubMainWindowHost.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Common/TestUtils.h
@@ -581,6 +583,7 @@ set(TEST_WIREDPANDA_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestRandomCircuit.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestReferenceKernels.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestReferenceNetlist.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestReferenceSimulator.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestSimulation.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestSimulationBlocker.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Tour/TestTourEngine.cpp
@@ -831,6 +834,7 @@ set(TEST_WIREDPANDA_HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestRandomCircuit.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestReferenceKernels.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestReferenceNetlist.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestReferenceSimulator.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestSimulation.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Simulation/TestSimulationBlocker.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Tour/TestTourEngine.h

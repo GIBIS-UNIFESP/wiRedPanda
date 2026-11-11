@@ -21,4 +21,5 @@ private slots:
     void testMemoryHoldsLoadsAndKeepsItsClock();
     void testMemoryMatchesMasterOnStableData();
     void testChangingDataIsUnknownWhereItDiffers();
+    void testMemoryOutOfDomainRowsAreUnknown();
 };

@@ -64,6 +64,13 @@ public:
     /// Returns how many nets with two drivers the circuit has, each counted once.
     [[nodiscard]] int errorNets() const { return static_cast<int>(m_errorNets.size()); }
 
+    /// Returns every element of the flattened circuit: the top level's, then the inside of each IC instance, which is
+    /// the netlist's own reading of its definition and lives as long as the netlist.
+    [[nodiscard]] QVector<const Element *> elements() const;
+
+    /// Whether \a element is one of the top level's elements, not one inside an IC.
+    [[nodiscard]] bool isTopLevel(const Element *element) const;
+
 private:
     /// A pin of an IC's inside: the element and the port of it the pin stands for.
     struct PinSlot

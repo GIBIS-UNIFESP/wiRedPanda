@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <functional>
+
 #include <QVector>
 
 #include "App/Core/Enums.h"
@@ -13,6 +15,22 @@
  */
 bool atMostInFlatOrder(Status a, Status b);
 
+/// Whether \a status is a level, Inactive or Active, and not Unknown, tagged Error or not.
+bool isLevel(Status status);
+
+/// Whether \a a and \a b are one value of §2.1, the tag aside: a change between Unknown and Error is no event (§2.0).
+bool sameValue(Status a, Status b);
+
+/**
+ * \brief Reads \a inputs both ways (§2.0, §2.3): each Unknown or Error input is read as Inactive and as Active, and
+ * \a levelFunction gives the result of one reading, Unknown where the reading is out of the element's domain.
+ * \details Where every reading agrees the result is that value. Where they disagree it is Unknown, tagged Error only if
+ * every deciding input carries the tag (P5.36); an input decides when some reading of the others gives two results for
+ * its two levels, so an out-of-domain reading is an Unknown with no tag of its own (P5.36a). Written to be read, not to
+ * be fast: it enumerates the readings.
+ */
+Status readBothWays(const QVector<Status> &inputs, const std::function<Status(const QVector<bool> &)> &levelFunction);
+
 /**
  * \brief The value of a combinational gate of \a type on \a inputs, by the rule of §2.3 written out.
  * \details Each Unknown or Error input is read both ways, as Inactive and as Active, and every reading is computed at
@@ -22,10 +40,36 @@ bool atMostInFlatOrder(Status a, Status b);
  */
 Status referenceGate(ElementType type, const QVector<Status> &inputs);
 
+/// The stored outputs of a memory node, Q and ~Q; a fresh node holds Q low and ~Q high (§2.4).
+struct ReferenceMemory
+{
+    Status q = Status::Inactive;
+    Status notQ = Status::Active;
+
+    friend bool operator==(const ReferenceMemory &, const ReferenceMemory &) = default;
+};
+
+/// Whether \a type is one of the six memory kinds: the D, T, JK and SR flip-flops, the D latch and the SR latch.
+bool isReferenceMemory(ElementType type);
+
+/**
+ * \brief One step of a memory node of \a type: its inputs, in the element's port order, go from \a previous to
+ * \a current, from the stored outputs \a state.
+ * \details A single change is read both ways (§2.3): a flip-flop's clock rises where it goes from Inactive to Active,
+ * and a clock that is not a level before and after the step is kept and has no edge, a change between Unknown and Error
+ * included (§2.0); ~Preset and ~Clear are active low and override; the latches are level-sensitive. The out-of-domain
+ * rows give Unknown (§2.0): a T or a JK flip-flop toggled from Q = ~Q = 1, and an SR flip-flop clocked with S = R = 1.
+ * Where more than one input changes in the step, the step is every order of those changes, one at a time, and it
+ * stores what the orders agree on, Unknown where they disagree (§2.6). A change of the tag alone is no change of the
+ * value: it takes effect with no order of its own.
+ */
+ReferenceMemory referenceMemoryStep(ElementType type, const QVector<Status> &previous, const QVector<Status> &current,
+                                    ReferenceMemory state);
+
 /**
  * \brief The value of a D flip-flop on \a inputs, ordered data, clock, the clock's last level, and the stored output.
  * \details Stores the data on a rising edge, the clock having gone from Inactive to Active since it last sampled. A
- * clock whose last value and now are the same status is kept and has no edge, Unknown both times included.
+ * clock that is not a level, both last time and now, is kept and has no edge, Unknown and Error both times included.
  */
 Status referenceDFlipFlop(const QVector<Status> &inputs);
 
