@@ -1651,3 +1651,388 @@ void TestReferenceSimulator::testClockDelayIsAPhase()
     const QStringList failures = phaseRulingFailures(ReferenceSimulator::Mode::Functional);
     QVERIFY2(failures.isEmpty(), qPrintable(failures.join(QStringLiteral("; "))));
 }
+
+void TestReferenceSimulator::testFunctionalClockTogglesAfterMoreThanItsHalfPeriod()
+{
+    // A 10 Hz clock, its half period 50 ms, on wall time: an edge once more than a half period has passed since its
+    // reference, which then advances by exactly a half period, and a tick runs every edge due since the last one, each
+    // an instant at its time (§2.11, §2.12). A toggle flip-flop counts the rises
+    Circuit circuit;
+    auto *clock = circuit.clock(10.0);
+    auto *toggle = circuit.add(ElementType::TFlipFlop);
+    circuit.wire(circuit.add(ElementType::InputVcc), 0, toggle, 0);
+    circuit.wire(clock, 0, toggle, 1);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(simulator.output(clock), Status::Active);
+    const int instants = simulator.counters().instants;
+    tickTo(simulator, 50 * kMs);
+    QCOMPARE(simulator.output(clock), Status::Active);
+    QCOMPARE(simulator.counters().instants, instants);
+    tickTo(simulator, (50 * kMs) + 1);
+    QCOMPARE(simulator.output(clock), Status::Inactive);
+    tickTo(simulator, (100 * kMs) + 1);
+    QCOMPARE(simulator.output(clock), Status::Active);
+    QCOMPARE(pair(simulator, toggle), kHigh);
+    // One tick across the edges at 150, 200 and 250 ms
+    tickTo(simulator, (250 * kMs) + 1);
+    QCOMPARE(simulator.output(clock), Status::Inactive);
+    QCOMPARE(pair(simulator, toggle), kLow);
+    QCOMPARE(simulator.counters().instants, instants + 5);
+}
+
+void TestReferenceSimulator::testTemporalClockEdgesFallOnItsPhaseGrid()
+{
+    // In temporal mode a clock's edges are events at d · P + k · half period of simulated time (§2.11): the ruling's
+    // waveforms hold there too. A Not of 3 ns reads a clock of delay 0.25, which rises at 25 ms: the edge is an instant
+    // at its own time inside a tick's window, so the Not falls at 25 ms + 3 ns, whatever the window
+    const QStringList failures = phaseRulingFailures(ReferenceSimulator::Mode::Temporal);
+    QVERIFY2(failures.isEmpty(), qPrintable(failures.join(QStringLiteral("; "))));
+
+    Circuit circuit;
+    auto *clock = circuit.clock(10.0, 0.25);
+    auto *inverted = circuit.gate(ElementType::Not, {clock});
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{inverted, 3}});
+    tickTo(simulator, 10 * kMs);
+    QCOMPARE(simulator.output(inverted), Status::Active);
+    tickTo(simulator, (25 * kMs) + 3);
+    QCOMPARE(simulator.output(clock), Status::Active);
+    QCOMPARE(simulator.output(inverted), Status::Active);
+    tickTo(simulator, (25 * kMs) + 4);
+    QCOMPARE(simulator.output(inverted), Status::Inactive);
+}
+
+void TestReferenceSimulator::testSpeedDoesNotChangeWhatAClockDoes()
+{
+    // The speed only maps simulated time to wall time (§2.11): a 1 kHz clock into a ripple counter of four toggle
+    // flip-flops, each after the first clocked by the last one's ~Q, run to 10.2 ms in windows of 1 µs, of 1 ms and in
+    // one window, counts the clock's ten rises in each
+    Circuit circuit;
+    auto *clock = circuit.clock(1000.0);
+    QVector<Element *> stages;
+    for (int stage = 0; stage < 4; ++stage) {
+        auto *flipFlop = circuit.add(ElementType::TFlipFlop);
+        circuit.wire(circuit.add(ElementType::InputVcc), 0, flipFlop, 0);
+        circuit.wire(stages.isEmpty() ? clock : stages.last(), stages.isEmpty() ? 0 : 1, flipFlop, 1);
+        stages.append(flipFlop);
+    }
+
+    const qint64 end = (10 * kMs) + (kMs / 5);
+    QVector<int> instants;
+    for (const qint64 window : {qint64{1'000}, kMs, end}) {
+        ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal);
+        withTimeout([&simulator, window, end] {
+            for (qint64 time = window; time < end + window; time += window) {
+                simulator.tickTo(std::min(time, end));
+            }
+        });
+        // Ten is 1010, the first stage the least significant bit
+        QCOMPARE(outputs(simulator, stages),
+                 (QVector<Status>{Status::Inactive, Status::Active, Status::Inactive, Status::Active}));
+        instants.append(simulator.counters().instants);
+    }
+    QCOMPARE(instants.at(1), instants.at(0));
+    QCOMPARE(instants.at(2), instants.at(0));
+}
+
+void TestReferenceSimulator::testFunctionalChangeTakesItsTimeBetweenEdges()
+{
+    // A functional tick runs everything due since the last tick in time order, each user change at the time it was
+    // made (§2.12). A 1 kHz clock rises at 1 ms and 2 ms; one data switch changes at 0.7 ms, before the first rise, and
+    // another at 1.2 ms, after it: one tick to 1.6 ms loads the first and not the second, which the rise at 2 ms loads
+    Circuit circuit;
+    auto *clock = circuit.clock(1000.0);
+    auto *before = circuit.input(false);
+    auto *after = circuit.input(false);
+    auto *early = flipFlopOf(circuit, before, clock);
+    auto *late = flipFlopOf(circuit, after, clock);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    simulator.setAt(700'000, before, true);
+    simulator.setAt(1'200'000, after, true);
+    tickTo(simulator, 1'600'000);
+    QCOMPARE(pair(simulator, early), kHigh);
+    QCOMPARE(pair(simulator, late), kLow);
+    tickTo(simulator, 2'100'000);
+    QCOMPARE(pair(simulator, late), kHigh);
+}
+
+void TestReferenceSimulator::testTemporalTickRunsTheUsersChangesBeforeTheEdgesDueAtItsStart()
+{
+    // A 10 Hz clock rises at 100 ms, the start of the tick: the user's change to the data runs first, as an instant of
+    // its own, and the edge then loads it. Run after the edge it would load 0, and in the edge's instant, Unknown (§2.12)
+    Circuit circuit;
+    auto *clock = circuit.clock(10.0);
+    auto *data = circuit.input(false);
+    auto *flipFlop = flipFlopOf(circuit, data, clock);
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal);
+    tickTo(simulator, 100 * kMs);
+    QCOMPARE(simulator.output(clock), Status::Inactive);
+    const int instants = simulator.counters().instants;
+    simulator.set(data, true);
+    tickTo(simulator, (100 * kMs) + 1);
+    QCOMPARE(simulator.output(clock), Status::Active);
+    QCOMPARE(pair(simulator, flipFlop), kHigh);
+    QCOMPARE(simulator.counters().instants, instants + 2);
+}
+
+void TestReferenceSimulator::testTemporalStartWithNoChangeDueRunsNoInstant()
+{
+    // A temporal tick with no change due runs no instant of its own, and one with nothing due in its window runs none
+    // at all (§2.12). A 10 Hz clock falls at 50 ms
+    Circuit circuit;
+    auto *clock = circuit.clock(10.0);
+    auto *shown = circuit.add(ElementType::Led);
+    circuit.wire(clock, 0, shown, 0);
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal);
+    QCOMPARE(simulator.counters().instants, 1);
+    tickTo(simulator, 10 * kMs);
+    QCOMPARE(simulator.counters().instants, 1);
+    tickTo(simulator, (50 * kMs) + 1);
+    QCOMPARE(simulator.counters().instants, 2);
+    QCOMPARE(simulator.output(shown), Status::Inactive);
+    QCOMPARE(simulator.time(), (50 * kMs) + 1);
+}
+
+void TestReferenceSimulator::testOnlyTheChangedSourcesAreSeeded()
+{
+    // Only the changed sources are seeded, and a tick with nothing due does nothing (§2.12): a switch set to the level
+    // it has queues nothing, so the tick runs no instant; one set to the other level runs one, in both modes
+    for (const auto mode : {ReferenceSimulator::Mode::Functional, ReferenceSimulator::Mode::Temporal}) {
+        Circuit circuit;
+        auto *held = circuit.input(true);
+        auto *changed = circuit.input(false);
+        auto *both = circuit.gate(ElementType::And, {held, changed});
+
+        ReferenceSimulator simulator = poweredOn(circuit, mode);
+        const int instants = simulator.counters().instants;
+        simulator.set(held, true);
+        tickTo(simulator, kMs);
+        QCOMPARE(simulator.counters().instants, instants);
+        simulator.set(held, true);
+        simulator.set(changed, true);
+        tickTo(simulator, 2 * kMs);
+        QCOMPARE(simulator.counters().instants, instants + 1);
+        QCOMPARE(simulator.output(both), Status::Active);
+    }
+}
+
+void TestReferenceSimulator::testRingWithDelaysOscillatesInSimulatedTime()
+{
+    // A Nand of 10 ns that reads an enable and itself: a loop through a delayed node runs in time, so enabled at 20 ns
+    // it oscillates, its output changing every 10 ns, and never trips (§2.7, §2.10)
+    Circuit circuit;
+    auto *enable = circuit.input(false);
+    auto *ring = circuit.add(ElementType::Nand, 2);
+    circuit.wire(enable, 0, ring, 0);
+    circuit.wire(ring, 0, ring, 1);
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{ring, 10}});
+    QCOMPARE(simulator.output(ring), Status::Unknown);
+    tickTo(simulator, 20);
+    QCOMPARE(simulator.output(ring), Status::Active);
+    simulator.set(enable, true);
+    for (int change = 1; change <= 20; ++change) {
+        tickTo(simulator, 20 + (10 * change));
+        QCOMPARE(simulator.output(ring), ((change % 2) != 0) ? Status::Active : Status::Inactive);
+        tickTo(simulator, 21 + (10 * change));
+        QCOMPARE(simulator.output(ring), ((change % 2) != 0) ? Status::Inactive : Status::Active);
+    }
+    QCOMPARE(simulator.counters().trips, 0);
+    QCOMPARE(simulator.counters().budgetStops, 0);
+}
+
+void TestReferenceSimulator::testPulseShorterThanTheDelayIsSwallowed()
+{
+    // A Not of 10 ns whose input rises at 20 ns and falls at 25 ns: its result at 25 ns is the value it shows, which
+    // supersedes the publication it had pending, so it never falls and publishes nothing: after the input's two
+    // instants, none runs (§2.10, inertial delay)
+    Circuit circuit;
+    auto *source = circuit.input(false);
+    auto *inverted = circuit.gate(ElementType::Not, {source});
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{inverted, 10}});
+    tickTo(simulator, 20);
+    QCOMPARE(simulator.output(inverted), Status::Active);
+    const int instants = simulator.counters().instants;
+    simulator.set(source, true);
+    tickTo(simulator, 25);
+    simulator.set(source, false);
+    for (const qint64 time : {qint64{30}, qint64{31}, qint64{36}, qint64{100}}) {
+        tickTo(simulator, time);
+        QCOMPARE(simulator.output(inverted), Status::Active);
+    }
+    QCOMPARE(simulator.counters().instants, instants + 2);
+}
+
+void TestReferenceSimulator::testNewerResultSupersedesAPendingOne()
+{
+    // An And of 10 ns of a switch and an Or of a switch and an open Unknown input: the first switch rises at 20 ns, so
+    // the And schedules 1 at 30 ns; the Or goes Unknown at 25 ns, so it schedules Unknown at 35 ns, which supersedes
+    // the 1: it never shows 1 (§2.10)
+    Circuit circuit;
+    auto *first = circuit.input(false);
+    auto *second = circuit.input(true);
+    auto *either = circuit.add(ElementType::Or, 2);
+    circuit.wire(second, 0, either, 0);
+    Circuit::open(either, 1, Status::Unknown);
+    auto *both = circuit.gate(ElementType::And, {first, either});
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{both, 10}});
+    tickTo(simulator, 20);
+    QCOMPARE(simulator.output(both), Status::Inactive);
+    simulator.set(first, true);
+    tickTo(simulator, 25);
+    simulator.set(second, false);
+    tickTo(simulator, 31);
+    QCOMPARE(simulator.output(both), Status::Inactive);
+    tickTo(simulator, 35);
+    QCOMPARE(simulator.output(both), Status::Inactive);
+    tickTo(simulator, 36);
+    QCOMPARE(simulator.output(both), Status::Unknown);
+}
+
+void TestReferenceSimulator::testDelayedDataPathMissesTheEdge()
+{
+    // A 10 Hz clock rises at 100 ms into two flip-flops, each whose data passes through an And of 10 ns: a change 15 ns
+    // before the edge arrives 5 ns before it and is loaded; one 5 ns before the edge arrives 5 ns after it and is not
+    // (§2.10)
+    Circuit circuit;
+    auto *clock = circuit.clock(10.0);
+    auto *vcc = circuit.add(ElementType::InputVcc);
+    auto *early = circuit.input(false);
+    auto *late = circuit.input(false);
+    auto *earlyPath = circuit.gate(ElementType::And, {early, vcc});
+    auto *latePath = circuit.gate(ElementType::And, {late, vcc});
+    auto *loaded = flipFlopOf(circuit, earlyPath, clock);
+    auto *missed = flipFlopOf(circuit, latePath, clock);
+
+    ReferenceSimulator simulator =
+        poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{earlyPath, 10}, {latePath, 10}});
+    tickTo(simulator, (100 * kMs) - 15);
+    simulator.set(early, true);
+    tickTo(simulator, (100 * kMs) - 5);
+    simulator.set(late, true);
+    tickTo(simulator, (100 * kMs) + 20);
+    QCOMPARE(simulator.output(latePath), Status::Active);
+    QCOMPARE(pair(simulator, loaded), kHigh);
+    QCOMPARE(pair(simulator, missed), kLow);
+}
+
+void TestReferenceSimulator::testDelayedPublicationTiedWithAnInputChangeShowsTheirMerge()
+{
+    // An And of 10 ns reads a switch and a Not of 10 ns of another switch. Both switches rise at 50 ns: the And
+    // schedules 1 and the Not 0, both at 60 ns, so the And's publication falls due as one of its inputs changes from
+    // another cause, and it publishes the merge of 0 and 1, Unknown, one level in each order. The flip-flop it clocks
+    // may have risen; the And's own result, 0, lands at 70 ns (§2.10)
+    Circuit circuit;
+    auto *first = circuit.input(false);
+    auto *second = circuit.input(false);
+    auto *inverted = circuit.gate(ElementType::Not, {second});
+    auto *both = circuit.gate(ElementType::And, {first, inverted});
+    auto *flipFlop = flipFlopOf(circuit, circuit.add(ElementType::InputVcc), both);
+
+    ReferenceSimulator simulator =
+        poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{inverted, 10}, {both, 10}});
+    tickTo(simulator, 50);
+    QCOMPARE(simulator.output(inverted), Status::Active);
+    QCOMPARE(simulator.output(both), Status::Inactive);
+    // Both settled at 10 ns from power-on's Unknown, the And's publication tied with the Not's
+    const int ties = simulator.counters().ties;
+    simulator.set(first, true);
+    simulator.set(second, true);
+    tickTo(simulator, 61);
+    QCOMPARE(simulator.output(inverted), Status::Inactive);
+    QCOMPARE(simulator.output(both), Status::Unknown);
+    QCOMPARE(simulator.counters().ties, ties + 1);
+    QCOMPARE(pair(simulator, flipFlop), kUnknown);
+    tickTo(simulator, 71);
+    QCOMPARE(simulator.output(both), Status::Inactive);
+}
+
+void TestReferenceSimulator::testTieThePassFindsRunsThePassAgain()
+{
+    // As the tie above, but the And reads the Not through an Or with ground, a gate without delay: the tie is found by
+    // the first round's pass, when the Or changes, so the pass runs again from the round's start with the merge. The
+    // flip-flop the And clocks then reads the merge in the round it samples in; woken a round later instead, it would
+    // load at the And's rise, and hold at its fall to the merge (§2.10)
+    Circuit circuit;
+    auto *first = circuit.input(false);
+    auto *second = circuit.input(false);
+    auto *inverted = circuit.gate(ElementType::Not, {second});
+    auto *passed = circuit.gate(ElementType::Or, {inverted, circuit.add(ElementType::InputGnd)});
+    auto *both = circuit.gate(ElementType::And, {first, passed});
+    auto *flipFlop = flipFlopOf(circuit, circuit.add(ElementType::InputVcc), both);
+
+    ReferenceSimulator simulator =
+        poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{inverted, 10}, {both, 10}});
+    tickTo(simulator, 50);
+    const int ties = simulator.counters().ties;
+    simulator.set(first, true);
+    simulator.set(second, true);
+    tickTo(simulator, 61);
+    QCOMPARE(simulator.output(passed), Status::Inactive);
+    QCOMPARE(simulator.output(both), Status::Unknown);
+    QCOMPARE(simulator.counters().ties, ties + 1);
+    QCOMPARE(pair(simulator, flipFlop), kUnknown);
+}
+
+void TestReferenceSimulator::testTieFromUnknownPublishesAPulse()
+{
+    // At power-on an And of 10 ns reads a switch at 0 and a Not of 10 ns of a switch at 0, both Unknown until 10 ns:
+    // there the And's 0 falls due as the Not's 1 lands, a tie, and the merge is an Unknown, one level in each order
+    // (§2.10). The flip-flop the And clocks, which sampled its Unknown clock at power-on, may have seen it rise. The
+    // merge from an old Unknown is a pulse too, but its divergent mark already covers what the pulse would (P5.7c)
+    Circuit circuit;
+    auto *inverted = circuit.gate(ElementType::Not, {circuit.input(false)});
+    auto *both = circuit.gate(ElementType::And, {circuit.input(false), inverted});
+    auto *flipFlop = flipFlopOf(circuit, circuit.add(ElementType::InputVcc), both);
+
+    ReferenceSimulator simulator =
+        poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{inverted, 10}, {both, 10}});
+    QCOMPARE(simulator.output(both), Status::Unknown);
+    QCOMPARE(pair(simulator, flipFlop), kLow);
+    QCOMPARE(simulator.counters().ties, 0);
+    tickTo(simulator, 11);
+    QCOMPARE(simulator.counters().ties, 1);
+    QCOMPARE(simulator.output(inverted), Status::Active);
+    QCOMPARE(simulator.output(both), Status::Unknown);
+    QCOMPARE(pair(simulator, flipFlop), kUnknown);
+    tickTo(simulator, 21);
+    QCOMPARE(simulator.output(both), Status::Inactive);
+}
+
+void TestReferenceSimulator::testClockReachingADivergentUnknownThroughDelaysMayHaveSeenAnEdge()
+{
+    // The traced circuit of the exact oracle with delays (§4.10): a Nor latch released from both sides at once races,
+    // its Q a divergent Unknown. Two Nots of Q, of 16 ns and 30 ns, feed an Xnor that clocks a toggle flip-flop. Where
+    // the latch sets, the clock falls at 16 ns and rises at 30 ns, so the flip-flop toggles; where it resets, the clock
+    // stays high. Read through the delays, the clock goes from 1 to an Unknown that descends from the divergent one,
+    // so the flip-flop may have seen an edge and stores Unknown, where without the covering rule it holds 0 (§2.10,
+    // P5.25)
+    Circuit circuit;
+    const RacedLatch latch = racedLatch(circuit);
+    auto *early = circuit.gate(ElementType::Not, {latch.q});
+    auto *late = circuit.gate(ElementType::Not, {latch.q});
+    auto *clock = circuit.gate(ElementType::Xnor, {early, late});
+    auto *clear = circuit.input(false);
+    auto *toggle = circuit.add(ElementType::TFlipFlop);
+    circuit.wire(circuit.add(ElementType::InputVcc), 0, toggle, 0);
+    circuit.wire(clock, 0, toggle, 1);
+    circuit.wire(clear, 0, toggle, 3);
+
+    ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{early, 16}, {late, 30}});
+    tickTo(simulator, 100);
+    QCOMPARE(simulator.output(clock), Status::Active);
+    simulator.set(clear, true);
+    tickTo(simulator, 200);
+    QCOMPARE(pair(simulator, toggle), kLow);
+    simulator.set(latch.set, false);
+    simulator.set(latch.reset, false);
+    tickTo(simulator, 300);
+    QCOMPARE(simulator.output(latch.q), Status::Unknown);
+    QCOMPARE(simulator.output(clock), Status::Unknown);
+    QCOMPARE(pair(simulator, toggle), kUnknown);
+}
