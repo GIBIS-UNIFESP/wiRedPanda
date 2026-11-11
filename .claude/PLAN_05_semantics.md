@@ -894,6 +894,71 @@ Active (`Simulation.cpp:315`).
 | An invalid input (two drivers) | `InputPort::setStatus()` stores Error for an invalid port (`Port.cpp:391`), so its output shows Error. HEAD's `shownSlot()` returns slot 0, the white LED's unlit picture, for any invalid input whatever the colour | Holds. P5.43 (an invalid element with outputs) stays open |
 | The traces, goldens and saved state | The traces read the port's status, not the picture. `Lit` has no file key (`Led.cpp:180`) and no reader but the presenter (`PicturePresenters.cpp:199`), and the exercises check no LED. Rendering goldens that show an LED at Unknown change, as the ruling means them to | Holds |
 
+### 3.8 The reference's rounds (P5.6), and what they found (2026-11-11)
+
+The reference's rounds, memory, loops, pulses, trips and budget follow §2.5 to §2.9 as written. Read so, two of §4.4's
+expectations fail, and §2.7 and §2.15 disagree about one event that reaches a loop by two paths.
+
+**K25. A loop's event: its inputs read Unknown in algorithm A (§2.7), or take their new values together.** §2.7 says
+"the changing inputs read Unknown" in A. The level-1 JK component is a master-slave latch pair, the master enabled by
+the clock and the slave by a Not of it, both latches and the J and K gates fed back from the slave one loop. A clock
+edge is one event that changes both enables. A reads both Unknown, so for A both latches may be open together, the
+slave's Unknown reaches the master through the feedback, and the loop latches it. The set reads Unknown, and so does a
+2-bit counter of two level-1 D flip-flop components whose low bit's data is the Not of its Q (master, slave and Not one
+loop). Where the data does not come back into the loop (a register loading from a switch, or holding through a Mux)
+they follow their textbooks. §4.4 expects the JK component to follow its textbook and the counter to count. §2.15 says
+outside a loop one change reaching a gate by two paths does not pulse, since the paths' delays are not modelled. Through
+a Not into a loop, though, the same change reads Unknown, because A gives the loop's input wires the delays §2.15 leaves
+out.
+
+The other reading of §2.7: one cause's changes into a loop take their new values together, and A raises each member to
+the merge of its value and what its inputs now give (`s := s ⊔ f(x', s)`, from the old fixed point), then B. A
+member's own delays are still arbitrary, so races inside the loop are still found. Probe at `4b884bf0e` (the scratch
+tree, reverted), on `TestReferenceSimulator`'s 43 cases:
+
+| Case | §2.7 as written | Inputs together |
+|---|---|---|
+| The level-1 JK component, J = 1 and K = 0 at a clean pulse | Unknown | Q 1, ~Q 0 (the textbook) |
+| The gate-built 2-bit counter's first pulse | Unknown, both bits | 01 (it counts) |
+| An Or of a switch and its Not, in a loop with an And held low, clocking a flip-flop | It pulses, and the flip-flop reads Unknown | No pulse, and the flip-flop holds, as the same Or does outside a loop (§2.15) |
+| One switch into a loop directly and through a Not, the loop's two members each excited to change | Unknown | Unknown (a race between the members) |
+| A latch released from S = R = 1 by one switch | Unknown | Unknown |
+| The other 38 cases | Pass | Pass |
+
+So the second reading keeps every race inside a loop and gives the shipped components their textbook behaviour. It
+also makes §2.7 agree with §2.15's rule outside loops. Recommended: the second reading. §2.7 then says "the event's
+inputs take their new values together; A raises each member to the merge of its value and its excitation". The JK, the
+counter and the Or would read their textbook values, and the agent's ten L mutants would be rerun against the new A.
+§2.15's numbers (306 of 4,540; 228 of 490) were measured with the first reading, so they would be measured again
+(P5.17). Open (P5.6b).
+
+**What the reference raised, read as written, each marked "Question for the plan" in its code:**
+- For memory, orders are taken per input, as §2.6 reads, not per cause.
+- A gate's unchanged divergent inputs take their levels only where the gate has an event or a pulse. Under §2.5's "in
+  some set of the events", the empty set alone would make every reader of a divergent Unknown pulse in every round.
+- The A-alone tier's limit is not stated; the reference uses the work limit, 2^18. Read so, A alone reaches one end in
+  every order, the fallback's, so the two tiers differ only in their pulses.
+- The publications due when the budget stops an instant stay in flight and land at the next instant as plain values.
+- "Warned once" (§2.9) is read as once per run.
+- A trip's Unknown is plain, not divergent. "Cycled" is read as "published a change or a pulse in the cycle's rounds".
+- A merge of orders that disagree is a plain Unknown, never Error.
+- An Rx with no Tx reads Unknown in the reference, not its input port's default (§2.2). The two are one value today,
+  since a Node's input default is Unknown.
+- A D flip-flop with ~Preset from Q and ~Clear from ~Q trips twice at power-on: its trip's Unknown comes back through
+  the preset as a pulse, and the state repeats a second time.
+
+**Against `master`** (each test circuit run on `makeMasterTraceEngine`, one update per instant, by the subagent, not
+committed). They differ where the spec says they will, and nowhere else:
+- `master` moves a memory chain one stage per update, where the spec ripples within an instant.
+- It picks a level where several of a memory node's inputs change together, and where a zero-delay loop races.
+- It has no pulses.
+- It toggles a self-feeding latch each update instead of tripping.
+- Its flip-flop clocked by a loop gate reads Unknown from power-on, sampling the loop before it settles.
+- Its element fed by a gate-built register on one clock reads Unknown at every edge; the reference takes the old
+  output.
+- The JK component and the counter follow their textbooks on `master`.
+- The hold-Mux register agrees.
+
 ## 4. What plan 5 builds
 
 ### 4.1 The traces behind an engine
@@ -1215,10 +1280,13 @@ warnings of §7 (P5.37); the preset and clear release at an edge (P5.30d); the i
 | P5.4a | The reference: flattening ICs from their definitions, pins from its own reader (§4.4) | 2 |
 | P5.4b | The reference: an empty wireless label is no channel (§2.2; §3.5, K15; P5.D34) | 2 |
 | P5.4c | The reference: an unconnected IC input read from its inner input element, without the loader (§2.13; §3.5, K16) | 2 |
+| P5.4d | The reference netlist: a nested IC built with its ports (§4.4) | 2 |
 | P5.5 | The kernels checked three ways (§4.5) | 2 |
 | P5.5a | The tag rule in the kernel checks, computed apart from `readBothWays` (§4.5; §3.5, K20) | 2 |
 | P5.6 | The reference: rounds by cause, memory, loops, pulses and divergent Unknowns, trips, the budget (§4.4) | 2 |
 | P5.6a | Hand-written tests §4.4 lacks: the possible rise, a tag change, a trip and an unsettled cone, an unconnected IC input (§3.5, K22) | 2 |
+| P5.6b | A zero-delay loop's event: its inputs Unknown in A, or together (§2.7; §3.8, K25) | 2 |
+| P5.6c | The rules P5.6 left untested: pulses due at a trip, the state's pulses, a loop branching on a divergent input (§2.8, §2.9) | 2 |
 | P5.7 | The reference: clocks, ticks, delays and ties, settles, copies (§4.4) | 2 |
 | P5.7a | A clock's delay as a phase, in the reference's clock (§2.11; §3.5, K18; §3.7, R8; P5.D36) | 2 |
 | P5.7b | A hand-written test for §2.12: a source seeded back to its published level drops its pending publication (§3.5, K22) | 2 |
