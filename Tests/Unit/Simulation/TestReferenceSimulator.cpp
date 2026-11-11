@@ -3,15 +3,20 @@
 
 #include "Tests/Unit/Simulation/TestReferenceSimulator.h"
 
+#include <algorithm>
 #include <chrono>
-#include <functional>
-#include <future>
+#include <condition_variable>
 #include <memory>
+#include <mutex>
+#include <thread>
+#include <utility>
 
+#include <QFileInfo>
 #include <QTest>
 
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
+#include "App/Element/IC.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Wiring/Port.h"
@@ -50,10 +55,32 @@ public:
         return element;
     }
 
+    /// Adds an instance of the IC component \a file, from the integration tests' components.
+    Element *component(const QString &file)
+    {
+        auto *ic = new IC();
+        const QString path = TestUtils::cpuComponentsDir() + file;
+        ic->loadFile(path, QFileInfo(path).absolutePath());
+        m_builder.addElement(ic);
+        return ic;
+    }
+
     /// Wires output \a fromPort of \a from to input \a toPort of \a to.
     void wire(Element *from, const int fromPort, Element *to, const int toPort)
     {
         m_builder.connect(from, fromPort, to, toPort);
+    }
+
+    /// Wires output \a fromPort of \a from to the input labelled \a toLabel of \a to.
+    void wire(Element *from, const int fromPort, Element *to, const QString &toLabel)
+    {
+        m_builder.connect(from, fromPort, to, toLabel);
+    }
+
+    /// Wires the output labelled \a fromLabel of \a from to input \a toPort of \a to.
+    void wire(Element *from, const QString &fromLabel, Element *to, const int toPort)
+    {
+        m_builder.connect(from, fromLabel, to, toPort);
     }
 
     /// Leaves input \a port of \a element open, reading \a value.
@@ -89,15 +116,146 @@ const QVector<Status> kLow{Status::Inactive, Status::Active};
 const QVector<Status> kHigh{Status::Active, Status::Inactive};
 const QVector<Status> kUnknown{Status::Unknown, Status::Unknown};
 
-/// Runs \a work, failing the run if it takes more than \a seconds: a loop or an oscillator whose mutant runs forever
-/// aborts the test instead of hanging it.
-void withTimeout(const std::function<void()> &work, const int seconds = 60)
+/// Aborts the run unless it is destroyed within its seconds. The work it guards stays on the main thread, where the
+/// reference builds the scenes of the IC definitions it reads.
+class Watchdog
 {
-    auto done = std::async(std::launch::async, work);
-    if (done.wait_for(std::chrono::seconds(seconds)) != std::future_status::ready) {
-        qFatal("the reference did not finish within %d seconds", seconds);
+public:
+    explicit Watchdog(const int seconds)
+        : m_thread([this, seconds] {
+            std::unique_lock lock(m_mutex);
+            if (!m_done.wait_for(lock, std::chrono::seconds(seconds), [this] { return m_finished; })) {
+                qFatal("the reference did not finish within %d seconds", seconds);
+            }
+        })
+    {
     }
-    done.get();
+
+    Watchdog(const Watchdog &) = delete;
+    Watchdog &operator=(const Watchdog &) = delete;
+
+    ~Watchdog()
+    {
+        {
+            const std::lock_guard lock(m_mutex);
+            m_finished = true;
+        }
+        m_done.notify_one();
+        m_thread.join();
+    }
+
+private:
+    std::mutex m_mutex;
+    std::condition_variable m_done;
+    bool m_finished = false;
+    std::thread m_thread; ///< Last, so it starts once the members it waits on exist.
+};
+
+/// Runs \a work and returns what it returns, failing the run if it takes more than \a seconds: a loop or an
+/// oscillator whose mutant runs forever aborts the test instead of hanging it.
+template<typename Work>
+auto withTimeout(Work work, const int seconds = 60)
+{
+    const Watchdog watchdog(seconds);
+    return work();
+}
+
+/// The reference simulator of \a circuit, its power-on run within the timeout.
+ReferenceSimulator poweredOn(const Circuit &circuit)
+{
+    return withTimeout([&circuit] { return ReferenceSimulator(circuit.scene()); });
+}
+
+/// Runs one instant of \a simulator within the timeout.
+void runInstant(ReferenceSimulator &simulator)
+{
+    withTimeout([&simulator] { simulator.runInstant(); });
+}
+
+/// A clean pulse of the switch \a clock: a rise and a fall, each an instant of its own.
+void clockPulse(ReferenceSimulator &simulator, const Element *clock)
+{
+    simulator.set(clock, true);
+    runInstant(simulator);
+    simulator.set(clock, false);
+    runInstant(simulator);
+}
+
+/// Two cross-coupled gates of \a type, a latch: the first reads \a first and the second's output, the second reads
+/// \a second and the first's output. Of Nor gates, the first is Q with \a first its reset; of Nand gates, the first is
+/// Q with \a first its active-low set.
+std::pair<Element *, Element *> crossCoupled(Circuit &circuit, const ElementType type, Element *first,
+                                             Element *second)
+{
+    auto *firstGate = circuit.add(type, 2);
+    auto *secondGate = circuit.add(type, 2);
+    circuit.wire(first, 0, firstGate, 0);
+    circuit.wire(secondGate, 0, firstGate, 1);
+    circuit.wire(second, 0, secondGate, 0);
+    circuit.wire(firstGate, 0, secondGate, 1);
+    return {firstGate, secondGate};
+}
+
+/// The outputs of \a gates, as \a simulator holds them.
+QVector<Status> outputs(const ReferenceSimulator &simulator, const QVector<Element *> &gates)
+{
+    QVector<Status> values;
+    for (const Element *gate : gates) {
+        values.append(simulator.output(gate));
+    }
+    return values;
+}
+
+/// A ring of Or gates, a zero-delay loop, that reads \a drivers, seven to a gate, each gate the last one's output too.
+QVector<Element *> orRing(Circuit &circuit, const QVector<Element *> &drivers)
+{
+    QVector<Element *> ring;
+    for (int first = 0; first < drivers.size(); first += 7) {
+        const int count = std::min(7, static_cast<int>(drivers.size()) - first);
+        auto *gate = circuit.add(ElementType::Or, count + 1);
+        for (int port = 0; port < count; ++port) {
+            circuit.wire(drivers.at(first + port), 0, gate, port);
+        }
+        ring.append(gate);
+    }
+    for (int gate = 0; gate < ring.size(); ++gate) {
+        circuit.wire(ring.at((gate + ring.size() - 1) % ring.size()), 0, ring.at(gate), ring.at(gate)->inputSize() - 1);
+    }
+    return ring;
+}
+
+/// A level-1 D flip-flop component, built from gates, and the LED that shows its Q.
+struct GateBuiltFlipFlop
+{
+    Element *component = nullptr;
+    Element *shown = nullptr;
+};
+
+/// A level-1 D flip-flop component on \a clock, its active-low clear from \a clear and its preset held off; its data
+/// is left for the caller to wire.
+GateBuiltFlipFlop gateBuiltFlipFlop(Circuit &circuit, Element *clock, Element *clear)
+{
+    GateBuiltFlipFlop flipFlop;
+    flipFlop.component = circuit.component(QStringLiteral("level1_d_flip_flop.panda"));
+    circuit.wire(clock, 0, flipFlop.component, QStringLiteral("Clock"));
+    circuit.wire(circuit.add(ElementType::InputVcc), 0, flipFlop.component, QStringLiteral("Preset"));
+    circuit.wire(clear, 0, flipFlop.component, QStringLiteral("Clear"));
+    flipFlop.shown = circuit.add(ElementType::Led);
+    circuit.wire(flipFlop.component, QStringLiteral("Q"), flipFlop.shown, 0);
+    return flipFlop;
+}
+
+/// \a count Xor gates, each of two switches that \a toggle collects; toggled together, each Xor may pulse (§2.5).
+QVector<Element *> pulses(Circuit &circuit, const int count, QVector<Element *> &toggle)
+{
+    QVector<Element *> gates;
+    for (int pulse = 0; pulse < count; ++pulse) {
+        auto *first = circuit.input(false);
+        auto *second = circuit.input(false);
+        gates.append(circuit.gate(ElementType::Xor, {first, second}));
+        toggle << first << second;
+    }
+    return gates;
 }
 
 } // namespace TestReferenceSimulatorDetail
@@ -602,4 +760,437 @@ void TestReferenceSimulator::testPulseThatMovesAGateMakesItPulse()
     simulator.runInstant();
     QCOMPARE(simulator.output(inverted), Status::Active);
     QCOMPARE(pair(simulator, flipFlop), kUnknown);
+}
+
+void TestReferenceSimulator::testLatchReleasedFromBothSidesSettlesToUnknown()
+{
+    // One switch drives both inputs of a Nor latch at 1, and one both inputs of a Nand latch at 0: each latch's outputs
+    // are one level. Released, one event changes both inputs: algorithm A reads them Unknown, and B cannot resolve the
+    // latch from there (§2.7)
+    Circuit circuit;
+    auto *norInputs = circuit.input(true);
+    auto *nandInputs = circuit.input(false);
+    const auto [norQ, norNotQ] = crossCoupled(circuit, ElementType::Nor, norInputs, norInputs);
+    const auto [nandQ, nandNotQ] = crossCoupled(circuit, ElementType::Nand, nandInputs, nandInputs);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(outputs(simulator, {norQ, norNotQ}), (QVector<Status>{Status::Inactive, Status::Inactive}));
+    QCOMPARE(outputs(simulator, {nandQ, nandNotQ}), (QVector<Status>{Status::Active, Status::Active}));
+    simulator.set(norInputs, false);
+    simulator.set(nandInputs, true);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {norQ, norNotQ}), kUnknown);
+    QCOMPARE(outputs(simulator, {nandQ, nandNotQ}), kUnknown);
+    QCOMPARE(simulator.counters().fallbackSettles, 0);
+    QCOMPARE(simulator.counters().unconvergedPasses, 0);
+}
+
+void TestReferenceSimulator::testCrossCoupledLatchSetsAndHolds()
+{
+    // A Nor latch from gates, reset at power-on: each input's pulse sets or resets it, and it holds between them (§2.7)
+    Circuit circuit;
+    auto *set = circuit.input(false);
+    auto *reset = circuit.input(true);
+    const auto [q, notQ] = crossCoupled(circuit, ElementType::Nor, reset, set);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(outputs(simulator, {q, notQ}), kLow);
+    const QVector<std::pair<Element *, bool>> steps{{reset, false}, {set, true}, {set, false}, {reset, true},
+                                                    {reset, false}};
+    const QVector<QVector<Status>> expected{kLow, kHigh, kHigh, kLow, kLow};
+    for (int step = 0; step < steps.size(); ++step) {
+        simulator.set(steps.at(step).first, steps.at(step).second);
+        runInstant(simulator);
+        QCOMPARE(outputs(simulator, {q, notQ}), expected.at(step));
+    }
+}
+
+void TestReferenceSimulator::testFreeRunningRingSettlesToUnknown()
+{
+    // A Nand and two Nots in a ring, an odd number of inversions: disabled, the Nand's 0 input decides it and the ring
+    // holds levels; enabled, it cannot settle at a level, so it settles at Unknown, and a ternary loop never
+    // oscillates. A Not that reads itself stays Unknown from power-on (§2.7)
+    Circuit circuit;
+    auto *enable = circuit.input(false);
+    auto *nand = circuit.add(ElementType::Nand, 2);
+    auto *first = circuit.gate(ElementType::Not, {nand});
+    auto *second = circuit.gate(ElementType::Not, {first});
+    circuit.wire(enable, 0, nand, 0);
+    circuit.wire(second, 0, nand, 1);
+    auto *itself = circuit.add(ElementType::Not);
+    circuit.wire(itself, 0, itself, 0);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    const QVector<Status> disabled{Status::Active, Status::Inactive, Status::Active};
+    const QVector<Status> unknown{Status::Unknown, Status::Unknown, Status::Unknown};
+    QCOMPARE(outputs(simulator, {nand, first, second}), disabled);
+    QCOMPARE(simulator.output(itself), Status::Unknown);
+    simulator.set(enable, true);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {nand, first, second}), unknown);
+    simulator.set(enable, false);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {nand, first, second}), disabled);
+    QCOMPARE(simulator.output(itself), Status::Unknown);
+    QCOMPARE(simulator.counters().unconvergedPasses, 0);
+}
+
+void TestReferenceSimulator::testLoopThatEveryOrderSettlesToALevelKeepsIt()
+{
+    // An Or and an And in a loop, a latch held by its hold input. Two switches set it together: in either order the
+    // first sets it and the second keeps it, so it takes the level every order reaches. Released together while it
+    // holds, in either order it keeps its level, and nothing outside the loop forces that level, so a loop that read
+    // the two events' merge as Unknown would keep the Unknown. Released from its hold, it clears (§2.7)
+    Circuit circuit;
+    auto *firstSet = circuit.input(false);
+    auto *secondSet = circuit.input(false);
+    auto *hold = circuit.input(false);
+    auto *either = circuit.add(ElementType::Or, 3);
+    auto *held = circuit.gate(ElementType::And, {either, hold});
+    circuit.wire(firstSet, 0, either, 0);
+    circuit.wire(secondSet, 0, either, 1);
+    circuit.wire(held, 0, either, 2);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    const QVector<Status> low{Status::Inactive, Status::Inactive};
+    const QVector<Status> high{Status::Active, Status::Active};
+    QCOMPARE(outputs(simulator, {either, held}), low);
+    simulator.set(hold, true);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {either, held}), low);
+    simulator.set(firstSet, true);
+    simulator.set(secondSet, true);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {either, held}), high);
+    simulator.set(firstSet, false);
+    simulator.set(secondSet, false);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {either, held}), high);
+    simulator.set(hold, false);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {either, held}), low);
+}
+
+void TestReferenceSimulator::testOneEventReachingALoopByTwoPathsReadsUnknown()
+{
+    // One switch reaches a loop directly and through a Not: an And that reads it and an Or that reads its inverse,
+    // each reading the other. Had the Not's change come first the loop would clear, had the switch's come first it
+    // would set; one cause, so both inputs change in one event, and algorithm A reads both Unknown, where the loop
+    // latches it (§2.7, §2.15)
+    Circuit circuit;
+    auto *source = circuit.input(false);
+    auto *both = circuit.add(ElementType::And, 2);
+    auto *either = circuit.add(ElementType::Or, 2);
+    circuit.wire(source, 0, both, 0);
+    circuit.wire(either, 0, both, 1);
+    circuit.wire(circuit.gate(ElementType::Not, {source}), 0, either, 0);
+    circuit.wire(both, 0, either, 1);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(outputs(simulator, {both, either}), (QVector<Status>{Status::Inactive, Status::Active}));
+    simulator.set(source, true);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {both, either}), kUnknown);
+}
+
+void TestReferenceSimulator::testLoopPastFiveEventsFollowsTheSubsetsOfItsEvents()
+{
+    // Six switches, three on each side of a Nor latch, released together: six events, past the orders enumerated, so
+    // the search over their subsets follows them. Whichever side releases last decides the latch, so it reads
+    // Unknown. Six switches into a ring of Or gates rise together: every order sets it (§2.7)
+    Circuit circuit;
+    QVector<Element *> resets;
+    QVector<Element *> sets;
+    for (int input = 0; input < 3; ++input) {
+        resets.append(circuit.input(true));
+        sets.append(circuit.input(true));
+    }
+    auto *q = circuit.add(ElementType::Nor, 4);
+    auto *notQ = circuit.add(ElementType::Nor, 4);
+    for (int port = 0; port < 3; ++port) {
+        circuit.wire(resets.at(port), 0, q, port);
+        circuit.wire(sets.at(port), 0, notQ, port);
+    }
+    circuit.wire(notQ, 0, q, 3);
+    circuit.wire(q, 0, notQ, 3);
+    QVector<Element *> rising;
+    for (int input = 0; input < 6; ++input) {
+        rising.append(circuit.input(false));
+    }
+    const QVector<Element *> ring = orRing(circuit, rising);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(outputs(simulator, {q, notQ}), (QVector<Status>{Status::Inactive, Status::Inactive}));
+    QCOMPARE(outputs(simulator, ring), (QVector<Status>{Status::Unknown}));
+    for (int input = 0; input < 3; ++input) {
+        simulator.set(resets.at(input), false);
+        simulator.set(sets.at(input), false);
+    }
+    for (const Element *source : std::as_const(rising)) {
+        simulator.set(source, true);
+    }
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {q, notQ}), kUnknown);
+    QCOMPARE(outputs(simulator, ring), (QVector<Status>{Status::Active}));
+    QCOMPARE(simulator.counters().pastWorkLimit, 0);
+}
+
+void TestReferenceSimulator::testLoopPastTheWorkLimitTakesTheOrdersWithAAlone()
+{
+    // Five switches and four pulses into a ring of Or gates: following every order with each pulse taking every value
+    // at every step passes the work limit, so the settle follows the orders again with A alone between events, within
+    // a limit of its own, and is counted. Every switch rises, so the ring sets (§2.7). The limits are the spec's
+    // numbers, so a changed constant fails here and not only the cases built from it
+    QCOMPARE(ReferenceSimulator::kOrderedEvents, 5);
+    QCOMPARE(ReferenceSimulator::kLoopWorkLimit, 1 << 18);
+    Circuit circuit;
+    QVector<Element *> toggle;
+    QVector<Element *> drivers = pulses(circuit, ReferenceSimulator::kMovingInputs, toggle);
+    for (int input = 0; input < ReferenceSimulator::kOrderedEvents; ++input) {
+        drivers.append(circuit.input(false));
+        toggle.append(drivers.last());
+    }
+    const QVector<Element *> ring = orRing(circuit, drivers);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    for (const Element *source : std::as_const(toggle)) {
+        simulator.set(source, true);
+    }
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, ring), (QVector<Status>{Status::Active, Status::Active}));
+    QCOMPARE(simulator.counters().pastWorkLimit, 1);
+    QCOMPARE(simulator.counters().fallbackSettles, 0);
+}
+
+void TestReferenceSimulator::testLoopPastBothLimitsTakesTheFallback()
+{
+    // Sixteen switches into a ring of Or gates rise together: sixteen events, which no search within the work limit
+    // covers, in either tier, so the settle takes the fallback, counted (§2.7, P5.21)
+    Circuit circuit;
+    QVector<Element *> drivers;
+    for (int input = 0; input < 16; ++input) {
+        drivers.append(circuit.input(false));
+    }
+    const QVector<Element *> ring = orRing(circuit, drivers);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    for (const Element *source : std::as_const(drivers)) {
+        simulator.set(source, true);
+    }
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, ring), (QVector<Status>{Status::Active, Status::Active, Status::Active}));
+    QCOMPARE(simulator.counters().pastWorkLimit, 1);
+    QCOMPARE(simulator.counters().fallbackSettles, 1);
+}
+
+void TestReferenceSimulator::testLoopWithMoreThanFourMovingInputsTakesTheFallback()
+{
+    // An Or that reads itself and four pulses follows every value of each; with five pulses, past the four inputs
+    // that may move at will, it takes the fallback, counted. A pulse may set the Or in some order, so either way it
+    // reads Unknown (§2.7). The cap is the spec's number, so a changed constant fails here
+    QCOMPARE(ReferenceSimulator::kMovingInputs, 4);
+    for (const int count : {ReferenceSimulator::kMovingInputs, ReferenceSimulator::kMovingInputs + 1}) {
+        Circuit circuit;
+        QVector<Element *> toggle;
+        const QVector<Element *> ring = orRing(circuit, pulses(circuit, count, toggle));
+
+        ReferenceSimulator simulator = poweredOn(circuit);
+        for (const Element *source : std::as_const(toggle)) {
+            simulator.set(source, true);
+        }
+        runInstant(simulator);
+        QCOMPARE(outputs(simulator, ring), (QVector<Status>{Status::Unknown}));
+        QCOMPARE(simulator.counters().pastWorkLimit, 0);
+        QCOMPARE(simulator.counters().fallbackSettles, (count > ReferenceSimulator::kMovingInputs) ? 1 : 0);
+    }
+}
+
+void TestReferenceSimulator::testTwoSwitchesReleasedAtOnceRaceIntoANorLatch()
+{
+    // Two switches hold a Nor latch at S = R = 1 and are released in one instant: two causes, and the latch takes the
+    // state of whichever releases last, so it reads Unknown. Released one per instant, it takes a level (§2.5, §2.7)
+    Circuit circuit;
+    auto *set = circuit.input(true);
+    auto *reset = circuit.input(true);
+    const auto [q, notQ] = crossCoupled(circuit, ElementType::Nor, reset, set);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    ReferenceSimulator oneAtATime = simulator;
+    simulator.set(set, false);
+    simulator.set(reset, false);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {q, notQ}), kUnknown);
+    oneAtATime.set(set, false);
+    runInstant(oneAtATime);
+    oneAtATime.set(reset, false);
+    runInstant(oneAtATime);
+    QCOMPARE(outputs(oneAtATime, {q, notQ}), kLow);
+}
+
+void TestReferenceSimulator::testGateBuiltRegisterClockingAnElementSamplesItsOldOutput()
+{
+    // The level-1 D flip-flop component, built from gates, and a D flip-flop element it feeds, on one clock: a shift
+    // register. The component's loops publish after the edge's round, in which the element samples, so the element
+    // takes the component's old output, a stage per edge (§2.5, §2.15)
+    Circuit circuit;
+    auto *data = circuit.input(true);
+    auto *clock = circuit.input(false);
+    auto *clear = circuit.input(false);
+    auto *component = circuit.component(QStringLiteral("level1_d_flip_flop.panda"));
+    circuit.wire(data, 0, component, QStringLiteral("D"));
+    circuit.wire(clock, 0, component, QStringLiteral("Clock"));
+    circuit.wire(circuit.add(ElementType::InputVcc), 0, component, QStringLiteral("Preset"));
+    circuit.wire(clear, 0, component, QStringLiteral("Clear"));
+    auto *shown = circuit.add(ElementType::Led);
+    circuit.wire(component, QStringLiteral("Q"), shown, 0);
+    auto *element = circuit.add(ElementType::DFlipFlop);
+    circuit.wire(component, QStringLiteral("Q"), element, 0);
+    circuit.wire(clock, 0, element, 1);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(simulator.output(shown), Status::Inactive);
+    simulator.set(clear, true);
+    runInstant(simulator);
+    // Each edge: the component's Q, then the element's
+    const QVector<std::pair<bool, QVector<Status>>> edges{
+        {true, {Status::Active, Status::Inactive}},
+        {true, {Status::Active, Status::Active}},
+        {false, {Status::Inactive, Status::Active}},
+        {false, {Status::Inactive, Status::Inactive}},
+    };
+    for (const auto &[level, expected] : edges) {
+        simulator.set(data, level);
+        runInstant(simulator);
+        simulator.set(clock, true);
+        runInstant(simulator);
+        QCOMPARE((QVector<Status>{simulator.output(shown), simulator.output(element)}), expected);
+        simulator.set(clock, false);
+        runInstant(simulator);
+    }
+}
+
+void TestReferenceSimulator::testLevel1JkComponentResetsAndHoldsAndRacesToSet()
+{
+    // The level-1 JK component, a master-slave built from gates: its master open while the clock is high, through the
+    // clock, and its slave while it is low, through a Not of the clock, the slave's outputs fed back to the master's J
+    // and K gates, all one loop. Cleared, then clock pulses, a rise and a fall in two instants, with J and K held:
+    // the reset and the hold follow the textbook, since no enable's Unknown in algorithm A reaches a latch that would
+    // change. At the set's rise, one event changes both enables: A reads both Unknown, the slave's Unknown reaches the
+    // open master through the feedback, and the loop latches it, so the set reads Unknown (§2.7, §2.15).
+    // Question for the plan: §4.4 expects this component to follow its textbook over clock pulses, set and toggle
+    // included; the literal §2.7 reads the race through the clock's Not, as here
+    Circuit circuit;
+    auto *j = circuit.input(false);
+    auto *k = circuit.input(true);
+    auto *clock = circuit.input(false);
+    auto *clear = circuit.input(false);
+    auto *component = circuit.component(QStringLiteral("level1_jk_flip_flop.panda"));
+    circuit.wire(j, 0, component, QStringLiteral("J"));
+    circuit.wire(k, 0, component, QStringLiteral("K"));
+    circuit.wire(clock, 0, component, QStringLiteral("Clock"));
+    circuit.wire(circuit.add(ElementType::InputVcc), 0, component, QStringLiteral("Preset"));
+    circuit.wire(clear, 0, component, QStringLiteral("Clear"));
+    auto *q = circuit.add(ElementType::Led);
+    auto *notQ = circuit.add(ElementType::Led);
+    circuit.wire(component, QStringLiteral("Q"), q, 0);
+    circuit.wire(component, QStringLiteral("Q_bar"), notQ, 0);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(outputs(simulator, {q, notQ}), kLow);
+    simulator.set(clear, true);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {q, notQ}), kLow);
+    struct Step
+    {
+        bool j;
+        bool k;
+        QVector<Status> expected;
+    };
+    const QVector<Step> steps{
+        {false, true, kLow},     // Reset
+        {false, false, kLow},    // Hold
+        {true, false, kUnknown}, // Set: the race
+    };
+    for (const Step &step : steps) {
+        simulator.set(j, step.j);
+        simulator.set(k, step.k);
+        runInstant(simulator);
+        clockPulse(simulator, clock);
+        QCOMPARE(outputs(simulator, {q, notQ}), step.expected);
+    }
+}
+
+void TestReferenceSimulator::testGateBuiltCounterRacesAtItsFirstEdge()
+{
+    // Two level-1 D flip-flop components and their increment logic, a 2-bit counter. Each component's master is open
+    // through a Not of the clock and its slave through the clock, and the low bit's data is the Not of its own Q, so
+    // the master, the slave and the Not are one loop. Cleared, it reads 00; at the first rise one event changes both
+    // enables, algorithm A reads both Unknown, the slave's Unknown comes back through the Not into the open master,
+    // and the loop latches it: both bits read Unknown from the first pulse on (§2.7, §2.15).
+    // Question for the plan: §4.4 expects a gate-built counter to count on clean pulses; the literal §2.7 reads the
+    // race through the clock's Not, as here
+    Circuit circuit;
+    auto *clock = circuit.input(false);
+    auto *clear = circuit.input(false);
+    const GateBuiltFlipFlop low = gateBuiltFlipFlop(circuit, clock, clear);
+    const GateBuiltFlipFlop high = gateBuiltFlipFlop(circuit, clock, clear);
+    auto *toggle = circuit.add(ElementType::Not);
+    circuit.wire(low.component, QStringLiteral("Q"), toggle, 0);
+    circuit.wire(toggle, 0, low.component, QStringLiteral("D"));
+    auto *sum = circuit.add(ElementType::Xor, 2);
+    circuit.wire(low.component, QStringLiteral("Q"), sum, 0);
+    circuit.wire(high.component, QStringLiteral("Q"), sum, 1);
+    circuit.wire(sum, 0, high.component, QStringLiteral("D"));
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    simulator.set(clear, true);
+    runInstant(simulator);
+    QCOMPARE(outputs(simulator, {high.shown, low.shown}), (QVector<Status>{Status::Inactive, Status::Inactive}));
+    clockPulse(simulator, clock);
+    QCOMPARE(outputs(simulator, {high.shown, low.shown}), kUnknown);
+}
+
+void TestReferenceSimulator::testGateBuiltRegisterWithAHoldMuxHoldsOnCleanEdges()
+{
+    // A level-1 D flip-flop component whose data is a Mux of its own Q (held) and a data switch (loaded), its select
+    // the load switch, one loop with the component's latches. On a clean pulse it holds whatever the data does, since
+    // its master and slave agree, so algorithm A's Unknown enables change neither; it loads when asked, since the Mux
+    // then reads the data whatever Q reads (§2.7)
+    Circuit circuit;
+    auto *clock = circuit.input(false);
+    auto *clear = circuit.input(false);
+    auto *data = circuit.input(false);
+    auto *load = circuit.input(false);
+    const GateBuiltFlipFlop flipFlop = gateBuiltFlipFlop(circuit, clock, clear);
+    auto *hold = circuit.add(ElementType::Mux);
+    circuit.wire(flipFlop.component, QStringLiteral("Q"), hold, 0);
+    circuit.wire(data, 0, hold, 1);
+    circuit.wire(load, 0, hold, 2);
+    circuit.wire(hold, 0, flipFlop.component, QStringLiteral("D"));
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    simulator.set(clear, true);
+    runInstant(simulator);
+    QCOMPARE(simulator.output(flipFlop.shown), Status::Inactive);
+    // Each step: the data switch, the load switch, and Q after a clean pulse
+    struct Step
+    {
+        bool data;
+        bool load;
+        Status expected;
+    };
+    const QVector<Step> steps{
+        {true, false, Status::Inactive},
+        {true, true, Status::Active},
+        {false, false, Status::Active},
+        {false, true, Status::Inactive},
+        {true, false, Status::Inactive},
+    };
+    for (const Step &step : steps) {
+        simulator.set(data, step.data);
+        simulator.set(load, step.load);
+        runInstant(simulator);
+        clockPulse(simulator, clock);
+        QCOMPARE(simulator.output(flipFlop.shown), step.expected);
+    }
 }
