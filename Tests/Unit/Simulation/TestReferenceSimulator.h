@@ -72,4 +72,19 @@ private slots:
 
     // Time
     void testClockDelayIsAPhase();
+    void testFunctionalClockTogglesAfterMoreThanItsHalfPeriod();
+    void testTemporalClockEdgesFallOnItsPhaseGrid();
+    void testSpeedDoesNotChangeWhatAClockDoes();
+    void testFunctionalChangeTakesItsTimeBetweenEdges();
+    void testTemporalTickRunsTheUsersChangesBeforeTheEdgesDueAtItsStart();
+    void testTemporalStartWithNoChangeDueRunsNoInstant();
+    void testOnlyTheChangedSourcesAreSeeded();
+    void testRingWithDelaysOscillatesInSimulatedTime();
+    void testPulseShorterThanTheDelayIsSwallowed();
+    void testNewerResultSupersedesAPendingOne();
+    void testDelayedDataPathMissesTheEdge();
+    void testDelayedPublicationTiedWithAnInputChangeShowsTheirMerge();
+    void testTieThePassFindsRunsThePassAgain();
+    void testTieFromUnknownPublishesAPulse();
+    void testClockReachingADivergentUnknownThroughDelaysMayHaveSeenAnEdge();
 };
