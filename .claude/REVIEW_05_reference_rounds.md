@@ -185,6 +185,197 @@ On each of these, the spec is more proper than `master`. P5.30b6 should fix the 
   - **Most proper:** state the reference's reading in §2.8, then check it against the exact oracle on small loops
     (P5.18).
 
+## Time, settles and rebuilds (P5.7, P5.8)
+
+Reviewing P5.7 and P5.8 (commits `ebb2393f5` to `e0a4fd636`) raised the questions below. They are P5.7c, P5.7d and
+P5.8b in the ledger. Two probes in the scratch tree, both reverted, settled facts the answers depend on:
+- No memory element can change its input count: all six have fixed ports (`minInputSize == maxInputSize`).
+- A rebuild that moves a flip-flop's clock wire from a low switch to a high one makes the reference load the flip-flop,
+  whether the clock is wired directly or comes through an Or.
+
+### (a) An untimed change at a tick's start shares an instant with an edge due then
+
+A functional tick runs what is due before its time, so an edge at exactly the last tick's time is left to the next
+tick. An untimed change is seeded "at the start of the tick", the same time, so the two share an instant. A data change
+and that edge then read Unknown, a setup race.
+
+User changes are timed (the runner stamps each with the time it was made, §2.12), so untimed changes are the
+scripted ones (tests and MCP) and a rebuild's seeding.
+
+- **Share the instant (as built):**
+  - Pro: literal "each distinct time an instant of its own".
+  - Con: a change with no time of its own creates a coincidence with an edge. That depends on where the last tick
+    happened to stop, which is wall-time noise.
+  - Con: it is the cause of P5.8b.
+  - Con: temporal mode does the opposite.
+- **The untimed changes, and a rebuild's seeding, as an instant of their own at the tick's start, before anything due
+  then, in both modes:**
+  - Pro: one rule for both modes, already temporal mode's.
+  - Pro: an untimed change cannot race an edge by accident.
+  - Pro: it fixes P5.8b once the unlock's flip is a change in that instant, as (h) says.
+  - Con: two instants at one time. Timed changes that fall exactly on an edge still share its instant, which is a
+    genuine coincidence.
+- **Recommended:** the second. §2.12 says "the untimed changes run first, as an instant of their own, in both modes".
+
+### (b) A mode switch keeps the pending publications, landing at their times, in functional mode too
+
+- **Keep their times (as built):**
+  - Con: in functional mode no delay exists, yet a node publishes later.
+- **Drop them:**
+  - Con: the node's slot disagrees with its inputs. The next instant's visit then corrects it as a change with no
+    changing input: an event at an unrelated instant.
+- **Land them at once, in the next instant, from their publishers, as the in-flight publications the budget leaves
+  do:**
+  - Pro: functional mode's zero delay.
+  - Pro: the state is consistent at the next instant.
+  - Con: an instant runs after a switch that "seeds nothing". These publications are not seeds, though.
+- **Recommended:** land them at once on a switch to functional mode. A switch to temporal mode has nothing pending
+  but the budget's in-flight publications, which already land at the next instant.
+
+### (c) A clock a rebuild adds starts at its waveform's level at the current time
+
+- **Its waveform at the current time, its reference the latest grid time at or before it (as built):**
+  - Pro: the waveform is a function of absolute time (§2.11), so two clocks with the same parameters are in step
+    whenever each was added.
+  - Pro: saving and reloading the circuit reproduces the phases.
+  - Con: `master` starts a new clock HIGH (CLAUDE.md), so the engine changes in plan 6.
+- **HIGH, its phase counted from when it was added:**
+  - Pro: a predictable start for the student.
+  - Con: the delay parameter then means "relative to when it was added", and a live-built circuit differs from the
+    same circuit loaded.
+- **Recommended:** as built.
+
+### (d) A new node in a zero-delay loop starts where the start passes leave it
+
+The new combinational nodes take their results against the published values, in passes from Unknown. That is monotone,
+so it reaches the least fixed point with the old nodes held. The loop then settles at the rebuild's instant with no
+event, by iteration from a point that need not be a fixed point of the whole loop. From such a point the result can
+depend on the order the members are evaluated in, which §2.5 forbids.
+
+- **As built:**
+  - Con: possibly order-dependent, untested.
+- **The new members' arrival is an event of the loop:** A raises each member to the merge of its value and what its
+  inputs give, then B, the same step K25's second reading uses.
+  - Pro: order-independent.
+  - Pro: a race the edit creates reads Unknown.
+  - Con: one more case of the loop rule. It reads naturally only under the second reading of item 1 (K25), since there
+    are no changing inputs to make Unknown.
+- **Recommended:** the event, stated in §2.14, with a test of a member added to a latch.
+
+### (e) The covering rule as a mark of its own, for flip-flop clocks only
+
+The rule exists for clocks reached through delays (the exact oracle with delays, §4.10). A divergent mark ends with its
+instant and a delayed publication lands as a plain value, so the covering rule needs a mark that crosses delays.
+Only an edge reader needs it. A latch's enable, a preset or a clear going from a level to Unknown is already read both
+ways. A flip-flop's clock taken from Active to an Unknown by one cause holds, as in Verilog, where 1 to x is no
+posedge, so that is the one place the rule changes anything.
+
+- **As built:**
+  - Pro: exactly what the rule needs.
+  - Con: one more mark in the state. It lasts while the slot stays Unknown, and acts only on a level-to-Unknown
+    transition of a clock.
+- **Within the instant only (the divergent mark):**
+  - Con: misses §4.10's case, which is why the rule exists.
+- **Every clock from a level to Unknown may rise:**
+  - Pro: no mark.
+  - Con: it drops the one-cause exception. A clock gated by an Unknown enable makes every flip-flop it drives Unknown.
+- **Recommended:** as built, stated in §2.10: "an Unknown that descends from a divergent one carries a covering mark,
+  which crosses delays and gates while the slot stays Unknown; a flip-flop whose clock goes from a level to such an
+  Unknown may have seen an edge".
+
+### (f) A memory node whose input count changes keeps its published outputs and starts fresh
+
+It cannot happen: every memory element's ports are fixed. **Recommended:** state that in §2.14 and drop the branch's
+question, or keep the branch as defensive code with no test.
+
+### (g) Nodes inside an IC have no delay
+
+- **No delay inside ICs (as built):**
+  - Con: temporal mode treats an IC's inside as zero-delay, unlike the same circuit flattened by hand.
+  - Con: the temporal walks (P5.3e) cannot vary delays inside ICs.
+- **Delays by element type, applied everywhere, ICs included:**
+  - Pro: plan 6's model, where each logic type has its delay.
+  - Pro: covers ICs at once.
+  - Con: no per-element delays yet.
+- **Delays by place (the top-level element and the index path the reference already keys nodes by):**
+  - Pro: plan 7's per-element delays, for ICs too.
+  - Con: callers must name inner places.
+- **Recommended:** by type now, with an override by place when plan 7 lands per-element delays.
+
+### (h) A surviving clock whose frequency or delay a rebuild changes keeps its old reference
+
+- **Keep the reference (as built):**
+  - Con: the edges fall off the new grid, so the clock no longer follows §2.11's formula, and reloading the file
+    gives another phase.
+- **Re-grid it:** the latest new-grid time at or before now as its reference, and the new waveform's level at once.
+  - Pro: §2.11 holds at every time, as it does for an unlock.
+  - Con: the level may change at the edit.
+- **Recommended:** re-grid it. A change of the level is a change of the clock in the rebuild's instant, as the
+  unlock's flip should be (P5.8b, below).
+
+### (i) A functional settle does not run a timed change already due
+
+§2.12: "a settle runs instants while one is due". A timed change stamped at or before the current time is due.
+
+- **As built:**
+  - Con: the change waits for the next tick, so a settle after a stamped change does not show it.
+- **Running timed changes due at or before the current time; later ones wait for wall time:**
+  - Pro: what §2.12 says.
+  - Con: none.
+- **Recommended:** the second, with a test.
+
+### (j) A rebuild that rewires a flip-flop's clock from low to high clocks it (the probe above)
+
+§2.14 says a rebuild "fabricates no edge", but not whether an edit that changes what a surviving node reads is an edge.
+
+- **An edge (as built):**
+  - Pro: the edit really changes the flip-flop's clock, as replugging a wire on a real chip does.
+  - Pro: the survivor keeps its last control levels precisely so that it can tell such a change from none.
+  - Pro: the circuit reads the same, directly wired or through gates.
+- **No edge from any edit:**
+  - Pro: matches power-on and fresh nodes, which take their control levels from their inputs.
+  - Con: a survivor would have to drop its last levels at every rebuild, and a rewired clock would then load nothing
+    until its next real change, which surprises a student who wires a clock high to load.
+- **Recommended:** an edge. §2.14 says "fabricates no edge: an edge at a rebuild comes only from a change of what a
+  surviving node read before it".
+
+### P5.8b: an unlock's flip hides an edge due at its time
+
+Today the flip is written into the clock's slot with no instant. A reader wired directly to the clock never sees it,
+while one wired through a gate does, because the gate recomputes in the rebuild's instant. Where that instant shares
+its time with the clock's next edge, the direct reader reads high before and after the edge and misses it.
+
+- **The flip as a change of the clock in the rebuild's instant, that instant first, as (a) proposes:**
+  - Pro: direct and indirect readers agree, and nothing is missed.
+  - Pro: one rule with (h) and (j).
+  - Con: an unlock whose schedule is high makes one rising edge. The missed edges are still dropped, not replayed one
+    by one, but the level change itself is seen.
+- **The flip invisible to every reader:**
+  - Con: it is not possible for readers wired through gates, whose gates recompute, without making the rebuild's
+    instant skip every edge (the second option of (j)).
+- **Recommended:** the first. §2.11 says "the output takes its schedule's level at the rebuild's instant, as a change".
+  `testUnlockAtAnEdgeTimeRunsThatEdge` then drops its `QEXPECT_FAIL`.
+
+### P5.7c: the tie merge's pulse
+
+The tie merge from an old Unknown is both a pulse and divergent. Every reader takes a divergent slot as moved anyway:
+- A gate's output mark turns, which publishes it as a pulse.
+- Memory and loops branch on each level, so an Unknown-to-level change is ordered against their other changes.
+- A delayed reader swallows a pulse, and the covering mark carries the rest.
+
+A pulse would add only "moves again after the last event", and a slot from an old Unknown reaches a level once in each
+branch. The mutant showed nothing in the 73 cases changes.
+
+- **Drop the pulse from §2.10:**
+  - Pro: one fewer rule.
+  - Pro: nothing observable changes, by the argument above.
+  - Con: rests on the argument, not on an exhaustive check.
+- **Keep it:**
+  - Pro: harmless.
+  - Con: a rule no case can test.
+- **Recommended:** drop it, with the argument written in §2.10. If the exact oracle with delays (§4.10) ever finds a
+  case that needs it, it comes back with that case as its test.
+
 ## The rulings proposed
 
 | Item | Proposed |
@@ -207,5 +398,17 @@ On each of these, the spec is more proper than `master`. P5.30b6 should fix the 
 | P5.4d | Nested ICs take their ports from the loader, checked against the file's counts |
 | P5.4e | File parameters applied through the descriptor's keys, with a test |
 | P5.6d | The reference's reading stated in §2.8, checked against the exact oracle |
+| (a), untimed changes at a tick's start | An instant of their own, before anything due then, in both modes |
+| (b), pending publications at a switch to functional | Land at once, in the next instant |
+| (c), a clock a rebuild adds | Its waveform's level at the current time, as built |
+| (d), a new node in a zero-delay loop | Its arrival an event of the loop, with a test |
+| (e), the covering rule | A mark of its own for flip-flop clocks, as built, stated in §2.10 |
+| (f), a memory node's input count | Cannot change; stated in §2.14 |
+| (g), delays inside ICs | By element type now, by place when plan 7 lands |
+| (h), a clock edited at a rebuild | Re-gridded, a change of its level a change in the rebuild's instant |
+| (i), timed changes at a functional settle | Run when already due, with a test |
+| (j), a rewired clock at a rebuild | An edge, §2.14 stating where an edge at a rebuild comes from |
+| P5.8b | The unlock's flip a change in the rebuild's instant, which runs first |
+| P5.7c | The tie merge's pulse dropped from §2.10, the argument written there |
 
 Once ruled, §2 is amended first, then the reference.
