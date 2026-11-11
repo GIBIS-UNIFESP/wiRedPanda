@@ -47,4 +47,9 @@ private slots:
     // A segment's new level repaints the body the presenter lights it on
     void testASegmentsNewLevelRepaintsTheDisplay_data();
     void testASegmentsNewLevelRepaintsTheDisplay();
+
+    /// Each segment shows its own input's value, Unknown and Error each apart from 0, from 1 and from each other, by a
+    /// mark, not a hue alone (plan 5, §2.16).
+    void testASegmentShowsItsOwnValue_data();
+    void testASegmentShowsItsOwnValue();
 };

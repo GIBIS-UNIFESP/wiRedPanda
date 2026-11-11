@@ -3,6 +3,8 @@
 
 #include "Tests/Unit/Elements/TestDisplays.h"
 
+#include <utility>
+
 #include <QGraphicsScene>
 #include <QImage>
 #include <QKeySequence>
@@ -15,10 +17,12 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/IO/SerializationContext.h"
+#include "App/Presentation/ElementPresenter.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Versions.h"
 #include "App/Wiring/Port.h"
+#include "Tests/Common/Goldens.h"
 #include "Tests/Common/TestUtils.h"
 
 namespace {
@@ -547,5 +551,53 @@ void TestDisplays::testASegmentsNewLevelRepaintsTheDisplay()
         }
         QVERIFY2(repainted, on ? "the display was not repainted on a segment lit"
                                : "the display was not repainted on a segment cleared");
+    }
+}
+
+void TestDisplays::testASegmentShowsItsOwnValue_data()
+{
+    QTest::addColumn<ElementType>("type");
+    QTest::newRow("Display7") << ElementType::Display7;
+    QTest::newRow("Display14") << ElementType::Display14;
+    QTest::newRow("Display16") << ElementType::Display16;
+}
+
+void TestDisplays::testASegmentShowsItsOwnValue()
+{
+    QFETCH(ElementType, type);
+
+    // The first segment at one value, the second at another and the third lit, the rest unlit
+    const auto show = [](Element &display, const Status first, const Status second) {
+        for (int i = 0; i < display.inputSize(); ++i) {
+            display.inputPort(i)->setStatus(Status::Inactive);
+        }
+        display.inputPort(0)->setStatus(first);
+        display.inputPort(1)->setStatus(second);
+        display.inputPort(2)->setStatus(Status::Active);
+        display.refresh();
+    };
+
+    // One segment Unknown and one Error draws otherwise, in gray levels, where a hue alone tells none apart, than with
+    // either at a level, both at one non-level or the two swapped, and has a key of its own
+    const QList<std::pair<Status, Status>> others{
+        {Status::Inactive, Status::Inactive}, {Status::Active, Status::Active}, {Status::Unknown, Status::Inactive},
+        {Status::Inactive, Status::Error},    {Status::Unknown, Status::Unknown}, {Status::Error, Status::Error},
+        {Status::Error, Status::Unknown},
+    };
+    Element display{type};
+    Element other{type};
+    const ElementPresenter &presenter = ElementPresenter::of(type);
+    for (const Theme theme : {Theme::Light, Theme::Dark}) {
+        show(display, Status::Unknown, Status::Error);
+        const QImage shown = TestUtils::drawBody(display, theme, true);
+        const AppearanceKey key = presenter.appearanceKey(display);
+        for (const auto &[first, second] : others) {
+            show(other, first, second);
+            const QString where = QString("%1 %2, theme %3")
+                                      .arg(TestUtils::snapshotStatus(first), TestUtils::snapshotStatus(second))
+                                      .arg(static_cast<int>(theme));
+            QVERIFY2(TestUtils::drawBody(other, theme, true) != shown, qPrintable("Unknown Error draws as " + where));
+            QVERIFY2(!(presenter.appearanceKey(other) == key), qPrintable("Unknown Error has the key of " + where));
+        }
     }
 }

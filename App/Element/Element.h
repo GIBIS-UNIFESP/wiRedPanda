@@ -540,7 +540,7 @@ public:
     // --- Virtual Methods ---
 
     /// Brings what the element shows of its inputs up to them: an LED's slot, a display's segments (the descriptor's
-    /// slotFollowsInputs and pictureFollowsInputs).
+    /// slotFollowsInputs and pictureFollowsInputs), and the mark of an output that has one (ParamId::Mark).
     virtual void refresh();
 
     // --- Qt Graphics & Display ---

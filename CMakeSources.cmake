@@ -113,6 +113,7 @@ set(MODEL_HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/ICSimulation.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/InputLevel.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/LabelMeasure.h
+    ${CMAKE_CURRENT_LIST_DIR}/App/Element/OutputMark.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/Parameters.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/PictureLibrary.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/PortAttributes.h

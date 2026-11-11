@@ -43,19 +43,29 @@ public:
     int pictureSlot(const Element &element) const override;
 };
 
-/// The presenter of the audio outputs (Buzzer, AudioBox): silent, then playing; the label beside the body.
+/// The presenter of the audio outputs (Buzzer, AudioBox): silent, then playing, with the mark of an input that is not a
+/// level (ParamId::Mark) over the picture; the label beside the body.
 class AudioPresenter final : public PicturePresenter
 {
 public:
     int pictureSlot(const Element &element) const override;
     LabelPlacement label(const Element &element) const override;
+    AppearanceKey appearanceKey(const Element &element) const override;
+
+protected:
+    void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const override;
 };
 
-/// The presenter of the LED: the slot its colour and inputs lit at its last refresh.
+/// The presenter of the LED: the slot its colour and inputs lit at its last refresh, with the mark of inputs that are
+/// not all levels (ParamId::Mark) over it.
 class LedPresenter final : public PicturePresenter
 {
 public:
     int pictureSlot(const Element &element) const override;
+    AppearanceKey appearanceKey(const Element &element) const override;
+
+protected:
+    void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const override;
 };
 
 /// The presenter of InputRotary: a mark for every position around the dial, and the arrow at the selected one.
@@ -88,7 +98,7 @@ protected:
 
 /**
  * \brief The presenter of the segment displays (Display7, Display14, Display16): the lit segments over the picture, in
- * the display's colour.
+ * the display's colour, and the mark of each segment whose input is Unknown or Error, as an LED's.
  * \details The body is the picture and the 64x64 box the segments are drawn in, which a custom picture need not cover;
  * it turns about the picture's centre.
  */

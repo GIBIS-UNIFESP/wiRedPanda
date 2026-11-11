@@ -9,6 +9,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
+#include "App/Element/OutputMark.h"
 #include "App/IO/ExternalFilePath.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
@@ -53,6 +54,7 @@ struct ElementInfo<ElementType::AudioBox> {
             },
             AudioOutput::volumeSpec(AudioOutput::kBoxVolume),
             AudioOutput::playingSpec(),
+            OutputMark::spec(),
         };
         descriptor.readBeforeMap = [](Element &element, QDataStream &stream, const SerializationContext &context) {
             // From 2.4 to 4.0 the sound file was a bare path

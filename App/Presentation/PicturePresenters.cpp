@@ -12,7 +12,9 @@
 #include <QFile>
 #include <QFont>
 #include <QHash>
+#include <QImage>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPen>
 #include <QRegularExpression>
 #include <QSvgRenderer>
@@ -65,6 +67,126 @@ const QVector<std::shared_ptr<QSvgRenderer>> &segmentRenderers(const QString &re
     }
 
     return cache.insert(resourcePath, renderers).value();
+}
+
+/// Returns the centre of the segment the SVG at \a resourcePath draws in its 64x64 box, found the first time from where
+/// it draws, at four times that size. GUI-thread only.
+QPointF segmentCentre(const QString &resourcePath)
+{
+    Q_ASSERT(QCoreApplication::instance()->thread() == QThread::currentThread());
+
+    static QHash<QString, QPointF> cache;
+    if (const auto it = cache.constFind(resourcePath); it != cache.constEnd()) {
+        return it.value();
+    }
+
+    constexpr int size = 256;
+    QImage image(size, size, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    {
+        QPainter painter(&image);
+        segmentRenderers(resourcePath).constFirst()->render(&painter, QRectF(0, 0, size, size));
+    }
+    int left = size;
+    int top = size;
+    int right = -1;
+    int bottom = -1;
+    for (int y = 0; y < size; ++y) {
+        const auto *line = reinterpret_cast<const QRgb *>(image.constScanLine(y));
+        for (int x = 0; x < size; ++x) {
+            if (qAlpha(line[x]) != 0) {
+                left = std::min(left, x);
+                right = std::max(right, x);
+                top = std::min(top, y);
+                bottom = std::max(bottom, y);
+            }
+        }
+    }
+    // A segment that draws nothing is marked at the middle of the box
+    const QPointF centre = (right < left) ? QPointF(32, 32) : QPointF((left + right + 1) / 8.0, (top + bottom + 1) / 8.0);
+    return cache.insert(resourcePath, centre).value();
+}
+
+/// The code of what a light shows of \a status, as an appearance key packs it: 0 unlit, 1 lit, 2 Unknown, 3 Error.
+quint64 lightCode(const Status status)
+{
+    switch (status) {
+    case Status::Inactive: return 0;
+    case Status::Active:   return 1;
+    case Status::Unknown:  return 2;
+    case Status::Error:    return 3;
+    }
+    return 0;
+}
+
+/**
+ * \brief Draws the mark of \a status, Unknown or Error, centred on \a centre with radius \a radius, as vectors.
+ * \details A disc in the theme's colour of the value on its wires (gray Unknown, red Error), with a glyph: "?" for
+ * Unknown, "!" for Error. The glyph is black or white, whichever stands out from the disc, and a rim of the other
+ * surrounds the disc, so the mark stands out from any picture under it, and its glyph tells the two apart without
+ * their hue (plan 5, §2.16).
+ */
+void paintMark(QPainter &painter, const QPointF &centre, const qreal radius, const Status status,
+               const ThemeAttributes &theme)
+{
+    const bool error = (status == Status::Error);
+    const QColor fill = error ? theme.m_connectionError : theme.m_connectionUnknown;
+    // The fill's luma (ITU-R BT.601), out of 255,000, against its middle
+    const bool lightFill = ((299 * fill.red()) + (587 * fill.green()) + (114 * fill.blue())) > 127500;
+    const QColor dark(20, 20, 20);
+    const QColor light(Qt::white);
+    const QColor ink = lightFill ? dark : light;
+
+    painter.save();
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.translate(centre);
+    painter.scale(radius, radius);
+
+    // The rim, then the disc, in a unit circle
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(lightFill ? light : dark);
+    painter.drawEllipse(QPointF(0, 0), 1.0, 1.0);
+    painter.setBrush(fill);
+    painter.drawEllipse(QPointF(0, 0), 0.82, 0.82);
+
+    // The glyph's stroke: a bar for "!", a hook over a short stem for "?"; then its dot
+    QPainterPath stroke;
+    if (error) {
+        stroke.moveTo(0, -0.48);
+        stroke.lineTo(0, 0.1);
+    } else {
+        const QRectF hook(-0.26, -0.5, 0.52, 0.52);
+        stroke.arcMoveTo(hook, 160);
+        stroke.arcTo(hook, 160, -250);
+        stroke.lineTo(0, 0.12);
+    }
+    painter.setBrush(Qt::NoBrush);
+    painter.setPen(QPen(ink, 0.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter.drawPath(stroke);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(ink);
+    painter.drawEllipse(QPointF(0, 0.42), 0.12, 0.12);
+
+    painter.restore();
+}
+
+/// Adds to \a key the mark \a element's inputs gave it (ParamId::Mark), which it draws over its picture.
+AppearanceKey markedKey(AppearanceKey key, const Element &element)
+{
+    if (const auto mark = static_cast<Status>(element.param<int>(ParamId::Mark)); mark != Status::Inactive) {
+        key.type = element.elementType();
+        key.state = lightCode(mark);
+    }
+    return key;
+}
+
+/// Draws over \a element's picture the mark its inputs gave it (ParamId::Mark), at the picture's middle.
+void paintPictureMark(QPainter &painter, const Element &element, const BodyContext &context)
+{
+    if (const auto mark = static_cast<Status>(element.param<int>(ParamId::Mark)); mark != Status::Inactive) {
+        const QRectF picture = PicturePresenter::pictureRect(element);
+        paintMark(painter, picture.center(), 0.2 * std::min(picture.width(), picture.height()), mark, context.theme);
+    }
 }
 
 /// Returns the vector renderer of the rotary's arrow, built the first time. The arrow is a built-in picture, never a
@@ -194,9 +316,29 @@ LabelPlacement AudioPresenter::label(const Element &element) const
     return {QPointF(64, 34)};
 }
 
+AppearanceKey AudioPresenter::appearanceKey(const Element &element) const
+{
+    return PicturePresentersDetail::markedKey(PicturePresenter::appearanceKey(element), element);
+}
+
+void AudioPresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
+{
+    PicturePresentersDetail::paintPictureMark(painter, element, context);
+}
+
 int LedPresenter::pictureSlot(const Element &element) const
 {
     return element.param<int>(ParamId::Lit);
+}
+
+AppearanceKey LedPresenter::appearanceKey(const Element &element) const
+{
+    return PicturePresentersDetail::markedKey(PicturePresenter::appearanceKey(element), element);
+}
+
+void LedPresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
+{
+    PicturePresentersDetail::paintPictureMark(painter, element, context);
 }
 
 AppearanceKey RotaryPresenter::appearanceKey(const Element &element) const
@@ -266,24 +408,28 @@ BodyShape SegmentDisplayPresenter::measure(const Element &element) const
 AppearanceKey SegmentDisplayPresenter::appearanceKey(const Element &element) const
 {
     AppearanceKey key = PicturePresenter::appearanceKey(element);
-    quint32 lit = 0;
+    // Each segment's light in two bits (lightCode()): at most 17 segments, below bit 34
+    quint64 shown = 0;
+    bool lit = false;
     const int inputs = std::min(static_cast<int>(m_segments.size()), element.inputSize());
     for (int input = 0; input < inputs; ++input) {
-        if (element.inputPort(input)->status() == Status::Active) {
-            lit |= 1U << input;
-        }
+        const Status status = element.inputPort(input)->status();
+        shown |= PicturePresentersDetail::lightCode(status) << (2 * input);
+        lit = lit || (status == Status::Active);
     }
-    // The colour shows only in the lit segments, above which it is packed
-    if (lit != 0) {
+    // The colour shows only in the lit segments, above which it is packed; a mark is in the theme's colours
+    if (shown != 0) {
         key.type = element.elementType();
-        key.state = lit | (static_cast<quint32>(ElementColour::indexOf(element.param<QString>(ParamId::Colour))) << 24);
+        key.state = shown;
+        if (lit) {
+            key.state |= static_cast<quint64>(ElementColour::indexOf(element.param<QString>(ParamId::Colour))) << 48;
+        }
     }
     return key;
 }
 
 void SegmentDisplayPresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
 {
-    Q_UNUSED(context)
     // Every segment's picture shares the unlit picture's 64x64 box, so the lit ones composite over it, as vectors,
     // crisp at any zoom. A segment is the built-in one whatever picture the display shows.
     Q_ASSERT_X(m_segments.size() == element.inputSize(), "SegmentDisplayPresenter::paintOverlay()",
@@ -295,6 +441,14 @@ void SegmentDisplayPresenter::paintOverlay(QPainter &painter, const Element &ele
     for (int input = 0; input < inputs; ++input) {
         if (element.inputPort(input)->status() == Status::Active) {
             PicturePresentersDetail::segmentRenderers(segments.at(m_segments.at(input))).at(color)->render(&painter, body);
+        }
+    }
+    // A segment whose input is Unknown or Error stays unlit, with its mark over its middle, above every lit segment
+    for (int input = 0; input < inputs; ++input) {
+        const Status status = element.inputPort(input)->status();
+        if ((status == Status::Unknown) || (status == Status::Error)) {
+            const QPointF centre = PicturePresentersDetail::segmentCentre(segments.at(m_segments.at(input)));
+            PicturePresentersDetail::paintMark(painter, centre, 4.0, status, context.theme);
         }
     }
 }

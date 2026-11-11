@@ -27,6 +27,7 @@
 #include "App/Core/ThemeManager.h"
 #include "App/Element/BodyPainter.h"
 #include "App/Element/ElementTypeDescriptor.h"
+#include "App/Element/OutputMark.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Simulation/KernelLogic.h"
 #include "App/Wiring/Connection.h"
@@ -631,6 +632,13 @@ void Element::refresh()
     }
     if (m_descriptor.slotFollowsInputs) {
         setParam(ParamId::Lit, m_descriptor.shownSlot(*this));
+    }
+    if (hasParam(ParamId::Mark)) {
+        QVector<Status> statuses;
+        for (const InputPort *input : m_ports.inputs()) {
+            statuses.append(input->status());
+        }
+        setParam(ParamId::Mark, static_cast<int>(OutputMark::of(statuses)));
     }
 }
 

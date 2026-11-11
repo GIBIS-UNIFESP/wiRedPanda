@@ -31,6 +31,7 @@
 #include "App/Core/Application.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
+#include "App/Presentation/ElementPresenter.h"
 #include "App/Simulation/Simulation.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
@@ -746,6 +747,26 @@ ScopedWatcherOpen::~ScopedWatcherOpen()
         CloseHandle(m_handle);
     }
 #endif
+}
+
+QImage drawBody(const Element &element, const Theme theme, const bool gray)
+{
+    ThemeAttributes attributes;
+    {
+        // ThemeAttributes::setTheme() sets the application's palette too, which the guard puts back
+        const ScopedThemeOverride guard;
+        attributes.setTheme(theme);
+    }
+    const QRect bounds = element.boundingRect().toAlignedRect();
+    QImage image(bounds.size() * 2, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+    painter.scale(2, 2);
+    painter.translate(-bounds.topLeft());
+    ElementPresenter::of(element.elementType()).paintBody(painter, element, BodyContext{attributes});
+    painter.end();
+    return gray ? image.convertToFormat(QImage::Format_Grayscale8) : image;
 }
 
 QLineEdit *inlineLabelEditor(Scene *scene)
