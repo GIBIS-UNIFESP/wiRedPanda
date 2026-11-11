@@ -1281,12 +1281,14 @@ warnings of §7 (P5.37); the preset and clear release at an edge (P5.30d); the i
 | P5.4b | The reference: an empty wireless label is no channel (§2.2; §3.5, K15; P5.D34) | 2 |
 | P5.4c | The reference: an unconnected IC input read from its inner input element, without the loader (§2.13; §3.5, K16) | 2 |
 | P5.4d | The reference netlist: a nested IC built with its ports (§4.4) | 2 |
+| P5.4e | The reference's IC definitions keep their elements' keyed parameters, a truth table's included (§4.4) | 2 |
 | P5.5 | The kernels checked three ways (§4.5) | 2 |
 | P5.5a | The tag rule in the kernel checks, computed apart from `readBothWays` (§4.5; §3.5, K20) | 2 |
 | P5.6 | The reference: rounds by cause, memory, loops, pulses and divergent Unknowns, trips, the budget (§4.4) | 2 |
 | P5.6a | Hand-written tests §4.4 lacks: the possible rise, a tag change, a trip and an unsettled cone, an unconnected IC input (§3.5, K22) | 2 |
 | P5.6b | A zero-delay loop's event: its inputs Unknown in A, or together (§2.7; §3.8, K25) | 2 |
 | P5.6c | The rules P5.6 left untested: pulses due at a trip, the state's pulses, a loop branching on a divergent input (§2.8, §2.9) | 2 |
+| P5.6d | How an Unknown on a way counts toward a pulse (§2.8) | 2 |
 | P5.7 | The reference: clocks, ticks, delays and ties, settles, copies (§4.4) | 2 |
 | P5.7a | A clock's delay as a phase, in the reference's clock (§2.11; §3.5, K18; §3.7, R8; P5.D36) | 2 |
 | P5.7b | A hand-written test for §2.12: a source seeded back to its published level drops its pending publication (§3.5, K22) | 2 |
