@@ -27,7 +27,9 @@ struct Topology;
  * every order of their input changes (§2.6); the zero-delay loops, found by Kosaraju's algorithm, settle by ternary
  * iteration over every order of their events (§2.7); memory nodes and loops publish after the round, which starts the
  * next; and the instant ends when a round publishes nothing, once each fresh memory node has sampled. Every round
- * visits every unit.
+ * visits every unit. Memory and loops follow each way to every output and publish as a pulse one that some way moves
+ * twice; an Unknown merged from ways that disagree is divergent, one level per order, until the instant ends, and
+ * memory and loops take each of its levels for a whole branch (§2.8).
  *
  * It is a value type: a copy is a snapshot that resumes exactly. The circuit's reading is shared by the copies and
  * never changes; the values, the memory's state and the changes queued for the next instant are each copy's own.
@@ -81,23 +83,26 @@ public:
     [[nodiscard]] const Counters &counters() const { return m_counters; }
 
 private:
-    /// A slot's reading in one round: its value at the round's start and now, the cause of its change, and whether it
-    /// may pulse.
+    /// A slot's reading in one round: its value at the round's start and now, the cause of its change, whether it may
+    /// pulse, and whether its Unknown is divergent now and was at the round's start (§2.8).
     struct Reading
     {
         Status before = Status::Unknown;
         Status now = Status::Unknown;
         int cause = -1;
         bool pulse = false;
+        bool divergent = false;
+        bool wasDivergent = false;
     };
 
-    /// A slot's new value, published at the start of a round by \a cause.
+    /// A slot's new value, published at the start of a round by \a cause, with its divergent mark.
     struct Publication
     {
         int slot = -1;
         Status value = Status::Unknown;
         bool pulse = false;
         int cause = -1;
+        bool divergent = false;
     };
 
     /// A memory node's state: its stored outputs, the inputs it last sampled, and whether it has not yet sampled.
@@ -118,6 +123,7 @@ private:
 
     std::shared_ptr<const ReferenceSimulatorDetail::Topology> m_topology;
     QVector<Status> m_values;        ///< Each slot's value.
+    QVector<bool> m_divergent;       ///< Whether each slot's Unknown is divergent, until the instant ends (§2.8).
     QVector<MemoryState> m_memory;   ///< Each node's memory state; only memory nodes use theirs.
     QVector<Publication> m_changes;  ///< The source changes queued for the next instant.
     Counters m_counters;

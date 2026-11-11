@@ -54,4 +54,12 @@ private slots:
     void testLevel1JkComponentResetsAndHoldsAndRacesToSet();
     void testGateBuiltCounterRacesAtItsFirstEdge();
     void testGateBuiltRegisterWithAHoldMuxHoldsOnCleanEdges();
+
+    // Pulses and divergence
+    void testLoopTransientReachesAFlipFlop();
+    void testLatchPassesAPulseOnToAFlipFlop();
+    void testDivergentUnknownIsOneLevelPerOrderInLaterRounds();
+    void testGateMarksAnUnknownThatADivergentInputCanDecide();
+    void testMemoryTakesEachLevelOfADivergentInputForAWholeBranch();
+    void testFallbackPulsesWhatAMakesUnknown();
 };
