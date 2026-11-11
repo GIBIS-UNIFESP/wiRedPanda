@@ -24,8 +24,10 @@ struct Topology;
  * slot. An instant runs rounds (§2.5): the publications due apply, each changed slot with its publisher as its cause;
  * the combinational nodes outside the zero-delay loops run in topological order, each read over every order of the
  * causes of its changing inputs; the memory nodes whose inputs changed sample, once the round's logic has settled, over
- * every order of their input changes (§2.6); memory nodes publish after the round, which starts the next; and the
- * instant ends when a round publishes nothing, once each fresh memory node has sampled. Every round visits every unit.
+ * every order of their input changes (§2.6); the zero-delay loops, found by Kosaraju's algorithm, settle by ternary
+ * iteration over every order of their events (§2.7); memory nodes and loops publish after the round, which starts the
+ * next; and the instant ends when a round publishes nothing, once each fresh memory node has sampled. Every round
+ * visits every unit.
  *
  * It is a value type: a copy is a snapshot that resumes exactly. The circuit's reading is shared by the copies and
  * never changes; the values, the memory's state and the changes queued for the next instant are each copy's own.
@@ -36,14 +38,28 @@ public:
     /// The round budget (§2.9): an instant stops after this many rounds.
     static constexpr int kRoundBudget = 1000;
 
+    /// A loop settle's work limit (§2.7), in member evaluations; its value is provisional (P5.24). The tier that
+    /// follows the orders with A alone between events has a limit of its own, which the spec does not state, so it
+    /// takes the same value.
+    static constexpr int kLoopWorkLimit = 1 << 18;
+
+    /// The most events a loop settle follows by enumerating their orders; past it, by a search over their subsets.
+    static constexpr int kOrderedEvents = 5;
+
+    /// The most inputs that move at will, pulses, a loop settle follows; past it, the fallback (§2.7).
+    static constexpr int kMovingInputs = 4;
+
     /// What the runs so far have counted.
     struct Counters
     {
-        int instants = 0;      ///< Instants run, the power-on instant included.
-        int rounds = 0;        ///< Rounds the last instant ran.
-        int budgetStops = 0;   ///< Instants the round budget stopped.
-        int unsupported = 0;   ///< Elements the reference does not compute, each read as Unknown.
-        int unsettledLoops = 0; ///< Zero-delay loops, which the reference leaves Unknown.
+        int instants = 0;          ///< Instants run, the power-on instant included.
+        int rounds = 0;            ///< Rounds the last instant ran.
+        int budgetStops = 0;       ///< Instants the round budget stopped.
+        int unsupported = 0;       ///< Elements the reference does not compute, each read as Unknown.
+        int loopSettles = 0;       ///< Zero-delay loop settles.
+        int pastWorkLimit = 0;     ///< Loop settles past the work limit, which took the orders with A alone.
+        int fallbackSettles = 0;   ///< Loop settles that took the fallback (§2.7).
+        int unconvergedPasses = 0; ///< Loop iterations stopped by their pass cap, which a monotone settle never needs.
     };
 
     /// Reads \a scene's circuit and runs its power-on instant (§2.4). Nothing is kept of the scene's state.
@@ -96,6 +112,7 @@ private:
     QVector<Publication> runRound(const QVector<Publication> &applied);
     void evaluateCombinational(int index, QVector<Reading> &round) const;
     void sampleMemory(int index, const QVector<Reading> &round, QVector<Publication> &published);
+    void settleLoop(int loop, const QVector<Reading> &round, QVector<Publication> &published);
     QVector<Publication> sampleFresh();
     [[nodiscard]] Reading readingOf(int input, int index, const QVector<Reading> &round) const;
 
