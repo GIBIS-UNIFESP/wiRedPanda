@@ -245,6 +245,33 @@ GateBuiltFlipFlop gateBuiltFlipFlop(Circuit &circuit, Element *clock, Element *c
     return flipFlop;
 }
 
+/// A Nor latch held at S = R = 1 by two switches: released together, it races, and its outputs read a divergent
+/// Unknown from the round after (§2.7, §2.8).
+struct RacedLatch
+{
+    Element *set = nullptr;
+    Element *reset = nullptr;
+    Element *q = nullptr;
+};
+
+RacedLatch racedLatch(Circuit &circuit)
+{
+    RacedLatch latch;
+    latch.set = circuit.input(true);
+    latch.reset = circuit.input(true);
+    latch.q = crossCoupled(circuit, ElementType::Nor, latch.reset, latch.set).first;
+    return latch;
+}
+
+/// A D flip-flop of \a data on \a clock, its ~Preset and ~Clear held off.
+Element *flipFlopOf(Circuit &circuit, Element *data, Element *clock)
+{
+    auto *flipFlop = circuit.add(ElementType::DFlipFlop);
+    circuit.wire(data, 0, flipFlop, 0);
+    circuit.wire(clock, 0, flipFlop, 1);
+    return flipFlop;
+}
+
 /// \a count Xor gates, each of two switches that \a toggle collects; toggled together, each Xor may pulse (§2.5).
 QVector<Element *> pulses(Circuit &circuit, const int count, QVector<Element *> &toggle)
 {
@@ -1192,5 +1219,185 @@ void TestReferenceSimulator::testGateBuiltRegisterWithAHoldMuxHoldsOnCleanEdges(
         runInstant(simulator);
         clockPulse(simulator, clock);
         QCOMPARE(simulator.output(flipFlop.shown), step.expected);
+    }
+}
+
+void TestReferenceSimulator::testLoopTransientReachesAFlipFlop()
+{
+    // An Or that reads a switch and its Not, in a loop with an And held low: the Or is 1 at every level. The switch's
+    // one event takes both of its inputs together, so algorithm A reads them Unknown and the Or goes Unknown and back
+    // to 1, a way that moves it twice: it publishes as a pulse, and the flip-flop it clocks may have risen (§2.8)
+    Circuit circuit;
+    auto *source = circuit.input(false);
+    auto *either = circuit.add(ElementType::Or, 3);
+    auto *held = circuit.add(ElementType::And, 2);
+    circuit.wire(source, 0, either, 0);
+    circuit.wire(circuit.gate(ElementType::Not, {source}), 0, either, 1);
+    circuit.wire(held, 0, either, 2);
+    circuit.wire(either, 0, held, 0);
+    circuit.wire(circuit.input(false), 0, held, 1);
+    auto *flipFlop = flipFlopOf(circuit, circuit.add(ElementType::InputVcc), either);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(simulator.output(either), Status::Active);
+    QCOMPARE(pair(simulator, flipFlop), kLow);
+    simulator.set(source, true);
+    runInstant(simulator);
+    QCOMPARE(simulator.output(either), Status::Active);
+    QCOMPARE(pair(simulator, flipFlop), kUnknown);
+}
+
+void TestReferenceSimulator::testLatchPassesAPulseOnToAFlipFlop()
+{
+    // A transparent D latch whose data may pulse: in some way its Q follows the pulse up and back, two moves, so it
+    // publishes as a pulse, and the flip-flop it clocks may have risen (§2.8)
+    Circuit circuit;
+    QVector<Element *> toggle;
+    auto *latch = circuit.add(ElementType::DLatch);
+    circuit.wire(pulses(circuit, 1, toggle).first(), 0, latch, 0);
+    circuit.wire(circuit.input(true), 0, latch, 1);
+    auto *flipFlop = circuit.add(ElementType::DFlipFlop);
+    circuit.wire(circuit.add(ElementType::InputVcc), 0, flipFlop, 0);
+    circuit.wire(latch, 0, flipFlop, 1);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(pair(simulator, latch), kLow);
+    for (const Element *source : std::as_const(toggle)) {
+        simulator.set(source, true);
+    }
+    runInstant(simulator);
+    QCOMPARE(pair(simulator, latch), kLow);
+    QCOMPARE(pair(simulator, flipFlop), kUnknown);
+}
+
+void TestReferenceSimulator::testDivergentUnknownIsOneLevelPerOrderInLaterRounds()
+{
+    // A Nor latch races in the first round and reads a divergent Unknown from the second. Two flip-flops in a chain
+    // take a third switch's edge to the third round, where x rises. A Xor of the latch's Q and x flips in every order,
+    // since Q is one level per order, though its value stays Unknown: it may pulse, and the flip-flop it clocks, whose
+    // data is x, may sample x's new level. In the next instant the latch's Unknown is a value: a Xor of it and a switch
+    // that rises does not pulse, and the flip-flop it clocks, whose data is that switch, holds (§2.5, §2.8)
+    Circuit circuit;
+    const RacedLatch latch = racedLatch(circuit);
+    auto *start = circuit.input(false);
+    auto *vcc = circuit.add(ElementType::InputVcc);
+    auto *rising = flipFlopOf(circuit, vcc, flipFlopOf(circuit, vcc, start));
+    auto *sampled = flipFlopOf(circuit, rising, circuit.gate(ElementType::Xor, {latch.q, rising}));
+    auto *later = circuit.input(false);
+    auto *held = flipFlopOf(circuit, later, circuit.gate(ElementType::Xor, {latch.q, later}));
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    simulator.set(latch.set, false);
+    simulator.set(latch.reset, false);
+    simulator.set(start, true);
+    runInstant(simulator);
+    QCOMPARE(simulator.output(latch.q), Status::Unknown);
+    QCOMPARE(simulator.output(rising), Status::Active);
+    QCOMPARE(pair(simulator, sampled), kUnknown);
+    QCOMPARE(pair(simulator, held), kLow);
+    simulator.set(later, true);
+    runInstant(simulator);
+    QCOMPARE(pair(simulator, held), kLow);
+}
+
+void TestReferenceSimulator::testGateMarksAnUnknownThatADivergentInputCanDecide()
+{
+    // An Or of an open input that reads Unknown and a racing latch's Q: it stays Unknown as the latch's Q goes from 0
+    // to a divergent Unknown, but Q at 1 makes it 1, so its Unknown is divergent. The flip-flop it clocks takes each
+    // level of it for a whole branch, and in the branch at 1 its clock went from Unknown to 1, which may rise (§2.8).
+    // The Or's mark turning on also publishes it as a pulse, which the branches cover here
+    Circuit circuit;
+    const RacedLatch latch = racedLatch(circuit);
+    auto *either = circuit.add(ElementType::Or, 2);
+    Circuit::open(either, 0, Status::Unknown);
+    circuit.wire(latch.q, 0, either, 1);
+    auto *flipFlop = flipFlopOf(circuit, circuit.add(ElementType::InputVcc), either);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(simulator.output(either), Status::Unknown);
+    QCOMPARE(pair(simulator, flipFlop), kLow);
+    simulator.set(latch.set, false);
+    simulator.set(latch.reset, false);
+    runInstant(simulator);
+    QCOMPARE(simulator.output(either), Status::Unknown);
+    QCOMPARE(pair(simulator, flipFlop), kUnknown);
+}
+
+void TestReferenceSimulator::testMemoryTakesEachLevelOfADivergentInputForAWholeBranch()
+{
+    // Two divergent Unknowns, a racing latch's Q (a loop's) and the Q of a flip-flop whose data changes at its edge
+    // (a memory node's), each into the data and the ~Preset of a flip-flop clocked in a later round of the instant.
+    // Each Unknown is one level per order: at 0 the preset holds Q high, at 1 the edge loads 1, so Q is 1 in every
+    // branch; read both ways as two Unknowns, a released preset with data 0 would load 0 (§2.6, §2.8)
+    Circuit circuit;
+    const RacedLatch latch = racedLatch(circuit);
+    auto *start = circuit.input(false);
+    auto *data = circuit.input(false);
+    auto *raced = flipFlopOf(circuit, data, start);
+    auto *vcc = circuit.add(ElementType::InputVcc);
+    auto *clock = flipFlopOf(circuit, vcc, flipFlopOf(circuit, vcc, start));
+    QVector<Element *> readers;
+    for (Element *divergent : {latch.q, raced}) {
+        auto *reader = flipFlopOf(circuit, divergent, clock);
+        circuit.wire(divergent, 0, reader, 2);
+        readers.append(reader);
+    }
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    QCOMPARE(pair(simulator, readers.at(0)), kHigh);
+    QCOMPARE(pair(simulator, readers.at(1)), kHigh);
+    simulator.set(latch.set, false);
+    simulator.set(latch.reset, false);
+    simulator.set(start, true);
+    simulator.set(data, true);
+    runInstant(simulator);
+    QCOMPARE(simulator.output(latch.q), Status::Unknown);
+    QCOMPARE(simulator.output(raced), Status::Unknown);
+    QCOMPARE(simulator.output(clock), Status::Active);
+    QCOMPARE(pair(simulator, readers.at(0)), kHigh);
+    QCOMPARE(pair(simulator, readers.at(1)), kHigh);
+}
+
+void TestReferenceSimulator::testFallbackPulsesWhatAMakesUnknown()
+{
+    // A chain of Or gates, seven switches to a gate, the last into an And with a hold switch that the first reads: a
+    // loop, cleared at power-on by the hold, and a flip-flop clocked by the Not of its first gate. Three switches rise
+    // together: every order takes the gate once from 0 to 1, so the Not falls once and the flip-flop holds. Sixteen
+    // switches take the fallback, which reads every changed input Unknown in A, and what A makes Unknown pulses: the
+    // Not may rise, and the flip-flop may have loaded (§2.7)
+    for (const int count : {3, 16}) {
+        Circuit circuit;
+        QVector<Element *> switches;
+        for (int input = 0; input < count; ++input) {
+            switches.append(circuit.input(false));
+        }
+        QVector<Element *> ring;
+        for (int first = 0; first < count; first += 7) {
+            const int inputs = std::min(7, count - first);
+            ring.append(circuit.add(ElementType::Or, inputs + 1));
+            for (int port = 0; port < inputs; ++port) {
+                circuit.wire(switches.at(first + port), 0, ring.last(), port);
+            }
+        }
+        auto *hold = circuit.input(false);
+        auto *held = circuit.gate(ElementType::And, {ring.last(), hold});
+        for (int gate = 0; gate < ring.size(); ++gate) {
+            circuit.wire((gate == 0) ? held : ring.at(gate - 1), 0, ring.at(gate), ring.at(gate)->inputSize() - 1);
+        }
+        auto *flipFlop = flipFlopOf(circuit, circuit.add(ElementType::InputVcc),
+                                    circuit.gate(ElementType::Not, {ring.first()}));
+
+        ReferenceSimulator simulator = poweredOn(circuit);
+        simulator.set(hold, true);
+        runInstant(simulator);
+        QCOMPARE(simulator.output(ring.first()), Status::Inactive);
+        QCOMPARE(pair(simulator, flipFlop), kLow);
+        for (const Element *source : std::as_const(switches)) {
+            simulator.set(source, true);
+        }
+        runInstant(simulator);
+        QCOMPARE(simulator.output(ring.first()), Status::Active);
+        QCOMPARE(simulator.counters().fallbackSettles, (count > 3) ? 1 : 0);
+        QCOMPARE(pair(simulator, flipFlop), (count > 3) ? kUnknown : kLow);
     }
 }
