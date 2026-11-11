@@ -44,6 +44,11 @@ private slots:
     void testRebuildKeepsFlipFlopState_data();
     void testRebuildKeepsFlipFlopState();
 
+    /// A restart is power-on, which fabricates no edge: a flip-flop whose clock was last LOW does not see the restarted
+    /// HIGH clock rise, at the top level or inside an IC.
+    void testRestartFabricatesNoEdge_data();
+    void testRestartFabricatesNoEdge();
+
     /// A source's successors are listed in time linear in its wires, each once.
     void testSuccessorGraphGrowsLinearlyInAFanOut();
     void testSuccessorGraphListsASuccessorOnce();

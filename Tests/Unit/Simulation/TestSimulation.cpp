@@ -536,6 +536,84 @@ void TestSimulationUnit::testRebuildKeepsFlipFlopState()
     QCOMPARE(led->inputPort(0)->status(), Status::Inactive);
 }
 
+void TestSimulationUnit::testRestartFabricatesNoEdge_data()
+{
+    QTest::addColumn<ElementType>("type");
+    QTest::addColumn<bool>("inIC");
+    QTest::newRow("D flip-flop") << ElementType::DFlipFlop << false;
+    QTest::newRow("T flip-flop") << ElementType::TFlipFlop << false;
+    QTest::newRow("D flip-flop inside an IC") << ElementType::DFlipFlop << true;
+    QTest::newRow("T flip-flop inside an IC") << ElementType::TFlipFlop << true;
+}
+
+void TestSimulationUnit::testRestartFabricatesNoEdge()
+{
+    QFETCH(ElementType, type);
+    QFETCH(bool, inIC);
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    CircuitBuilder builder(scene);
+    // Data 1: a D flip-flop that samples it, or a T flip-flop that toggles on it, sets Q at a rise
+    auto *data = ElementFactory::buildElement(ElementType::InputSwitch);
+    auto *clock = ElementFactory::buildElement(ElementType::Clock);
+    auto *led = ElementFactory::buildElement(ElementType::Led);
+    builder.add(data, clock, led);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    if (inIC) {
+        const QString icFile = dir.filePath("flipflop.panda");
+        {
+            WorkSpace definition;
+            CircuitBuilder inner(definition.scene());
+            auto *innerData = ElementFactory::buildElement(ElementType::InputSwitch);
+            auto *innerClock = ElementFactory::buildElement(ElementType::InputSwitch);
+            auto *flipFlop = ElementFactory::buildElement(type);
+            auto *innerQ = ElementFactory::buildElement(ElementType::Led);
+            innerData->setLabel("D");
+            innerClock->setLabel("Clock");
+            innerQ->setLabel("Q");
+            innerClock->setPos(0, 64);
+            inner.add(innerData, innerClock, flipFlop, innerQ);
+            inner.connect(innerData, 0, flipFlop, 0);
+            inner.connect(innerClock, 0, flipFlop, 1);
+            inner.connect(flipFlop, 0, innerQ, 0);
+            definition.save(icFile);
+        }
+        auto *ic = new IC();
+        ic->loadFile(icFile, dir.path());
+        builder.add(ic);
+        builder.connect(data, 0, ic, "D");
+        builder.connect(clock, 0, ic, "Clock");
+        builder.connect(ic, "Q", led, 0);
+    } else {
+        auto *flipFlop = ElementFactory::buildElement(type);
+        builder.add(flipFlop);
+        builder.connect(data, 0, flipFlop, 0);
+        builder.connect(clock, 0, flipFlop, 1);
+        builder.connect(flipFlop, 0, led, 0);
+    }
+    // Locked, the clock moves only when set; its first build starts it HIGH, which the fresh flip-flop reads as its
+    // last clock, so Q stays 0
+    clock->setLocked(true);
+    data->setOn(true);
+    auto *sim = builder.initSimulation();
+    sim->update();
+    QVERIFY(clock->isOn());
+    QCOMPARE(led->inputPort(0)->status(), Status::Inactive);
+
+    // The clock falls, which stores nothing
+    clock->setOn(false);
+    sim->update();
+    QCOMPARE(led->inputPort(0)->status(), Status::Inactive);
+
+    // A restart starts the clock HIGH again; the flip-flop starts afresh with it, so it sees no rise and Q stays 0
+    sim->restart();
+    sim->update();
+    QVERIFY(clock->isOn());
+    QCOMPARE(led->inputPort(0)->status(), Status::Inactive);
+}
+
 void TestSimulationUnit::testSuccessorGraphGrowsLinearlyInAFanOut()
 {
     // Every rebuild builds the graph, so a source that drives thousands of gates, a clock or a bus, must be listed in

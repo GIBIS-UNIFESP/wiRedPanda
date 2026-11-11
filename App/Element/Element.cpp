@@ -1009,7 +1009,12 @@ void Element::connectPredecessor(const int inputIndex, Element *source, const in
 
 void Element::initSimulationVectors(const int inputCount, const int outputCount, const bool keepOutputs)
 {
-    m_sim.initVectors(inputCount, outputCount, m_ports.outputs(), keepOutputs);
+    // An element that does not keep its outputs starts its kernel afresh with them, as resetSimState() does: a restart
+    // is power-on, so a flip-flop takes its last clock from its inputs and fabricates no edge (plan 5, §2.4, §2.6)
+    if (!m_sim.initVectors(inputCount, outputCount, m_ports.outputs(), keepOutputs)) {
+        m_sim.kernelState() = m_descriptor.kernelState;
+        m_sim.setKernelFresh(true);
+    }
     updateSourceOutputsAtPowerOn();
 }
 

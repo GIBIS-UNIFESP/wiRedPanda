@@ -530,7 +530,8 @@ public:
     void commitDeferredOutputs() { m_sim.commitDeferredOutputs(); }
 
     /// Allocates simulation I/O vectors with \a inputCount inputs and \a outputCount outputs, keeping the current
-    /// outputs if \a keepOutputs and their count is unchanged (a rebuild), else starting them from the ports' defaults.
+    /// outputs if \a keepOutputs and their count is unchanged (a rebuild), else starting them from the ports' defaults
+    /// and the kernel afresh (its type's power-on history, its next evaluation its first).
     void initSimulationVectors(const int inputCount, const int outputCount, const bool keepOutputs = false);
 
     /// Polymorphic interface for drag-drop initialization (replaces elementType() == IC checks).
