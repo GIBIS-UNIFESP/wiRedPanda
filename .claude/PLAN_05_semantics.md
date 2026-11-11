@@ -168,9 +168,9 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 
 ### 2.4 Power-on
 
-- Sources at their levels, clocks HIGH shifted by their phase, memory at its power-on state (Q low, ~Q high), and
-  combinational outputs Unknown until their inputs decide them (P5.40: kept as the rule, against the settle-friendly
-  start the code used; §3.4). A reset source is Active through the power-on instant (§2.13).
+- Sources at their levels, clocks at the level their phase gives at time 0 (§2.11), memory at its power-on state (Q
+  low, ~Q high), and combinational outputs Unknown until their inputs decide them (P5.40: kept as the rule, against the
+  settle-friendly start the code used; §3.4). A reset source is Active through the power-on instant (§2.13).
 - A node whose outputs change with no changing input, as at power-on, is the cause of that change.
 - The power-on settle cannot oscillate: a monotone gate changes at most once from Unknown.
 
@@ -271,11 +271,18 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 
 ### 2.11 Clocks
 
-- Functional mode, on wall time: an edge once more than a half period has passed since the clock's reference, which
-  then advances by exactly a half period, so drift does not skew the frequency; a tick runs every edge due since the
-  last one, each at its time (§2.12).
-- Temporal mode: a clock's edges are events at `phase + k · half period` of simulated time (k ≥ 1); the speed only maps
-  simulated time to wall time, so it changes nothing a clock does.
+- A clock's delay d, a fraction of its period P from -1 to 1, is a phase (P5.D36): the clock is HIGH at time t when
+  `(t - d · P) mod P < P / 2`, the undelayed waveform (HIGH for the first half of each period from time 0) shifted later
+  by d periods. So d and d ± 1 are one waveform, and ±0.5 is the inverted clock. It powers on at that waveform's level
+  at time 0, and its edges are the waveform's changes after time 0; a change at exactly time 0 is the power-on instant,
+  no edge (§2.4, §2.6). A file and the MCP keep the value they set; the editor, whose range is ±0.5, shows a value
+  beyond it reduced into that range.
+- Functional mode, on wall time: an edge once more than a half period has passed since the clock's reference, the start
+  of its current half period (at power-on, the latest of the times `d · P + k · half period` at or before time 0),
+  which then advances by exactly a half period, so drift does not skew the frequency; a tick runs every edge due since
+  the last one, each at its time (§2.12).
+- Temporal mode: a clock's edges are events at `d · P + k · half period` of simulated time, for each integer k that puts
+  one after time 0; the speed only maps simulated time to wall time, so it changes nothing a clock does.
 - A locked clock stops. Unlocked, it shows the level its schedule gives, the missed edges dropped, not replayed: at the
   rebuild that unlocks it, the grid edges since its stored reference are counted, the reference advances by that many
   half periods, and the output flips if the count is odd. It then matches a never-locked clock at every later tick,
@@ -343,6 +350,18 @@ reading another unit's merge); five, at one step of the 8-bit stack pointer's wa
 being decoded (P5.17). Following A then B after each loop event had already removed 228 of 490 such values (102 of
 them, in the NOR latches of the stack pointer and the stack memory interface). At the stack pointer's step 12 (70 of
 them) all 362,880 orders agree; the other 32, at the stack memory's step 67, were checked against sampled orders only.
+
+### 2.16 What the outputs show (P5.D37)
+
+- An output element shows each value its inputs read: Unknown and Error each apart from 0 and from 1, for every
+  colour and every custom picture, by a mark drawn over the picture, not by a hue alone (the LED's colours include the
+  light gray and the red of the wires' Unknown and Error).
+- An LED of two to four inputs, whose inputs pick one colour by their code, shows the code only when every input is a
+  level; otherwise it shows Unknown, or Error when every input that is not a level is Error (the tag rule, §2.0). A
+  segment display shows each segment by its own input's value. A sound output plays on Active only, and its picture
+  shows Unknown and Error as an LED's does.
+- An input with two drivers reads Error (§2.2), so its output shows Error. An unconnected input reads its port's
+  default, as every input does (§2.2).
 
 ## 3. Why the rules are these
 
@@ -814,6 +833,66 @@ the next tick it reads Unknown (P5.30a's rule against its stale history), where 
 instant of the change and hold 0 on closing. The skip's premise, that a converged sweep is a fixed point, fails for a
 memory node whose inputs changed after it ran. This is the round structure's (R3), and a ripple counter's stages are the
 same case (one stage per tick, against §2.5's one stage per round).
+
+### 3.7 The rulings of 2026-11-11 and their validation
+
+The user took the most proper option for both open decisions of the corner-case review's second pass on 2026-11-11 and
+asked for each to be validated adversarially. Each ruling was challenged, and the cases that would refute it were run
+as probes at `6e4e71c48` (the code tree of `9f168bd01`, which HEAD's code is) in the scratch worktree (debug build),
+saved as `/var/tmp/wiredpanda-scratch/rulings-2026-11-11-probes.patch` and reverted.
+
+**R8, P5.7a (P5.D36): a clock's delay is a phase.** The clock is HIGH at time t when `(t - d · P) mod P < P / 2`, it
+powers on at that level at time 0, and its edges are the waveform's changes after time 0 (§2.11).
+
+The probe (H5) ran `ClockTiming::reset()` and then `update()` once a millisecond for 300 ms, at 10 Hz (P = 100 ms), for
+13 delays. The table gives each level change as level@ms. HEAD's edges come at the first tick after they are due, by
+§2.11's "more than a half period", so every HEAD edge sits one tick after the ruling's.
+
+| d | HEAD | The ruling |
+|---|---|---|
+| -1 | 1@0 0@1 1@2 0@51 1@101 | 1@0 0@50 1@100 |
+| -0.75 | 1@0 0@1 1@26 0@76 | 0@0 1@25 0@75 |
+| -0.5 | 1@0 0@1 1@51 0@101 | 0@0 1@50 0@100 |
+| -0.25 | 1@0 0@26 1@76 | 1@0 0@25 1@75 |
+| 0 | 1@0 0@51 1@101 | 1@0 0@50 1@100 |
+| 0.25 | 1@0 0@76 1@126 | 0@0 1@25 0@75 1@125 |
+| 0.5 | 1@0 0@101 1@151 | 0@0 1@50 0@100 1@150 |
+| 0.75 | 1@0 0@126 1@176 | 1@0 0@25 1@75 0@125 1@175 |
+| 1 | 1@0 0@151 1@201 | 1@0 0@50 1@100 0@150 1@200 |
+
+-0.9 and -0.6 read as -0.75 does, and 0.6 and 0.9 as 0.75 does.
+
+| Challenge | Evidence | Outcome |
+|---|---|---|
+| The ruling changes the editor's own range, not only the values beyond it: every positive delay would power on LOW | HEAD is wrong in that range too. 0.5 runs in step with an undelayed clock for its first half period, where `TestClocksAdvanced.cpp:227` calls it "exactly one half-period out of phase". 0.25's first HIGH lasts 75 ms, a pulse 1.5 times as wide as the others. -0.5 starts HIGH and falls at the first tick. +0.25 and -0.75 are one phase and give two waveforms. The editor's tooltip calls the delay a "phase offset from the driving clock, as a fraction of its period". Only -0.5 < d ≤ 0 is a phase shift at HEAD | Holds |
+| A delayed clock powering on LOW rises at d · P, which an undelayed clock does not do at 0 (it powers on HIGH, with no edge), so a counter on it counts one more | That rise comes after power-on, so it is an edge (§2.6). The undelayed clock's rise at 0 is the power-on instant. The counts differ by the power-on, as a real delayed clock's would | Holds |
+| The alternative, the range narrowed to ±0.5, is simpler | It fixes neither -0.5's first-tick fall nor the positive delays' held start, both in the editor's range. It also turns a file's 0.75 into an error, or into a clamp that changes its waveform | Rejected |
+| Reduce the stored value instead, so each waveform has one value | A file and the MCP would read back a value they did not write (0.75 as -0.25), and ±0.5, one waveform, would still be two slider ends. Keeping the value and reducing it where it is used changes nothing anyone stores. The editor now shows a stored 0.75 as 0.5 (`ElementEditor.cpp:401`, `static_cast<int>(d * 8)` clamped by the slider), which is false, so it shows the reduction (-0.25) | Holds as ruled |
+| A change at exactly time 0 (d = ±0.5) | The clock starts at the level after the change, LOW, with no edge. This agrees with d and d ± 1 being one waveform (0.5 and -0.5 both start LOW) and with power-on fabricating no edge | Holds |
+| The lock rule, the pause and the grid (§2.11) | A phase's grid `d · P + k · half period` is the same set of times for d and d ± 1, so counting the grid edges at an unlock and shifting the reference by a pause are unchanged | Holds |
+| Who meets it | The random circuits draw delays from 0 to 0.99 (`RandomCircuit.cpp:364`), so the reference's walks meet every case, and the reference takes the rule from the start (P5.7). `TestClock::testResetClock` pins HEAD's HIGH start at 0.5 and changes with plan 6's clock. `testADelayShiftsTheFirstToggle`'s four points agree with the ruling | Noted (P5.7a) |
+
+**R9, P5.43a (P5.D37): an output shows Unknown and Error apart from 0 and 1** (§2.16).
+
+The probe (H6) set an LED's input ports to each value and read the slot a refresh shows (`ParamId::Lit`, which the
+presenter draws):
+- A red LED reads slot 2, its unlit picture, at 0, Unknown and Error alike.
+- A four-input LED at `1U00` and at `1E00` (port 1 first) reads slot 11, navy blue, which is the code of `1000`.
+- At `UUUU` it reads slot 10, `BlackLed.png`, which is code 0's colour, not unlit.
+- At `0001` it reads slot 18, `LedOff.svg`, which is code 8's colour and the unlit picture alike.
+- An LED's input is optional (`isRequired()` false), so an unconnected LED reads 0.
+
+A segment display lights a segment only on Active (`PicturePresenters.cpp:272`, 296), and a sound output plays only on
+Active (`Simulation.cpp:315`).
+
+| Challenge | Evidence | Outcome |
+|---|---|---|
+| Showing anything but 1 as unlit is the usual convention, and a mark is clutter at power-on | P5.40 kept Unknown at power-on so that a student sees what the circuit does not decide. An output that draws Unknown as 0 undoes that at the one place a student reads values. The marks fall only where the circuit is undecided (memory before a reset, an undriven loop) or broken (two drivers), and the wires and ports there already show it. BeWavedDolphin draws Unknown and Error apart from both levels (`SignalDelegate.cpp:17`), so the canvas's outputs are the one view that does not | Holds |
+| Colour is enough, as on the wires | It is not. The LED's colours include `LightGrayLed.png` and `DarkRedLed.png` (codes 7 and 4) and the red LED, against the wires' gray Unknown and red Error (`ThemeManager.cpp:159`, `ThemeManager.h:58`). A hue alone also fails a reader who cannot tell red from green. Hence a mark, drawn over the picture | Holds, as a mark |
+| A multi-input LED could show the colour of the levels it has | The probe shows HEAD already does that, and it states a code its inputs do not give (`1U00` shown as `1000`, `UUUU` as a black light). No single colour stands for the codes an Unknown leaves open | Holds: Unknown, or Error by the tag rule |
+| Custom pictures cover Off and On only (`appearanceStates`) | A mark drawn over whatever picture shows needs no new slots and cannot be hidden by a custom set | Holds, as a mark |
+| An invalid input (two drivers) | `InputPort::setStatus()` stores Error for an invalid port (`Port.cpp:391`), so its output shows Error. HEAD's `shownSlot()` returns slot 0, the white LED's unlit picture, for any invalid input whatever the colour | Holds. P5.43 (an invalid element with outputs) stays open |
+| The traces, goldens and saved state | The traces read the port's status, not the picture. `Lit` has no file key (`Led.cpp:180`) and no reader but the presenter (`PicturePresenters.cpp:199`), and the exercises check no LED. Rendering goldens that show an LED at Unknown change, as the ruling means them to | Holds |
 
 ## 4. What plan 5 builds
 
@@ -1349,6 +1428,14 @@ user's choice between workable options).
   is optional, so W2 does not cover it, §3.6, R7).
 - **P5.D35. `9f168bd01` (the latch close) is kept, and the docs commits of 2026-11-04 are folded into one.** Basis: the
   user's ruling of 2026-11-09 (open decisions 1 and 2); read and checked (§3.6, R1 and R2).
+- **P5.D36. A clock's delay is a phase (P5.7a):** HIGH at t when `(t - d · P) mod P < P / 2`, powering on at that
+  level, its edges the changes after time 0. The stored value is kept, and the editor shows its reduction. Basis: the
+  user's ruling of 2026-11-11 (open decision 1); tested (§3.7, R8: HEAD is a phase shift only for -0.5 < d ≤ 0, and
+  the narrowed range fixes neither end of the editor's own range).
+- **P5.D37. An output shows Unknown and Error apart from 0 and 1, by a mark (P5.43a):** a multi-input LED shows its code
+  only when every input is a level, a segment display each segment by its own value, and a sound output plays on
+  Active only (§2.16). Basis: the user's ruling of 2026-11-11 (open decision 2); tested (§3.7, R9: the LED's colours
+  include the wires' Unknown and Error hues, and HEAD's multi-input LED shows codes its inputs do not give).
 
 ## 7. Claims to check and open questions
 
@@ -1440,7 +1527,8 @@ user's choice between workable options).
   cases, run in lockstep; the reset source in the reference (P5.27); each logic type's delay for the reference to
   read; the timing that sets the work limit (P5.24). The two counters' reset input is done on this branch (P5.42), so
   plan 6 does not take it. The round barrier and the ternary loop settle are plan 6's core work too, and the narrow fix
-  (P5.D29) takes part of it onto this branch; plan 6's P6.5 and P6.14 overlap it.
+  (P5.D29) takes part of it onto this branch; plan 6's P6.5 and P6.14 overlap it. The clock's phase (P5.D36), which
+  its clock follows, with `TestClock::testResetClock` and the editor's display of a delay beyond ±0.5.
 - **Plan 7:** the exact oracle with delays, which agrees with the reference before temporal mode is offered; the
   examples' lessons: a free-running ring needs an enable (its ring oscillator is saved with the enable off), and the
   first JK's inner flip-flop oscillated under a 5 ns delay from a Not's start value.
