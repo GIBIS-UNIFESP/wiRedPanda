@@ -5,6 +5,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <numeric>
+#include <optional>
 #include <utility>
 
 #include <QBitArray>
@@ -479,6 +482,262 @@ Status agreed(const QVector<Status> &values)
     return values.first();
 }
 
+/// A point of a loop settle's search: the values of the loop's slots, and what its inputs from outside read.
+struct LoopPoint
+{
+    QVector<Status> inside;
+    QVector<Status> outside;
+
+    friend bool operator==(const LoopPoint &, const LoopPoint &) = default;
+};
+
+void addPoint(QVector<LoopPoint> &points, const LoopPoint &point)
+{
+    if (!points.contains(point)) {
+        points.append(point);
+    }
+}
+
+/// One event of a loop settle: the inputs from outside that one cause changes, and their new values.
+struct LoopEvent
+{
+    QVector<int> positions;
+    QVector<Status> values;
+};
+
+/**
+ * \brief The ternary iteration of one zero-delay loop (§2.7): its members evaluated in turn until none changes, each
+ * evaluation counted against a work limit.
+ */
+class LoopIteration
+{
+public:
+    LoopIteration(const Topology &topology, const QVector<int> &members, const QHash<int, int> &slotAt,
+                  const QHash<int, int> &outsideAt, const int limit)
+        : m_topology(topology)
+        , m_members(members)
+        , m_slotAt(slotAt)
+        , m_outsideAt(outsideAt)
+        , m_limit(limit)
+    {
+    }
+
+    /// Evaluates the members of \a point until none changes. False once the work limit is passed.
+    bool settle(LoopPoint &point)
+    {
+        // A monotone loop moves each slot at most twice, down in A and up in B, so a pass that changes nothing comes
+        // within one pass per slot and one more; a cap past that only stops a loop that is not monotone
+        const qsizetype cap = (2 * point.inside.size()) + 2;
+        for (qsizetype pass = 0; pass < cap; ++pass) {
+            bool changed = false;
+            for (const int member : m_members) {
+                const Node &node = m_topology.nodes.at(member);
+                QVector<Status> inputs;
+                for (const Input &input : node.inputs) {
+                    if (input.slot < 0) {
+                        inputs.append(input.constant);
+                    } else if (m_slotAt.contains(input.slot)) {
+                        inputs.append(point.inside.at(m_slotAt.value(input.slot)));
+                    } else {
+                        inputs.append(point.outside.at(m_outsideAt.value(input.slot)));
+                    }
+                }
+                const QVector<Status> outputs = compute(node, inputs);
+                if (++m_work > m_limit) {
+                    return false;
+                }
+                for (int output = 0; output < node.outputs; ++output) {
+                    Status &slot = point.inside[m_slotAt.value(node.firstSlot + output)];
+                    if (slot != outputs.at(output)) {
+                        slot = outputs.at(output);
+                        changed = true;
+                    }
+                }
+            }
+            if (!changed) {
+                return true;
+            }
+        }
+        ++m_unconverged;
+        return true;
+    }
+
+    /// Takes the inputs at \a positions of \a point to \a values: algorithm A, the changing inputs read Unknown, then,
+    /// with \a thenB, algorithm B, their new values (§2.7). False once the work limit is passed.
+    bool change(LoopPoint &point, const QVector<int> &positions, const QVector<Status> &values, const bool thenB)
+    {
+        for (const int position : positions) {
+            point.outside[position] = Status::Unknown;
+        }
+        if (!settle(point)) {
+            return false;
+        }
+        if (!thenB) {
+            return true;
+        }
+        for (int index = 0; index < positions.size(); ++index) {
+            point.outside[positions.at(index)] = values.at(index);
+        }
+        return settle(point);
+    }
+
+    /// \a points closed under the inputs at \a positions moving at will, one change at a time, each taking every
+    /// value, as a pulse may: the points reached range over every combination of their values (§2.7). False once the
+    /// work limit is passed.
+    bool closeOverMoving(QVector<LoopPoint> &points, const QVector<int> &positions)
+    {
+        for (int done = 0; done < points.size(); ++done) {
+            for (const int position : positions) {
+                for (const Status value : {Status::Inactive, Status::Active, Status::Unknown}) {
+                    if (points.at(done).outside.at(position) == value) {
+                        continue;
+                    }
+                    LoopPoint next = points.at(done);
+                    if (!change(next, {position}, {value}, true)) {
+                        return false;
+                    }
+                    addPoint(points, next);
+                }
+            }
+        }
+        return true;
+    }
+
+    [[nodiscard]] int limit() const { return m_limit; }
+    [[nodiscard]] int unconverged() const { return m_unconverged; }
+
+private:
+    const Topology &m_topology;
+    const QVector<int> &m_members;
+    const QHash<int, int> &m_slotAt;
+    const QHash<int, int> &m_outsideAt;
+    int m_limit;
+    int m_work = 0;
+    int m_unconverged = 0;
+};
+
+/**
+ * \brief Every order of a loop's \a events from \a start, each event A then B (\a thenB) or A alone, and the moving
+ * inputs at \a moving taking every value at every step, after the last event too, then their values \a movingNow.
+ * \details Up to kOrderedEvents events the orders are enumerated; past that, a search over the subsets of the events
+ * keeps the distinct points each reaches, which gives every order's end without enumerating them. With A alone, the
+ * moving inputs read Unknown throughout, each event's inputs read Unknown from the event on, and the end is B with
+ * every input at its new value. Empty once the work limit is passed.
+ *
+ * Question for the plan: read so, A alone gives one end in every order, since A from a fixed point reaches the greatest
+ * fixed point below it whatever the order the inputs are lowered in; that end is the fallback's. The spec does not say
+ * whether the tier is meant to differ from the fallback in its values or only in what pulses (§2.7, §2.8).
+ */
+std::optional<QVector<LoopPoint>> followOrders(LoopIteration &iteration, const LoopPoint &start,
+                                               const QVector<LoopEvent> &events, const QVector<int> &moving,
+                                               const QVector<Status> &movingNow, const bool thenB,
+                                               const int orderedEvents)
+{
+    const auto close = [&](QVector<LoopPoint> &points) {
+        return !thenB || iteration.closeOverMoving(points, moving);
+    };
+    const auto apply = [&](const QVector<LoopPoint> &points,
+                           const LoopEvent &event) -> std::optional<QVector<LoopPoint>> {
+        QVector<LoopPoint> next;
+        for (LoopPoint point : points) {
+            if (!iteration.change(point, event.positions, event.values, thenB)) {
+                return std::nullopt;
+            }
+            addPoint(next, point);
+        }
+        return next;
+    };
+    const auto finish = [&](const QVector<LoopPoint> &points) -> std::optional<QVector<LoopPoint>> {
+        // From the points closed after the last event, the moving inputs take their own values; with A alone, every
+        // input does
+        LoopEvent last{moving, movingNow};
+        if (!thenB) {
+            for (const LoopEvent &event : events) {
+                last.positions.append(event.positions);
+                last.values.append(event.values);
+            }
+        }
+        QVector<LoopPoint> finals;
+        for (LoopPoint point : points) {
+            for (int index = 0; index < last.positions.size(); ++index) {
+                point.outside[last.positions.at(index)] = last.values.at(index);
+            }
+            if (!iteration.settle(point)) {
+                return std::nullopt;
+            }
+            addPoint(finals, point);
+        }
+        return finals;
+    };
+
+    LoopPoint first = start;
+    if (!thenB) {
+        // With A alone, the moving inputs read Unknown throughout
+        if (!iteration.change(first, moving, {}, false)) {
+            return std::nullopt;
+        }
+    }
+    QVector<LoopPoint> finals;
+    const int count = static_cast<int>(events.size());
+    if (count <= orderedEvents) {
+        QVector<int> order(count);
+        std::iota(order.begin(), order.end(), 0);
+        do {
+            QVector<LoopPoint> points{first};
+            if (!close(points)) {
+                return std::nullopt;
+            }
+            for (const int event : std::as_const(order)) {
+                auto next = apply(points, events.at(event));
+                if (!next || !close(*next)) {
+                    return std::nullopt;
+                }
+                points = *next;
+            }
+            const auto ends = finish(points);
+            if (!ends) {
+                return std::nullopt;
+            }
+            for (const LoopPoint &point : *ends) {
+                addPoint(finals, point);
+            }
+        } while (std::next_permutation(order.begin(), order.end()));
+        return finals;
+    }
+
+    // Past the enumerated orders: the subsets of the events, in increasing order, so every subset of a set is reached
+    // before the set itself. Each subset takes an evaluation per event it lacks, at the least, count * 2^(count - 1)
+    // in all, so a count of events the work limit could never cover goes to the next tier before any mask is formed
+    // (P5.21)
+    if ((count > 30) || ((qint64{count} << (count - 1)) > iteration.limit())) {
+        return std::nullopt;
+    }
+    const qsizetype subsets = qsizetype{1} << count;
+    QVector<QVector<LoopPoint>> reached(subsets);
+    reached[0] = {first};
+    for (qsizetype mask = 0; mask < subsets; ++mask) {
+        if (reached.at(mask).isEmpty()) {
+            continue;
+        }
+        if (!close(reached[mask])) {
+            return std::nullopt;
+        }
+        for (int event = 0; event < count; ++event) {
+            if ((mask >> event) & 1) {
+                continue;
+            }
+            const auto next = apply(reached.at(mask), events.at(event));
+            if (!next) {
+                return std::nullopt;
+            }
+            for (const LoopPoint &point : *next) {
+                addPoint(reached[mask | (qsizetype{1} << event)], point);
+            }
+        }
+    }
+    return finish(reached.last());
+}
+
 } // namespace ReferenceSimulatorDetail
 
 using namespace ReferenceSimulatorDetail;
@@ -488,7 +747,6 @@ ReferenceSimulator::ReferenceSimulator(const Scene *scene)
 {
     const Topology &topology = *m_topology;
     m_counters.unsupported = topology.unsupported;
-    m_counters.unsettledLoops = static_cast<int>(topology.loops.size());
 
     // Power-on (§2.4): sources at their levels, memory at Q low and ~Q high, and every combinational output Unknown
     m_values.fill(Status::Unknown, topology.slotCount);
@@ -607,6 +865,9 @@ QVector<ReferenceSimulator::Publication> ReferenceSimulator::runRound(const QVec
     QVector<Publication> published;
     for (const int index : topology.memory) {
         sampleMemory(index, round, published);
+    }
+    for (int loop = 0; loop < topology.loops.size(); ++loop) {
+        settleLoop(loop, round, published);
     }
 
     for (int slot = 0; slot < topology.slotCount; ++slot) {
@@ -786,6 +1047,115 @@ void ReferenceSimulator::sampleMemory(const int index, const QVector<Reading> &r
     }
     if (stored.notQ != before.notQ) {
         published.append({node.firstSlot + 1, stored.notQ, false, index});
+    }
+}
+
+void ReferenceSimulator::settleLoop(const int loop, const QVector<Reading> &round, QVector<Publication> &published)
+{
+    const Topology &topology = *m_topology;
+    const QVector<int> &members = topology.loops.at(loop);
+    ++m_counters.loopSettles;
+
+    // The loop's slots, each with the member that publishes it, and its inputs from outside, each read once
+    QHash<int, int> slotAt;
+    QVector<int> loopSlots;
+    QVector<int> publishers;
+    for (const int member : members) {
+        const Node &node = topology.nodes.at(member);
+        for (int output = 0; output < node.outputs; ++output) {
+            slotAt.insert(node.firstSlot + output, static_cast<int>(loopSlots.size()));
+            loopSlots.append(node.firstSlot + output);
+            publishers.append(member);
+        }
+    }
+    QHash<int, int> outsideAt;
+    QVector<int> outside;
+    for (const int member : members) {
+        for (const Input &input : topology.nodes.at(member).inputs) {
+            if ((input.slot >= 0) && !slotAt.contains(input.slot) && !outsideAt.contains(input.slot)) {
+                outsideAt.insert(input.slot, static_cast<int>(outside.size()));
+                outside.append(input.slot);
+            }
+        }
+    }
+
+    // The start: the loop's published values, and its inputs from outside as they were before the round. An event is
+    // one cause's changes of value; a pulsing input moves at will; a change of the tag alone takes effect at once
+    LoopPoint start;
+    for (const int slot : std::as_const(loopSlots)) {
+        start.inside.append(round.at(slot).now);
+    }
+    QVector<LoopEvent> events;
+    QVector<int> eventCauses;
+    QVector<int> moving;
+    QVector<Status> movingNow;
+    for (int position = 0; position < outside.size(); ++position) {
+        const Reading &reading = round.at(outside.at(position));
+        if (reading.pulse) {
+            start.outside.append(reading.before);
+            moving.append(position);
+            movingNow.append(reading.now);
+        } else if (!sameValue(reading.before, reading.now)) {
+            start.outside.append(reading.before);
+            qsizetype event = eventCauses.indexOf(reading.cause);
+            if (event < 0) {
+                event = events.size();
+                eventCauses.append(reading.cause);
+                events.append(LoopEvent{});
+            }
+            events[event].positions.append(position);
+            events[event].values.append(reading.now);
+        } else {
+            start.outside.append(reading.now);
+        }
+    }
+
+    // Every order, A then B after each event, within the work limit; past it, the orders with A alone between events,
+    // within a limit of their own; past that, or past the inputs that may move at will, the fallback (§2.7)
+    std::optional<QVector<LoopPoint>> finals;
+    if (moving.size() <= kMovingInputs) {
+        LoopIteration iteration(topology, members, slotAt, outsideAt, kLoopWorkLimit);
+        LoopPoint settled = start;
+        if (iteration.settle(settled)) {
+            finals = followOrders(iteration, settled, events, moving, movingNow, true, kOrderedEvents);
+        }
+        m_counters.unconvergedPasses += iteration.unconverged();
+        if (!finals) {
+            ++m_counters.pastWorkLimit;
+            LoopIteration alone(topology, members, slotAt, outsideAt, kLoopWorkLimit);
+            LoopPoint again = start;
+            if (alone.settle(again)) {
+                finals = followOrders(alone, again, events, moving, movingNow, false, kOrderedEvents);
+            }
+            m_counters.unconvergedPasses += alone.unconverged();
+        }
+    }
+    if (!finals) {
+        // Every changed input, and every input that may move at will, reads Unknown in A, then B takes their values
+        ++m_counters.fallbackSettles;
+        LoopIteration fallback(topology, members, slotAt, outsideAt, std::numeric_limits<int>::max());
+        LoopPoint point = start;
+        fallback.settle(point);
+        LoopEvent all{moving, movingNow};
+        for (const LoopEvent &event : std::as_const(events)) {
+            all.positions.append(event.positions);
+            all.values.append(event.values);
+        }
+        fallback.change(point, all.positions, all.values, true);
+        m_counters.unconvergedPasses += fallback.unconverged();
+        finals = QVector<LoopPoint>{point};
+    }
+
+    // What every order agrees on, Unknown where they disagree, published after the round by each slot's member
+    for (int position = 0; position < loopSlots.size(); ++position) {
+        QVector<Status> values;
+        for (const LoopPoint &point : std::as_const(*finals)) {
+            values.append(point.inside.at(position));
+        }
+        const Status value = agreed(values);
+        if (value != start.inside.at(position)) {
+            published.append({loopSlots.at(position), value, false, publishers.at(position)});
+        }
     }
 }
 
