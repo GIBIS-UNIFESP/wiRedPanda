@@ -143,11 +143,11 @@ void TestReferenceKernels::testNonLevelsReadBothWays()
 void TestReferenceKernels::testMemoryIsMonotoneOffTheKeptClock()
 {
     // Stored outputs are dimensions too: every vector of the four values, with the flip-flop's clock pair included. A
-    // lower vector whose clock is kept (its last level and now the same status) is left out, as §4.5 allows
+    // lower vector whose clock is kept (not a level, last time and now) is left out, as §4.5 allows
     int pairs = 0;
     const QVector<QVector<Status>> flipFlop = everyVector(4);
     for (const QVector<Status> &lower : flipFlop) {
-        if (lower.at(1) == lower.at(2)) {
+        if (!isLevel(lower.at(1)) && !isLevel(lower.at(2))) {
             continue;
         }
         for (const QVector<Status> &higher : flipFlop) {
@@ -237,6 +237,35 @@ void TestReferenceKernels::testMemoryMatchesMasterOnStableData()
             }
         }
     }
+}
+
+void TestReferenceKernels::testMemoryOutOfDomainRowsAreUnknown()
+{
+    // The rows a primitive's definition leaves undefined output Unknown (§2.0, P5.29a): a T or a JK flip-flop toggled
+    // from Q = ~Q = 1 and an SR flip-flop clocked with S = R = 1. The SR latch's S = R = 1 is its gate network's two
+    // low outputs, which is defined
+    const ReferenceMemory bothHigh{Status::Active, Status::Active};
+    const ReferenceMemory unknown{Status::Unknown, Status::Unknown};
+    const auto rise = [](const ElementType type, const QVector<Status> &data, const ReferenceMemory state) {
+        // Inputs in port order, the clock second and the preset and clear last, both released
+        QVector<Status> before = data;
+        before.insert(1, Status::Inactive);
+        before << Status::Active << Status::Active;
+        QVector<Status> after = before;
+        after[1] = Status::Active;
+        return referenceMemoryStep(type, before, after, state);
+    };
+    QCOMPARE(rise(ElementType::TFlipFlop, {Status::Active}, bothHigh), unknown);
+    QCOMPARE(rise(ElementType::JKFlipFlop, {Status::Active, Status::Active}, bothHigh), unknown);
+    QCOMPARE(rise(ElementType::SRFlipFlop, {Status::Active, Status::Active}, ReferenceMemory{}), unknown);
+    // In domain: a toggle from Q low, and J alone
+    QCOMPARE(rise(ElementType::TFlipFlop, {Status::Active}, ReferenceMemory{}),
+             (ReferenceMemory{Status::Active, Status::Inactive}));
+    QCOMPARE(rise(ElementType::JKFlipFlop, {Status::Active, Status::Inactive}, ReferenceMemory{}),
+             (ReferenceMemory{Status::Active, Status::Inactive}));
+    QCOMPARE(referenceMemoryStep(ElementType::SRLatch, {Status::Active, Status::Active},
+                                 {Status::Active, Status::Active}, ReferenceMemory{}),
+             (ReferenceMemory{Status::Inactive, Status::Inactive}));
 }
 
 void TestReferenceKernels::testChangingDataIsUnknownWhereItDiffers()
