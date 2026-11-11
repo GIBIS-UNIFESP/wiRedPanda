@@ -2437,3 +2437,50 @@ void TestReferenceSimulator::testIcInstanceKeepsItsStateAcrossARebuildAndAReload
     runInstant(simulator);
     QCOMPARE(simulator.output(shown), Status::Inactive);
 }
+
+void TestReferenceSimulator::testNewCombinationalNodeStartsAtItsResultAgainstThePublishedValues()
+{
+    // A rebuild adds a Not of a switch at 1 and a Not of that Not: each starts at its result against the published
+    // values, 0 and 1, not at its power-on Unknown, in both modes, delayed or not (§2.14)
+    for (const auto mode : {ReferenceSimulator::Mode::Functional, ReferenceSimulator::Mode::Temporal}) {
+        Circuit circuit;
+        auto *source = circuit.input(true);
+        ReferenceSimulator simulator = poweredOn(circuit, mode);
+        auto *first = circuit.gate(ElementType::Not, {source});
+        auto *second = circuit.gate(ElementType::Not, {first});
+        simulator.rebuild(circuit.scene(), {{first, 5}, {second, 5}});
+        QCOMPARE(outputs(simulator, {first, second}), (QVector<Status>{Status::Inactive, Status::Active}));
+        settle(simulator, 7);
+        tickTo(simulator, 20);
+        QCOMPARE(outputs(simulator, {first, second}), (QVector<Status>{Status::Inactive, Status::Active}));
+    }
+}
+
+void TestReferenceSimulator::testMorphedNodeStartsFresh()
+{
+    // A D flip-flop that holds 1, with its clock high, morphed to a toggle flip-flop with its id and its wires: an
+    // element morphed to another type is a new node, so it starts fresh at Q low, and its first sample takes its
+    // control levels from the published inputs, so the high clock makes no edge (§2.14)
+    Circuit circuit;
+    auto *data = circuit.input(false);
+    auto *clock = circuit.input(false);
+    auto *flipFlop = flipFlopOf(circuit, data, clock);
+
+    ReferenceSimulator simulator = poweredOn(circuit);
+    simulator.set(data, true);
+    runInstant(simulator);
+    simulator.set(clock, true);
+    runInstant(simulator);
+    QCOMPARE(pair(simulator, flipFlop), kHigh);
+    const int id = flipFlop->id();
+    circuit.remove(flipFlop);
+    auto *toggle = ElementFactory::buildElement(ElementType::TFlipFlop);
+    toggle->setId(id);
+    circuit.place(toggle);
+    circuit.wire(data, 0, toggle, 0);
+    circuit.wire(clock, 0, toggle, 1);
+    simulator.rebuild(circuit.scene());
+    QCOMPARE(pair(simulator, toggle), kLow);
+    runInstant(simulator);
+    QCOMPARE(pair(simulator, toggle), kLow);
+}
