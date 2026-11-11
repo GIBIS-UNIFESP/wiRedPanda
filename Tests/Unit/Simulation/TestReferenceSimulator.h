@@ -7,8 +7,8 @@
 
 /**
  * \brief The reference simulator's hand-written cases (plan 5, §4.4), each derived from the spec by hand: power-on and
- * the kernels, memory and rounds, pulses, latches and loops, divergence, trips and the round budget, and time. Every
- * case with a loop or an oscillation runs its instants under a timeout.
+ * the kernels, memory and rounds, pulses, latches and loops, divergence, trips and the round budget, time, and settles,
+ * locks and rebuilds. Every case with a loop or an oscillation runs its instants under a timeout.
  */
 class TestReferenceSimulator : public QObject
 {
@@ -88,4 +88,13 @@ private slots:
     void testTieFromUnknownPublishesAPulse();
     void testClockReachingADivergentUnknownThroughDelaysMayHaveSeenAnEdge();
     void testSourceSeededBackToItsPublishedLevelDropsItsPendingChange();
+
+    // Settles, locks and copies
+    void testSettleRunsWhileAnInstantIsDueAndHoldsTheClocks();
+    void testSettleStopsAtItsBudget();
+    void testSettleSamplesAFreshMemoryNode();
+    void testSettleHoldMovesALockedClocksGridLikeAnUnlockedOnes();
+    void testUnlockDropsAnOddAndAnEvenNumberOfMissedEdges();
+    void testUnlockAtAnEdgeTimeRunsThatEdge();
+    void testCopyResumesWithItsPublicationsInFlight();
 };
