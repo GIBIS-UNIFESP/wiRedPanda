@@ -88,7 +88,9 @@ const ReferenceNetlist::Scope *ReferenceNetlist::buildScope(const QVector<Elemen
 
     const QVector<const Element *> members = scope->elements;
     for (const Element *element : members) {
-        if ((element->elementType() == ElementType::Node) && (WirelessNode::mode(*element) == WirelessMode::Tx)) {
+        // A transmitter with an empty label is on no channel (§2.2)
+        if ((element->elementType() == ElementType::Node) && (WirelessNode::mode(*element) == WirelessMode::Tx)
+            && !element->label().isEmpty()) {
             scope->transmitters[element->label()].append(element);
         }
         if (element->elementType() != ElementType::IC) {
@@ -257,7 +259,10 @@ NetDriver ReferenceNetlist::follow(const Element *element, const int outPort, co
             recordError(QStringLiteral("receiver %1").arg(address(element)));
             return {NetKind::Error};
         }
-        const QVector<const Element *> &transmitters = scope->transmitters.value(element->label());
+        // A receiver with an empty label is on no channel, so it reads what one with no transmitter reads (§2.2)
+        const QVector<const Element *> transmitters = element->label().isEmpty()
+                                                          ? QVector<const Element *>{}
+                                                          : scope->transmitters.value(element->label());
         if (transmitters.size() > 1) {
             recordError(QStringLiteral("label %1 in %2").arg(element->label(), address(scope)));
             return {NetKind::Error};

@@ -36,9 +36,10 @@ struct NetDriver
  * and IC boundaries followed to the computing element that drives it.
  * \details Written to be read, not to be fast. It reads the elements and their wires directly, in one place, so no
  * other reader of the circuit can share an error with it. Aliases are junctions (a buffer with no wireless mode), a
- * transmitter, and a receiver, which reads its scope's transmitter's driver. Two wires into one input, a label on more
- * than one transmitter in one scope, and a receiver that a wire also reaches are nets with two drivers and read Error;
- * each such net is counted once.
+ * transmitter, and a receiver, which reads its scope's transmitter's driver; a transmitter or a receiver with an empty
+ * label is on no channel, so such a receiver reads Unknown, as one with no transmitter does. Two wires into one input, a
+ * label on more than one transmitter in one scope, and a receiver that a wire also reaches are nets with two drivers
+ * and read Error; each such net is counted once.
  *
  * Each IC instance is flattened into its own scope. Its definition is read from its file by PandaFile, a reader that
  * shares no code with the app's loader, and built into a scene of its own, so the reference never reads the instance's
