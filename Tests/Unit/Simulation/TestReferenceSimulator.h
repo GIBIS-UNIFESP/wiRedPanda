@@ -103,4 +103,6 @@ private slots:
     void testRebuildKeepsTheStateOfSurvivingNodesAndFabricatesNoEdge();
     void testGateThatLosesAnInputKeepsItsOutput();
     void testIcInstanceKeepsItsStateAcrossARebuildAndAReloadThatKeepsItsDefinition();
+    void testNewCombinationalNodeStartsAtItsResultAgainstThePublishedValues();
+    void testMorphedNodeStartsFresh();
 };
