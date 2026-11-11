@@ -28,7 +28,7 @@ struct NetDriver
     NetKind kind = NetKind::Unknown;
     const Element *element = nullptr; ///< Slot: the computing element that drives the input.
     int port = -1;                    ///< Slot: that element's output index.
-    Status status = Status::Unknown;  ///< Default: the port's default.
+    Status status = Status::Unknown;  ///< Default: the port's default, or what an unconnected IC input reads (§2.13).
 };
 
 /**
@@ -43,8 +43,10 @@ struct NetDriver
  *
  * Each IC instance is flattened into its own scope. Its definition is read from its file by PandaFile, a reader that
  * shares no code with the app's loader, and built into a scene of its own, so the reference never reads the instance's
- * internal elements, and its pins are the file's pin order. An IC with no file (an embedded one) is not flattened: its
- * outputs read Unknown and it is counted as an error.
+ * internal elements, and its pins are the file's pin order. An unconnected IC input reads the level that the input
+ * element it stands for has inside the IC, as the file holds it, and a clock pin reads Unknown (§2.13), so the reference
+ * takes nothing from the instance's ports. An IC with no file (an embedded one) is not flattened: its outputs read
+ * Unknown and it is counted as an error.
  */
 class ReferenceNetlist
 {
@@ -76,6 +78,7 @@ private:
         std::unique_ptr<WorkSpace> workspace;
         QVector<PinSlot> inputs;   ///< Pin k: the instance's input k drives this output port of an element inside.
         QVector<PinSlot> outputs;  ///< Pin k: the instance's output k reads this input port of an element inside.
+        QVector<Status> openLevels; ///< Pin k: what the instance's input k reads when nothing is wired to it.
     };
 
     /// One level of the circuit: the top level, or the inside of one IC instance.
@@ -87,6 +90,7 @@ private:
         QHash<QString, QVector<const Element *>> transmitters; ///< The Tx nodes of this scope, by label.
         QVector<PinSlot> inputPins;   ///< The pins of an IC's inside, by pin index.
         QVector<PinSlot> outputPins;  ///< The output pins of an IC's inside, by pin index.
+        QVector<Status> openLevels;   ///< What each input pin reads when the instance's input is unconnected.
     };
 
     const Scope *buildScope(const QVector<Element *> &elements, const Element *instance, const Scope *outer,

@@ -26,6 +26,7 @@ private slots:
     void testOrderDoesNotChangeTheDrivers();
     void testIcOutputReadsItsInsideDriver();
     void testIcInputsReadTheOutsideDrivers();
+    void testUnconnectedIcInputReadsItsInnerLevel();
     void testWirelessIsPerScope();
     void testReaderAgreesWithTheLoader();
     void testPinOrderFallsBackToPositions();

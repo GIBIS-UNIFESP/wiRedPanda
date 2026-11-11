@@ -20,6 +20,7 @@
 #include "App/Scene/Workspace.h"
 #include "App/Versions.h"
 #include "App/Wiring/Port.h"
+#include "Tests/Common/Goldens.h"
 #include "Tests/Common/PandaFile.h"
 #include "Tests/Common/RandomCircuit.h"
 #include "Tests/Common/ReferenceNetlist.h"
@@ -316,17 +317,75 @@ void TestReferenceNetlist::testIcInputsReadTheOutsideDrivers()
     builder.connect(first, 0, ic, 0);
     builder.connect(ic, 0, out, 0);
 
-    // Pin 1 is left open. Pin 1 is the first switch inside, which feeds the And's input 0, so that input reads the
-    // default through the IC; the outside switch on pin 0 feeds the And's input 1.
+    // Pin 1 is left open. Pin 1 is the first switch inside, which feeds the And's input 0, so that input reads that
+    // switch's level, off; the outside switch on pin 0 feeds the And's input 1.
     const ReferenceNetlist netlist(workspace->scene());
     const NetDriver driver = netlist.driver(out, 0);
     QVERIFY(driver.kind == NetKind::Slot);
     const NetDriver open = netlist.driver(driver.element, 0);
     QVERIFY(open.kind == NetKind::Default);
-    QCOMPARE(open.status, ic->inputPort(1)->defaultValue());
+    QCOMPARE(open.status, Status::Inactive);
     const NetDriver wired = netlist.driver(driver.element, 1);
     QVERIFY(wired.kind == NetKind::Slot);
     QCOMPARE(wired.element, first);
+    QCOMPARE(netlist.errorNets(), 0);
+}
+
+void TestReferenceNetlist::testUnconnectedIcInputReadsItsInnerLevel()
+{
+    // Each input element inside drives an LED inside, one row each, so input pin k and output pin k are one row: a
+    // switch on, a switch off, a button, a rotary of three outputs at its last position, and a clock
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = saveDefinition(dir.path(), QStringLiteral("levels"), [](CircuitBuilder &builder) {
+        auto *on = make(ElementType::InputSwitch);
+        on->setOn(true);
+        auto *off = make(ElementType::InputSwitch);
+        auto *button = make(ElementType::InputButton);
+        auto *rotary = make(ElementType::InputRotary);
+        TestUtils::applyPortCounts(rotary, -1, 3);
+        rotary->setOn(true, 2);
+        auto *clock = make(ElementType::Clock);
+        const QVector<std::pair<Element *, int>> rows = {{on, 0},     {off, 0},    {button, 0}, {rotary, 0},
+                                                         {rotary, 1}, {rotary, 2}, {clock, 0}};
+        builder.add(on, off, button, rotary, clock);
+        on->setPos(QPointF(0, 0));
+        off->setPos(QPointF(0, 100));
+        button->setPos(QPointF(0, 200));
+        rotary->setPos(QPointF(0, 300));
+        clock->setPos(QPointF(0, 600));
+        for (int row = 0; row < rows.size(); ++row) {
+            auto *led = make(ElementType::Led);
+            builder.add(led);
+            led->setPos(QPointF(200, (row < 6) ? (100 * row) : 600));
+            builder.connect(rows.at(row).first, rows.at(row).second, led, 0);
+        }
+    });
+
+    auto workspace = TestUtils::createWorkspace();
+    CircuitBuilder builder(workspace->scene());
+    auto *ic = instance(builder, path, dir.path());
+    QCOMPARE(ic->inputSize(), 7);
+    QCOMPARE(ic->outputSize(), 7);
+    const QVector<Status> expected = {Status::Active,   Status::Inactive, Status::Inactive, Status::Inactive,
+                                      Status::Inactive, Status::Active,   Status::Unknown};
+    QVector<Element *> leds;
+    for (int pin = 0; pin < ic->outputSize(); ++pin) {
+        auto *led = make(ElementType::Led);
+        builder.add(led);
+        builder.connect(ic, pin, led, 0);
+        leds.append(led);
+        // Every pin is left open, and its port's default is made to differ from what the pin reads, so a reading of the
+        // default fails
+        ic->inputPort(pin)->setDefaultStatus((expected.at(pin) == Status::Active) ? Status::Inactive : Status::Active);
+    }
+
+    const ReferenceNetlist netlist(workspace->scene());
+    for (int pin = 0; pin < leds.size(); ++pin) {
+        const NetDriver driver = netlist.driver(leds.at(pin), 0);
+        QVERIFY2(driver.kind == NetKind::Default, qPrintable(QString::number(pin)));
+        QCOMPARE(driver.status, expected.at(pin));
+    }
     QCOMPARE(netlist.errorNets(), 0);
 }
 
