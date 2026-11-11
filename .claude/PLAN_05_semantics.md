@@ -1292,8 +1292,11 @@ warnings of §7 (P5.37); the preset and clear release at an edge (P5.30d); the i
 | P5.7 | The reference: clocks, ticks, delays and ties, settles, copies (§4.4) | 2 |
 | P5.7a | A clock's delay as a phase, in the reference's clock (§2.11; §3.5, K18; §3.7, R8; P5.D36) | 2 |
 | P5.7b | A hand-written test for §2.12: a source seeded back to its published level drops its pending publication (§3.5, K22) | 2 |
+| P5.7c | Whether a tie merge from an old Unknown needs its pulse (§2.10) | 2 |
+| P5.7d | The questions P5.7 and P5.8 raised, ruled and stated in §2 (§2.10 to §2.14) | 2 |
 | P5.8 | The reference: rebuilds, an IC's state, the mode switch (§4.4) | 2 |
 | P5.8a | Hand-written tests for §2.14: a new combinational node at a rebuild, a morphed node (§3.5, K22) | 2 |
+| P5.8b | The reference: an unlock's flip reaches its readers before an edge due at its time (§2.11) | 2 |
 | P5.9 | The exact rounds, on random feedback circuits with ICs, on every run (§4.6) | 3 |
 | P5.10 | The every-order oracles, four draws, and the detector (§4.7) | 3 |
 | P5.11 | Memory over every order (§4.8) | 3 |
