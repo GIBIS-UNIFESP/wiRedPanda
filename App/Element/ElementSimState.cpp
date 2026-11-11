@@ -26,7 +26,7 @@ void ElementSimState::connectPredecessor(int inputIndex, Element *source, int ou
     m_connections[inputIndex] = {source, outputPort};
 }
 
-void ElementSimState::initVectors(int inputCount, int outputCount, const QVector<OutputPort *> &outputPorts,
+bool ElementSimState::initVectors(int inputCount, int outputCount, const QVector<OutputPort *> &outputPorts,
                                   bool keepOutputs)
 {
     m_connections.fill({}, inputCount);
@@ -37,7 +37,7 @@ void ElementSimState::initVectors(int inputCount, int outputCount, const QVector
     if (keepOutputs && (m_outputs.size() == outputCount)) {
         m_staged.resize(outputCount);
         m_outputChanged = false;
-        return;
+        return true;
     }
     m_outputs.resize(outputCount);
     m_staged.resize(outputCount);
@@ -47,6 +47,7 @@ void ElementSimState::initVectors(int inputCount, int outputCount, const QVector
         m_outputs[i] = (i < outputPorts.size()) ? outputPorts.at(i)->defaultValue() : Status::Unknown;
     }
     m_outputChanged = false;
+    return false;
 }
 
 void ElementSimState::updateInputs(const QVector<InputPort *> &inputPorts)
