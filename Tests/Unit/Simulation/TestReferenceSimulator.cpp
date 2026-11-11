@@ -2036,3 +2036,23 @@ void TestReferenceSimulator::testClockReachingADivergentUnknownThroughDelaysMayH
     QCOMPARE(simulator.output(clock), Status::Unknown);
     QCOMPARE(pair(simulator, toggle), kUnknown);
 }
+
+void TestReferenceSimulator::testSourceSeededBackToItsPublishedLevelDropsItsPendingChange()
+{
+    // A switch set high and back low before a tick: seeded back to its published level, it drops the change it had
+    // pending (§2.12), so the flip-flop it clocks sees no edge and the tick runs no instant, in both modes
+    for (const auto mode : {ReferenceSimulator::Mode::Functional, ReferenceSimulator::Mode::Temporal}) {
+        Circuit circuit;
+        auto *clock = circuit.input(false);
+        auto *flipFlop = flipFlopOf(circuit, circuit.add(ElementType::InputVcc), clock);
+
+        ReferenceSimulator simulator = poweredOn(circuit, mode);
+        const int instants = simulator.counters().instants;
+        simulator.set(clock, true);
+        simulator.set(clock, false);
+        tickTo(simulator, kMs);
+        QCOMPARE(simulator.output(clock), Status::Inactive);
+        QCOMPARE(pair(simulator, flipFlop), kLow);
+        QCOMPARE(simulator.counters().instants, instants);
+    }
+}
