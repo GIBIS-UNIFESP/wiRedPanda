@@ -28,6 +28,7 @@ If you are looking for build instructions, see [BUILD.md](BUILD.md). For contrib
   - [Topological Sorting](#topological-sorting)
   - [Feedback Loop Handling](#feedback-loop-handling)
 - [Simulation Semantics (the spec)](#simulation-semantics-the-spec)
+  - [One Algebra](#one-algebra)
   - [Values and Time](#values-and-time)
   - [Wiring](#wiring)
   - [What Each Node Computes](#what-each-node-computes)
@@ -43,6 +44,7 @@ If you are looking for build instructions, see [BUILD.md](BUILD.md). For contrib
   - [ICs and the Reset Source](#ics-and-the-reset-source)
   - [Rebuilds, Mode Switches and Snapshots](#rebuilds-mode-switches-and-snapshots)
   - [What the Model Promises](#what-the-model-promises)
+  - [What the Outputs Show](#what-the-outputs-show)
 - [Ports and Connections (App/Wiring)](#ports-and-connections-appwiring)
 - [The Scene and Undo/Redo System (App/Scene)](#the-scene-and-undoredo-system-appscene)
 - [User Interface (App/UI)](#user-interface-appui)
@@ -894,48 +896,112 @@ Some circuits have feedback (e.g., an SR latch where outputs feed back to inputs
 ## Simulation Semantics (the spec)
 
 This section states the rules the simulation follows, in both modes. Functional mode is the same rules with every delay
-zero and the clocks on wall time. It is the spec that the reference simulator in `Tests/Common` will implement and that
-the oracles will check. The reference does not exist yet, and the engine in `App/Simulation`, described above, does not
-follow these rules yet. The causes file, which lists each trace where the two differ, is written with the tests. A rule
-changes here first, then in the oracles and the reference, and every trace a change moves is named by its cause.
+zero and the clocks on wall time. It is the spec that the reference simulator in `Tests/Common` implements and that the
+oracles check. A rule changes here first, then in the oracles and the reference, and every trace a change moves is
+named by its cause.
+
+The reference is built in part. It reads a circuit's wiring (`ReferenceNetlist`: aliases, wireless channels per scope,
+nets with two drivers and IC boundaries), flattens each IC from its definition, which a `.panda` reader of its own
+reads (`PandaFile`), and evaluates kernels by the rule of What Each Node Computes (`ReferenceKernels`: the gates, the D
+flip-flop and the D latch). Its rounds, loops, pulses, clocks, delays, ticks, settles and rebuilds are not built yet,
+nor is its check of each primitive against a gate construction, and neither are the oracles or the causes file, which
+lists each trace where the engine and the spec differ. The engine in `App/Simulation`, described above, follows One
+Algebra in its kernels, except at an edge or a close that is only possible, at data that goes to Unknown and at a T
+flip-flop toggled from Q = ~Q = 1, and it stores Unknown where a flip-flop's data changes between levels at a definite
+edge, or a latch's as it closes. It does not follow the rest yet: among them, its zero-delay loops settle by sweeps, so
+a raced latch takes the value its sweep order picks; its clocks start HIGH whatever their delay; and its outputs show
+Unknown and Error as they show 0.
+
+### One Algebra
+
+Every node computes one function of its inputs, read both ways (see What Each Node Computes). The gate tables of IEEE
+1164 (AND, OR, NOT, XOR) and Kleene's strong three-valued logic are this function, and Eichelberger's ternary
+simulation, which Zero-Delay Loops uses, is its loop form. The standards that decide clock edges disagree: VHDL's
+`rising_edge` needs the previous level to be 0, so an X-to-1 clock is no edge, while Verilog's `posedge` includes 0-to-X
+and X-to-1. So the spec follows neither, and reads edges as it reads data.
+
+- **Values.** The three values of Values and Time, and a tag: an Unknown carries the tag Error when its cause is a
+  driver conflict. Error is a tag, not a fourth value of the algebra, and wherever this section says Error it means an
+  Unknown that carries the tag. The exporters and the colours read the tag. A change between Unknown and Error changes
+  the tag only: its readers recompute their tags, and it is no edge, no sample, no race and no pulse.
+- **Functions.** Every kernel and every memory sample outputs the value that every completion of its Unknown inputs,
+  tagged or not, agrees on; where the completions disagree, the result is Unknown. No input is special: an unconnected
+  input reads its port's default. The gates' closed forms (a dominating level, parity) are the same function.
+- **The tag rule.** A deciding input is an Unknown whose reading as Active or as Inactive changes the result. A result
+  carries the tag only if every deciding input carries it, so between two causes Unknown ranks first: an Error with an
+  Active gives Error, an Error with a plain Unknown gives a plain Unknown, and an Error that decides nothing (the AND of
+  an Error and an Inactive) gives Inactive, untagged. The tag is decided by the inputs only: a reading that is out of
+  domain is Unknown with no tag of its own, so where a tagged input alone decides between it and a level, the result
+  carries the tag. An SR flip-flop with S Error and R Active at a rising edge stores Error.
+- **A hidden conflict warns.** Where the tag is dropped while a tagged input decides a node (a plain Unknown decides it
+  too), a warning names the node, so a conflict hidden behind another Unknown is still reported. It is raised as the
+  simulation runs, in both modes, once per node per build.
+- **Events and sampling.** A clock edge is read like an input: a flip-flop samples in each reading in which its clock
+  rises, and where those samples disagree on the stored value, it stores Unknown. A latch reads its enable the same way,
+  closing in each reading in which the enable falls. A clock that goes from Unknown to Active may rise, so it is one
+  such case, and so is data that changes in the edge's round (see Memory), data that goes from a level to Unknown and an
+  edge or a close that is only possible included: the result is Unknown where the old and the new data differ in some
+  reading. In temporal mode the edge's round is the instant of an exact coincidence of arrival times, so the rule
+  detects exact coincidence only; a near miss within a delay is accepted, as a zero-setup model accepts it, since no
+  setup window is modelled.
+- **Out of domain.** An input combination that the element's definition leaves undefined outputs Unknown: a JK or a T
+  flip-flop toggled from Q = ~Q = 1, an SR flip-flop with S = R = 1, and a select that addresses no input of a Mux or no
+  output of a Demux. A latch's S = R = 1 is defined by its gate network (both outputs 0), so it is not out of domain.
+- **Primitives and gate constructions.** A primitive's table is its specification, as in the textbooks and datasheets:
+  its forbidden rows (an SR flip-flop with S = R = 1; a JK or a T flip-flop toggled from Q = ~Q = 1, which a preset and
+  a clear asserted together reach) output Unknown by declaration, not by any construction. The reference checks each
+  primitive against a gate-level construction on every valid row, one input changing at a time; a construction need not
+  agree on a forbidden row, and a student's build may differ there. The comparison is of settled values after each
+  instant: not the timing of a publication, since a construction's delay differs from its primitive's, and not a
+  transient a construction shows during a valid change.
+- **No blanket overrides.** No node fails as a whole because an input is Unknown or Error: a memory node reads its
+  inputs as every other node does.
 
 ### Values and Time
 
-- Four values, one byte each: Inactive, Active, Unknown and Error. Unknown is below the two levels and Error. Error and
-  the levels are unordered among themselves (the flat order), so an input lowered to Unknown may lower an output to
-  Unknown, but never move it to another value.
-- Temporal mode simulates nanoseconds. Functional mode runs the clocks and the user's changes on wall time. An instant
-  is one time, settled in rounds.
+- Three values and a tag, one byte each in storage: Inactive, Active and Unknown, where an Unknown may carry the tag
+  Error (see One Algebra). In their order Unknown is below the two levels, which are unordered between themselves (the
+  flat order), so an input lowered to Unknown may lower an output to Unknown, but never move it to another value. A tag
+  changes no order.
+- Time is simulated nanoseconds in temporal mode. In functional mode every delay is zero, and the clocks and the user's
+  changes run on wall time. An instant is one time, settled in rounds.
 
 ### Wiring
 
 - One node per element that computes: logic, memory, sources and clocks. A junction, an IC pin and a wireless Tx or Rx
   alias the slot that drives them, inside loops too, and cost no time. ICs are flattened into their nodes.
-- An input nothing drives reads its port's default, and a combinational node with such an input whose default is Unknown
-  outputs Unknown. A loop of aliases with no node in it reads Unknown.
+- An input nothing drives reads its port's default, and a combinational node reads that default as it reads any input
+  (see What Each Node Computes), so a dominating level decides the gate. A loop of aliases with no node in it reads
+  Unknown.
+- A required input left unconnected warns once per build, when the circuit is built. An optional input does not.
 - A net with more than one driver reads Error and warns once: two wires into one input, a label on more than one Tx in a
   scope, or an Rx that a wire also reaches.
 - Wireless labels resolve once per scope (the top level and each IC instance), after the IC boundaries are mapped, so an
-  Rx reads its scope's Tx's driver.
-- A node with outputs has at most 11 inputs (a Mux's 8 data and 3 select lines), and a memory node at most 5.
+  Rx reads its scope's Tx's driver. A Tx or an Rx with an empty label is on no channel. An Rx with no Tx in its scope
+  (its label empty, or carried by no Tx there) reads its input's default and warns once per build, when the circuit is
+  built. An Rx's input is optional, so the warning for an unconnected required input never names one.
+- A node with outputs has at most 11 inputs (a Mux's 8 data and 3 select lines), and a memory node at most 5, which
+  bounds a node's readings at 2^11.
 
 ### What Each Node Computes
 
 - Every kernel and every memory sample reads an Unknown or Error input both as Inactive and as Active, and outputs what
-  every reading agrees on. Where the readings disagree the output is Unknown if a reading is Unknown or an Unknown input
-  decides it, and Error otherwise, since IEEE 1164 ranks Unknown first.
-- So every kernel is monotone in the flat order, with one exception: a flip-flop's clock held at Unknown has no edge.
+  every reading agrees on. Where the readings disagree the result is Unknown (IEEE 1164 ranks Unknown first), and it
+  carries the tag Error only as One Algebra's tag rule sets. Mux, Demux, truth tables and memory samples read both ways
+  explicitly; the gates keep closed forms (a dominating value, parity) that give the same result.
+- So every kernel is monotone in the flat order, with one exception that the edge rule makes: a flip-flop's clock kept
+  at Unknown has no edge.
 - A flip-flop stores on a rising edge, meaning its clock has gone from Inactive to Active since it last sampled. A clock
   that kept its value since then, Unknown both times included, does not rise, and one cause taking a clock from Active
-  to Unknown makes no edge, since no reading of it rises. Preset and clear are active low and override the data, and
-  latches are level-sensitive. So a falling clock with Unknown data holds, an asserted preset sets Q whatever the data,
+  to Unknown makes no edge, since no reading of it rises. ~Preset and ~Clear are active low and override the data, and
+  latches are level-sensitive. So a falling clock with Unknown data holds, an asserted ~Preset sets Q whatever the data,
   and a JK flip-flop with J Unknown, K low and Q high stays high.
 
 ### Power-On
 
-- Sources sit at their levels, clocks start HIGH shifted by their phase, memory starts at its power-on state (Q low, ~Q
-  high), and combinational outputs are Unknown until their inputs decide them. A reset source is Active through the
-  power-on instant (see ICs and the Reset Source).
+- Sources sit at their levels, clocks at the level their phase gives at time 0 (see Clocks), memory at its power-on
+  state (Q low, ~Q high), and combinational outputs are Unknown until their inputs decide them. A reset source is Active
+  through the power-on instant (see ICs and the Reset Source).
 - A node whose outputs change with no changing input, as at power-on, is the cause of that change.
 - The power-on settle cannot oscillate: a monotone gate changes at most once from Unknown.
 
@@ -948,25 +1014,26 @@ changes here first, then in the oracles and the reference, and every trace a cha
   instant ends when a round publishes nothing.
 - A node whose changing inputs follow several causes is read over every order of them. Where every order takes its
   output once from the old value to the new, that is an event of its own; where every order keeps it, it does not
-  change; otherwise (a third value, or the old value after the new) it may pulse.
+  change; otherwise (a third value, or the old value after the new) it may pulse. A node also may pulse if, in some set
+  of the events, the levels of its pulsing inputs, or of a divergent input that did not change (see Pulses and Divergent
+  Unknowns), change its output.
 - All memory nodes read before any publishes, so a shift register shifts one stage per edge, and a ripple counter
   ripples one stage per round within one instant.
 - Nothing is canonicalised. The topological order only orders evaluation within a round, and nothing observable depends
   on it or on where an element sits on the canvas. A ring oscillator or a raced latch reads Unknown because its phase or
   its outcome is.
-- Independent changes that meet in one round read Unknown where they reach memory or a loop, which is the round barrier:
-  a cause that reaches a memory node or a loop through another one comes after the direct causes. Settling each cause
-  fully before the next would read Unknown wherever a change through memory could arrive first, and would assume a skew
-  between inputs. Outside a zero-delay loop, a hazard that only some delays produce does not pulse. Inside one, ternary
-  iteration reads it Unknown where it can latch.
 
 ### Memory
 
 - A memory node stores what every order of its input changes in the round agrees on, and Unknown where they disagree. An
   input that may pulse takes every value at every step, after the last event too. A clock that may pulse has not kept its
-  value.
-- So a flip-flop whose data changes in its edge's round stores Unknown where the old and the new data differ. The same
-  holds for a latch closing as its data changes, a preset or clear released at an edge, and both released together.
+  value. An Unknown or Error input is read as One Algebra reads it, as a level is, so a possible edge and data that goes
+  to Unknown fall under the same rule.
+- So a flip-flop whose data changes in its edge's round stores Unknown where the old and the new data differ, and so
+  does a latch closing as its data changes. A preset or a clear released at an edge stores Unknown where the data
+  sampled differs from the level the override held. A preset and a clear released together store Unknown, at an edge or
+  not: released preset first, the clear sets Q low, and clear first, the preset sets it high. An SR latch released from
+  S = R = 1 on both sides at once is the same case, since releasing S first leaves Q low and R first leaves it high.
 - A fresh memory node, new at power-on or at a rebuild, samples once a round publishes nothing, from its last control
   levels taken from its inputs. Preset, clear and an enabled latch apply, and nothing fabricates an edge.
 
@@ -981,7 +1048,9 @@ changes here first, then in the oracles and the reference, and every trace a cha
   named apart from the round budget. Past that limit the orders are followed again with A alone between events, within
   a limit of its own. Past that, or past four inputs that move at will (3^4 combinations), a fallback applies in which
   every changed input reads Unknown in A, and what A makes Unknown pulses. Each settle past the work limit is counted.
-- A ternary loop cannot oscillate: a ring that cannot settle settles at Unknown.
+- A zero-delay ternary loop cannot oscillate: a ring that cannot settle settles at Unknown. A loop through delayed nodes
+  is not zero-delay: it runs in time, and it can oscillate there. An Unknown ring stays Unknown in either mode, since
+  NOT of Unknown is Unknown.
 
 ### Pulses and Divergent Unknowns
 
@@ -990,13 +1059,16 @@ changes here first, then in the oracles and the reference, and every trace a cha
   a pulse, as it does a gate's.
 - A pulse moves at will at every step, after the last event too. Memory and loops take every value of a pulsing input.
 - An Unknown merged within an instant from orders, branches or runs that disagree is divergent: it stands for one value
-  per order until the instant ends. Loops set it, since ternary iteration does not tell a race from an Unknown input,
-  and so do memory nodes, gates and the temporal tie merge (see Delays and Ties). Memory and loops take each of its
-  values for a whole branch, and gates read a divergent input that did not change at each of its levels. An output that
-  stays Unknown while its divergent mark turns on or off moved in some order, so it publishes as a pulse. A delayed
-  publication lands in a later instant as a plain value.
-- An event is a change of the four-state value, as in Verilog, where a net that stays `x` has no edge. A slot that stays
-  Unknown while its inputs change wakes nothing, and from one instant to the next an Unknown is a value.
+  per order until the instant ends. Loops set it (every new Unknown, since ternary iteration does not tell a race from
+  an Unknown input), and so do memory nodes, gates (an Unknown output that some level of their divergent inputs makes a
+  level) and the temporal tie merge (see Delays and Ties). Memory and loops take each of its values for a whole branch,
+  and gates read a divergent input that did not change at each of its levels. An output that stays Unknown while its
+  divergent mark turns on or off moved in some order, so it publishes as a pulse. A delayed publication lands in a later
+  instant as a plain value.
+- An event is a change between the values (a level to the other, or a level to or from Unknown), as in Verilog, where a
+  net that stays `x` has no edge. A slot that stays Unknown while its inputs change wakes nothing for its levels, and
+  from one instant to the next an Unknown is a value. A change of the tag alone wakes its readers for their tags, and is
+  no event (see One Algebra).
 
 ### Trips and the Budget
 
@@ -1025,11 +1097,18 @@ changes here first, then in the oracles and the reference, and every trace a cha
 
 ### Clocks
 
-- Functional mode, on wall time: an edge comes once more than a half period has passed since the clock's reference, which
-  then advances by exactly a half period, so drift does not skew the frequency. A tick runs every edge due since the last
-  one, each at its time.
-- Temporal mode: a clock's edges are events at `phase + k · half period` of simulated time, for k of at least 1. The speed
-  only maps simulated time to wall time, so it changes nothing a clock does.
+- A clock's delay d, a fraction of its period P from -1 to 1, is a phase: the clock is HIGH at time t when
+  `(t - d · P) mod P < P / 2`, which is the undelayed waveform (HIGH for the first half of each period from time 0)
+  shifted later by d periods. So d and d ± 1 give one waveform, and ±0.5 gives the inverted clock. A clock powers on at
+  its waveform's level at time 0, and its edges are the waveform's changes after time 0; a change at exactly time 0 is
+  the power-on instant, not an edge (see Power-On and Memory). A file and the MCP keep the value they set; the editor,
+  whose range is ±0.5, shows a value beyond that range reduced into it.
+- Functional mode, on wall time: an edge comes once more than a half period has passed since the clock's reference, the
+  start of its current half period (at power-on, the latest of the times `d · P + k · half period` at or before time 0),
+  which then advances by exactly a half period, so drift does not skew the frequency. A tick runs every edge due since
+  the last one, each at its time (see Ticks and Settles).
+- Temporal mode: a clock's edges are events at `d · P + k · half period` of simulated time, for each integer k that puts
+  one after time 0. The speed only maps simulated time to wall time, so it changes nothing a clock does.
 - A locked clock stops. Unlocked, it shows the level its schedule gives, with missed edges dropped rather than replayed:
   at the rebuild that unlocks it, the grid edges since its stored reference are counted, the reference advances by that
   many half periods, and the output flips if the count is odd. From then on it matches a never-locked clock at every tick,
@@ -1076,10 +1155,34 @@ changes here first, then in the oracles and the reference, and every trace a cha
 
 ### What the Model Promises
 
-The rules trade precision for correctness. A value that every order agrees on can still read Unknown where two changes
-reach memory or a loop through a merge, because the rounds do not canonicalise the order of causes. The model promises
-that a value it reads as a level is the value every order of the changes gives, and it does not promise a level wherever
-the orders agree. Unknown is the honest answer where they do not.
+The direct changes of one tick's causes happen together in the first round, in any order among themselves, and memory
+nodes and loops respond after the round. So a cause that reaches a memory node or a loop through another memory node or
+loop comes after the direct ones: this is the round barrier. The alternative, each cause settling fully before the next
+in some order, would read Unknown wherever a change through memory could arrive first; it needs a different engine,
+assumes any skew between inputs, and makes a ripple stage that reads a switch changing in the clock's tick read Unknown
+in every BeWavedDolphin waveform. Several causes in one tick come from a waveform column, a clock edge with a switch,
+or a script, all meaning "these change together"; two hand toggles never share a 1 ms tick.
+
+So the hazard rule is scoped: independent changes that meet in one round read Unknown where they reach memory or a loop.
+Outside a zero-delay loop, a hazard that only some delays produce (one change reaching a gate by two paths) does not
+pulse. Inside one, ternary iteration reads it Unknown where it can latch.
+
+The price is Unknown where every order agrees. A unit that reads another unit's merge reads Unknown, as the rounds
+define it, even where the levels it reads move together in every order, so a value every order agrees on can still read
+Unknown. The model promises that a value it reads as a level is the value every order of the changes gives; it does not
+promise a level wherever the orders agree.
+
+### What the Outputs Show
+
+- An output element shows each value its inputs read, Unknown and Error each apart from 0 and from 1, for every colour
+  and every custom picture. It shows them by a mark drawn over the picture, not by a hue alone, since the LED's colours
+  include the light gray and the red of the wires' Unknown and Error.
+- An LED of two to four inputs, whose inputs pick one colour by their code, shows the code only when every input is a
+  level. Otherwise it shows Unknown, or Error when every input that is not a level is Error (the tag rule of One
+  Algebra). A segment display shows each segment by its own input's value. A sound output plays on Active only, and its
+  picture shows Unknown and Error as an LED's does.
+- An input with two drivers reads Error (see Wiring), so its output shows Error. An unconnected input reads its port's
+  default, as every input does.
 
 ---
 
