@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <numeric>
 #include <optional>
@@ -417,6 +418,25 @@ int subsets(const int count)
 {
     return 1 << count;
 }
+
+/// A 64-bit FNV-1a hash of the integers added, so a round finds the earlier states it may repeat without comparing
+/// every one in full; qHash is seeded per process.
+class StateHash
+{
+public:
+    void add(const int value)
+    {
+        for (int byte = 0; byte < 4; ++byte) {
+            m_hash ^= (static_cast<std::uint32_t>(value) >> (8 * byte)) & 0xffU;
+            m_hash *= 1099511628211ULL;
+        }
+    }
+
+    [[nodiscard]] std::uint64_t value() const { return m_hash; }
+
+private:
+    std::uint64_t m_hash = 14695981039346656037ULL;
+};
 
 /**
  * \brief The ways one output may have moved on its way to a search point (§2.8), read as levels: the most moves of a
@@ -907,7 +927,9 @@ void ReferenceSimulator::set(const Element *source, const bool level, const int 
 void ReferenceSimulator::runInstant()
 {
     QVector<Publication> changes;
-    std::swap(changes, m_changes);
+    std::swap(changes, m_inFlight);
+    changes.append(m_changes);
+    m_changes.clear();
     if (!changes.isEmpty()) {
         runRounds(changes, false);
     }
@@ -940,6 +962,37 @@ void ReferenceSimulator::runRounds(QVector<Publication> changes, bool visitAll)
     ++m_counters.instants;
     m_counters.rounds = 0;
     QVector<Publication> pending = std::move(changes);
+    // The state each round of the instant started from, its publications in slot order, and its hash (§2.9)
+    QVector<RoundState> states;
+    QVector<std::uint64_t> hashes;
+    const auto stateOf = [this](const QVector<Publication> &due) {
+        RoundState state{m_values, m_divergent, m_memory, due};
+        std::sort(state.pending.begin(), state.pending.end(),
+                  [](const Publication &a, const Publication &b) { return a.slot < b.slot; });
+        StateHash hash;
+        for (const Status value : std::as_const(state.values)) {
+            hash.add(static_cast<int>(value));
+        }
+        for (const bool mark : std::as_const(state.divergent)) {
+            hash.add(mark ? 1 : 0);
+        }
+        for (const MemoryState &memory : std::as_const(state.memory)) {
+            hash.add(static_cast<int>(memory.stored.q));
+            hash.add(static_cast<int>(memory.stored.notQ));
+            for (const Status value : memory.last) {
+                hash.add(static_cast<int>(value));
+            }
+            hash.add(memory.fresh ? 1 : 0);
+        }
+        for (const Publication &publication : std::as_const(state.pending)) {
+            hash.add(publication.slot);
+            hash.add(static_cast<int>(publication.value));
+            hash.add(publication.pulse ? 1 : 0);
+            hash.add(publication.cause);
+            hash.add(publication.divergent ? 1 : 0);
+        }
+        return std::pair{std::move(state), hash.value()};
+    };
     while (true) {
         if (pending.isEmpty() && !visitAll) {
             // A round published nothing: the fresh memory nodes sample, and what they publish starts another (§2.6)
@@ -949,9 +1002,27 @@ void ReferenceSimulator::runRounds(QVector<Publication> changes, bool visitAll)
             }
         }
         if (m_counters.rounds == kRoundBudget) {
+            // The budget stops the instant, with its warning. Question for the plan: §2.9 does not say what becomes of
+            // the publications still due. They stay in flight and land at the next instant's start as plain values,
+            // as a delayed publication lands in a later instant (§2.8), so each slot catches up with its publisher
             ++m_counters.budgetStops;
+            m_inFlight = withoutPulses(pending, false);
             break;
         }
+
+        // A round that would start from a state an earlier round of the instant started from trips. The trip falls
+        // between rounds, so the Unknowns the cycled memory stores reach memory only through a round's settled logic
+        std::pair<RoundState, std::uint64_t> start = stateOf(pending);
+        for (qsizetype earlier = 0; earlier < states.size(); ++earlier) {
+            if ((hashes.at(earlier) == start.second) && (states.at(earlier) == start.first)) {
+                pending = trip(states.mid(earlier), pending);
+                start = stateOf(pending);
+                break;
+            }
+        }
+        states.append(start.first);
+        hashes.append(start.second);
+
         pending = runRound(pending);
         ++m_counters.rounds;
         visitAll = false;
@@ -992,6 +1063,65 @@ QVector<ReferenceSimulator::Publication> ReferenceSimulator::runRound(const QVec
         m_divergent[slot] = round.at(slot).divergent;
     }
     return published;
+}
+
+QVector<ReferenceSimulator::Publication> ReferenceSimulator::trip(const QVector<RoundState> &cycle,
+                                                                  const QVector<Publication> &pending)
+{
+    // Question for the plan: "warned once" is read as once per run, at its first trip
+    ++m_counters.trips;
+    if (m_counters.oscillationWarnings == 0) {
+        ++m_counters.oscillationWarnings;
+    }
+
+    // The memory nodes that cycled: each one that published in the cycle's rounds, a change or a pulse
+    const Topology &topology = *m_topology;
+    QVector<int> cycled;
+    for (const RoundState &state : cycle) {
+        for (const Publication &publication : state.pending) {
+            const int cause = publication.cause;
+            if ((cause >= 0) && (topology.nodes.at(cause).kind == Kind::Memory) && !cycled.contains(cause)) {
+                cycled.append(cause);
+            }
+        }
+    }
+
+    // The cycled memory stores Unknown and publishes it in place of what it had due. What else is due is not read as
+    // a pulse again: a pulse that changes its slot is that change, by its publisher (§2.9). Question for the plan: a
+    // trip's Unknown is read as plain, not divergent
+    QVector<Publication> published;
+    for (const Publication &publication : withoutPulses(pending, true)) {
+        if (!cycled.contains(publication.cause)) {
+            published.append(publication);
+        }
+    }
+    for (const int index : std::as_const(cycled)) {
+        m_memory[index].stored = {Status::Unknown, Status::Unknown};
+        for (int output = 0; output < 2; ++output) {
+            const int slot = topology.nodes.at(index).firstSlot + output;
+            if ((m_values.at(slot) != Status::Unknown) || m_divergent.at(slot)) {
+                published.append({slot, Status::Unknown, false, index, false});
+            }
+        }
+    }
+    return published;
+}
+
+QVector<ReferenceSimulator::Publication> ReferenceSimulator::withoutPulses(const QVector<Publication> &pending,
+                                                                           const bool keepMarks) const
+{
+    // Each publication as a plain one, its divergent mark kept where \a keepMarks holds; one that leaves its slot as it
+    // stands publishes nothing
+    QVector<Publication> plain;
+    for (Publication publication : pending) {
+        publication.pulse = false;
+        publication.divergent = keepMarks && publication.divergent;
+        const bool markTurns = keepMarks && (publication.divergent != m_divergent.at(publication.slot));
+        if ((publication.value != m_values.at(publication.slot)) || markTurns) {
+            plain.append(publication);
+        }
+    }
+    return plain;
 }
 
 ReferenceSimulator::Reading ReferenceSimulator::readingOf(const int input, const int index,
@@ -1209,8 +1339,16 @@ void ReferenceSimulator::sampleMemory(const int index, const QVector<Reading> &r
         sampled = true;
 
         // Every order of the changes, each order's state carried on, from the stored state recomputed for the tags;
-        // the pulsing inputs take every value at every step, after the last change too, and then their own (§2.6)
-        const ReferenceMemory retagged = referenceMemoryStep(node.type, last, start, state.stored);
+        // the pulsing inputs take every value at every step, after the last change too, and then their own (§2.6).
+        // The recomputation takes only the tags: a trip's Unknown stays, though the inputs it stored under, read as
+        // they stand, may make a level (§2.9)
+        ReferenceMemory retagged = referenceMemoryStep(node.type, last, start, state.stored);
+        if (!sameValue(retagged.q, state.stored.q)) {
+            retagged.q = state.stored.q;
+        }
+        if (!sameValue(retagged.notQ, state.stored.notQ)) {
+            retagged.notQ = state.stored.notQ;
+        }
         std::sort(changes.begin(), changes.end());
         do {
             QVector<MemoryPoint> points{{start, retagged, paths}};

@@ -7,8 +7,8 @@
 
 /**
  * \brief The reference simulator's hand-written cases (plan 5, §4.4), each derived from the spec by hand: power-on and
- * the kernels, memory and rounds, pulses, and latches and loops. Every case with a loop runs its instants under a
- * timeout.
+ * the kernels, memory and rounds, pulses, latches and loops, divergence, and trips and the round budget. Every case
+ * with a loop or an oscillation runs its instants under a timeout.
  */
 class TestReferenceSimulator : public QObject
 {
@@ -62,4 +62,11 @@ private slots:
     void testGateMarksAnUnknownThatADivergentInputCanDecide();
     void testMemoryTakesEachLevelOfADivergentInputForAWholeBranch();
     void testFallbackPulsesWhatAMakesUnknown();
+
+    // Trips and the budget
+    void testLatchFeedingItselfTripsThroughItsSamples();
+    void testFlipFlopDrivenByItsOwnOutputsTrips();
+    void testLatchedPulseThatComesBackTrips();
+    void testTripLetsTheLogicSettleBeforeMemorySamplesIt();
+    void testRoundBudgetStopsAnInstantWithItsPublicationsInFlight();
 };
