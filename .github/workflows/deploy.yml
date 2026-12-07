@@ -474,7 +474,7 @@ jobs:
         sentry-cli releases set-commits --auto "wiredpanda@$VERSION" --log-level=debug
 
     - name: Publish Ubuntu
-      uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
       if: runner.os == 'Linux' && github.event_name == 'release'
       with:
         fail_on_unmatched_files: true
@@ -484,7 +484,7 @@ jobs:
 
     - name: Setup Windows MSVC Toolchain
       if: runner.os == 'Windows'
-      uses: TheMrMilchmann/setup-msvc-dev@368ef7d1ee4d1171b31d4a7f67f4d954f903f5a9 # v4.1.0
+      uses: TheMrMilchmann/setup-msvc-dev@b01428496a7be6ea8716337c299ffccc9fadc0c8 # v4.1.1
       with:
         arch: ${{ matrix.arch == 'arm64' && 'arm64' || 'x64' }}
 
@@ -673,7 +673,7 @@ jobs:
 
     - name: Publish Windows
       if: runner.os == 'Windows' && github.event_name == 'release'
-      uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
       with:
         fail_on_unmatched_files: true
         files: 'build-sentry-crashpad/*.zip'
@@ -980,7 +980,7 @@ jobs:
 
     - name: Publish macOS
       if: runner.os == 'macOS' && github.event_name == 'release'
-      uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
       with:
         fail_on_unmatched_files: true
         files: 'build-sentry-breakpad/*.dmg'
