@@ -1,0 +1,130 @@
+# Release notes
+
+Drafts of what each plan changes that a user, a file or an MCP client can see, a section per plan,
+for the release notes of the version that ships them. Each item names the ledger row it comes from.
+
+## Plan 2, fixes to `master`
+
+Draft of what plan 2 changes that a user, a file or an MCP client can see, for the release notes of the version that
+ships it (P2.107). Each item names the ledger row it comes from. Changes that nothing outside can see (the fuzzers, the
+tests, the build) are under "For contributors" at the end.
+
+### Simulation
+
+- **An open S, R or T input reads low** (P2.9). An SR flip-flop with S or R left open, or a T flip-flop with T open,
+  ignored every input, its preset and clear included; each now reads the open input as low, as its documentation says
+  and as the Arduino export already did.
+- **An edit no longer clears flip-flops, latches and counters** (P2.25, P2.25a). Adding, removing or rewiring anything
+  rebuilt the simulation, which gave every flip-flop a clock edge and set every output back to its default, inside ICs
+  too. A rebuild now keeps each clock's level and each element's outputs; a restart still starts afresh.
+- **Resuming after an edit made while paused no longer bursts clock edges** (P2.82): every clock caught up on the pause
+  one half-period per tick.
+- **A reloaded flip-flop reads its wired preset and clear** (P2.26), instead of their defaults until a wire changed.
+
+### Editing and undo
+
+- **Every input operation is undoable and marks the file modified** (P2.14): a rotary switch's click, and a switch's
+  or rotary's trigger key, changed the circuit with no undo step. A push button's press stays transient.
+- **One undo step per edit in the property editor** (P2.17, P2.83): typing a label or a frequency, or dragging a
+  slider, made one step per keystroke or per slider position; a label edit on several elements also overwrote their
+  other fields; and undoing a lock or a value restored nothing. A slider's key presses and wheel turns are now steps of
+  their own.
+- **Undoing a morph restores what was lost** (P2.16): a clock morphed into a switch and back kept no frequency, delay or
+  lock, and inputs the morphed type lacked came back without their wires.
+- **An undone deletion, cut or morph goes back to its place in the stacking order** (P2.43), not on top of every
+  element.
+- **Undo puts an element exactly where it was** (P2.42): an element off the grid (older files have them) came back
+  snapped after a move, rotate or flip was undone. Every edit that places an element still snaps it.
+- **Dragging the top one of two overlapping elements moves it, undoably** (P2.32): the press reached the top element
+  while the scene answered the bottom one, so the move could not be undone.
+- **A failed paste leaves undo working** (P2.57): a clipboard that did not read left an undo macro open, recording every
+  later edit into it.
+- **The audio box's file, chosen in the editor, is undoable** (P2.11); a lowercase trigger key is one step (P2.12).
+- **Copy, paste, delete and distribute act in a fixed order** (P2.41): pasted copies took ids that varied from run to
+  run.
+
+### Pictures and display
+
+- **A picture that no longer loads shows its slot's default** (P2.50) instead of stopping the operation that applied
+  it (on macOS, ending the application); opening such a file still reports it, and the picker refuses such a file.
+- **Memory elements keep their theme's pictures** (P2.15): after a theme switch, a refresh or an undo drew the other
+  theme's picture, or turned it into a custom appearance.
+- **Mux, Demux and the truth table no longer offer a custom appearance** they never drew (P2.13); a file holding one
+  still opens.
+- **A display's smaller custom picture draws its segments inside its bounds** (P2.21).
+- **A flipped IC reopened from a file keeps its place** (P2.22).
+- **Labels use a font the platform has** (P2.92), and the bundled pictures draw their text as outlines, so no picture
+  depends on an installed font.
+- **The wheel zoom keeps the point under the cursor** (P2.31).
+- **Zoom to fit, the minimap and image export frame the circuit alone** (P2.48): a rubber-band selection dragged far
+  away grew them (an exported image of 199×193 became 3329×3329).
+
+### Wireless nodes
+
+- **Two transmitters can no longer share a label by an edit** (P2.18): the inline label editor accepted it, and so did
+  editing two nodes together. Shared channels that come from a file or a paste are reported where they arrive, in the
+  status bar and in MCP's `load_circuit` answer (P2.88).
+
+### ICs
+
+- **Embed and Extract act on every selected IC**, each as one undo step (P2.44), instead of on whichever element came
+  first.
+- **An IC's tooltip stays clear after a language change** (P2.24), leaving its preview to name it.
+- **An IC file touched or saved again with the same bytes no longer reloads its instances** or adds an undo step, and a
+  file deleted and made again reaches its instances (P2.104).
+- **A circuit of many ICs opens faster and in less memory** (P2.72, P2.73, P2.77): a hover preview is rendered when it
+  is first shown, not for every IC as it loads (a 2,000-IC file opened in 1.6 s and 206 MB instead of 4.1 s and
+  1.17 GB).
+
+### Files
+
+- **A file with more ports than its element allows is refused** (P2.10), where it could crash or load unnamed inputs.
+  No release wrote such files.
+- **A trigger key loads as it was saved** (P2.69), even one whose text does not read back.
+- **A wire whose ports a file does not hold is dropped** (P2.95) instead of staying in the scene, invisible, and saved
+  again.
+- **A save that fails part-way leaves the old file** (P2.5) on Qt versions whose save reported success.
+
+### Waveforms (BeWavedDolphin)
+
+- **The text export splits inputs and outputs at the right row** (P2.3) when an input element has several ports.
+- **Undoing a combinational fill removes the columns it added** (P2.105).
+
+### Exports
+
+- **SystemVerilog: a truth table compiles** (P2.28), and **a deep circuit exports in linear size** (P2.79): a
+  1,000-gate circuit made 309 MB of code, now 65 KB.
+- **Both exports name signals in English whatever the interface language** (P2.29).
+- **Both exports follow the transmitter when a wire also reaches a receiver** (P2.30), as the simulation does.
+
+### MCP
+
+- **Reading an input's output value works** (P2.46): it answered an error for every switch, button, rotary and clock,
+  and read port 0 whatever port was asked.
+- **`set_element_properties` changes nothing unless every value passes** (P2.19), and is one undo step when it does.
+- **The Python client accepts what the server accepts** (P2.4, P2.45): negative clock delays, the seven commands it
+  had no model for, and every field and bound of the schema.
+- **An image export of an empty circuit reports it** (P2.33) instead of writing a file.
+- **A client that closes the connection closes the application** (P2.7) instead of leaving it on an "Are you sure?"
+  question no one can answer.
+- **Requests run one at a time** (P2.90), so a script that writes many at once gets each answered in order.
+
+### Performance
+
+- **Moving, pasting, deleting and wiring scale linearly** (P2.58, P2.60, P2.66, P2.38): each grew with the square of the
+  circuit or of a wire's fan-out (pasting 4,000 wired gates took 1.6 s and four times longer per doubling).
+- **Typing a label no longer walks the whole circuit** (P2.87).
+
+### Text
+
+- **The lock's tooltip says what a lock does** (P2.20): neither a click nor the trigger key operates a locked element,
+  and a locked clock stops.
+- **An empty Text's hint follows the language** (P2.23), and the trigger field shows its "many triggers" placeholder as
+  written (P2.49).
+
+### For contributors
+
+- The fuzzers start from their seeds and see the code they test (P2.1, P2.2), each checks its seed at start, and every
+  fuzz regression is shown to reach its defect (P2.96).
+- The MCP client suite fails a test whose checks failed (P2.47), and the tests expect the warnings they provoke (P2.93).
+- A buzzer's teardown no longer crashes on Qt 6.7.3 and 6.8.3 (P2.6).
