@@ -42,7 +42,49 @@ feedback. Under the literal reading, every one of them reads Unknown at its firs
   - Con: two inputs from one source that one might expect to change atomically still race.
 - **Per cause:**
   - Con: a single step would have to choose whether the edge sees the old or the new D, an arbitrary order.
-- **Recommended: per input.** §2.6 should say so outright.
+- **Recommended (2026-11-11): per input.** §2.6 should say so outright.
+
+**Reopened by a probe (2026-12-10).** One switch, the cause, raises the clock (through an Or) and moves the data
+(through an Or, or an And of its Not) of a D flip-flop element and of the shipped `level1_d_flip_flop` component in one
+instant, after two other switches loaded a known Q. Scratch tree at `bc424d344`, reverted; reading B rebuilt behind an
+environment variable and checked by failing exactly the three cases the first probe changed. Results, identical under
+the literal reading of §2.7 and under reading B:
+
+| Data | Prior Q | Element (per input, ruling 3) | Gate-built component |
+|---|---|---|---|
+| 0 to 1 | 0 | Unknown | 0 |
+| 0 to 1 | 1 | Unknown | 0 |
+| 1 to 0 | 0 | Unknown | 1 |
+| 1 to 0 | 1 | Unknown | 1 |
+| held 0 or 1 (control) | 0 | the data | the data |
+
+The gate-built flip-flop samples the data from before the cause, cleanly, every time. Its master's input gates read the
+data and the master's closing enable together, and one cause reaching a gate by two paths does not pulse (§2.15), so
+the new data never passes the closing master. So:
+- Item 1 is not involved: the disagreement is the same under both readings, and B can be ruled on its own.
+- The per-input argument above fails as stated. "The race is inside the element" is not what the gates do: built from
+  gates, the same flip-flop has no race.
+- The per-cause con above, an arbitrary choice of old or new data, does not hold either. The shipped gates choose the old
+  data, by their structure.
+
+The options, now:
+- **Per cause, the edge sampling the data from before the cause:**
+  - Pro: one rule everywhere. One cause's changes arrive together at gates (§2.15), at loops (item 1, B) and at memory.
+  - Pro: the element agrees with the gate-built component a student builds.
+  - Pro: ruling 3 still holds for independent changes in one instant (two causes, P5.33's coincidences).
+  - Con: it narrows ruling 3 (P5.30, the user's choice A of 2026-11-03), so it is the user's to rule. A student who
+    wires a flip-flop's data and clock from one switch sees the old data, where real hardware races on its hold time.
+  - Con: `TestElementLogic::testDataChangeAtEdgeReadsUnknown` and the 16 goldens P5.30 moved are re-read, to separate
+    one-cause cases from two-cause ones.
+- **Per input, kept, with the difference stated:** a primitive is a black box whose inner timing is unknown, while a
+  gate-built flip-flop shows its structure under zero-delay wires.
+  - Pro: no change to ruling 3.
+  - Con: the same circuit reads differently as an element and built from gates, which §4.4's comparison of primitives
+    with their gate constructions (P5.29) would have to exempt.
+- **Unknown for both:** needs path skew, which overturns §2.15 and item 1's B, and brings back pulses wherever one
+  change reaches a gate by two paths.
+- **Most proper:** per cause, if the user narrows ruling 3 that way; it is the only option where one rule covers gates,
+  loops and memory and the element matches its gates. Ledger P5.6e.
 
 ### 3. A gate's unchanged divergent inputs
 
@@ -381,7 +423,7 @@ branch. The mutant showed nothing in the 73 cases changes.
 | Item | Proposed |
 |---|---|
 | 1, a loop's event (P5.6b) | B: one cause's changes arrive together |
-| 2, memory's orders | Per input, stated in §2.6 |
+| 2, memory's orders | Reopened (probe 2026-12-10, P5.6e): per cause, the edge sampling the data from before the cause, if the user narrows ruling 3 to independent changes |
 | 3, divergent inputs at a gate | The per-branch rule, §2.5 rewritten |
 | 4, the A-alone tier | Kept, its limit 2^18 stated, provisional |
 | 5, publications due at the budget | Carried to the next instant as plain values, stated in §2.9 |
