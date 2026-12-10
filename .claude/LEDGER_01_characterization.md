@@ -211,3 +211,13 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   every run, which only CI's workflows asked for, and every later branch is rebased onto it.
 - 2026-11-02: P1.42 added and done at the user's word: the scripts that write a file write LF on every
   platform, and every later branch is rebased onto it.
+- 2026-12-10: Every branch rewritten at the user's word ("do all that but properly plan the restacking first"), each
+  change made in the commit that made the file: the plans 2a, 2b, 2c and 9a and their ledgers named after their
+  branches; the exception inventory a file of its own; plan 2's audit and plan 4's validation sections of their
+  ledgers; one release-notes draft; the rendering baseline's repeated rows gone. Every hash cited is re-mapped in
+  every commit and message, and so is a citation of a copy that an earlier restack replaced, where it names a change
+  or the copy's code is the current commit's; a check run on code that has changed since, a CI run, a branch's base
+  and a named earlier copy keep their hash. A commit that restack left on plan 3's branch under P2.104's message, the
+  determinism of P2.104's probes (`reportChanged()`, no waits), is folded into P2.104 (the user's word of 2026-12-10,
+  "fix those two found but not fixed"), so plan 2's to 2c's tips carry those probes; no other code changed at any
+  branch's tip. The inventory's check script and workflow follow its file.
