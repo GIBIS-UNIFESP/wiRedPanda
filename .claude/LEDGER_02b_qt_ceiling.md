@@ -53,3 +53,6 @@ every commit of the item. Every status change gets a dated log line.
   added naming the unit, and P2.98, the update checker's failed reply from a local server; the hashes above re-mapped.
 - 2026-10-31: QC.5 added and done: the rendering baseline measured at the plan's end, `59d41bbcd`, after plan 1 took it
   (P1.40).
+- 2026-12-10: Every branch rewritten (plan 1's ledger, 2026-12-10): this plan and its ledger named after the branch,
+  `02b`, from the commit that made them; the rendering baseline's repeated rows gone; every hash cited re-mapped in
+  every commit and message. No application or test code changed.
