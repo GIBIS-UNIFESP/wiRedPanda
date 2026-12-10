@@ -432,6 +432,161 @@ branch. The mutant showed nothing in the 73 cases changes.
 - **Recommended:** drop it, with the argument written in §2.10. If the exact oracle with delays (§4.10) ever finds a
   case that needs it, it comes back with that case as its test.
 
+## The corrections analysed (2026-12-10)
+
+The user asked whether the corrected recommendations were the most proper, churn not a concern, and had a workflow
+analyse the ten still open (run `wf_8ddea42f-792`, 51 agents, read-only). Each question had an analyst, three
+adversarial critics (churn and cost avoidance; the spec and the rulings; evidence) and a synthesiser, then one critic
+read the ten together. The syntheses and that critic are kept verbatim in `ANALYSIS_05_corrections.md`. Every
+synthesis changed the corrected proposal; none overturned its direction except P5.13a's (the re-run cannot be done)
+and P5.42d's (neither framed choice).
+
+### What each now recommends
+
+- **P5.4d and P5.4e:** one record form at every level, kept, with five corrections:
+  - Definition bytes come from `IC::filesRead()` (`IC.h:82`), the bytes the engine built the instance from, not from
+    disk. This makes §2.14's "the definitions it was built from" literal.
+  - Port attributes, parameter acceptance and source levels become pure descriptor functions of (type, counts,
+    parameters), shared with plan 6's definition compiler. That is a plan 3 product refactor. The fallback, a transient
+    Element, needs every refusal counted.
+  - One `sourceLevel` at both levels; the reference-only `openPinLevel` goes.
+  - Records carry each input's required flag.
+  - A stale nested instance (saved port count differs from the definition's pins) is spec behaviour with a warning, ruled
+    after a probe.
+- **(g):** an inner propagation delay belongs to the definition element and is shared by every instance and nesting.
+  It is not keyed by place, since no plan can build per-place inner delays. Its default is zero until P6.2. `setMode`
+  loses its delays argument, and survival folds each definition's effective inner delays. The critic also names
+  bringing P7.1's delay parameter forward as an option to put to the user, not reject.
+- **Item 5:** resuming the cut instant first, with all its state, is kept and made precise:
+  - It is the same instant, and nothing joins it.
+  - The trigger is §2.12's wall-time deadline checked between rounds; 1,000 becomes a test stand-in.
+  - Edits wait until the instant ends.
+  - A bound H scaled with the memory count, with a fallback Unknown that "moves at will until the instant ends", makes
+    termination provable.
+  - The divergent-mark concern is restored as an unsound path (probe P4b).
+  - This narrows P5.D9.
+- **P5.4f:** support embedded ICs unconditionally, through a resolver matching the app's rule at every depth, with
+  PandaFile widened to every format the loader reads. This overturns the 2026-11-03 "current format only" scope.
+  Checked here: `Examples/nested.panda` is revision 101, but the two blobs inside it carry revision 5.1 headers, so the
+  current-only gate (`PandaFile.cpp:459`) refuses the shipped case. The synthesis also found app defects by reading
+  (blob rename, a `baseName` collision, file copies beneath blobs), each with a probe, and proposes a format revision
+  with explicit IC references.
+- **(f):** no rebuild-time assertion. Fixed memory port counts become a spec property and a compile-time rule in
+  `validate()`. Survival is one predicate (place, type, output count). The `keepsState` branch
+  (`ReferenceSimulator.cpp:1335`) is deleted, as P5.D19 says, and §2.14 is rewritten together with (j).
+- **T8 and P5.7c:** "simpler wins" is replaced by an order of criteria: soundness against an exact oracle, then
+  precision, termination, uniformity, running cost, and wording last.
+  - P5.7c: two circuits traced by reading need the tie pulse for soundness, so it stays until divergent marks carry
+    their orders' values ({old, due}, which §2.8 already requires). It is then removed with the mark-turn pulse
+    re-examined.
+  - T8: the drop stays, worded "marks kept", until an extended §4.6 oracle can judge a trip. That oracle is a new
+    definition and needs a ruling.
+- **P5.6d:** no probe can settle it; it is a model ruling.
+  - M2: member delays decide only a loop's outcomes, and loop slots publish with their moving event as cause.
+  - M1: member delays are physical, and every transient may pulse.
+  - Either way, one reading of an Unknown on a way for every unit (completions counted). This also closes U→U holes
+    the review missed, in memory, gates and the A-alone tier.
+- **P5.43:** the defect is `InputPort` conflating a driver conflict with a missing wire: `setStatus` stores Error for
+  any invalid port (`Port.cpp:391`), and `revalidateStatus` does too (`Port.cpp:124`). Proposed:
+  - The two cases split: a conflict reads Error, a missing wire its default.
+  - The ICLoader stops copying that Error into IC pin defaults, a value defect for open clock pins.
+  - `Element::isValid` is deleted. Checked: its one caller, `updatePlaying` (`Simulation.cpp:315`), reaches only Buzzer
+    and AudioBox, which have no outputs, so its downstream colouring never shows.
+  - The red "required but unconnected" port goes, which needs the user's word.
+- **P5.13a:** the corrected "re-run the figures here" cannot be done. The probe code is gone, and the generator has
+  changed since (`RandomCircuit.cpp`: 478 insertions and 464 deletions between `b28bb61ad` and here). Instead:
+  - Copy the records, including the surviving `ADVERSARIAL` ones, as provenance.
+  - Probe the covering rule's sufficiency now, using the #880 shape and a single-cause later edge.
+  - Raise §4.10's ground truth against P5.D21's per-branch basis as a ruling.
+- **P5.42d:** neither framed choice. Bring P8.11 and the P8.9 oracle forward:
+  - The differential runs on every run.
+  - x is compared as x, and the warm-up goes.
+  - An explanations file is checked both ways.
+  - The reference becomes a third column after P5.4d.
+  - The stack's interim becomes checked entries that must go stale at P5.30b6, which narrows P5.D30.
+
+### What the cross-item critic found
+
+- **The Unknown readings (the largest conflict).** P5.6d completes a standing Unknown to a level, while P5.13a and
+  §2.3 and §2.8 keep it a value. P5.7c's value sets carry it as U. Item 5 adds a fifth mark. One ruling has to classify
+  every kind of Unknown before any of the four is built:
+  - plain at a tick's start;
+  - fresh at power-on or a rebuild;
+  - divergent within an instant;
+  - covering across a tick;
+  - moving at will.
+
+  The same ruling fixes the ground truth that judges them.
+- **The oracles are rewritten piecemeal while they judge.** The changes to §4.6 and §4.10 are ruled once, and item 5's
+  fallback is judged by the cycle-extended exact rounds, not by the uncapped reference.
+- **The bytes that define an IC.** P5.4d says the bytes the instance was built from; P5.4f says the bytes stored now.
+  Resolution: "stored now" as the semantics, the reference flattening the built-from bytes, and a staleness check
+  between them after events are pumped. Checked: `ICRegistry` watches the files (`ICRegistry.cpp:38-40`).
+- **Five items edit `keyOf` and §2.14 separately:** P5.4d, P5.4f, (g), (f) with (j), and item 5. Resolution: one
+  `DefinitionId` (kind, path or blob key, bytes hash), one §2.14 rewrite and one `keyOf` change. P5.4d's per-place delay
+  key is struck in favour of (g)'s.
+- **One error taxonomy.** `errorNets()` takes driver conflicts only; `unreadable()` takes every reader limit; and one
+  warnings registry runs W1 to W5 plus the run-time warnings, with one presentation ruling for all of them.
+- **Export values.** P5.43's "every view shows its net's value" is false for the SystemVerilog export's seeded
+  registers, which makes P8.D1's unseeding required, not optional.
+- **One placement ruling** covers every app change asked inside plan 5: the descriptor refactor, the `validate()` rule,
+  the Port and ICLoader split, CI, a blob-bytes accessor, and the format revision.
+
+### The rulings asked, in packages
+
+- **A, the standard (first):**
+  - P5.6b;
+  - M2 or M1;
+  - the kinds of Unknown and how each is read;
+  - the ground truth (§4.10 per world within a tick);
+  - the §4.6 changes (joint loop publication, a cycle extension for trips);
+  - P5.6c's mark-turn pulse.
+- **B, definitions and §2.14:**
+  - built from or stored now, with the staleness check;
+  - survival by element-id path at every scope;
+  - the survival predicate together with (j);
+  - inner delays as part of the definition;
+  - one `DefinitionId`;
+  - the reader scope widened to every format (P5.4g, P5.4f);
+  - whether `filesRead` bytes fall within the second-reader ruling.
+- **C, placement:**
+  - the app changes above;
+  - P8.11, the P8.9 oracle and the race mark's reference half brought forward;
+  - P8.D1 unseeding;
+  - P8.D6 widened to every platform;
+  - P5.D30's interim for the stack.
+- **D, run-time limits:**
+  - P5.D9 and §2.12 as a deadline-triggered suspension with H;
+  - review items 6 and 7, and (b);
+  - the warnings registry and its presentation.
+- **Separately:**
+  - (g)'s stand-in or P7.1 brought forward;
+  - the stale nested instance (after its probe);
+  - P5.D21's basis moving to on-branch tests;
+  - T8's extended oracle.
+
+### The order of work
+
+1. Rulings A to D.
+2. Cheap probes that inform them, all in the scratch tree:
+   - P5.4d's qFatal on a wired nested flip-flop;
+   - the staleness window;
+   - `filesRead` completeness on cache hits;
+   - P5.43's open IC clock pin on HEAD;
+   - (f)'s qFatal on a changed count, expected never hit;
+   - the hand-traced circuits of P5.6d, P5.7c, P5.13a and item 5;
+   - P5.42d's CI timing.
+3. (f)'s deletion.
+4. P5.42d's harness hygiene.
+5. The reader and its records (format widening, records with the descriptor functions, the resolver, keyed
+   parameters, the error taxonomy, the staleness check).
+6. The single §2.14 and `keyOf` change, with (g)'s delays.
+7. P5.43's app changes.
+8. The oracles P5.9 and P5.13 under the ruled ground truth.
+9. The semantic core in one change set: P5.6d, P5.7c's value sets, the covering rule's sufficiency, and T8.
+10. Item 5's suspension, then P5.42d's reference column.
+11. P5.30b6.
+
 ## The rulings proposed
 
 | Item | Proposed |
@@ -440,7 +595,7 @@ branch. The mutant showed nothing in the 73 cases changes.
 | 2, memory's orders | Per input, stated in §2.6 with the corrected argument: the element's Unknown is the one answer sound for every construction (probes 2026-12-10, P5.6e) |
 | 3, divergent inputs at a gate | The per-branch rule, §2.5 rewritten |
 | 4, the A-alone tier | Kept, its limit 2^18 stated, provisional |
-| 5, publications due at the budget | Carried to the next instant as plain values, stated in §2.9 |
+| 5, publications due at the budget | The cut instant resumes first with all its state, triggered by §2.12's deadline; a bound scaled with the memory count ends what cannot end (package D; see "The corrections analysed") |
 | 6, the warnings | Once per build, the budget's warning too |
 | 7, a trip's Unknown | Plain; "cycled" as published in the cycle's rounds, stated |
 | 8, a merge of disagreeing orders | Plain Unknown, Error only where every order gives Error, stated |
@@ -448,23 +603,27 @@ branch. The mutant showed nothing in the 73 cases changes.
 | 10, an Rx with no Tx | The reference reads the port's default |
 | 11, two trips at power-on | Left as is, noted in §2.9 |
 | `master`'s differences | The spec's answers stand; the engine follows in P5.30b6 |
-| T8, the state's pulses and marks | The arguments written into §2.9; one search for a separating case |
+| T8, the state's pulses and marks | The drop kept, worded "marks kept", until an extended §4.6 oracle that can judge a trip decides it |
 | P5.20 | A hit pass cap fails hard; a probe of Error tags inside a loop |
 | A loop on a divergent input | A test |
-| P5.4d | Nested ICs take their ports from the loader, checked against the file's counts |
-| P5.4e | File parameters applied through the descriptor's keys, with a test |
-| P5.6d | The reference's reading stated in §2.8, checked against the exact oracle |
+| P5.4d | One record form at every level, definitions from the bytes each instance was built from, type semantics from pure descriptor functions (packages B and C) |
+| P5.4e | Parameters from the records through the descriptor's accept, each refusal counted |
+| P5.6d | A model ruling, M2 (member delays decide outcomes only) or M1, with one reading of an Unknown on a way for every unit (package A) |
 | (a), untimed changes at a tick's start | An instant of their own, before anything due then, in both modes |
 | (b), pending publications at a switch to functional | Land at once, in the next instant |
 | (c), a clock a rebuild adds | Its waveform's level at the current time, as built |
 | (d), a new node in a zero-delay loop | Its arrival an event of the loop, with a test |
 | (e), the covering rule | A mark of its own for flip-flop clocks, as built, stated in §2.10 |
-| (f), a memory node's input count | Cannot change; stated in §2.14 |
-| (g), delays inside ICs | By element type now, by place when plan 7 lands |
+| (f), a memory node's input count | Fixed by the spec and a compile-time rule; the `keepsState` branch deleted; one survival predicate (package B) |
+| (g), delays inside ICs | A delay belongs to the definition element, shared by every instance; or P7.1's parameter brought forward |
 | (h), a clock edited at a rebuild | Re-gridded, a change of its level a change in the rebuild's instant |
 | (i), timed changes at a functional settle | Run when already due, with a test |
 | (j), a rewired clock at a rebuild | An edge, §2.14 stating where an edge at a rebuild comes from |
 | P5.8b | The unlock's flip a change in the rebuild's instant, which runs first |
-| P5.7c | The tie merge's pulse dropped from §2.10, the argument written there |
+| P5.7c | The tie pulse kept until divergent marks carry their orders' values, then removed with the mark-turn pulse |
+| P5.4f, embedded ICs | Read unconditionally, PandaFile widened to every format, a resolver matching the app's rule at every depth |
+| P5.43, an invalid element | A conflict reads Error and a missing wire its default; the ICLoader's Error pin defaults fixed; `Element::isValid` deleted |
+| P5.13a, the delayed oracle's evidence | Records copied as provenance; sufficiency probed now; §4.10's ground truth ruled |
+| P5.42d, generate mode in CI | P8.11 and the P8.9 oracle brought forward, the differential on every run |
 
 Once ruled, §2 is amended first, then the reference.
