@@ -122,3 +122,8 @@ status change gets a dated line in the log.
   below this branch, moved `Simulation::Simulation()`'s `guardedSlot()` from line 39 to 40 and its row stayed at 39. The
   row moved in `22d243091`, the commit that wrote it, and in every commit after it, as this branch was rebased onto plan
   2's P2.100.
+- 2026-12-10: Every branch rewritten (plan 1's ledger, 2026-12-10): this plan and its ledger named after the branch,
+  `02c`, from the commit that made them; the inventory a file of its own, `.claude/EXCEPTION_INVENTORY.md`, from the
+  commit that began it, which `Scripts/check_exception_inventory.py` (now `--inventory`) and CI's workflow read; the
+  rendering baseline's repeated rows gone; every hash cited re-mapped in every commit and message. No application or
+  test code changed.
