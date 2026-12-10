@@ -242,3 +242,9 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-11-02: P3.24's audio done by the second session's pass, all as expected. Observed: a dropout under load, not
   back on an idle machine; a step not heard and a silent tab, neither reproduced. The property editor left.
 - 2026-11-02: P3.24 done: the property editor, all 36 cases pixel-identical to plan 2c's on Qt 6.12.0.
+- 2026-12-10: Every branch rewritten (plan 1's ledger, 2026-12-10): the release notes one draft,
+  `.claude/RELEASE_NOTES.md`, with a section per plan, this plan's from the commit that drafted it (P3.25); the
+  rendering baseline's repeated rows gone, this plan's row in the commit that recorded it (P3.27); every hash cited
+  re-mapped in every commit and message. The commit at this branch's tip under P2.104's message, which made
+  P2.104's probes deterministic, is folded into P2.104 on plan 2 (plan 2's ledger, 2026-12-10); this branch's tip
+  tree is unchanged.
