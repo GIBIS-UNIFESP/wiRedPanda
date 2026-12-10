@@ -131,6 +131,7 @@ Each row's notes say how its test is shown to fail; "as on the branch" marks a b
 | P2.104 | An IC file's change report whose bytes are unchanged pushes an undo step and reloads every instance, and a file deleted and made again never reaches its instances (§2.32) | done | `ab73d69a5` | Shown to fail: the comparison disabled (three probes fail); the directory watch disabled (the fourth fails). TestICInline's C5 probe changes its file first |
 | P2.105 | The combinational fill's undo keeps the columns it added (§2.33) | done | `f79df06ab` | Shown to fail: TestBewavedDolphinGui's `testUndoCombinationalRevertsColumnGrowth`, the columns kept (four for two) |
 | P2.106 | A registration over a name in use loses that name's blob on undo (§2.34) | done | `9462a490a` | Shown to fail: TestICInline's `testRegisterBlobCommandOverAnExistingNameKeepsIt`, the name gone after the undo |
+| P2.107 | The release notes' list of plan 2's changes (§11) | done | `443f0b3a4` | Found 2026-12-10, when the user asked for the drafts to be merged: §11 promises each change in the release notes, and plan 2 had no draft. Drafted in plan 2's section of `.claude/RELEASE_NOTES.md` from the plan and this ledger, each item naming its row, every row it names `done`: what a user, a file or an MCP client can see, then, for contributors, the fuzzers and the tests. P2.27 (the priority walk) is left out: no trace changed |
 | P2.D4 | The reworded P2.D4 confirmed by the user | done | | Ruled 2026-10-28 by the user: a refusal is said where the label is set, as reworded with P2.18; duplicates from a file or a paste are reported where they arrive, naming each channel, as P2.D4 first said (P2.88) |
 
 ## The audit of plan 2 (2026-10-27)
@@ -528,3 +529,4 @@ application code, and every later commit changes only `Tests/Fuzz/` and `.claude
 - 2026-11-02: P2.102 added and done (`9515322e5`), from plan 3's manual pass (P3.24); the later branches rebased.
 - 2026-11-02: P2.104 added and done (`ab73d69a5`), from the undo probes (plan 4's P4.13); the later branches rebased.
 - 2026-11-02: P2.105 and P2.106 added and done (`f79df06ab`, `9462a490a`), from the undo probes that plan 4 holds as expected failures (D-S1, D-C12); the later branches rebased.
+- 2026-12-10: P2.107 added and done (`443f0b3a4`): plan 2's release notes drafted, when the user asked for the drafts to be merged into one.
