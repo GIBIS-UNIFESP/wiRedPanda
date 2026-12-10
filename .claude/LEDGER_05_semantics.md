@@ -443,3 +443,6 @@ One row per ledger item, in ledger order. Verdicts: **confirmed** (the claim rep
   critic are kept in `.claude/ANALYSIS_05_corrections.md`, the summary, spot checks, rulings packages A to D and the
   order of work in the review's "The corrections analysed". Notes added to P5.4d, P5.4e, P5.4f, P5.6c, P5.6d, P5.7c,
   P5.7d, P5.13a, P5.42d and P5.43; new rows P5.4h, P5.4i, P5.4j, P5.6f, P5.6g and P5.8c, all todo.
+- 2026-12-10: Every branch rewritten (plan 1's ledger, 2026-12-10): the files of `.claude/` this plan cites renamed or
+  merged where they were made; every hash cited re-mapped in every commit and message, this branch's own included. No
+  application or test code changed.
