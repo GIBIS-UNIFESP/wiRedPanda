@@ -67,24 +67,38 @@ the new data never passes the closing master. So:
 - The per-cause con above, an arbitrary choice of old or new data, does not hold either. The shipped gates choose the old
   data, by their structure.
 
-The options, now:
-- **Per cause, the edge sampling the data from before the cause:**
-  - Pro: one rule everywhere. One cause's changes arrive together at gates (§2.15), at loops (item 1, B) and at memory.
-  - Pro: the element agrees with the gate-built component a student builds.
-  - Pro: ruling 3 still holds for independent changes in one instant (two causes, P5.33's coincidences).
-  - Con: it narrows ruling 3 (P5.30, the user's choice A of 2026-11-03), so it is the user's to rule. A student who
-    wires a flip-flop's data and clock from one switch sees the old data, where real hardware races on its hold time.
-  - Con: `TestElementLogic::testDataChangeAtEdgeReadsUnknown` and the 16 goldens P5.30 moved are re-read, to separate
-    one-cause cases from two-cause ones.
-- **Per input, kept, with the difference stated:** a primitive is a black box whose inner timing is unknown, while a
-  gate-built flip-flop shows its structure under zero-delay wires.
-  - Pro: no change to ruling 3.
-  - Con: the same circuit reads differently as an element and built from gates, which §4.4's comparison of primitives
-    with their gate constructions (P5.29) would have to exempt.
-- **Unknown for both:** needs path skew, which overturns §2.15 and item 1's B, and brings back pulses wherever one
-  change reaches a gate by two paths.
-- **Most proper:** per cause, if the user narrows ruling 3 that way; it is the only option where one rule covers gates,
-  loops and memory and the element matches its gates. Ledger P5.6e.
+A first reading of this table proposed per cause, the edge sampling the data from before the cause, so that the element
+would match its gates. That generalised from one construction. **A second probe (2026-12-10)** added the classic
+six-Nand positive-edge D flip-flop (the 7474's: `n1 = ~(n4 n2)`, `n2 = ~(n1 clk)`, `n3 = ~(n2 clk n4)`,
+`n4 = ~(n3 d)`, `q = ~(n2 qb)`, `qb = ~(q n3)`), built at the top level beside the other two, on the same cases, same
+tree, reverted:
+
+| Data | Prior Q | Element | Master-slave component | Six-Nand |
+|---|---|---|---|---|
+| 0 to 1 | 0 | Unknown | 0 | Unknown |
+| 0 to 1 | 1 | Unknown | 0 | Unknown |
+| 1 to 0 | 0 | Unknown | 1 | Unknown |
+| 1 to 0 | 1 | Unknown | 1 | Unknown |
+| held, the clock rising alone (control) | the other level | the data | the data | the data |
+
+Identical under the literal reading and under B. The six-Nand flip-flop takes its clock and its data straight into one
+loop (the four Nands of its input stage), and that loop races; the master-slave's input gates sit outside its loops,
+where §2.15 makes one cause's paths arrive together. So two gate constructions of the same flip-flop give two answers,
+and "the data from before the cause" is the master-slave's answer, not the flip-flop's.
+
+- **Per cause, the edge sampling the data from before the cause:** unsound against the six-Nand construction, which
+  reads Unknown. It would also narrow ruling 3. Rejected.
+- **Per input (as built), with the argument corrected:** the element stands for every construction of itself; where
+  its constructions disagree, Unknown is the one answer sound for all of them. Each gate-built flip-flop reads what its
+  own gates give, by the same rules (§2.5, §2.7, §2.15).
+  - Pro: sound; ruling 3 unchanged; the master-slave's clean old data and the six-Nand's Unknown both follow from §2,
+    with no special rule.
+  - Pro: P5.29 compares primitives with their gate constructions one input changing at a time, so it needs no exemption.
+  - Con: a student sees an element read Unknown where a master-slave built from gates reads a level. §2.6 says why.
+- **Unknown for both:** needs path skew, which overturns §2.15 and item 1's B and brings back pulses wherever one
+  change reaches a gate by two paths. Rejected.
+- **Most proper: per input.** §2.6 states it with this argument, not "the race is inside the element", and §4.4 gets a
+  test of the three flip-flops on one cause (ledger P5.6e). Ruling 3 stands as ruled.
 
 ### 3. A gate's unchanged divergent inputs
 
@@ -423,7 +437,7 @@ branch. The mutant showed nothing in the 73 cases changes.
 | Item | Proposed |
 |---|---|
 | 1, a loop's event (P5.6b) | B: one cause's changes arrive together |
-| 2, memory's orders | Reopened (probe 2026-12-10, P5.6e): per cause, the edge sampling the data from before the cause, if the user narrows ruling 3 to independent changes |
+| 2, memory's orders | Per input, stated in §2.6 with the corrected argument: the element's Unknown is the one answer sound for every construction (probes 2026-12-10, P5.6e) |
 | 3, divergent inputs at a gate | The per-branch rule, §2.5 rewritten |
 | 4, the A-alone tier | Kept, its limit 2^18 stated, provisional |
 | 5, publications due at the budget | Carried to the next instant as plain values, stated in §2.9 |
