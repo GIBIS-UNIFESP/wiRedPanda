@@ -45,3 +45,6 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   QC.2e); the hashes above re-mapped.
 - 2026-10-31: QF.7 added and done: the rendering baseline measured at the plan's end, `adc9c7258`, after plan 1 took it
   (P1.40).
+- 2026-12-10: Every branch rewritten (plan 1's ledger, 2026-12-10): this plan and its ledger named after the branch,
+  `02a`, from the commit that made them; every hash cited re-mapped in every commit and message. No application or
+  test code changed.
