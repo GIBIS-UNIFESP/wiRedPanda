@@ -91,4 +91,6 @@ private slots:
     void testLabelEditKeepsTheRestoredDefinition();
     void testPortSizeUndoKeepsTheRestoredDefinition();
     void testReopenedCopyKeepsItsDefinitionThroughALabelEdit();
+    void testEmbedUndoAfterAnUntakenChangeOffersItOnReopen();
+    void testAnUntakenChangeANewInstanceTakesIsNotOfferedAgain();
 };

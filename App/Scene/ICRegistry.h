@@ -45,6 +45,15 @@ public:
     /// Registers a file for watching. Called when an IC element is added to the scene.
     void watchFile(const QString &filePath);
 
+    /// Returns the bytes of \a filePath as the document last took them: what its instances last loaded from the file,
+    /// or were given by a reload. A change no instance took leaves them, so a copy hashed by them shows the change on
+    /// opening.
+    const QByteArray &takenFileBytes(const QString &filePath);
+
+    /// Marks each of \a filesRead, the files an instance added to the scene read, as taken where its bytes are the
+    /// file's as it now reads: the instance took a change no other instance had.
+    void takeFilesRead(const QMap<QString, QByteArray> &filesRead);
+
     /// Finds all IC elements in the scene that reference \a fileName.
     QList<Element *> findICsByFile(const QString &fileName) const;
 
@@ -128,8 +137,8 @@ private slots:
 
 private:
     /// Reloads every IC instance of \a filePath from the file, after the file changed on disk; the undo of the reload
-    /// returns the instances to their definitions before it.
-    void reloadFile(const QString &filePath);
+    /// returns the instances to their definitions before it. Returns whether any instance took the change.
+    bool reloadFile(const QString &filePath);
 
     /// Returns the files of the scene's IC instances whose circuits nest \a filePath, other than \a filePath itself.
     QStringList filesNesting(const QString &filePath) const;
@@ -164,6 +173,7 @@ private:
     Scene *m_scene;                          ///< Owning scene.
     QMap<QString, QByteArray> m_fileCache;   ///< Cached file reads for file-backed ICs (path → bytes).
     QSet<QString> m_absentFiles;             ///< Watched IC files that are deleted; their directories are watched for their return.
+    QMap<QString, QByteArray> m_untaken;     ///< Files changed while no instance took the change: the bytes taken before it.
     QMap<QString, QByteArray> m_blobs;       ///< Embedded IC blob storage (name → .panda bytes).
     QFileSystemWatcher m_fileWatcher;        ///< Watches IC source files for external modifications.
 };

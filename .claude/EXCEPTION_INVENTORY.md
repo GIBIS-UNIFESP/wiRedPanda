@@ -33,7 +33,7 @@ trip only reloads nodes), which each fix narrows by reading.
 | OPEN-Q | Opening a file from a frame Qt owns: the Examples menu's lambda (`MainWindow.cpp:262`), `openRecentFile()` (connected at `:1002`), `SceneUiBinder::loadFileRequested` (`:113`; a `.panda` file dropped on the scene, relayed at `SceneUiBinder.cpp:166` and `:170`), `ElementEditor::openSubcircuitFileRequested` (`:392`) and WebAssembly's file-content callback (`WorkspaceManager.cpp:411`). Since EB.6 each calls `WorkspaceManager::openPandaFile()` (`WorkspaceManager.cpp:327`), which runs `loadPandaFile()` inside `guardedSlot()` | Yes (EB.6) |
 | UNDO | A command's `undo()` or `redo()`: `QUndoStack::push()` runs the first `redo()`, and `QUndoStack::undo()` and `redo()` the others; QtGui is built without unwinding, so a throw ends the process on macOS (P2.16) even under a `guardedSlot()`. Since EB.5 the scene's Undo and Redo actions call `Scene::undo()` and `redo()` inside `guardedSlot()`, which throw what a dropped command kept once the stack has returned; since EB.13 a push through `Scene::receiveCommand()` reports it, and `pushCommand()` throws it; BeWavedDolphin's are connected straight to its stack (`BeWavedDolphin.cpp:112`, `:113`), which is sound: its one command, `SetCellsCommand`, sets cells and runs the sweep again (`BewavedDolphin::run()`, `WaveformSimulator::sweep()`), which saves, steps and restores the simulation's state and reaches no throw site (read 2026-10-30) | **No** |
 | TIMER | The autosave's debounce timer's `timeout` (`Workspace.cpp:80`). Since EB.7 it calls `WorkSpace::autosaveOnTimer()` (`:767`), which runs `autosave()` in a `catch` and reports the first failure of a run inside `guardedSlot()` | Yes (EB.7) |
-| WATCH | `ICRegistry::onFileChanged()` (its reload in `reloadFile()`), a queued slot wrapped in `guardedSlot()` (`ICRegistry.cpp:107`), its rethrow at `:203` caught there | Yes |
+| WATCH | `ICRegistry::onFileChanged()` (its reload in `reloadFile()`), a queued slot wrapped in `guardedSlot()` (`ICRegistry.cpp:123`), its rethrow at `:230` caught there | Yes |
 | DROP | A drop's or a drag's event handler: `Scene::dropEvent()` (`Scene.cpp:1496`) to `SceneDropHandler::handleNewElementDrop()` (builds the element, a file-backed IC loading its file, `IC::loadFromDrop()`) and `handleCloneDrag()` (deserializes the drag), `TrashButton`'s and `ICDropZone`'s drag handlers. A drop's data can come from another program or another wiRedPanda. Since EB.8 every payload is read by `readDragDropPayload(const QMimeData *)` (`DragDropPayload.cpp`), which throws nothing, so a drag that does not read is refused while it hovers; the scene's drop runs its handlers inside `guardedSlot()` | Yes (EB.8) |
 | PALETTE | The palette's `addElementRequested`, connected to a lambda (`MainWindow.cpp:408`) that calls `Scene::addItem()`, `SceneDropHandler::addFromMimeData()`: builds the element, a file-backed IC loading its file. Since EB.6 the call runs inside `guardedSlot()` | Yes (EB.6) |
 | PASTE | Edit's Paste and Duplicate (and Copy, Cut, Delete, Clear Selection), each connected by `connectSceneAction()` (`MainWindow.cpp:455`) to a lambda, and the canvas menu's Paste (`Scene.cpp:1079`): `ClipboardManager::paste()` reads the clipboard, which another program or another wiRedPanda may have written, and deserializes it, reading everything before it changes anything. Since EB.6 both lambdas run the action inside `guardedSlot()` | Yes (EB.6) |
@@ -140,12 +140,12 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/IO/Serialization.cpp:800` | `Serialization::readPreamble()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `App/IO/Serialization.cpp:887` | `Serialization::copyPandaFile()`: a file that cannot be copied | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/IO/Serialization.cpp:906` | `Serialization::copyPandaFile()`: a file that cannot be copied | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/ICRegistry.cpp:203` | `ICRegistry::reloadFile()`: rethrow (catch at `:200`) | boundaries only | — | B: stays |
-| `App/Scene/ICRegistry.cpp:415` | `ICRegistry::embedICsByFile()`: rethrow (catch at `:413`) | boundaries only | — | B: stays |
-| `App/Scene/ICRegistry.cpp:435` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
-| `App/Scene/ICRegistry.cpp:442` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
-| `App/Scene/ICRegistry.cpp:500` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:498`) | boundaries only | — | B: stays |
-| `App/Scene/ICRegistry.cpp:508` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE, UNDO | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO (EB.5) |
+| `App/Scene/ICRegistry.cpp:230` | `ICRegistry::reloadFile()`: rethrow (catch at `:227`) | boundaries only | — | B: stays |
+| `App/Scene/ICRegistry.cpp:445` | `ICRegistry::embedICsByFile()`: rethrow (catch at `:443`) | boundaries only | — | B: stays |
+| `App/Scene/ICRegistry.cpp:465` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
+| `App/Scene/ICRegistry.cpp:472` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
+| `App/Scene/ICRegistry.cpp:530` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:528`) | boundaries only | — | B: stays |
+| `App/Scene/ICRegistry.cpp:538` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE, UNDO | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO (EB.5) |
 | `App/Scene/Workspace.cpp:335` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/Scene/Workspace.cpp:443` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/Scene/Workspace.cpp:419` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
@@ -217,9 +217,9 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/Scene/Commands.cpp:1490` | `ChangePortSizeCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/Commands.cpp:1780` | `UpdateBlobCommand::redo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/Commands.cpp:1802` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
-| `App/Scene/ICRegistry.cpp:200` | `ICRegistry::reloadFile()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:163`) | Stays: rethrows to its `guardedSlot()` (WATCH) |
-| `App/Scene/ICRegistry.cpp:413` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:362`) | Stays: rethrows to the IC controller's guarded slots |
-| `App/Scene/ICRegistry.cpp:498` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:446`) | Stays: rolls back for its callers, `:160`, `:360` and the extraction |
+| `App/Scene/ICRegistry.cpp:227` | `ICRegistry::reloadFile()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:163`) | Stays: rethrows to its `guardedSlot()` (WATCH) |
+| `App/Scene/ICRegistry.cpp:443` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:362`) | Stays: rethrows to the IC controller's guarded slots |
+| `App/Scene/ICRegistry.cpp:528` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:446`) | Stays: rolls back for its callers, `:160`, `:360` and the extraction |
 | `App/Scene/Workspace.cpp:831` | `WorkSpace::autosaveOnTimer()` | An autosave that fails: reported the first time of a run, inside `guardedSlot()` (`:809`), logged after (EB.7) | Stays |
 | `App/Scene/Workspace.cpp:950` | `WorkSpace::saveChildICBlob()` | A target that does not reload: rolled back, the blob put back, rethrown (`:922`) | Stays: since EB.6 the child tab's `WorkSpace::save()` calls it directly (`:326`), its callers guarded, instead of through `icBlobSaved` |
 | `App/UI/ICController.cpp:67` | `ICController::runAsOneStep()` | A throw part way through the edits: those applied pushed as one step, rethrown (`:70`) | Stays: rethrows to the IC controller's guarded slots |
@@ -265,12 +265,12 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:1031` | `BewavedDolphin::on_actionAbout_triggered()` | Stays |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:1050` | `BewavedDolphin::on_actionAboutQt_triggered()` | Stays |
 | `App/Core/Application.h:137` | Its definition | Stays |
-| `App/Scene/ICRegistry.cpp:107` | `ICRegistry::onFileChanged()` | Stays |
+| `App/Scene/ICRegistry.cpp:123` | `ICRegistry::onFileChanged()` | Stays |
 | `App/Scene/Scene.cpp:100` | `Scene::Scene()`: the Undo action's lambda (EB.5) | Stays |
 | `App/Scene/Scene.cpp:110` | `Scene::Scene()`: the Redo action's lambda (EB.5) | Stays |
-| `App/Scene/Scene.cpp:698` | `Scene::receiveCommand()`: every push of the interface (EB.13) | Stays |
-| `App/Scene/Scene.cpp:1088` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
-| `App/Scene/Scene.cpp:1533` | `Scene::dropEvent()`: the drop's handlers (EB.8) | Stays |
+| `App/Scene/Scene.cpp:699` | `Scene::receiveCommand()`: every push of the interface (EB.13) | Stays |
+| `App/Scene/Scene.cpp:1089` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
+| `App/Scene/Scene.cpp:1534` | `Scene::dropEvent()`: the drop's handlers (EB.8) | Stays |
 | `App/Scene/Workspace.cpp:837` | `WorkSpace::autosaveOnTimer()`: the first failure of a run (EB.7) | Stays |
 | `App/Simulation/Simulation.cpp:42` | `Simulation::Simulation()` | Stays |
 | `App/UI/ExportController.cpp:114` | `ExportController::exportArduinoDialog()` | Stays |
