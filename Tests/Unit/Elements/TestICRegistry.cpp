@@ -1750,6 +1750,105 @@ void TestICRegistry::testUndoOfANestedFilesReloadRestoresIt()
     QCOMPARE(innerOf(outer)->inputSize(), 2);
 }
 
+void TestICRegistry::testNestedFileReportedTwiceReloadsOnce()
+{
+    // A second report of one save of a nested file changes nothing: the outer instance reloads once, as one undo step,
+    // whose undo returns the inner IC to the definition it had
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_twice_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_twice_outer.panda");
+    saveNestingFile(dir.path(), leafPath, outerPath);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *outer = addFileIC(builder, outerPath, dir.path());
+    const int steps = scene->undoStack()->count();
+
+    saveSwitchesToLeds(leafPath, 1);
+    reportChanged(scene->icRegistry(), leafPath);
+    reportChanged(scene->icRegistry(), leafPath);
+    QCOMPARE(scene->undoStack()->count(), steps + 1);
+    QVERIFY(innerICOf(outer));
+    QCOMPARE(innerICOf(outer)->inputSize(), 1);
+
+    scene->undoStack()->undo();
+    QVERIFY(innerICOf(outer));
+    QCOMPARE(innerICOf(outer)->inputSize(), 2);
+}
+
+void TestICRegistry::testNestedFileChangedBackReloads()
+{
+    // A nested file changed and then changed back: the second change reloads too, so the inner IC is the file's again
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_back_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_back_outer.panda");
+    saveNestingFile(dir.path(), leafPath, outerPath);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *outer = addFileIC(builder, outerPath, dir.path());
+
+    saveSwitchesToLeds(leafPath, 1);
+    reportChanged(scene->icRegistry(), leafPath);
+    QVERIFY(innerICOf(outer));
+    QCOMPARE(innerICOf(outer)->inputSize(), 1);
+
+    saveSwitchesToLeds(leafPath, 2);
+    reportChanged(scene->icRegistry(), leafPath);
+    QVERIFY(innerICOf(outer));
+    QCOMPARE(innerICOf(outer)->inputSize(), 2);
+}
+
+void TestICRegistry::testReopenAfterANestedReloadKeepsItsDefinition()
+{
+    // A nested file's reload, saved and reopened with the file as it is, needs no reload on opening; the same after the
+    // reload's undo keeps the definition the undo restored, as an own file's does
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString leafPath = dir.filePath("nest_reopen_leaf.panda");
+    saveSwitchesToLeds(leafPath, 2);
+    const QString outerPath = dir.filePath("nest_reopen_outer.panda");
+    saveNestingFile(dir.path(), leafPath, outerPath);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    addFileIC(builder, outerPath, dir.path());
+    saveSwitchesToLeds(leafPath, 1);
+    reportChanged(scene->icRegistry(), leafPath);
+
+    const auto reopen = [&](const QString &savedPath) {
+        WorkSpace reopened;
+        reopened.load(savedPath);
+        IC *reopenedIC = nullptr;
+        for (auto *elm : reopened.scene()->elements()) {
+            if (elm->elementType() == ElementType::IC) {
+                reopenedIC = static_cast<IC *>(elm);
+            }
+        }
+        const IC *inner = reopenedIC ? innerICOf(reopenedIC) : nullptr;
+        return std::pair(inner ? inner->inputSize() : -1, reopened.scene()->undoStack()->canUndo());
+    };
+
+    const QString reloadedPath = dir.filePath("nest_reopen_reloaded.panda");
+    QCOMPARE(workspace.save(reloadedPath), WorkSpace::SaveOutcome::Saved);
+    QCOMPARE(reopen(reloadedPath), std::pair(1, false));
+
+    scene->undoStack()->undo();
+    const QString undonePath = dir.filePath("nest_reopen_undone.panda");
+    QCOMPARE(workspace.save(undonePath), WorkSpace::SaveOutcome::Saved);
+    QCOMPARE(reopen(undonePath), std::pair(2, false));
+}
+
 void TestICRegistry::testNestedFileIsCopiedInTheDocument()
 {
     // The document keeps a copy of the file its IC nests as well, under the nested file's own name
