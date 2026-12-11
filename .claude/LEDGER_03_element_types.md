@@ -41,7 +41,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P3.23 | The subclasses deleted family by family, tests moved onto the factory, the base's accessors last (§3.15) | todo | | Sub-rows per family. About 1,880 test constructions in 158 files, plus 192 `new IC(`, counted on `master` |
 | P3.24 | The manual pass: the property editor on every type, every audio element (§3.14) | todo | | |
 | P3.25 | The developer guide's element model; the release notes' list of changes (§4) | todo | | |
-| P3.26 | The IC's subclass, folded into the one element class by plan 8's last step, with the internal elements (§9) | todo | | Carried by plan 8 (P8.15); closed here when that step lands |
+| P3.26 | The IC's subclass, folded into the one element class by plan 8's last step, with the internal elements (§9) | carried (to P8.15) | | Carried by plan 8 (P8.15); closed here when that step lands |
 
 ## Log
 

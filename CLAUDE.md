@@ -121,7 +121,9 @@ What no single change owns: the pitfalls of building and testing this code base,
   twelve tests fail.
 - Long runs (sweeps, oracles, timings) use an optimized build, one case per core, never a debug build.
 - CI runs pylint over `Scripts/`, `Tests/Fixtures/` and the IC generators; the MCP client is checked with ruff, pyright
-  and mypy, which are run before pushing a change to it.
+  and mypy, which are run before pushing a change to it. The lint workflow's steps are the full set: for the scripts
+  job, ruff check and ruff format --check, pyrefly and vulture, besides pylint; for the MCP client, ruff format --check,
+  pyrefly, vulture, pylint, deptry and import-linter, besides ruff, pyright and mypy. Run all of them before pushing.
 
 ### Translatable strings
 
@@ -165,8 +167,8 @@ The `fuzzer` preset is libFuzzer with ASan and UBSan. Only each harness's own so
 so libFuzzer sees the harness's edges alone (154 edges in three minutes, against 27,474 with the libraries
 instrumented); coverage feedback needs the flag on the whole project. A new harness is registered in both fuzzer
 presets, the unattended-run script and the coverage report, with its own corpus directory; each seeded harness checks
-its seed at start-up and runs once with `-runs=1` as a smoke test; `Tests/lsan_suppressions.txt` silences leaks in
-`libfontconfig` and `libexpat`. No CI job runs the harnesses, and CI's Sanitizers workflow ignores changes under
+its seed at start-up and runs once with `-runs=1` as a smoke test; `Tests/lsan_suppressions.txt` silences third-party leaks
+(fontconfig, expat, PulseAudio and Qt Multimedia, libdrm, libavutil); application leaks are fixed, not suppressed. No CI job runs the harnesses, and CI's Sanitizers workflow ignores changes under
 `Tests/Fuzz/`: they run overnight on a developer's machine, through `Tests/Fuzz/run-unattended.sh`, and a change that
 adds or changes a harness lands after that run.
 

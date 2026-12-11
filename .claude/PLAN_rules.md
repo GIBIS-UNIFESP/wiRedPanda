@@ -36,7 +36,8 @@ The branches stack, and nothing is merged into `master` (the user, 2026-10-21: "
 master. we are going to do plan 1 on a branch then after it completes we will create a new branch from it and do plan
 2 and so on"). `00-plans`, from `master`, holds these files; each plan's branch starts from the branch before it in
 the table once that plan is finished, `01-characterization` from `00-plans`. A plan **lands** when its branch is
-finished: every row done or dropped, every commit checked (§3). "`master`" in the plans names the code the stack starts
+finished: every row done, dropped, or carried (its status names the later step that closes it, e.g. `carried (to P8.15)`;
+a carried row closes when that step lands, and the later plan's ledger holds it), every commit checked (§3). "`master`" in the plans names the code the stack starts
 from, `master` as `00-plans` branched from it, whose behaviour plan 1 pins; a later plan builds on the branches before
 it. The branch names carry their plan's number, the floor and the round a letter after the plan they follow, so the
 branches sort in their order.
@@ -57,7 +58,7 @@ was ever finished.
   -20), and each amendment had to be carried into code already written.
 - **Measure, then decide.** A claim is checked before a decision rests on it, and a decision says what evidence it has;
   one that rests on an observation stays unverified, with a ledger row, until a measurement backs it. A count is taken
-  where a plan acts on it, on `master`. On the branch the decision to redraw the glows without blur filters rested on
+  where a plan acts on it: on the branch the plan starts from (`master` for plan 1). On the branch the decision to redraw the glows without blur filters rested on
   one element type's picture, and a review of 395 commits found 8 claims in the plan or in commit messages that the
   code did not bear out; the restart's first draft repeated four claims that were wrong when checked (a commit count,
   six defects said to be on `master` that were the branch's own, a count of affected types, and a count taken on the
@@ -105,7 +106,7 @@ was ever finished.
   `dropped` (why, with the user's decision); every commit is listed in its row; every status change gets a dated line
   in the ledger's log. The plan is implemented on its own branch (§1), started from the branch before it once that
   plan has landed.
-- **Slices.** A plan's steps are grouped in slices, its ledger naming each step's: a slice is a stretch of commits that
+- **Slices.** A plan's steps are grouped in slices: the plan's step table names each step's slice, and the ledger rows carry the same step ids: a slice is a stretch of commits that
   leaves the application building and working, checked as one before the next slice starts. The plan's branch is
   pushed after each slice, which runs the build, Sanitizers, docs and lint workflows (each runs on a push to any branch
   but `master`, for the paths it watches). CodeQL, coverage and the fresh distro workflow run only on `master`, on pull
@@ -117,9 +118,8 @@ was ever finished.
   On `gpu-canvas` a squash folded a check that used `values` into a function whose scope has no `values` but whose
   class has `values()`, so the lookup passed and 21 commits did not compile; and hand-resolved conflicts left a brace
   as `>}` and a blank line that a fix had removed, which no conflict marker showed. So after the fold the tip's tree is
-  compared with a backup branch's. A plan that has landed is never rewritten, since the branches after it are built on
-  it: a fix to its code, or to code from `master`, is a commit of its own on the plan in progress, placed before the
-  change that needs it.
+  compared with a backup branch's. Each commit is correct from its first line. A fix to a landed plan's code, or to code from `master`, goes to the plan
+  that owns the concern; a landed plan is rewritten when that is needed, and the branches after it are rebased.
 - **Checked before it lands.** Before a slice is finished, after its last fold, every commit in it that changes code is
   built on the relwithdebinfo preset with its suite run, and its changed sources are compiled alone, outside their
   unity batch and without the precompiled header (`CLAUDE.md`, "Building and testing"). The push then runs CI, which

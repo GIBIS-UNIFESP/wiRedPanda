@@ -17,17 +17,17 @@ Each row's notes say how its check is shown to fail; "as in a spike" marks a bre
 
 | ID | Item | Status | Commits | Notes |
 |---|---|---|---|---|
-| P10.1 | Build plumbing: the option, the shaders, CI's modules, the dev container, packaging, the documents' lines; the shells in the GPU target (§2.1, §2.11, §2.12) | todo | | Shown to fail: CI, the release or the translation workflow configured without `qtshadertools` fails the job instead of building CPU-only |
+| P10.1 | Build plumbing: the option, the shaders, CI's modules, the dev container, packaging, the documents' lines; the shells in the GPU target (§2.1, §2.11, §2.12) | todo | | Shown to fail: a build configured without `qtshadertools` fails instead of building CPU-only. Exercised on the branch: `gh workflow run` for deploy (a dry run), translate and fresh-deps, with the run ids in the log; CodeQL and coverage by a dispatch added for the branch's run, or a local configure with the same modules, recorded as an open row |
 | P10.2 | The render pass, pipelines and bindings; the offscreen and Null test harness (§2.13) | todo | | Shown to fail: a job with `WIREDPANDA_REQUIRE_RHI` set and no backend fails instead of skipping |
 | P10.3 | The host as the view's viewport, its real-input check and the two tab-switch questions (§2.1) | todo | | Shown to fail: a viewport whose paint and resize the view keeps never renders (as in a spike); P10.20 answered here |
 | P10.4 | The per-tab lifecycle (§2.9) | todo | | Shown to fail: a hidden tab that keeps its GPU resources |
 | P10.5 | The startup probe, the setting with its override (Automatic still the CPU), the fallback (§2.10) | todo | | Shown to fail: a CPU adapter, or pipelines that do not build, taken as the GPU |
 | P10.6 | The mirror: slots, the free list, dirty ranges, the listener's changes, the dirty-marking and from-scratch tests (§2.2) | todo | | Shown to fail: a change kind left out of the dirty marking, against the mirror built from scratch |
-| P10.7 | Wires: the curve in the shader, the status gather, the style table, selection, the halo, the wire being routed, the long-wire threshold (§2.3, §2.4) | todo | | Parity renders against the CPU backend on llvmpipe and Metal |
-| P10.8 | Ports (§2.5) | todo | | Parity renders |
+| P10.7 | Wires: the curve in the shader, the status gather, the style table, selection, the halo, the wire being routed, the long-wire threshold (§2.3, §2.4) | todo | | Parity renders against the CPU backend on llvmpipe and Metal. Shown to fail: the GPU layer skipped; a status colour swapped in the style table; the halo omitted; the draw order reversed. The harness asserts the frame came from the GPU backend on the required API, so a silent fallback to the CPU fails |
+| P10.8 | Ports (§2.5) | todo | | Parity renders. Shown to fail: the port's glyph drawn in the wrong colour; the GPU frame from the CPU backend (the source check) |
 | P10.9 | Elements: quads, sprite atlases per zoom level, the budgeted re-render, eviction, every picture-key class, memory (§2.6) | todo | | Parity renders; shown to fail: a sprite kept after a change its key misses |
-| P10.10 | Labels: shaping, the glyph atlas, right-to-left and CJK (§2.7) | todo | | Parity renders |
-| P10.11 | The background shader and the overlays in the shared draw order (§2.8) | todo | | Parity renders |
+| P10.10 | Labels: shaping, the glyph atlas, right-to-left and CJK (§2.7) | todo | | Parity renders. Shown to fail: a label drawn with the atlas's first glyph; the right-to-left label mirrored; the GPU frame from the CPU backend |
+| P10.11 | The background shader and the overlays in the shared draw order (§2.8) | todo | | Parity renders. Shown to fail: the overlays drawn before the wires; plan 9's drag ghost left out of the overlay order (plan 9's P9.17, §2.10) |
 | P10.12 | Automatic picks the GPU, every layer passing its parity renders (§2.10) | todo | | After P10.25 |
 | P10.13 | Device loss, pipeline and shader failure, the Sentry tags (§2.9, §2.10) | todo | | Shown to fail: after a fallback to the CPU backend, the minimap's view rectangle stops following a resized window |
 | P10.14 | The GPU target's include rules enforced (§2.1) | todo | | Shown to fail: a `QRhi` header included outside the GPU target |

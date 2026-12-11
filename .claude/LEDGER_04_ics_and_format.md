@@ -26,7 +26,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P4.8 | The reload's undo behaves on `master` as probed on the branch (§5) | todo | | Run by P4.1 |
 | P4.9 | Whether an IC's first reload in a scene always brings another definition (§5) | todo | | Checked here by counting definitions across a first reload; plan 6 checks it for its node ranges |
 | P4.10 | The cost of keying a file's definition by its bytes, on the IC-heavy fixture's load (2,000 instances of one file) (§5) | todo | | Measured before P4.2 lands, under callgrind with plan 1's probe; should the profile show the key, it goes back to path, time and size, with the two blind spots stated in the code |
-| P4.11 | The hand-over of §2.7: the internal elements, the IC's own serialization and the definitions' move into the document's registry, done by plan 8's last step | todo | | Carried by plan 8 (P8.15); closed here when that step lands |
+| P4.11 | The hand-over of §2.7: the internal elements, the IC's own serialization and the definitions' move into the document's registry, done by plan 8's last step | carried (to P8.15) | | Carried by plan 8 (P8.15); closed here when that step lands |
 | P4.19 | A paste of a file-backed IC reads the file's current bytes, as on `master`, so a paste after an undo carries the new definition (§1.2) | dropped | | A decision, from the review's finding P04-3: no clipboard copy of the old definition in this plan; a later plan may choose one |
 
 ## Log

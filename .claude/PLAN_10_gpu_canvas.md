@@ -135,7 +135,8 @@ capture, never by frame rate.
 ### 1.4 Qt, CI and packaging
 
 `master` asks CMake for Qt 6.2 (6.9 for WebAssembly); its build matrix runs 6.8.3 and 6.9.3 (macOS 15 on 6.8.3, macOS
-26 on 6.9.3) and releases on 6.9.3; the Debian i386 job builds against the distribution's Qt. `QRhi` is public since
+26 on 6.9.3) and releases on 6.9.3. On the branch this plan starts from, after plan 2b, the matrix is the floor (6.8.3)
+and the ceiling (6.12.0, macOS 26), and the release is on 6.12.0; the Debian i386 job builds against the distribution's Qt. `QRhi` is public since
 Qt 6.6 with limited compatibility guarantees (no source or binary promise; breaks kept minimal, in minor releases only),
 used by linking `Qt::GuiPrivate` and including `<rhi/qrhi.h>`; `QRhiWidget` exists since 6.7. The private headers come
 in `qt6-base-private-dev` (Debian, Ubuntu) and `qt6-qtbase-private-devel` (Fedora); aqt and Arch's `qt6-base` include
@@ -310,7 +311,7 @@ values and the fallback. Release notes are written at the release.
   compose, re-rendered or not: a frame counter is no proof of a render.
 - **Spinning on events** inflated the CPU figures fivefold: measure by blocking on the presented frame.
 - **`system_profiler` prints nothing on the hosted macOS runners;** only a rendered read-back proves Metal there.
-- **`QRhi` may change in a Qt minor release:** all of it in one target, and CI on 6.8 and 6.9.
+- **`QRhi` may change in a Qt minor release:** all of it in one target, and CI on the floor (6.8.3) and the ceiling (6.12.0, plan 2b).
 
 ## 4. Steps and slices
 
