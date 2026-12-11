@@ -2053,7 +2053,8 @@ void TestCommands::testLabelUndoOnAFileICKeepsItsCircuit()
     QCOMPARE(ic->label(), label);
     QCOMPARE(ic->internalElements().constFirst()->label(), QString("built once"));
 
-    // The file changed, its cache dropped as the watcher drops it: the redo builds the circuit again
+    // The file changed, its cache dropped as the watcher drops it: the redo gives back the circuit it captured, as the
+    // undo does, and builds nothing; the file's change comes in by its own reload
     {
         WorkSpace changed;
         changed.scene()->addItem(ElementFactory::buildElement(ElementType::InputSwitch));
@@ -2064,7 +2065,8 @@ void TestCommands::testLabelUndoOnAFileICKeepsItsCircuit()
     scene->icRegistry()->invalidate(path);
     scene->redo();
     QCOMPARE(ic->label(), QString("x"));
-    QCOMPARE(ic->inputSize(), 2);
+    QCOMPARE(ic->inputSize(), 1);
+    QCOMPARE(ic->internalElements().constFirst()->label(), QString("built once"));
 }
 
 void TestCommands::testUndoReadsAnICsFileAsTheSceneDoes()
@@ -2106,25 +2108,24 @@ void TestCommands::testUndoReadsAnICsFileAsTheSceneDoes()
 
 void TestCommands::testAPushThatDropsIsReportedAndPushCommandThrowsIt()
 {
-    // A label change on a file-backed IC whose file changed to bytes that do not read, its cache dropped: the push's
-    // first redo() builds the circuit again and drops. receiveCommand(), which the interface pushes through, reports
-    // it and throws nothing; pushCommand() throws it to a caller that fails as a whole
+    // A label change on an embedded IC whose blob has left the registry: the push's first redo() finds nothing to
+    // build the circuit from and drops. receiveCommand(), which the interface pushes through, reports it and throws
+    // nothing; pushCommand() throws it to a caller that fails as a whole
     using namespace TestCommandsHelpers;
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString path = dir.filePath("sub.panda");
     writeSwitchToLed(path);
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QByteArray bytes = file.readAll();
+    file.close();
 
     WorkSpace workspace;
     auto *scene = workspace.scene();
-    auto *ic = new IC();
-    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{ic}, scene));
-    ic->loadFile(path, dir.path());
-    QFile file(path);
-    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
-    file.write("not a circuit");
-    file.close();
-    scene->icRegistry()->invalidate(path);
+    IC *ic = scene->icRegistry()->createEmbeddedIC("sub", bytes, dir.path());
+    QVERIFY(ic);
+    scene->icRegistry()->removeBlob("sub");
     const int count = scene->undoStack()->count();
 
     const auto labelChange = [&](const QString &label) {

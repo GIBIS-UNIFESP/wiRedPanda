@@ -90,17 +90,15 @@ public:
 
     /// Runs \a load with \a files in place of any of them no longer on disk, as a snapshot's restore does: the IC a
     /// snapshot names loads what it had when the snapshot was taken. When \a restoring, a snapshot's restore, the
-    /// circuits \a load reads show or play the default for a picture or a sound that does not load, unreported; a load
-    /// inside one inherits both.
-    static void withCarriedFiles(const Files &files, bool restoring, const std::function<void()> &load);
+    /// circuits \a load reads show or play the default for a picture or a sound that does not load, unreported. When
+    /// \a captured, a restore by an undo, a redo or a rollback, \a files stand in for the files on disk as well, so the
+    /// restore gives back the definition the snapshot captured, not the file as it is now. A load inside one inherits
+    /// all three.
+    static void withCarriedFiles(const Files &files, bool restoring, bool captured, const std::function<void()> &load);
 
     /// Renders the hover preview of \a definition, read from \a contextDir as a load reads it. A definition that no
     /// longer loads renders a null preview.
     static QPixmap renderPreview(const ICDefinition &definition, const QString &contextDir);
-
-    /// Runs \a load with the IC files its snapshot carries standing in for the files on disk, so the restore of an
-    /// undone or redone reload gives back the definition the snapshot captured, not the file as it is now.
-    static void restoreCapturedFiles(const std::function<void()> &load);
 
 private:
     static void loadFileDirectly(IC &ic, const QFileInfo &fileInfo, const QMap<QString, QByteArray> *fileCopies);
