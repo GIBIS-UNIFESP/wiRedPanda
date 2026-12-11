@@ -80,7 +80,10 @@ four IC-preview signals and `openTruthTableRequested` to the session or the cont
 `UpdateCommand`); `ICLoader` reaches `Scene` (for `ICRegistry`'s bytes) and `Application::migrationEnabled`;
 `Connection` reaches `Scene` (antialiasing) and `Application::renderingEnabled`; both code generators reach `Scene`
 (`wirelessTxInputPorts`, `sortByTopology`) and walk each IC's internal elements; `GraphicElement`, `Port` and
-`ElementAppearance` reach `ThemeManager` (which reads `Application` and `Settings`); `ICRenderer` reaches
+`ElementAppearance`, `Connection`, `Node`, `Text` and the six memory-element headers reach `ThemeManager` (which reads
+`Application` and `Settings`; on the branch, plan 3's presentation files `ElementPainter`, `ElementPictures` and
+`PicturePresenters` read the current theme from it too, and §2.3's split is a move of that accessor out of
+`ThemeManager`, based on plan 3's `ThemeAttributes`); `ICRenderer` reaches
 `ICPreviewPopup`, a widget, and `App/Element` holds widgets (`ElementLabel`, `ICPreviewPopup`); `ICRegistry` reaches
 `Scene`, `Commands`, `Simulation`, `SimulationBlocker` and `Application::guardedSlot`; `SimulationBlocker` is used in
 `Commands` (16 times), `ClipboardManager` and `ConnectionManager`; the view is reached from `SceneInteraction`,
@@ -161,7 +164,8 @@ configuration under `build/IncludeCheck/`: owners from the per-target source lis
 `<QGraphicsItem>` is placed as surely as `<QtWidgets/QGraphicsItem>`; each layer's precompiled header held to its
 modules. It extends plan 3's check, which already keeps presentation out of the model, and plan 6's, which keeps the
 runner out of it. A CTest entry runs the check with `cmake -P` on a generated tree with a lower and an upper target
-(twelve cases); a break check per rule: including `Scene.h` from a painter, or `MainWindow.h` from the theme, fails
+(twelve cases; plan 3's `cmake/CheckModelIncludes.cmake` and `TestModelIncludeCheck`, fourteen cases with include chains
+  through unlisted files, are extended, and plan 3 has done the CTest entry and the `.gitignore` exception); a break check per rule: including `Scene.h` from a painter, or `MainWindow.h` from the theme, fails
 naming the file and its owner. `Scripts/update_pch.py`, which writes `pch.h` today, writes each layer's precompiled
 header and the application's (on the branch the application's had fallen 48 headers behind, and 13 headers only
 layers include). The translatable-strings target takes the layers as sources (Qt 6.9's `update_translations` collects
@@ -464,12 +468,14 @@ and 1.5, many tabs, the large fixtures, tours and exercises, right-to-left layou
 | P9.21 | The view-bound tests migrated (§2.14) | 9 |
 | P9.22 | The old view, the layer items, the proxy editor and the scene deleted (§2.14) | 10 |
 | P9.23 | `Element` a plain class; pointers to elements become ids (§2.14) | 10 |
-| P9.28 | The fuzz harnesses moved to the document, session and controller entry points; their regression inputs replayed through them; each harness's run before its slice finishes (§2.9, §2.10) | 8 |
+| P9.30 | Keep a port's `pos()` and `scenePos()` and a wire's `path()`, with their meanings, when ports and wires leave the item tree (§2.14) | 10 |
+| P9.31 | The document's spatial indices independent of a scene rect (§2.9) | 7 |
+| P9.32 | The fuzz harnesses moved to the document, session and controller entry points; their regression inputs replayed through them; each harness's run before its slice finishes (§2.9, §2.10) | 8 |
 | P9.24 | The developer guide and the build documents (§2.15) | 10 |
 | P9.25 | The CPU backend measured against `master` (§2.15) | after |
 | P9.26 | The manual pass (§2.15) | after |
 
-The checks and open questions of §6 are rows too (P9.27 to P9.29).
+The checks and open questions of §6 are rows too (P9.27 to P9.29), and the rows added on the stacked branches: P9.30 and P9.31 (in the steps table above) and P9.32, the harnesses' move.
 
 ## 5. Decisions
 

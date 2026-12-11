@@ -43,8 +43,10 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P9.25 | The CPU backend measured against `master` (§2.15) | todo | | On plan 1's fixtures: a pan, a zoom, a status change, a load's first frames |
 | P9.26 | The manual pass (§2.15) | todo | | |
 | P9.27 | Whether today's `master` still pays Qt's BSP index rebuild after a load (§6) | done | | Answered by P1.23 (2026-10-23: about 40 s in `insertItem`) and P2.38 (2026-10-25: 20.4 s, quadratic in the spanning wires); closed as answered |
-| P9.28 | The fuzz harnesses moved to the document, session and controller entry points; regression inputs replayed through them (§2.9, §2.10) | todo | | Each harness's run before its slice finishes (memory `feedback_fuzz_coverage_rounds`); the regression replay green |
+| P9.32 | The fuzz harnesses moved to the document, session and controller entry points; regression inputs replayed through them (§2.9, §2.10) | todo | | Each harness's run before its slice finishes (memory `feedback_fuzz_coverage_rounds`); the regression replay green |
 | P9.28 | What the user sees new (§6) | todo | | Needs the user: ports and labels above overlapping elements; any redrawn glows |
+| P9.30 | Keep a port's `pos()` and `scenePos()` and a wire's `path()`, with their meanings, when ports and wires leave the item tree | todo | | Plan 1's scene-snapshot, wire-geometry and port-layout goldens read them (plan 1, §3.1 and §9); found 2026-10-22 on `01-characterization` |
+| P9.31 | The document's spatial indices independent of a scene rect (§2.9) | todo | | From plan 2's P2.89, 2026-10-28: `Workspace` starts the scene rect at its view's 640x480 and only the interactive paths widen it, so a circuit MCP builds (or an undo restores) beyond it has Qt's BSP index put every item outside into its border cells; an undo of 8,000 added elements took 330-430 ms against 138 ms with the rect fitted. Fitting the rect after every command walks the circuit each time (4,000 one-element commands 30 s), so plan 2 left it. Test: a circuit built well beyond the view's rect, its bulk removal growing as its add |
 | P9.29 | Whether the listener's events are enough for plan 10's mirror (§6) | todo | | Checked against plan 10's mirror before the listener is final |
 
 ## Log
