@@ -15,7 +15,7 @@ core and the runner, and the application offers it with plan 7.
   `master`'s engine, which the core keeps.
 - **Lands before:** plan 7, which offers temporal mode in the application; then plan 8, whose exporters move onto this
   plan's netlist builder and compare with its core, and which lands before any release that follows this plan's
-  switch; then plan 9, which starts from a `master` holding the core.
+  switch; then plan 9, which starts from `08-export`, a branch that holds the core.
 - **Branch and ledger:** `06-core`, from `05-semantics` once plan 5 has landed, in slices (the plans' rules, §1 and
   §3).
   `LEDGER_06_core.md` has a row for every step, check and open question below.
@@ -30,10 +30,11 @@ core and the runner, and the application offers it with plan 7.
 
 `Simulation` (`App/Simulation/Simulation.cpp`, 693 lines; its header 212) runs a 1 ms timer, whose slot runs the tick
 inside the application's guarded slot: an exception thrown across Qt's dispatch would reach `std::terminate` on macOS,
-while direct callers (BeWavedDolphin's sweep, MCP, tests) still see it. Each element computes in its own
-`updateLogic()` with its state in `ElementSimState`, in the order of the priority walk (`App/Core/Priorities.h`);
+while direct callers (BeWavedDolphin's sweep, MCP, tests) still see it. Each element's logic is a kernel
+in `KernelLogic.{h,cpp}`, its state in `ElementSimState`, and each clock's timing in `ClockTiming.{h,cpp}`, in the order of the priority walk (`App/Core/Priorities.h`);
 feedback settles by up to `kMaxSettleIterations` (10) passes, warning once when they do not converge; each IC instance
-simulates its own internal elements (`ICSimulation`, behind the `SimulationHost` interface). Latches and flip-flops
+simulates its own internal elements (`ICSimulation`, called from `IC::updateLogic()`); the engine reaches the scene
+through `SimulationHost`. Latches and flip-flops
 commit their outputs after the sweep, like SystemVerilog's non-blocking assignments, and sample the values their inputs
 had at their previous evaluation (`m_simLastValue`, `m_simLastJ` and the like), which gives `master` its zero setup
 time. A tick at a fixed point with no input change is skipped, and a structural edit clears the fixed point. After a
@@ -60,15 +61,18 @@ netlist builder; until it lands, the switch leaves them what they read (§2.13).
 
 ### 1.3 Where a status is read as a level
 
-`== Status::Active` appears 74 times in 19 files of `App` and `MCP`. 27 of them go with the old engine at the switch:
-the six memory elements' and the truth table's `updateLogic()` (18), the select decoding of `ElementSimState`, the
-rotary's sweep hook, and the status operations (7), which follow plan 5's rules or go with the Error-first folds. The
+`== Status::Active` appears 74 times in 19 files of `App` and `MCP` (the search also covers `case Status::Active`,
+`!= Status::Inactive` and similar comparisons, taken on the branch the switch is made on). 27 of them go with the old engine at the switch:
+the six memory kernels' and the truth table's kernel (18), the select decoding of `ElementSimState`, the
+rotary's sweep hook, and the status operations (7), which follow plan 5's tag rule (22b799047) and go with the switch. The
 other 47 read what the core will publish: the 7-, 14- and 16-segment displays' painting (8, 15 and 17), the LED's
 colour, the audio output's refresh, MCP's output-value query (2), BeWavedDolphin's restore of the inputs it captured
 (which already puts a non-level back as it was), and both exporters' `highLow` (plan 8's). `defaultValue()` is read by
 both exporters, the element simulation state, the engine and the port; `static_cast<bool>` turns no status into a
 level on `master` (the element editor's casts a number). Under `master`'s rules Unknown is rare once a circuit runs;
-once combinational outputs power on Unknown, it reaches every one of these. On an earlier branch, six such boundaries
+plan 5 made combinational outputs power on Unknown (P5.40), so from `05-semantics` on it already reaches every one of
+these, and slices 1 to 5 of this plan see it. The reads that stay as they are until the switch (MCP's `value`,
+BeWavedDolphin, the exporters until plan 8) are a known gap, recorded in P6.20's notes. On an earlier branch, six such boundaries
 each picked a different wrong answer for the same Unknown (`false`, a raw −1, a clean high, a −1 that broke a column
 count, `1'b0`, and `true` written back into live state); they were found by enumerating `== Status::Active`,
 `static_cast<bool>` and `defaultValue()` across the repository, not one at a time, and the canvas, which had drawn
@@ -80,7 +84,8 @@ Before the branch's core, a spike (`soa_spike` on `spike/gpu-scene`) asked wheth
 flattened a circuit into one status byte per output slot (constants first, so an unconnected input is just a slot
 index), per-node kind, input range and output base, inputs as slot indices, a topological order, and memory staged and
 committed after the sweep, for the fixtures' seven types (switch, clock, LED, And, Or, Xor, D flip-flop), and compared
-every output of every node after every tick with `master`'s engine (non-interactive, so its push ran every tick): no
+every output of every node after every tick with the object engine on `perf/load-hotspots` (LogicNode-based, one-byte
+Status, compiled IC netlists), not `master`'s (non-interactive, so its push ran every tick): no
 mismatch over 500 to 1,000 ticks at 1, 8 and 64 input flips per tick. Both evaluated the whole circuit every tick.
 
 | | clocked, 8,001 nodes | combinational, 20,000 nodes |
@@ -123,13 +128,13 @@ From the registry's elements in ascending id, or from a given list in its order,
 
 - a node per element with outputs: its kind (the descriptor's kernel), delay and truth table; its inputs as slot
   indices, with four constant slots first, so an open input reads its default's constant slot with no branch; the
-  power-on value of every slot (a source's level, a clock HIGH, a combinational output Unknown, memory at its power-on
+  power-on value of every slot (a source's level, a clock at its waveform's level at time 0 (P5.D36), a combinational output Unknown, memory at its power-on
   state); the elements that own the nodes; the successors, inverted from the inputs, deduplicated, in compressed sparse
   rows; a flag per node for an open input whose default is Unknown, decided by the input's own wires, not by the value
   it reads (a gate fed through a junction takes no shortcut);
 - junctions, IC pins and wireless Tx and Rx as aliases, walked to the driving slot; a net with more than one driver
   reads Error and warns once, the warnings sorted; a loop of aliases with no node reads Unknown; wireless labels
-  resolved once per scope (the top level and each IC instance), after the boundaries are mapped;
+  resolved once per scope (the top level and each IC instance), after the boundaries are mapped; an empty label joins no channel, and an Rx with no Tx in its scope reads its input's default and raises W3 once per build, sorted with the others (P5.D34);
 - an unconnected IC input reads the level of the input element it stands for, which the definition holds, and a clock
   pin reads Unknown: the builder reads the level, so the loader no longer copies a live status into the pin (§2.13);
 - each IC definition compiled once, from plan 4's shared definition, into a node range each instance fills, its pins
@@ -268,8 +273,9 @@ A and B, and skip B's first evaluation after A. With the two changes the branch'
   its tests.
 - On the branch, 14 of the 17 mutants of the queue, the snapshots and settle failed the lockstep alone; the others were
   an off-by-one at a cap, which a random transient rarely meets exactly, and the work counters, which the lockstep does
-  not compare, so the caps have unit tests of their own (plan 5's P5.22, on the core too). A strict-clock mutant
-  survived until the walks' short steps landed exactly on the 25 µs grid.
+  not compare, so the caps have unit tests of their own (plan 5's P5.22, on the core too). The 25 µs grid is there so
+  that a slow clock lands exactly on a toggle, which a strict-clock mutant needs (the design's reason, not a measured
+  result; P6.10 breaks the strict clock once and shows the walks fail).
 
 ### 2.10 The reset source, whole
 
@@ -342,13 +348,16 @@ reached into the scene's simulation to restart it).
 One change moves the application onto the core, the old engine running until then:
 
 - **Callers.** Every caller of §1.1 reaches the runner, the tests and the fuzzers included (`initSimulation()` first;
-  `buildConnectionGraph`'s two tests ask the builder); the counts are taken again on `master` when the switch starts.
+  `buildConnectionGraph`'s two tests ask the builder); the counts are taken again on the branch the switch is made on (`06-core`, at the start of slice 6).
   The blockers hold the suspend count. BeWavedDolphin's sweep runs through the runner and the sweep guard instead of
   each element's reset, restore and waveform hooks. Output ports show what the runner publishes, an element's output
   value reads its port, and plan 3's audio service plays from the runner's notifications instead of the visual push.
-- **Deleted:** `Simulation`, `SimulationHost`, `updateLogic()`, `ElementSimState`, `ICSimulation`, the iterative
-  settle, the visual push, the status operations that rank Error first (`statusAnd`, `statusOr`, `statusXor` and their
-  three `*All` forms; no caller is left but their tests, and `statusNot` stays), and the loader's copies of a live
+- **Deleted:** `Simulation`, `SimulationHost`, `updateLogic()`, `ElementSimState`, `ICSimulation`, `KernelLogic.{h,cpp}` (handed on by plan 3's P3.23b)
+  and `ClockTiming.{h,cpp}` (with `ElementSimState`'s kernel state and clock phase; §2.4's kernels are that logic ported
+  onto the netlist), the iterative
+  settle, the visual push, the tag-rule status folds (`statusAnd`, `statusOr`, `statusXor` and their three `*All` forms, the closed
+  forms P6.36 checks; since plan 5's F1 (22b799047) Unknown ranks first and Error only when every deciding input is
+  tagged; the core's kernels take them over, and they are deleted only once KernelLogic's callers are gone; `statusNot` stays), and the loader's copies of a live
   status into an IC's pins, with the tests of that machinery, each rewritten onto the core or deleted by name: a null
   guard in `IC::updateLogic`, a body test that drove a node through its simulation vectors, the rotary's reset in the
   sweep, the element logic error tests, the status operations' tests and the old trace snapshot. The priority walk
@@ -360,15 +369,16 @@ One change moves the application onto the core, the old engine running until the
   Unknown, an unloaded IC and its disconnected input, a D flip-flop's edge with an Unknown input.
 - **Every place a status is read as a level** (§1.3) is decided at once (P6.D10), each told what it does with Unknown
   and Error, its test reading the port's `Status` through plan 1's readers. The 27 reads inside the old engine go with
-  it. Of the 47 that stay, the proposal: the displays and the LED draw a non-level as the canvas draws one, which the
-  user sees before the switch lands (P6.31); the audio plays only on Active; MCP's output-value query reports the
-  status itself; BeWavedDolphin keeps putting a captured non-level back as it was; the exporters' reads are plan 8's,
+  it. Of the 47 that stay: the displays', the LED's and the audio's reads are decided by plan 5 (P5.D37, P5.43a; P5.43b's
+  remaining tests carry over, if open), and the reset source's picture and icon are what the user sees before the switch
+  lands (P6.31); MCP's output-value query already reports the four-state status, and its boolean `value` is an open
+  decision (P6.20); BeWavedDolphin keeps putting a captured non-level back as it was; the exporters' reads are plan 8's,
   and until it lands each keeps `master`'s reading, listed. The search is run again across the repository when the
   switch starts, `static_cast<bool>` and `defaultValue()` included.
 - **`master`'s behaviours, kept or dropped by name**, since an earlier engine rewrite dropped the idle-tick skip as an
   undocumented side effect and made the test of a later idle flush vacuous:
 
-| Behaviour of `master`'s engine | At the switch |
+| Behaviour of the engine at the switch (`05-semantics`) | At the switch |
 |---|---|
 | A tick at a fixed point with no change is skipped | Kept: an empty queue after a drain is the idle signal, and the timer sleeps (§2.11) |
 | Visuals flushed on a later idle tick | Kept: changed slots wait for the next display-rate publication, which a wake brings |
@@ -377,11 +387,16 @@ One change moves the application onto the core, the old engine running until the
 | A pause keeps every clock's phase | Kept: running time accrues only while the timer runs |
 | The timer's slot runs the tick inside the application's guarded slot | Kept: the runner's slot runs inside it (§2.11) |
 | The convergence warning, once | Replaced by the spec's oscillation and budget warnings, once each per build |
+| A clock starts HIGH and its delay shifts the reference unreduced | Dropped: the delay is a phase (P5.D36) |
 | A clock pays owed edges one per tick, so a clock above 500 Hz runs slow | Dropped: every due edge runs at its own time |
 | A clock lagging over five seconds forces itself HIGH and restarts its phase | Dropped: no clock lags |
 | An unlocked clock pays the edges owed since its lock, one per tick | Dropped: an unlock drops the missed edges |
-| Memory samples the previous evaluation's inputs (zero setup time) | Dropped: data changing at an edge reads by plan 5's rules |
-| A non-level input writes Unknown into a memory element's published outputs, which its commit then overwrites, so `updateLogic()` called directly and a running simulation disagree | Dropped: non-levels read both ways, one answer on every path |
+| Memory samples the previous evaluation's inputs (zero setup time) | Already dropped by plan 5 (P5.30): data changing at an edge reads by plan 5's rules |
+| A non-level input writes Unknown into a memory element's published outputs, which its commit then overwrites, so `updateLogic()` called directly and a running simulation disagree | Already dropped by plan 5 (P5.32): non-levels read both ways, one answer on every path |
+| A rebuild keeps each clock's level and phase, and each kept element's outputs | Kept: plan 2's rebuild (P2.25) |
+| A resume after an edit made while paused shifts the clocks | Kept: running time, as plan 2 leaves it (P2.82) |
+| A connected input shows its wire, not its default | Kept: ports show the published slots |
+| The user's Restart starts every clock and output afresh | Kept as a power-on of the core, or dropped, by name: an open decision for the user, with a runner test either way |
 
 - **Goldens:** plan 5's spec traces become the traces, `master`'s frozen ones and the causes file going with the old
   engine's trace test; every other golden that changes (the scene goldens that record a connected IC clock pin's
@@ -390,18 +405,14 @@ One change moves the application onto the core, the old engine running until the
   `Scene::sortByTopology` and `Scene::elements()`, `Scene::wirelessTxInputPorts`, and the Arduino sketch's settle
   bound, which becomes the exporter's own constant of 10, so the generated text is unchanged; plan 8 removes them.
 - **The lock's tooltip** gains the sentence on unlocking: a locked clock, unlocked, shows the level its schedule gives
-  (plan 2 wrote the rest of the tooltip on `master`).
+  (plan 2 wrote the rest of the tooltip, on `02-master-fixes`).
 
 ### 2.14 Fixtures, examples and documentation
 
-- **The counters.** The modulo and up/down counters, which no input brings to a defined state under any power-on rule,
-  gain a reset input through their generators: the modulo counter takes it in its modulo mode only, the up/down counter
-  always, and the loadable counter none (its Load defines its state). Every circuit that embeds them is regenerated in
-  dependency order (on the branch nothing else embedded them, which plan 4's §1.3 says to check in the generators), and
-  their SystemVerilog goldens, trace goldens, scene snapshots, previews and payloads change by this cause.
+- **The counters.** Plan 5 gave the modulo and up/down counters their reset inputs through their generators, with their
+  goldens regenerated (P5.42); this plan does not repeat that. Its check is that the counters' suites run on the core.
 - **The level-1 fixtures.** The SR latch, D latch and D flip-flop suites run on the core unchanged; the gate-built JK's
-  reset helper gains an asynchronous clear, since its reset term stays Unknown from power-on and J and K pulses never
-  leave it.
+  reset helper's asynchronous clear is plan 5's (P5.41), and this plan does not repeat it.
 - **The 4-bit display counter example** gets its J and K wired and a reset source.
 - **Documentation:** the project's `CLAUDE.md` simulation section and the developer guide's chapter on the engine
   describe the core and the runner (the spec stays plan 5's section); the old engine's descriptions go; the release
@@ -466,7 +477,7 @@ large fixtures is answered by patching node ranges, if the measurement shows it.
 | P6.22 | The goldens: the spec's traces, every changed golden named (§2.13) | 6 |
 | P6.23 | What the exporters read, kept until plan 8 (§2.13) | 6 |
 | P6.24 | The lock tooltip's sentence on unlocking (§2.13) | 6 |
-| P6.25 | The counters' reset input, their embedders regenerated; the JK's reset helper (§2.14) | 7 |
+| P6.25 | The counters' and the JK's suites run on the core; their reset inputs are plan 5's, P5.41 and P5.42 (§2.14) | 7 |
 | P6.26 | The 4-bit display counter example (§2.14) | 7 |
 | P6.27 | `CLAUDE.md` and the developer guide on the core and the runner (§2.14) | 7 |
 | P6.28 | The measurement after the plan (§2.16) | after |
