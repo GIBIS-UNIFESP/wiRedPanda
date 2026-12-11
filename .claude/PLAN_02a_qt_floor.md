@@ -34,6 +34,9 @@ translations block:
   drops every string wrapped in `PANDACEPTION()`. Plan 1's translatable-strings target sits behind the same check, as
   `master` sets those options (plan 1's §3.13).
 
+`CMakeLists.txt` also sets `QT_DISABLE_DEPRECATED_BEFORE=0x060200` (line 48), which names the 6.2 floor as the API
+baseline. It is raised to `0x060800` with the floor (QF.1), so the one-number rule holds.
+
 No CI job builds anything older than Ubuntu 24.04's apt Qt, 6.4.2 (§1.6), so nothing checks that 6.2 builds.
 
 ### 1.2 The guards a 6.8 floor makes dead
@@ -91,9 +94,10 @@ export PATH
 ```
 
 Run on the branch in a bare Ubuntu 24.04 container, it cannot build: it installs no Qt Multimedia, which
-`find_package` requires, so configuring fails; it installs no compiler; and where no desktop brought it, Qt Gui's link
-fails for want of `libxkbcommon.so.0`. With the floor it becomes the way users of Ubuntu 22.04 and 24.04 and Debian 12
-build, so it has to work as written.
+`find_package` requires, so configuring fails; its compiler comes only through python3-pip's Recommends; it installs no
+CMake that meets `cmake_minimum_required` (Ubuntu 22.04's apt CMake is 3.22.1, Debian 12's 3.25.1); and where no desktop
+brought it, Qt Gui's link fails for want of `libxkbcommon.so.0`. With the floor it becomes the way users of Ubuntu 22.04
+and 24.04 and Debian 12 build, so it has to work as written.
 
 ### 1.6 CI
 
@@ -136,7 +140,9 @@ linguist tools are found.
 
 - `Common.h` keeps only the 6.3 and later `qCDebug`.
 - `ThemeManager` always connects to `colorSchemeChanged` and reads `colorScheme()`; the palette-lightness guess goes,
-  and the header's and the developer guide's sentences about it. Its three 6.8 blocks run unconditionally.
+  and the header's and the developer guide's sentences about it. The developer guide's "several version-gated
+  workarounds for Qt 6.8/6.9/6.10 differences" (`DEVELOPER_GUIDE.md:428`) becomes false once the guards go; it is
+  rewritten to name only the one 6.9-versus-6.10 workaround that stays. Its three 6.8 blocks run unconditionally.
 - The two colour-scheme tests and the three macOS palette tests no longer skip.
 - `QVERIFY_THROWS` goes from `TestUtils.h`; its 37 uses call `QVERIFY_THROWS_EXCEPTION(exType, expression)` directly,
   and a test file that included `TestUtils.h` only for it drops the include (four did on the branch:
@@ -150,7 +156,9 @@ linguist tools are found.
 - `BUILD.md`: Qt 6.8 or later is in the repositories of "Arch Linux, Gentoo, Manjaro, Debian 13+, Ubuntu 25.04+";
   Debian 12 and Ubuntu 22.04 and 24.04 ship an older Qt and use the aqt recipe; the apt section is headed "Debian 13+
   and Ubuntu 25.04+". The developer guide's apt section takes the same heading and the same sentence, and
-  `CONTRIBUTING.md`'s comment names the same releases and points older ones to `BUILD.md`.
+  `CONTRIBUTING.md`'s comment names the same releases and points older ones to `BUILD.md`. The aqt paragraph of `BUILD.md`
+installs CMake 3.27 or later with `pip install 'cmake>=3.27'`, the apt CMake of Ubuntu 22.04 (3.22.1) and Debian 12
+(3.25.1) being older.
 - Release notes are written at the release, not in this commit; the `.ts` catalogs are untouched, since no
   translatable string changes.
 
@@ -162,13 +170,15 @@ sudo apt-get install build-essential libgl1-mesa-dev libpulse-dev git python3 py
     libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxkbcommon-x11-0 \
     libxrandr2 libwayland-cursor0 libwayland-egl1 -y
 python3 -m venv ~/venv
-~/venv/bin/pip install aqtinstall==3.*
+~/venv/bin/pip install aqtinstall==3.* 'cmake>=3.27'
 ~/venv/bin/aqt install-qt linux desktop 6.9.3 -m qtmultimedia qtimageformats --outputdir ~/Qt
 PATH=~/Qt/6.9.3/gcc_64/bin:$PATH
 export PATH
 ```
 
-It gains a compiler (`build-essential`), Qt Multimedia and Qt Image Formats (as CI installs them), and the libraries
+It names its compiler (`build-essential`) rather than leaving one to python3-pip's Recommends, and installs CMake 3.27 or
+later through the venv, which the distributions' apt CMake (Ubuntu 22.04, Debian 12) do not meet. It gains Qt Multimedia
+and Qt Image Formats (as CI installs them), and the libraries
 that Qt's X11 and Wayland platform plugins and its FFmpeg multimedia backend load at run time, found with `ldd` on the
 plugins; `libxkbcommon-x11-0` brings the `libxkbcommon.so.0` Qt Gui links. `libxcb-xinerama0` goes: no Qt 6 library
 links it. A sentence under the recipe says what the run-time libraries are for, and that a desktop install usually has
@@ -179,7 +189,7 @@ them.
 - `build.yml`: no new build. A comment on the matrix says that the 6.8.3 entries, and the i386 job's Debian 6.8.2,
   build and test the floor `find_package` declares, so a change that drops a 6.8 entry keeps one.
 - `fresh-deps.yml`: the `distro` job runs the apt line on `debian:trixie` and `ubuntu:26.04` (Qt 6.10.2 on the
-  branch), images whose Qt meets the floor. A new `aqt` job runs the recipe verbatim on `ubuntu:24.04`, building in
+  branch), images whose Qt meets the floor. A new `aqt` job runs the recipe verbatim on `ubuntu:24.04` and on `ubuntu:22.04`, building in
   the recipe's own step since its `PATH` line is what makes CMake find that Qt, then checks with `ldd` that the X11
   and Wayland platform plugins and the FFmpeg backend find every library (the build and the offscreen smoke run load
   none of them), then runs the binary headless. The `minimum-cmake` job moves to `debian:trixie`, whose Qt meets the
@@ -205,7 +215,7 @@ green run as well as the push's.
 
 | Row | Step | Slice |
 |---|---|---|
-| QF.1 | CMake: `find_package` asks for 6.8, WebAssembly keeps 6.9; the `lupdate` options and the translatable-strings target unconditional (§2.1) | 1 |
+| QF.1 | CMake: `find_package` asks for 6.8, WebAssembly keeps 6.9; `QT_DISABLE_DEPRECATED_BEFORE` raised to `0x060800` (§1.1); the `lupdate` options and the translatable-strings target unconditional (§2.1) | 1 |
 | QF.2 | The dead guards, with the header's and the developer guide's sentences about them (§2.2) | 1 |
 | QF.3 | The documents, in three languages (§2.3) | 1 |
 | QF.4 | The aqt recipe (§2.4) | 1 |
@@ -229,7 +239,8 @@ user's choice between workable options).
   2026-10-21, once the plans were set to run one at a time.
 - **QF.D3. The aqt recipe is the documented way for older distributions, and CI runs it as written**, with an `ldd`
   check of the plugins it does not load. Basis: tested on the branch in a bare Ubuntu 24.04 container: the recipe as
-  on `master` could not configure, had no compiler and lacked a library Qt Gui links.
+  on `master` could not configure and lacked a library Qt Gui links; its compiler came only through python3-pip's
+  Recommends.
 - **QF.D4. The fresh distro jobs move to images whose Qt meets the floor**: the apt line on Debian trixie and Ubuntu
   26.04, the minimum CMake on Debian trixie. Basis: read (Ubuntu 24.04's apt Qt is 6.4.2); tested on the branch in
   local containers.
@@ -247,7 +258,7 @@ user's choice between workable options).
 |---|---|
 | A user of Ubuntu 22.04 or 24.04, or Debian 12, can no longer build with the apt line | `BUILD.md` names those releases and sends them to the aqt recipe, which CI runs as written |
 | A user on a distribution with Qt 6.7 can no longer build from source | None is maintained (§1.7); the aqt recipe works there too |
-| The recipe rots: a package renamed or dropped | The fresh distro workflow runs it weekly and on every pull request to `master` that changes the documents |
+| The recipe rots: a package renamed or dropped | The fresh distro workflow runs `master`'s copy weekly; the aqt job runs only when started by hand on the pushed branch (QF.5, §4), since a stacked branch has no pull request to trigger it (PLAN_rules §1) |
 | A later change drops CI's last 6.8 build, leaving the floor untested | The matrix's comment names the floor's entries (§2.5) |
 
 ## 8. What other plans take from it
