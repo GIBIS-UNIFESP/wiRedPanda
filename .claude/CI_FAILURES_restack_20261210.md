@@ -236,3 +236,16 @@ with and without a Defender exclusion, and a probe naming what holds a file whos
   runs under load in the first run, 2 in the second). Defender is not the holder: real-time protection is off on the
   runners. When the save failed, Restart Manager listed no process holding the file, and the same replace succeeded at
   its first retry, 11 and 35 ms later. Who holds it for those milliseconds is not established.
+- **The holder, named (run 48716354432, Process Monitor on the runner).** Under the capture every run failed: 40 of 40
+  alone, 160 of 160 under load, each with the save's "Access is denied". All 200 failed replaces
+  (`SetRenameInformationFile` on the temporary file) overlapped a handle on the target held by another thread of the
+  same process. That thread's stack is all in `Qt6Core.dll` from the thread's start: Qt's file watcher, which opens
+  every watched file in a directory, for its attributes alone and sharing deletion, whenever the directory changes.
+  The save's own temporary file makes it change. Restart Manager does list a holder: its self-check found this process
+  holding a probe file. A watcher's open lasts microseconds, so no holder is left to list by the time it looks. Qt 6.12
+  and its development branch replace with `MoveFileEx()`, which Windows refuses while any handle is open on the
+  target. The cause is in our process, so there is no retry. Fixed where the save helper was made, plan 2's P2.109
+  (`c15a6e7f1`): `FileUtils::commitWhenWritten()` renames the written file onto the target with POSIX semantics,
+  which replace a target held with delete sharing. The later branches are rebased onto it. Checked on Linux; on
+  Windows it waits for the diagnostic branch's run: TestFileUtils, TestICRegistry under the capture, and the test
+  failing with the POSIX semantics removed.
