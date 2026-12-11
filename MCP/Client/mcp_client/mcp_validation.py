@@ -9,6 +9,9 @@ testing including response validation, element verification, and assertion helpe
 from typing import TYPE_CHECKING, Any, cast
 
 from beartype import beartype
+from pydantic import ValidationError
+
+from protocol import OutputStatus, OutputValueResult, expected_status
 
 # Import for runtime use
 from .mcp_infrastructure import MCPInfrastructure
@@ -126,28 +129,32 @@ class MCPValidation:
             return False
 
     @beartype
-    async def verify_output_value(self, element_id: int, expected_value: bool, test_name: str) -> bool:
-        """Verify output value matches expected value"""
+    async def read_output_status(self, element_id: int, test_name: str, port: int = 0) -> OutputStatus | None:
+        """The four-state status of an element's port, or None, with the failure recorded, when the read fails"""
+        params: dict[str, Any] = {"element_id": element_id}
+        if port:
+            params["port"] = port
+        resp = await self.infrastructure.send_command("get_output_value", params)
+        if not await self.assert_success(resp, f"{test_name} - get output value"):
+            return None
         try:
-            resp = await self.infrastructure.send_command("get_output_value", {"element_id": element_id})
-            if not await self.assert_success(resp, f"{test_name} - get output value"):
-                return False
+            return OutputValueResult.model_validate(resp.result).status
+        except ValidationError as e:
+            print(f"❌ {test_name}: Output value result malformed: {e}")
+            self.test_results.errors.append(f"{test_name}: Output value result malformed - {e}")
+            return None
 
-            result = await self.get_response_result(resp)
-            if not result:
-                return False
-
-            actual_value = result.get("value")
-            if actual_value == expected_value:
-                self.infrastructure.output.success(f"✅ {test_name}: Output value correct ({actual_value})")
-                return True
-
-            print(f"❌ {test_name}: Expected {expected_value}, got {actual_value}")
-            self.test_results.errors.append(
-                f"{test_name}: Value mismatch - expected {expected_value}, got {actual_value}"
-            )
+    @beartype
+    async def verify_output_value(self, element_id: int, expected: bool | str, test_name: str) -> bool:
+        """Verify an output's status: a bool expects that level, a string names a status (`unknown`, `error`)"""
+        expected_name = expected_status(expected)
+        actual = await self.read_output_status(element_id, test_name)
+        if actual is None:
             return False
-        except (ValueError, KeyError, AttributeError, TypeError) as e:
-            print(f"❌ {test_name}: Value verification failed: {e}")
-            self.test_results.errors.append(f"{test_name}: Value verification error - {e}")
-            return False
+        if actual == expected_name:
+            self.infrastructure.output.success(f"✅ {test_name}: Output status correct ({actual})")
+            return True
+
+        print(f"❌ {test_name}: Expected {expected_name}, got {actual}")
+        self.test_results.errors.append(f"{test_name}: Status mismatch - expected {expected_name}, got {actual}")
+        return False

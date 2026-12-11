@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING, Any
 
 from beartype import beartype
 
+from protocol import expected_status
+
 if TYPE_CHECKING:
     from .mcp_infrastructure import MCPInfrastructure
     from .mcp_validation import MCPValidation
@@ -184,16 +186,14 @@ class MCPCircuitBuilder:
         for j, output_id in enumerate(outputs):
             if j >= len(expected_outputs):
                 continue
-            resp = await self.infrastructure.send_command("get_output_value", {"element_id": output_id})
-            if not (resp.success and resp.result):
-                print(f"❌ {prefix}Failed to get output {j}")
+            expected = expected_status(expected_outputs[j])
+            actual = await self.validation.read_output_status(output_id, f"{prefix}output{j}")
+            if actual is None:
                 passed = False
                 continue
-            actual_value = resp.result.get("value")
-            expected_value = expected_outputs[j]
-            if actual_value != expected_value:
-                print(f"❌ {prefix}output{j} expected {expected_value}, got {actual_value}")
+            if actual != expected:
+                print(f"❌ {prefix}output{j} expected {expected}, got {actual}")
                 passed = False
             else:
-                self.infrastructure.output.success(f"✅ {prefix}output{j}={actual_value}")
+                self.infrastructure.output.success(f"✅ {prefix}output{j}={actual}")
         return passed

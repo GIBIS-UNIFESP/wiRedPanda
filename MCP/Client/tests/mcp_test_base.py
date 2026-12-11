@@ -19,6 +19,7 @@ from beartype import beartype
 
 from mcp_client.mcp_models import MCPResponse
 from mcp_client.mcp_runner import MCPTestRunner
+from protocol import OutputStatus
 
 # Add parent directory to path for imports
 sys.path.insert(0, "..")
@@ -99,9 +100,13 @@ class MCPTestBase(ABC):
         """Create a circuit from specification and return element ID mapping"""
         return await self._runner.create_circuit_from_spec(circuit_spec)
 
-    async def verify_output_value(self, element_id: int, expected_value: bool, test_name: str) -> bool:
-        """Verify output element has expected value"""
-        return await self._runner.verify_output_value(element_id, expected_value, test_name)
+    async def verify_output_value(self, element_id: int, expected: bool | str, test_name: str) -> bool:
+        """Verify an output's status: a bool expects that level, a string names a status (`unknown`, `error`)"""
+        return await self._runner.verify_output_value(element_id, expected, test_name)
+
+    async def read_output_status(self, element_id: int, test_name: str, port: int = 0) -> OutputStatus | None:
+        """The four-state status of an element's port, or None, with the failure recorded, when the read fails"""
+        return await self._runner.read_output_status(element_id, test_name, port)
 
     def set_test_context(self, test_name: str) -> None:
         """Set test context for image export"""

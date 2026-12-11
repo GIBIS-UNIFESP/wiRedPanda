@@ -685,13 +685,12 @@ QJsonObject ElementHandler::handleGetOutputValue(const QJsonObject &params, cons
 
     auto *inputElement = dynamic_cast<GraphicElementInput *>(element);
     if (inputElement) {
-        // An input's own state, which drives its port once the simulation runs
+        // An input's own state, which drives its port once the simulation runs. The result is the port's four-state
+        // status alone: a boolean would read Unknown and Error as low
         if (!validatePortRange(element, portIndex, true, "port", errorMsg)) {
             return createErrorResponse(errorMsg, requestId, JsonRpcError::ValidationError);
         }
-        const bool on = inputElement->isOn(portIndex);
-        result["value"] = on;
-        result["status"] = statusName(on ? Status::Active : Status::Inactive);
+        result["status"] = statusName(inputElement->isOn(portIndex) ? Status::Active : Status::Inactive);
     } else {
         ElementGroup group = element->elementGroup();
 
@@ -700,14 +699,12 @@ QJsonObject ElementHandler::handleGetOutputValue(const QJsonObject &params, cons
                 return createErrorResponse(errorMsg, requestId, JsonRpcError::ValidationError);
             }
             InputPort *inPort = element->inputPort(portIndex);
-            result["value"] = inPort ? (inPort->status() == Status::Active) : false;
             result["status"] = statusName(inPort ? inPort->status() : Status::Unknown);
         } else {
             if (!validatePortRange(element, portIndex, true, "port", errorMsg)) {
                 return createErrorResponse(errorMsg, requestId, JsonRpcError::ValidationError);
             }
             OutputPort *outPort = element->outputPort(portIndex);
-            result["value"] = outPort ? (outPort->status() == Status::Active) : false;
             result["status"] = statusName(outPort ? outPort->status() : Status::Unknown);
         }
     }

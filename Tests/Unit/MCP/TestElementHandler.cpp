@@ -458,20 +458,18 @@ void TestElementHandler::testGetOutputValueReportsFourStateStatus()
 
     element->outputPort(0)->setStatus(Status::Active);
     QCOMPARE(statusFor(0)["status"].toString(), QStringLiteral("high"));
-    QCOMPARE(statusFor(0)["value"].toBool(), true);
 
     element->outputPort(0)->setStatus(Status::Inactive);
     QCOMPARE(statusFor(0)["status"].toString(), QStringLiteral("low"));
 
-    // The cases `value` alone cannot express: both report false, indistinguishable from a
-    // genuine logic low.
     element->outputPort(0)->setStatus(Status::Unknown);
     QCOMPARE(statusFor(0)["status"].toString(), QStringLiteral("unknown"));
-    QCOMPARE(statusFor(0)["value"].toBool(), false);
 
     element->outputPort(0)->setStatus(Status::Error);
     QCOMPARE(statusFor(0)["status"].toString(), QStringLiteral("error"));
-    QCOMPARE(statusFor(0)["value"].toBool(), false);
+
+    // The status is the whole result: no boolean beside it to read Unknown and Error as low
+    QCOMPARE(statusFor(0).keys(), QStringList{QStringLiteral("status")});
 }
 
 void TestElementHandler::testHandleSetElementPropertiesChangesLabel()
@@ -988,7 +986,7 @@ void TestElementHandler::testHandleGetOutputValueReturnsInputElementValue()
 
     const QJsonObject response = handler.handleCommand("get_output_value", {{"element_id", id}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
-    QCOMPARE(response["result"].toObject()["value"].toBool(), true);
+    QCOMPARE(response["result"].toObject()["status"].toString(), QStringLiteral("high"));
 }
 
 void TestElementHandler::testHandleGetOutputValueOfAnInputReportsEachPortsStatus()
@@ -1014,7 +1012,6 @@ void TestElementHandler::testHandleGetOutputValueOfAnInputReportsEachPortsStatus
     inputSwitch->setOn(true);
     response = read(switchId, 0);
     QCOMPARE(response["result"].toObject()["status"].toString(), QStringLiteral("high"));
-    QCOMPARE(response["result"].toObject()["value"].toBool(), true);
 
     // A rotary is on at one port only: each port reads its own state
     const int rotaryId = createElement(handler, "InputRotary");
@@ -1037,9 +1034,10 @@ void TestElementHandler::testHandleGetOutputValueReturnsGenericElementValue()
     ElementHandler handler(&window, nullptr);
     const int id = createElement(handler, "And"); // generic (non-input, non-Output-group) element
 
+    // An And with no inputs drives Unknown, which a boolean would have read as low
     const QJsonObject response = handler.handleCommand("get_output_value", {{"element_id", id}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
-    QVERIFY(response["result"].toObject().contains("value"));
+    QCOMPARE(response["result"].toObject(), (QJsonObject{{"status", "unknown"}}));
 }
 
 void TestElementHandler::testHandleGetOutputValueReturnsOutputGroupValue()
@@ -1050,7 +1048,7 @@ void TestElementHandler::testHandleGetOutputValueReturnsOutputGroupValue()
 
     const QJsonObject response = handler.handleCommand("get_output_value", {{"element_id", id}, {"port", 0}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
-    QVERIFY(response["result"].toObject().contains("value"));
+    QCOMPARE(response["result"].toObject().keys(), QStringList{QStringLiteral("status")});
 }
 
 void TestElementHandler::testHandleGetOutputValueRejectsInvalidPort()
