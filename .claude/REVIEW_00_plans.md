@@ -2532,3 +2532,45 @@ Read at 00-plans: PLAN_rules.md in full; every plan's header (Depends on / Lands
 ### XFWD
 
 I read every forward plan and ledger (06, 07, 08, 09, 09a, 10) at 00-plans and at 05-semantics, and diffed the two versions. They are nearly the same; the changes are plan 6's P6.33–P6.37 with W1/W2, plan 8's P8.4 wording, and the Depends-on lines. I also read the hand-off sections and open rows of plans 1, 2, 2a, 2b, 2c, 3, 4 and 5 (§7/§9/§11 and their ledgers), and PLAN_rules. I checked the forward plans' premises against the code with git grep/show on 00-plans, 05-semantics and gpu-canvas: StatusOps' folds; KernelLogic, ElementSimState, ICSimulation and updateLogic; the `== Status::Active` reads (74 down to 17); the Element rename; BodyMeasure/BodyShape and installPresenters; Scene's signals and the elementChanged funnel; DragPreview and m_dragGhost; the build.yml Qt matrix; exporter identifiers; the counters' reset inputs and the JK async clear; the TestUtils warm-up; EXCEPTION_INVENTORY EB.5 and EB.13; the set_input_value schema; the example count; item type ids; the port-glyph commits; profile_probe.sh; the IC nesting cap; the buildConnectionGraph and initSimulation counts. These hand-offs were received correctly: P2.89→P9.31, P2.38/P1.23→P9.27, P4.9→P6.29, P4.11→P8.15, P5.27→P6.15, P5.24/P5.18→P6.14, P5.33→P6.33, P5.40a→P8.4, plan 5's plan-7 lessons→plan 7 §2.7, P3.D11→P9.7, plan 3's delay→P6.2/P7.1, and plan 4's preview, registry and bulk test→plan 9. No builds or runs. Not checked: every sentence of plan 10's GPU design against Qt 6.12 APIs, and the 9a prototype commits other than the glyph one.
+
+## Dispositions
+
+The user chose "all live" as the fix scope, so the 155 live findings (101 confirmed, 54 partly) are
+fixed in the docs on `00-plans`, one fix commit per plan. Every finding of a unit sits in that unit's commit below. The
+commits are unchanged by the restack, which replayed the stack above `2de84c610`.
+
+| Unit | Live findings | Fixed in |
+|---|---|---|
+| P01 | 8 | `23a8cf2a7` |
+| P02 | 11 | `ead21dfde` |
+| P02a | 6 | `e260e46b8` |
+| P03 | 5 | `c4c860b93` |
+| P04 | 10 | `c654bd844` |
+| P05 | 9 | `06db85ac0` |
+| P06 | 17 | `266aa3cad` |
+| P07 | 10 | `7a9d768d4` |
+| P08 | 17 | `16675de67` |
+| P09a | 9 | `e7f620db7` |
+| P09 | 15 | `e7f620db7`, `fb52f7285`, `2de84c610` |
+| P10 | 14 | `1f7428e94` |
+| RULES | 4 | `1f7428e94` |
+| XOWN | 5 | the plan commits its `Fix` names |
+| XFWD | 15 | the plan commits its `Fix` names |
+
+Not fixed by these commits:
+
+- **Fixed later on the stack (30 at the tip):** already fixed by a later stack commit, as the tip column says.
+- **Superseded (9 at the tip):** the stack's later text replaced the passage the finding quotes.
+- **Refuted (13):** the verifier's refutation stands; no change made.
+- **Open decisions, not fixed here:** P06-20 (MCP's `value` for a delay, a decision of its own), P5.42d and the P8.D1
+  unseeding package (both in their plans' decision lists), and the open rows listed in each ledger.
+
+Judgment calls, recorded so a reader can redirect them:
+
+- P1 P1.D7 and P1.D8: the stack's wording replaced the review's proposed text.
+- RULES-2: the user's words of 2026-10-30 and 2026-10-31 kept, not the review's.
+- Keyboard zoom anchoring: kept as code-verified (`AnchorUnderMouse`, `App/Scene/GraphicsView.cpp:40`).
+- P9.27 marked done with the evidence of P1.23 and P2.38.
+- P06-1 covered by the P6.6 note on P5.D36's phase rule.
+
+This record names the plan commit for each finding. It does not re-check each finding against its commit's diff.
