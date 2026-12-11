@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include <QCoreApplication>
@@ -97,6 +98,21 @@ void ICRegistry::watchAbsent(const QString &filePath)
     }
 }
 
+const QByteArray &ICRegistry::takenFileBytes(const QString &filePath)
+{
+    const auto untaken = m_untaken.constFind(filePath);
+    return (untaken != m_untaken.constEnd()) ? untaken.value() : cachedFileBytes(filePath);
+}
+
+void ICRegistry::takeFilesRead(const QMap<QString, QByteArray> &filesRead)
+{
+    for (auto it = filesRead.cbegin(); it != filesRead.cend(); ++it) {
+        if (m_untaken.contains(it.key()) && (it.value() == cachedFileBytes(it.key()))) {
+            m_untaken.remove(it.key());
+        }
+    }
+}
+
 QList<Element *> ICRegistry::findICsByFile(const QString &fileName) const
 {
     const QFileInfo target(fileName);
@@ -153,14 +169,25 @@ void ICRegistry::onFileChanged(const QString &filePath)
 
         // The change is real, so the cache gives up the reported file's bytes even when only the files nesting it reload:
         // it then holds what the instances read, and a later report of these bytes, or a change back, is told apart
+        const auto previous = m_fileCache.constFind(filePath);
+        const std::optional<QByteArray> taken = (previous != m_fileCache.constEnd())
+                                                    ? std::optional<QByteArray>(previous.value()) : std::nullopt;
         invalidate(filePath);
         const auto recache = qScopeGuard([this, &filePath] {
             if (QFileInfo::exists(filePath)) {
                 watchFile(filePath);
             }
         });
+        bool tookIt = false;
         for (const auto &file : filesToReload(filePath)) {
-            reloadFile(file);
+            tookIt = reloadFile(file) || tookIt;
+        }
+
+        // A change no instance took leaves the bytes the document took before it, which its copy's hash keeps
+        if (tookIt) {
+            m_untaken.remove(filePath);
+        } else if (taken && !m_untaken.contains(filePath)) {
+            m_untaken.insert(filePath, *taken);
         }
     });
 }
@@ -199,7 +226,7 @@ QByteArray ICRegistry::savedHashOfGoneFile(const QString &filePath) const
     return m_goneFileHashes.value(QFileInfo(filePath).absoluteFilePath());
 }
 
-void ICRegistry::reloadFile(const QString &filePath)
+bool ICRegistry::reloadFile(const QString &filePath)
 {
     // Forget the file's cached bytes, so the next read is from disk
     invalidate(filePath);
@@ -222,7 +249,7 @@ void ICRegistry::reloadFile(const QString &filePath)
     const auto targets = findICsByFile(filePath);
     if (targets.isEmpty()) {
         emit definitionChanged(filePath);
-        return;
+        return false;
     }
 
     // Capture pre-reload state so the undo command can restore both the
@@ -256,7 +283,10 @@ void ICRegistry::reloadFile(const QString &filePath)
         }
     }
 
+    // The instances took the file's change
+    m_untaken.remove(filePath);
     emit definitionChanged(filePath);
+    return true;
 }
 
 void ICRegistry::reloadChangedFileCopies(const QMap<QString, QByteArray> &copies, const QString &contextDir)

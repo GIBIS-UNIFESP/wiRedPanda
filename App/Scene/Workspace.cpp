@@ -50,11 +50,11 @@ bool isReadOnlyFailure(QFileDevice::FileError error)
 }
 
 /// Returns the copy of \a bytes, the definition of the file \a file, for the document. The hash is the file's as the
-/// registry last read it, so a file changed since the read shows as changed on open. A file gone since the document
-/// opened keeps the hash it was saved with, so the save writes back what the document held.
+/// document last took it, so a file changed since, a change no instance took included, shows as changed on open. A file
+/// gone since the document opened keeps the hash it was saved with, so the save writes back what the document held.
 QByteArray copyOf(Scene &scene, const QString &file, const QByteArray &bytes)
 {
-    const QByteArray &read = scene.icRegistry()->cachedFileBytes(file);
+    const QByteArray &read = scene.icRegistry()->takenFileBytes(file);
     const QByteArray hash = read.isEmpty() ? scene.icRegistry()->savedHashOfGoneFile(file) : ICLoader::fileHash(read);
     return ICLoader::packFileCopy(hash, bytes);
 }
