@@ -218,12 +218,14 @@ session state, not saved. Without an output device the parameters still change a
 input.
 
 **Simulation state beyond outputs.** D and T flip-flops: the last clock and last value; JK: the last clock, J and K; SR:
-the last clock, S and R; the IC recurses into its internal elements; every other type: its outputs.
+the last clock, S and R; the rotary's position (its saved `currentPort`, which `resetSimState()` sets to 0 and
+`restoreSimState()` re-derives from the restored outputs; BeWavedDolphin's waveform simulator calls both); the IC
+recurses into its internal elements; every other type: its outputs.
 
 **The IC instance** holds its definition's reference (`m_file`, `m_blobName`); the blob bytes last loaded, which skip a
 rebuild when unchanged; its own copies of the internal elements, wires and boundary ports, built per instance, with
 their sorted order, boundary inputs and a feedback flag for its own simulation; a preview picture rendered at load; and
-port counts set by the loader to the definition's. After plans 3, 4 and 6, every one of these is the reference,
+port counts set by the loader to the definition's. After plans 3, 4, 6 and 8 (whose last step, P8.15, deletes the internal elements), every one of these is the reference,
 derived from the shared definition, or simulation state in the core, so the IC needs no subclass then.
 
 **Dead or unused:** `hasAudio` (MCP's audio branch, the `Audio` property type and the editor's tone box with its eight
@@ -306,7 +308,8 @@ help event over an element, under a tooltip item and over empty space.
 - A `ParamSpec` per parameter: an id, the default, the file key (none for a transient parameter), an accept rule (the
   old setter's), whether it is offered, and a range. A `Parameters` store with `param<T>()` and `setParam()`, which
   reports a saved parameter's change as one Parameter change and a transient one's as none; a type reacts in
-  `parameterChanged()`. Moved into it: the input level and lock, the rotary position, the clock's frequency and delay,
+  `parameterChanged()`. The rotary's position, written by a simulation reset or restore (§2.5), is a saved parameter, so
+  it reports one Parameter change, as any saved parameter's change does. Moved into it: the input level and lock, the rotary position, the clock's frequency and delay,
   LED and display colours, the buzzer's frequency and volume, the audio box's file and volume, the node's mode and the
   truth table's bits. Accessors become non-virtual; the `has*` flags come from the schema (the LED offers its colour
   with one input only).
@@ -480,7 +483,7 @@ frequencies and volumes, an audio box with its file, mute per tab.
   the base's parameter accessors go last. Shared helpers in `Tests/Common` move first, and every deletion is checked by
   the compiler, never a silent no-op.
 - The IC keeps its subclass through this plan: its internal elements and its own serialization go with plans 4, 6 and
-  8 (§8).
+  8 (§9).
 
 ### 3.16 The model never includes presentation
 
@@ -548,8 +551,8 @@ user's choice between workable options).
   kernel, strings, help text, flags, operations, serialization); typed parameters checked against the schema; an `IC`
   subclass only while its internal elements exist. Basis: tested on the branch (the payload goldens unchanged; the
   schema test's 102 cases); the user's ruling, 2026-10-03/04.
-- **P3.D2. `GraphicElement` renamed `Element`, with its family, by compiler-checked mechanical renames, one commit
-  each,** keeping the translation contexts and the `GraphicElements/` directory. Basis: tested by the compiler on the
+- **P3.D2. `GraphicElement` renamed `Element`, with its family, by one compiler-checked mechanical rename commit for the family (the descriptor's rename, P3.8, is a commit of its own),**
+  keeping the translation contexts and the `GraphicElements/` directory. Basis: tested by the compiler on the
   branch; the user's ruling, 2026-10-03/04.
 - **P3.D3. The model declares what it needs from presentation and never links it** (measuring, shaping and painting a
   body; the picture library), and an include check enforces the direction from the change that adds presentation,
@@ -623,7 +626,7 @@ writes its own on `master`. A hash is the branch's, kept read-only.
 | Step | Commits on the branch |
 |---|---|
 | The type catalogue | `.claude/TYPES_gpu_canvas.md` on the branch |
-| Body goldens | `c35e219b1` |
+| Body goldens | `dee119607`, on the comparison helper that `c35e219b1` moved into `TestUtils` |
 | The rename | `300df2b6e` |
 | Port attributes | `b2a3f77f1`, `a1adb7eeb`, `d5c3cb6b0`, `e809bd4a5`, `605f54098`, `c02bd0be3`, `33dfd89fb`, `19a4307e2` |
 | Source names | `06faed468`, `868758dc4`, `83f127181`, `e187dad16` |
