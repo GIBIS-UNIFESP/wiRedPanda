@@ -55,7 +55,8 @@ item registry keeps, instead of a sort of the circuit.
 ### 3.1 Scene snapshot
 
 Every circuit in `Examples`, the IC components, `Tests/Fixtures` and the perf fixtures is loaded and dumped: elements by
-id, each port with its position in the element and in the scene, and the wires reached through their ports. The dump
+id, each port with its name, default status, required flag and live status, its position in the element and in the
+scene, and the wires reached through their ports. The dump
 does not use the `QGraphicsItem` API of ports and wires, so it survives plan 9 taking them out of the item tree. The
 picture each element shows is recorded by size, source and whether an oriented variant replaces the base picture, not
 by pixels (P1.D2). A second test fails on a golden whose circuit is gone.
@@ -111,7 +112,8 @@ drop events to the scene. Paste goes through the system clipboard, so every test
 CTest's `clipboard` resource lock.
 
 This golden pins two `master` defects as they are, for plan 2: `portAt()` returns the port drawn below another, since
-Qt's `items()` lists in ascending stacking order, and `itemAt()` does the same. With overlapping elements a press goes
+the scene's own `items()` overloads (`Scene.h:184-188`) default to `Qt::AscendingOrder`, unlike Qt's, and `portAt()` and
+`itemAt()` take the first match from them. With overlapping elements a press goes
 through Qt to the top one while the scene's lookup answers the bottom one, so a drag of the top element snapshots the
 bottom one and pushes no move command: the move cannot be undone.
 
@@ -169,11 +171,12 @@ paste through the real gestures. The zoom ladder in both directions, zoom to fit
 zoom's recentring, and the scroll position, with its rounding, in every row.
 
 The wheel zoom is a `master` defect the golden pins as it is, for plan 2. In `GraphicsView::wheelEvent`, `zoomIn()`
-calls `scale()`, which pivots about the view's centre (`AnchorUnderMouse` applies only to Qt's own wheel handler, which
-`wheelEvent` replaces), and `centerOn()` then puts the post-zoom point under the cursor at the viewport's centre instead
-of under the cursor. Measured: the scene point under the cursor moved from (-192, -142) to (-307.2, -227.2), where the
-centre that keeps it is (32, 26); the scroll clamp at the scene rect makes the error larger near the edges. Keyboard
-zoom pivots on the centre and is not part of the defect.
+calls `scale()`, which goes through `setTransform()`: that applies `AnchorUnderMouse` when the view is under the mouse,
+and otherwise pivots about the last centre. The defect is the `centerOn()` after it, which puts the post-zoom point
+under the cursor at the viewport's centre instead of under the cursor. Measured, with the view not under the mouse: the
+scene point under the cursor moved from (-192, -142) to (-307.2, -227.2), where the centre that keeps it is (32, 26);
+the scroll clamp at the scene rect makes the error larger near the edges. Keyboard zoom anchors on the cursor when the
+mouse is over the view and is not part of the defect.
 
 ### 3.10 IC previews
 
@@ -349,15 +352,18 @@ user's choice between workable options).
   outside the repository in the format `master` writes. Basis: tested on the branch (byte-identical files from the
   debug and the release builds); the user's ruling of 2026-10-04.
 - **P1.D4. The registry keeps the element count.** The one production change of plan 1 (§4.1), since without it the
-  generator takes hours. Basis: measured on the branch (7 s against 292 s for 6,000 elements).
+  generator takes hours. Basis: measured on gpu-canvas (7 s against 292 s for 6,000 elements). The per-command cost on
+  `master` is not measured: P1.2 measures it with and without the count before the count lands.
 - **P1.D5. The test readers return what a port holds** (§4.4). They have to exist before any change can turn a 0 into
   Unknown. Basis: read on `master` (99 test files call the readers); the user's rulings of 2026-10-20 (the readers) and
   2026-10-21 (in plan 1).
 - **P1.D6. `master`'s defects are pinned as they are.** A golden that shows a defect pins `master`'s behaviour, and
   plan 2's fix changes the golden, naming the cause: the hit test's answer of the bottom item, the wheel zoom, the
   AudioBox's audio file, the lowercase trigger key, the appearance Mux, Demux and the truth table offer but never draw,
-  and translated names in generated code. Basis: the user's rulings of 2026-10-21 that every defect verified on
-  `master` is plan 2's, and that the plans run one at a time, plan 2 starting once plan 1 has landed.
+  translated names in generated code, the IC's turn about a different centre before and after its load (§3.3), the
+  restored element's stacking (§3.8), and the SR and T defaults (P1.4, P1.6, P1.13). Basis: the user's rulings of
+  2026-10-21 that every defect verified on `master` is plan 2's, and that the plans run one at a time, plan 2 starting
+  once plan 1 has landed.
 
 ## 7. Risks
 
@@ -384,8 +390,9 @@ user's choice between workable options).
 
 ## 9. What other plans take from plan 1
 
-- **Plan 2:** each fix's golden diff, named; the defects §3.4, §3.9, §3.11 and §3.12 pin as they are; expectations the
-  test readers turn from 0 to a non-level where `master` is wrong.
+- **Plan 2:** each fix's golden diff, named; the defects §3.3, §3.4, §3.8, §3.9, §3.11 and §3.12 pin as they are, and
+  the SR and T defaults (P1.4, P1.6, P1.13); expectations the test readers turn from 0 to a non-level where `master` is
+  wrong.
 - **Plan 3:** the scene snapshot, port layout, labels, editor and MCP goldens through the rebuild of the element types;
   the payload goldens for byte-identical files. Plan 3's own body goldens are its own.
 - **Plan 4:** the payload goldens, where a format change shows first; the IC previews.
@@ -393,6 +400,8 @@ user's choice between workable options).
 - **Plan 6:** the traces at the switch; the probe for the performance measured after it lands.
 - **Plan 8:** the generated-code goldens.
 - **Plan 9:** the pointer, wire-geometry, stacking, view and wire-pixel goldens, run on the old and the new view.
+- **Plan 9a (the model-cost round):** the perf fixtures and the probe harness, to which it adds its selection, move,
+  clock and wire-drag phases; the payload, pointer, wire-geometry and wire-pixel goldens its optimisations keep.
 - **Plan 10:** the wire-pixel goldens as the CPU reference its parity renders compare with.
 
 ## 10. The branch's goldens, as evidence
@@ -407,7 +416,7 @@ there.
 | Wire geometry after an edit | `TestSceneSnapshot` | `WireGeometry/` 84 (per fixture and edit: wires, and the edited element's ports) | 29 KB |
 | Port layout | `TestPortLayoutSnapshot` | one file | 2.8 MB |
 | Hit grid, the Error wire's width, gestures | `TestPointerSnapshot` | `PointerSnapshot/` 7 (6 fixtures, the Error wire) | 68 KB |
-| Simulation traces | `TestSimulationTraceSnapshot` | 82 (one per element type in one file, 73 components, 6 fixtures, 2 perf) | 361 KB |
+| Simulation traces | `TestSimulationCoreTraces` (through `Tests/Common/SimulationTrace.cpp`) | 82 (one per element type in one file, 73 components, 6 fixtures, 2 perf) | 361 KB |
 | Labels | `TestLabelSnapshot` | one file | 24 KB |
 | Wire pixels, stacking, one IC preview's pixels | `TestWirePixelSnapshot` | `WirePixelSnapshot/` 20 (synthetic at scales 5 to 100 and the 2,000-element circuit at 5, 25 and 100, each with and without antialiasing; the stacking render; the undo order), `StackOrder/` 27 | 352 KB |
 | View behaviours | `TestGraphicsView` | one file | 2 KB |
