@@ -246,9 +246,11 @@ with and without a Defender exclusion, and a probe naming what holds a file whos
   and its development branch replace with `MoveFileEx()`, which Windows refuses while any handle is open on the
   target. The cause is in our process, so there is no retry. Fixed where the save helper was made, plan 2's P2.109
   (`c15a6e7f1`): `FileUtils::commitWhenWritten()` renames the written file onto the target with POSIX semantics,
-  which replace a target held with delete sharing. The later branches are rebased onto it. Checked on Linux; on
-  Windows it waits for the diagnostic branch's run: TestFileUtils, TestICRegistry under the capture, and the test
-  failing with the POSIX semantics removed.
+  which replace a target held with delete sharing. The later branches are rebased onto it. Checked on Linux, and on
+  Windows by run 48864376355 on the diagnostic branch (`5534e6e1a`): TestFileUtils 13 of 13 with two skipped; the
+  test that the watcher holds fails with "Access is denied" with the POSIX rename removed, the control; TestICRegistry
+  0 of 40 runs alone and 0 of 160 under the capture (before the fix, 2 of 40 and 12 of 40 alone, 27 of 80 and 28 of
+  80 under load). P2.109 is done (`56780e4ae`).
 - **The Windows runs of that fix (48857127838, 48859460551).** The rename succeeded, but the target could not be opened
   afterwards: Qt's temporary file engine keeps its handle, opened without sharing, through `close()`, and releases it
   only in `renameOverwrite()`, which the fix replaces. Closing the descriptor by hand fixed the open, but Qt's
