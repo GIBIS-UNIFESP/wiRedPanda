@@ -395,6 +395,22 @@ The command now records the blob when the name is in use, and its undo restores 
 there was none. Callers pick a free name, so this is reached only by a caller that does not. Shown to fail:
 `TestICInline::testRegisterBlobCommandOverAnExistingNameKeepsIt`, with the name gone after the undo.
 
+### 2.35 `get_output_value` answers a boolean that reads Unknown and Error as low
+
+`224a2bb29` gave `get_output_value` a four-state `status` and kept `value`, a boolean true only for high, which the
+schema calls a "lossy convenience". Every output check in the MCP client read `value`: the truth-table and state-table
+helper, `verify_output_value`, and the reads in the topology, sequential and waveform tests and the example. Most also
+took a failed read as `False`. So a check that expects a low passes on an output that is Unknown or Error, or that
+could not be read. A gate with no inputs drives Unknown, and an oscillating region is made Unknown, so these are reached.
+Fix: the result is `status` alone, the schema requiring it and nothing else. The client reads it through one helper,
+`read_output_status()`, which records a failed read and returns None. Expected tables keep `True`/`False` for levels and
+name `"unknown"` or `"error"` where they are meant. `OutputValueResult`, the client's unused model of the result, which
+forbade `status`, becomes `status` alone. An MCP client that reads `value` must read `status` instead; the release notes
+say so. A client test, `test_logic_gate_unconnected_input_reads_unknown`, reads an And with one input unconnected as
+Unknown. Shown to fail: with `value` put back, three `TestElementHandler` checks (the result's keys, the unconnected
+And's result, the golden's schema check); with the reader folding Unknown and Error to low, the new client test.
+Golden: every `get_output_value` read in plan 1's MCP responses loses its `value`, and nothing else changes.
+
 ## 3. In code plan 3 rewrites
 
 ### 3.1 SR and T flip-flops ignore every input while one input is open
@@ -915,6 +931,7 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.40 | Orienting a port leaves its wires to the port (its ledger row) | P1.5 | none (the wire-geometry golden unchanged) |
 | P2.105 | The combinational fill's undo keeps the columns it added (§2.33) | the helpers only | none
 | P2.106 | A registration over a name in use loses that name's blob on undo (§2.34) | the helpers only | none
+| P2.108 | `get_output_value`'s lossy boolean (§2.35) | P1.15 | every `get_output_value` read of MCP's responses loses `value` |
 
 "None expected" means the branch saw no golden change, or the fix touches nothing a golden prints; the fix's commit
 says what changed.

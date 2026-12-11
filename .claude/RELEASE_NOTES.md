@@ -99,6 +99,9 @@ tests, the build) are under "For contributors" at the end.
 
 ### MCP
 
+- **`get_output_value` answers the port's four-state status alone** (P2.108): `low`, `high`, `unknown` or `error`.
+  The boolean `value` beside it, which read Unknown and Error as low, is gone; a client that read `value` reads
+  `status`. The Python client's checks now tell an Unknown or unread output from a low one.
 - **Reading an input's output value works** (P2.46): it answered an error for every switch, button, rotary and clock,
   and read port 0 whatever port was asked.
 - **`set_element_properties` changes nothing unless every value passes** (P2.19), and is one undo step when it does.
