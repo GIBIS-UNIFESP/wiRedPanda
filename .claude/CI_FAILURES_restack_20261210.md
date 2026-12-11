@@ -249,3 +249,10 @@ with and without a Defender exclusion, and a probe naming what holds a file whos
   which replace a target held with delete sharing. The later branches are rebased onto it. Checked on Linux; on
   Windows it waits for the diagnostic branch's run: TestFileUtils, TestICRegistry under the capture, and the test
   failing with the POSIX semantics removed.
+- **The Windows runs of that fix (48857127838, 48859460551).** The rename succeeded, but the target could not be opened
+  afterwards: Qt's temporary file engine keeps its handle, opened without sharing, through `close()`, and releases it
+  only in `renameOverwrite()`, which the fix replaces. Closing the descriptor by hand fixed the open, but Qt's
+  temporary engine destructor closes the same descriptor again, and the release CRT ends the process on that: every
+  capture run stopped in `WorkSpace::save`. The fix now closes nothing itself; the handle is released when the
+  `QSaveFile` is destroyed, so the callers end its scope before reading the target (`ICRegistry::extractToFile`, whose
+  save was loaded right after, and the two tests that read back).
