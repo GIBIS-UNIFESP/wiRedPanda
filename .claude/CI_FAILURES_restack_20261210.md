@@ -204,3 +204,35 @@ with `\a`, and `element` not at all. Doxygen fails on an incomplete parameter li
   failure 5 used. The four-state model says it is wrong data, not a convenience: the proper field is `status` alone, or
   `value` null for a non-level. But MCP has shipped since 5.0.0, so changing the field breaks outside clients. That
   makes it the user's decision, not a matter of churn.
+
+## Outcomes (2026-12-11)
+
+Every fix landed where the failure was made, the later branches rebased onto it; nothing is pushed yet.
+
+| Failure | Fix | Commits | Checked |
+|---|---|---|---|
+| 1, 6 | Both port-1 requests answered by a local server's HTTP 500 at the bottom of plan 1; the controller test asserts the "Download Failed" box | `7e8dce5e8` (P1.43) | 13 of 13 and 16 of 16; with the server answering 200 the controller test fails on "Download Complete" |
+| 2 | ccache 4.13.6 installed on Windows before its action, each zip checked by its SHA-256, in `build.yml` and `deploy.yml` | `c2123719a` (P1.44) | CI only. This report was wrong that `codeql.yml` needs it: CodeQL runs on Ubuntu alone |
+| GUI step | `Test (GUI, offscreen)` blocking, its logs uploaded on failure | `6242228c4` (P1.45) | The record: 619 macOS and Windows jobs of 135 Build runs, 2026-11-01 to 2026-12-11, 485 passed; all 134 failures were failure 6's test, with no timeout or crash |
+| 3 | See below | `5c24d5847`, `cddb3fb69`, `60122207f` (P4.16 to P4.18) | TestICRegistry 70 of 70, TestCommands 107 of 107, on plan 4 and at plan 5's tip |
+| 4 | `zeroDelayLoops` counts in `qsizetype` and keeps its visited flags in a `QBitArray`; `agreed()` stops on an empty list; the subset shift in `qsizetype`; `settle()` reads `seedsDue()` once and `next` only where it holds a value | `9300297fa`, `91be73740`, `38805e00c` | The relwithdebinfo build fails without the fix and passes with it. The `qsizetype` count alone, which this report proposed, still failed: the `bool` vector's fill is what GCC flags. GCC 13 at `-O3`, i386 and MSVC are CI's |
+| 5 | The SR latch reads Unknown before its first set; the client reads the status alone (P2.108) | `8fbc6a35a`, `cbb256784` | The MCP client suite 109 of 109 |
+| 7 | The generator's long line wrapped | `ca7d0a0ad` | ruff |
+| 8 | `\param element` and `\param step` | `9c62af501`, `a913ee585` | doxygen 1.16.1 as the docs job runs it; it fails with `\param step` removed |
+
+**Failure 3, what the diagnostic runs found.** Two runs on `diag/icregistry-windows` (48696873661, then 48708526664
+with and without a Defender exclusion, and a probe naming what holds a file whose save fails):
+
+- Most failures were the nested-file cache, a defect plan 4's review had found. A save is reported more than once on
+  Windows, and the test's two scenes reload in either order. The second report found the cache's pre-change bytes and
+  reloaded again, so the test's one undo undid an empty second step. In the second run that accounted for 76 of the
+  80 failures under load (`testNestedFileChangeReachesTheOuterInstance` 40, `testUndoOfANestedFilesReloadRestoresIt`
+  36). Fixed by P4.16, with three probes that report the change directly.
+- The restore path the review found wrong (RELOAD-1) and the copy's hash (RELOAD-4) are fixed with it, by P4.17 and
+  P4.18.
+- "A defect either way" above does not hold: `elements()` and `reconnectConnections()` have no throw site, nor do the
+  calls they make. The throw out of `testOutputWireCutAndRestoredByUndo` was the test's own save failing.
+- **Open: the save's "Access is denied".** `QSaveFile`'s replace of a file just written fails now and then (26 of 80
+  runs under load in the first run, 2 in the second). Defender is not the holder: real-time protection is off on the
+  runners. When the save failed, Restart Manager listed no process holding the file, and the same replace succeeded at
+  its first retry, 11 and 35 ms later. Who holds it for those milliseconds is not established.
