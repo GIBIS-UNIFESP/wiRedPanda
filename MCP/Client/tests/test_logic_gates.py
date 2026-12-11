@@ -32,6 +32,7 @@ class LogicGateTests(MCPTestBase):
             self.test_logic_gate_and,
             self.test_logic_gate_or,
             self.test_logic_gate_xor,
+            self.test_logic_gate_unconnected_input_reads_unknown,
             # self.test_missing_logic_gate_types,
             # self.test_waveform_not_gate_analysis,
         ]
@@ -113,4 +114,39 @@ class LogicGateTests(MCPTestBase):
                 {"inputs": [True, True], "outputs": [False]},  # 1 XOR 1 = 0
             ],
             "XOR gate",
+        )
+
+    @beartype
+    async def test_logic_gate_unconnected_input_reads_unknown(self) -> bool:
+        """An And whose second input is unconnected: the output reads its four-state status, Unknown included"""
+        print("\n=== AND Gate With An Unconnected Input Test ===")
+        circuit = {
+            "elements": [
+                {"id": 1, "type": "InputButton", "x": 100, "y": 100, "label": "A"},
+                {"id": 2, "type": "And", "x": 300, "y": 150},
+                {"id": 3, "type": "Led", "x": 500, "y": 150, "label": "OUT"},
+            ],
+            "connections": [
+                {"source": 1, "target": 2, "source_port": 0, "target_port": 0},
+                {"source": 2, "target": 3, "source_port": 0, "target_port": 0},
+            ],
+        }
+        mapping = await self.create_circuit_from_spec(circuit)
+        if len(mapping) != 3:
+            print(f"❌ AND gate with an unconnected input: expected 3 elements, got {len(mapping)}")
+            return False
+
+        resp = await self.send_command("simulation_control", {"action": "start"})
+        if not await self.assert_success(resp, "Start AND gate with an unconnected input"):
+            return False
+
+        # The unconnected input is Unknown, and the And reads Unknown whatever the other input is
+        return await self.validate_truth_table(
+            [mapping[1]],
+            [mapping[3]],
+            [
+                {"inputs": [False], "outputs": ["unknown"]},
+                {"inputs": [True], "outputs": ["unknown"]},
+            ],
+            "AND gate with an unconnected input",
         )

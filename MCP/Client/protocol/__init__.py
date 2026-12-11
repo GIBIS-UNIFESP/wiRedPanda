@@ -51,8 +51,11 @@ from .results import (
     ConnectionListResult,
     ElementCreationResult,
     ElementListResult,
+    OutputStatus,
     OutputValueResult,
     TestResults,
+    expected_status,
+    level_status,
 )
 
 __all__ = [
@@ -94,6 +97,9 @@ __all__ = [
     "OutputValueResult",
     "TestResults",
     # Helper functions and types
+    "OutputStatus",
+    "expected_status",
+    "level_status",
     "MCPCommandTypes",
     "parse_mcp_command",
     "create_error_response",

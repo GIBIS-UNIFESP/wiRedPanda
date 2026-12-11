@@ -176,7 +176,7 @@ with WiredPandaBridge() as bridge:
 | --- | --- |
 | `simulation_control` | Start/stop/restart simulation |
 | `set_input_value` | Set input element values |
-| `get_output_value` | Read output values |
+| `get_output_value` | Read an output port's four-state status: `low`, `high`, `unknown` or `error` |
 
 ### Export & Analysis
 
