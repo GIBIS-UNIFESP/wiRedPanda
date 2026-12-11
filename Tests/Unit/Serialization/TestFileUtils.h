@@ -30,4 +30,6 @@ private slots:
     void testFilesHaveSameContentUnreadableFileTreatedAsDifferent();
     void testCommitWhenWrittenReplacesTheTarget();
     void testCommitWhenWrittenKeepsTheTargetWhenAWriteFails();
+    void testCommitWhenWrittenReplacesATargetTheWatcherHolds();
+    void testCommitWhenWrittenKeepsATargetHeldWithoutDeleteSharing();
 };
