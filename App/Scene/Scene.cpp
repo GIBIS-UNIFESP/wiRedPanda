@@ -167,6 +167,7 @@ void Scene::addItem(QGraphicsItem *item)
             for (const auto &nested : ic->nestedFiles()) {
                 m_icRegistry.watchFile(nested);
             }
+            m_icRegistry.takeFilesRead(ic->filesRead());
         }
         // An audio element that comes back playing, as a deletion undone does, plays again, muted with the scene
         AudioService::instance().sync(*elm);
