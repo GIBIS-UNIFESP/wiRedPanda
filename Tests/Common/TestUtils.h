@@ -551,6 +551,32 @@ struct ScopedTinyFsizeLimit {
 #endif
 
 /**
+ * @brief Holds a file open for its lifetime as Qt's file watcher opens a watched file. On Windows the watcher opens
+ * every watched file in a directory whenever that directory changes, for its attributes alone, sharing reading,
+ * writing and deletion; elsewhere it holds no file open, so this opens the file for reading.
+ */
+class ScopedWatcherOpen
+{
+public:
+    explicit ScopedWatcherOpen(const QString &path);
+    ~ScopedWatcherOpen();
+    Q_DISABLE_COPY_MOVE(ScopedWatcherOpen)
+
+    bool isOpen() const
+    {
+        return m_open;
+    }
+
+private:
+#if defined(Q_OS_WIN)
+    void *m_handle = nullptr;
+#else
+    QFile m_file;
+#endif
+    bool m_open = false;
+};
+
+/**
  * @brief Saves Settings::language() on construction and restores it on destruction (including
  * on an early return from a failed QVERIFY/QCOMPARE mid-test), instead of a plain trailing
  * restore statement that a failed assertion between the mutation and the restore would skip --

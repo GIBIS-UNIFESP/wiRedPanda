@@ -13,6 +13,7 @@
 
 #include <QAbstractButton>
 #include <QCoreApplication>
+#include <QDir>
 #include <QGraphicsScene>
 #include <QPainter>
 #include <QRandomGenerator>
@@ -623,6 +624,32 @@ QVector<DiffStep> generateDifferentialVectors(
     }
 
     return steps;
+}
+
+ScopedWatcherOpen::ScopedWatcherOpen(const QString &path)
+#if !defined(Q_OS_WIN)
+    : m_file(path)
+#endif
+{
+#if defined(Q_OS_WIN)
+    const QString native = QDir::toNativeSeparators(path);
+    const HANDLE handle = CreateFileW(reinterpret_cast<const wchar_t *>(native.utf16()), FILE_READ_ATTRIBUTES,
+                                      FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                      FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+    m_handle = (handle == INVALID_HANDLE_VALUE) ? nullptr : handle;
+    m_open = (m_handle != nullptr);
+#else
+    m_open = m_file.open(QIODevice::ReadOnly);
+#endif
+}
+
+ScopedWatcherOpen::~ScopedWatcherOpen()
+{
+#if defined(Q_OS_WIN)
+    if (m_handle) {
+        CloseHandle(m_handle);
+    }
+#endif
 }
 } // namespace TestUtils
 

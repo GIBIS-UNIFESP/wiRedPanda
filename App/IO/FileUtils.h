@@ -40,16 +40,18 @@ inline void copyToDir(const QString &srcPath, const QString &destDir)
     }
 }
 
-/// Commits \a file when every write reached it, and returns whether it did. Qt defers a write's failure (a full disk, a
-/// quota) to the flush, and Qt 6.7's commit() replaces the target with the truncated file even then; so a failed flush
-/// or a recorded error leaves the file uncommitted, and its destructor discards it. errorString() says why.
-inline bool commitWhenWritten(QSaveFile &file)
-{
-    if (!file.flush() || (file.error() != QFileDevice::NoError)) {
-        return false;
-    }
-    return file.commit();
-}
+/**
+ * \brief Commits \a file when every write reached it, and returns whether it did.
+ * \details Qt defers a write's failure (a full disk, a quota) to the flush, and Qt 6.7's commit() replaces the target
+ * with the truncated file even then; so a failed flush or a recorded error leaves the file uncommitted, and its
+ * destructor discards it. errorString() says why.
+ *
+ * On Windows the written file takes the target's name with POSIX semantics, which replace a target that a reader holds
+ * open with delete sharing. commit()'s MoveFileEx() is refused while any handle is open on the target, and Qt's file
+ * watcher opens every watched file in a directory whenever that directory changes, as this save's own temporary file
+ * makes it do. Where the file system has no POSIX semantics, commit() replaces the target as it always has.
+ */
+bool commitWhenWritten(QSaveFile &file);
 
 /// Returns true if \a a and \a b are the same file on disk or hold identical bytes. Used to
 /// tell a harmless "same file, same name" re-add from a genuine name collision (a different

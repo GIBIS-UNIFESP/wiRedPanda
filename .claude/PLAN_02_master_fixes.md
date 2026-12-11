@@ -411,6 +411,22 @@ Unknown. Shown to fail: with `value` put back, three `TestElementHandler` checks
 And's result, the golden's schema check); with the reader folding Unknown and Error to low, the new client test.
 Golden: every `get_output_value` read in plan 1's MCP responses loses its `value`, and nothing else changes.
 
+### 2.36 A save on Windows fails while Qt's file watcher reads the file it replaces
+
+Every save writes through `QSaveFile`. Its `commit()` replaces the target with `MoveFileEx()`, which Windows refuses
+("Access is denied") while any handle is open on the target, even one that shares deletion. When a document's IC
+registry watches the file being saved, Qt's watcher thread opens every watched file in the directory, for its
+attributes alone, whenever that directory changes, and the save's own temporary file makes it change. So a save of an
+IC file that another tab uses fails now and then. A Process Monitor capture on the Windows CI runner found that every
+one of 200 failed replaces overlapped such an open, by another thread of the same process whose stack is all in
+`Qt6Core.dll`. Qt 6.12 and its development branch replace the same way. Fix: `FileUtils::commitWhenWritten()`, which
+every save calls, renames the written file onto the target through its own handle with POSIX semantics
+(`FileRenameInfoEx`, Windows 10 1607). That replaces a target a reader holds open with delete sharing. Where the file
+system lacks them, `commit()` replaces it as before. A reader that does not share deletion, as `QFile` reads on Windows,
+still keeps the target, and the save fails, saying why. Tests (`TestFileUtils`): the save replaces a target held as the
+watcher holds it, and on Windows a target `QFile` holds is kept and no temporary file is left. To be shown to fail
+on the Windows runner, the only place it can: the first test with the POSIX rename removed.
+
 ## 3. In code plan 3 rewrites
 
 ### 3.1 SR and T flip-flops ignore every input while one input is open
