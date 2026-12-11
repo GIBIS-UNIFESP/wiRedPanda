@@ -79,6 +79,9 @@ private slots:
     void testFileInAnotherDirectoryReloads();
     void testNestedFileChangeReachesTheOuterInstance();
     void testUndoOfANestedFilesReloadRestoresIt();
+    void testNestedFileReportedTwiceReloadsOnce();
+    void testNestedFileChangedBackReloads();
+    void testReopenAfterANestedReloadKeepsItsDefinition();
     void testNestedFileIsCopiedInTheDocument();
     void testNestedFileGoneKeepsItsCopy();
     void testNestedFileChangedSinceSaveReloadsWithAnUndo();
