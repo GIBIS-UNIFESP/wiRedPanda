@@ -196,6 +196,7 @@ set(SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SceneInteraction.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/VisibilityManager.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/Workspace.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/App/Scene/DiagFileHolders.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Tour/TourEngine.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Tour/TourOverlay.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/UI/CircuitExporter.cpp

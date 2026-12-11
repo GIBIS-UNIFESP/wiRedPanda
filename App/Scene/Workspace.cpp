@@ -28,6 +28,7 @@
 #include "App/IO/SerializationContext.h"
 #include "App/IO/VersionInfo.h"
 #include "App/Scene/Commands.h"
+#include "App/Scene/DiagFileHolders.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Simulation/SimulationBlocker.h"
 #include "App/UI/MinimapWidget.h"
@@ -440,6 +441,7 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
         if (Application::interactiveMode && isReadOnlyFailure(saveFile.error())) {
             return SaveOutcome::ReadOnlyTarget;
         }
+        diagReportFileHolders(fileName_);
         throw PANDACEPTION("Could not save file: %1", saveFile.errorString());
     }
 

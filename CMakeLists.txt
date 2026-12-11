@@ -1299,3 +1299,7 @@ if(DOXYGEN_FOUND)
 else()
     message(STATUS "Doxygen not found: documentation target unavailable (install doxygen)")
 endif()
+
+# DIAGNOSTIC branch only: the file-holder probe includes <windows.h>, so it stays out of unity batches and the PCH
+set_source_files_properties(${CMAKE_CURRENT_LIST_DIR}/App/Scene/DiagFileHolders.cpp PROPERTIES
+    SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)

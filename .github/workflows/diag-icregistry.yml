@@ -1,5 +1,6 @@
 # DIAGNOSTIC branch only: TestICRegistry on Windows x64 with Qt 6.12.0, built as the Build workflow builds it, run many
-# times alone, under parallel load and inside the whole suite, with the registry's debug logging on.
+# times alone and under parallel load, with Defender as the image leaves it and with the test's files excluded. A save
+# whose replace fails logs which processes hold the file and how long until the replace succeeds.
 
 name: Diagnose TestICRegistry on Windows
 
@@ -13,6 +14,11 @@ jobs:
     permissions:
       contents: read
     runs-on: windows-2025-vs2026
+    strategy:
+      fail-fast: false
+      matrix:
+        defender: [default, excluded]
+    name: diag (Defender ${{ matrix.defender }})
     timeout-minutes: 240
     env:
       CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_ctime,include_file_mtime
@@ -51,6 +57,19 @@ jobs:
       run: |
         cmake --preset release
         cmake --build --preset release
+
+    - name: Defender's state, and the exclusion
+      if: always()
+      shell: pwsh
+      run: |
+        Get-MpComputerStatus | Format-List AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, OnAccessProtectionEnabled, BehaviorMonitorEnabled, AMRunningMode
+        Get-Service WinDefend, WSearch -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType
+        if ('${{ matrix.defender }}' -eq 'excluded') {
+          Add-MpPreference -ExclusionPath $env:TEMP, $env:RUNNER_TEMP, $env:GITHUB_WORKSPACE
+          Add-MpPreference -ExclusionProcess 'test_wiredpanda.exe'
+        }
+        (Get-MpPreference).ExclusionPath
+        (Get-MpPreference).ExclusionProcess
 
     - name: TestICRegistry alone, 40 runs
       if: always()
@@ -93,23 +112,10 @@ jobs:
         done
         echo "TestICRegistry under load: $fails of 80 runs failed"
 
-    - name: The non-GUI suite as the Build workflow runs it, 3 times
-      if: always()
-      shell: bash
-      run: |
-        mkdir -p diag-logs
-        for i in 1 2 3; do
-          if ! ctest --preset release -V -LE gui > "diag-logs/suite-$i.txt" 2>&1; then
-            echo "::warning::suite run $i failed"
-            grep -E 'FAIL!|DIAG|\*\*\*Failed|Exception' "diag-logs/suite-$i.txt" || true
-          fi
-          tail -3 "diag-logs/suite-$i.txt"
-        done
-
     - name: Upload the logs
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
-        name: diag-icregistry-logs
+        name: diag-icregistry-logs-${{ matrix.defender }}
         path: diag-logs/
         retention-days: 14
