@@ -10,7 +10,7 @@ lands after this plan. Temporal mode is offered only once plan 5's exact oracle 
 - **Depends on:** plans 1 to 6 and the Qt floor's plan, landed, since the plans run one at a time, in their
   order (the plans' rules, §1): plan 6 (the core's temporal mode; the runner's mode, speed and simulated time per
   tab; the settle; the sweep guard; each logic type's delay in its descriptor); plan 5 (its exact oracle with delays,
-  P5.13, agreeing with the reference, and the covering rule it decides, P5.25); plan 3 (the parameter schema and store,
+  P5.13, agreeing with the reference, and the covering rule in the spec and the reference, P5.25a); plan 3 (the parameter schema and store,
   the property command on the schema, the editor's fields from the schema); plan 2's fixes this plan's code builds on
   (one undo entry per edit, a morph's lossless undo, MCP validating every value before changing anything, the Python
   client's clock delay bounds, BeWavedDolphin's text export with its rows by port).
@@ -84,7 +84,8 @@ Its review read every touched file and measured every behavioural claim. For thi
 ### 2.1 Offered once its oracle agrees
 
 The selectors land only after plan 5's exact oracle with delays agrees with the reference on its temporal and delayed
-draws (P5.13), and the covering rule it decides is in the spec (P5.25). Until then the core's temporal mode is
+draws (P5.13), and the covering rule is in the spec and the reference (P5.25a; P5.25 decided it), and after the temporal
+rules' corner-case review (P7.17). Until then the core's temporal mode is
 reachable only from tests.
 
 ### 2.2 The delay parameter
@@ -92,21 +93,26 @@ reachable only from tests.
 An int parameter in nanoseconds, common to the 16 logic types, in plan 3's schema: its default the type's delay from
 plan 6's descriptor (Not 5; Nand and Nor 8; And, Or and the truth table 10; Xor, Xnor, Mux and Demux 12; latches 15;
 flip-flops 20), its range [0, 1,000,000], its accept rule clamping; every other type refuses it. Its file key,
-`propagationDelay`, is written in the element's common map only where the value differs from the type's default, in
+`propagationDelay`, a common parameter that plan 7 adds to plan 3's ParamSpec (which has no such kind: gpu-canvas's
+ParamSpec::common was not recreated), is written in the element's common map only where the value differs from the type's default, in
 undo snapshots too, and read as the default where absent, so files and snapshots of elements at their default keep
-their bytes and a file written before this plan reads as before; undoing the first delay edit restores the default. A
+their bytes and a file written before this plan reads as before; undoing the first delay edit restores the default. A test reads 4.1 to 4.x files with gates and flip-flops, which write no
+map, and checks each byte. A
 key on a delay-free type is ignored and not saved again; a file's out-of-range integer saturates instead of wrapping;
 a morph carries a delay set off its default, while one at its default takes the new type's, and its undo restores it.
 The schema's setter is the only writer, which the editor, MCP, files and morphs all go through; the netlist reads each
 node's delay from its element, and a delay change, which plan 3's change funnel reports as a parameter change, leaves
-the netlist to be rebuilt at the next update, keeping state by plan 6's rebuild rule. On
+the netlist to be rebuilt at the next update, keeping state by plan 6's rebuild rule. The reference simulator and the lockstep read each element's delay from the same
+place, and a lockstep run of a circuit with delays off their defaults (a static hazard) checks it. On
 `gpu-canvas` this parameter was built and tested, not offered (`3d7d5a621`: files and snapshots at the default kept
 their bytes, 10 of 10 mutants caught).
 
 ### 2.3 The delay in the editor
 
-The property editor offers the delay from the schema on every logic type, in nanoseconds, within the schema's range,
-and on a selection only when every selected type has it, as for any parameter (plan 3). It applies as every field does
+The property editor offers the delay on every logic type, in nanoseconds, within the schema's range, and on a selection
+only when every selected type has it. Plan 3 kept one hand-written capability flag, consensus flag, widget and section
+per property, so the editor's delay field is new work: its flag, widget and section are added for this property (P7.2).
+It applies as every field does
 after plan 2's fix, one undo entry per edit rather than per keystroke. A test opens the editor on a gate and finds the
 field (on two earlier branches it was invisible for every type: the timing group showed only for a type with a
 frequency or a delay, which held for the clock and the buzzer alone); another edits a delay and checks that the timing
@@ -155,7 +161,9 @@ flight survives); a value off the presets shows as itself; the text export follo
   declared in the schema with the Python client's models.
 - **Input changes settle:** `set_input_value` changes the input and runs the core's settle, then reports whether the
   circuit settled and the instants it ran, both declared in its response schema; a free-running clock never settles,
-  so the answer says so instead of looping. Measured on `temporal-engine`: one tick in temporal mode answered
+  so the answer says so instead of looping. Correction: a loop that oscillates in temporal mode (the ring oscillator)
+never settles; the settle stops at its budget and the answer says it did not settle. A running clock settles, since the
+settle holds it. Measured on `temporal-engine`: one tick in temporal mode answered
   `{"status":"low","value":false}` where the settled value was 1. `simulation_control`'s `update` stays one tick: a
   client that asks for a tick gets one.
 - **Waveforms:** the waveform commands take `temporal` and `ns_per_column`; `ns_per_column` without `temporal` is
@@ -184,10 +192,15 @@ delays, and nothing trips or oscillates unless it is meant to: under the branch'
 whose inner flip-flop turned the functional glitch of a Not's start value into a loop under a 5 ns delay, which
 power-on Unknown removed.
 
+The three examples gain plan 1's saved-payload, scene and stacking goldens, named by this cause, and join plan 5's walks of
+the shipped examples, with the ring oscillator named as meant to oscillate (temporal) or read Unknown (functional) wherever
+those walks check trips and budgets.
+
 ### 2.8 Documentation
 
-The developer guide's chapters on the simulation and on BeWavedDolphin, the project's `CLAUDE.md` (which says the
-application does not offer temporal mode yet) and the READMEs' feature lists in their three languages describe
+The developer guide's chapters on the simulation and on BeWavedDolphin, the project's `CLAUDE.md` (its 'Digital Logic Simulation'
+section, whose zero-delay statements, under 'Logic Element Behavior', 'Timing Characteristics' and 'Delay Model', and the
+'No propagation delays' omission, become false once delays are offered) and the READMEs' feature lists in their three languages describe
 temporal mode as offered; the new strings go through `tr()`, and the translation catalogs follow at the release. The
 release notes name what users see: the selectors, the delay, BeWavedDolphin's temporal sweeps and the examples.
 
@@ -216,7 +229,7 @@ on a selection, the three examples, and the readout across tabs.
 | P7.1 | The delay parameter: schema, file key, snapshots, morphs, one setter; the netlist reads it (§2.2) | 1 |
 | P7.2 | The delay in the property editor (§2.3) | 1 |
 | P7.3 | MCP's delay property and the Python client's models (§2.6) | 1 |
-| P7.4 | The gate: plan 5's exact oracle with delays agrees, and its covering rule is in the spec (§2.1) | 2 |
+| P7.4 | The gate: plan 5's exact oracle with delays agrees (P5.13), its covering rule is in the spec and the reference (P5.25a), and P7.17 has closed (§2.1) | 2 |
 | P7.5 | The mode and speed selectors and the readout (§2.4) | 2 |
 | P7.6 | MCP's mode, speed and simulated time (§2.6) | 2 |
 | P7.7 | `set_input_value` through the settle, its response declared (§2.6) | 2 |
@@ -226,6 +239,7 @@ on a selection, the three examples, and the readout across tabs.
 | P7.11 | Every example run in temporal mode, nothing tripping or oscillating unless meant to (§2.7) | 4 |
 | P7.12 | The developer guide, `CLAUDE.md`, the READMEs and the MCP text (§2.6, §2.8) | 5 |
 | P7.13 | The manual pass (§2.9) | 5 |
+| P7.17 | The corner-case review of the temporal rules (§2.10 to §2.12's temporal parts), as plan 5's §3.5 did the functional ones, each case a test or a spec amendment (§2.1, §6) | 2 |
 
 The checks and open questions of §6 are rows too (P7.14 to P7.16).
 
@@ -248,16 +262,17 @@ user's choice between workable options).
   on `gpu-canvas` (`3d7d5a621`).
 - **P7.D5. Two speed presets slower than `temporal-engine`'s: 1 ns of simulated time per 10 ms and per 100 ms.** The
   runner shows changes at the display rate, 60 Hz, about 16.7 ms a frame. At `temporal-engine`'s slowest, 1 ns per
-  millisecond, plan 6's delays last 5 ms (Not) to 20 ms (a flip-flop), so no gate's delay shows as a frame of its own
-  and a chain of gates changes in one frame. At 1 ns per 10 ms a Not's delay spans three frames and a flip-flop's
+  millisecond, a gate's delay lasts 5 ms (Not) to 20 ms (a flip-flop) against a 16.7 ms frame, so a short chain changes
+  within one or two frames and no single gate is seen switching. At 1 ns per 10 ms a Not's delay spans three frames and a flip-flop's
   twelve, so a chain visibly steps; at 1 ns per 100 ms a Not spans thirty, slow enough to follow one gate at a time.
   Basis: read (the arithmetic, from the delays of plan 6's §2.2 and the display rate); the user's ruling of 2026-10-21.
 
 ## 6. Claims to check and open questions
 
-- **The Python client reads the bounds from the schema file** (P7.14), not from constants of its own: on
-  `temporal-engine` the delay's bound lived in the client too. Checked by a test that changes the schema's bound and
-  sees the client follow, or the client keeps a copy and a test compares it with the schema.
+- **The Python client's bounds** (P7.14): the delay's bound is `ParamSpec::range`. The schema's copy and the client's
+  models are held to it by `TestElementHandler::testSchemaMatchesTheKeyedProperties` and `test_command_models_match_schema`
+  (plans 2 and 3). For `ns_per_column`, one C++ constant is read by the dialog and the handler, and a test holds the
+  waveform commands' schema bound and default to it.
 - **What the user sees new** (P7.15): the selectors' place and labels, the readout, BeWavedDolphin's controls and its
   sweep mode starting at the tab's, shown to the user before their slices are finished.
 - **Whether the slowest speed shows a delay on the canvas** (P7.16): decided by arithmetic, two slower presets
@@ -281,7 +296,8 @@ user's choice between workable options).
   export's note on the delays it drops, which plan 8 writes among its exporter notes.
 - **Plan 9:** the selectors and the readout, in the application's layer, and BeWavedDolphin's controls, which its
   editor split leaves where they are.
-- **Plan 5:** its exact oracle with delays, whose agreement this plan waits on.
+- **Plan 5:** its exact oracle with delays, whose agreement this plan waits on; and each element's own delay, which the
+  reference reads for its lockstep (plan 7's P7.1).
 
 ## 9. The branches' work, as evidence
 
