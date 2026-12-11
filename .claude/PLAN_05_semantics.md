@@ -49,10 +49,12 @@ What that engine does, which the spec changes:
   the rebuild).
 - **Non-levels.** An unconnected input reads its port's default, and an input that more than one wire reaches reads
   Error. Gates fold Unknown and Error with closed forms that rank Error above Unknown (`StatusOps`: the AND of Unknown
-  and Error is Error), and an unconnected input whose default is Unknown makes every output Unknown. Every other kind,
-  memory among them, makes every output Unknown when an input is not a level, by writing the published outputs
-  directly (`ElementSimState::updateInputs()`): inside a flip-flop's staging window, elements later in the tick read
-  that Unknown, and the commit then restores the staged value. So the engine contradicts itself: an SR flip-flop with S
+  and Error is Error), and an unconnected input whose default is Unknown makes every output Unknown. Memory and the LED
+  make every output Unknown when an input is not a level, by writing the published outputs directly (`ElementSimState::updateInputs()`): inside a flip-flop's staging window, elements later in the tick read
+  that Unknown, and the commit then restores the staged value. A Mux, a Demux, a truth table and a Node (and the IC boundary) fold
+non-levels themselves instead: a Mux passes an Unknown or Error select through as its output, a Demux writes the
+select's value to every output, and a truth table writes its first non-level input's value to every output, so an Error
+stays Error. So the engine contradicts itself: an SR flip-flop with S
   and R open gives Q Unknown when `updateLogic()` is called directly, and holds 0 in the running simulation. Plan 2
   makes an open S, R or T read Inactive, which removes that example; read on `master`, the same path runs for any input
   that is not a level.
@@ -273,7 +275,8 @@ shipped walks. 262 of those trace to one unit reading another's merge, which is 
 reading two or more disagreeing slots whose levels move together in every order, the slots they feed, and loop members
 reading another unit's merge); five, at one step of the 8-bit stack pointer's walk, were classed with them without
 being decoded (P5.17). Following A then B after each loop event had already removed 228 of 490 such values (102 of
-them in the stack pointer's NOR latches, where all 362,880 orders of the step agree).
+them, in the NOR latches of the stack pointer and the stack memory interface). At the stack pointer's step 12 (70 of
+them) all 362,880 orders agree; the other 32, at the stack memory's step 67, were checked against sampled orders only.
 
 ## 3. Why the rules are these
 
@@ -588,7 +591,7 @@ measure of the semantics' precision that P5.13 reports.
 
 ### 4.11 The spec's traces and their causes
 
-- The reference runs plan 1's walks: every element run, and the 81 circuits from power-on through 120 steps, one tick
+- The reference runs plan 1's walks: every element run, and the 81 circuits from power-on through plan 1's steps (120, and 24 for the IC-heavy circuit), one tick
   per step at wall time 0, so a clock keeps the level its schedule gives at power-on. Its traces are pinned in goldens
   of their own, the spec's traces, which plan 6's core must match exactly.
 - One causes file lists every trace in which they differ from `master`'s goldens, with its causes and nothing else:
@@ -605,9 +608,9 @@ measure of the semantics' precision that P5.13 reports.
   reset input under any power-on rule; plan 6 gives them one.
 - The 21 examples are walked too, without goldens: no fixture, example or component trips or reaches the round budget
   unless it is meant to, and no example takes a loop's work-limit fallback.
-- Plan 2's fixes land before this plan starts, so `master`'s trace goldens hold them and the causes file names none of
-  them. A later fix to `master` that changes one of its trace goldens after plan 5 has landed updates the causes file
-  in the same commit, since the check fails otherwise.
+- The causes file lists differences from the trace goldens of the branch plan 5 starts from, which plan 2's fixes
+  regenerated, so it names none of them. A later fix on an earlier plan's branch, or on the plan in progress, that
+  changes a trace golden updates the causes file in the same commit, since the check fails otherwise.
 
 ### 4.12 Every step of every shipped walk
 
@@ -622,7 +625,8 @@ measure of the semantics' precision that P5.13 reports.
 - Each loop settle the walks make is checked against the exhaustive loop search of §4.6, and, where it starts from or
   reads an Unknown, by §4.9. On the branch all 42,993 checkable settles were exact.
 - It runs when `WIREDPANDA_EVERY_ORDER_WALKS` is set, and in CI on a release build, never a debug one: on every push
-  if it fits, else in a scheduled job (P5.26). On the branch, on the core, it took 518 s in one process, or 135 s on
+  if it fits, else in a workflow started by hand on the slice's pushed branch (P5.26): a schedule runs only on the default
+  branch, and nothing is merged into `master` (PLAN_rules §1). On the branch, on the core, it took 518 s in one process, or 135 s on
   8 cores (533 s of CPU), in relwithdebinfo; the reference visits every unit in every round, so it is slower.
 
 ### 4.13 A decoded case
@@ -632,7 +636,9 @@ pinned as a test: on the branch they were classed with the units that read anoth
 
 ### 4.14 Larger loops at the work limit
 
-Circuits with zero-delay loops larger or more numerous than the shipped ones (whose settles have two to five events):
+Circuits with zero-delay loops larger or more numerous than the shipped ones (whose settles have two to five events, but
+the Johnson, ring and modulo counters, whose settles run past five events and exceed the limit under A then B per event;
+the second tier answers them, and P5.18's cases and P5.22's cap tests include those settles):
 which tier answers each settle, checked by the exact search where it can run, with the fallbacks counted. Plan 6 times
 them on its core and sets the work limit's value from that (P5.24). The branch's worst cases, on its core, 50
 functional ticks each: a Mux with all 11 inputs on switches (2^11 sets of events) 0.57 to 0.76 ms per tick; a ring of
@@ -658,7 +664,7 @@ to state:
   lock of more than five seconds starts HIGH again.
 
 Plan 2's fixes to the engine (rebuilds keep state and fabricate no edge; an open S, R or T reads Inactive; the priority
-walk) are on `master` before this plan starts, so they are not in the list.
+walk) are on the branch this plan starts from, before it starts, so they are not in the list.
 
 ## 5. Steps and slices
 
@@ -739,7 +745,7 @@ user's choice between workable options).
 - **P5.D11. A zero-delay loop follows every order of its events, within a work limit** named apart from the round
   budget, with counted fallbacks past it. Basis: measured on the branch with temporary checks (the search over subsets
   equalled the permutations at six and seven events on every tick of 20 random loops, and agreed with the old subset
-  merge on about 106,000 values; no shipped example reaches the limit, its loop settles having two to five events);
+  merge on about 106,000 values; the shipped examples' loop settles having two to five events, except the three counters' (§4.14), which the second tier answers);
   the user's ruling of 2026-10-19. The limit's value is provisional (P5.24), and eight events and more are
   unchecked against permutations (P5.23).
 - **P5.D12. Time-ordered ticks:** a functional tick runs user changes and clock edges in time order, each distinct
@@ -775,7 +781,7 @@ user's choice between workable options).
 - **P5.D20. Tests for what the evidence did not reach,** each built here: the exact oracle with delays, before
   temporal mode is offered; the search over the levels an Unknown stands for; every order of the walk steps where more
   than seven inputs change; random circuits with ICs; the decoded case; larger loops at the work limit; and the
-  every-order walks in CI on a release build, in a scheduled job if they are too slow for every push. Basis: the pulse
+  every-order walks in CI on a release build, in a workflow started by hand on the pushed branch if they are too slow for every push. Basis: the pulse
   analysis's own list of what its evidence did not reach (§3.2); the user's ruling of 2026-10-20; the release build at
   the user's word of 2026-10-21 ("as long as it built on release mode it should be fine to run them in CI").
 - **P5.D21. A clock reaching a divergent Unknown may have seen an edge,** so its memory node stores Unknown (§2.10).
@@ -797,12 +803,12 @@ user's choice between workable options).
   Random transients rarely meet a cap exactly, and plan 6's lockstep does not compare work counters.
 - **The search over subsets against every order past seven events** (P5.23): checked at six and seven events only, on
   the branch, since the reference's permutations stop there; past seven, sampled orders.
-- **The work limit's value** (P5.24): 2^18 member evaluations is provisional; no shipped settle reaches it. Plan 6 times
+- **The work limit's value** (P5.24): 2^18 member evaluations is provisional; the Johnson, ring and modulo counters' settles exceed it under A then B per event, and the second tier answers them. Plan 6 times
   the loops of §4.14 on its core; if the limit moves, it moves in the spec first.
 - **A covering rule for a delayed node's pending level under a divergent change** (P5.25): decided, the rules need
   it; the exact oracle with delays found it missing on the branch (§4.10), and the spec takes the rule of §2.10.
 - **The every-order walks' run time on the reference** (P5.26), measured on a release build, which decides whether
-  they run on every push or in a scheduled job; if the reference is too slow even for that, a reference that visits
+  they run on every push or in a workflow started by hand; if the reference is too slow even for that, a reference that visits
   only the units that read a change is measured against the current one, slot by slot, before it replaces it.
 - **The reset source in the reference** (P5.27): its reading, its draws in the random circuits and its tests land with
   plan 6's element type; the spec states its rule now.
@@ -818,9 +824,9 @@ user's choice between workable options).
 | Algorithm B does not terminate with Error values, or a subset mask overflows | The proof and its assertion (P5.20); the tier before any mask (P5.21) |
 | A cap is off by one | Each cap tested at its exact value (P5.22) |
 | A zero-delay ring of more than about 500 memory nodes spends the round budget every instant | The budget bounds each instant; a deadline between instants bounds a tick in both modes (plan 6), which times the worst single instants |
-| The reference is too slow for the every-order walks | The scheduled job; a faster reference only once it equals the current one slot by slot (P5.26) |
+| The reference is too slow for the every-order walks | The workflow started by hand; a faster reference only once it equals the current one slot by slot (P5.26) |
 | A test of a loop or an oscillator hangs on a mutant | Every such test has a timeout |
-| A later fix to `master` moves its traces after plan 5 lands | The causes check fails until the fix's commit updates the file (§4.11) |
+| A later fix on an earlier plan's branch, or on the plan in progress, moves a trace golden | The causes check fails until the fix's commit updates the file (§4.11) |
 
 ## 9. What other plans take from plan 5
 
