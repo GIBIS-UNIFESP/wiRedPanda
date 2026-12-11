@@ -17,7 +17,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 |---|---|---|---|---|
 | P8.1 | Identifiers from untranslated names and source names; the three displays under a translator (§2.1) | todo | | Shown to fail: a display port whose source text goes through `tr()` fails both translation tests (as on the branch) |
 | P8.2 | Both exporters on the builder's order, Tx map and definitions; the scene's helpers go (§2.2) | todo | | Every changed golden named by cause; no exporter includes the scene or the simulation, which the include check shows |
-| P8.3 | Two drivers and an unmappable loop are export errors; the level reads on the builder's values (§2.2) | todo | | Shown to fail: an export that follows the Tx into a net with a wire too |
+| P8.3 | Two drivers and an unmappable loop are export errors; the level reads on the builder's values: the two `highLow` reads and the 14 `defaultValue()` reads (§2.2) | todo | | Shown to fail: an export that follows the Tx into a net with a wire too |
 | P8.4 | SystemVerilog starts and computes as the simulator: unseeded loops, `?:` trees, clocks wrapped, the reset source, the timescale (§2.3) | todo | | Shown to fail: a seeded loop prints 1 where the simulator reads Unknown (as on the branch); a padded select exporting `1'b0` |
 | P8.5 | Memory's Unknown in simulation-only code (§2.3) | todo | | Shown to fail: a clock from 0 to x that stores D; yosys's synthesized netlist unchanged |
 | P8.6 | The Arduino sketch: rounds, a derived settle bound, the reset flag (§2.5) | todo | | Shown to fail: a ripple counter that ripples through in one round (as on the branch) |
@@ -25,11 +25,13 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P8.8 | One testbench runner, one `g++` harness with one copy of its stubs (§2.7) | todo | | |
 | P8.9 | The oracle: values with no level, x as x, a floor per output, steps out of domain by cause with the race counter, explanations both ways, serialised stimuli (§2.7) | todo | | Shown to fail: a testbench with no readings, which passed as `PASS: 0 steps` (read on the branch); a non-level recorded as 0 (six circuits, as on the branch); an explanation that no longer occurs |
 | P8.10 | Comments and test text written for the new exporters (§2.7) | todo | | |
-| P8.11 | iverilog in CI; the tests fail instead of skipping; the differential on every run (§2.8) | todo | | Shown to fail: CI without iverilog fails the job instead of skipping |
-| P8.12 | SystemVerilog in temporal mode (§2.4) | todo | | Functional goldens byte for byte; shown to fail: `<= #d` on a memory node glitches for 4 units under a double sample |
+| P8.11 | iverilog, arduino-cli and simavr in CI; the tests fail instead of skipping; the differential on every run (§2.8) | todo | | Shown to fail: CI without iverilog fails the job instead of skipping. Note: plan 5's P5.42d may take this forward (see P8.9) |
+| P8.13a | The six generators behind P8.D11's second rule, each decided: narrowed out, or moved to the native flip-flop or a data-side enable, embedders regenerated (§2.9) | todo | | Shown to fail: a counter that keeps the gate-built flip-flop behind its own hold passes rule 2 after the narrowing. Each change: its own sub-row and a differential run |
+| P8.20 | Open: P5.42d may take P8.9, P8.11 and P8.D1's unseeding forward; update those rows when the user decides | todo | | See P5.42d |
+| P8.12 | SystemVerilog in temporal mode (§2.4) | todo | | Functional goldens byte for byte; shown to fail: `<= #d` on a memory node glitches for 4 units under a double sample; a temporal reset source of non-default width released at 1 ns, against the core's width |
 | P8.13 | The IC generators' two rules in their notes (§2.9) | todo | | |
 | P8.14 | The external corpora through the differential, for development (§2.10) | todo | | Outside the repository, at pinned versions; the counters per corpus in the log |
-| P8.15 | The IC instances' internal elements deleted, the IC folded into the one element class (§2.11) | todo | | This plan's last step; closes plan 3's P3.26 and plan 4's P4.11 |
+| P8.15 | The IC instances' internal elements deleted, the IC folded into the one element class (§2.11) | todo | | This plan's last step; closes plan 3's P3.26 and plan 4's P4.11. Shown to fail: a parameter that writes another key fails the payload golden; a loaded IC that re-saves other bytes fails the BackwardCompatibility golden |
 | P8.16 | Whether CI installs yosys and verilator too (§6) | todo | | After P8.17 |
 | P8.17 | The run time of all validation on every run (§6) | todo | | Measured on CI |
 | P8.18 | The share of out-of-domain settles per circuit (§6) | todo | | On the suite and the corpora |

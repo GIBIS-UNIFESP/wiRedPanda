@@ -9,7 +9,8 @@ corpora run through the same differential for development.
 
 - **Depends on:** plans 1 to 7 and the Qt floor's plan, landed, since the plans run one at a time, in their
   order (the plans' rules, §1): plan 6 (the netlist builder, with its order, its wireless resolution, its compiled
-  definitions and its list of undriven inputs; and the core, which the differential compares with, in lockstep with
+  definitions and the open-input query P8.7 builds on them (plan 6 keeps no list of undriven inputs: an open input reads
+  its default, P5.D22); and the core, which the differential compares with, in lockstep with
   plan 5's reference); plan 7 (each element's delay, which the temporal SystemVerilog export reads and the Arduino
   export's note names); plan 5 (the spec's start, which the export follows); plan 4 (one shared definition per IC, from
   which the exporters read an instance's circuit); plan 3 (each port's untranslated source name); plan 2's exporter
@@ -32,9 +33,9 @@ corpora run through the same differential for development.
 order (`Scene::elements()` returns `Scene::sortByTopology`), find wireless drivers with `Scene::wirelessTxInputPorts`,
 and walk each IC instance's internal elements, which the Arduino exporter sorts with the same walk. The Arduino
 exporter writes the old engine's settle bound (`Simulation::kMaxSettleIterations`, 10) into its sketch's settle loop,
-times clocks with `elapsedMillis`, has no notion of delays, and prints `// WARNING` comments (and a `qWarning`) for
-inputs and outputs it drops; its one disclosure of a difference from the simulator, inputs nothing drives whose
-default is Unknown, which the sketch reads as LOW, is a comment. An export shows a status message for 4 seconds.
+times clocks with `elapsedMillis`, has no notion of delays, and reads an input nothing drives, whose default is
+Unknown, as LOW and says nothing; its only `// WARNING` comment is unreachable, and its one `qWarning` concerns an
+element with other than one output. An export shows a status message for 4 seconds.
 
 The SystemVerilog exporter is a structural translator: every IC exports from its gates, with no template picked by
 port signature, and cross-coupled feedback gates become a `reg` with `always @(*)` and a seed, inside
@@ -45,17 +46,20 @@ level-1 D flip-flop sits in 10 components, and changing its emission changed 15 
 `SYNTHESIS` unless given `-nosynthesis`. Truth tables do not compile (plan 2 fixes it).
 
 Of the places where `master` reads a status as a level, the exporters hold two of the 74 `== Status::Active` reads
-(each exporter's `highLow`) and 15 reads of `defaultValue()` (11 in the Arduino exporter, 4 in the SystemVerilog one).
+(each exporter's `highLow`) and 14 reads of `defaultValue()` (10 in the Arduino exporter, 4 in the SystemVerilog one).
 
 ### 1.2 Their tests and CI
 
-A normal run compares the generated text and runs two hand-written iverilog testbenches of fixed values; iverilog,
-yosys and verilator, the stimulus and the generated testbenches run only with `GENERATE_EXPECTED_SYSTEMVERILOG` set,
-which overwrites a golden only when every testbench passes, and skip on a machine without the tools. The two
-hand-written tests skip silently without iverilog; iverilog and vvp time out after 30 s. `TestArduino` compiles a
+A normal run compares the generated text and runs one hand-written iverilog testbench of fixed values,
+`testTopLevelFeedbackLatchHoldsStateInExport` (plan 2's P2.28 adds a second); iverilog, yosys and verilator, the
+stimulus and the generated testbenches run only with `GENERATE_EXPECTED_SYSTEMVERILOG` set, which overwrites a golden
+only when every testbench passes. On a non-Linux machine without the tools they skip; on Linux a missing tool fails
+generate mode. The hand-written test skips silently without iverilog on non-Linux; iverilog and vvp time out after 30 s. `TestArduino` compiles a
 ripple counter's sketch with `g++` against stubs of the Arduino API and compares it with the engine, skipping without
-`g++`. CI runs `ctest -LE gui` on Linux, but no workflow installs iverilog, yosys or verilator (iverilog is a 2.2 MB
-download, 6.8 MB installed), so CI has never run the differential.
+`g++`; its differential is labelled integration and runs on every CI `ctest` run. Its truth-table sketch also runs
+under simavr when arduino-cli and simavr are present (`testArduinoExportHelper`), as do `testSimavrFunctionalSimulation`
+and `testArduinoSequentialMultiCycleCpu8Bit`. CI runs `ctest -LE gui` on Linux, but no workflow installs iverilog, yosys
+or verilator (iverilog is a 2.2 MB download, 6.8 MB installed), so the SystemVerilog differential has never run in CI.
 
 ### 1.3 What the differential caught before
 
@@ -78,8 +82,8 @@ two, each now a rule for the generators (P8.D11):
 ### 2.1 Identifiers
 
 Plan 2's fix is kept: element names from the factory's untranslated name; port names from source names, which plan
-3's descriptors hold; IC pins derived through the boundary element they stand for; the file header's pin
-names from source names, so the output does not depend on the interface language. Plan 1's golden under a tagging
+3's descriptors hold; the file header's pin names from source names, so the output does not depend on the interface language, are plan 4's
+rule (P4.4), which derives an IC's pins through the boundary element they stand for. Plan 1's golden under a tagging
 translator pins both generators, with the three displays (7, 14 and 16 segments, the 16-segment sketch taking the
 Mega), whose port names are the case a translated name would reach first.
 
@@ -106,7 +110,9 @@ Mega), whose port names are the case a translated name would reach first.
   Demux's select past its outputs exports `1'bx` in its padding leaves, where the export wrote `1'b0` that the
   differential could not see.
 - Clocks go through the same simple-signal wrapping as ~Preset and ~Clear: one rule for every event-control signal.
-- The reset source is a register asserted at time 0 and released at time 1.
+- The reset source is a register asserted at time 0 and released at time 1. In temporal mode it is released at its
+  width, read from the netlist (1,000 ns by default; P5.D18, plan 6 §2.10), and a temporal differential case uses a reset
+  source of non-default width (P8.12).
 - `` `timescale 1ns/1ps `` heads every file; the commit that adds it regenerates every golden it changes (on the branch
   the line left six goldens stale).
 - **Memory's Unknown in simulation-only code** (P8.D2): inside `` `ifndef SYNTHESIS ``, a memory input that is neither
@@ -124,14 +130,16 @@ The export takes the exporting tab's mode (P8.D3); functional output stays byte 
   apply at t + d, which runs only if its token is still current; a staged value equal to the published one increments
   the token without scheduling; one equal to the current staged value changes nothing. Memory elements carry 15 to
   20 ns by default, so default circuits need the token;
-- clocks follow the core's schedule: HIGH at an even edge count, edges at the shift plus k half periods for k ≥ 1,
-  clamped, negative shifts included.
+- clocks follow P5.D36's phase: the level is HIGH when (t − d·P) mod P < P/2, so a clock powers on at that level; its
+  edges are the waveform's changes after time 0; values beyond ±0.5 are reduced, not clamped. A clock with a delay of
+  0.25 powers on LOW, and a temporal differential case checks it.
 
 The differential compares temporal runs at the core's instants.
 
 ### 2.5 The Arduino export stays functional
 
-No temporal Arduino mode (P8.D4); clocks stay on `elapsedMillis`. Each loop runs rounds of sample, commit and settle, so
+No temporal Arduino mode (P8.D4); clocks stay on `elapsedMillis`, which honours a clock's phase (P5.D36): the first edge
+falls at the phase's first change after 0, and a test covers a phase-shifted clock. Each loop runs rounds of sample, commit and settle, so
 a ripple counter ripples one stage per round as the core does; flip-flops sample after the combinational settle
 converges, within a bound derived from the circuit instead of the old engine's 10 (on `temporal-engine` the exporter
 disagreed with the engine on sequential timing); the reset source is a flag held through the first settle.
@@ -152,8 +160,13 @@ most logic types default to 5 to 20 ns (P8.D4).
 
 - **One harness:** one runner for every SystemVerilog testbench, returning its output; one native `g++` harness for
   the sketch, its host shim and Arduino stubs in one copy (`master`'s ripple-counter test and the branch's sequential
-  test each had their own).
-- **Expected values** come from plan 6's core through the lockstep harness, the reference agreeing in-domain. Each
+  test each had their own). The simavr testbenches (`testArduinoExportHelper`'s truth-table sketch,
+  `testSimavrFunctionalSimulation`, `testArduinoSequentialMultiCycleCpu8Bit`) stay where they are and keep running under
+  simavr; CI installs arduino-cli and simavr with iverilog (P8.11), decided here by name, not left to the step.
+- **Expected values** come from plan 6's core through the lockstep harness, the reference agreeing in-domain. Plan 5's
+  warm-up (P5.42b: `kWarmupSteps` = 64 in `Tests/Common/TestUtils.cpp`, up to 64 unrecorded steps until every output is a
+  level) and the `highLow` comment that cites it are removed with this plan: under x as x the six circuits must print x
+  where the export does, and a check shows it (P8.9). Each
   holds 1, 0 or no level for each output:
   recording a reading of Unknown or Error as 0 made six sequential circuits fail (the PISO and SIPO shift registers,
   the loadable counter, the stack pointer, the stack memory interface and the flag register) where the export
@@ -161,8 +174,8 @@ most logic types default to 5 to 20 ns (P8.D4).
 - **The oracle** (P8.D2): steps outside the simulator's exact domain are recorded per settle with their cause: a race
   (orders disagreeing, with two or more causes, at a loop or memory node), an approximation (a loop past its work
   limit) or a trip; the race needs a counter in the core and the reference, beside the loop's work-limit exits, which
-  this plan adds with a test that a raced latch counts one and an unraced one none, and which plan 6's lockstep
-  compares. In-domain steps compare 1, 0 or x per output, x as x (the combinational vectors expected 0 for a
+  this plan adds with a test that a raced latch counts one and an unraced one none. P8.9 extends the lockstep harness to
+  compare it (plans 5 and 6 compare no work counter), with its own ledger sub-row. In-domain steps compare 1, 0 or x per output, x as x (the combinational vectors expected 0 for a
   non-level); out-of-domain steps go to a per-circuit oracle file with their cause, checked both ways as plan 5's
   causes file is: every difference is explained, and an explanation that no longer occurs fails. An Error reading
   failing the test was considered and withdrawn: Error exports as x, as Unknown does.
@@ -195,7 +208,8 @@ choice (P8.D7); run through the differential in both modes, with the simulator's
 reported per corpus. In order: VerilogEval's netlist-shaped problems; the ITC'99 benchmarks b01, b02, b03 and b06,
 from the I99T release itself (`cad-polito-it/I99T`, commit `8a2c3b50`, 2025-05-14; `b01.bench` 1,369 bytes,
 `b02.bench` 923, `b03.bench` 4,714 and `b06.bench` 1,669), since a mirror's copies come from an older converter and
-differ in body and gate count; Digital's single-bit test circuits (28 by the selection rule); then Icarus's and
+differ in body and gate count; Digital's single-bit test circuits (28, by the selection rule in gpu-canvas's `PENDING_DECISIONS_research.md`, 2026-10-19:
+the Digital subset is 28 circuits by the stated rule, not 35); then Icarus's and
 Verilator's tests, and ISCAS'85 and '89 from a mirror, their origin site not resolving. The corpora measure what the
 suite cannot: the share of out-of-domain settles per circuit (P8.18), and whether the export's x matches the
 simulator's Unknowns that no race causes, from zero-delay loops (P8.19).
@@ -205,7 +219,9 @@ simulator's Unknowns that no race causes, from zero-delay loops (P8.19).
 Plan 6's switch left them for the exporters; once the exporters read the builder, nothing reads them, and this plan's
 last step deletes them (P8.D10): the IC's definition reference becomes a parameter read through the registry, the
 IC's own `save()` and `loadState()` go, the definitions move into the document's registry and the IC folds into the
-one element class (plan 3's P3.26, plan 4's P4.11); tests that edit an instance's internals (a label or blob reload
+one element class (plan 3's P3.26, plan 4's P4.11). The IC's file and snapshot bytes are unchanged: the parameter writes
+the same `name` key, and snapshots keep `files`, pinned by plan 1's saved-payload and BackwardCompatibility goldens; a
+parameter that wrote another key fails the payload golden (P8.15's shown-to-fail check); tests that edit an instance's internals (a label or blob reload
 inside an inline IC, moving an internal element) are rewritten, and IC tests read the designed circuit from the
 definition.
 
@@ -224,9 +240,9 @@ definition.
 
 | Row | Step | Slice |
 |---|---|---|
-| P8.1 | Identifiers from untranslated names and source names; the three displays under a translator (§2.1) | 1 |
+| P8.1 | §2.1 kept: plan 2's P2.29 and plan 1's P1.16 hold the names and the three displays; P1.16's golden stays unchanged through P8.2 (§2.1) | 1 |
 | P8.2 | Both exporters on the builder's order, Tx map and definitions; the scene's helpers go (§2.2) | 1 |
-| P8.3 | Two drivers and an unmappable loop are export errors; the four level reads on the builder's values (§2.2) | 1 |
+| P8.3 | Two drivers and an unmappable loop are export errors; the level reads on the builder's values: the two `highLow` reads and the 14 `defaultValue()` reads (§2.2) | 1 |
 | P8.4 | SystemVerilog starts and computes as the simulator: unseeded loops, `?:` trees, clocks wrapped, the reset source, the timescale (§2.3) | 2 |
 | P8.5 | Memory's Unknown in simulation-only code (§2.3) | 2 |
 | P8.6 | The Arduino sketch: rounds, a derived settle bound, the reset flag (§2.5) | 3 |
@@ -237,7 +253,7 @@ definition.
 | P8.11 | iverilog in CI; the tests fail instead of skipping; the differential on every run (§2.8) | 5 |
 | P8.12 | SystemVerilog in temporal mode (§2.4) | 6 |
 | P8.13 | The IC generators' two rules in their notes (§2.9) | 6 |
-| P8.14 | The external corpora through the differential, for development (§2.10) | after |
+| P8.14 | The external corpora through the differential, for development (§2.10) | 6 |
 | P8.15 | The IC instances' internal elements deleted, the IC folded into the one element class (§2.11) | 7 |
 
 The checks and open questions of §6 are rows too (P8.16 to P8.19).
@@ -269,11 +285,11 @@ user's choice between workable options).
   fire on nearly every circuit); the user's rulings of 2026-10-19, of 2026-10-20 for the note's condition, and of
   2026-10-21 for the plans' order, which puts the note here, after plan 7.
 - **P8.D5. Exporter notes as data,** in the file's header and shown to the user when there are any, the note on
-  dropped delays among them. Basis: read on `master` (an export shows a status message for 4 seconds, and the Arduino
-  export's one disclosure is a comment); the user's ruling of 2026-10-20.
+  dropped delays among them. Basis: read on `master` (an export shows a status message for 4 seconds; the Arduino
+  exporter's only WARNING is unreachable; the disclosure of dropped inputs exists on `temporal-engine` and gpu-canvas
+  (981667f35), not on `master`); the user's ruling of 2026-10-20.
 - **P8.D6. iverilog in CI, and the differential on every run;** the iverilog tests fail, not skip, where CI requires
-  the tool. Basis: read (no workflow installs iverilog, yosys or verilator, the runner image's README lists none of
-  them, and a normal run compares only the generated text, so CI has never run the differential); the user's ruling of
+  the tool. Basis: read (no workflow installs iverilog, yosys or verilator, so the SystemVerilog differential has never run in CI); the user's ruling of
   2026-10-19.
 - **P8.D7. External corpora, for development only,** outside the repository at pinned versions and never committed.
   Basis: read on 2026-10-19 and 2026-10-21 (the ITC'99 files from the I99T release, a mirror's differing); the user's
@@ -287,7 +303,12 @@ user's choice between workable options).
   2026-10-21 (their removal once neither the core nor the exporters read them, and the plans' order); plan 6's switch
   removes the simulation's use of them, and the exporters walk them until this plan.
 - **P8.D11. Two rules for the IC generators:** every memory element clocked from the main clock, with enables on the
-  data side; no gate-built flip-flop behind a hold on its own bit. Basis: measured by the differential (§1.3); the
+  data side; no gate-built flip-flop behind a hold on its own bit. The second is not yet true of master: a search found
+  six generators whose gate-built `level1_d_flip_flop` sits behind a hold that feeds its own Q back to D
+  (`binary_counter_4bit`, `johnson_counter_4bit`, `ring_counter_4bit`, `up_down_counter_4bit`, `stack_pointer_8bit`,
+  `flag_register`). P8.13 confirms that list, then decides each: the rule is narrowed to the failing shape, or the
+  component moves to the native flip-flop or a data-side enable and its embedders regenerate. Each is a ledger sub-row
+  with a differential run. Basis: measured by the differential (§1.3); the
   user's acceptance of the restart's write-up, 2026-10-21.
 
 ## 6. Claims to check and open questions
