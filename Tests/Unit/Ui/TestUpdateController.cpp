@@ -245,15 +245,35 @@ void TestUpdateController::testDownloadUpdateNetworkErrorShowsWarning()
     QWidget parent;
     UpdateController controller(&parent);
 
-    // Port 1 is a reserved/unassigned TCP port practically guaranteed to have nothing
-    // listening -- a real, reproducible network error without any external dependency
-    // (same technique as TestUpdateChecker.cpp).
-    const QUrl url("http://127.0.0.1:1/unreachable.bin");
+    // A download that fails: a local server answers with an HTTP error. The server listens, so nothing hangs on how the
+    // system surfaces a refused connection: on macOS 15.8.2 a refused non-blocking connect() answers the call Qt makes
+    // to finish it with EISCONN, which Qt takes as connected, and Qt 6.8's request waits for a reply that never comes
+    QTcpServer server;
+    QVERIFY(server.listen(QHostAddress::LocalHost));
+    QObject::connect(&server, &QTcpServer::newConnection, &server, [&server] {
+        QTcpSocket *socket = server.nextPendingConnection();
+        QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket] {
+            socket->readAll();
+            socket->write("HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            socket->disconnectFromHost();
+        });
+        QObject::connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+    });
+    const QUrl url(QStringLiteral("http://127.0.0.1:%1/unreachable.bin").arg(server.serverPort()));
 
-    auto dismisser = TestUtils::AutoDismisser::acceptMessageBox();
+    // The box's title, since a download that succeeds shows a box too ("Download Complete")
+    QString title;
+    TestUtils::AutoDismisser dismisser([&](QWidget *w) {
+        auto *box = qobject_cast<QMessageBox *>(w);
+        if (!box) return false;
+        title = box->windowTitle();
+        box->accept();
+        return true;
+    });
     controller.downloadUpdate(QStringLiteral("1.0.0"), url);
 
-    QVERIFY2(TestUtils::waitFor([&] { return dismisser.dismissCount() >= 1; }), "the \"Download Failed\" dialog must have appeared");
+    QVERIFY2(TestUtils::waitFor([&] { return dismisser.dismissCount() >= 1; }), "a message box must have appeared");
+    QCOMPARE(title, QStringLiteral("Download Failed"));
 }
 
 void TestUpdateController::testDownloadUpdateCanceledSkipsWarning()
