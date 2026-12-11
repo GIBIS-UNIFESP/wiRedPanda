@@ -106,8 +106,10 @@ internal elements or reads the old engine's settle bound. The rest are this plan
 ### 1.4 The view and its painting
 
 `GraphicsView` zooms on a ladder of 1.25^n for n from −9 to +7, with the wheel and the keyboard; plan 2 makes the wheel
-keep the point under the cursor. It pans with the middle button and with Space, fits the circuit snapped down to a
-step, and sizes its scroll ranges as `resizeScene` computes them. Wire antialiasing is adaptive: it turns off while a
+keep the point under the cursor. It pans with the middle button and with Space, fits the selection when there is one and otherwise the circuit,
+snapped down to a step (it reads the selection through `scene()->selectedItems()`, which P9.15's item flags off empties,
+so zoom-to-selection reads the session's selection before P9.15), and keeps the old view's `CacheBackground` (set in
+`App/Scene/GraphicsView.cpp`), or drops it by name in §2.11 with the reason; and sizes its scroll ranges as `resizeScene` computes them. Wire antialiasing is adaptive: it turns off while a
 paint pass is over its 50 ms budget and comes back when the canvas has been idle (300 ms after a pass, 3 s after a
 flip); each wire reports activity to the scene and asks it whether to antialias. Elements use Qt's device-coordinate
 cache: a per-element pixmap of its bounds, used by `scene->render()` too (exports, the minimap, goldens), rendered at
@@ -135,7 +137,7 @@ pixel off); any transform that is not a scale or a quarter turn re-renders it on
 | model | `Document`, `Element`, type descriptors, `Parameters`, `Port`, `Connection`, registries, `ICRegistry`, commands, serializers, code generators, indices, the simulation core and its suspend count; declares `BodyMeasure` | QtCore, QtGui, the Sentry helpers (the document's command push leaves a breadcrumb, as `Scene::receiveCommand` does) |
 | presentation | presenters (implementing `BodyMeasure`), assets, label layout, styles, the theme's attributes, the sprite key and cache | model, QtSvg |
 | editor | `EditorSession`, `CanvasController`, neutral events, clipboard, shortcuts, routing | model, presentation |
-| render | `RenderBackend`, the CPU backend, painters, the label index | model, presentation, editor (overlay state) |
+| render | `RenderBackend`, the CPU backend, the wire, port and label painters, the label index (the element painter stays in presentation, with the `BodyPainter` it installs: plan 3, P3.14) | model, presentation, editor (overlay state) |
 | canvas | `CanvasView`, the inline editor widget, cursors | editor, render, QtWidgets |
 | app | widgets, `ThemeManager`, `SimulationRunner`, `AudioService`, MCP, BeWavedDolphin | everything, QtMultimedia |
 
@@ -193,7 +195,8 @@ callers hold become ids here (§2.14).
   for `ItemRotationHasChanged`, which nothing sends then, goes. An element sets `ItemSendsScenePositionChanges`, or a
   plain move stops re-routing its wires once ports are not child items (`master`'s element lists
   `ItemScenePositionHasChanged` but never receives it: only its ports send scene position changes).
-- **Bounds** come from the registry: the union of elements (with what they draw) and wires; overlays do not count; an
+- **Bounds** are plan 2's `Scene::circuitBoundingRect()` (P2.33, P2.48), kept and moved into the document's registry and
+  spatial indices, with every reader as plan 2 left it: the union of elements (with what they draw) and wires; overlays do not count; an
   empty circuit has empty bounds; `setSceneRect(QRectF())` unsets the rect so it grows with the items; a wire being
   routed counts through its attached port; a load leaves the scene rect that `resizeScene` gives, for an empty file
   too. Every reader of Qt's bounds moves to them: the minimap, the exporters, the image and PDF exports, and MCP's image
@@ -411,13 +414,15 @@ and 1.5, many tabs, the large fixtures, tours and exercises, right-to-left layou
 
 ## 3. Pitfalls
 
-- **A double-click that Qt delivers as a press** must operate the input under the mouse: the scene records which item
-  last held the mouse after each press, and a double-click on another element is a press that operates it.
+- **A double-click that Qt delivers as a press** is plan 3's dispatch rule (§3.13), which the controller keeps (P9.17)
+  and plan 3's `TestInputElements` slots check on both views: the scene records which item last held the mouse after
+  each press, and a double-click on another element is a press that operates it.
 - **Turning a labelled Text element** left stale entries in Qt's item index until a later change fixed them; the
   review's check stays as a regression test for labels as plain objects.
 - **A load re-indexed every item twice**, through two scene resizes. Related and unchecked since: in July 2026 a profile
   of the `master` of the time found the first paint of the 8,000-element circuit still inside Qt's BSP index rebuild at
-  full CPU 90 seconds after launch; plan 1's probe answers whether today's `master` still pays it (P9.27).
+  full CPU 90 seconds after launch; plan 1's P1.23 measured it (about 40 s in `insertItem`), and plan 2's P2.38 again (20.4 s, quadratic in the spanning
+  wires), so P9.27 is closed as answered; P9.25 measures against those figures.
 - **Emulating Qt has limits,** listed in the tests while the old scene lasts: an item takes a press by
   `QGraphicsItem`'s rule; there is no modal panel; Qt's record of the button-down item is not updated while a wire holds
   the mouse; a constructed press for a double-click on another item is not spontaneous; a double-click after the
@@ -438,7 +443,7 @@ and 1.5, many tabs, the large fixtures, tours and exercises, right-to-left layou
 |---|---|---|
 | P9.1 | The layer targets, the include check with its test and break checks, and per-layer precompiled headers (§2.1, §2.2) | 1 |
 | P9.2 | The untangling of the layers' crossings (§2.3) | 1 |
-| P9.3 | Orientation as one transform; scene position changes sent (§2.4) | 2 |
+| P9.3 | Orientation as one transform; the element re-routes on its own position and transform changes (§2.4) | 2 |
 | P9.4 | The circuit's bounds from the registry, every reader moved (§2.4) | 2 |
 | P9.5 | Ports as plain objects in a port layer (§2.5) | 3 |
 | P9.6 | Wires as plain objects in a wire layer, the curve grid, the selection API (§2.5) | 3 |
@@ -459,6 +464,7 @@ and 1.5, many tabs, the large fixtures, tours and exercises, right-to-left layou
 | P9.21 | The view-bound tests migrated (§2.14) | 9 |
 | P9.22 | The old view, the layer items, the proxy editor and the scene deleted (§2.14) | 10 |
 | P9.23 | `Element` a plain class; pointers to elements become ids (§2.14) | 10 |
+| P9.28 | The fuzz harnesses moved to the document, session and controller entry points; their regression inputs replayed through them; each harness's run before its slice finishes (§2.9, §2.10) | 8 |
 | P9.24 | The developer guide and the build documents (§2.15) | 10 |
 | P9.25 | The CPU backend measured against `master` (§2.15) | after |
 | P9.26 | The manual pass (§2.15) | after |
@@ -475,8 +481,11 @@ user's choice between workable options).
   alone would reject nothing) and on the branch (layering described and not built was not kept); the user's ruling of
   2026-10-03/04.
 - **P9.D2. A new view on `QAbstractScrollArea`,** with the old view's surface, its viewport the rendering backend's
-  widget. Basis: measured in the spikes (a `QRhiWidget` as a scroll area's viewport, beside both scroll bars and a
-  label, cost 1.6 to 2.8 ms per frame of panning; the viewport filter must hand paint and resize to a GPU viewport);
+  widget. Basis: measured in the spikes: with the scroll bars still, a `QRhiWidget` as a scroll area's viewport beside both
+  bars and a label cost 1.6 to 2.8 ms per frame of panning; panning through the scroll bar, which repaints as it moves,
+  cost 15.1 to 15.9 ms, and a scroll-bar update alone about 10 ms. The texture widget adds 0 to 3 ms over a raster
+  viewport (7.5 to 10.4 ms per scroll-bar repaint in a raster window, same VM), so the scroll bar's repaint, not the
+  `QRhiWidget`, is the cost; the viewport filter must hand paint and resize to a GPU viewport;
   the user's ruling of 2026-10-03/04.
 - **P9.D3. What a view toggle hides is session state:** a visibility predicate that renderers and hit tests read.
   Basis: read on `master` (the visibility manager calls `setVisible` on items); the user's ruling of 2026-10-03/04.

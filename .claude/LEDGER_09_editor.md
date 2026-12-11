@@ -18,7 +18,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 |---|---|---|---|---|
 | P9.1 | The layer targets, the include check with its test and break checks, per-layer precompiled headers (§2.1, §2.2) | todo | | Shown to fail: a later layer's header included from a lower layer fails the check's test tree, naming the file and its owner (as on the branch); a bare `<QGraphicsItem>` in the model fails as surely as the module-qualified form |
 | P9.2 | The untangling of the layers' crossings (§2.3) | todo | | Each crossing's removal kept by its layer's include check; the translatable-strings golden shows no context moved |
-| P9.3 | Orientation as one transform; the element sends scene position changes (§2.4) | todo | | Shown to fail: a plain move of an element whose ports are not child items leaves its wires behind |
+| P9.3 | Orientation as one transform; the element re-routes on its own position and transform changes (§2.4) | todo | | Shown to fail: a plain move of an element whose ports are not child items leaves its wires behind; a move of k elements walks k times the element count (plan 2's walk test, P2.58) |
 | P9.4 | The circuit's bounds from the registry, every reader moved (§2.4) | todo | | Shown to fail: an overlay or a routed wire's free end counted in the bounds; MCP's image export of an empty scene, whose error plan 2 makes reachable |
 | P9.5 | Ports as plain objects in a port layer (§2.5) | todo | | Shown to fail: a port past 2^24 units from the origin not drawn (as on the branch, for ports, wires and labels); two ports within reach answering the lower one; setting a port's default cutting a connected input's wire |
 | P9.6 | Wires as plain objects in a wire layer, the curve grid, the selection API (§2.5) | todo | | Shown to fail: a wire 7 × 10^7 units long sampled before overflow, 6.4 s and 323 MB (as on the branch); a hidden wire keeping the mouse (as on the branch); a double-click on crossing wires splitting the lower one (as on the branch); a wire that joins a grid missed by its next query |
@@ -42,7 +42,8 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P9.24 | The developer guide and the build documents (§2.15) | todo | | |
 | P9.25 | The CPU backend measured against `master` (§2.15) | todo | | On plan 1's fixtures: a pan, a zoom, a status change, a load's first frames |
 | P9.26 | The manual pass (§2.15) | todo | | |
-| P9.27 | Whether today's `master` still pays Qt's BSP index rebuild after a load (§6) | todo | | Plan 1's probe |
+| P9.27 | Whether today's `master` still pays Qt's BSP index rebuild after a load (§6) | done | | Answered by P1.23 (2026-10-23: about 40 s in `insertItem`) and P2.38 (2026-10-25: 20.4 s, quadratic in the spanning wires); closed as answered |
+| P9.28 | The fuzz harnesses moved to the document, session and controller entry points; regression inputs replayed through them (§2.9, §2.10) | todo | | Each harness's run before its slice finishes (memory `feedback_fuzz_coverage_rounds`); the regression replay green |
 | P9.28 | What the user sees new (§6) | todo | | Needs the user: ports and labels above overlapping elements; any redrawn glows |
 | P9.29 | Whether the listener's events are enough for plan 10's mirror (§6) | todo | | Checked against plan 10's mirror before the listener is final |
 
