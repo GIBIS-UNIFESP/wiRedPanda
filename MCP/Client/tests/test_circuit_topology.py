@@ -19,6 +19,8 @@ from typing import Any
 
 from beartype import beartype
 
+from protocol import level_status
+
 # Import base infrastructure
 from tests.mcp_test_base import MCPTestBase
 from tests.mcp_test_fixtures import HALF_ADDER_CIRCUIT
@@ -134,28 +136,17 @@ class CircuitTopologyTests(MCPTestBase):
                     await self.send_command("get_output_value", {"element_id": element_mapping[output_id]})
 
                     # Get final output
-                    output_resp = await self.send_command(
-                        "get_output_value", {"element_id": element_mapping[output_id]}
-                    )
-                    output_val = (
-                        output_resp.result.get("value", False) if output_resp.success and output_resp.result else False
+                    output_val = await self.read_output_status(
+                        element_mapping[output_id], f"Deep chain input={test_val}"
                     )
 
                     prop_time = time.time() - prop_start
 
                     # With 100 NOT gates, output should equal input (even number of inversions)
-                    expected_output = test_val
+                    expected_output = level_status(test_val)
                     propagation_correct = output_val == expected_output
 
-                    propagation_tests.append(
-                        {
-                            "input": test_val,
-                            "expected": expected_output,
-                            "actual": output_val,
-                            "correct": propagation_correct,
-                            "time": prop_time,
-                        }
-                    )
+                    propagation_tests.append({"correct": propagation_correct, "time": prop_time})
 
                     status = "✅" if propagation_correct else "❌"
                     print(
@@ -274,16 +265,11 @@ class CircuitTopologyTests(MCPTestBase):
                             await self.send_command("get_output_value", {"element_id": fanout_mapping[led_id]})
                             await self.send_command("get_output_value", {"element_id": fanout_mapping[led_id]})
 
-                            output_resp = await self.send_command(
-                                "get_output_value", {"element_id": fanout_mapping[led_id]}
-                            )
-                            output_val = (
-                                output_resp.result.get("value", False)
-                                if output_resp.success and output_resp.result
-                                else False
+                            output_val = await self.read_output_status(
+                                fanout_mapping[led_id], f"Fan-out LED {led_id} input={test_input}"
                             )
 
-                            fanout_results.append(output_val == test_input)
+                            fanout_results.append(output_val == level_status(test_input))
 
                     correct_outputs = sum(fanout_results)
                     total_outputs = len(fanout_results)
@@ -446,19 +432,14 @@ class CircuitTopologyTests(MCPTestBase):
         all_passed &= await self.assert_success(input_resp, "Set input value for large circuit test")
 
         await asyncio.sleep(0.2)  # Allow propagation through 25 gates
-        output_resp = await self.send_command("get_output_value", {"element_id": mapping[27]})
-        all_passed &= await self.assert_success(output_resp, "Get output value for large circuit validation")
-
-        result = await self.get_response_result(output_resp)
-        if not result:
-            print("❌ No result data from output value request")
+        output_value = await self.read_output_status(mapping[27], "Get output value for large circuit validation")
+        if output_value is None:
             return False
 
-        output_value = result.get("value")
-        if output_value is False:  # True inverted 25 times = False
+        if output_value == "low":  # True inverted 25 times = False
             self.infrastructure.output.success("✅ Large circuit logic validation passed")
         else:
-            print(f"❌ Large circuit logic failed: expected False, got {output_value}")
+            print(f"❌ Large circuit logic failed: expected low, got {output_value}")
             all_passed = False
 
         return all_passed
