@@ -17,6 +17,8 @@ from typing import Any
 
 from beartype import beartype
 
+from protocol import level_status
+
 # Import base infrastructure
 from tests.mcp_test_base import MCPTestBase
 from tests.mcp_test_fixtures import (
@@ -279,11 +281,8 @@ class AdvancedSequentialLogicTests(MCPTestBase):
             await self.send_command("get_output_value", {"element_id": element_mapping[5]})
 
             # Read final outputs
-            q_resp = await self.send_command("get_output_value", {"element_id": element_mapping[5]})
-            qn_resp = await self.send_command("get_output_value", {"element_id": element_mapping[6]})
-
-            actual_q = q_resp.result.get("value", False) if q_resp.success and q_resp.result else False
-            actual_qn = qn_resp.result.get("value", False) if qn_resp.success and qn_resp.result else False
+            actual_q = await self.read_output_status(element_mapping[5], f"JK state {i + 1} Q")
+            actual_qn = await self.read_output_status(element_mapping[6], f"JK state {i + 1} Q_NOT")
 
             # Determine expected values for toggle case
             if expected_q == "toggle":
@@ -293,7 +292,7 @@ class AdvancedSequentialLogicTests(MCPTestBase):
                 expected_q = previous_q
                 expected_qn = not previous_q
 
-            test_passed = (actual_q == expected_q) and (actual_qn == expected_qn)
+            test_passed = actual_q == level_status(bool(expected_q)) and actual_qn == level_status(bool(expected_qn))
             status = "✅" if test_passed else "❌"
 
             print(f"  {status} State {i}: J={j_val}, K={k_val} -> Q={actual_q}, Q_NOT={actual_qn} ({description})")
@@ -311,7 +310,8 @@ class AdvancedSequentialLogicTests(MCPTestBase):
                 }
             )
 
-            previous_q = actual_q
+            # The next expectation follows the level read, or the one expected when the read is not a level
+            previous_q = (actual_q == "high") if actual_q in ("low", "high") else bool(expected_q)
 
         # Analyze JK flip-flop behavior
         print("\n--- JK Flip-Flop Analysis ---")
@@ -371,16 +371,13 @@ class AdvancedSequentialLogicTests(MCPTestBase):
                 await self.send_command("set_input_value", {"element_id": element_mapping[2], "value": False})  # CLK=0
 
                 # Get initial state (should be predictable now)
-                initial_resp = await self.send_command("get_output_value", {"element_id": element_mapping[4]})
-                initial_state = (
-                    initial_resp.result.get("value", False) if initial_resp.success and initial_resp.result else False
-                )
+                initial_state = await self.read_output_status(element_mapping[4], "T flip-flop initial Q")
                 print(f"Initial T flip-flop state: Q={initial_state}")
 
                 # Now enable T input for toggle mode
                 await self.send_command("set_input_value", {"element_id": element_mapping[1], "value": True})  # T=1
 
-                t_flip_states: list[dict[str, int | bool]] = []
+                t_flip_states: list[dict[str, int | str | None]] = []
 
                 for cycle in range(8):  # Test for 8 clock cycles
                     # Create clean clock transition (low to high) for edge triggering
@@ -390,8 +387,7 @@ class AdvancedSequentialLogicTests(MCPTestBase):
                     await self.send_command("set_input_value", {"element_id": element_mapping[2], "value": True})
 
                     # Read output after edge propagation
-                    q_resp = await self.send_command("get_output_value", {"element_id": element_mapping[4]})
-                    q_value = q_resp.result.get("value", False) if q_resp.success and q_resp.result else False
+                    q_value = await self.read_output_status(element_mapping[4], f"T flip-flop cycle {cycle} Q")
 
                     t_flip_states.append(
                         {
@@ -406,8 +402,9 @@ class AdvancedSequentialLogicTests(MCPTestBase):
                 print("\n--- T Flip-Flop Analysis ---")
 
                 # Check for alternating pattern (divide-by-2)
-                alternating_pattern = True
-                if len(t_flip_states) > 1:
+                # Every Q a level: an Unknown between two lows would otherwise count as two transitions
+                alternating_pattern = all(state["q_output"] in ("low", "high") for state in t_flip_states)
+                if alternating_pattern and len(t_flip_states) > 1:
                     for i in range(1, len(t_flip_states)):
                         # Should toggle every cycle
                         if t_flip_states[i]["q_output"] == t_flip_states[i - 1]["q_output"]:
@@ -518,12 +515,7 @@ class AdvancedSequentialLogicTests(MCPTestBase):
                     )  # CLK back to 0
 
                     # Get initial state (should be Q=0 now)
-                    initial_q_resp = await self.send_command("get_output_value", {"element_id": element_mapping[4]})
-                    initial_q = (
-                        initial_q_resp.result.get("value", False)
-                        if initial_q_resp.success and initial_q_resp.result
-                        else False
-                    )
+                    initial_q = await self.read_output_status(element_mapping[4], "D flip-flop timing initial Q")
 
                     # Apply test scenario
                     data_value = scenario["data_value"]
@@ -550,12 +542,7 @@ class AdvancedSequentialLogicTests(MCPTestBase):
                     await self.send_command("get_output_value", {"element_id": element_mapping[4]})
                     await self.send_command("get_output_value", {"element_id": element_mapping[4]})
 
-                    final_q_resp = await self.send_command("get_output_value", {"element_id": element_mapping[4]})
-                    final_q = (
-                        final_q_resp.result.get("value", False)
-                        if final_q_resp.success and final_q_resp.result
-                        else False
-                    )
+                    final_q = await self.read_output_status(element_mapping[4], "D flip-flop timing final Q")
 
                     # Analyze timing behavior
                     # Educational Model: D flip-flop captures data on clock edge regardless of timing
@@ -570,7 +557,7 @@ class AdvancedSequentialLogicTests(MCPTestBase):
                     else:
                         expected_q = False
 
-                    timing_correct = final_q == expected_q
+                    timing_correct = final_q == level_status(bool(expected_q))
                     status = "✅" if timing_correct else "❌"
 
                     print(f"    {status} Initial Q={initial_q}, Final Q={final_q} (expected Q={expected_q})")
@@ -682,15 +669,12 @@ class AdvancedSequentialLogicTests(MCPTestBase):
                     await self.send_command("set_input_value", {"element_id": element_mapping[3], "value": c})
 
                     # Get output after propagation through critical path
-                    output_resp = await self.send_command("get_output_value", {"element_id": element_mapping[8]})
-                    output_val = (
-                        output_resp.result.get("value", False) if output_resp.success and output_resp.result else False
-                    )
+                    output_val = await self.read_output_status(element_mapping[8], f"Critical path vector {i + 1}")
 
                     prop_time = time.time() - prop_start
 
                     # Calculate expected output: NOT((A AND B) OR (B AND C))
-                    expected = not ((a and b) or (b and c))
+                    expected = level_status(not ((a and b) or (b and c)))
                     correct = output_val == expected
 
                     propagation_times.append(prop_time)

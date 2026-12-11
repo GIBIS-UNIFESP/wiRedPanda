@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from mcp_client.mcp_infrastructure import MCPInfrastructure  # pylint: disable=wrong-import-position
+from protocol import level_status  # pylint: disable=wrong-import-position
 
 
 class ElementPosition(BaseModel):
@@ -152,13 +153,14 @@ async def create_simple_and_circuit(mcp: MCPInfrastructure) -> bool:
         if not output_response or not output_response.success:
             print(f"✗ Failed to get output value: {output_response.error if output_response else 'No response'}")
             return False
-        output_val = output_response.result.get("value", False) if output_response.result else False
+        # The port's four-state status: low, high, unknown or error
+        output_val = output_response.result.get("status") if output_response.result else None
 
         # Display result
-        print(f"{int(a_val)} | {int(b_val)} | {int(output_val)}")
+        print(f"{int(a_val)} | {int(b_val)} | {output_val}")
 
         # Verify AND gate logic
-        expected = a_val and b_val
+        expected = level_status(a_val and b_val)
         if output_val != expected:
             print(f"✗ ERROR: Expected {expected}, got {output_val}")
             return False
@@ -267,12 +269,13 @@ async def create_simple_or_circuit(mcp: MCPInfrastructure) -> bool:
         if not output_response or not output_response.success:
             print(f"✗ Failed to get output value: {output_response.error if output_response else 'No response'}")
             return False
-        output_val = output_response.result.get("value", False) if output_response.result else False
+        # The port's four-state status: low, high, unknown or error
+        output_val = output_response.result.get("status") if output_response.result else None
 
-        print(f"{int(a_val)} | {int(b_val)} | {int(output_val)}")
+        print(f"{int(a_val)} | {int(b_val)} | {output_val}")
 
         # Verify OR gate logic
-        expected = a_val or b_val
+        expected = level_status(a_val or b_val)
         if output_val != expected:
             print(f"✗ ERROR: Expected {expected}, got {output_val}")
             return False

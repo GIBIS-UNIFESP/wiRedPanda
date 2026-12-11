@@ -19,6 +19,8 @@ from collections.abc import Awaitable, Callable
 
 from beartype import beartype
 
+from protocol import level_status
+
 # Import base infrastructure
 from tests.mcp_test_base import MCPTestBase
 from tests.mcp_test_fixtures import (
@@ -103,20 +105,14 @@ class WaveformAnalysisTests(MCPTestBase):
             await asyncio.sleep(0.05)
 
             # Read output value for waveform validation
-            resp = await self.send_command("get_output_value", {"element_id": output_id})
-            success = await self.assert_success(resp, f"Get output value for waveform validation step {i + 1}")
-            all_passed &= success
-            if success:
-                result = await self.get_response_result(resp)
-                if result:
-                    output_value = result.get("value", False)
-                    if output_value != pattern:
-                        waveform_operations_successful = False
-                        break
-                else:
-                    waveform_operations_successful = False
-                    break
-            else:
+            output_value = await self.read_output_status(
+                output_id, f"Get output value for waveform validation step {i + 1}"
+            )
+            if output_value is None:
+                all_passed = False
+                waveform_operations_successful = False
+                break
+            if output_value != level_status(pattern):
                 waveform_operations_successful = False
                 break
 
@@ -157,7 +153,7 @@ class WaveformAnalysisTests(MCPTestBase):
         output_id = mapping[2]  # Led
 
         # Collect signal values over time to simulate waveform behavior
-        waveform_data: list[dict[str, int | bool]] = []
+        waveform_data: list[dict[str, int | bool | str]] = []
         test_duration: int = 10  # Test for 10 time steps
 
         for step in range(test_duration):
@@ -183,15 +179,11 @@ class WaveformAnalysisTests(MCPTestBase):
             await asyncio.sleep(0.05)
 
             # Read output value
-            resp = await self.send_command("get_output_value", {"element_id": output_id})
-            success = await self.assert_success(resp, f"Get output value for waveform step {step}")
-            all_passed &= success
-            if not success:
+            output_value = await self.read_output_status(output_id, f"Get output value for waveform step {step}")
+            if output_value is None:
+                all_passed = False
                 print(f"  Failed to read output at step {step}")
                 break
-
-            result = await self.get_response_result(resp)
-            output_value = result.get("value", False) if result else False
 
             waveform_data.append(
                 {
@@ -218,7 +210,7 @@ class WaveformAnalysisTests(MCPTestBase):
         input_output_correlation = 0
 
         for data in waveform_data:
-            if data["input"] == data["output"]:
+            if level_status(bool(data["input"])) == data["output"]:
                 input_output_correlation += 1
             else:
                 timing_correct = False
@@ -257,7 +249,7 @@ class WaveformAnalysisTests(MCPTestBase):
             output_id = mapping[2]
 
             # Generate pattern data for recognition testing
-            pattern_data: list[dict[str, int | bool]] = []
+            pattern_data: list[dict[str, int | bool | str]] = []
             test_steps = 8
 
             for step in range(test_steps):
@@ -277,12 +269,10 @@ class WaveformAnalysisTests(MCPTestBase):
                     await asyncio.sleep(0.05)
 
                     # Read output for pattern analysis
-                    resp = await self.send_command("get_output_value", {"element_id": output_id})
-                    success = await self.assert_success(resp, f"Get output value for pattern analysis step {step}")
-                    all_passed &= success
-                    if success:
-                        result = await self.get_response_result(resp)
-                        output_value = result.get("value", False) if result else False
+                    output_value = await self.read_output_status(
+                        output_id, f"Get output value for pattern analysis step {step}"
+                    )
+                    if output_value is not None:
                         pattern_data.append(
                             {
                                 "step": step,
@@ -291,6 +281,7 @@ class WaveformAnalysisTests(MCPTestBase):
                             }
                         )
                     else:
+                        all_passed = False
                         print(f"  Failed to read pattern at step {step}")
                         break
                 else:
@@ -302,7 +293,9 @@ class WaveformAnalysisTests(MCPTestBase):
                 print("\n--- Pattern Recognition Analysis ---")
 
                 # Zero-delay logic: the output follows the input at every step
-                mismatches = [i for i, data in enumerate(pattern_data) if data["input"] != data["output"]]
+                mismatches = [
+                    i for i, data in enumerate(pattern_data) if level_status(bool(data["input"])) != data["output"]
+                ]
                 if not mismatches:
                     self.infrastructure.output.success("✅ The output follows the input at every step")
                 else:
@@ -361,13 +354,10 @@ class WaveformAnalysisTests(MCPTestBase):
                     await self.send_command("simulation_control", {"action": "update"})
 
                     # Read outputs
-                    resp_and = await self.send_command("get_output_value", {"element_id": mapping[5]})
-                    resp_or = await self.send_command("get_output_value", {"element_id": mapping[6]})
+                    and_out = await self.read_output_status(mapping[5], f"Multi-signal step {step} AND")
+                    or_out = await self.read_output_status(mapping[6], f"Multi-signal step {step} OR")
 
-                    if resp_and.success and resp_or.success:
-                        and_out = resp_and.result.get("value", False) if resp_and.result else False
-                        or_out = resp_or.result.get("value", False) if resp_or.result else False
-
+                    if and_out is not None and or_out is not None:
                         multi_waveform_data.append(
                             {
                                 "step": step,
@@ -375,13 +365,14 @@ class WaveformAnalysisTests(MCPTestBase):
                                 "B": pattern[1],
                                 "AND": and_out,
                                 "OR": or_out,
-                                "expected_AND": pattern[0] and pattern[1],
-                                "expected_OR": pattern[0] or pattern[1],
+                                "expected_AND": level_status(pattern[0] and pattern[1]),
+                                "expected_OR": level_status(pattern[0] or pattern[1]),
                             }
                         )
 
                         print(f"  Step {step}: A={pattern[0]}, B={pattern[1]} -> AND={and_out}, OR={or_out}")
                     else:
+                        all_passed = False
                         print(f"  Failed to read outputs at step {step}")
                         break
                 else:
