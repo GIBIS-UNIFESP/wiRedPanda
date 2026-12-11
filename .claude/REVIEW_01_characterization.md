@@ -989,3 +989,119 @@ I read all 52 commits in 00-plans..01-characterization. For each one I read the 
   - LEDGER_01 and PLAN_01 are unchanged on 05-semantics. I checked each finding's status at the tip with `git grep`/`git log -S` on 05-semantics.
 
   Not done: I sampled goldens only by name and count, not content. Per the constraints I ran no builds or tests, so these stay unverified: unity-batch collisions (CI's matrix covers them), whether d3491cfde's run phases really flip the clock on every tick, and a possible teardown read through TestSimulation's time-source lambda after `now` goes out of scope (I could not confirm it statically, so it is not reported).
+
+## Dispositions
+
+The user's scope was "All live", as for review 00: the 64 live findings (45 confirmed, 19 partly) are fixed where a fix is
+possible, and recorded where it is not. SCENE-4 is refuted and unchanged. The totals: 48 fixed, 10 partly fixed, 5 open,
+1 decided (CI-5), 1 refuted.
+
+The fixes are seven new commits on `01-characterization`, one per unit, placed after the branch's last commit and not
+folded into the commits they correct. A fold would rewrite 01 and every hash above it, and the two message rewords and
+the two hunk moves below already need such a rewrite, which is not done here.
+
+| Commit | Units |
+|---|---|
+| `ef0b5c531` | PERF-1, PERF-3, PERF-7 (comment), HIST-9, DOCS-11, APP-3 |
+| `7f33728a8` | PERF-2, PERF-8 (script) |
+| `cfca6f43c` | INFRA-1, POINTER-1, POINTER-2 (partly), SCENE-2, SCENE-3, SCENE-5, HIST-7, HIST-10, HIST-11, INFRA-2, INFRA-3, SIM-4, POINTER-4 (comment) |
+| `4befcbf3e` | SIM-1, SIM-2 (goldens regenerated) |
+| `02d915d95` | PROPS-1, PROPS-2 |
+| `0ca3f68a4` | CI-1, CI-4, INFRA-4, PROPS-3 (CLAUDE.md), PERF-4, DOCS-12, HIST-8 (README), APP-2 |
+| `32ecffdf1` | PERF-6, PERF-8 (rows), PERF-1 (baseline retaken) |
+| `593ef5334` | DOCS-1, DOCS-2, DOCS-3, DOCS-4, DOCS-5, DOCS-6, DOCS-7, DOCS-9, DOCS-10, DOCS-13, HIST-1, HIST-4, HIST-5, HIST-6, HIST-8, CI-2, CI-3, PERF-5, PERF-7 (§4.3), POINTER-3, POINTER-4 (§3.8), PROPS-3 (§3.13), SCENE-1, SCENE-6, SCENE-7, SIM-3, APP-1 |
+
+Per finding:
+
+| ID | Disposition | Where, or why not |
+|---|---|---|
+| CI-1 | Fixed | `0ca3f68a4`; both digests checked against the downloaded binaries |
+| CI-2 | Fixed | `593ef5334` (P1.25 and P1.40 Commits columns) |
+| CI-3 | Fixed | `593ef5334` (§4.6, §5 rows, P1.D7) |
+| CI-4 | Fixed | `0ca3f68a4` |
+| CI-5 | Decided | Accepted in P1.36 (`593ef5334`): the residual float is recorded, not pinned. A judgment call; pinning is the other option |
+| DOCS-1 | Fixed | `593ef5334` |
+| DOCS-2 | Partly | `593ef5334` names the commits; the dated log line for the 2026-11-01 rule change is not added |
+| DOCS-3 | Fixed | `593ef5334` |
+| DOCS-4 | Partly | The tip ledger cites `26e08f319`; the hunk still sits in `974dadd04` (HIST-3) |
+| DOCS-5 | Fixed | `593ef5334` (§3.7 bound 3; §8 closed) |
+| DOCS-6 | Fixed | `593ef5334` |
+| DOCS-7 | Fixed | `593ef5334` |
+| DOCS-8 | Partly | `ef0b5c531` drops the figure from the header; plan §4.3 and the ledger's 80–112 s against 15 s are not settled |
+| DOCS-9 | Fixed | `593ef5334` (the four sizes restated in bytes or KiB) |
+| DOCS-10 | Partly | Row P1.47 in `593ef5334`; no test that the status bar follows the count |
+| DOCS-11 | Fixed | `ef0b5c531` |
+| DOCS-12 | Fixed | `0ca3f68a4` |
+| DOCS-13 | Fixed | Row P1.46 in `593ef5334`; the CI run for the commits is still to be recorded |
+| HIST-1 | Fixed | `593ef5334` |
+| HIST-2 | Open | Rewording `5cb743366`'s message rewrites 01 and every later hash |
+| HIST-3 | Open | The two remap hunks in `2e15b068c` and `974dadd04` need the same rewrite. The tip ledger is correct |
+| HIST-4 | Partly | The log's citation is remapped (`593ef5334`); earlier citations such as `0672a0937` in P1.25 remain (a rewrite) |
+| HIST-5 | Partly | The intro and P1.D4 name the time source (`593ef5334`); the editor's rounding in `fbbd9ede4` is not named |
+| HIST-6 | Partly | Row P1.46 in `593ef5334`; no dated P1.40 log line |
+| HIST-7 | Fixed | `cfca6f43c` |
+| HIST-8 | Fixed | `0ca3f68a4` (README), `593ef5334` (§4.3), `ef0b5c531` (header) |
+| HIST-9 | Fixed | `ef0b5c531`; shown to fail with `setTimeSource` removed from `startRun` |
+| HIST-10 | Fixed | `cfca6f43c` |
+| HIST-11 | Fixed | `cfca6f43c`; shown to fail with a stray golden |
+| INFRA-1 | Fixed | `cfca6f43c` |
+| INFRA-2 | Fixed | `cfca6f43c`; shown to fail with a stray `.payload` |
+| INFRA-3 | Fixed | `cfca6f43c` |
+| INFRA-4 | Fixed | `0ca3f68a4` |
+| PERF-1 | Fixed | `ef0b5c531` (warm-up); `32ecffdf1` (baseline retaken) |
+| PERF-2 | Fixed | `7f33728a8` |
+| PERF-3 | Fixed | `ef0b5c531`; shown to fail with `setTimeSource` removed |
+| PERF-4 | Fixed | `0ca3f68a4` |
+| PERF-5 | Fixed | `593ef5334` |
+| PERF-6 | Fixed | `32ecffdf1` |
+| PERF-7 | Fixed | `ef0b5c531` (comment), `593ef5334` (§4.3) |
+| PERF-8 | Fixed | `7f33728a8` (script prints the environment), `32ecffdf1` (rows) |
+| PERF-9 | Open | As HIST-3 |
+| POINTER-1 | Fixed | `cfca6f43c`; shown to fail with `cloneDrag()` removed |
+| POINTER-2 | Partly | `cfca6f43c`: the Ctrl-click's payload is the real one and the clone drop sends it. SnapPaths' `dropClone()` stays hand-built, since no view there can start a drag |
+| POINTER-3 | Fixed | `593ef5334` (§3.9, and the ledger's P1.12 entry, use the golden's numbers) |
+| POINTER-4 | Fixed | `cfca6f43c` (comment), `593ef5334` (§3.8) |
+| PROPS-1 | Fixed | `02d915d95`; the fixture's wire removed fails the test |
+| PROPS-2 | Fixed | `02d915d95`; shown to fail on a stale catalog, and on a missing one when the variable is set |
+| PROPS-3 | Fixed | `0ca3f68a4` (CLAUDE.md), `593ef5334` (§3.13) |
+| PROPS-4 | Open | As HIST-2 |
+| SCENE-1 | Partly | `593ef5334` (§3.1 and §9). Ledger line 92 and plan 9's P9.30 are not updated, and plan 9 is not on this branch |
+| SCENE-2 | Fixed | `cfca6f43c` |
+| SCENE-3 | Fixed | `cfca6f43c`; shown to fail with a stray golden |
+| SCENE-4 | Refuted | No change: `wireEnd()`, called just above the dump, already handles a wire with a missing end |
+| SCENE-5 | Fixed | `cfca6f43c` |
+| SCENE-6 | Fixed | `593ef5334` |
+| SCENE-7 | Fixed | `593ef5334` |
+| SIM-1 | Fixed | `4befcbf3e`; reset-style pins held inactive, asserted once in 16 steps (a design choice, see below) |
+| SIM-2 | Fixed | `4befcbf3e`: the walk drives clocks; a flip-flop whose rising edge stops loading fails 24 traces |
+| SIM-3 | Partly | Row P1.48 in `593ef5334`: whether master's Unknown is a plan 2 defect or a reading plan 5 changes is your decision |
+| SIM-4 | Fixed | `cfca6f43c` |
+| SIM-5 | Open | Rewording `2e15b068c`'s message rewrites 01 and every later hash |
+| APP-1 | Fixed | `593ef5334` |
+| APP-2 | Fixed | `0ca3f68a4` |
+| APP-3 | Fixed | `ef0b5c531` |
+
+Not done, and why:
+
+- **The restack of 02 to 05 onto the new 01 tip.** It was attempted with `git rebase --update-refs` and aborted: it stopped
+  on conflicts in test files and in the baseline table at plan 2, plan 3 and plan 4, and the golden conflicts need each
+  restacked commit's goldens regenerated and checked against the code at that step. Every ref is back where it was
+  (`05-semantics` at `150a07956`). Plan 02 to 04 still sit on the old 01 tip `c9a2fd79a`.
+- **HIST-2, HIST-3, HIST-4, PERF-9, PROPS-4 and SIM-5.** Each rewrites 01 and every later hash, which then need the
+  2026-12-10 remap. The open rows are listed in the ledger.
+- **Verification not yet done.** The debug build's targeted classes pass (TestElementLogic, TestPointerSnapshot,
+  TestSceneSnapshot, TestFiles, TestIC, TestStackingSnapshot, TestSimulationTraceSnapshot, TestLanguageManager,
+  TestGraphicsView, TestPerfProbe with the flag, and the embedded IC GUI test). The full suite, the CI runs, and the
+  baseline rows for plans 2 to 4 (taken before the warm-up, not comparable with plan 1's new row) are still to do.
+
+Design choices to confirm:
+
+- **SIM-1:** a reset, clear or preset pin is held inactive and asserted once in sixteen steps, with active-low names
+  (a leading `~` or `-`) inactive when high. Matched on the label, case-insensitive.
+- **SIM-2:** the circuit walk drives Clock elements too, so a clock's edges reach the registers it feeds.
+- **PROPS-2:** the strings golden reads `WIREDPANDA_REQUIRE_STRINGS_CATALOG`. CI's extraction job sets it; a local run skips
+  when the catalog is missing and fails when it is older than the test binary.
+- **CI-5:** the residual Python float is recorded as accepted in P1.36, not pinned.
+- **Known gap in the flip check:** a circuit with no clock passes the run phases' flip check trivially, since it has no
+  clock output to flip. `clocked_2000` is the circuit whose clock must flip, and a probe run on it that counted zero
+  clock outputs would pass the check too.
