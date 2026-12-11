@@ -477,6 +477,7 @@ void ICRegistry::rollbackElements(const QList<Element *> &elements, const QByteA
     const auto version = Serialization::readPandaHeader(stream);
     QHash<quint64, Port *> portMap;
     auto ctx = scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+    ctx.restoresCaptured = true;
     for (auto *elm : elements) {
         elm->load(stream, ctx); // LCOV_EXCL_LINE — reloadTargetsAtomically()'s three current callers (onFileChanged/embedICsByFile/extractToFile) all apply the SAME file or blob bytes to every target in a batch, and a parse failure depends only on those bytes/contextDir, never on which target element is being mutated -- so within one batch either every target's mutate() call succeeds or the very first one throws. "elements" (the already-mutated subset needing rollback) can therefore never be non-empty in practice; kept for the case where a future caller passes heterogeneous per-target mutations.
     }

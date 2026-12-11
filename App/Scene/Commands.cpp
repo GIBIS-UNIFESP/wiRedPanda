@@ -210,6 +210,7 @@ void readElements(Scene *scene, QByteArray &itemData, const QList<Element *> &ta
 
     QHash<quint64, Port *> portMap;
     auto context = scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+    context.restoresCaptured = true;
 
     for (auto *elm : targets) {
         elm->load(stream, context);
@@ -266,6 +267,7 @@ static QList<QGraphicsItem *> readItems(Scene *scene, QByteArray &itemData, cons
 
     QHash<quint64, Port *> portMap;
     auto context = scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+    context.restoresCaptured = true;
 
     for (auto *elm : others) {
         elm->load(stream, context);
@@ -1135,6 +1137,7 @@ void MorphCommand::undo()
     const QVersionNumber version = Serialization::readPandaHeader(stream);
     QHash<quint64, Port *> portMap;
     auto context = m_scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+    context.restoresCaptured = true;
 
     // The rebuilt originals belong to this function until replaceElements() takes them into the scene, so a load that
     // throws frees the ones already rebuilt and leaves the scene as it was
@@ -1508,6 +1511,7 @@ std::vector<std::pair<int, std::unique_ptr<Connection>>> ChangePortSizeCommand::
 
     QHash<quint64, Port *> portMap;
     auto context = m_scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+    context.restoresCaptured = true;
 
     for (auto *elm : saved) {
         elm->load(stream, context);
@@ -1772,7 +1776,7 @@ void UpdateBlobCommand::redo()
 
     setBlob(m_newBlob);
     try {
-        ICLoader::restoreCapturedFiles([&] { loadData(*found, m_newData); });
+        loadData(*found, m_newData);
     } catch (const std::exception &) {
         // The registry back as it was, with the elements, which the read did not reach
         setBlob(m_oldBlob);
@@ -1794,7 +1798,7 @@ void UpdateBlobCommand::undo()
 
     setBlob(m_oldBlob);
     try {
-        ICLoader::restoreCapturedFiles([&] { loadData(*found, m_oldData); });
+        loadData(*found, m_oldData);
     } catch (const std::exception &) {
         // The registry back as it was, with the elements, which the read did not reach
         setBlob(m_newBlob);

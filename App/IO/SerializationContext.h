@@ -82,6 +82,9 @@ struct SerializationContext {
     /// The document's copies of its file-backed ICs' definitions, keyed by each file's name as the document references it; IC::loadState() loads
     /// one in place of its file. Null where no document is being opened.
     const QMap<QString, QByteArray> *fileCopies = nullptr;
+    /// A snapshot's restore by an undo, a redo or a rollback: the IC files the snapshot carries stand in for the files on
+    /// disk, so it gives back the definition it captured, not the file as it is now. A paste or a drop reads the files.
+    bool restoresCaptured = false;
 };
 
 /**

@@ -25,9 +25,11 @@
 #include "App/Element/IC.h"
 #include "App/Element/ICDefinition.h"
 #include "App/IO/Serialization.h"
+#include "App/Scene/Commands.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
+#include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/TestUtils.h"
 
@@ -2091,4 +2093,155 @@ void TestICRegistry::testFirstReloadBringsOneDefinition()
     QCOMPARE(first->inputSize(), 1);
     QCOMPARE(second->inputSize(), 1);
     QCOMPARE(ICDefinition::parseCount() - parses, 1);
+}
+
+// ─── Restores after a reload's undo: each gives back the definition its snapshot captured ───
+
+namespace {
+// Returns the bytes of the file at \a path.
+QByteArray bytesOfFile(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+// A file-backed IC of one input, wired from a switch and to an And, whose file then gains an input: the reload is
+// undone, so the IC holds the one-input definition while the file holds the two-input one.
+struct ReloadedAndUndone {
+    QTemporaryDir dir;
+    QString path;
+    QByteArray restored;
+    WorkSpace workspace;
+    IC *ic = nullptr;
+    Element *source = nullptr;
+    Element *gate = nullptr;
+
+    ReloadedAndUndone()
+    {
+        path = dir.filePath("restore.panda");
+        saveSwitchesToLeds(path, 1);
+        restored = bytesOfFile(path);
+        Scene *scene = workspace.scene();
+        scene->setContextDir(dir.path());
+        CircuitBuilder builder(scene);
+        ic = addFileIC(builder, path, dir.path());
+        source = ElementFactory::buildElement(ElementType::InputSwitch);
+        gate = ElementFactory::buildElement(ElementType::And);
+        builder.add(source, gate);
+        builder.connect(source, 0, ic, 0);
+        builder.connect(ic, 0, gate, 0);
+        saveSwitchesToLeds(path, 2);
+        reportChanged(scene->icRegistry(), path);
+        scene->undoStack()->undo();
+    }
+};
+} // namespace
+
+void TestICRegistry::testWireDeletionUndoKeepsTheRestoredDefinition()
+{
+    // The undo of a wire's deletion reads the IC at its end back from its snapshot: it keeps the definition the reload's
+    // undo restored, not the file's
+    ReloadedAndUndone fixture;
+    QVERIFY(fixture.dir.isValid());
+    Scene *scene = fixture.workspace.scene();
+    QCOMPARE(fixture.ic->inputSize(), 1);
+    QCOMPARE(fixture.ic->definitionFileBytes(), fixture.restored);
+
+    const auto wires = fixture.source->outputPort(0)->connections();
+    QCOMPARE(wires.size(), 1);
+    scene->receiveCommand(new DeleteItemsCommand(QList<QGraphicsItem *>{wires.first()}, scene));
+    scene->undoStack()->undo();
+    QCOMPARE(fixture.ic->inputSize(), 1);
+    QCOMPARE(fixture.ic->definitionFileBytes(), fixture.restored);
+    QCOMPARE(fixture.source->outputPort(0)->connections().size(), 1);
+}
+
+void TestICRegistry::testLabelEditKeepsTheRestoredDefinition()
+{
+    // A label edit after a reload's undo, and its undo, keep the definition the reload's undo restored
+    ReloadedAndUndone fixture;
+    QVERIFY(fixture.dir.isValid());
+    Scene *scene = fixture.workspace.scene();
+
+    QByteArray oldData;
+    {
+        QDataStream stream(&oldData, QIODevice::WriteOnly);
+        Serialization::writePandaHeader(stream);
+        fixture.ic->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    }
+    fixture.ic->setLabel("EDITED");
+    scene->receiveCommand(new UpdateCommand({fixture.ic}, oldData, scene));
+    QCOMPARE(fixture.ic->inputSize(), 1);
+    QCOMPARE(fixture.ic->definitionFileBytes(), fixture.restored);
+
+    scene->undoStack()->undo();
+    QCOMPARE(fixture.ic->inputSize(), 1);
+    QCOMPARE(fixture.ic->definitionFileBytes(), fixture.restored);
+}
+
+void TestICRegistry::testPortSizeUndoKeepsTheRestoredDefinition()
+{
+    // The undo of a port-size change reads the elements wired to the ports it removed back from its snapshot, the IC
+    // among them: it keeps the definition the reload's undo restored
+    ReloadedAndUndone fixture;
+    QVERIFY(fixture.dir.isValid());
+    Scene *scene = fixture.workspace.scene();
+
+    scene->receiveCommand(new ChangePortSizeCommand({fixture.gate}, 3, scene, true));
+    QCOMPARE(fixture.gate->inputSize(), 3);
+    CircuitBuilder builder(scene);
+    builder.connect(fixture.ic, 0, fixture.gate, 2);
+    scene->receiveCommand(new ChangePortSizeCommand({fixture.gate}, 2, scene, true));
+    QCOMPARE(fixture.ic->outputPort(0)->connections().size(), 1);
+
+    scene->undoStack()->undo();
+    QCOMPARE(fixture.gate->inputSize(), 3);
+    QCOMPARE(fixture.ic->inputSize(), 1);
+    QCOMPARE(fixture.ic->definitionFileBytes(), fixture.restored);
+    QCOMPARE(fixture.ic->outputPort(0)->connections().size(), 2);
+}
+
+void TestICRegistry::testReopenedCopyKeepsItsDefinitionThroughALabelEdit()
+{
+    // A document reopened after its IC's file changed, the reload undone: the IC holds the document's copy, and a label
+    // edit keeps it
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("reopen_label.panda");
+    saveSwitchesToLeds(path, 1);
+    const QByteArray copy = bytesOfFile(path);
+
+    WorkSpace workspace;
+    workspace.scene()->setContextDir(dir.path());
+    CircuitBuilder builder(workspace.scene());
+    addFileIC(builder, path, dir.path());
+    const QString savedPath = dir.filePath("reopen_label_doc.panda");
+    QCOMPARE(workspace.save(savedPath), WorkSpace::SaveOutcome::Saved);
+    rewriteLater(path, [&] { saveSwitchesToLeds(path, 2); });
+
+    WorkSpace reopened;
+    reopened.load(savedPath);
+    Scene *scene = reopened.scene();
+    IC *ic = nullptr;
+    for (auto *elm : scene->elements()) {
+        if (elm->elementType() == ElementType::IC) {
+            ic = static_cast<IC *>(elm);
+        }
+    }
+    QVERIFY(ic);
+    QCOMPARE(ic->inputSize(), 2);
+    scene->undoStack()->undo();
+    QCOMPARE(ic->inputSize(), 1);
+    QCOMPARE(ic->definitionFileBytes(), copy);
+
+    QByteArray oldData;
+    {
+        QDataStream stream(&oldData, QIODevice::WriteOnly);
+        Serialization::writePandaHeader(stream);
+        ic->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    }
+    ic->setLabel("EDITED");
+    scene->receiveCommand(new UpdateCommand({ic}, oldData, scene));
+    QCOMPARE(ic->inputSize(), 1);
+    QCOMPARE(ic->definitionFileBytes(), copy);
 }

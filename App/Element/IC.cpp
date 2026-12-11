@@ -209,7 +209,8 @@ void IC::loadState(QDataStream &stream, SerializationContext &context)
             filesStream.setVersion(QDataStream::Qt_5_12);
             carried = Serialization::readBoundedBlobMap(filesStream);
         }
-        ICLoader::withCarriedFiles(carried, context.purpose == SerializationPurpose::InMemorySnapshot, [&] {
+        ICLoader::withCarriedFiles(carried, context.purpose == SerializationPurpose::InMemorySnapshot,
+                                   context.restoresCaptured, [&] {
             // Resolve: try exact name first (embedded blob names may contain dots),
             // then baseName (file-backed "chain_c.panda" with registry key "chain_c")
             const QString baseName = QFileInfo(name).baseName();
