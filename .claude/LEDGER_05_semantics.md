@@ -446,3 +446,16 @@ One row per ledger item, in ledger order. Verdicts: **confirmed** (the claim rep
 - 2026-12-10: Every branch rewritten (plan 1's ledger, 2026-12-10): the files of `.claude/` this plan cites renamed or
   merged where they were made; every hash cited re-mapped in every commit and message, this branch's own included. No
   application or test code changed.
+- 2026-12-11: The CI failures of this branch after the restack of 2026-12-10 (`.claude/CI_FAILURES_restack_20261210.md`,
+  fixes 4, 5, 7 and 8) fixed in the commits that made them, the later commits rebased:
+  - the reference's `-Werror` builds: `zeroDelayLoops` sizes by `qsizetype` and keeps its visited flags in a
+    `QBitArray` (GCC's stringop-overflow on a `bool` vector's fill), and `agreed()` stops on an empty list, which no
+    caller passes (`9300297fa`); the subset vector sized by `qsizetype{1} << count` (MSVC C4334, `91be73740`);
+    `settle()` reads `seedsDue()` once and dereferences `next` only where it holds a value (`38805e00c`). The local
+    relwithdebinfo build failed the first and passes; with the count an `int` again, both errors come back;
+  - `runMemory`'s comment documents `element` and `step` (`9c62af501`, `a913ee585`): doxygen as the API docs job runs
+    it passes, and fails at the line with `\param step` removed;
+  - the counter generator's long line wrapped (`ca7d0a0ad`): ruff passes;
+  - the MCP client's SR latch reads Unknown before its first set (`8fbc6a35a`), and its And with an open input reads
+    low when its other input is low (`9c62af501`), with plan 2's P2.108.
+  Checked at the tip: TestReferenceSimulator 73 of 73, TestElementHandler 112 of 112, the MCP client suite 109 of 109.
