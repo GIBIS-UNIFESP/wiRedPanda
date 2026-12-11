@@ -61,7 +61,7 @@ the cost is there. A hash is the prototype's, on `perf/load-hotspots`, kept read
 | Once, not per item | A port's attach without scanning its connections | `dabe62ca4` |
 | Once, not per item | A moved port's scene position computed once, not once per wire | `3e05cd106` |
 | Once, not per item | Element asset paths resolved once and cached | `f0b494053` |
-| Once, not per item | A port's glyph and hit-area paths built once | `3ed0d5211` |
+| Once, not per item | A port's glyph and hit-area paths built once: done by plan 3 (P3.9j, `df82529c0`, which shares each port kind's glyph); the round checks the profile shows no per-port glyph build | `3ed0d5211` |
 | Once, not per item | Ports themed once, not again in the element's constructor | `9b1923b0a` |
 | Once, not per item | A new element's ports laid out once instead of three times | `d4fc723f9` |
 | Once, not per item | No tooltip set when a port's name is unchanged | `22e125076` |

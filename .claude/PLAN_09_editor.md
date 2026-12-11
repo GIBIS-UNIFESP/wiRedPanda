@@ -4,7 +4,7 @@ On `master`, `Scene`, a `QGraphicsScene`, holds the document (items, ICs, simula
 session (selection, hover, view toggles, routing) and the interaction; ports, wires and labels are graphics items; click
 selection and drag live partly in Qt's own item handlers. This plan splits the code into six layers enforced by build
 targets; makes ports, wires and labels plain objects drawn and hit-tested by layers over spatial grids; gives the model
-neutral events, neutral queries and one change funnel with a document listener; splits `Scene` into a document and an
+neutral events, neutral queries and plan 3's change funnel (P3.11) with a document listener; splits `Scene` into a document and an
 editing session, with a controller taking the interaction; adds a new view whose viewport is the rendering backend's
 widget, and a CPU backend with painters, a sprite cache and an export mode; and then deletes the old view and scene,
 after which the element is a plain class. It draws what `master` draws, and plan 1's goldens pin it on both views.
@@ -44,7 +44,7 @@ C++ sources of `App`, `MCP` and `Tests`, `Scene` occurs as a word
 document and session, not a rename. `Commands.cpp` calls `simulation()` 16 times, `setCircuitUpdateRequired` 16,
 `addItem` 14, `icRegistry` 10, `itemById` 10, `updateItemId` 9, `removeItem` 8, `setAutosaveRequired` 5,
 `deserializationContext` 4, `setPropertyUpdateRequired` 3, `truthTableElementChanged` 1, and `setSelected` six times
-(the selection after undo and redo). `Scene` emits 11 signals: `circuitHasChanged` and `truthTableElementChanged`
+(the selection after undo and redo). `Scene` emits 11 signals on `master` (12 on the branch this plan starts from, taken again there): `circuitHasChanged` and `truthTableElementChanged`
 belong to the document; `contextMenuPos`, `icOpenRequested`, `fileDropRequested`, `showStatusMessageRequested`, the
 four IC-preview signals and `openTruthTableRequested` to the session or the controller. `QGraphicsScene`'s
 `selectionChanged` feeds the property editor and the scene-to-interface binder.
@@ -171,7 +171,7 @@ two wiring files did: layering described and not built was not kept.
 ### 2.3 The untangling
 
 The crossings of §1.3 that the plans before this one leave go, each a commit of its own, the list taken again on
-`master` when this step starts: the serializer writes and reads the element's file tag, type names keyed on tags;
+the branch this step starts from (every "taken again" count is taken there, not on `master`): the serializer writes and reads the element's file tag, type names keyed on tags;
 `ItemWithId` holds an item-registry interface that the document's registry implements; file migration becomes a model
 setting, off by default and turned on by `main()`, so batch exports migrate as before; the theme splits into a core
 `Theme`, its attributes (colours, pens) and the current theme (effective light or dark, its attributes,
@@ -257,8 +257,10 @@ Defects the branch made in these layers and fixed, each a test here (§3 has mor
 
 ### 2.7 One change funnel and the document listener
 
-Every change to an element goes through one funnel, and the document reports each change of the circuit to its
-listeners: element and wire added and removed (also from the registry when an item is destroyed while registered), a
+Every change to an element goes through plan 3's change funnel (P3.11: `Element::changed(ElementChanges)`,
+`ChangeBatch`, `ElementChangeListener`, and `Scene`'s `elementChanged` signal, which `Scene` takes as a listener on the
+branch), extended to wires, ports, labels and the theme; the document takes over the listener role from `Scene` and
+reports each change of the circuit to its listeners: element and wire added and removed (also from the registry when an item is destroyed while registered), a
 wire moved from its ends, a port moved, a label changed, the theme changed; nested bulk scopes around the workspace's
 loads, adding and deleting items (paste, drop, the undo of a delete with the reload of the elements it touched, the redo
 of an add), the IC reload, and the blob command's undo and redo; the scene's teardown is not reported. The
@@ -305,13 +307,17 @@ owns no widget. Its state machines are ported one to one: press, drag and move w
 Ctrl clone drag; the rubber band through `itemsIn(path)`; hover (ports, the IC preview's timing); the context menu;
 double-click; input operations; nudge; auto-scroll (a request to the view); property shortcuts; align and distribute;
 the clipboard, with the selection image through an interface the editor declares and the canvas installs with the CPU
-backend's export mode; palette and file drops. The wire being routed is an anchor port and a free end, drawn as an
+backend's export mode; palette and file drops. Plan 2c's guarantee (§11: EB.5 and EB.13) carries over to the controller
+and the session: their undo, redo and push abandon a failing command through `CommandUtils::abandon()`, report the dropped
+command's exception at the boundary (`guardedSlot`, as `Scene::undo()`, `redo()` and `receiveCommand()` do on the branch),
+and leave the stack unchanged; the moved sites' rows in the exception inventory move with them, in the same commit. The wire being routed is an anchor port and a free end, drawn as an
 overlay; completing it is one command that adds the wire, and detaching an end is a preview until release, then one
 command; the model, the simulation and autosave never see a half-connected wire. Snapping is controller and command
 policy (P9.D6): the controller snaps drag, drop, nudge and paste targets to 8 px; the rotate, flip, align and distribute
 commands, the rotation's undo, the move's undo and redo, and MCP's move and IC placement snap explicitly; loading and
 MCP's creation keep exact positions; `setPos` stores what it is given, and `itemChange`'s snap goes. The overlay state
-the renderers read is data: the selection rectangle, the wire being routed, the hovered port, hover chips, the IC
+the renderers read is data: the selection rectangle, the wire being routed, the hovered port, hover chips, the drag's ghost (plan 2b's `DragPreview`:
+its picture, its drop position from the drop's snapping code, its opacity of 0.6), the IC
 preview request and the inline-edit request. `Scene` shrinks to an adapter, and controller tests replace the
 view-driven ones.
 
@@ -385,10 +391,11 @@ view, the layer items, the proxy editor, the `Scene` adapter and its `QGraphicsS
 `QGraphicsObject` and `QObject` (P9.D4): its only base holds its id, and the pointers to elements that callers held
 through `QObject` become ids. The element's geometry API keeps the names callers use (`pos`, `setPos`, `moveBy`, `x`,
 `y`, `rotation`, `setRotation`, `boundingRect`, `sceneBoundingRect`, `sceneTransform` composed as `QTransform` did,
-`mapToScene`, `mapFromScene`; `scene()` becomes `document()`); its body shape is a value (`BodyShape { QRectF body;
-QPointF centre; }`, since a custom appearance's image size sets the body and the turning centre), measured through
-`BodyMeasure`, which presentation implements by reading image and SVG sizes without rasterizing, and which a headless
-document (command-line exports, MCP, tests) gets installed too. A `Port` holds its kind, index, name (derived when
+`mapToScene`, `mapFromScene`; `scene()` becomes `document()`); its body shape is plan 3's value (`BodyShape { QRectF body;
+QPointF centre; QRectF decoration; }`, since a custom appearance's image size sets the body and the turning centre), measured
+through plan 3's `BodyMeasure`, which presentation implements by reading image and SVG sizes without rasterizing; plan 3
+installs it in every program that has elements (`installPresenters()`, `App/Main.cpp`), headless documents included, so
+this plan only checks that the document path still installs it. A `Port` holds its kind, index, name (derived when
 asked), default status, required and visible flags, connections, owner, local placement and its slot in the core's
 state; a `Connection` its two ports, its curve, visibility and id, and exists only when both ends are attached.
 `status()` keeps its name on both and reads plan 6's core through the port's slot, the arrays the renderers read

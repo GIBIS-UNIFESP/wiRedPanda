@@ -25,7 +25,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P9.7 | Labels as data drawn by a label layer (§2.5) | todo | | Shown to fail: turning a labelled Text element leaves stale index entries (as on the branch) |
 | P9.8 | Neutral events (§2.6) | todo | | Shown to fail: a double-click that Qt delivers as a press on an input does not operate it (as on the branch) |
 | P9.9 | Neutral queries (§2.6) | todo | | Shown to fail: a caller of a hidden Qt query does not compile until it picks a neutral query (as on the branch); `selectInArea()` emitting `selectionChanged()` when nothing changed |
-| P9.10 | One change funnel, the document listener, the coverage test and every bulk scope's test (§2.7) | todo | | Shown to fail: a change kind taken out of the funnel fails the coverage test; paste, a blob load and the IC reload each one bulk change (five of the eight scopes were in no test on the branch) |
+| P9.10 | Plan 3's change funnel (P3.11) extended to wires, ports, labels and the theme; the document listener; the coverage test and every bulk scope's test (§2.7) | todo | | Shown to fail: a change kind taken out of the funnel fails the coverage test; paste, a blob load and the IC reload each one bulk change (five of the eight scopes were in no test on the branch) |
 | P9.11 | The painters out of the layer items; presentation state off ports and wires (§2.12) | todo | | Plan 1's goldens unchanged on the old view |
 | P9.12 | The sprite cache; bodies as sprites in a view and vectors in exports; Qt's device cache gone (§2.12) | todo | | Shown to fail: a sprite off whole device pixels at 1.25 and 1.5 (as on the branch); each cache test fails when the part it covers is broken (as on the branch); a sprite drawn through `combinedTransform()` at double size at ratio 2; a wrong sprite returned through 1,000 evictions |
 | P9.13 | The sprite probe at 1.1, 1.25, 1.5 and 2, and what it decides (§2.13) | todo | | Its answer recorded with the rule it supports; the glows redrawn only if it shows the filters are the cause, and shown to the user first (P9.28) |
@@ -33,12 +33,12 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P9.15 | The editing session; Qt's click selection and drag in the interaction code, then the item flags off (§2.8) | todo | | Plan 1's pointer goldens on both; shown to fail: a Ctrl press that selects without dragging a clone |
 | P9.16 | The document; the commands on it; `Scene`'s callers migrated by group (§2.9) | todo | | Commands compile against the document only; the stacking goldens unchanged |
 | P9.17 | The controller: the state machines, routing as an overlay, snapping as policy, overlay state as data (§2.10) | todo | | Shown to fail: a half-connected wire that autosave sees; a loaded or MCP-created off-grid position snapped |
-| P9.18 | Controller tests in place of view-driven ones (§2.10) | todo | | |
+| P9.18 | Controller tests in place of view-driven ones (§2.10) | todo | | Shown to fail: a controller state machine with one transition removed (the clone drag, the rubber band's deselect-first) fails its controller test; the drag ghost and the drop agree in a controller test (P9.17, §2.10) |
 | P9.19 | The new view and the CPU backend beside the old view, the goldens on both (§2.11, §2.14) | todo | | Shown to fail: a GPU viewport whose paint and resize the view keeps never renders (as in a spike) |
 | P9.20 | The callers switched to the new view (§2.14) | todo | | Shown to fail: a backend switch without `viewportReplaced` leaves the minimap's view rectangle behind |
-| P9.21 | The view-bound tests migrated (§2.14) | todo | | |
+| P9.21 | The view-bound tests migrated (§2.14) | todo | | Shown to fail: each migrated test fails on the old view with the gesture it drives disabled, and fails wherever its view-driven original failed |
 | P9.22 | The old view, the layer items, the proxy editor and the scene deleted (§2.14) | todo | | Every caller compiler-checked |
-| P9.23 | `Element` a plain class; pointers to elements become ids (§2.14) | todo | | A headless document (command-line exports, MCP, tests) gets `BodyMeasure` installed |
+| P9.23 | `Element` a plain class; pointers to elements become ids (§2.14) | todo | | The document path still installs plan 3's `BodyMeasure` (checked, not installed here) |
 | P9.24 | The developer guide and the build documents (§2.15) | todo | | |
 | P9.25 | The CPU backend measured against `master` (§2.15) | todo | | On plan 1's fixtures: a pan, a zoom, a status change, a load's first frames |
 | P9.26 | The manual pass (§2.15) | todo | | |
