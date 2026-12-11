@@ -1,0 +1,115 @@
+# DIAGNOSTIC branch only: TestICRegistry on Windows x64 with Qt 6.12.0, built as the Build workflow builds it, run many
+# times alone, under parallel load and inside the whole suite, with the registry's debug logging on.
+
+name: Diagnose TestICRegistry on Windows
+
+on:
+  push:
+    branches:
+      - diag/icregistry-windows
+
+jobs:
+  diag:
+    permissions:
+      contents: read
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 240
+    env:
+      CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_ctime,include_file_mtime
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        submodules: recursive
+        fetch-depth: 0
+
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.14'
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+      with:
+        version: 6.12.0
+        cache: true
+        aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
+        modules: qtmultimedia qtimageformats
+        setup-python: false
+
+    - name: ccache
+      uses: hendrikmuhs/ccache-action@f09c25b45002a07be2955cbe52e8cee55643f89d # v1.2.24
+      with:
+        key: windows-2025-vs2026-6.12.0
+        save: false
+
+    - name: Setup Windows MSVC Toolchain
+      uses: TheMrMilchmann/setup-msvc-dev@368ef7d1ee4d1171b31d4a7f67f4d954f903f5a9 # v4.1.0
+      with:
+        arch: x64
+
+    - name: Build
+      run: |
+        cmake --preset release
+        cmake --build --preset release
+
+    - name: TestICRegistry alone, 40 runs
+      if: always()
+      shell: bash
+      env:
+        QT_LOGGING_RULES: "0.debug=true;1.debug=true;2.debug=true;3.debug=true"
+      run: |
+        mkdir -p diag-logs
+        fails=0
+        for i in $(seq 1 40); do
+          if ! ./build-release/test_wiredpanda.exe TestICRegistry -maxwarnings 0 > "diag-logs/alone-$i.txt" 2>&1; then
+            fails=$((fails + 1))
+            echo "::warning::alone run $i failed"
+            grep -E 'FAIL!|DIAG|Totals' "diag-logs/alone-$i.txt" || true
+          fi
+        done
+        echo "TestICRegistry alone: $fails of 40 runs failed"
+
+    - name: TestICRegistry under load, 10 rounds of 8 concurrent runs
+      if: always()
+      shell: bash
+      env:
+        QT_LOGGING_RULES: "0.debug=true;1.debug=true;2.debug=true;3.debug=true"
+      run: |
+        mkdir -p diag-logs
+        fails=0
+        for round in $(seq 1 10); do
+          pids=()
+          for j in $(seq 1 8); do
+            ./build-release/test_wiredpanda.exe TestICRegistry -maxwarnings 0 > "diag-logs/load-$round-$j.txt" 2>&1 &
+            pids+=($!)
+          done
+          for j in $(seq 1 8); do
+            if ! wait "${pids[$((j - 1))]}"; then
+              fails=$((fails + 1))
+              echo "::warning::load round $round run $j failed"
+              grep -E 'FAIL!|DIAG|Totals' "diag-logs/load-$round-$j.txt" || true
+            fi
+          done
+        done
+        echo "TestICRegistry under load: $fails of 80 runs failed"
+
+    - name: The non-GUI suite as the Build workflow runs it, 3 times
+      if: always()
+      shell: bash
+      run: |
+        mkdir -p diag-logs
+        for i in 1 2 3; do
+          if ! ctest --preset release -V -LE gui > "diag-logs/suite-$i.txt" 2>&1; then
+            echo "::warning::suite run $i failed"
+            grep -E 'FAIL!|DIAG|\*\*\*Failed|Exception' "diag-logs/suite-$i.txt" || true
+          fi
+          tail -3 "diag-logs/suite-$i.txt"
+        done
+
+    - name: Upload the logs
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: diag-icregistry-logs
+        path: diag-logs/
+        retention-days: 14

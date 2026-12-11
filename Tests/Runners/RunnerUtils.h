@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <functional>
 #include <memory>
+#include <typeinfo>
 #include <vector>
 
 #include <QObject>
@@ -65,7 +66,19 @@ inline int runTestSuite(int argc, char **argv, const std::vector<TestEntry> &tes
             if (className == entry.name) {
                 auto t = std::unique_ptr<QObject>(entry.create());
                 // Pass remaining args (after class name) to QTest
-                return QTest::qExec(t.get(), argc - 1, argv + 1);
+                // DIAGNOSTIC: QTest reports "Caught unhandled exception" and rethrows; this names it and its site
+                try {
+                    return QTest::qExec(t.get(), argc - 1, argv + 1);
+                } catch (const Pandaception &e) {
+                    fprintf(stderr, "DIAG exception: Pandaception at %s:%d: %s\n", e.file() ? e.file() : "?", e.line(),
+                            qPrintable(e.englishMessage()));
+                } catch (const std::exception &e) {
+                    fprintf(stderr, "DIAG exception: %s: %s\n", typeid(e).name(), e.what());
+                } catch (...) {
+                    fprintf(stderr, "DIAG exception: not a std::exception\n");
+                }
+                fflush(stderr);
+                return 99;
             }
         }
 
