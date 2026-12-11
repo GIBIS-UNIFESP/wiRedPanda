@@ -53,10 +53,33 @@ QString holders(const QString &path)
     return out;
 }
 
+// Once per process: a file this process holds without delete sharing, which Restart Manager must list, so that its
+// "none" on a failed save means no holder rather than a probe that cannot see one
+void selfCheck(const QString &path)
+{
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    const QString probe = path + QStringLiteral(".rmprobe");
+    const std::wstring native = QDir::toNativeSeparators(probe).toStdWString();
+    const HANDLE held = CreateFileW(native.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS,
+                                    FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (held == INVALID_HANDLE_VALUE) {
+        qWarning().noquote() << "DIAG RM self-check: could not create the probe, error" << GetLastError();
+        return;
+    }
+    qWarning().noquote() << "DIAG RM self-check, the probe held by this process:" << holders(probe);
+    CloseHandle(held);
+    DeleteFileW(native.c_str());
+}
+
 } // namespace
 
 void diagReportFileHolders(const QString &path)
 {
+    selfCheck(path);
     const QString self = QString::number(GetCurrentProcessId());
     qWarning().noquote() << "DIAG holders now:" << holders(path) << "self pid" << self;
 
