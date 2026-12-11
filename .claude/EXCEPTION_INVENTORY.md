@@ -142,10 +142,10 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/IO/Serialization.cpp:906` | `Serialization::copyPandaFile()`: a file that cannot be copied | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/Scene/ICRegistry.cpp:230` | `ICRegistry::reloadFile()`: rethrow (catch at `:227`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:445` | `ICRegistry::embedICsByFile()`: rethrow (catch at `:443`) | boundaries only | — | B: stays |
-| `App/Scene/ICRegistry.cpp:465` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
-| `App/Scene/ICRegistry.cpp:472` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
-| `App/Scene/ICRegistry.cpp:530` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:528`) | boundaries only | — | B: stays |
-| `App/Scene/ICRegistry.cpp:538` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE, UNDO | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO (EB.5) |
+| `App/Scene/ICRegistry.cpp:467` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
+| `App/Scene/ICRegistry.cpp:474` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
+| `App/Scene/ICRegistry.cpp:533` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:531`) | boundaries only | — | B: stays |
+| `App/Scene/ICRegistry.cpp:541` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE, UNDO | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO (EB.5) |
 | `App/Scene/Workspace.cpp:335` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/Scene/Workspace.cpp:443` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/Scene/Workspace.cpp:419` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
@@ -219,7 +219,7 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/Scene/Commands.cpp:1802` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/ICRegistry.cpp:227` | `ICRegistry::reloadFile()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:163`) | Stays: rethrows to its `guardedSlot()` (WATCH) |
 | `App/Scene/ICRegistry.cpp:443` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:362`) | Stays: rethrows to the IC controller's guarded slots |
-| `App/Scene/ICRegistry.cpp:528` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:446`) | Stays: rolls back for its callers, `:160`, `:360` and the extraction |
+| `App/Scene/ICRegistry.cpp:531` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:533`) | Stays: rolls back for its callers, `:160`, `:360` and the extraction |
 | `App/Scene/Workspace.cpp:831` | `WorkSpace::autosaveOnTimer()` | An autosave that fails: reported the first time of a run, inside `guardedSlot()` (`:809`), logged after (EB.7) | Stays |
 | `App/Scene/Workspace.cpp:950` | `WorkSpace::saveChildICBlob()` | A target that does not reload: rolled back, the blob put back, rethrown (`:922`) | Stays: since EB.6 the child tab's `WorkSpace::save()` calls it directly (`:326`), its callers guarded, instead of through `icBlobSaved` |
 | `App/UI/ICController.cpp:67` | `ICController::runAsOneStep()` | A throw part way through the edits: those applied pushed as one step, rethrown (`:70`) | Stays: rethrows to the IC controller's guarded slots |
