@@ -842,7 +842,7 @@
         },
         "get_output_value": {
           "type": "object",
-          "description": "Get the current value of an element's output",
+          "description": "Get the four-state status of an element's output port: low, high, unknown or error",
           "properties": {
             "jsonrpc": {
               "type": "string",
@@ -2377,10 +2377,6 @@
                 "result": {
                   "type": "object",
                   "properties": {
-                    "value": {
-                      "type": "boolean",
-                      "description": "Lossy convenience: true only for logic high, so unknown and error are indistinguishable from low. Prefer `status`."
-                    },
                     "status": {
                       "type": "string",
                       "enum": ["low", "high", "unknown", "error"],
@@ -2388,7 +2384,6 @@
                     }
                   },
                   "required": [
-                    "value",
                     "status"
                   ],
                   "additionalProperties": false
