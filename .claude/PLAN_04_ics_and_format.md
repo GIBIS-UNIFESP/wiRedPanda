@@ -41,25 +41,28 @@ reloads), and `Application::guardedSlot`; both code generators walk each instanc
 Each exists on `master`, and plan 2 leaves it here because its fix changes what a document holds:
 
 - **Undoing an IC's reload after its file changed restores nothing.** `ICRegistry`'s file watcher reloads every
-  instance and pushes an `UpdateBlobCommand`; its `undo()` restores the blob and loads each instance's old data, whose
-  old-format path in `IC::load` reads only the file name and calls `loadFile()` again, so the file's new definition
-  stays, and a wire the reload cut stays cut. Probed on the branch on 2026-10-16: one input after the reload, still one
+  instance and pushes an `UpdateBlobCommand`; its `undo()` restores the blob and loads each instance's in-memory
+  snapshot, which names the file by its full path, so `IC::load` calls `loadFile()` again and reads the registry's cached
+  bytes, the file's new ones: the file's new definition stays, and a wire the reload cut stays cut. Probed on the branch on 2026-10-16: one input after the reload, still one
   after its undo, the cut wire still cut; read again on 2026-10-19, not rerun, and `master`'s undo takes the same path.
-  Undo alone would leave a state the format cannot save: a file-backed IC saves only its file name, so a save, an
-  autosave or a paste writes the name, and reopening brings the file's new definition back with no undo step.
+  Undo alone would leave a state the format cannot save: a file-backed IC saves only its file name, so a save or an
+  autosave writes the name, and reopening brings the file's new definition back with no undo step. A paste is not
+  covered by this plan: it reads the file's current bytes, as on `master` (P4.19).
 - **IC pin names are saved in the interface language.** The serializer writes each port's displayed name, and on load
   `setName()` makes it an explicit name; an embedded IC whose blob is unchanged skips the reload (a label edit through
   an `UpdateCommand`), so its pins keep the saved text and stop following the language.
-- **An IC's pin names and its file header's pin names are built by two rules.** The header puts a leading space for an
-  empty label, the clock frequency in brackets, and lists pins in topological order; the pins use the boundary node's
-  label or the type's name, and the port's name only for multi-port elements, and a node has no generic properties,
-  so the frequency the pin's comment promises never reaches it. Nothing in the repository reads the header's names.
+- **An IC's pin names and its file header's pin names are built by two rules.** Both sort by position, Y then X. They
+  differ in tie order (the header follows the topological order, the pins the file order) and in text: the header puts
+  a leading space for an empty label and the element's generic property in brackets (the clock frequency and the LED's
+  colour), and gives an unlabelled single-port input an empty name; the pins use the boundary node's label or the type's
+  name, and the port's name only for multi-port elements, and a node has no generic properties, so the frequency the
+  pin's comment promises never reaches it. Nothing in the repository reads the header's names.
 
 ### 1.3 The IC component library
 
 `Tests/Integration/IC/Components` holds 73 components: levels 1 to 9 (4, 13, 5, 13, 11, 8, 8, 4 and 6 of them; latches
-and flip-flops, then decoders and multiplexers, up to a CPU's stages) and a wireless pass-through. Each is written by a
-Python generator in `Tests/Integration/IC/Generators` (`create_level*.py`, with shared helpers and
+and flip-flops, then decoders and multiplexers, up to a CPU's stages) and a wireless pass-through. Each of the 72
+levelled ones is written by a Python generator in `Tests/Integration/IC/Generators` (`create_level*.py`, with shared helpers and
 `run_all_generators.py`, which runs them in dependency order) that drives a built `wiredpanda --mcp` through the MCP
 client, headless; regenerating an unchanged generator gives byte-identical files. 180 files in
 `Tests/Integration/IC/Tests` test them; the CPU tests build their circuits through a helper header (`CpuHelpers.h`),
@@ -70,7 +73,7 @@ teaches a change to a component's ports or its reading:
 
 - **Components embed each other by reference**, loaded at load time, so a change to a level-1 component reaches every
   level above. To find who embeds a component, read the generators, which name sub-components in plain text; a search
-  of the `.panda` files finds nothing, since they store names in UTF-16.
+  of the `.panda` files finds nothing, since their payload is zlib-compressed (and its strings UTF-16).
 - **An input added to a component breaks every embedder.** The embedder never drives the new pin, which reads 0 and,
   through an AND, zeroes the component's outputs; an added output is harmless. The fix is a cascade: drive the pin in
   every generator and C++ helper that embeds the component, regenerate the parents in dependency order (the bus
@@ -94,7 +97,8 @@ teaches a change to a component's ports or its reading:
 
 The first step reruns the branch's probe on `master` as a failing test: an IC from a file, wired; the file changed so
 an input goes; the reload cuts the wire; the undo. On `master` the IC still has one input after the undo and the wire
-stays cut. §2.5 and §2.6 make it pass.
+stays cut. The test lands marked QEXPECT_FAIL, and its failure on `master` is shown in a throwaway worktree at plan 1's
+tip, the code before plans 2 and 3. §2.5 and §2.6 make it pass; P4.5 and P4.6 remove the marks.
 
 ### 2.2 A shared definition
 
@@ -140,8 +144,8 @@ definition, so the old preview goes with it. A circuit that is empty, too large,
 builds (an IC file it holds since gone or broken) keeps a null preview and is not built again. A theme change drops
 every preview, since wires, ports and labels are drawn in the theme's colours (the background is fixed). The IC fuzz
 harnesses ask for each loaded IC's preview, so the renderer stays fuzzed now that loading does not render. The
-preview's guard against non-finite bounds checks the origin too: once each element gives one rect, a one-element
-circuit at a NaN position keeps a finite size and passed a guard that checked only the size. The preview's renderer
+preview's guard against non-finite bounds checks the origin too: a single item whose rect has a NaN origin and a finite
+size (a line or text item at a NaN x) passes a guard that checked only the size, and that case is the test. The preview's renderer
 moves to the application in plan 9.
 
 Tests: loading renders none; the first ask renders and keeps; file and blob instances share; a reload asks for its own;
@@ -154,14 +158,16 @@ last two kept; the least recently used goes; a theme change drops all. Plan 1's 
   the port's name only when the element stands for more than one pin; evaluated when asked, so the pin shows the
   current language, and with plan 3's source names the code generators get the untranslated text. This plan alone
   makes the pins' names derived: plan 2 gives a pin standing for a display's port its source name, so generated code
-  is right before this plan, and plan 3 gives ports their source and derived names, not the pins. The clock frequency
-  in the header goes, and `genericProperties()`, which fed nothing else, goes with its tests.
-- The file header's pin names follow the same rule, in the order the file holds the elements, not the topological
+  is right before this plan, and plan 3 gives ports their source and derived names, not the pins. The clock frequency and the
+  LED's colour in the header go, and `genericProperties()`, which fed nothing else, goes with its tests (TestClock's and
+  TestLed's); the payload goldens with LED outputs change for that cause.
+- The file header's pin names keep the Y then X sort and break ties in file order, as the pins do, not the topological
   order and not the stacking order: on the branch a header built in stacking order flipped two pins after an undo
   reordered co-located inputs. Its test makes such a scene by an undo. Pins of a multi-port element keep port order.
 - The loader gives a saved name only to a port it adds; portable streams hold no port names for any element, since the
-  load names every port again; in-memory undo snapshots keep every field. Files from 5.2, which hold an IC's pin names,
-  still load: the names reach only ports the sub-circuit load then names. A serializer test from `master` that expected
+  load names every port again; in-memory undo snapshots keep every field. Files of every earlier revision (1.2 to Rev101),
+  all of which hold IC pin names, still load: the names reach only ports the sub-circuit load then names. The rule is
+  tested with backward-compatibility files of several revisions, not only Rev101. A serializer test from `master` that expected
   an IC's existing pins renamed by an old-format entry pins the new rule instead: each pin keeps its port object and
   its name, with its saved id mapped to it.
 - The traps, each a fix on the branch: a pin named after a segment display's port took the translated name as an
@@ -180,8 +186,11 @@ never reading the file (P4.D2). The document can differ from the file until the 
 
 ### 2.6 The document keeps a copy
 
-The document keeps a copy of each file-backed IC's definition, with a hash of the file as last read, in the store
-embedded ICs use, and the IC keeps its link to its file (P4.D2). On open:
+The document keeps a copy of each file-backed IC's definition, with a hash of the file as last read, in its own metadata
+entry (`fileCopies`, keyed by the file's saved name), outside the blob registry that embedded ICs use, and the IC keeps
+its link to its file (P4.D2). The registry is the wrong place: `IC::load` resolves an exact or base name as a blob, so a
+copy there would make the IC embedded on reopen, and older releases would list the copies as embedded ICs. A test: a
+pre-plan release opens a document with copies, and no embedded IC appears. On open:
 
 - a file that matches its hash leaves the copy in use, so a restored definition survives a save and a reopen;
 - a file changed since the save comes in as the same undoable reload as during a session;
@@ -218,7 +227,7 @@ that rule reads.
 
 | Row | Step | Slice |
 |---|---|---|
-| P4.1 | The reload's undo as a failing test on `master` (§2.1) | 1 |
+| P4.1 | The reload's undo as a test on `master`, marked QEXPECT_FAIL until P4.5 and P4.6 remove the marks (§2.1) | 1 |
 | P4.2 | The shared definition, its cache and the loader's file-cache interface (§2.2) | 1 |
 | P4.3 | The preview per definition, and its guard (§2.3) | 2 |
 | P4.4 | Pin names from the circuit; the header in file order; no pin name saved in the interface language (§2.4) | 3 |
@@ -240,7 +249,7 @@ user's choice between workable options).
   2026-10-04 (the shared definition) and 2026-10-21 (the key by bytes, over the branch's path, time and size, whose
   blind spots it removes; its cost measured first, P4.10).
 - **P4.D2. The undo of a file change's reload restores the old definition, and the document keeps a copy,** with the
-  file's hash, in the store embedded ICs use, the IC keeping its link; the four cases on open of §2.6. It extends the
+  file's hash, in its own metadata entry outside the blob registry, the IC keeping its link; the four cases on open of §2.6. It extends the
   current format. Basis: probed once on the branch and read on `master`, not run there, so P4.1 reproduces it on
   `master` first; the user's rulings of 2026-10-19 (the undo) and 2026-10-20 (the copy).
 - **P4.D3. Pin names in one rule, the pins' form**, for the pins and the file header, in file order; no pin name saved
@@ -266,7 +275,7 @@ user's choice between workable options).
 | Risk | Mitigation |
 |---|---|
 | A format extension breaks reading an older file, or a written file does not read back byte for byte | The backward-compatibility files and plan 1's payload goldens; each extension tested by reading files written before it |
-| A pin-name change flips or renames an embedder's pins, so every embedder breaks | Header and pins from one rule in file order; the 73 components' tests and SystemVerilog goldens run on every change |
+| A pin-name change flips or renames an embedder's pins, so every embedder breaks | Header and pins from one rule in file order; the 72 generated components' tests and SystemVerilog goldens run on every change; the wireless pass-through is checked by hand |
 | A cached definition goes stale | A file's definition keyed by its bytes, so a changed file gets its own (§2.2) |
 | Keying by bytes slows a load of many instances | Measured on the IC-heavy fixture first (P4.10); the metadata key, with its blind spots stated, if the profile shows it |
 | A restored definition is lost by a save | The document's copy (§2.6), tested through a save and a reopen |
