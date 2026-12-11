@@ -13,6 +13,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <QScopeGuard>
 #include <QThread>
 
 #include "App/Core/Application.h"
@@ -118,6 +119,14 @@ void ICRegistry::onFileChanged(const QString &filePath)
             }
         }
 
+        // The change is real, so the cache gives up the reported file's bytes even when only the files nesting it reload:
+        // it then holds what the instances read, and a later report of these bytes, or a change back, is told apart
+        invalidate(filePath);
+        const auto recache = qScopeGuard([this, &filePath] {
+            if (QFileInfo::exists(filePath)) {
+                watchFile(filePath);
+            }
+        });
         for (const auto &file : filesToReload(filePath)) {
             reloadFile(file);
         }
