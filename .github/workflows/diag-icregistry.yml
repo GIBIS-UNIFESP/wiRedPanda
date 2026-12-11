@@ -1,7 +1,8 @@
-# DIAGNOSTIC branch only: TestICRegistry on Windows x64 with Qt 6.12.0, built as the Build workflow builds it, run many
-# times alone and under parallel load, under a Process Monitor capture of the test's temporary files, so that a save
-# whose replace fails ("Access is denied") shows which process held the file. The app's own probe logs what Restart
-# Manager lists at the failure, with a self-check that it can see a holder at all.
+# DIAGNOSTIC branch only: the check of P2.109 on Windows x64 with Qt 6.12.0, built as the Build workflow builds it.
+# TestFileUtils with the fix; TestICRegistry run many times alone and under parallel load, under the Process Monitor
+# capture that made every run fail before the fix (a save whose replace fails, "Access is denied", shows who held the
+# file, and the app's probe logs what Restart Manager lists); then TestFileUtils with the POSIX semantics removed,
+# whose held-target test must fail.
 
 name: Diagnose TestICRegistry on Windows
 
@@ -54,7 +55,16 @@ jobs:
         cmake --preset release
         cmake --build --preset release
 
+    - name: TestFileUtils with the fix
+      if: always()
+      shell: bash
+      run: |
+        mkdir -p diag-logs
+        ./build-release/test_wiredpanda.exe TestFileUtils -maxwarnings 0 2>&1 | tee diag-logs/fileutils-fixed.txt
+        grep -q '^Totals: .* 0 failed' diag-logs/fileutils-fixed.txt
+
     - name: Process Monitor, its filter on the test's temporary files
+      if: always()
       shell: pwsh
       run: |
         Invoke-WebRequest -Uri https://download.sysinternals.com/files/ProcessMonitor.zip -OutFile "$env:RUNNER_TEMP\pm.zip"
@@ -99,7 +109,16 @@ jobs:
         Get-Process Procmon64 -ErrorAction SilentlyContinue | Wait-Process -Timeout 120
         Get-Item $pml | Format-List FullName, Length
         python -I .github/diag/procmon_summary.py $pml diag-logs\procmon
-        Copy-Item $pml diag-logs\capture.pml
+
+    - name: TestFileUtils with POSIX semantics removed, which must fail
+      if: always()
+      shell: bash
+      run: |
+        sed -i 's/info->flags = replaceIfExists | posixSemantics;/info->flags = replaceIfExists;/' App/IO/FileUtils.cpp
+        grep -n 'info->flags' App/IO/FileUtils.cpp
+        cmake --build --preset release
+        ./build-release/test_wiredpanda.exe TestFileUtils -maxwarnings 0 2>&1 | tee diag-logs/fileutils-mutated.txt || true
+        grep -A2 '^FAIL!  : TestFileUtils::testCommitWhenWrittenReplacesATargetTheWatcherHolds' diag-logs/fileutils-mutated.txt
 
     - name: Upload the logs
       if: always()
