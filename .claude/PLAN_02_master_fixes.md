@@ -70,7 +70,8 @@ split after the last input port's row.
 
 `MCP/Client/domain/models.py` and `MCP/Client/protocol/commands.py` declare the clock delay `Field(ge=0)`, while the
 server accepts [-1, 1]. Fix: the client takes [-1, 1] in both. Test: the client's own tests send a negative delay and
-refuse one outside the range; ruff, pyright and mypy pass over the client, as CI checks them.
+refuse one outside the range; the client's lint jobs pass, as CI runs them: ruff check and format, mypy, pyright, pyrefly, vulture, pylint, deptry and
+lint-imports.
 
 ### 2.5 A save that fails part-way reports success on Qt 6.7.3
 
@@ -88,6 +89,8 @@ and land as `master`'s fixes while it still declares Qt 6.2 (P2.D9).
 
 ### 2.6 A buzzer's destruction crashes on Qt 6.7.3
 
+Plan 3 rewrites this code (its audio service replaces the element subclasses) and keeps this order (§13 names it).
+
 `~QObject` deletes children in creation order, the `ToneGenerator` before the `QAudioSink`; 6.7.3's sink, as it is
 destroyed, disconnects from its source device, already gone, and crashes (`TestBuzzer::testPlayIdempotency`; gdb shows
 `disconnectImpl` on the generator's address, then SIGSEGV in QtCore). 6.9.3 does not touch the source. Fix: a
@@ -98,12 +101,16 @@ a `QMediaPlayer`, is fine on both.
 
 When stdin reaches its end, `MCPProcessor` calls `QCoreApplication::quit()`, and `MainWindow::closeEvent()` then asks
 "Are you sure?" whenever no tab has unsaved changes; nobody is left to answer, so a script that closed the application
-waits until it is killed. Fix: the processor marks the main window as disconnected first, and a window with no unsaved
+waits until it is killed. Fix: one processor function marks the main window as disconnected and then quits, and all three
+quit sites go through it: the end of input, an unrecoverable read error on POSIX, and the Windows reader's
+`StdinReader::finished` signal, which `master` connects straight to `QCoreApplication::quit`. A window with no unsaved
 changes then closes without the question, while tabs with unsaved changes still get their save prompts. The defect is
 known from reading the code: the branch's test checked only that a clean window asks the question on close and that
-one marked disconnected closes with none. This test drives the whole chain, failing on `master` first: the processor's
-input reaches its end, `quit()` runs, and a clean window closes with no question asked. The Windows stdin path goes
-through the same function; the branch never compiled it on Windows, and CI's Windows jobs do.
+one marked disconnected closes with none. This test runs the application's `exec()` and drives the whole chain, failing
+on `master` first: the client closes its end of a stdin pipe from inside the test, the processor's input reaches its
+end, `quit()` runs, and a clean window closes with no question asked. `quit()` is a no-op outside `exec()`, so the test
+cannot call it directly. The Windows stdin path reaches the same function through its own connection; the branch never
+compiled it on Windows, and CI's Windows jobs do.
 
 ### 2.8 `ItemWithId`'s destructor comment
 
@@ -117,7 +124,8 @@ The comment by its `LCOV_EXCL` marker gives the wrong reason: the deleting destr
 `SRFlipFlop`'s S and R and `TFlipFlop`'s T default to Unknown, against their comments, which say Inactive. An Unknown
 input fails the input check, so with S or R open an SR flip-flop ignores everything (S high on a clock edge with R open
 leaves Q at 0, and with S open ~Preset does nothing), and with T open a T flip-flop ignores even ~Preset and ~Clear.
-Across every type, port count and orientation they are the only three optional inputs whose default is Unknown. Fix:
+Across every type, port count and orientation they are the only three optional inputs whose default is Unknown, apart
+from an Rx node's input, which reads Unknown by design without a Tx. Fix:
 Inactive, as the comments say and as the Arduino export already reads an open input (P2.D2). Tests: an SR flip-flop set
 with R open and reset with S open; a T flip-flop preset, clocked (hold) and cleared with T open. Shown to fail by each
 default put back to Unknown in turn. Goldens: the port layout's S, R and T default fields (48 lines on the branch);
@@ -281,11 +289,15 @@ retranslation; an unloaded one keeps its type name. The other three defects in t
 
 Clocks start HIGH at simulation start, and a flip-flop whose last clock was low sees an edge. A rebuild runs
 `Simulation::initialize()`, which gives every clock a fresh HIGH start through `Clock::resetClock()`, as a restart
-does, while the flip-flops keep their last clock sample. Fix: a rebuild keeps each existing clock's level and phase, as
-a resume after a pause does; only a restart starts the clocks afresh. Test: a flip-flop clocked low, a structural edit,
-and no edge. Pitfall: plan 1's fast-path test of a clock's phase (its §4.5) can then no longer tell the fast path from a
-rebuild, since both keep the clock; it observes the rebuild itself instead, and is shown to fail again with the fast
-path removed. Plan 1's traces freeze clocks without the timer and are checked unchanged.
+does, while the flip-flops keep their last clock sample. A structural edit (`Scene::setCircuitUpdateRequired`) and the
+user's Restart both go through `Simulation::restart()` on `master`, so the two cannot yet be told apart; the fix gives
+the structural edit an entry point of its own. Fix: a rebuild keeps each existing clock's level and phase, as a resume
+after a pause does; only a restart starts the clocks afresh. Test: a flip-flop clocked low, a structural edit, and no
+edge. Pitfall: three tests detect a rebuild only through a clock that `resetClock()` drives HIGH, so a kept clock fools
+them: plan 1's fast-path test of a clock's phase (its §4.5), `TestCommands::testUpdateCommandPreservesClockPhase`,
+`TestCommands::testUpdateCommandNonWirelessNodeEditKeepsFastPath`, and P2.17's property-command clock-phase test. Each
+moves to a probe that a kept clock cannot fool (a wireless reroute, which only a rebuild performs), and each is shown to
+fail with its fast path removed. Plan 1's traces freeze clocks without the timer and are checked unchanged.
 
 ### 5.2 An in-place reload leaves a flip-flop's wired ~Preset and ~Clear at their defaults
 
@@ -303,7 +315,9 @@ has both a successor on the stack and an unvisited one: it pushes the unvisited 
 node and pops the stack's top, which is that successor, so a producer can rank below its consumer, and the branch it
 marks unreachable is reached. `master`'s comment on the walk asks that its order stay as it is unless the settling
 semantics are redesigned, since gate-built latches settle from an undetermined start by it. Measured first: the fixed
-walk against plan 1's traces of every example, fixture and IC component. With no trace changed, the fix lands with a
+walk against every golden whose order comes from `Scene::elements()` (through `sortByTopology`): plan 1's traces of
+every example, fixture and IC component, the generated code (P1.16), the saved payloads' IC file list (P1.8), and the
+MCP responses (P1.15). With no golden changed, the fix lands with a
 test of the walk; with traces changed, the user decides between the fix with each change named and leaving the walk
 to plan 6's switch, which replaces it (P2.36).
 
@@ -353,14 +367,15 @@ both exporters refuse it.
 
 ### 7.1 The wheel zoom does not keep the point under the cursor
 
-In `GraphicsView::wheelEvent`, `zoomIn()` calls `scale()`, which pivots about the view's centre (`AnchorUnderMouse`
-applies only to Qt's own wheel handler, which `wheelEvent` replaces), and `centerOn()` then puts the post-zoom point
-under the cursor at the viewport's centre instead of under the cursor. Measured: the scene point under the cursor moved
+In `GraphicsView::wheelEvent`, `zoomIn()` calls `scale()`, which goes through `setTransform()`: that applies
+`AnchorUnderMouse` when the view is under the mouse, and otherwise pivots about the last centre. The defect is the
+`centerOn()` after it, which puts the post-zoom point under the cursor at the viewport's centre instead of under the
+cursor. Measured with the view not under the mouse: the scene point under the cursor moved
 from (-192, -142) to (-307.2, -227.2), where the centre that keeps it is (32, 26); the scroll clamp at the scene rect
 makes the error larger near the edges. Fix: centre the pre-zoom point back under the cursor at the new scale. Tests:
 the point under the cursor stays under it; a wheel zoom from each viewport corner near the scene's edge keeps the view
-inside the scene rect. Golden: the view golden's wheel rows (two on the branch). Keyboard zoom pivots on the centre
-and stays so.
+inside the scene rect. Golden: the view golden's wheel rows (two on the branch). Keyboard zoom anchors on the cursor when
+the cursor is over the view, and about the centre otherwise.
 
 ### 7.2 The hit test answers the bottom item
 
@@ -410,16 +425,16 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.15 | Themed memory pictures (§3.7) | P1.4 | none expected |
 | P2.16 | A morph's undo (§3.8) | P1.10 | the order after a morph's undo, if it moves |
 | P2.17 | The property editor (§3.9) | P1.15 | none expected (unchanged on the branch) |
-| P2.18 | Duplicate Tx labels (§3.10) | P1.15 | none expected |
+| P2.18 | Duplicate Tx labels (§3.10) | P1.15, P1.17 | the translatable-strings golden: the refusal's new status-bar message |
 | P2.19 | MCP's property setter (§3.11) | P1.15, P1.17 | MCP's responses to refused requests; any new message |
 | P2.20 | The lock's tooltip (§3.12) | P1.17 | one string |
 | P2.21 | A display's small picture (§3.13) | P1.4 | as the reproduction shows |
 | P2.22 | A flipped IC reopened (§3.14) | P1.6, P1.8 | as the reproduction shows |
 | P2.23 | An empty Text's hint (§3.15) | the helpers only | none expected |
 | P2.24 | An IC's tooltip (§4.1) | the helpers only | none expected |
-| P2.25 | The rebuild's edge (§5.1) | P1.13, P1.20 | plan 1's fast-path test, reworked |
+| P2.25 | The rebuild's edge (§5.1) | P1.13, P1.20 | plan 1's fast-path test and the two `TestCommands` tests of §5.1, reworked |
 | P2.26 | A connected input keeps its wire (§5.2) | P1.5 | none expected (unchanged on the branch) |
-| P2.27 | The priority walk (§5.3) | P1.13 | measured first |
+| P2.27 | The priority walk (§5.3) | P1.8, P1.13, P1.15, P1.16 | measured first |
 | P2.28 | SystemVerilog truth tables (§6.1) | the helpers only | none (no golden holds one) |
 | P2.29 | Untranslated names in exports (§6.2) | P1.16 | the tagged lines become English |
 | P2.30 | An Rx reached both ways (§6.3) | the helpers only | none expected |
@@ -500,7 +515,8 @@ user's choice between workable options).
 - **Plan 3** keeps §3's fixes as it rebuilds the element types: the open-input defaults and the maximum port counts in
   each descriptor; the undoable AudioBox, trigger and input operations; no appearance where none is drawn; the themed
   pictures; the morph's undo; the property command, moved onto the schema; the Tx rule and MCP's validation, held once
-  in the schema; the lock's tooltip; the display's bounds; the IC's turning centre; the Text's hint.
+  in the schema; the lock's tooltip; the display's bounds; the IC's turning centre; the Text's hint; and the buzzer's
+  teardown order (§2.6), whose audio service replaces the element subclasses that hold it.
 - **Plan 4** keeps the IC's tooltip, and fixes the three defects of §8 that change the format.
 - **Plan 5** lists `master`'s Rx override, the slow clock and the tick engine's contradiction among its differences
   from `master`.
@@ -528,9 +544,9 @@ writes its own on `master`. A hash is the branch's, kept read-only.
 | No appearance where none is drawn | `bca2a3a40` | `testBodiesDrawnInCodeOfferNoAppearance` |
 | Input operations | `d7d6c4a33` | four tests in `TestInputElements` |
 | Themed pictures | `ac95c2b60` | three tests in `TestSequentialLogic` |
-| A morph's undo | `032a48b69` | two tests in `TestCommands`; `testSnapshotRestoresWithAPictureThatIsGone` |
+| A morph's undo | `032a48b69`, `0848a90c3` | two tests in `TestCommands`; `TestInputElements::testSnapshotRestoresWithAPictureThatIsGone` |
 | Duplicate Tx labels | `355c55fbb` | `testDuplicateTxLabel` (9 rows) and the inline refusal in `TestScene`; two in `TestElementEditor` |
-| The property editor | `aabb6d806`, `dd0ed8fe0`, `90a651f46`, `22e6f99ce` | ten tests in `TestCommands`, nine in `TestElementEditor` |
+| The property editor | `aabb6d806`, `dd0ed8fe0`, `90a651f46`, `22e6f99ce` | eleven tests in `TestCommands`, eleven in `TestElementEditor` |
 | MCP's property setter | `18dec210c`, `afa255b54` | `TestElementHandler`; the MCP responses golden |
 | The display's small picture | `871390d61` | `TestDisplay7::testLitSegmentsPastACustomPictureStayInTheBounds` |
 | An IC's tooltip | `2a0c3db7c` | `TestICUnit::testLoadedIcKeepsNoToolTipAfterRetranslate` |
