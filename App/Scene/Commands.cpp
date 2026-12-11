@@ -23,6 +23,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/IC.h"
+#include "App/Element/ICLoader.h"
 #include "App/Element/WirelessNode.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
@@ -220,6 +221,7 @@ void readElements(Scene *scene, QByteArray &itemData, const QList<Element *> &ta
 
     QHash<quint64, Port *> portMap;
     auto context = scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+    context.restoresCaptured = true;
 
     for (auto *elm : targets) {
         elm->load(stream, context);
@@ -309,6 +311,7 @@ static QList<QGraphicsItem *> readItems(Scene *scene, QByteArray &itemData, cons
 
     QHash<quint64, Port *> portMap;
     auto context = scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+    context.restoresCaptured = true;
 
     for (auto *elm : others) {
         elm->load(stream, context);
@@ -1187,6 +1190,7 @@ void MorphCommand::undo()
     const QVersionNumber version = Serialization::readPandaHeader(stream);
     QHash<quint64, Port *> portMap;
     auto context = m_scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+    context.restoresCaptured = true;
 
     // The rebuilt originals belong to this function until replaceElements() takes them into the scene, so a load that
     // throws frees the ones already rebuilt and leaves the scene as it was
@@ -1560,6 +1564,7 @@ std::vector<std::pair<int, std::unique_ptr<Connection>>> ChangePortSizeCommand::
 
     QHash<quint64, Port *> portMap;
     auto context = m_scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+    context.restoresCaptured = true;
 
     for (auto *elm : saved) {
         elm->load(stream, context);

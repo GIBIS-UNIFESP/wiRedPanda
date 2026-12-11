@@ -99,4 +99,8 @@ private slots:
     void testNestedFileChangedSinceSaveReloadsWithAnUndo();
     void testNestedFileCopyRoundTripsByteForByte();
     void testFirstReloadBringsOneDefinition();
+    void testWireDeletionUndoKeepsTheRestoredDefinition();
+    void testLabelEditKeepsTheRestoredDefinition();
+    void testPortSizeUndoKeepsTheRestoredDefinition();
+    void testReopenedCopyKeepsItsDefinitionThroughALabelEdit();
 };

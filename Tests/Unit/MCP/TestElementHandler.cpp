@@ -163,10 +163,10 @@ void TestElementHandler::testSetElementPropertiesAcceptsNegativeClockDelay()
     QCOMPARE(element->param<double>(ParamId::Delay), -0.25);
 }
 
-void TestElementHandler::testSetElementPropertiesRotationOfAnICWhoseFileChangedThrows()
+void TestElementHandler::testSetElementPropertiesRotatesAnICWhoseFileChangedKeepingItsCircuit()
 {
-    // A rotation reads the IC's file again: one whose file changed to bytes that do not read throws, which the processor
-    // answers as an error (MCPProcessor::processCommand()), and the undo stack is as it was
+    // A rotation's snapshot carries the files the IC read, so a file changed on disk since does not stop it: the rotation
+    // keeps the circuit the IC held, and its undo gives that circuit back with the turn it had
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     MainWindow window;
@@ -174,11 +174,24 @@ void TestElementHandler::testSetElementPropertiesRotationOfAnICWhoseFileChangedT
     auto *scene = window.currentTab()->scene();
     const IC *ic = icWithABrokenFile(scene, dir);
     QVERIFY(ic);
+    const int id = ic->id();
+    const qsizetype innerCount = ic->internalElements().size();
+    QVERIFY(innerCount > 0);
     const int commands = scene->undoStack()->count();
 
-    const QJsonObject params{{"element_id", ic->id()}, {"rotation", 90}};
-    QVERIFY_THROWS_EXCEPTION(std::exception, handler.handleCommand("set_element_properties", params, {}));
-    QCOMPARE(scene->undoStack()->count(), commands);
+    const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"rotation", 90}}, 1);
+    QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
+    QCOMPARE(scene->undoStack()->count(), commands + 1);
+    QCOMPARE(elementById(window, id)->rotation(), 90.0);
+    const auto *rotated = dynamic_cast<const IC *>(elementById(window, id));
+    QVERIFY(rotated);
+    QCOMPARE(rotated->internalElements().size(), innerCount);
+
+    scene->undoStack()->undo();
+    QCOMPARE(elementById(window, id)->rotation(), 0.0);
+    const auto *restored = dynamic_cast<const IC *>(elementById(window, id));
+    QVERIFY(restored);
+    QCOMPARE(restored->internalElements().size(), innerCount);
 }
 
 void TestElementHandler::testSetElementPropertiesRelabelsAnICWithoutReadingItsFile()
