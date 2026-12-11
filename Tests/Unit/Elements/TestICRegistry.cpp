@@ -2245,3 +2245,73 @@ void TestICRegistry::testReopenedCopyKeepsItsDefinitionThroughALabelEdit()
     QCOMPARE(ic->inputSize(), 1);
     QCOMPARE(ic->definitionFileBytes(), copy);
 }
+
+// ─── A copy's hash: the file as the document last took it ───
+
+namespace {
+// Saves \a workspace to \a savedPath, reopens it, and returns its IC's input count and whether the opening pushed a
+// reload, or -1 when it holds no IC.
+std::pair<int, bool> reopenedICInputs(WorkSpace &workspace, const QString &savedPath)
+{
+    if (workspace.save(savedPath) != WorkSpace::SaveOutcome::Saved) {
+        return {-1, false};
+    }
+    WorkSpace reopened;
+    reopened.load(savedPath);
+    for (auto *elm : reopened.scene()->elements()) {
+        if (elm->elementType() == ElementType::IC) {
+            return {static_cast<IC *>(elm)->inputSize(), reopened.scene()->undoStack()->canUndo()};
+        }
+    }
+    return {-1, false};
+}
+} // namespace
+
+void TestICRegistry::testEmbedUndoAfterAnUntakenChangeOffersItOnReopen()
+{
+    // The file changes while its only instance is embedded, so no instance takes the change; the embed's undo makes the
+    // instance file-backed again with the definition it had. The document never took the change, so a save and reopen
+    // offer it as a reload
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("untaken.panda");
+    saveSwitchesToLeds(path, 1);
+    const QByteArray before = bytesOfFile(path);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *ic = addFileIC(builder, path, dir.path());
+    QCOMPARE(scene->icRegistry()->embedICsByFile(path, before, "untaken_blob"), 1);
+    saveSwitchesToLeds(path, 2);
+    reportChanged(scene->icRegistry(), path);
+    scene->undoStack()->undo();
+    QVERIFY(!ic->isEmbedded());
+    QCOMPARE(ic->inputSize(), 1);
+
+    QCOMPARE(reopenedICInputs(workspace, dir.filePath("untaken_doc.panda")), std::pair(2, true));
+}
+
+void TestICRegistry::testAnUntakenChangeANewInstanceTakesIsNotOfferedAgain()
+{
+    // The file changes while no instance holds it, then a new instance loads it: the document took the change, so a
+    // save and reopen offer nothing
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("taken_later.panda");
+    saveSwitchesToLeds(path, 1);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    IC *first = addFileIC(builder, path, dir.path());
+    scene->receiveCommand(new DeleteItemsCommand(QList<QGraphicsItem *>{first}, scene));
+    saveSwitchesToLeds(path, 2);
+    reportChanged(scene->icRegistry(), path);
+    IC *second = addFileIC(builder, path, dir.path());
+    QCOMPARE(second->inputSize(), 2);
+
+    QCOMPARE(reopenedICInputs(workspace, dir.filePath("taken_later_doc.panda")), std::pair(2, false));
+}
