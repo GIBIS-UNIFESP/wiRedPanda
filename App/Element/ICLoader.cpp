@@ -90,7 +90,8 @@ thread_local ICLoader::Files *s_icFilesRead = nullptr;
 thread_local const ICLoader::Files *s_icFilesCarried = nullptr;
 // Whether the loads under way are a snapshot's restore, whose circuits' pictures and sounds fall back unreported
 thread_local bool s_icRestoring = false;
-// Whether the loads under way restore a captured reload: the snapshot's files then stand in for the files on disk
+// Whether the loads under way are a restore by an undo, a redo or a rollback: the snapshot's files then stand in for the
+// files on disk
 thread_local bool s_icRestoreCaptured = false;
 
 void recordICFileRead(const QString &path, const QByteArray &bytes)
@@ -126,7 +127,7 @@ void ICLoader::loadFile(IC &ic, const QString &fileName, const QString &contextD
     QFileInfo fileInfo(ExternalFilePath::resolve(fileName, contextDir));
 
     // A snapshot's restore loads what the file held when the snapshot was taken: when the file is gone, and also when
-    // the restore is of a captured reload, whose definition is the one to give back
+    // the restore is by an undo, a redo or a rollback, whose definition is the one to give back
     const bool onDisk = fileInfo.exists() && fileInfo.isFile();
     if (!onDisk || s_icRestoreCaptured) {
         QString path;
@@ -179,7 +180,8 @@ void ICLoader::loadFile(IC &ic, const QString &fileName, const QString &contextD
 std::optional<std::pair<QString, QByteArray>> ICLoader::fileBytes(const IC &ic, const QString &fileName,
                                                                   const QString &contextDir)
 {
-    // The bytes loadFile() would load: a captured reload's restore takes them from its snapshot, as loadFile() does
+    // The bytes loadFile() would load: a restore by an undo, a redo or a rollback takes them from its snapshot, as
+    // loadFile() does
     const QFileInfo fileInfo(ExternalFilePath::resolve(fileName, contextDir));
     const bool onDisk = fileInfo.exists() && fileInfo.isFile();
     if (!onDisk || s_icRestoreCaptured) {
@@ -470,26 +472,22 @@ ICLoader::Files ICLoader::recordFilesRead(const std::function<void()> &load)
     return files;
 }
 
-void ICLoader::withCarriedFiles(const Files &files, const bool restoring, const std::function<void()> &load)
+void ICLoader::withCarriedFiles(const Files &files, const bool restoring, const bool captured,
+                                const std::function<void()> &load)
 {
     Files carried = s_icFilesCarried ? *s_icFilesCarried : Files();
     carried.insert(files);
     const Files *outer = s_icFilesCarried;
     const bool outerRestoring = s_icRestoring;
+    const bool outerCaptured = s_icRestoreCaptured;
     s_icFilesCarried = &carried;
     s_icRestoring = outerRestoring || restoring;
-    const auto restore = qScopeGuard([outer, outerRestoring] {
+    s_icRestoreCaptured = outerCaptured || captured;
+    const auto restore = qScopeGuard([outer, outerRestoring, outerCaptured] {
         s_icFilesCarried = outer;
         s_icRestoring = outerRestoring;
+        s_icRestoreCaptured = outerCaptured;
     });
-    load();
-}
-
-void ICLoader::restoreCapturedFiles(const std::function<void()> &load)
-{
-    const bool outer = s_icRestoreCaptured;
-    s_icRestoreCaptured = true;
-    const auto restore = qScopeGuard([outer] { s_icRestoreCaptured = outer; });
     load();
 }
 
@@ -524,7 +522,7 @@ QPixmap ICLoader::renderPreview(const ICDefinition &definition, const QString &c
         elementsStream.setVersion(QDataStream::Qt_5_12);
         // Nested loads fall back on a picture or file that is gone, as a snapshot restore's do, so one deep in the circuit
         // does not cost the whole preview
-        withCarriedFiles({}, true, [&] { items = Serialization::deserialize(elementsStream, context); });
+        withCarriedFiles({}, true, false, [&] { items = Serialization::deserialize(elementsStream, context); });
         Element::snapLoaded(items);
     } catch (const Pandaception &) {
         // The circuit no longer loads (a file it names is gone or broken): no preview

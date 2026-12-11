@@ -86,7 +86,7 @@ private slots:
     void testLabelUndoOnAFileICKeepsItsCircuit();
     void testUndoReadsAnICsFileAsTheSceneDoes();
     void testAPushWhoseSnapshotNoLongerReadsIsRecorded();
-    void testAnUndoThatDropsDoesNotReadAsSaved();
+    void testAnUndoRestoresTheSavedStateWithoutTheFile();
     void testStepWithAFileGoneKeepsTheSceneWhole_data();
     void testStepWithAFileGoneKeepsTheSceneWhole();
 
