@@ -105,6 +105,26 @@ jobs:
         host: ${{ matrix.qt_host }}
         arch: ${{ matrix.qt_arch }}
 
+    # The ccache action unpacks its Windows download with `unzip` in Git's sh.exe, which the windows-11-arm image
+    # 20261207.238.1 lacks. Installed here first, ccache is on PATH, and the action's `install: detect` skips its own
+    # download. The release the action pins, 4.13.6, each zip checked by its SHA-256.
+    - name: Install ccache (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $arch = if ($env:RUNNER_ARCH -eq 'ARM64') { 'aarch64' } else { 'x86_64' }
+        $sha256 = @{
+          x86_64  = '3d7cebb05850ad704e197b3f1d3f0f924ab6c9fdfc561578e146184fe9d89380'
+          aarch64 = 'bec01846b06d6d87bf35eda50544d7c8bf9b9a4859f218417a7081aa45d7fd47'
+        }[$arch]
+        $name = "ccache-4.13.6-windows-$arch"
+        $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
+        Invoke-WebRequest -Uri "https://github.com/ccache/ccache/releases/download/v4.13.6/$name.zip" -OutFile $zip
+        $actual = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLowerInvariant()
+        if ($actual -ne $sha256) { throw "$name.zip has SHA-256 $actual, expected $sha256" }
+        Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP
+        Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $env:RUNNER_TEMP $name)
+
     - name: ccache
       uses: hendrikmuhs/ccache-action@f09c25b45002a07be2955cbe52e8cee55643f89d # main
       with:
