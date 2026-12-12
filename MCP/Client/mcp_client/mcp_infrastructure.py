@@ -186,8 +186,9 @@ class MCPInfrastructure:
         try:
             while self.process and self.process.returncode is None:
                 try:
-                    # Read stderr line with timeout to allow cancellation
-                    line_bytes = await asyncio.wait_for(self.process.stderr.readline(), timeout=1.0)
+                    # Read stderr line with timeout to allow cancellation; a line past the stream limit is read whole,
+                    # since the drain ending there would leave the pipe to fill
+                    line_bytes = await asyncio.wait_for(read_line(self.process.stderr), timeout=1.0)
                     if not line_bytes:
                         # EOF reached
                         break
