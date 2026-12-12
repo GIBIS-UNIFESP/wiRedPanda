@@ -1518,7 +1518,7 @@ How each entry was checked: most are matched to a commit by its subject and the 
 | EDITOR-7 | fixed | `651bd7c2f` | slot comments name the controls they handle |
 | ELEMENT-1 | fixed | `8ff0f5d26` | a rotated element's wires follow its ports when a new picture moves the origin |
 | ELEMENT-2 | fixed | `6c8c163a0` | MCP move and IC placement keep a snapped position past int's range |
-| ELEMENT-3 | open | none | checked: `ICLoader.cpp:177` and `:356` build the IC sub-contexts with `PortableFile`; no fallback flag exists on 02 |
+| ELEMENT-3 | fixed later, on the stack | `3469fc442` (on `02c-exception-boundaries`) | the restore reads its ICs' circuits as a restore, with the fallback flag; not on this branch |
 | ELEMENT-4 | fixed | `791a96a8f` | a dial picture smaller than the dial keeps its marks; golden updated in the same commit |
 | FUZZ-1 | fixed, compile-check only | `ad5d40730` | fuzz_ic_blob loads beside the circuits; no fuzz round run |
 | FUZZ-2 | fixed, compile-check only | `11ead48c5` | the round trip traps when the first save does not reload |
@@ -1531,7 +1531,7 @@ How each entry was checked: most are matched to a commit by its subject and the 
 | HIST-2 | fixed | `6c8c163a0` | the caller's int conversion of a snapped position |
 | HIST-3 | fixed | `8cac6173b` | checked: `renderScaledImage` scales before `toSize()` (`CircuitExporter.cpp:60-72`); the SVG nominal size is bounded in `8cac6173b` |
 | HIST-4 | fixed | `3835c06c8` | a selected waveform row highlights the element that owns it |
-| HIST-5 | open | none | checked: `TestSerialization.h:118-122` still names `bugD` to `bugH` in its test comments |
+| HIST-5 | fixed, comment only | `6bc1f64ed` | the header names its inputs and the check each reaches; the six bug IDs and the fuzzer are gone |
 | HIST-6 | refuted | none | the diagnosis is accurate on this branch |
 | IC-1 | fixed | `1a4b2d3cd` | extraction reloads instances from the bytes just written |
 | IC-2 | fixed | `602a29e3f` | a file an extraction writes is watched |
@@ -1572,6 +1572,6 @@ How each entry was checked: most are matched to a commit by its subject and the 
 | SIM-CODEGEN-6 | not verified | none | the walk's comment on feedback loops |
 | SIM-CODEGEN-7 | fixed later | none | the restart's outputs are reset on the stack, not on this branch |
 
-Tally, by finding (77): 61 fixed, of which some have no test or only a compile check (SCENE-PLACE-6, SCENE-UNDO-9, and the FUZZ items marked compile-check only); 2 partly (DOCS-6, MCP-6); 2 already fixed on this branch with no commit here (SCENE-UNDO-7, SCENE-UNDO-8); 1 fixed later on the stack, not on this branch (SIM-CODEGEN-7); 1 superseded (SCENE-UNDO-1); 3 open (DOCS-10, ELEMENT-3, HIST-5); 3 refuted (DOCS-13, HIST-6, SCENE-PLACE-7); and 4 not verified.
+Tally, by finding (77): 62 fixed, of which some have no test or only a compile check (SCENE-PLACE-6, SCENE-UNDO-9, and the FUZZ items marked compile-check only); 2 partly (DOCS-6, MCP-6); 2 already fixed on this branch with no commit here (SCENE-UNDO-7, SCENE-UNDO-8); 2 fixed later on the stack, not on this branch (SIM-CODEGEN-7, and ELEMENT-3, whose fix is `3469fc442` on `02c-exception-boundaries`); 1 superseded (SCENE-UNDO-1); 1 open (DOCS-10); 3 refuted (DOCS-13, HIST-6, SCENE-PLACE-7); and 4 not verified.
 
-The 4 not verified need a check before any disposition is written: FUZZ-7 (the header's "ICs among them" sentence), SERIAL-3 (the clipboard snapshot comment and its behaviour change), SERIAL-4 (the port-count loop's comment), and SIM-CODEGEN-6 (the walk's comment on feedback loops; the comment at `Simulation.cpp:184` is not it). The 3 open items are open on this branch: ELEMENT-3, HIST-5 and DOCS-10.
+The 4 not verified need a check before any disposition is written: FUZZ-7 (the header's "ICs among them" sentence), SERIAL-3 (the clipboard snapshot comment and its behaviour change), SERIAL-4 (the port-count loop's comment), and SIM-CODEGEN-6 (the walk's comment on feedback loops; the comment at `Simulation.cpp:184` is not it). The one open item is DOCS-10's defect, recorded as AU.40 in the ledger, which no plan owns; its fix is not made here.
