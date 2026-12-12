@@ -17,6 +17,7 @@
 #include "App/Element/GraphicElements/DFlipFlop.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Element/GraphicElements/Node.h"
 #include "App/Element/IC.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
@@ -428,6 +429,30 @@ void TestSimulationUnit::testRebuildWhileStoppedDoesNotReplayTheStoppedTime()
     }
     QCOMPARE(flips, QList<int>({501}));
     sim->stop();
+}
+
+void TestSimulationUnit::testTheFirstTxOnAChannelIsTheOneFirstByPosition()
+{
+    // Two Tx nodes on one channel: the simulation and the generators both take the one first by position (Y, then X),
+    // whatever order the scene lists them in. The lower Tx is listed second, so a first-in-list rule takes the other.
+    auto *upperNode = qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node));
+    auto *lowerNode = qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node));
+    QVERIFY(upperNode);
+    QVERIFY(lowerNode);
+    std::unique_ptr<Node> upper(upperNode);
+    std::unique_ptr<Node> lower(lowerNode);
+    for (Node *node : {upper.get(), lower.get()}) {
+        node->setLabel("CH");
+        node->setWirelessMode(WirelessMode::Tx);
+    }
+    upper->setPos(0, 100);
+    lower->setPos(0, 0);
+
+    for (const auto &elements : {QVector<GraphicElement *>{upper.get(), lower.get()},
+                                 QVector<GraphicElement *>{lower.get(), upper.get()}}) {
+        QCOMPARE(Simulation::buildTxMap(elements).value("CH"), static_cast<GraphicElement *>(lower.get()));
+        QCOMPARE(Scene::wirelessTxInputPorts(elements).value("CH"), lower->inputPort(0));
+    }
 }
 
 void TestSimulationUnit::testRebuildKeepsClockLevel()
