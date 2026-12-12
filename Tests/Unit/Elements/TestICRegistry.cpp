@@ -466,6 +466,47 @@ void TestICRegistry::testExtractToFileReloadsInstancesFromTheWrittenBytes()
     QCOMPARE(embedded->inputSize(), 1);
 }
 
+void TestICRegistry::testExtractedFileIsWatchedSoLaterEditsReachTheInstances()
+{
+    // After an extraction the instance is file-backed on the new file, so an edit to that file, made from outside the
+    // application, must reach it. Its bytes differ from the two-input circuit the blob held.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("watched.panda");
+    const QString twoPath = dir.filePath("two.panda");
+    saveSwitchesToLeds(twoPath, 2);
+    QFile twoFile(twoPath);
+    QVERIFY(twoFile.open(QIODevice::ReadOnly));
+    const QByteArray twoBytes = twoFile.readAll();
+    twoFile.close();
+
+    const QString onePath = dir.filePath("one.panda");
+    saveSwitchesToLeds(onePath, 1);
+    QFile oneFile(onePath);
+    QVERIFY(oneFile.open(QIODevice::ReadOnly));
+    const QByteArray oneBytes = oneFile.readAll();
+    oneFile.close();
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    ICRegistry *registry = scene->icRegistry();
+    IC *embedded = registry->createEmbeddedIC("two", twoBytes, dir.path());
+    QVERIFY(embedded);
+    QCOMPARE(embedded->inputSize(), 2);
+
+    registry->extractToFile("two", path);
+    QCOMPARE(embedded->inputSize(), 2);
+
+    // An in-place edit, as an outside editor makes it.
+    QFile edited(path);
+    QVERIFY(edited.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    QCOMPARE(edited.write(oneBytes), oneBytes.size());
+    edited.close();
+    QVERIFY2(TestUtils::waitFor([&] { return embedded->inputSize() == 1; }),
+             "an edit to the extracted file must reach the instance");
+}
+
 void TestICRegistry::testEmbeddedICResolvesDependenciesWhereItsInstanceDoes()
 {
     // An inline instantiate takes a file from another directory than the scene's. Its nested file-backed dependency sits
