@@ -1710,6 +1710,50 @@ void TestArduino::testNodeElementGeneration()
     qDeleteAll(elements);
 }
 
+void TestArduino::testIcInternalWirelessIgnoresATxOutsideIt()
+{
+    // An Rx inside an IC takes its Tx from inside the IC, as the simulation does. A Tx outside the IC, with the same
+    // label and driven by another switch, must not change the IC's section of the sketch.
+    const QString icFile = TestUtils::cpuComponentsDir() + "wireless_passthrough.panda";
+    QVERIFY2(QFile::exists(icFile), qPrintable("IC file not found: " + icFile));
+
+    // Generates a sketch with a Tx labelled outerLabel outside the IC, and returns the IC's section of it
+    const auto icSection = [this, &icFile](const QString &outerLabel) {
+        auto ic = std::make_unique<IC>();
+        try {
+            ic->loadFile(icFile, QFileInfo(icFile).absolutePath());
+        } catch (const std::exception &) {
+            return QString();
+        }
+        auto outerSw = std::make_unique<InputSwitch>();
+        auto txSw = std::make_unique<InputSwitch>();
+        auto outerTx = std::unique_ptr<Node>(qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node)));
+        if (!outerTx) {
+            return QString();
+        }
+        outerTx->setLabel(outerLabel);
+        outerTx->setWirelessMode(WirelessMode::Tx);
+        auto led = std::make_unique<Led>();
+
+        QVector<GraphicElement *> elements{outerSw.get(), txSw.get(), ic.get(), outerTx.get(), led.get()};
+        auto toIc = std::unique_ptr<Connection>(createConnection(outerSw.get(), 0, ic.get(), 0));
+        auto toLed = std::unique_ptr<Connection>(createConnection(ic.get(), 0, led.get(), 0));
+        auto toTx = std::unique_ptr<Connection>(createConnection(txSw.get(), 0, outerTx.get(), 0));
+
+        const auto code = generateFromElements(elements);
+        if (!code.success) {
+            return QString();
+        }
+        const auto match = QRegularExpression(R"((?s)    // IC: .*?    // End IC: [^\n]*)").match(code.content);
+        return match.hasMatch() ? match.captured(0) : QString();
+    };
+
+    const QString withOuterTx = icSection("W");
+    const QString withoutOuterTx = icSection("Q");
+    QVERIFY2(!withOuterTx.isEmpty(), "The IC must appear in the sketch");
+    QCOMPARE(withOuterTx, withoutOuterTx);
+}
+
 void TestArduino::testWirelessNodeGeneration()
 {
     // A Tx and Rx node pair on the same channel — the Rx output variable should be
