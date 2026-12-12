@@ -974,6 +974,33 @@ void TestElementHandler::testHandleSetInputValueSetsRealValue()
     QVERIFY(inputElm->isOn());
 }
 
+void TestElementHandler::testHandleSetInputValueIsOneUndoStep()
+{
+    MainWindow window;
+    ElementHandler handler(&window, nullptr);
+    const int id = createElement(handler, "InputSwitch");
+    auto *inputElm = dynamic_cast<GraphicElementInput *>(elementById(window, id));
+    QVERIFY(inputElm);
+    QUndoStack *undoStack = window.currentTab()->scene()->undoStack();
+    undoStack->setClean();
+    const int commandsBefore = undoStack->count();
+
+    // A changed value is one undo step, and the circuit is then modified: the switch's saved state changed
+    QVERIFY2(handler.handleCommand("set_input_value", {{"element_id", id}, {"value", true}}, 1).contains("result"),
+             "set_input_value on a switch failed");
+    QCOMPARE(undoStack->count(), commandsBefore + 1);
+    QVERIFY(!undoStack->isClean());
+
+    undoStack->undo();
+    QVERIFY(!inputElm->isOn());
+    undoStack->redo();
+    QVERIFY(inputElm->isOn());
+
+    // The same value again changes nothing, so it pushes no step
+    QVERIFY(handler.handleCommand("set_input_value", {{"element_id", id}, {"value", true}}, 1).contains("result"));
+    QCOMPARE(undoStack->count(), commandsBefore + 1);
+}
+
 // ============================================================================
 // get_output_value
 // ============================================================================

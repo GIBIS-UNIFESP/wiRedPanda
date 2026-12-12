@@ -647,9 +647,14 @@ QJsonObject ElementHandler::handleSetInputValue(const QJsonObject &params, const
 
     auto *inputElement = dynamic_cast<GraphicElementInput *>(element);
     if (inputElement) {
-        inputElement->setOn(value);
-
+        // A change of the switch's saved state is one undo step, as a click on it is, so the circuit shows it modified
         Scene *scene = currentScene();
+        if (scene) {
+            scene->recordOperation({element}, [inputElement, value] { inputElement->setOn(value); });
+        } else {
+            inputElement->setOn(value);
+        }
+
         if (scene && scene->simulation()) {
             scene->simulation()->update();
         }

@@ -85,6 +85,7 @@ private slots:
     void testHandleSetInputValueRejectsUnknownElement();
     void testHandleSetInputValueRejectsNonInputElement();
     void testHandleSetInputValueSetsRealValue();
+    void testHandleSetInputValueIsOneUndoStep();
 
     void testHandleGetOutputValueRejectsMissingParams();
     void testHandleGetOutputValueRejectsUnknownElement();
