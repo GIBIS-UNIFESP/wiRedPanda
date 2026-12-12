@@ -1526,7 +1526,7 @@ How each entry was checked: most are matched to a commit by its subject and the 
 | FUZZ-4 | fixed, compile-check only | `e368c2aeb` | ic_registry removes its raw.panda with the other per-input files |
 | FUZZ-5 | fixed, compile-check only | `3c814fa01` | checked: copy_panda reads each file's `fileBackedICs` back with `readPreamble` (`FuzzCopyPanda.cpp:80`) |
 | FUZZ-6 | fixed, compile-check only | none identified | checked: `FuzzICRegistry.cpp:33` and `:390` state that path B runs only below 170; the commit is not identified |
-| FUZZ-7 | not verified | none | the header's strategy paragraph |
+| FUZZ-7 | fixed, compile-check only | `1e2f9484b` | checked: the stale "IC and Clock unsupported" sentence is gone from `FuzzCodeGen.cpp` |
 | HIST-1 | fixed | `aa8e02491`, `297c61dc6` | the undo restores the columns the fill removed |
 | HIST-2 | fixed | `6c8c163a0` | the caller's int conversion of a snapped position |
 | HIST-3 | fixed | `8cac6173b` | checked: `renderScaledImage` scales before `toSize()` (`CircuitExporter.cpp:60-72`); the SVG nominal size is bounded in `8cac6173b` |
@@ -1562,16 +1562,16 @@ How each entry was checked: most are matched to a commit by its subject and the 
 | SCENE-UNDO-9 | fixed, no test | `5540c2175` | an operation's before snapshot is written at the header's stream version |
 | SERIAL-1 | fixed | `63aea19c7` | a trigger edit holds the key sequence, so undo keeps a key with no text |
 | SERIAL-2 | fixed | `63e4d1cc8` | an unknown element type is refused by name, in a valid payload |
-| SERIAL-3 | not verified | none | the clipboard snapshot comment and its behaviour change |
-| SERIAL-4 | not verified | none | a blob's ports refused by validatePortCounts; needs a check |
+| SERIAL-3 | open | none | checked: no test of a wire without its port exists on 02, and the comment is not reworded |
+| SERIAL-4 | fixed | `73eaee01a` | checked: `ICLoader.cpp:504-508` states the invariant and keeps the loop as its guard |
 | SIM-CODEGEN-1 | fixed | `7be6a8f9f` | checked: `initialize()` records the pause when the timer is stopped (`Simulation.cpp:529-530`) |
 | SIM-CODEGEN-2 | fixed | `fec4d002f` | the generators take a channel's Tx by the simulation's position order |
 | SIM-CODEGEN-3 | fixed | `fec4d002f` | checked: all four generator sites call `Scene::wirelessTxInputPorts`, and `Simulation.cpp:27` documents the one order |
 | SIM-CODEGEN-4 | fixed | `3835c06c8` | the waveform selection handler uses rows, as the save does |
 | SIM-CODEGEN-5 | fixed | `aa8e02491` | the combinational fill's undo snapshots the cells it removes |
-| SIM-CODEGEN-6 | not verified | none | the walk's comment on feedback loops |
+| SIM-CODEGEN-6 | fixed | none identified | checked: `Priorities.h:118-124` states that the legacy walk mis-classifies pending siblings as feedback; the commit that wrote it is not identified |
 | SIM-CODEGEN-7 | fixed later | none | the restart's outputs are reset on the stack, not on this branch |
 
-Tally, by finding (77): 62 fixed, of which some have no test or only a compile check (SCENE-PLACE-6, SCENE-UNDO-9, and the FUZZ items marked compile-check only); 2 partly (DOCS-6, MCP-6); 2 already fixed on this branch with no commit here (SCENE-UNDO-7, SCENE-UNDO-8); 2 fixed later on the stack, not on this branch (SIM-CODEGEN-7, and ELEMENT-3, whose fix is `3469fc442` on `02c-exception-boundaries`); 1 superseded (SCENE-UNDO-1); 1 open (DOCS-10); 3 refuted (DOCS-13, HIST-6, SCENE-PLACE-7); and 4 not verified.
+Tally, by finding (77): 65 fixed, of which some have no test or only a compile check (SCENE-PLACE-6, SCENE-UNDO-9, and the FUZZ items marked compile-check only); 2 partly (DOCS-6, MCP-6); 2 already fixed on this branch with no commit here (SCENE-UNDO-7, SCENE-UNDO-8); 2 fixed later on the stack, not on this branch (SIM-CODEGEN-7, and ELEMENT-3, whose fix is `3469fc442` on `02c-exception-boundaries`); 1 superseded (SCENE-UNDO-1); 2 open (SERIAL-3, DOCS-10); 3 refuted (DOCS-13, HIST-6, SCENE-PLACE-7); and none unverified.
 
-The 4 not verified need a check before any disposition is written: FUZZ-7 (the header's "ICs among them" sentence), SERIAL-3 (the clipboard snapshot comment and its behaviour change), SERIAL-4 (the port-count loop's comment), and SIM-CODEGEN-6 (the walk's comment on feedback loops; the comment at `Simulation.cpp:184` is not it). The one open item is DOCS-10's defect, recorded as AU.40 in the ledger, which no plan owns; its fix is not made here.
+No finding is unverified now. Two are open: SERIAL-3, whose fix names a test of a wire without its port that is not written on 02; and DOCS-10's defect, recorded as AU.40 in the ledger, which no plan owns and whose fix is not made here.
