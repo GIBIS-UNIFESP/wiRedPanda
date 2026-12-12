@@ -98,6 +98,7 @@ private slots:
     void testTypingAFrequencyIsOneUndoStep();
     void testEachComboPickIsAnUndoStep();
     void testANewSelectionStartsAnUndoStep();
+    void testUndoAndRedoRefillTheColourField();
     void testSelectingAMultiCharacterTriggerShowsItsName();
     void testUndoRestoresTheLock();
     void testUndoRestoresTheValueOfAnInput();

@@ -2071,6 +2071,36 @@ void TestElementEditor::testSelectingAMultiCharacterTriggerShowsItsName()
     QCOMPARE(workspace.scene()->undoStack()->count(), steps);
 }
 
+void TestElementEditor::testUndoAndRedoRefillTheColourField()
+{
+    // Undo and redo change the colour without a new selection, and the combo must show the colour the element now has
+    WorkSpace workspace;
+    auto *led = new Led();
+    workspace.scene()->addItem(led);
+    ElementEditor editor(&workspace);
+    editor.setScene(workspace.scene());
+    workspace.scene()->clearSelection();
+    led->setSelected(true);
+    const QString colour = led->color();
+
+    auto *combo = editor.findChild<QComboBox *>("comboBoxColor");
+    combo->setCurrentIndex(combo->findData("Blue"));
+    QCOMPARE(led->color(), QString("Blue"));
+
+    workspace.scene()->undoAction()->trigger();
+    QCOMPARE(led->color(), colour);
+    QCOMPARE(combo->currentData().toString(), colour);
+
+    // The shown colour is the element's, so picking the other colour applies it again
+    combo->setCurrentIndex(combo->findData("Blue"));
+    QCOMPARE(led->color(), QString("Blue"));
+
+    workspace.scene()->undoAction()->trigger();
+    workspace.scene()->redoAction()->trigger();
+    QCOMPARE(led->color(), QString("Blue"));
+    QCOMPARE(combo->currentData().toString(), QString("Blue"));
+}
+
 void TestElementEditor::testANewSelectionStartsAnUndoStep()
 {
     WorkSpace workspace;
