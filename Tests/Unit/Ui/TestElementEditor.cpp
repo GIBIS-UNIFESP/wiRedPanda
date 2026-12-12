@@ -920,6 +920,78 @@ void TestElementEditor::testApplyCapabilitiesMixedLockStateShowsPartiallyChecked
     QCOMPARE(checkbox->checkState(), Qt::PartiallyChecked);
 }
 
+void TestElementEditor::testLockCheckBoxTogglesAfterMixedSelection()
+{
+    WorkSpace workspace;
+    auto *switch1 = new InputSwitch();
+    auto *switch2 = new InputSwitch();
+    workspace.scene()->addItem(switch1);
+    workspace.scene()->addItem(switch2);
+    switch1->setLocked(true);
+    switch2->setLocked(false);
+
+    ElementEditor editor(&workspace);
+    editor.setScene(workspace.scene());
+    workspace.scene()->clearSelection();
+    switch1->setSelected(true);
+    switch2->setSelected(true);
+
+    auto *checkbox = editor.findChild<QCheckBox *>("checkBoxLocked");
+    QVERIFY(checkbox);
+    QCOMPARE(checkbox->checkState(), Qt::PartiallyChecked);
+
+    // Only the unlocked switch is selected now: the box must show its state and cycle between the two states
+    workspace.scene()->clearSelection();
+    switch2->setSelected(true);
+    QCOMPARE(checkbox->checkState(), Qt::Unchecked);
+
+    checkbox->click();
+    QVERIFY(switch2->isLocked());
+    QCOMPARE(checkbox->checkState(), Qt::Checked);
+
+    checkbox->click();
+    QVERIFY(!switch2->isLocked());
+    QCOMPARE(checkbox->checkState(), Qt::Unchecked);
+}
+
+void TestElementEditor::testLockCheckBoxOnMixedSelectionLocksAllThenUnlocksAll()
+{
+    WorkSpace workspace;
+    auto *switch1 = new InputSwitch();
+    auto *switch2 = new InputSwitch();
+    workspace.scene()->addItem(switch1);
+    workspace.scene()->addItem(switch2);
+    switch1->setLocked(true);
+    switch2->setLocked(false);
+
+    ElementEditor editor(&workspace);
+    editor.setScene(workspace.scene());
+    workspace.scene()->clearSelection();
+    switch1->setSelected(true);
+    switch2->setSelected(true);
+
+    auto *checkbox = editor.findChild<QCheckBox *>("checkBoxLocked");
+    QVERIFY(checkbox);
+    QCOMPARE(checkbox->checkState(), Qt::PartiallyChecked);
+
+    // A click on the mixed box locks every input and leaves the box in the locked state, not in the mixed one
+    checkbox->click();
+    QVERIFY(switch1->isLocked());
+    QVERIFY(switch2->isLocked());
+    QCOMPARE(checkbox->checkState(), Qt::Checked);
+
+    checkbox->click();
+    QVERIFY(!switch1->isLocked());
+    QVERIFY(!switch2->isLocked());
+    QCOMPARE(checkbox->checkState(), Qt::Unchecked);
+
+    // The third click locks every input again: the box never falls back to the mixed state
+    checkbox->click();
+    QVERIFY(switch1->isLocked());
+    QVERIFY(switch2->isLocked());
+    QCOMPARE(checkbox->checkState(), Qt::Checked);
+}
+
 void TestElementEditor::testApplyVolumeProperty()
 {
     WorkSpace workspace;
