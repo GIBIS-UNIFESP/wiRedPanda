@@ -6,6 +6,7 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QPainter>
 #include <QSvgRenderer>
+#include <QTransform>
 
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
@@ -186,6 +187,24 @@ static QSvgRenderer &rotaryArrowRenderer()
 {
     static QSvgRenderer renderer(QStringLiteral(":/Components/Input/rotary_arrow.svg"));
     return renderer;
+}
+
+QRectF InputRotary::boundingRect() const
+{
+    // The marks and the arrow are drawn in a fixed 64x64 dial, turned about the picture's centre whatever the picture,
+    // so the bounds take in each turn of them
+    const QPointF center = pixmapCenter();
+    const QRectF dial{0, 0, 64, 64};
+    const QRectF mark{30.2, 8.727, 3.6, 6.4};
+    QRectF bounds = GraphicElement::boundingRect();
+    for (int port = 0; port < outputSize(); ++port) {
+        QTransform turn;
+        turn.translate(center.x(), center.y());
+        turn.rotate(360. / outputSize() * port);
+        turn.translate(-center.x(), -center.y());
+        bounds = bounds.united(turn.mapRect(dial)).united(turn.mapRect(mark));
+    }
+    return bounds;
 }
 
 void InputRotary::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)

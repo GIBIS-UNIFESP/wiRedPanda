@@ -43,4 +43,5 @@ private slots:
     // Lit segments past a custom picture smaller than their box
     void testLitSegmentsPastACustomPictureStayInTheBounds_data();
     void testLitSegmentsPastACustomPictureStayInTheBounds();
+    void testRotaryMarksPastACustomPictureStayInTheBounds();
 };
