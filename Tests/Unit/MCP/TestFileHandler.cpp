@@ -311,6 +311,33 @@ void TestFileHandler::testHandleExportImageExportsRealSvg()
     QVERIFY(QFileInfo(path).size() > 0);
 }
 
+void TestFileHandler::testHandleExportImageSvgOfAnElementFarAwayKeepsAPositiveSize()
+{
+    // Elements placed far apart give a circuit extent past int's range. The SVG's nominal size is bounded before it
+    // becomes an int; without the bound, the export writes an SVG with no width attribute.
+    MainWindow window;
+    FileHandler handler(&window, nullptr);
+    addAndGate(window.currentTab()->scene());
+    auto *gate = new And();
+    gate->setPos(3.0e9, 0);
+    window.currentTab()->scene()->addItem(gate);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("far.svg");
+
+    const QJsonObject response = handler.handleCommand("export_image", {{"filename", path}, {"format", "svg"}}, 1);
+    QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
+
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QString text = QString::fromUtf8(file.readAll());
+    const QRegularExpression widthPattern(QStringLiteral("<svg[^>]*\\swidth=\"(-?[0-9.]+)"));
+    const QRegularExpressionMatch width = widthPattern.match(text);
+    QVERIFY2(width.hasMatch(), qPrintable(text.left(300)));
+    QVERIFY(width.captured(1).toDouble() > 0);
+}
+
 void TestFileHandler::testHandleExportImageExportsRealPdf()
 {
     MainWindow window;
