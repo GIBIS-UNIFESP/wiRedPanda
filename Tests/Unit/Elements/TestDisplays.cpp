@@ -15,6 +15,7 @@
 #include "App/Element/GraphicElements/Display14.h"
 #include "App/Element/GraphicElements/Display16.h"
 #include "App/Element/GraphicElements/Display7.h"
+#include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/IO/SerializationContext.h"
@@ -486,6 +487,56 @@ void TestDisplays::testLitSegmentsPastACustomPictureStayInTheBounds()
                     }
                 }
                 QVERIFY(belowPicture);
+            }
+        }
+    }
+}
+
+void TestDisplays::testRotaryMarksPastACustomPictureStayInTheBounds()
+{
+    // A dial picture smaller than the 64x64 dial the marks and the arrow are drawn in, with the second position active,
+    // so the arrow is drawn too
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("dial.png");
+    QImage picture(20, 20, QImage::Format_ARGB32);
+    picture.fill(QColor(40, 120, 200));
+    QVERIFY(picture.save(path, "PNG"));
+
+    WorkSpace workspace;
+    auto *rotary = dynamic_cast<InputRotary *>(ElementFactory::buildElement(ElementType::InputRotary));
+    QVERIFY(rotary);
+    workspace.scene()->addItem(rotary);
+    rotary->setAppearance(false, path);
+    rotary->setOutputSize(2);
+    rotary->setOn(true, 1);
+    QVERIFY(rotary->boundingRect().contains(QRectF(0, 0, 20, 20)));
+
+    for (const qreal rotation : {0.0, 90.0, 180.0, 270.0}) {
+        rotary->setRotation(rotation);
+        rotary->refresh();
+
+        const QRect bounds = rotary->boundingRect().toAlignedRect();
+        const QRect canvas = bounds.adjusted(-16, -16, 16, 16);
+        QImage image(canvas.size(), QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        painter.translate(-canvas.topLeft());
+        QStyleOptionGraphicsItem option;
+        rotary->paint(&painter, &option, nullptr);
+        painter.end();
+
+        // Every pixel it draws is within its bounds, give or take the pixel antialiasing reaches past them
+        const QRect allowed = bounds.adjusted(-1, -1, 1, 1).translated(-canvas.topLeft());
+        for (int y = 0; y < image.height(); ++y) {
+            for (int x = 0; x < image.width(); ++x) {
+                if (qAlpha(image.pixel(x, y)) == 0) {
+                    continue;
+                }
+                QVERIFY2(allowed.contains(x, y), qPrintable(QString("rot=%1 at %2,%3")
+                                                                .arg(rotation)
+                                                                .arg(x + canvas.left())
+                                                                .arg(y + canvas.top())));
             }
         }
     }
