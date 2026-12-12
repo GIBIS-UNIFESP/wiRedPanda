@@ -63,6 +63,10 @@ Element::Element(ElementType type, QGraphicsItem *parent)
     // SceneInteraction drags elements, snapping each to the grid, while a position set in code stays exact
     setFlags(QGraphicsItem::ItemIsSelectable | QGraphicsItem::ItemSendsGeometryChanges);
 
+    // The attributes, the ports, the theme and the first pictures each change the element: measured once, as the
+    // constructor ends
+    const ChangeBatch construction(*this);
+
     qCDebug(four) << "Setting attributes.";
     m_label->setVisible(descriptor.hasLabel);
     // Font is applied lazily in updateLabel() to avoid expensive text layout
@@ -71,9 +75,6 @@ Element::Element(ElementType type, QGraphicsItem *parent)
     m_label->setBrush(Qt::black);
     // 64 px below origin keeps the label below the standard 64×64 element body
     setLabelAnchor(QPointF(0, 64));
-
-    // The ports, the theme and the first pictures each change the element: measured once, as the constructor ends
-    const ChangeBatch construction(*this);
 
     qCDebug(four) << "Including input and output ports.";
     Element::setInputSize(static_cast<int>(descriptor.minInputSize));
