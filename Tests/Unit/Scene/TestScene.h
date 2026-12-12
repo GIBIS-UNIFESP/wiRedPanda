@@ -88,6 +88,7 @@ private slots:
     void testDuplicateTxLabel();
     void testInlineLabelEditorRefusesADuplicateTxLabel();
     void testPressOnTheEditedElementMakesOneUndoStep();
+    void testKeyPressOnTheLabelEditorIsTextNotATrigger();
 
     // ClipboardManager: no-selection no-ops, and legacy clipboard mime-type fallbacks
     void testCutWithNoSelectionClearsClipboard();
