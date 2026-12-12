@@ -488,11 +488,13 @@ void TestElementChanges::testBoundsThatMoveAreReportedAsBody()
     QVERIFY(text->boundingRect() != before);
     QVERIFY(text->boundingRect() == text->measureBoundingRect());
 
-    // A larger custom appearance grows the picture.
+    // A larger custom appearance grows the picture. Its new pivot is a new transform origin, which is a move, so the
+    // element's placement is reported with the bounds.
     recorder.reports.clear();
     before = input->boundingRect();
     input->setAppearance(false, image);
-    QCOMPARE(recorder.reportedFor(input->id()).toInt(), (ElementChange::Parameter | ElementChange::Body).toInt());
+    QCOMPARE(recorder.reportedFor(input->id()).toInt(),
+             (ElementChange::Parameter | ElementChange::Body | ElementChange::Placement).toInt());
     QVERIFY(input->boundingRect() != before);
     QVERIFY(input->boundingRect().contains(QRectF(0, 0, 96, 80)));
     QVERIFY(input->boundingRect() == input->measureBoundingRect());
