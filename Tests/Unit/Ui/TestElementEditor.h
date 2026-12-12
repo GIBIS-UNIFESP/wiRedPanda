@@ -49,6 +49,8 @@ private slots:
     void testApplyCapabilitiesDemuxShowsOutputOptions();
     void testApplyCapabilitiesGenericMultiOutputShowsCuratedOptions();
     void testApplyCapabilitiesMixedLockStateShowsPartiallyChecked();
+    void testLockCheckBoxTogglesAfterMixedSelection();
+    void testLockCheckBoxOnMixedSelectionLocksAllThenUnlocksAll();
 
     void testApplyVolumeProperty();
     void testVolumeShownAsNearestPercent();
