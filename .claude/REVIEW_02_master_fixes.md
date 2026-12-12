@@ -1562,7 +1562,7 @@ How each entry was checked: most are matched to a commit by its subject and the 
 | SCENE-UNDO-9 | fixed, no test | `5540c2175` | an operation's before snapshot is written at the header's stream version |
 | SERIAL-1 | fixed | `63aea19c7` | a trigger edit holds the key sequence, so undo keeps a key with no text |
 | SERIAL-2 | fixed | `63e4d1cc8` | an unknown element type is refused by name, in a valid payload |
-| SERIAL-3 | open | none | checked: no test of a wire without its port exists on 02, and the comment is not reworded |
+| SERIAL-3 | fixed | `063c4f9d2` (test), `73eaee01a` (comment) | the paste test fails with the drop disabled and passes on the fix; the comment states the invariant |
 | SERIAL-4 | fixed | `73eaee01a` | checked: `ICLoader.cpp:504-508` states the invariant and keeps the loop as its guard |
 | SIM-CODEGEN-1 | fixed | `7be6a8f9f` | checked: `initialize()` records the pause when the timer is stopped (`Simulation.cpp:529-530`) |
 | SIM-CODEGEN-2 | fixed | `fec4d002f` | the generators take a channel's Tx by the simulation's position order |
@@ -1572,6 +1572,6 @@ How each entry was checked: most are matched to a commit by its subject and the 
 | SIM-CODEGEN-6 | fixed | none identified | checked: `Priorities.h:118-124` states that the legacy walk mis-classifies pending siblings as feedback; the commit that wrote it is not identified |
 | SIM-CODEGEN-7 | fixed later | none | the restart's outputs are reset on the stack, not on this branch |
 
-Tally, by finding (77): 65 fixed, of which some have no test or only a compile check (SCENE-PLACE-6, SCENE-UNDO-9, and the FUZZ items marked compile-check only); 2 partly (DOCS-6, MCP-6); 2 already fixed on this branch with no commit here (SCENE-UNDO-7, SCENE-UNDO-8); 2 fixed later on the stack, not on this branch (SIM-CODEGEN-7, and ELEMENT-3, whose fix is `3469fc442` on `02c-exception-boundaries`); 1 superseded (SCENE-UNDO-1); 2 open (SERIAL-3, DOCS-10); 3 refuted (DOCS-13, HIST-6, SCENE-PLACE-7); and none unverified.
+Tally, by finding (77): 66 fixed, of which some have no test or only a compile check (SCENE-PLACE-6, SCENE-UNDO-9, and the FUZZ items marked compile-check only); 2 partly (DOCS-6, MCP-6); 2 already fixed on this branch with no commit here (SCENE-UNDO-7, SCENE-UNDO-8); 2 fixed later on the stack, not on this branch (SIM-CODEGEN-7, and ELEMENT-3, whose fix is `3469fc442` on `02c-exception-boundaries`); 1 superseded (SCENE-UNDO-1); 1 open (DOCS-10); 3 refuted (DOCS-13, HIST-6, SCENE-PLACE-7); and none unverified.
 
-No finding is unverified now. Two are open: SERIAL-3, whose fix names a test of a wire without its port that is not written on 02; and DOCS-10's defect, recorded as AU.40 in the ledger, which no plan owns and whose fix is not made here.
+No finding is unverified now. One is open: DOCS-10's defect, recorded as AU.40 in the ledger, which no plan owns and whose fix is not made here.
