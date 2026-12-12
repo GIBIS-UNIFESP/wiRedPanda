@@ -126,6 +126,13 @@ QJsonObject ICHandler::handleInstantiateIC(const QJsonObject &params, const QJso
         return createErrorResponse("Missing required parameters: ic_name, x, y", requestId, JsonRpcError::InvalidParams);
     }
 
+    // A string position would read as 0 through toDouble(), placing the instance at the origin without a refusal
+    QString numericError;
+    if (!validateNumeric(params.value("x"), "x", numericError)
+        || !validateNumeric(params.value("y"), "y", numericError)) {
+        return createErrorResponse(numericError, requestId, JsonRpcError::InvalidParams);
+    }
+
     Scene *scene = currentScene();
     if (!scene) {
         return createErrorResponse("No active circuit scene available", requestId, JsonRpcError::SceneNotAvailable);

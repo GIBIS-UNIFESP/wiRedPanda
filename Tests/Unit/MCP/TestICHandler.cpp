@@ -272,6 +272,18 @@ void TestICHandler::testHandleInstantiateIcRejectsEmptyName()
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::InvalidParams);
 }
 
+void TestICHandler::testHandleInstantiateIcRejectsANonNumericPosition()
+{
+    MainWindow window;
+    ICHandler handler(&window, nullptr);
+
+    // A string position would read as 0, the origin, so it is refused before anything else is checked
+    const QJsonObject response =
+        handler.handleCommand("instantiate_ic", {{"ic_name", "leaf"}, {"x", "far"}, {"y", 0}}, 1);
+    QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
+    QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::InvalidParams);
+}
+
 void TestICHandler::testHandleInstantiateIcRejectsAbsolutePathWithDotDot()
 {
     MainWindow window;
