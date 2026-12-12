@@ -417,12 +417,12 @@ QVector<GraphicElement *> Scene::sortByTopology(QVector<GraphicElement *> elemen
 
 QHash<QString, InputPort *> Scene::wirelessTxInputPorts(const QVector<GraphicElement *> &elements)
 {
+    // The same Tx per channel as the simulation takes, so an export follows the Tx it simulates
     QHash<QString, InputPort *> txMap;
-    for (auto *elm : elements) {
-        if (elm->wirelessMode() == WirelessMode::Tx && !elm->label().isEmpty() && elm->inputPort(0)) {
-            if (!txMap.contains(elm->label())) {
-                txMap.insert(elm->label(), elm->inputPort(0));
-            }
+    const auto txNodes = Simulation::buildTxMap(elements);
+    for (auto it = txNodes.cbegin(); it != txNodes.cend(); ++it) {
+        if (auto *inputPort = it.value()->inputPort(0)) {
+            txMap.insert(it.key(), inputPort);
         }
     }
     return txMap;

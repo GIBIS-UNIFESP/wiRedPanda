@@ -219,8 +219,8 @@ public:
     /**
      * \brief Returns a map from wireless channel label to the Tx node's input port.
      * \details Scans \a elements for nodes in WirelessMode::Tx, keyed by label.
-     * If two Tx nodes share the same label the first one wins.  Used by codegens
-     * to resolve Rx node signals without duplicating the wireless scan.
+     * If two Tx nodes share the same label the one first by position (Y, then X) wins, as in the simulation.
+     * Used by codegens to resolve Rx node signals without duplicating the wireless scan.
      */
     static QHash<QString, InputPort *> wirelessTxInputPorts(const QVector<GraphicElement *> &elements);
 
