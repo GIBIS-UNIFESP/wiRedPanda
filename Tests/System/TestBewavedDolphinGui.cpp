@@ -1034,6 +1034,38 @@ void TestBewavedDolphinGui::testSetClockWaveDisabledWithoutSelectionC9()
     QVERIFY(!action->isEnabled());
 }
 
+void TestBewavedDolphinGui::testSelectingARowSelectsTheElementThatOwnsIt()
+{
+    // A row is one PORT, so a multi-port input owns several rows and its index is not a row index. Selecting a row
+    // selects the element that owns it: each row of the rotary selects the rotary, the row after them the switch.
+    auto ws = std::make_unique<WorkSpace>();
+    auto *scene = ws->scene();
+    auto *rotary = new InputRotary();
+    rotary->setLabel("Dial");
+    auto *sw = new InputSwitch();
+    sw->setLabel("Pick");
+    auto *led = new Led();
+    scene->addItem(rotary);
+    scene->addItem(sw);
+    scene->addItem(led); // the waveform needs an output element
+
+    std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
+    const auto *tv = findTableView(dolphin.get());
+    QVERIFY(tv);
+    const int portRows = rotary->outputSize();
+    // The input rows come first, then the LED's one output row
+    QCOMPARE(tv->model()->rowCount(), portRows + 2);
+
+    for (int row = 0; row <= portRows; ++row) {
+        scene->clearSelection();
+        selectCells(dolphin.get(), row, 0, row, 0);
+        const QGraphicsItem *owner = row < portRows ? static_cast<QGraphicsItem *>(rotary) : static_cast<QGraphicsItem *>(sw);
+        const auto selected = scene->selectedItems();
+        QVERIFY2(selected.contains(owner), qPrintable(QString("row %1 must select its element").arg(row)));
+        QCOMPARE(selected.size(), 1);
+    }
+}
+
 void TestBewavedDolphinGui::testZoomScaleTrackingA26()
 {
     // Zoom In/Out is a horizontal "time stretch": a discrete level (m_zoomLevel, 0..6)
