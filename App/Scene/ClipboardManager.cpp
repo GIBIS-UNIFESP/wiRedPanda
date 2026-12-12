@@ -284,8 +284,11 @@ void ClipboardManager::cloneDrag(const QPointF &mousePos)
     drag->setMimeData(mimeData.release());
     drag->setPixmap(QPixmap::fromImage(image));
     // Hot-spot aligns the drag image to the original element positions under the cursor
-    QPointF offset = view->transform().map(mousePos - rect.topLeft());
-    drag->setHotSpot(offset.toPoint());
+    // The press is on the selection, so the offset lies within the ghost image; it is held there before it becomes an int,
+    // since a selection spread past int's range would otherwise convert to a value that does not fit
+    const QPointF offset = view->transform().map(mousePos - rect.topLeft());
+    drag->setHotSpot(QPoint(qRound(qBound(0.0, offset.x(), qreal(image.width()))),
+                            qRound(qBound(0.0, offset.y(), qreal(image.height())))));
     SimulationBlocker blocker(m_scene->simulation());
     drag->exec(Qt::CopyAction, Qt::CopyAction);
 }
