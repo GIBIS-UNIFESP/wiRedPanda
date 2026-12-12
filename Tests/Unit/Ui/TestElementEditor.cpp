@@ -9,6 +9,8 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCoreApplication>
+#include <QDialog>
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QKeySequence>
@@ -22,6 +24,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QToolButton>
+#include <QTranslator>
 #include <QUndoStack>
 #include <QVariant>
 
@@ -1091,6 +1094,59 @@ void TestElementEditor::testRefusesALabelAnotherTxHas()
     QCOMPARE(dismisser.dismissCount(), 1);
     QCOMPARE(second->label(), QString("y"));
     QCOMPARE(workspace.scene()->undoStack()->count(), commands);
+}
+
+namespace {
+// Answers for the editor's multi-selection placeholders and the truth table's title, as an installed catalog does for a
+// language change; every other string falls through to its source text
+class GermanEditorStrings : public QTranslator
+{
+public:
+    QString translate(const char *, const char *sourceText, const char * = nullptr, int = -1) const override
+    {
+        const QString source = QString::fromUtf8(sourceText);
+        if (source == QLatin1String("<Many labels>")) {
+            return QStringLiteral("<Viele Etiketten>");
+        }
+        if (source == QLatin1String("Truth Table")) {
+            return QStringLiteral("Wahrheitstabelle");
+        }
+        return {};
+    }
+};
+} // namespace
+
+void TestElementEditor::testPlaceholdersFollowALanguageChange()
+{
+    // The placeholders of a multi-selection are set when the editor is built; a language change must set them again,
+    // or the fields keep the old language
+    WorkSpace workspace;
+    auto *first = new Node();
+    first->setLabel("a");
+    workspace.scene()->addItem(first);
+    auto *second = new Node();
+    second->setLabel("b");
+    workspace.scene()->addItem(second);
+
+    ElementEditor editor(&workspace);
+    editor.setScene(workspace.scene());
+    workspace.scene()->clearSelection();
+    first->setSelected(true);
+    second->setSelected(true);
+
+    auto *lineEdit = editor.findChild<QLineEdit *>("lineEditElementLabel");
+    QVERIFY(lineEdit);
+    QCOMPARE(lineEdit->text(), QStringLiteral("<Many labels>"));
+
+    GermanEditorStrings german;
+    QCoreApplication::installTranslator(&german);
+    editor.retranslateUi();
+    QCoreApplication::removeTranslator(&german);
+
+    QCOMPARE(lineEdit->text(), QStringLiteral("<Viele Etiketten>"));
+    const auto dialogs = editor.findChildren<QDialog *>();
+    QCOMPARE(dialogs.size(), 1);
+    QCOMPARE(dialogs.first()->windowTitle(), QStringLiteral("Wahrheitstabelle"));
 }
 
 void TestElementEditor::testTabLeavingARefusedTxLabelWarns()
