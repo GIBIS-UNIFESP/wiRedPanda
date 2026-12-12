@@ -1799,7 +1799,7 @@ void TestSerialization::testCopyPandaFileRejectsDeepDependencyChain()
 }
 
 // ============================================================================
-// libFuzzer Regressions
+// Fuzz Regressions
 // ============================================================================
 // Each fixture is a malformed .panda byte stream that previously crashed the
 // deserializer (heap-use-after-free, double-free, ...).  The contract under
