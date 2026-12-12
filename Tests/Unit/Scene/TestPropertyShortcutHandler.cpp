@@ -196,6 +196,26 @@ void TestPropertyShortcutHandler::testMorphNextElement()
     QCOMPARE(selected.first()->elementType(), ElementType::Or);
 }
 
+void TestPropertyShortcutHandler::testMorphSelectsTheMorphedElementUnderALaterElement()
+{
+    // An element added later covers the morphed one's corner and sits above it: the morphed element is the one selected
+    WorkSpace workspace;
+    auto *andGate = new And;
+    workspace.scene()->addItem(andGate);
+    auto *cover = new Led;
+    workspace.scene()->addItem(cover);
+    cover->setPos(andGate->pos());
+
+    PropertyShortcutHandler handler(workspace.scene());
+    workspace.scene()->clearSelection();
+    andGate->setSelected(true);
+
+    handler.nextElement();
+    const auto selected = workspace.scene()->selectedElements();
+    QCOMPARE(selected.size(), 1);
+    QCOMPARE(selected.first()->elementType(), ElementType::Or);
+}
+
 void TestPropertyShortcutHandler::testMorphPrevElement()
 {
     WorkSpace workspace;

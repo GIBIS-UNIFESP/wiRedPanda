@@ -222,7 +222,7 @@ void PropertyShortcutHandler::nextElement()
     }
 
     for (auto *element : selected) {
-        const QPointF elmPosition = element->scenePos();
+        const int elementId = element->id();
         auto nextType = Enums::nextElmType(element->elementType());
 
         // ElementType::Unknown signals there is no "next" in the cycle for this type
@@ -231,10 +231,9 @@ void PropertyShortcutHandler::nextElement()
         m_scene->receiveCommand(new MorphCommand(QList<GraphicElement *>{element},
                                                  Enums::nextElmType(element->elementType()), m_scene));
 
-        // MorphCommand replaces the element in-place; re-select via position because
-        // the old pointer is now invalid after the command's redo()
-        auto *item = m_scene->itemAt(elmPosition);
-        if (item) {
+        // MorphCommand replaces the element in-place under the same id; re-select it by that id, since the old pointer
+        // is invalid after the command's redo() and a position would find whatever element is on top there
+        if (auto *item = dynamic_cast<GraphicElement *>(m_scene->itemById(elementId))) {
             item->setSelected(true);
         }
     }
@@ -253,7 +252,7 @@ void PropertyShortcutHandler::prevElement()
     }
 
     for (auto *element : selected) {
-        const QPointF elmPosition = element->scenePos();
+        const int elementId = element->id();
         auto prevType = Enums::prevElmType(element->elementType());
 
         if (prevType == ElementType::Unknown) { continue; }
@@ -261,8 +260,7 @@ void PropertyShortcutHandler::prevElement()
         m_scene->receiveCommand(new MorphCommand(QList<GraphicElement *>{element},
                                                  Enums::prevElmType(element->elementType()), m_scene));
 
-        auto *item = m_scene->itemAt(elmPosition);
-        if (item) {
+        if (auto *item = dynamic_cast<GraphicElement *>(m_scene->itemById(elementId))) {
             item->setSelected(true);
         }
     }
