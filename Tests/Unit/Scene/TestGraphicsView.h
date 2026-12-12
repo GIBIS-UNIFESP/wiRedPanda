@@ -41,6 +41,7 @@ private slots:
     void testWheelKeepsCursorPoint();
     void testWheelNearSceneEdgeKeepsViewInsideSceneRect();
     void testWheelZoomKeepsThePointUnderTheCursorInEachLayoutDirection();
+    void testSpaceInAFocusedSceneWidgetIsTextNotPan();
     void testZoomKeepsItsPivotPastTheSceneRect();
 
     // zoomToFit() fits the circuit, not a rubber band beside it.
