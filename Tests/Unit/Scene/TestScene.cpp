@@ -1486,6 +1486,35 @@ void TestScene::testDuplicateTxLabel()
     QCOMPARE(scene->duplicateTxLabel(wirelessEdits), expected);
 }
 
+void TestScene::testKeyPressOnTheLabelEditorIsTextNotATrigger()
+{
+    // The inline label editor holds the keyboard: a letter typed in it is text, so it must not toggle a switch whose
+    // trigger matches the letter, nor record an undo step for it.
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+
+    auto *inputSwitch = qobject_cast<InputSwitch *>(ElementFactory::buildElement(ElementType::InputSwitch));
+    QVERIFY(inputSwitch);
+    inputSwitch->setTrigger(QKeySequence(Qt::Key_A));
+    scene->addItem(inputSwitch);
+    inputSwitch->setOn(false);
+
+    auto *gate = new And;
+    gate->setLabel("Gate");
+    scene->addItem(gate);
+
+    InlineLabelEditor editor(scene);
+    editor.start(gate);
+    QVERIFY2(scene->focusItem() && scene->focusItem()->isWidget(), "the label editor must hold the scene's focus");
+
+    const int steps = scene->undoStack()->count();
+    QKeyEvent press(QEvent::KeyPress, Qt::Key_A, Qt::NoModifier, QStringLiteral("a"), /*autorep*/ false);
+    QApplication::sendEvent(scene, &press);
+
+    QVERIFY2(!inputSwitch->isOn(), "a letter typed in the label editor must not toggle the switch");
+    QCOMPARE(scene->undoStack()->count(), steps);
+}
+
 void TestScene::testInlineLabelEditorRefusesADuplicateTxLabel()
 {
     WorkSpace workspace;
