@@ -22,6 +22,7 @@ private slots:
     void testInputRotaryOutputSize();
     void testMorphNextElement();
     void testMorphPrevElement();
+    void testMorphSelectsTheMorphedElementUnderALaterElement();
     void testMultiElementShortcutIsSingleUndoStep();
 
     // Display16's previous-color-only main-property branch
