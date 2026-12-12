@@ -34,6 +34,7 @@ private slots:
 
     void testAGivenTimeSourceStepsTheClocks();
     void testRebuildWhileStoppedDoesNotReplayTheStoppedTime();
+    void testTheFirstTxOnAChannelIsTheOneFirstByPosition();
 
     /// A rebuild after a structural edit keeps each clock's level and phase; a restart starts them afresh.
     void testRebuildKeepsClockLevel();
