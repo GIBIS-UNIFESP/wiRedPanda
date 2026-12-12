@@ -384,6 +384,8 @@ int ICRegistry::extractToFile(const QString &blobName, const QString &filePath, 
 
     const QString fileDir = QFileInfo(filePath).absolutePath();
     reloadTargetsAtomically(targets, oldData, [&](IC *ic) { ic->loadFile(filePath, fileDir); });
+    // The instances are file-backed now, so later edits to the file must reach them.
+    watchFile(filePath);
 
     removeBlob(blobName);
 

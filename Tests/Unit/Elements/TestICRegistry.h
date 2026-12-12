@@ -34,6 +34,7 @@ private slots:
     void testExtractToFileThrowsWhenFileCannotBeOpened();
     void testExtractToFileThrowsWhenCommitFails();
     void testExtractToFileReloadsInstancesFromTheWrittenBytes();
+    void testExtractedFileIsWatchedSoLaterEditsReachTheInstances();
     void testEmbeddedICResolvesDependenciesWhereItsInstanceDoes();
 
     void testMakeBlobSelfContainedSkipsBlobPredatingMetadata();
