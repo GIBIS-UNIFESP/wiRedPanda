@@ -1485,3 +1485,93 @@ I read the message and diff stat of all 107 code commits in 01-characterization.
   - **Ledger and tip:** I checked the ledger, plan 2 and the later plans so as not to report anything already recorded, and I checked every finding at 05-semantics.
 
   Not done: I did not read every hunk of the largest commits (8fe14ce94, ffec3a38f, bb63a14af, 13e1e6244, the fuzz-harness rewrites), the binary or golden contents, or CI runs. No builds or runs (as required); claims only a run can settle name the exact run.
+
+## Dispositions
+
+Scope: "All live". Each finding is dispositioned on `02-master-fixes`, where the fixes were made, and the commits are on that branch. The fixes are the branch's own commits, not new ones for this review. Hashes are the 02 copies: `39ff40a28` and `ef5ee3fa4` were rewritten, and their 02 copies are `6c8c163a0` and `791a96a8f`.
+
+How each entry was checked: most are matched to a commit by its subject and the finding's problem, and not re-read against the code, so each is a claim to confirm. Entries marked "checked" were read in the code. Entries marked "not verified" have no disposition yet and are open.
+
+| Finding | Disposition | Commit | Note |
+|---|---|---|---|
+| DOCS-1 | fixed | `dfbc6d607` | P2.81 now says where its list stops |
+| DOCS-2 | fixed (doing) | `ca173b884` | P2.97, P2.98, P2.100 to P2.106 set to `doing`; no green CI run is named for them |
+| DOCS-3 | fixed | `ca173b884` | CI runs named from the 2026-10-28 log lines |
+| DOCS-4 | fixed | `ca173b884` | P2.103's dated log line added |
+| DOCS-5 | fixed | `06e1213ce` | §9 rows for P2.100 to P2.106 in order |
+| DOCS-6 | partly | `06e1213ce` | §13 names the later fixes; plans 3, 4 and 7's own 'Depends on' lines are on their branches, pending the restack |
+| DOCS-7 | fixed | `df626f089` | six user-facing items added |
+| DOCS-8 | fixed | `df626f089` | P2.6 moved to user-facing; P2.5 moved to contributors with the Qt 6.7 note |
+| DOCS-9 | fixed | `aa8e02491`, `48de5edfc` | the code restores the dropped columns; §2.33 corrected |
+| DOCS-10 | open, recorded | `dfbc6d607` | AU.40 records the Set Length and Auto Crop defect; not fixed |
+| DOCS-11 | fixed | `dfbc6d607` | four harnesses |
+| DOCS-12 | fixed | `dfbc6d607` | plan 2c's name for the exception boundaries |
+| DOCS-13 | refuted | none | the audits' dates are as recorded |
+| DOCS-14 | fixed | `fa48b1d16` | superseded text removed, full stops, a stray pipe escaped |
+| DOCS-15 | fixed | `df626f089` | P2.90's note now says what the fix changed |
+| EDITOR-1 | fixed | `6fb85fea5` | lock box leaves its tristate state |
+| EDITOR-2 | fixed | `ec306402a` | the audio file goes to every selected AudioBox |
+| EDITOR-3 | fixed | `8dce3f84a` | undo and redo refill the editor's fields |
+| EDITOR-4 | fixed | `196133b63` | multi-selection placeholders and the truth table title follow a language change |
+| EDITOR-5 | fixed | `21feb0b29` | leaving the label field by Tab warns about a refused Tx label |
+| EDITOR-6 | fixed | `992527f3f` | an element's own trigger is shown as its name |
+| EDITOR-7 | fixed | `651bd7c2f` | slot comments name the controls they handle |
+| ELEMENT-1 | fixed | `8ff0f5d26` | a rotated element's wires follow its ports when a new picture moves the origin |
+| ELEMENT-2 | fixed | `6c8c163a0` | MCP move and IC placement keep a snapped position past int's range |
+| ELEMENT-3 | open | none | checked: `ICLoader.cpp:177` and `:356` build the IC sub-contexts with `PortableFile`; no fallback flag exists on 02 |
+| ELEMENT-4 | fixed | `791a96a8f` | a dial picture smaller than the dial keeps its marks; golden updated in the same commit |
+| FUZZ-1 | fixed, compile-check only | `ad5d40730` | fuzz_ic_blob loads beside the circuits; no fuzz round run |
+| FUZZ-2 | fixed, compile-check only | `11ead48c5` | the round trip traps when the first save does not reload |
+| FUZZ-3 | fixed, compile-check only | `8b5fc8f2f` | coverage rounds build their seeds into their own folder |
+| FUZZ-4 | fixed, compile-check only | `e368c2aeb` | ic_registry removes its raw.panda with the other per-input files |
+| FUZZ-5 | fixed, compile-check only | `3c814fa01` | checked: copy_panda reads each file's `fileBackedICs` back with `readPreamble` (`FuzzCopyPanda.cpp:80`) |
+| FUZZ-6 | fixed, compile-check only | none identified | checked: `FuzzICRegistry.cpp:33` and `:390` state that path B runs only below 170; the commit is not identified |
+| FUZZ-7 | not verified | none | the header's strategy paragraph |
+| HIST-1 | fixed | `aa8e02491`, `297c61dc6` | the undo restores the columns the fill removed |
+| HIST-2 | fixed | `6c8c163a0` | the caller's int conversion of a snapped position |
+| HIST-3 | fixed | `8cac6173b` | checked: `renderScaledImage` scales before `toSize()` (`CircuitExporter.cpp:60-72`); the SVG nominal size is bounded in `8cac6173b` |
+| HIST-4 | fixed | `3835c06c8` | a selected waveform row highlights the element that owns it |
+| HIST-5 | open | none | checked: `TestSerialization.h:118-122` still names `bugD` to `bugH` in its test comments |
+| HIST-6 | refuted | none | the diagnosis is accurate on this branch |
+| IC-1 | fixed | `1a4b2d3cd` | extraction reloads instances from the bytes just written |
+| IC-2 | fixed | `602a29e3f` | a file an extraction writes is watched |
+| IC-3 | fixed | `5f99e6ff8` | an inline instance's embedded blob resolves its dependencies beside its file |
+| IC-4 | fixed | `35f70164a` | a definition with no elements, or past the preview's limit, is not read again |
+| MCP-1 | fixed | `f4406ea0a` | an appearance_index beyond int's range is refused |
+| MCP-2 | fixed | `fd0eb7be5` | the schema gives the colour enum and the trigger pattern the server enforces |
+| MCP-3 | fixed | `223338ca4` | the client refuses non-finite numbers before sending |
+| MCP-4 | fixed | `084248417` | list_connections is in the command union |
+| MCP-5 | fixed | `691d3dc18` | the stderr drain reads a line past the stream limit |
+| MCP-6 | partly | `ff5cb9324` | stdin reading pauses at 256 queued lines on POSIX; the Windows reader is unchanged, a decision |
+| MCP-7 | fixed | `eb4544a4e` | the long-response guard measures the compact line the server sends |
+| SCENE-PLACE-1 | fixed | `a79f015a8` | the wheel zoom keeps the point under the cursor |
+| SCENE-PLACE-2 | fixed | `0e5aca7a2` | the right-to-left horizontal correction |
+| SCENE-PLACE-3 | fixed | `0e5aca7a2` | the test compares against the view's own scene rect |
+| SCENE-PLACE-4 | fixed | `6c8c163a0` | move_element and instantiate_ic snap, then keep the int range |
+| SCENE-PLACE-5 | fixed | `7fa82f068` | a morph shortcut selects the morphed element by its id; checked |
+| SCENE-PLACE-6 | fixed, no test | `473481c1e` | the clone drag's hot spot is held inside the ghost image |
+| SCENE-PLACE-7 | refuted | none | the commit's format change is recorded elsewhere |
+| SCENE-UNDO-1 | superseded | none | the stack's tip no longer has the defect |
+| SCENE-UNDO-2 | fixed | `9bb521d60` | a reload keeps a connected output at the value it drives |
+| SCENE-UNDO-3 | fixed | `b00e440a1` | every input operation is one undoable command |
+| SCENE-UNDO-4 | fixed | `32128438d` | a key typed into the inline label editor is text, not a trigger |
+| SCENE-UNDO-5 | fixed | `094fd0fb9` | the duplicate-label test loads the file, not its open tab |
+| SCENE-UNDO-6 | fixed (plan) | `425a39b3f` | plan §3.6 says a double-click is recorded; the commit message is unchanged |
+| SCENE-UNDO-7 | already fixed | none | no commit on this branch |
+| SCENE-UNDO-8 | already fixed | none | no commit on this branch |
+| SCENE-UNDO-9 | fixed, no test | `5540c2175` | an operation's before snapshot is written at the header's stream version |
+| SERIAL-1 | fixed | `63aea19c7` | a trigger edit holds the key sequence, so undo keeps a key with no text |
+| SERIAL-2 | fixed | `63e4d1cc8` | an unknown element type is refused by name, in a valid payload |
+| SERIAL-3 | not verified | none | the clipboard snapshot comment and its behaviour change |
+| SERIAL-4 | not verified | none | a blob's ports refused by validatePortCounts; needs a check |
+| SIM-CODEGEN-1 | fixed | `7be6a8f9f` | checked: `initialize()` records the pause when the timer is stopped (`Simulation.cpp:529-530`) |
+| SIM-CODEGEN-2 | fixed | `fec4d002f` | the generators take a channel's Tx by the simulation's position order |
+| SIM-CODEGEN-3 | fixed | `fec4d002f` | checked: all four generator sites call `Scene::wirelessTxInputPorts`, and `Simulation.cpp:27` documents the one order |
+| SIM-CODEGEN-4 | fixed | `3835c06c8` | the waveform selection handler uses rows, as the save does |
+| SIM-CODEGEN-5 | fixed | `aa8e02491` | the combinational fill's undo snapshots the cells it removes |
+| SIM-CODEGEN-6 | not verified | none | the walk's comment on feedback loops |
+| SIM-CODEGEN-7 | fixed later | none | the restart's outputs are reset on the stack, not on this branch |
+
+Tally, by finding (77): 61 fixed, of which some have no test or only a compile check (SCENE-PLACE-6, SCENE-UNDO-9, and the FUZZ items marked compile-check only); 2 partly (DOCS-6, MCP-6); 2 already fixed on this branch with no commit here (SCENE-UNDO-7, SCENE-UNDO-8); 1 fixed later on the stack, not on this branch (SIM-CODEGEN-7); 1 superseded (SCENE-UNDO-1); 3 open (DOCS-10, ELEMENT-3, HIST-5); 3 refuted (DOCS-13, HIST-6, SCENE-PLACE-7); and 4 not verified.
+
+The 4 not verified need a check before any disposition is written: FUZZ-7 (the header's "ICs among them" sentence), SERIAL-3 (the clipboard snapshot comment and its behaviour change), SERIAL-4 (the port-count loop's comment), and SIM-CODEGEN-6 (the walk's comment on feedback loops; the comment at `Simulation.cpp:184` is not it). The 3 open items are open on this branch: ELEMENT-3, HIST-5 and DOCS-10.
