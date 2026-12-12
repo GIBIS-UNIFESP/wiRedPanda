@@ -432,6 +432,40 @@ void TestICRegistry::testExtractToFileThrowsWhenCommitFails()
 #endif
 }
 
+void TestICRegistry::testExtractToFileReloadsInstancesFromTheWrittenBytes()
+{
+    // A file an instance was built from keeps its bytes cached. Extracting an embedded IC over that file must reload
+    // the instance from the bytes just written, not from the cache, which still holds the two-input circuit.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("shared.panda");
+    saveSwitchesToLeds(path, 2);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    CircuitBuilder builder(scene);
+    auto *fileIc = new IC();
+    fileIc->loadFile(path, dir.path());
+    builder.addElement(fileIc);
+
+    const QString onePath = dir.filePath("one.panda");
+    saveSwitchesToLeds(onePath, 1);
+    QFile oneFile(onePath);
+    QVERIFY(oneFile.open(QIODevice::ReadOnly));
+    const QByteArray oneBytes = oneFile.readAll();
+    oneFile.close();
+
+    ICRegistry *registry = scene->icRegistry();
+    IC *embedded = registry->createEmbeddedIC("one", oneBytes, dir.path());
+    QVERIFY(embedded);
+    QCOMPARE(embedded->inputSize(), 1);
+
+    // The extraction writes the one-input circuit over the two-input file and reloads the embedded instance from it.
+    registry->extractToFile("one", path);
+    QCOMPARE(embedded->inputSize(), 1);
+}
+
 void TestICRegistry::testEmbeddedICResolvesDependenciesWhereItsInstanceDoes()
 {
     // An inline instantiate takes a file from another directory than the scene's. Its nested file-backed dependency sits

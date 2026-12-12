@@ -369,6 +369,9 @@ int ICRegistry::extractToFile(const QString &blobName, const QString &filePath, 
         throw PANDACEPTION("Could not save file: %1", saveFile.errorString());
     }
 
+    // The file now holds new bytes. Drop any cached copy of the old ones, or the reload below reads them.
+    invalidate(filePath);
+
     // Convert all embedded ICs with this blobName to file-backed
     const auto targets = findICsByBlobName(blobName);
     if (targets.isEmpty()) {
