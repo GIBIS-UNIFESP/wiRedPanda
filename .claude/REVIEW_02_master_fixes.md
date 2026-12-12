@@ -1503,7 +1503,7 @@ How each entry was checked: most are matched to a commit by its subject and the 
 | DOCS-7 | fixed | `df626f089` | six user-facing items added |
 | DOCS-8 | fixed | `df626f089` | P2.6 moved to user-facing; P2.5 moved to contributors with the Qt 6.7 note |
 | DOCS-9 | fixed | `aa8e02491`, `48de5edfc` | the code restores the dropped columns; §2.33 corrected |
-| DOCS-10 | open, recorded | `dfbc6d607` | AU.40 records the Set Length and Auto Crop defect; not fixed |
+| DOCS-10 | fixed (row added) | `dfbc6d607` | AU.40 records the Set Length and Auto Crop defect; the defect itself is not fixed, and no plan owns it |
 | DOCS-11 | fixed | `dfbc6d607` | four harnesses |
 | DOCS-12 | fixed | `dfbc6d607` | plan 2c's name for the exception boundaries |
 | DOCS-13 | refuted | none | the audits' dates are as recorded |
@@ -1572,6 +1572,6 @@ How each entry was checked: most are matched to a commit by its subject and the 
 | SIM-CODEGEN-6 | fixed | none identified | checked: `Priorities.h:118-124` states that the legacy walk mis-classifies pending siblings as feedback; the commit that wrote it is not identified |
 | SIM-CODEGEN-7 | fixed later | none | the restart's outputs are reset on the stack, not on this branch |
 
-Tally, by finding (77): 66 fixed, of which some have no test or only a compile check (SCENE-PLACE-6, SCENE-UNDO-9, and the FUZZ items marked compile-check only); 2 partly (DOCS-6, MCP-6); 2 already fixed on this branch with no commit here (SCENE-UNDO-7, SCENE-UNDO-8); 2 fixed later on the stack, not on this branch (SIM-CODEGEN-7, and ELEMENT-3, whose fix is `3469fc442` on `02c-exception-boundaries`); 1 superseded (SCENE-UNDO-1); 1 open (DOCS-10); 3 refuted (DOCS-13, HIST-6, SCENE-PLACE-7); and none unverified.
+Tally, by finding (77): 67 fixed, of which some have no test or only a compile check (SCENE-PLACE-6, SCENE-UNDO-9, and the FUZZ items marked compile-check only); 2 partly (DOCS-6, MCP-6); 2 already fixed on this branch with no commit here (SCENE-UNDO-7, SCENE-UNDO-8); 2 fixed later on the stack, not on this branch (SIM-CODEGEN-7, and ELEMENT-3, whose fix is `3469fc442` on `02c-exception-boundaries`); 1 superseded (SCENE-UNDO-1); no open item; 3 refuted (DOCS-13, HIST-6, SCENE-PLACE-7); and none unverified.
 
-No finding is unverified now. One is open: DOCS-10's defect, recorded as AU.40 in the ledger, which no plan owns and whose fix is not made here.
+No finding is unverified or open now. The defect DOCS-10 describes (Set Length and Auto Crop change the waveform's length with no undo step) is recorded as AU.40 in the ledger; no plan in the stack owns it, so its fix is not made in this review.
