@@ -9,11 +9,13 @@
 #include <QHash>
 #include <QPainter>
 #include <QPen>
+#include <QTransform>
 
 #include "App/Core/ThemeManager.h"
 #include "App/Element/BodyPainter.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementAppearance.h"
+#include "App/Element/GraphicElements/InputRotary.h"
 
 namespace ElementPresenterDetail {
 
@@ -43,6 +45,27 @@ public:
     {
         const QRectF picture(element.appearance().pixmap().rect());
         return {picture.united(QRectF(0, 0, 64, 64)), picture.center()};
+    }
+};
+
+/// The presenter of the rotary switch: its marks and arrow are drawn in a fixed 64x64 dial, turned about the picture's
+/// centre whatever the picture, so the body takes in each turn of them; it turns about the picture's centre.
+class RotaryPresenter : public PicturePresenter
+{
+public:
+    BodyShape measure(const Element &element) const override
+    {
+        const QRectF picture(element.appearance().pixmap().rect());
+        const QPointF center = picture.center();
+        QRectF body = picture;
+        for (int port = 0; port < element.outputSize(); ++port) {
+            QTransform turn;
+            turn.translate(center.x(), center.y());
+            turn.rotate(360. / element.outputSize() * port);
+            turn.translate(-center.x(), -center.y());
+            body = body.united(turn.mapRect(InputRotary::dialRect())).united(turn.mapRect(InputRotary::markRect()));
+        }
+        return {body, center};
     }
 };
 
@@ -137,6 +160,7 @@ void installPresenters()
     using namespace ElementPresenterDetail;
     static const PicturePresenter picture;
     static const SegmentDisplayPresenter segmentDisplay;
+    static const RotaryPresenter rotary;
     static const FootprintPresenter footprint;
     static const TextPresenter text;
 
@@ -155,7 +179,7 @@ void installPresenters()
         {ElementType::IC, &footprint},
         {ElementType::InputButton, &picture},
         {ElementType::InputGnd, &picture},
-        {ElementType::InputRotary, &picture},
+        {ElementType::InputRotary, &rotary},
         {ElementType::InputSwitch, &picture},
         {ElementType::InputVcc, &picture},
         {ElementType::JKFlipFlop, &picture},
