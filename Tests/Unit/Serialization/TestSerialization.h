@@ -111,17 +111,17 @@ private slots:
     // rejected past a fixed nesting depth, not recurse until the call stack is exhausted.
     void testCopyPandaFileRejectsDeepDependencyChain();
 
-    // libFuzzer regression fixtures (Tests/Fuzz/regressions/) — malformed
-    // .panda inputs that must throw cleanly under ASan, never crash.
+    // Malformed .panda inputs from Tests/Fuzz/regressions/ that must throw cleanly and never crash. Each test reaches
+    // the check its input needs and requires that check's message.
     void testFuzzRegressionCleanupUAF();
     void testFuzzRegressionICBlobShrink();
     void testFuzzRegressionUnboundedPortList();
-    void testFuzzRegressionConnectionStreamMapOOM();   // bugD
-    void testFuzzRegressionICBoundaryOrphanConns();     // bugE
-    void testFuzzRegressionUnknownTypeIdMetadataOOM();  // bugF
-    void testFuzzRegressionElementStreamMapOOM();       // bugG
-    void testFuzzRegressionOldFormatV11Elements();      // bugH
-    void testFuzzRegressionOldFormatICSkinRef();        // bugI
+    void testFuzzRegressionConnectionStreamMapOOM();
+    void testFuzzRegressionICBoundaryOrphanConns();
+    void testFuzzRegressionUnknownTypeIdMetadataOOM();
+    void testFuzzRegressionElementStreamMapOOM();
+    void testFuzzRegressionOldFormatV11Elements();
+    void testFuzzRegressionOldFormatICSkinRef();
     void testFuzzRegressionDolphinFilenameOOM();        // oom_dolphin_filename_large
     void testFuzzRegressionPandaHeaderAppNameOOM();     // oom_panda_header_large_appname
     void testFuzzRegressionNonFinitePosition();         // ic_nonfinite_position (fuzz_ic_file)
