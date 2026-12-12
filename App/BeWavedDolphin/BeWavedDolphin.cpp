@@ -248,12 +248,15 @@ void BewavedDolphin::on_tableView_selectionChanged()
 
     m_ui->actionSetClockWave->setEnabled(!indexes.isEmpty());
 
-    // Highlight the corresponding input element in the circuit editor when the user
-    // selects a waveform row, giving visual feedback about which signal they are editing.
-    // Output rows (index >= m_inputs.size()) have no element to highlight.
+    // Highlight the element that owns the selected waveform row when the user selects it in the table, giving visual
+    // feedback about which signal they are editing. A row is one PORT, so an element's index is not a row index: a
+    // multi-port input owns several rows, and an output row has no element to highlight.
     for (auto &index : indexes) {
-        if (index.row() < m_inputs.size()) {
-            m_inputs.at(index.row())->setSelected(true);
+        if (index.row() < m_rows.size()) {
+            const auto &row = m_rows.at(index.row());
+            if (row.kind == DolphinModelBuilder::RowKind::Input && row.element) {
+                row.element->setSelected(true);
+            }
         }
     }
 
