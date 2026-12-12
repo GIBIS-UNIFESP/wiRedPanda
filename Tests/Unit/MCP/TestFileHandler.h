@@ -39,6 +39,7 @@ private slots:
     void testHandleExportImageExportsRealPng();
     void testHandleExportImageExportsRealSvg();
     void testHandleExportImageExportsRealPdf();
+    void testHandleExportImageSvgOfAnElementFarAwayKeepsAPositiveSize();
     void testHandleExportImageRejectsSvgOpenFailure();
     void testHandleExportImageRejectsSvgWriteFailure();
     void testHandleExportImageRejectsPdfOpenFailure();
