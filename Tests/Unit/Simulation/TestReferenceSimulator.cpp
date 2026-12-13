@@ -29,10 +29,10 @@
 namespace TestReferenceSimulatorDetail {
 
 /// A circuit built by hand for one case.
-class Circuit
+class HandCircuit
 {
 public:
-    Circuit()
+    HandCircuit()
         : m_workspace(TestUtils::createWorkspace())
         , m_builder(m_workspace->scene())
     {
@@ -190,7 +190,7 @@ auto withTimeout(Work work, const int seconds = 60)
 }
 
 /// The reference simulator of \a circuit, its power-on run within the timeout.
-ReferenceSimulator poweredOn(const Circuit &circuit)
+ReferenceSimulator poweredOn(const HandCircuit &circuit)
 {
     return withTimeout([&circuit] { return ReferenceSimulator(circuit.scene()); });
 }
@@ -203,7 +203,7 @@ void runInstant(ReferenceSimulator &simulator)
 
 /// The reference simulator of \a circuit in \a mode, each element at its delay in \a delays, its power-on run within
 /// the timeout.
-ReferenceSimulator poweredOn(const Circuit &circuit, const ReferenceSimulator::Mode mode,
+ReferenceSimulator poweredOn(const HandCircuit &circuit, const ReferenceSimulator::Mode mode,
                              const ReferenceSimulator::Delays &delays = {})
 {
     return withTimeout([&circuit, mode, &delays] { return ReferenceSimulator(circuit.scene(), mode, delays); });
@@ -236,7 +236,7 @@ void clockPulse(ReferenceSimulator &simulator, const Element *clock)
 /// Two cross-coupled gates of \a type, a latch: the first reads \a first and the second's output, the second reads
 /// \a second and the first's output. Of Nor gates, the first is Q with \a first its reset; of Nand gates, the first is
 /// Q with \a first its active-low set.
-std::pair<Element *, Element *> crossCoupled(Circuit &circuit, const ElementType type, Element *first,
+std::pair<Element *, Element *> crossCoupled(HandCircuit &circuit, const ElementType type, Element *first,
                                              Element *second)
 {
     auto *firstGate = circuit.add(type, 2);
@@ -259,7 +259,7 @@ QVector<Status> outputs(const ReferenceSimulator &simulator, const QVector<Eleme
 }
 
 /// A ring of Or gates, a zero-delay loop, that reads \a drivers, seven to a gate, each gate the last one's output too.
-QVector<Element *> orRing(Circuit &circuit, const QVector<Element *> &drivers)
+QVector<Element *> orRing(HandCircuit &circuit, const QVector<Element *> &drivers)
 {
     QVector<Element *> ring;
     for (int first = 0; first < drivers.size(); first += 7) {
@@ -285,7 +285,7 @@ struct GateBuiltFlipFlop
 
 /// A level-1 D flip-flop component on \a clock, its active-low clear from \a clear and its preset held off; its data
 /// is left for the caller to wire.
-GateBuiltFlipFlop gateBuiltFlipFlop(Circuit &circuit, Element *clock, Element *clear)
+GateBuiltFlipFlop gateBuiltFlipFlop(HandCircuit &circuit, Element *clock, Element *clear)
 {
     GateBuiltFlipFlop flipFlop;
     flipFlop.component = circuit.component(QStringLiteral("level1_d_flip_flop.panda"));
@@ -306,7 +306,7 @@ struct RacedLatch
     Element *q = nullptr;
 };
 
-RacedLatch racedLatch(Circuit &circuit)
+RacedLatch racedLatch(HandCircuit &circuit)
 {
     RacedLatch latch;
     latch.set = circuit.input(true);
@@ -316,7 +316,7 @@ RacedLatch racedLatch(Circuit &circuit)
 }
 
 /// A D flip-flop of \a data on \a clock, its ~Preset and ~Clear held off.
-Element *flipFlopOf(Circuit &circuit, Element *data, Element *clock)
+Element *flipFlopOf(HandCircuit &circuit, Element *data, Element *clock)
 {
     auto *flipFlop = circuit.add(ElementType::DFlipFlop);
     circuit.wire(data, 0, flipFlop, 0);
@@ -325,7 +325,7 @@ Element *flipFlopOf(Circuit &circuit, Element *data, Element *clock)
 }
 
 /// \a count Xor gates, each of two switches that \a toggle collects; toggled together, each Xor may pulse (§2.5).
-QVector<Element *> pulses(Circuit &circuit, const int count, QVector<Element *> &toggle)
+QVector<Element *> pulses(HandCircuit &circuit, const int count, QVector<Element *> &toggle)
 {
     QVector<Element *> gates;
     for (int pulse = 0; pulse < count; ++pulse) {
@@ -345,7 +345,7 @@ void TestReferenceSimulator::testPowerOnFabricatesNoEdge()
 {
     // A clock that is high at power-on, from a switch or from a gate that settles at power-on, is no edge: the fresh
     // flip-flops sample once the power-on settles and hold Q low. A preset and an enabled latch apply (§2.4, §2.6)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *highClock = circuit.add(ElementType::DFlipFlop);
     circuit.wire(circuit.input(true), 0, highClock, 0);
     circuit.wire(circuit.input(true), 0, highClock, 1);
@@ -373,7 +373,7 @@ void TestReferenceSimulator::testInvalidInputIsReadBothWays()
 {
     // An input that two wires reach reads Error, and the gate reads it both ways: a dominating level decides the gate,
     // and otherwise the Error decides it alone, so the output carries the tag (§2.2, §2.3, P5.36)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *other = circuit.input(true);
     auto *orGate = circuit.add(ElementType::Or, 2);
     auto *andGate = circuit.add(ElementType::And, 2);
@@ -396,15 +396,15 @@ void TestReferenceSimulator::testOneCauseTakingAClockFromActiveToUnknownHolds()
 {
     // One cause takes the clock from Active to Unknown: no reading of it rises, so the flip-flop holds. From Inactive
     // to Unknown a reading rises, so where the data differs from Q it stores Unknown (§2.3)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *fromHigh = circuit.input(true);
     auto *fromLow = circuit.input(false);
     auto *highClock = circuit.add(ElementType::Or, 2);
     circuit.wire(fromHigh, 0, highClock, 0);
-    Circuit::open(highClock, 1, Status::Unknown);
+    HandCircuit::open(highClock, 1, Status::Unknown);
     auto *lowClock = circuit.add(ElementType::And, 2);
     circuit.wire(fromLow, 0, lowClock, 0);
-    Circuit::open(lowClock, 1, Status::Unknown);
+    HandCircuit::open(lowClock, 1, Status::Unknown);
     auto *holds = circuit.add(ElementType::DFlipFlop);
     auto *rises = circuit.add(ElementType::DFlipFlop);
     for (Element *flipFlop : {holds, rises}) {
@@ -430,20 +430,20 @@ void TestReferenceSimulator::testTwoCausesThatEachTakeAClockToUnknownKeepIt()
     // Two causes each take one input of the clock's And from Active to Unknown: every order takes the clock once from
     // Active to Unknown, an event and no pulse, so no reading rises and the flip-flop holds. A clock already Unknown
     // that two causes keep at Unknown has no edge either (§2.3, §2.5)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *first = circuit.input(true);
     auto *second = circuit.input(true);
     auto *firstOr = circuit.add(ElementType::Or, 2);
     auto *secondOr = circuit.add(ElementType::Or, 2);
     circuit.wire(first, 0, firstOr, 0);
     circuit.wire(second, 0, secondOr, 0);
-    Circuit::open(firstOr, 1, Status::Unknown);
-    Circuit::open(secondOr, 1, Status::Unknown);
+    HandCircuit::open(firstOr, 1, Status::Unknown);
+    HandCircuit::open(secondOr, 1, Status::Unknown);
     auto *fallingClock = circuit.gate(ElementType::And, {firstOr, secondOr});
     auto *keptClock = circuit.add(ElementType::Xor, 3);
     circuit.wire(first, 0, keptClock, 0);
     circuit.wire(second, 0, keptClock, 1);
-    Circuit::open(keptClock, 2, Status::Unknown);
+    HandCircuit::open(keptClock, 2, Status::Unknown);
     auto *fromHigh = circuit.add(ElementType::DFlipFlop);
     auto *kept = circuit.add(ElementType::DFlipFlop);
     for (Element *flipFlop : {fromHigh, kept}) {
@@ -467,11 +467,11 @@ void TestReferenceSimulator::testClockUnknownThenActiveMayRise()
 {
     // A clock that goes from Unknown to Active is read both ways: the reading in which it was low rises, so a flip-flop
     // whose data differs from Q stores Unknown (§2.0, P5.D31)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *enable = circuit.input(false);
     auto *either = circuit.add(ElementType::Or, 2);
     circuit.wire(enable, 0, either, 0);
-    Circuit::open(either, 1, Status::Unknown);
+    HandCircuit::open(either, 1, Status::Unknown);
     auto *flipFlop = circuit.add(ElementType::DFlipFlop);
     circuit.wire(circuit.add(ElementType::InputVcc), 0, flipFlop, 0);
     circuit.wire(either, 0, flipFlop, 1);
@@ -489,14 +489,14 @@ void TestReferenceSimulator::testTagChangeIsNoEvent()
 {
     // The clock goes between Unknown and Error as a switch toggles: a change of the tag alone, so no edge and the
     // flip-flop holds; a transparent latch fed the same signal recomputes, its outputs taking the tag (§2.0, P5.D33)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *select = circuit.input(false);
     auto *tagged = circuit.add(ElementType::And, 2);
     circuit.wire(select, 0, tagged, 0);
-    Circuit::open(tagged, 1, Status::Error);
+    HandCircuit::open(tagged, 1, Status::Error);
     auto *plain = circuit.add(ElementType::And, 2);
     circuit.wire(circuit.gate(ElementType::Not, {select}), 0, plain, 0);
-    Circuit::open(plain, 1, Status::Unknown);
+    HandCircuit::open(plain, 1, Status::Unknown);
     auto *signal = circuit.gate(ElementType::Or, {tagged, plain});
     auto *flipFlop = circuit.add(ElementType::DFlipFlop);
     circuit.wire(circuit.add(ElementType::InputVcc), 0, flipFlop, 0);
@@ -521,7 +521,7 @@ void TestReferenceSimulator::testFlipFlopSamplesTheValueSettledAtItsEdge()
     // Three inverters into the data, added middle, first, last, so neither the order they are added in nor its reverse
     // settles them in one pass, only a topological order does: the data settles in the instant the switch changes, and
     // the edge samples it (§2.5)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *flipFlop = circuit.add(ElementType::DFlipFlop);
     auto *middle = circuit.add(ElementType::Not);
     auto *first = circuit.add(ElementType::Not);
@@ -549,7 +549,7 @@ void TestReferenceSimulator::testFlipFlopSamplesTheValueSettledAtItsEdge()
 void TestReferenceSimulator::testShiftRegisterShiftsByOnePerEdge()
 {
     // Every memory node reads before any publishes, so each edge moves the data one stage (§2.5)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *data = circuit.input(true);
     auto *clock = circuit.input(false);
     QVector<Element *> stages;
@@ -586,7 +586,7 @@ void TestReferenceSimulator::testRippleCounterRipplesWithinOneInstant()
 {
     // Toggle flip-flops, each clocked by the last one's ~Q: the fourth edge carries through all three stages in one
     // instant, a stage per round, and a round more publishes the last stage (§2.5)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.input(false);
     QVector<Element *> stages;
     for (int stage = 0; stage < 3; ++stage) {
@@ -620,7 +620,7 @@ void TestReferenceSimulator::testNodeEvaluatesOncePerOrderOfItsEvents()
 {
     // Two switches rise together. Every order takes their And once from 0 to 1, an edge; every order takes their Xor
     // to 1 and back, so it may pulse, and the flip-flop it clocks may have risen (§2.5, §2.6)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *first = circuit.input(false);
     auto *second = circuit.input(false);
     auto *both = circuit.gate(ElementType::And, {first, second});
@@ -646,7 +646,7 @@ void TestReferenceSimulator::testOneSwitchReachingAnAndByTwoPathsMakesNoPulse()
 {
     // One switch reaches a gate directly and through two inverters: one cause, so its changes come together and no
     // hazard pulses (§2.15). The Xor stays 0 and the And rises once
-    Circuit circuit;
+    HandCircuit circuit;
     auto *source = circuit.input(false);
     auto *delayed = circuit.gate(ElementType::Not, {circuit.gate(ElementType::Not, {source})});
     auto *same = circuit.gate(ElementType::Xor, {source, delayed});
@@ -699,7 +699,7 @@ void TestReferenceSimulator::testMemoryStoresWhatEveryOrderAgreesOn()
     };
     QStringList failures;
     for (const Case &testCase : cases) {
-        Circuit circuit;
+        HandCircuit circuit;
         auto *memory = circuit.add(testCase.type);
         QVector<Element *> switches;
         for (int port = 0; port < testCase.start.size(); ++port) {
@@ -734,7 +734,7 @@ void TestReferenceSimulator::testPulsingClockMayRiseAtAnyStep()
     // Two switches rise together, so their Xor may pulse; a pulse moves at will at every step, after the last event
     // too (§2.8). So the clock may rise after the data changes as well as before: Unknown whether the data rises or
     // falls
-    Circuit circuit;
+    HandCircuit circuit;
     auto *first = circuit.input(false);
     auto *second = circuit.input(false);
     auto *pulse = circuit.gate(ElementType::Xor, {first, second});
@@ -772,7 +772,7 @@ void TestReferenceSimulator::testDataPulseMeetsAnEdgeInItsTick()
 {
     // The data may pulse while the clock rises in the same instant: the edge may sample the pulse at either level
     // (§2.6, §2.8)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *first = circuit.input(false);
     auto *second = circuit.input(false);
     auto *clock = circuit.input(false);
@@ -792,7 +792,7 @@ void TestReferenceSimulator::testAndPassesAPulseOnceItsOtherInputRises()
 {
     // An And of a pulse and a level: with the level rising in the same instant, some set of the events lets the
     // pulse's levels move the And, so it may pulse; with the level held low it may not (§2.5)
-    Circuit circuit;
+    HandCircuit circuit;
     QVector<Element *> pulseSwitches;
     QVector<Element *> others;
     QVector<Element *> flipFlops;
@@ -824,7 +824,7 @@ void TestReferenceSimulator::testPulseThatMovesAGateMakesItPulse()
 {
     // A Not of a pulse pulses too: the pulse's levels move it with no event of its own (§2.5), so the clock it drives
     // may rise from the pulse's dip
-    Circuit circuit;
+    HandCircuit circuit;
     auto *first = circuit.input(false);
     auto *second = circuit.input(false);
     auto *inverted = circuit.gate(ElementType::Not, {circuit.gate(ElementType::Xor, {first, second})});
@@ -846,7 +846,7 @@ void TestReferenceSimulator::testLatchReleasedFromBothSidesSettlesToUnknown()
     // One switch drives both inputs of a Nor latch at 1, and one both inputs of a Nand latch at 0: each latch's outputs
     // are one level. Released, one event changes both inputs: algorithm A reads them Unknown, and B cannot resolve the
     // latch from there (§2.7)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *norInputs = circuit.input(true);
     auto *nandInputs = circuit.input(false);
     const auto [norQ, norNotQ] = crossCoupled(circuit, ElementType::Nor, norInputs, norInputs);
@@ -867,7 +867,7 @@ void TestReferenceSimulator::testLatchReleasedFromBothSidesSettlesToUnknown()
 void TestReferenceSimulator::testCrossCoupledLatchSetsAndHolds()
 {
     // A Nor latch from gates, reset at power-on: each input's pulse sets or resets it, and it holds between them (§2.7)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *set = circuit.input(false);
     auto *reset = circuit.input(true);
     const auto [q, notQ] = crossCoupled(circuit, ElementType::Nor, reset, set);
@@ -889,7 +889,7 @@ void TestReferenceSimulator::testFreeRunningRingSettlesToUnknown()
     // A Nand and two Nots in a ring, an odd number of inversions: disabled, the Nand's 0 input decides it and the ring
     // holds levels; enabled, it cannot settle at a level, so it settles at Unknown, and a ternary loop never
     // oscillates. A Not that reads itself stays Unknown from power-on (§2.7)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *enable = circuit.input(false);
     auto *nand = circuit.add(ElementType::Nand, 2);
     auto *first = circuit.gate(ElementType::Not, {nand});
@@ -920,7 +920,7 @@ void TestReferenceSimulator::testLoopThatEveryOrderSettlesToALevelKeepsIt()
     // first sets it and the second keeps it, so it takes the level every order reaches. Released together while it
     // holds, in either order it keeps its level, and nothing outside the loop forces that level, so a loop that read
     // the two events' merge as Unknown would keep the Unknown. Released from its hold, it clears (§2.7)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *firstSet = circuit.input(false);
     auto *secondSet = circuit.input(false);
     auto *hold = circuit.input(false);
@@ -956,7 +956,7 @@ void TestReferenceSimulator::testOneEventReachingALoopByTwoPathsReadsUnknown()
     // each reading the other. Had the Not's change come first the loop would clear, had the switch's come first it
     // would set; one cause, so both inputs change in one event, and algorithm A reads both Unknown, where the loop
     // latches it (§2.7, §2.15)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *source = circuit.input(false);
     auto *both = circuit.add(ElementType::And, 2);
     auto *either = circuit.add(ElementType::Or, 2);
@@ -977,7 +977,7 @@ void TestReferenceSimulator::testLoopPastFiveEventsFollowsTheSubsetsOfItsEvents(
     // Six switches, three on each side of a Nor latch, released together: six events, past the orders enumerated, so
     // the search over their subsets follows them. Whichever side releases last decides the latch, so it reads
     // Unknown. Six switches into a ring of Or gates rise together: every order sets it (§2.7)
-    Circuit circuit;
+    HandCircuit circuit;
     QVector<Element *> resets;
     QVector<Element *> sets;
     for (int input = 0; input < 3; ++input) {
@@ -1022,7 +1022,7 @@ void TestReferenceSimulator::testLoopPastTheWorkLimitTakesTheOrdersWithAAlone()
     // numbers, so a changed constant fails here and not only the cases built from it
     QCOMPARE(ReferenceSimulator::kOrderedEvents, 5);
     QCOMPARE(ReferenceSimulator::kLoopWorkLimit, 1 << 18);
-    Circuit circuit;
+    HandCircuit circuit;
     QVector<Element *> toggle;
     QVector<Element *> drivers = pulses(circuit, ReferenceSimulator::kMovingInputs, toggle);
     for (int input = 0; input < ReferenceSimulator::kOrderedEvents; ++input) {
@@ -1045,7 +1045,7 @@ void TestReferenceSimulator::testLoopPastBothLimitsTakesTheFallback()
 {
     // Sixteen switches into a ring of Or gates rise together: sixteen events, which no search within the work limit
     // covers, in either tier, so the settle takes the fallback, counted (§2.7, P5.21)
-    Circuit circuit;
+    HandCircuit circuit;
     QVector<Element *> drivers;
     for (int input = 0; input < 16; ++input) {
         drivers.append(circuit.input(false));
@@ -1069,7 +1069,7 @@ void TestReferenceSimulator::testLoopWithMoreThanFourMovingInputsTakesTheFallbac
     // reads Unknown (§2.7). The cap is the spec's number, so a changed constant fails here
     QCOMPARE(ReferenceSimulator::kMovingInputs, 4);
     for (const int count : {ReferenceSimulator::kMovingInputs, ReferenceSimulator::kMovingInputs + 1}) {
-        Circuit circuit;
+        HandCircuit circuit;
         QVector<Element *> toggle;
         const QVector<Element *> ring = orRing(circuit, pulses(circuit, count, toggle));
 
@@ -1088,7 +1088,7 @@ void TestReferenceSimulator::testTwoSwitchesReleasedAtOnceRaceIntoANorLatch()
 {
     // Two switches hold a Nor latch at S = R = 1 and are released in one instant: two causes, and the latch takes the
     // state of whichever releases last, so it reads Unknown. Released one per instant, it takes a level (§2.5, §2.7)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *set = circuit.input(true);
     auto *reset = circuit.input(true);
     const auto [q, notQ] = crossCoupled(circuit, ElementType::Nor, reset, set);
@@ -1111,7 +1111,7 @@ void TestReferenceSimulator::testGateBuiltRegisterClockingAnElementSamplesItsOld
     // The level-1 D flip-flop component, built from gates, and a D flip-flop element it feeds, on one clock: a shift
     // register. The component's loops publish after the edge's round, in which the element samples, so the element
     // takes the component's old output, a stage per edge (§2.5, §2.15)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *data = circuit.input(true);
     auto *clock = circuit.input(false);
     auto *clear = circuit.input(false);
@@ -1158,7 +1158,7 @@ void TestReferenceSimulator::testLevel1JkComponentResetsAndHoldsAndRacesToSet()
     // open master through the feedback, and the loop latches it, so the set reads Unknown (§2.7, §2.15).
     // Question for the plan: §4.4 expects this component to follow its textbook over clock pulses, set and toggle
     // included; the literal §2.7 reads the race through the clock's Not, as here
-    Circuit circuit;
+    HandCircuit circuit;
     auto *j = circuit.input(false);
     auto *k = circuit.input(true);
     auto *clock = circuit.input(false);
@@ -1208,7 +1208,7 @@ void TestReferenceSimulator::testGateBuiltCounterRacesAtItsFirstEdge()
     // and the loop latches it: both bits read Unknown from the first pulse on (§2.7, §2.15).
     // Question for the plan: §4.4 expects a gate-built counter to count on clean pulses; the literal §2.7 reads the
     // race through the clock's Not, as here
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.input(false);
     auto *clear = circuit.input(false);
     const GateBuiltFlipFlop low = gateBuiltFlipFlop(circuit, clock, clear);
@@ -1235,7 +1235,7 @@ void TestReferenceSimulator::testGateBuiltRegisterWithAHoldMuxHoldsOnCleanEdges(
     // the load switch, one loop with the component's latches. On a clean pulse it holds whatever the data does, since
     // its master and slave agree, so algorithm A's Unknown enables change neither; it loads when asked, since the Mux
     // then reads the data whatever Q reads (§2.7)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.input(false);
     auto *clear = circuit.input(false);
     auto *data = circuit.input(false);
@@ -1279,7 +1279,7 @@ void TestReferenceSimulator::testLoopTransientReachesAFlipFlop()
     // An Or that reads a switch and its Not, in a loop with an And held low: the Or is 1 at every level. The switch's
     // one event takes both of its inputs together, so algorithm A reads them Unknown and the Or goes Unknown and back
     // to 1, a way that moves it twice: it publishes as a pulse, and the flip-flop it clocks may have risen (§2.8)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *source = circuit.input(false);
     auto *either = circuit.add(ElementType::Or, 3);
     auto *held = circuit.add(ElementType::And, 2);
@@ -1303,7 +1303,7 @@ void TestReferenceSimulator::testLatchPassesAPulseOnToAFlipFlop()
 {
     // A transparent D latch whose data may pulse: in some way its Q follows the pulse up and back, two moves, so it
     // publishes as a pulse, and the flip-flop it clocks may have risen (§2.8)
-    Circuit circuit;
+    HandCircuit circuit;
     QVector<Element *> toggle;
     auto *latch = circuit.add(ElementType::DLatch);
     circuit.wire(pulses(circuit, 1, toggle).first(), 0, latch, 0);
@@ -1329,7 +1329,7 @@ void TestReferenceSimulator::testDivergentUnknownIsOneLevelPerOrderInLaterRounds
     // since Q is one level per order, though its value stays Unknown: it may pulse, and the flip-flop it clocks, whose
     // data is x, may sample x's new level. In the next instant the latch's Unknown is a value: a Xor of it and a switch
     // that rises does not pulse, and the flip-flop it clocks, whose data is that switch, holds (§2.5, §2.8)
-    Circuit circuit;
+    HandCircuit circuit;
     const RacedLatch latch = racedLatch(circuit);
     auto *start = circuit.input(false);
     auto *vcc = circuit.add(ElementType::InputVcc);
@@ -1358,10 +1358,10 @@ void TestReferenceSimulator::testGateMarksAnUnknownThatADivergentInputCanDecide(
     // to a divergent Unknown, but Q at 1 makes it 1, so its Unknown is divergent. The flip-flop it clocks takes each
     // level of it for a whole branch, and in the branch at 1 its clock went from Unknown to 1, which may rise (§2.8).
     // The Or's mark turning on also publishes it as a pulse, which the branches cover here
-    Circuit circuit;
+    HandCircuit circuit;
     const RacedLatch latch = racedLatch(circuit);
     auto *either = circuit.add(ElementType::Or, 2);
-    Circuit::open(either, 0, Status::Unknown);
+    HandCircuit::open(either, 0, Status::Unknown);
     circuit.wire(latch.q, 0, either, 1);
     auto *flipFlop = flipFlopOf(circuit, circuit.add(ElementType::InputVcc), either);
 
@@ -1381,7 +1381,7 @@ void TestReferenceSimulator::testMemoryTakesEachLevelOfADivergentInputForAWholeB
     // (a memory node's), each into the data and the ~Preset of a flip-flop clocked in a later round of the instant.
     // Each Unknown is one level per order: at 0 the preset holds Q high, at 1 the edge loads 1, so Q is 1 in every
     // branch; read both ways as two Unknowns, a released preset with data 0 would load 0 (§2.6, §2.8)
-    Circuit circuit;
+    HandCircuit circuit;
     const RacedLatch latch = racedLatch(circuit);
     auto *start = circuit.input(false);
     auto *data = circuit.input(false);
@@ -1418,7 +1418,7 @@ void TestReferenceSimulator::testFallbackPulsesWhatAMakesUnknown()
     // switches take the fallback, which reads every changed input Unknown in A, and what A makes Unknown pulses: the
     // Not may rise, and the flip-flop may have loaded (§2.7)
     for (const int count : {3, 16}) {
-        Circuit circuit;
+        HandCircuit circuit;
         QVector<Element *> switches;
         for (int input = 0; input < count; ++input) {
             switches.append(circuit.input(false));
@@ -1458,7 +1458,7 @@ void TestReferenceSimulator::testLatchFeedingItselfTripsThroughItsSamples()
 {
     // Two D latches, each with its data the Not of its Q: enabled, a latch samples its own change every round, so its
     // rounds repeat a state, and it trips: it stores Unknown. The warning comes once, at the first trip (§2.9)
-    Circuit circuit;
+    HandCircuit circuit;
     QVector<Element *> enables;
     QVector<Element *> latches;
     for (int latch = 0; latch < 2; ++latch) {
@@ -1491,7 +1491,7 @@ void TestReferenceSimulator::testFlipFlopDrivenByItsOwnOutputsTrips()
     // preset's input: a move while the merge keeps Unknown, so Q pulses (§2.8). The pulse comes back through the
     // preset the same, a second trip, which does not read it again. A clock alone cannot trip in zero delay, since a
     // flip-flop's Q falls only at an edge its own change ends (§2.9)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *flipFlop = flipFlopOf(circuit, circuit.input(false), circuit.input(false));
     circuit.wire(flipFlop, 0, flipFlop, 2);
     circuit.wire(flipFlop, 1, flipFlop, 3);
@@ -1508,7 +1508,7 @@ void TestReferenceSimulator::testLatchedPulseThatComesBackTrips()
     // A transparent D latch whose data is the Or of a Xor that may pulse and of its own Q: the latch passes the pulse
     // on as a pulse of its Q, which comes back through the Or as the same pulse, so the third round would repeat the
     // second's state, its pulses included. The latch published only pulses, and it cycled: it trips (§2.9)
-    Circuit circuit;
+    HandCircuit circuit;
     QVector<Element *> toggle;
     auto *latch = circuit.add(ElementType::DLatch);
     circuit.wire(circuit.input(true), 0, latch, 1);
@@ -1533,7 +1533,7 @@ void TestReferenceSimulator::testTripLetsTheLogicSettleBeforeMemorySamplesIt()
     // A D latch feeding itself through a Not, and a flip-flop whose data is that Not, clocked by a switch: the trip's
     // Unknown reaches the Not in a round, so the logic settles at Unknown, and the flip-flop, which did not cycle,
     // loads that Unknown at its next edge (§2.9)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *enable = circuit.input(false);
     auto *latch = circuit.add(ElementType::DLatch);
     auto *inverted = circuit.gate(ElementType::Not, {latch});
@@ -1562,7 +1562,7 @@ void TestReferenceSimulator::testRoundBudgetStopsAnInstantWithItsPublicationsInF
     // (§2.9). The budget is the spec's number, so a changed constant fails here and not only the cases built from it
     QCOMPARE(ReferenceSimulator::kRoundBudget, 1000);
     for (const int count : {ReferenceSimulator::kRoundBudget - 1, ReferenceSimulator::kRoundBudget}) {
-        Circuit circuit;
+        HandCircuit circuit;
         auto *clock = circuit.input(false);
         auto *vcc = circuit.add(ElementType::InputVcc);
         QVector<Element *> stages;
@@ -1616,7 +1616,7 @@ QStringList phaseRulingFailures(const ReferenceSimulator::Mode mode)
 {
     QStringList failures;
     for (const Waveform &waveform : kPhaseRuling) {
-        Circuit circuit;
+        HandCircuit circuit;
         auto *clock = circuit.clock(10.0, waveform.delay);
         ReferenceSimulator simulator = poweredOn(circuit, mode);
         bool level = waveform.start;
@@ -1657,7 +1657,7 @@ void TestReferenceSimulator::testFunctionalClockTogglesAfterMoreThanItsHalfPerio
     // A 10 Hz clock, its half period 50 ms, on wall time: an edge once more than a half period has passed since its
     // reference, which then advances by exactly a half period, and a tick runs every edge due since the last one, each
     // an instant at its time (§2.11, §2.12). A toggle flip-flop counts the rises
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.clock(10.0);
     auto *toggle = circuit.add(ElementType::TFlipFlop);
     circuit.wire(circuit.add(ElementType::InputVcc), 0, toggle, 0);
@@ -1689,7 +1689,7 @@ void TestReferenceSimulator::testTemporalClockEdgesFallOnItsPhaseGrid()
     const QStringList failures = phaseRulingFailures(ReferenceSimulator::Mode::Temporal);
     QVERIFY2(failures.isEmpty(), qPrintable(failures.join(QStringLiteral("; "))));
 
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.clock(10.0, 0.25);
     auto *inverted = circuit.gate(ElementType::Not, {clock});
     ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{inverted, 3}});
@@ -1707,7 +1707,7 @@ void TestReferenceSimulator::testSpeedDoesNotChangeWhatAClockDoes()
     // The speed only maps simulated time to wall time (§2.11): a 1 kHz clock into a ripple counter of four toggle
     // flip-flops, each after the first clocked by the last one's ~Q, run to 10.2 ms in windows of 1 µs, of 1 ms and in
     // one window, counts the clock's ten rises in each
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.clock(1000.0);
     QVector<Element *> stages;
     for (int stage = 0; stage < 4; ++stage) {
@@ -1740,7 +1740,7 @@ void TestReferenceSimulator::testFunctionalChangeTakesItsTimeBetweenEdges()
     // A functional tick runs everything due since the last tick in time order, each user change at the time it was
     // made (§2.12). A 1 kHz clock rises at 1 ms and 2 ms; one data switch changes at 0.7 ms, before the first rise, and
     // another at 1.2 ms, after it: one tick to 1.6 ms loads the first and not the second, which the rise at 2 ms loads
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.clock(1000.0);
     auto *before = circuit.input(false);
     auto *after = circuit.input(false);
@@ -1761,7 +1761,7 @@ void TestReferenceSimulator::testTemporalTickRunsTheUsersChangesBeforeTheEdgesDu
 {
     // A 10 Hz clock rises at 100 ms, the start of the tick: the user's change to the data runs first, as an instant of
     // its own, and the edge then loads it. Run after the edge it would load 0, and in the edge's instant, Unknown (§2.12)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.clock(10.0);
     auto *data = circuit.input(false);
     auto *flipFlop = flipFlopOf(circuit, data, clock);
@@ -1781,7 +1781,7 @@ void TestReferenceSimulator::testTemporalStartWithNoChangeDueRunsNoInstant()
 {
     // A temporal tick with no change due runs no instant of its own, and one with nothing due in its window runs none
     // at all (§2.12). A 10 Hz clock falls at 50 ms
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.clock(10.0);
     auto *shown = circuit.add(ElementType::Led);
     circuit.wire(clock, 0, shown, 0);
@@ -1801,7 +1801,7 @@ void TestReferenceSimulator::testOnlyTheChangedSourcesAreSeeded()
     // Only the changed sources are seeded, and a tick with nothing due does nothing (§2.12): a switch set to the level
     // it has queues nothing, so the tick runs no instant; one set to the other level runs one, in both modes
     for (const auto mode : {ReferenceSimulator::Mode::Functional, ReferenceSimulator::Mode::Temporal}) {
-        Circuit circuit;
+        HandCircuit circuit;
         auto *held = circuit.input(true);
         auto *changed = circuit.input(false);
         auto *both = circuit.gate(ElementType::And, {held, changed});
@@ -1823,7 +1823,7 @@ void TestReferenceSimulator::testRingWithDelaysOscillatesInSimulatedTime()
 {
     // A Nand of 10 ns that reads an enable and itself: a loop through a delayed node runs in time, so enabled at 20 ns
     // it oscillates, its output changing every 10 ns, and never trips (§2.7, §2.10)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *enable = circuit.input(false);
     auto *ring = circuit.add(ElementType::Nand, 2);
     circuit.wire(enable, 0, ring, 0);
@@ -1849,7 +1849,7 @@ void TestReferenceSimulator::testPulseShorterThanTheDelayIsSwallowed()
     // A Not of 10 ns whose input rises at 20 ns and falls at 25 ns: its result at 25 ns is the value it shows, which
     // supersedes the publication it had pending, so it never falls and publishes nothing: after the input's two
     // instants, none runs (§2.10, inertial delay)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *source = circuit.input(false);
     auto *inverted = circuit.gate(ElementType::Not, {source});
 
@@ -1872,12 +1872,12 @@ void TestReferenceSimulator::testNewerResultSupersedesAPendingOne()
     // An And of 10 ns of a switch and an Or of a switch and an open Unknown input: the first switch rises at 20 ns, so
     // the And schedules 1 at 30 ns; the Or goes Unknown at 25 ns, so it schedules Unknown at 35 ns, which supersedes
     // the 1: it never shows 1 (§2.10)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *first = circuit.input(false);
     auto *second = circuit.input(true);
     auto *either = circuit.add(ElementType::Or, 2);
     circuit.wire(second, 0, either, 0);
-    Circuit::open(either, 1, Status::Unknown);
+    HandCircuit::open(either, 1, Status::Unknown);
     auto *both = circuit.gate(ElementType::And, {first, either});
 
     ReferenceSimulator simulator = poweredOn(circuit, ReferenceSimulator::Mode::Temporal, {{both, 10}});
@@ -1899,7 +1899,7 @@ void TestReferenceSimulator::testDelayedDataPathMissesTheEdge()
     // A 10 Hz clock rises at 100 ms into two flip-flops, each whose data passes through an And of 10 ns: a change 15 ns
     // before the edge arrives 5 ns before it and is loaded; one 5 ns before the edge arrives 5 ns after it and is not
     // (§2.10)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.clock(10.0);
     auto *vcc = circuit.add(ElementType::InputVcc);
     auto *early = circuit.input(false);
@@ -1927,7 +1927,7 @@ void TestReferenceSimulator::testDelayedPublicationTiedWithAnInputChangeShowsThe
     // schedules 1 and the Not 0, both at 60 ns, so the And's publication falls due as one of its inputs changes from
     // another cause, and it publishes the merge of 0 and 1, Unknown, one level in each order. The flip-flop it clocks
     // may have risen; the And's own result, 0, lands at 70 ns (§2.10)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *first = circuit.input(false);
     auto *second = circuit.input(false);
     auto *inverted = circuit.gate(ElementType::Not, {second});
@@ -1958,7 +1958,7 @@ void TestReferenceSimulator::testTieThePassFindsRunsThePassAgain()
     // the first round's pass, when the Or changes, so the pass runs again from the round's start with the merge. The
     // flip-flop the And clocks then reads the merge in the round it samples in; woken a round later instead, it would
     // load at the And's rise, and hold at its fall to the merge (§2.10)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *first = circuit.input(false);
     auto *second = circuit.input(false);
     auto *inverted = circuit.gate(ElementType::Not, {second});
@@ -1985,7 +1985,7 @@ void TestReferenceSimulator::testTieFromUnknownPublishesAPulse()
     // there the And's 0 falls due as the Not's 1 lands, a tie, and the merge is an Unknown, one level in each order
     // (§2.10). The flip-flop the And clocks, which sampled its Unknown clock at power-on, may have seen it rise. The
     // merge from an old Unknown is a pulse too, but its divergent mark already covers what the pulse would (P5.7c)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *inverted = circuit.gate(ElementType::Not, {circuit.input(false)});
     auto *both = circuit.gate(ElementType::And, {circuit.input(false), inverted});
     auto *flipFlop = flipFlopOf(circuit, circuit.add(ElementType::InputVcc), both);
@@ -2012,7 +2012,7 @@ void TestReferenceSimulator::testClockReachingADivergentUnknownThroughDelaysMayH
     // stays high. Read through the delays, the clock goes from 1 to an Unknown that descends from the divergent one,
     // so the flip-flop may have seen an edge and stores Unknown, where without the covering rule it holds 0 (§2.10,
     // P5.25)
-    Circuit circuit;
+    HandCircuit circuit;
     const RacedLatch latch = racedLatch(circuit);
     auto *early = circuit.gate(ElementType::Not, {latch.q});
     auto *late = circuit.gate(ElementType::Not, {latch.q});
@@ -2042,7 +2042,7 @@ void TestReferenceSimulator::testSourceSeededBackToItsPublishedLevelDropsItsPend
     // A switch set high and back low before a tick: seeded back to its published level, it drops the change it had
     // pending (§2.12), so the flip-flop it clocks sees no edge and the tick runs no instant, in both modes
     for (const auto mode : {ReferenceSimulator::Mode::Functional, ReferenceSimulator::Mode::Temporal}) {
-        Circuit circuit;
+        HandCircuit circuit;
         auto *clock = circuit.input(false);
         auto *flipFlop = flipFlopOf(circuit, circuit.add(ElementType::InputVcc), clock);
 
@@ -2066,7 +2066,7 @@ struct DelayedChain
     ReferenceSimulator::Delays delays;
 };
 
-DelayedChain delayedChain(Circuit &circuit)
+DelayedChain delayedChain(HandCircuit &circuit)
 {
     DelayedChain chain;
     Element *last = circuit.input(false);
@@ -2079,7 +2079,7 @@ DelayedChain delayedChain(Circuit &circuit)
 }
 
 /// A toggle flip-flop clocked by \a clock, its ~Clear from \a clear.
-Element *toggleOf(Circuit &circuit, Element *clock, Element *clear)
+Element *toggleOf(HandCircuit &circuit, Element *clock, Element *clear)
 {
     auto *toggle = circuit.add(ElementType::TFlipFlop);
     circuit.wire(circuit.add(ElementType::InputVcc), 0, toggle, 0);
@@ -2095,7 +2095,7 @@ void TestReferenceSimulator::testSettleRunsWhileAnInstantIsDueAndHoldsTheClocks(
     // A settle runs instants while one is due, each at the earliest time something is due, and seeds no clock: three
     // delayed Nots settle at 10, 20 and 30 ns, so it runs three instants and stops. It holds the temporal clocks for the
     // 30 ns it took, so a 10 Hz clock falls at 50 ms + 30 ns (§2.11, §2.12)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *clock = circuit.clock(10.0);
     const DelayedChain chain = delayedChain(circuit);
 
@@ -2116,7 +2116,7 @@ void TestReferenceSimulator::testSettleStopsAtItsBudget()
 {
     // A Nand of 10 ns that reads an enable and itself oscillates once enabled, so an instant is always due: a settle
     // of 5 instants runs the enable's and four of the ring's, then stops at its budget, as does one of none (§2.12)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *enable = circuit.input(false);
     auto *ring = circuit.add(ElementType::Nand, 2);
     circuit.wire(enable, 0, ring, 0);
@@ -2138,7 +2138,7 @@ void TestReferenceSimulator::testSettleSamplesAFreshMemoryNode()
     // A rebuild adds a D flip-flop whose ~Preset is held low: a new memory node, at Q low until it samples. The settle
     // runs the rebuild's instant, in which the fresh node samples once a round publishes nothing, so its preset
     // applies (§2.6, §2.12, §2.14)
-    Circuit circuit;
+    HandCircuit circuit;
     circuit.input(false);
     ReferenceSimulator simulator = poweredOn(circuit);
     auto *flipFlop = circuit.add(ElementType::DFlipFlop);
@@ -2155,7 +2155,7 @@ void TestReferenceSimulator::testSettleHoldMovesALockedClocksGridLikeAnUnlockedO
     // Two 10 Hz clocks, one locked: a settle of 30 ns holds both, a lock changes what a clock shows, not where its
     // edges fall (§2.11). Unlocked at 120 ms, after two edges it missed at 50 ms + 30 ns and 100 ms + 30 ns, the locked
     // one matches its twin at every later tick
-    Circuit circuit;
+    HandCircuit circuit;
     auto *twin = circuit.clock(10.0);
     auto *locked = circuit.clock(10.0);
     locked->setLocked(true);
@@ -2182,7 +2182,7 @@ void TestReferenceSimulator::testUnlockDropsAnOddAndAnEvenNumberOfMissedEdges()
     // none of them, and from then on it matches a never-locked twin at every tick. The rises at 200, 300 and 400 ms
     // toggle it three times (§2.11, P5.D15)
     for (const qint64 unlock : {120 * kMs, 170 * kMs}) {
-        Circuit circuit;
+        HandCircuit circuit;
         auto *twin = circuit.clock(10.0);
         auto *locked = circuit.clock(10.0);
         locked->setLocked(true);
@@ -2213,7 +2213,7 @@ void TestReferenceSimulator::testUnlockAtAnEdgeTimeRunsThatEdge()
     // before its time, so neither the clock nor its never-locked twin has run that rise: only the fall at 50 ms is
     // missed and dropped. The rise then runs at the next tick, for both, and the toggle flip-flop the unlocked clock
     // drives counts it, as the twin's does (§2.11)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *twin = circuit.clock(10.0);
     auto *locked = circuit.clock(10.0);
     locked->setLocked(true);
@@ -2243,7 +2243,7 @@ void TestReferenceSimulator::testCopyResumesWithItsPublicationsInFlight()
     // A copy is a snapshot that resumes exactly, its publications in flight included (§2.14): a Not of 10 ns has its
     // fall pending and a switch has a change timed for 40 ns when the copy is taken, and the copy and the run each go
     // on to show both, apart from each other
-    Circuit circuit;
+    HandCircuit circuit;
     auto *source = circuit.input(false);
     auto *inverted = circuit.gate(ElementType::Not, {source});
     auto *timed = circuit.input(false);
@@ -2271,12 +2271,12 @@ void TestReferenceSimulator::testModeSwitchKeepsEveryValue()
     // mode a Not of 10 ns is still Unknown, its result pending, and a latch holds an Unknown. Switched to functional
     // mode, both stay, no instant runs, and the Not's publication lands at its time; switched back, the Not takes
     // its delay again
-    Circuit circuit;
+    HandCircuit circuit;
     auto *source = circuit.input(false);
     auto *inverted = circuit.gate(ElementType::Not, {source});
     auto *either = circuit.add(ElementType::Or, 2);
     circuit.wire(circuit.input(false), 0, either, 0);
-    Circuit::open(either, 1, Status::Unknown);
+    HandCircuit::open(either, 1, Status::Unknown);
     auto *latch = circuit.add(ElementType::DLatch);
     circuit.wire(either, 0, latch, 0);
     circuit.wire(circuit.add(ElementType::InputVcc), 0, latch, 1);
@@ -2313,7 +2313,7 @@ void TestReferenceSimulator::testRebuildKeepsTheStateOfSurvivingNodesAndFabricat
 {
     // A D flip-flop holds 1 with its clock high and its data back at 0. A rebuild that adds an element keeps its stored
     // state and its last clock level, so the clock, still high, makes no edge and it holds 1 (§2.14)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *data = circuit.input(false);
     auto *clock = circuit.input(false);
     auto *flipFlop = flipFlopOf(circuit, data, clock);
@@ -2342,7 +2342,7 @@ void TestReferenceSimulator::testGateThatLosesAnInputKeepsItsOutput()
     // in temporal mode, at 5 ns, the review of temporal-engine's shrunk gate restarted at Unknown and fabricated one
     // (§2.14, P5.D19)
     for (const auto mode : {ReferenceSimulator::Mode::Functional, ReferenceSimulator::Mode::Temporal}) {
-        Circuit circuit;
+        HandCircuit circuit;
         auto *gate = circuit.gate(ElementType::And, {circuit.input(true), circuit.input(true), circuit.input(true)});
         auto *clear = circuit.input(false);
         auto *toggle = toggleOf(circuit, gate, clear);
@@ -2406,7 +2406,7 @@ void TestReferenceSimulator::testIcInstanceKeepsItsStateAcrossARebuildAndAReload
     QVERIFY(dir.isValid());
     const QString same = saveRegister(dir.path(), QStringLiteral("register"), false);
     const QString other = saveRegister(dir.path(), QStringLiteral("register-and-not"), true);
-    Circuit circuit;
+    HandCircuit circuit;
     auto *data = circuit.input(false);
     auto *clock = circuit.input(false);
     IC *ic = circuit.instance(same);
@@ -2443,7 +2443,7 @@ void TestReferenceSimulator::testNewCombinationalNodeStartsAtItsResultAgainstThe
     // A rebuild adds a Not of a switch at 1 and a Not of that Not: each starts at its result against the published
     // values, 0 and 1, not at its power-on Unknown, in both modes, delayed or not (§2.14)
     for (const auto mode : {ReferenceSimulator::Mode::Functional, ReferenceSimulator::Mode::Temporal}) {
-        Circuit circuit;
+        HandCircuit circuit;
         auto *source = circuit.input(true);
         ReferenceSimulator simulator = poweredOn(circuit, mode);
         auto *first = circuit.gate(ElementType::Not, {source});
@@ -2461,7 +2461,7 @@ void TestReferenceSimulator::testMorphedNodeStartsFresh()
     // A D flip-flop that holds 1, with its clock high, morphed to a toggle flip-flop with its id and its wires: an
     // element morphed to another type is a new node, so it starts fresh at Q low, and its first sample takes its
     // control levels from the published inputs, so the high clock makes no edge (§2.14)
-    Circuit circuit;
+    HandCircuit circuit;
     auto *data = circuit.input(false);
     auto *clock = circuit.input(false);
     auto *flipFlop = flipFlopOf(circuit, data, clock);
