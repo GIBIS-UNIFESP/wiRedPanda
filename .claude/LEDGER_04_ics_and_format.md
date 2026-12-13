@@ -306,3 +306,4 @@ Recorded at the branch's tip after the fixes (`ae9d94050`, the final record `df8
 - 2026-12-11: P4.16 to P4.18 added and done (`5c24d5847`, `cddb3fb69`, `60122207f`), from the CI failures after the
   restack of 2026-12-10 (failure 3) and the review's RELOAD-1 and RELOAD-4. Checked on the branch: TestICRegistry 70 of
   70, TestCommands 107 of 107, and the 23 IC, undo, serialization and workspace classes with no failure.
+- 2026-12-13: restacked onto plan 3's branch; the cross-plan edit in its commit moved to `00-plans`; no code changed.
