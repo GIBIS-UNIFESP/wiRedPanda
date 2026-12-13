@@ -180,12 +180,21 @@ jobs:
       if: runner.os == 'Linux' && runner.arch == 'X64' && matrix.qt == '6.12.1' && matrix.cmake_args == ''
       run: cmake --build --preset release --target translatable_strings_lupdate
 
+    # The SystemVerilog differential runs iverilog's simulation of every export (P8.D6). Linux X64 installs it, and the
+    # tests require it there, so a missing tool fails instead of skipping.
+    - name: Install iverilog
+      if: runner.os == 'Linux' && runner.arch == 'X64'
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends iverilog
+
     - name: Test
       timeout-minutes: 10
       shell: bash
       # The job that extracts the strings requires its catalog, so the golden cannot skip there.
       env:
         WIREDPANDA_REQUIRE_STRINGS_CATALOG: ${{ (runner.os == 'Linux' && runner.arch == 'X64' && matrix.qt == '6.9.3' && matrix.cmake_args == '') && '1' || '' }}
+        WIREDPANDA_REQUIRE_SV_TOOLS: ${{ (runner.os == 'Linux' && runner.arch == 'X64') && '1' || '' }}
       run: |
         if [ "$RUNNER_OS" = "Linux" ]; then ulimit -c unlimited; fi
         ctest --preset release -V -LE gui
