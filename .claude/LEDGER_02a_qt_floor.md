@@ -48,3 +48,4 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-12-10: Every branch rewritten (plan 1's ledger, 2026-12-10): this plan and its ledger named after the branch,
   `02a`, from the commit that made them; every hash cited re-mapped to its rewritten copy where one exists, and a
   citation with no copy kept as it was. No application or test code changed.
+- 2026-12-13: restacked onto plan 2's branch at `d2e46bf9c`, with its two commits that edit other plans (`7818119d9`, `0d7f5486c`) moved to `00-plans`; no code changed.
