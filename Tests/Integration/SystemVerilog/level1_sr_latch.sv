@@ -12,8 +12,8 @@ module level1_sr_latch_ic (
 );
 
 /* verilator lint_off UNOPTFLAT */ // intentional latch feedback
-reg aux_nor_1 = 1'b0;
-reg aux_nor_2 = 1'b0;
+reg aux_nor_1;
+reg aux_nor_2;
 
 // Internal logic
 always @(*) aux_nor_1 = ~(r | aux_nor_2);

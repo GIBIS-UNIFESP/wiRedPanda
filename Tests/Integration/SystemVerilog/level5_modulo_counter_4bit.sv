@@ -24,12 +24,12 @@ wire aux_or_7;
 wire aux_not_8;
 wire aux_and_9;
 wire aux_and_10;
-reg aux_nor_11 = 1'b0;
-reg aux_nor_12 = 1'b0;
+reg aux_nor_11;
+reg aux_nor_12;
 wire aux_and_13;
 wire aux_and_14;
-reg aux_nor_15 = 1'b0;
-reg aux_nor_16 = 1'b0;
+reg aux_nor_15;
+reg aux_nor_16;
 
 // Internal logic
 assign aux_not_1 = ~clock;

@@ -61,18 +61,6 @@ SystemVerilogCodeGen::SystemVerilogCodeGen(const QString &fileName, const QVecto
     m_fileName = info.completeBaseName();
 }
 
-QString SystemVerilogCodeGen::highLow(const Status val)
-{
-    // Deliberately two-state: a non-definite status becomes 1'b0, which keeps a seeded feedback
-    // `reg` from x-locking instead of settling. The engine does not start there: an output with no
-    // port default powers on Unknown (ElementSimState::reset() and initVectors() seed each output
-    // with its port's default), so a feedback gate's status is Unknown at power-on and the
-    // generated module starts it at 0 where the engine starts it Unknown. The generate-mode
-    // warm-up hides the difference from the iverilog differential; the export's power-on is plan
-    // 8's (K23). For a value that must stay undefined, use fourState() below.
-    return (val == Status::Active) ? "1'b1" : "1'b0";
-}
-
 QString SystemVerilogCodeGen::fourState(const Status val)
 {
     // SystemVerilog is four-state, so unlike every other place a Status meets something narrower,
@@ -735,7 +723,8 @@ void SystemVerilogCodeGen::declareAuxVariablesRec(const QVector<Element *> &elem
 
                 case ElementType::Mux:
                 case ElementType::Demux: {
-                    // Mux and Demux use always @(*) blocks, so outputs must be reg, not wire
+                    // Mux and Demux use always @(*) blocks, so outputs must be reg, not wire. Unseeded: the
+                    // simulator starts them Unknown, and a seeded reg would print a level where it reads Unknown
                     m_stream << "reg " << varName2 << " = 1'b0;" << Qt::endl;
                     break;
                 }
@@ -766,10 +755,9 @@ void SystemVerilogCodeGen::declareAuxVariablesRec(const QVector<Element *> &elem
                 case ElementType::Xnor:
                 case ElementType::Xor:
                     if (m_feedbackElements.contains(elm)) {
-                        // Cross-coupled feedback node: a `reg` driven by
-                        // `always @(*)` (below), seeded so it settles from a
-                        // defined power-on state instead of x-locking.
-                        m_stream << "reg " << varName2 << " = " << highLow(port->status()) << ";" << Qt::endl;
+                        // Cross-coupled feedback node: a `reg` driven by `always @(*)` (below). Unseeded, as the
+                        // simulator starts it Unknown: a seeded loop prints a level where the simulator reads Unknown
+                        m_stream << "reg " << varName2 << ";" << Qt::endl;
                     } else {
                         m_stream << "wire " << varName2 << ";" << Qt::endl;
                     }
@@ -1175,7 +1163,7 @@ void SystemVerilogCodeGen::assignVariablesRec(const QVector<Element *> &elements
 
                     // The bodies below are unreachable: otherPortName()
                     // never returns the literal strings "LOW"/"HIGH" (that's ArduinoCodeGen's
-                    // convention; this file's highLow() returns "1'b1"/"1'b0") and never
+                    // convention; this file writes the literals "1'b1"/"1'b0") and never
                     // returns an empty string (every return path yields a tied-off constant
                     // or a mapped variable).
                     if (signalName == "LOW") {
