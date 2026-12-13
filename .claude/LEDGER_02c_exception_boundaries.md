@@ -127,3 +127,4 @@ status change gets a dated line in the log.
   commit that began it, which `Scripts/check_exception_inventory.py` (now `--inventory`) and CI's workflow read; the
   rendering baseline's repeated rows gone; every hash cited re-mapped in every commit and message. No application or
   test code changed.
+- 2026-12-13: restacked onto plan 2b's branch; no code changed.
