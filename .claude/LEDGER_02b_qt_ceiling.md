@@ -57,3 +57,4 @@ every commit of the item. Every status change gets a dated log line.
   `02b`, from the commit that made them; the rendering baseline's repeated rows gone; every hash cited re-mapped to
   its rewritten copy where one exists, and a citation with no copy kept as it was. No application or test code
   changed.
+- 2026-12-13: restacked onto plan 2a's branch at `55b1bc7d6`; no code changed.
