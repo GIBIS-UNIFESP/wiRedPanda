@@ -248,3 +248,4 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   re-mapped in every commit and message. The commit at this branch's tip under P2.104's message, which made
   P2.104's probes deterministic, is folded into P2.104 on plan 2 (plan 2's ledger, 2026-12-10); this branch's tip
   tree is unchanged.
+- 2026-12-13: restacked onto plan 2c's branch; the cross-plan edits in its commits moved to `00-plans`; no code changed.
