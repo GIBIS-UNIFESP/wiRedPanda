@@ -2187,7 +2187,7 @@ Ordered by verdict (confirmed, partly, needs a run; refuted last), then severity
 - **Verifier:** Quotes verified at 00-plans PLAN_05_semantics.md:608-610, :660-661 and :823. The lines predate the stacking commits: a5ce9d87f touches only PLAN_rules.md (`git show a5ce9d87f --stat`). PLAN_rules (00-plans) :35-41 says nothing is merged into `master` and that "master" names the code the stack starts from. So "Plan 2's fixes land before this plan starts, so `master`'s trace goldens hold them" and "Plan 2's fixes to the engine ... are on `master` before this plan starts" are false as written: the goldens that hold plan 2's fixes are plan 1's goldens as plan 2's branch regenerated them. The second claim is overstated. "A later fix to `master`" still has a meaning under the rules, which speak of "a fix ... to code from `master`" landing on a branch (PLAN_rules:121). Such fixes do occur, for example D7 in plan 4 and D-S1 on plan 2 after it landed. So that phrase needs to name where the fix lands; the event itself is not impossible. The tip is unchanged: 05-semantics PLAN_05:1192-1193, :1246 and :1604.
 - **Corrected fix:** Replace "`master`'s trace goldens" with "the trace goldens of the branch plan 5 starts from (plan 1's, as plan 2's fixes regenerated them)", and "are on `master`" with "are on the branches before this one". Replace "a later fix to `master`" with "a later fix to code from `master`, on an earlier plan's branch or the plan in progress, that changes a trace golden". Apply this at :608-610, :660-661 and :823.
 
-### P06-11 (refuted; medium; cross-plan; at the tip: live)
+### P06-11 (refuted; medium; cross-plan; at the tip: n/a)
 
 - **Where:** `.claude/PLAN_06_core.md:210`
 - **Quote:** A surviving combinational node keeps its outputs through an input-count change (a memory node needs its ports unchanged)
@@ -2257,7 +2257,7 @@ Ordered by verdict (confirmed, partly, needs a run; refuted last), then severity
 - **Fix:** Retake the counts on `08-export` when P9.14 starts (or note them as master's, with the tip's figures beside them), use `Element` for the element class, and size the test-helper risk on the current selection-call count.
 - **Verifier:** My recount reproduces the figures: at master, 1,373 occurrences in 216 files, `GraphicElement` 1,489 and 315 selection calls; at 05-semantics, 1,825 in 258 files, `GraphicElement` 2 and 477 calls. They are not a defect, though. §1.1 is 'Where `master` stands', and `GraphicElement` is master's name; plan 9's §2 already uses `Element`. 00-plans PLAN_rules line 59-60 says 'A count is taken where a plan acts on it, on `master`', which is exactly what was done. P9.D9 and P9.14 retake the inventory 'when this step starts'. The risk table gives an order of magnitude whose mitigation is that same retaken inventory, so the growth since changes nothing actionable.
 
-### P10-15 (refuted; low; design; at the tip: live)
+### P10-15 (refuted; low; design; at the tip: n/a)
 
 - **Where:** `.claude/PLAN_10_gpu_canvas.md:192`
 - **Quote:** Widths as `master` draws them: 3, Error and selected 5, at least one device pixel at far zoom;
@@ -2277,7 +2277,7 @@ Ordered by verdict (confirmed, partly, needs a run; refuted last), then severity
 - **Fix:** (Already done at the tip.) At 00-plans, point to CI's no-unity/PCH job instead of a local per-commit compile-alone step.
 - **Verifier:** The quote is at 00-plans PLAN_rules.md:123-125. The rule's purpose at 00-plans is 'Each commit correct from its first line' (:114), with every commit in a slice checked. CI's Build job compiles only the pushed tip, not each commit, so the local per-commit compile-alone step does not duplicate CI. It is a consistent design choice. The user later chose a different policy (05-semantics PLAN_rules.md:126-132, 2026-10-23 and 2026-11-01). That is a change of ruling, not a defect in the 00-plans text.
 
-### RULES-10 (refuted; low; internal; at the tip: live)
+### RULES-10 (refuted; low; internal; at the tip: n/a)
 
 - **Where:** `.claude/PLAN_rules.md:11`
 - **Quote:** On 2026-10-20 the user split the work into the plans below, each recreated from `master` by intent, and kept the branch as evidence.
@@ -2561,9 +2561,16 @@ Not fixed by these commits:
 
 - **Fixed later on the stack (30 at the tip):** already fixed by a later stack commit, as the tip column says.
 - **Superseded (9 at the tip):** the stack's later text replaced the passage the finding quotes.
-- **Refuted (13):** the verifier's refutation stands; no change made.
-- **Open decisions, not fixed here:** P06-20 (MCP's `value` for a delay, a decision of its own), P5.42d and the P8.D1
-  unseeding package (both in their plans' decision lists), and the open rows listed in each ledger.
+- **Refuted (13):** the verifier's refutation stands; no change made. Three of them (P06-11, P10-15, RULES-10) still
+  carry `at the tip: live` in their headers, a label error; they are not counted in the 155.
+- **P07-9 (disputed by the cross-check: partly, then refuted):** fixed in plan 7's text, where the sentence quoting
+  `CLAUDE.md` for temporal mode is reworded. The rewording was not checked line by line. The `CLAUDE.md` rewrite
+  itself is P7.12, not done here.
+- **P06-20 (closed):** MCP's boolean `value` is `set_input_value`'s input write, a level by definition, so it stays;
+  decided in plan 6 and its ledger.
+- **Open, not fixed here:** P5.42d's sequencing and the P8.D1 unseeding, both with the user. The cross-check's 153
+  live at the tip is its own count; the 2-finding difference from 155 is not traced.
+- **The open rows listed in each ledger** remain plan work, not review findings.
 
 Judgment calls, recorded so a reader can redirect them:
 
