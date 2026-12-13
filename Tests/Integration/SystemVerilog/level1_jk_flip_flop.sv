@@ -18,20 +18,20 @@ module level1_jk_flip_flop_ic (
 wire aux_not_1;
 wire aux_not_2;
 wire aux_not_3;
-reg aux_or_4 = 1'b0;
-reg aux_or_5 = 1'b0;
-reg aux_or_6 = 1'b0;
-reg aux_or_7 = 1'b0;
-reg aux_and_8 = 1'b0;
-reg aux_and_9 = 1'b0;
-reg aux_and_10 = 1'b0;
-reg aux_and_11 = 1'b0;
-reg aux_nor_12 = 1'b0;
-reg aux_nor_13 = 1'b0;
-reg aux_and_14 = 1'b0;
-reg aux_and_15 = 1'b0;
-reg aux_nor_16 = 1'b0;
-reg aux_nor_17 = 1'b0;
+reg aux_or_4;
+reg aux_or_5;
+reg aux_or_6;
+reg aux_or_7;
+reg aux_and_8;
+reg aux_and_9;
+reg aux_and_10;
+reg aux_and_11;
+reg aux_nor_12;
+reg aux_nor_13;
+reg aux_and_14;
+reg aux_and_15;
+reg aux_nor_16;
+reg aux_nor_17;
 
 // Internal logic
 assign aux_not_1 = ~clock;

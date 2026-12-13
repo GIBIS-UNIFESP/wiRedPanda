@@ -98,11 +98,7 @@ public:
 private:
     // --- String Utilities ---
 
-    /// Returns "1'b1" or "1'b0" for Active/Inactive status values.
-    static QString highLow(Status val);
-
-    /// Four-state literal for a value that must stay undefined (1'bx for Unknown/Error).
-    /// Contrast highLow(), which is deliberately two-state.
+    /// Four-state literal for a status (1'bx for Unknown/Error, 1'b1 and 1'b0 otherwise).
     static QString fourState(Status val);
     /// Strips characters that are illegal in SystemVerilog identifiers.
     static QString removeForbiddenChars(const QString &input);
