@@ -207,6 +207,39 @@ static QString combinationalTestbench(const QString &modName, const QVector<Mapp
     return text;
 }
 
+// CI sets WIREDPANDA_REQUIRE_SV_TOOLS on the job that installs iverilog: a missing tool then fails the
+// tests instead of skipping them.
+static bool svToolsRequiredByCi()
+{
+    return !qEnvironmentVariableIsEmpty("WIREDPANDA_REQUIRE_SV_TOOLS");
+}
+
+/// A difference the export cannot reproduce, recorded with its cause (P8.D2). From \a firstStep on, the engine reads
+/// Unknown on the outputs named here, and the export reads a level: its registers take their next value from the
+/// pre-edge address and data, in an order the simulator does not share. The check holds only while that cause occurs.
+struct RaceExplanation {
+    QString circuit;   ///< The circuit file's name.
+    int firstStep;     ///< The differential step at which the race first makes the engine read Unknown.
+    QString cause;     ///< The race, named by the element it changes.
+};
+
+static const QVector<RaceExplanation> kRaceExplanations = {
+    {QStringLiteral("level6_stack_memory_interface.panda"), 8,
+     QStringLiteral("the stack pointer commits on the clock edge, and its new value changes the RAM write address and "
+                    "data in the same round: the cells the old and new address select read Unknown in the engine")},
+};
+
+/// The explanation recorded for \a circuit, or null when the circuit has none.
+static const RaceExplanation *raceExplanationFor(const QString &circuit)
+{
+    for (const RaceExplanation &e : kRaceExplanations) {
+        if (e.circuit == circuit) {
+            return &e;
+        }
+    }
+    return nullptr;
+}
+
 void TestSystemVerilogExport::initTestCase()
 {
     // Most tests in this class (testWirelessNodeGeneration, testWirelessOrphanedRxCodegen,
@@ -699,11 +732,20 @@ void TestSystemVerilogExport::testSystemVerilogExportHelper(const QString &icFil
     const QString baseName = icFile.split('/').last().replace(".panda", "");
     const QString expectedPath = expectedDir + baseName + ".sv";
 
-    if (generateMode) {
-        // Full validation with external tools
+    // The differential against iverilog runs on every run where iverilog is installed, so a CI job that installs
+    // it checks each export. yosys and verilator run only in generate mode, as before.
+    const bool iverilogPresent = !QStandardPaths::findExecutable("iverilog").isEmpty()
+        && !QStandardPaths::findExecutable("vvp").isEmpty();
+    if (!iverilogPresent && svToolsRequiredByCi()) {
+        QFAIL("iverilog and vvp are required by WIREDPANDA_REQUIRE_SV_TOOLS");
+    }
+
+    if (generateMode || iverilogPresent) {
         QVERIFY2(validateWithIverilog(verilogPath), qPrintable(QString("iverilog validation failed for %1").arg(icFile)));
-        QVERIFY2(validateWithYosys(verilogPath), qPrintable(QString("yosys validation failed for %1").arg(icFile)));
-        QVERIFY2(validateWithVerilator(verilogPath), qPrintable(QString("verilator validation failed for %1").arg(icFile)));
+        if (generateMode) {
+            QVERIFY2(validateWithYosys(verilogPath), qPrintable(QString("yosys validation failed for %1").arg(icFile)));
+            QVERIFY2(validateWithVerilator(verilogPath), qPrintable(QString("verilator validation failed for %1").arg(icFile)));
+        }
 
         const auto &inputPins = generator.inputMap();
         const auto &outputPins = generator.outputMap();
@@ -786,7 +828,29 @@ void TestSystemVerilogExport::testSystemVerilogExportHelper(const QString &icFil
                 }
                 tb << "#10;\n\n";
 
+                // A recorded race (P8.D2) holds only while its cause occurs: the engine must first read Unknown at the
+                // recorded step, or the record fails. Its explained readings are not compared; every other reading is.
+                const RaceExplanation *race = raceExplanationFor(icInfo.fileName());
+                int raceFirstUnknown = -1;
+                for (int s = 0; s < seqSteps.size() && raceFirstUnknown < 0; ++s) {
+                    for (const int v : seqSteps[s].expectedOut) {
+                        if (v < 0) {
+                            raceFirstUnknown = s;
+                            break;
+                        }
+                    }
+                }
+                if (race) {
+                    QVERIFY2(raceFirstUnknown == race->firstStep,
+                             qPrintable(QString("Recorded race no longer occurs for \"%1\": the engine first reads "
+                                                "Unknown at step %2, the record says step %3 (%4)")
+                                            .arg(icInfo.fileName()).arg(raceFirstUnknown).arg(race->firstStep)
+                                            .arg(race->cause)));
+                }
+
                 int checkCount = 0;
+                int explainedReadings = 0;
+                QVector<int> comparedReadings(outputPins.size(), 0);
                 for (int s = 0; s < seqSteps.size(); ++s) {
                     const auto &step = seqSteps[s];
                     const bool isCheck = !step.expectedOut.isEmpty();
@@ -802,29 +866,56 @@ void TestSystemVerilogExport::testSystemVerilogExportHelper(const QString &icFil
                         // Check outputs — generic format for any number of outputs
                         QStringList checks;
                         for (int o = 0; o < outputPins.size(); ++o) {
-                            checks << QString("%1 !== 1'b%2").arg(outputPins[o].m_varName).arg(step.expectedOut[o]);
+                            const int expected = step.expectedOut[o];
+                            if (race && expected < 0 && s >= race->firstStep) {
+                                ++explainedReadings;
+                                continue;
+                            }
+                            ++comparedReadings[o];
+                            checks << QString("%1 !== %2").arg(outputPins[o].m_varName,
+                                                               expected < 0 ? QString("1'bx") : QString("1'b%1").arg(expected));
                         }
-                        tb << "        if (" << checks.join(" || ") << ") begin\n";
+                        if (!checks.isEmpty()) {
+                            tb << "        if (" << checks.join(" || ") << ") begin\n";
 
-                        // Build generic display with all output names and values
-                        QStringList fmtParts;
-                        QStringList expectedArgs, gotArgs;
-                        for (int o = 0; o < outputPins.size(); ++o) {
-                            fmtParts << (outputPins[o].m_varName + "=%0b");
-                            expectedArgs << QString::number(step.expectedOut[o]);
-                            gotArgs << outputPins[o].m_varName;
+                            // Build generic display with all output names and values
+                            QStringList fmtParts;
+                            QStringList expectedArgs, gotArgs;
+                            for (int o = 0; o < outputPins.size(); ++o) {
+                                fmtParts << (outputPins[o].m_varName + "=%0b");
+                                expectedArgs << (step.expectedOut[o] < 0 ? QString("1'bx") : QString::number(step.expectedOut[o]));
+                                gotArgs << outputPins[o].m_varName;
+                            }
+                            tb << "            $display(\"FAIL step " << s
+                               << ": expected " << fmtParts.join(" ")
+                               << " got " << fmtParts.join(" ") << "\",\n";
+                            tb << "                " << expectedArgs.join(", ") << ", "
+                               << gotArgs.join(", ") << ");\n";
+
+                            tb << "            errors = errors + 1;\n";
+                            tb << "        end\n";
+                            ++checkCount;
                         }
-                        tb << "            $display(\"FAIL step " << s
-                           << ": expected " << fmtParts.join(" ")
-                           << " got " << fmtParts.join(" ") << "\",\n";
-                        tb << "                " << expectedArgs.join(", ") << ", "
-                           << gotArgs.join(", ") << ");\n";
-
-                        tb << "            errors = errors + 1;\n";
-                        tb << "        end\n";
-                        ++checkCount;
                     }
                     tb << "\n";
+                }
+
+                if (race) {
+                    // A floor (P8.D2): every output keeps the readings it had before the race, compared as before.
+                    int preRace = 0;
+                    for (int s = 0; s < race->firstStep; ++s) {
+                        if (!seqSteps[s].expectedOut.isEmpty()) {
+                            ++preRace;
+                        }
+                    }
+                    for (int o = 0; o < outputPins.size(); ++o) {
+                        QVERIFY2(comparedReadings[o] >= preRace,
+                                 qPrintable(QString("\"%1\": output %2 compared %3 readings, the floor is %4")
+                                                .arg(icInfo.fileName(), outputPins[o].m_varName)
+                                                .arg(comparedReadings[o]).arg(preRace)));
+                    }
+                    qInfo("%s: %d readings explained by the recorded race (%s)", qPrintable(icInfo.fileName()),
+                          explainedReadings, qPrintable(race->cause));
                 }
 
                 tb << "        if (errors == 0)\n";
@@ -927,15 +1018,19 @@ void TestSystemVerilogExport::testSystemVerilogExportHelper(const QString &icFil
             }
         }
 
-        // Save validated code as reference
-        QDir().mkpath(expectedDir);
-        QFile expectedFile(expectedPath);
-        QVERIFY2(expectedFile.open(QIODevice::WriteOnly | QIODevice::Text),
-            qPrintable(QString("Could not write expected file: %1").arg(expectedPath)));
-        expectedFile.write(content.toUtf8());
-        expectedFile.close();
-        qInfo() << "Generated expected SystemVerilog file:" << expectedPath;
-    } else {
+        if (generateMode) {
+            // Save validated code as reference
+            QDir().mkpath(expectedDir);
+            QFile expectedFile(expectedPath);
+            QVERIFY2(expectedFile.open(QIODevice::WriteOnly | QIODevice::Text),
+                qPrintable(QString("Could not write expected file: %1").arg(expectedPath)));
+            expectedFile.write(content.toUtf8());
+            expectedFile.close();
+            qInfo() << "Generated expected SystemVerilog file:" << expectedPath;
+        }
+    }
+
+    if (!generateMode) {
         // Compare against expected output (fast, no external tools)
         if (QFileInfo::exists(expectedPath)) {
             QFile expectedFile(expectedPath);
@@ -1458,6 +1553,9 @@ void TestSystemVerilogExport::testTruthTablesCompileAndSimulate()
 #endif
     if (QStandardPaths::findExecutable("iverilog").isEmpty()
         || QStandardPaths::findExecutable("vvp").isEmpty()) {
+        if (svToolsRequiredByCi()) {
+            QFAIL("iverilog/vvp required by WIREDPANDA_REQUIRE_SV_TOOLS");
+        }
         QSKIP("iverilog/vvp not available");
     }
 
@@ -1579,6 +1677,9 @@ void TestSystemVerilogExport::testTopLevelFeedbackLatchHoldsStateInExport()
 #endif
     if (QStandardPaths::findExecutable("iverilog").isEmpty()
         || QStandardPaths::findExecutable("vvp").isEmpty()) {
+        if (svToolsRequiredByCi()) {
+            QFAIL("iverilog/vvp required by WIREDPANDA_REQUIRE_SV_TOOLS");
+        }
         QSKIP("iverilog/vvp not available");
     }
 

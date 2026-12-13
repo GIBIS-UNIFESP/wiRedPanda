@@ -555,11 +555,11 @@ QVector<DiffStep> generateDifferentialVectors(
         QVector<int> bits;
         bits.reserve(leds.size());
         for (auto *led : leds) {
-            // The export is checked against a level, so an Unknown or Error output is the engine's, not a 0.
+            // An Unknown or Error output is recorded as -1 and checked as x by the testbench (P8.D2).
             const Status status = inputStatus(led, 0);
             if ((status != Status::Active) && (status != Status::Inactive)) {
-                QTest::qFail(qPrintable(QString("the engine's output %1 is not a level").arg(led->translatedName())),
-                             __FILE__, __LINE__);
+                bits.append(-1);
+                continue;
             }
             bits.append((status == Status::Active) ? 1 : 0);
         }
