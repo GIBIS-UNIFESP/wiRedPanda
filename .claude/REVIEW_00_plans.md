@@ -37,6 +37,5 @@ Two findings from the workflow review (run `wf_7ed617c6-ed4`) still have fixes t
 
 ## Waiting on
 
-- **P5.42d:** the sequencing decision, with the user. XFWD-8's fix depends on it.
-- **P8.D1:** the unseeding decision, with the user.
+- **P5.42d:** the user's decision, which XFWD-8's fix depends on. The ledger's 2026-12-10 analysis offers two options: bring P8.11, the P8.9 oracle and P8.D1's unseeding forward into plan 5 as "package C", or keep them in plan 8 with the stack's interim as checked entries. P8.D1 itself was ruled on 2026-10-16; only its move is open.
 - **P6.27 and P7.12:** P07-9's corrected fix first changes plan 6's P6.27 wording, then rewrites CLAUDE.md's simulation section in P7.12. Neither is done.
