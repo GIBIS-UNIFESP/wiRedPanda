@@ -459,3 +459,4 @@ One row per ledger item, in ledger order. Verdicts: **confirmed** (the claim rep
   - the MCP client's SR latch reads Unknown before its first set (`8fbc6a35a`), and its And with an open input reads
     low when its other input is low (`9c62af501`), with plan 2's P2.108.
   Checked at the tip: TestReferenceSimulator 73 of 73, TestElementHandler 112 of 112, the MCP client suite 109 of 109.
+- 2026-12-13: restacked onto plan 4's branch; the four commits that edit other plans moved to `00-plans`; no code changed.
