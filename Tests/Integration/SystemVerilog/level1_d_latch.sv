@@ -15,8 +15,8 @@ module level1_d_latch_ic (
 wire aux_not_1;
 wire aux_and_2;
 wire aux_and_3;
-reg aux_nor_4 = 1'b0;
-reg aux_nor_5 = 1'b0;
+reg aux_nor_4;
+reg aux_nor_5;
 
 // Internal logic
 assign aux_not_1 = ~d;
