@@ -4,21 +4,10 @@ Findings from `.claude/REVIEW_01_characterization.md` that are still open. Fixed
 
 ## Summary
 
-- 15 of 65 findings are open: 10 partly fixed, 5 open.
-- Removed (50): 48 fixed, 1 decided (CI-5), 1 refuted (SCENE-4).
+- 9 of 65 findings are open: 5 partly fixed, 4 open.
+- Removed (56): 54 fixed, 1 decided (CI-5), 1 refuted (SCENE-4).
 
 ## Open findings
-
-### HIST-3 (confirmed; medium; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_01_characterization.md:53`, commit `974dadd04`
-- **Quote:** At `919300571`, whose code the branch's tip keeps, Build (run 40094865188), Sanitizers (40094865151), Lint (40094865160) and API docs (40094865141) are green
-- **Problem:** Two code commits carry ledger edits that their messages do not mention, left behind by the restack's hash remapping. 2e15b068c ('test: pin what master's simulation computes') swaps `a02cf3b4d` for `8f9f71c22` in P1.25. 974dadd04 ('feat(simulation): read the time through a source') rewrites P1.29's CI commit from `26e08f319` to `919300571`. The second edit is also wrong: the cited runs ran on 26e08f319, which the restack record says keeps its hash ('a CI run ... keep their hash'), and the ledger's own log still says 'slice 5 is green on CI at `26e08f319`'. The row and the log now contradict each other, and the row credits a CI run to a commit CI never ran on.
-- **Evidence:** `git show --name-status 2e15b068c` and `git show --name-status 974dadd04` both list `M .claude/LEDGER_01_characterization.md`. `git show 974dadd04 -- .claude/` shows `-... At \`26e08f319\`, whose code ...` and `+... At \`919300571\`, whose code ...`. Ledger line 206: '2026-10-24: P1.29 done: slice 5 is green on CI at `26e08f319`'. `git log -1 26e08f319` = 'docs: record CI's pins, made on plan 1's branch' (2026-10-24), the earlier copy of 919300571.
-- **At the tip:** LEDGER_01 is unchanged on 05-semantics, and both commits are in its history.
-- **Fix:** Restore `26e08f319` in P1.29 as the CI run's commit. Move both remap hunks out of the code commits and into the docs commits that record them, so 2e15b068c and 974dadd04 touch no ledger.
-- **Verifier:** `git show 2e15b068c -- .claude/` changes P1.25 from `a02cf3b4d` to `8f9f71c22`. `git show 974dadd04 -- .claude/` changes P1.29 from 'At `26e08f319`, whose code...' to 'At `919300571`, whose code...'. Neither commit message mentions the ledger. The second edit is wrong. `gh run view 40094865188 --json headSha` returns headSha 26e08f319d02c196cb5be9a1636fe193dc13c5a4, so the cited Build run ran on 26e08f319, not 919300571. The 2026-12-10 rule in the log says 'a CI run ... keep their hash'. P1.28 keeps `1819e7bb5` for the same kind of citation. Log line 206 still says 'slice 5 is green on CI at `26e08f319`'. The code is the same (`git diff --stat 26e08f319 919300571` touches only .claude files), but the row now credits a run to a commit CI never built, and it contradicts the log. The 2e15b068c remap is correct by the rule, since a02cf3b4d is an earlier copy of 8f9f71c22 and names a change; its only problem is that it sits in a code commit. LEDGER_01 is unchanged at 05-semantics, and both commits are ancestors of it.
-- **Corrected fix:** In P1.29, put back `26e08f319` as the commit the CI runs ran on. Optionally add that 919300571 keeps its code. Move the a02cf3b4d-to-8f9f71c22 remap out of 2e15b068c into the next docs commit, ba6450ab3, so the code commits do not touch the ledger.
 
 ### HIST-6 (confirmed; medium; doc; at the tip: live)
 
@@ -58,50 +47,6 @@ Findings from `.claude/REVIEW_01_characterization.md` that are still open. Fixed
 - **Fix:** Add c1098e073 to P1.40's Commits column. Name 919300571, ee4b01fd1, 1a51b1c07, 0b8290989 and d4ccbd067 in the log, or in P1.25 now that later commits can name them. Add a dated log line for the 2026-11-01 rule change. Reword P1.25's claim to match the rule in force.
 - **Verifier:** The ledger header (lines 8-9) says "The Commits column lists every commit of the item". P1.25 (line 49) says "so every commit is in a Commits column", and the rule at 01-characterization (PLAN_rules.md:68, :105) says "every commit is listed in its row". I grepped the ledger for c1098e073, ee4b01fd1, 1a51b1c07, 0b8290989 and d4ccbd067 and found none of them. 919300571 is named only by subject, which P1.25 allows. c1098e073 adds .claude/RENDERING_BASELINE.md (21 lines), plan §4.7 and the ledger's P1.40 row, yet P1.40 lists only 974dadd04 and d3491cfde. ee4b01fd1 changes PLAN_rules.md and CLAUDE.md, and the log has no 2026-11-01 entry for it. At the tip, ae9d94050 changed the rule so that a record commit is named in the log instead. LEDGER_01 is unchanged at the tip, though, and its log still names none of these commits, while P1.25 still says every commit is listed.
 
-### HIST-2 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `CMakeLists.txt:0`, commit `5cb743366`
-- **Quote:** A translatable_strings_lupdate target runs qt_add_lupdate over wiredpanda and wiredpanda_lib with update_translations'
-  options
-- **Problem:** 5cb743366's message describes the extraction before the P1.17a fixup was folded in. The committed code no longer reads wiredpanda and wiredpanda_lib alone: it collects every translation source target with qt_collect_translation_source_targets(), deferred to the end of the top-level directory. The message therefore describes the exact defect P1.17a fixed, which is a string in another target passing the golden.
-- **Evidence:** `git show 5cb743366 -- CMakeLists.txt` adds `function(add_translatable_strings_lupdate) qt_collect_translation_source_targets(source_targets) qt_add_lupdate(SOURCE_TARGETS ${source_targets} ...)` and `cmake_language(DEFER DIRECTORY "${PROJECT_SOURCE_DIR}" CALL add_translatable_strings_lupdate)`. Ledger P1.17a: 'The extraction read `wiredpanda` and `wiredpanda_lib` alone ... A fixup of P1.17's commit collects the source targets as `qt_add_translations` does'.
-- **At the tip:** The commit is in 05-semantics' history unchanged.
-- **Fix:** Reword 5cb743366's message: the target collects every source target that update_translations collects, deferred to the end of the top-level directory.
-- **Verifier:** The message of 5cb743366 says 'A translatable_strings_lupdate target runs qt_add_lupdate over wiredpanda and wiredpanda_lib with update_translations' options'. The diff it commits to CMakeLists.txt is different. It defines add_translatable_strings_lupdate(), which calls qt_collect_translation_source_targets(source_targets) and qt_add_lupdate(SOURCE_TARGETS ${source_targets} ...). It runs that through `cmake_language(DEFER DIRECTORY "${PROJECT_SOURCE_DIR}" CALL ...)`, and its own comment says it 'collects its source targets at the end of the top-level directory'. Ledger P1.17a says the fixup that made this change was folded into P1.17's commit, and the message was not updated. 5cb743366 is an ancestor of 05-semantics.
-- **Corrected fix:** Reword the message of 5cb743366: the target collects every translation source target, as qt_add_translations does for update_translations, at the end of the top-level directory.
-
-### HIST-4 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_01_characterization.md:97`
-- **Quote:** the plan's corrections are `a889067e6`, before the slice's code
-- **Problem:** Citations of replaced commit copies were not remapped. At the tip, log line 97 names `a889067e6`, an earlier copy of c294bc9fa with the same message and patch. It names a change, so by the 2026-12-10 restack rule it should have been remapped. The intermediate docs commits also cite commits that are on no branch. f8a0015bc's P1.25 lists `0672a0937`, an earlier copy of its own successor 919300571, and its log already records P1.33 to P1.39 being placed, rows that only 919300571 adds; those entries belong in 919300571, since no commit can cite a later one. 8f9f71c22, 2e15b068c, 217437047 and ba6450ab3 list `0978aa5dc`, `a02cf3b4d` and `11dd70739` in P1.25, none of which is on any branch.
-- **Evidence:** `diff <(git show a889067e6 ...) <(git show c294bc9fa ...)` shows an identical message and patch. `git merge-base --is-ancestor 0672a0937 01-characterization` fails; `git log -1 0672a0937` = 'docs: record CI's pins, made on plan 1's branch'. `git show f8a0015bc:.claude/LEDGER_01_characterization.md | grep -c '^| P1.3[3-9] '` = 0, while its log contains '- 2026-10-24: at the user's "pin it now", P1.33 placed ...' and '... is `0672a0937` in P1.25'. `git show 8f9f71c22:.claude/LEDGER_01_characterization.md | grep '^| P1.25'` lists `0978aa5dc`, `a02cf3b4d`, `11dd70739`.
-- **At the tip:** The tip ledger's P1.25 is correct, but log line 97 still cites a889067e6, and the intermediate commits are unchanged in 05-semantics' history.
-- **Fix:** Remap `a889067e6` to `c294bc9fa` in log line 97. Move f8a0015bc's two P1.33/P1.34–39 log entries and its `0672a0937` P1.25 entry into 919300571. Rewrite P1.25 in 8f9f71c22..ba6450ab3 to the on-branch hashes.
-- **Verifier:** Ledger line 97 at 01-characterization reads '...backup `01-characterization-pre-fold7`: the plan's corrections are `a889067e6`, before the slice's code; ... The hashes above are rewritten to the new commits.' a889067e6 is not an ancestor of the branch; it is only on probe branches. Its patch is the same as that of c294bc9fa, whose subject is the same (diff of the +/- lines is empty). It names a change, so the 2026-12-10 rule required a remap. In the intermediate commits: f8a0015bc's P1.25 is 'done' and lists `0672a0937`, a copy on backup-restructure only. Its log has the 2026-10-24 entries 'P1.33 placed...' and 'P1.34 to P1.39 placed...', yet it has 0 rows matching '^| P1.3[3-9] ', and it is dated 00:14 that day, before the pins. Those entries belong to 919300571. P1.25 in 8f9f71c22 lists 0978aa5dc, a02cf3b4d and 11dd70739. P1.25 in 2e15b068c, 217437047, ba6450ab3 and 2a94f2d00 lists 0978aa5dc and 11dd70739. `git branch -a --contains` shows none of those three on any branch.
-- **Corrected fix:** At the tip, change `a889067e6` in log line 97 to `c294bc9fa`. In history: move f8a0015bc's P1.33 and P1.34-39 log entries and its `0672a0937` citation into 919300571. In the intermediate commits, rewrite P1.25 to the hashes on the branch.
-
-### PERF-9 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_01_characterization.md:53`, commit `974dadd04`
-- **Quote:** At `919300571`, whose code the branch's tip keeps, Build (run 40094865188), Sanitizers (40094865151), Lint (40094865160) and API docs (40094865141) are green
-- **Problem:** 974dadd04, a feat(simulation) commit, also rewrites P1.29's CI commit from 26e08f319 to 919300571. That edit is unrelated to the commit's subject. The CI runs 40094865188 and the others ran on 26e08f319, the original. 919300571 is a later restacked copy with a different tree (7 files differ), and the ledger's own log line 206 still says 'slice 5 is green on CI at `26e08f319`'. The 2026-12-10 restack rule keeps a CI run's hash, so the row now cites a commit that CI never ran, and it disagrees with the log.
-- **Evidence:** `git show 974dadd04 -- .claude/` shows the P1.29 row going from `26e08f319` to `919300571`. `git show -s 26e08f319 919300571` shows the same subject and date. `git diff --stat 26e08f319 919300571` reports 7 files changed. LEDGER line 206: '- 2026-10-24: P1.29 done: slice 5 is green on CI at `26e08f319`'. Log 2026-12-10: 'a check run on code that has changed since, a CI run, a branch's base and a named earlier copy keep their hash'.
-- **At the tip:** 05-semantics ledger line 53 still cites `919300571` and line 206 still cites `26e08f319`.
-- **Fix:** Restore `26e08f319` in P1.29's notes as the commit CI ran (optionally adding that 919300571 is its current copy), and move the ledger edit out of 974dadd04 into the docs commit it belongs to.
-- **Verifier:** `git show 974dadd04 -- .claude/` shows this feat(simulation) commit changing only P1.29's 'At `26e08f319`' to 'At `919300571`'. `git diff --stat 26e08f319 919300571` differs only in .claude files: both are copies of 'docs: record CI's pins', with the same author date. `gh api repos/GIBIS-UNIFESP/wiRedPanda/actions/runs/40094865188` returns head_sha 26e08f319d02c196cb5be9a1636fe193dc13c5a4 (Build, 2026-10-24T12:39:58Z), so CI ran on 26e08f319, not on 919300571. The ledger's log line 206 still says 'green on CI at `26e08f319`', and the 2026-12-10 restack rule says a CI run keeps its hash. So the row now cites a commit no CI run ran on and disagrees with its own log. LEDGER_01 is unchanged at 05-semantics.
-- **Corrected fix:** Restore `26e08f319` in P1.29's notes as the commit the cited runs ran on (optionally adding that 919300571 is its current copy with the same code). Make that ledger edit in a docs commit rather than in 974dadd04.
-
-### PROPS-4 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `CMakeLists.txt:472`
-- **Quote:** A translatable_strings_lupdate target runs qt_add_lupdate over wiredpanda and wiredpanda_lib with update_translations' options
-- **Problem:** 5cb743366's message says the target extracts from wiredpanda and wiredpanda_lib. The P1.17a fixup folded into that same commit changed the code to collect every source target with qt_collect_translation_source_targets, deferred to the end of the top-level directory. The plan's §3.13 says naming wiredpanda and wiredpanda_lib alone would be wrong. The commit message still describes the code the fixup replaced.
-- **Evidence:** `git show 5cb743366` message, first paragraph. The same commit's CMakeLists.txt:472-482 has `qt_collect_translation_source_targets(source_targets)` / `qt_add_lupdate(SOURCE_TARGETS ${source_targets} ...)` / `cmake_language(DEFER DIRECTORY "${PROJECT_SOURCE_DIR}" CALL add_translatable_strings_lupdate)`. LEDGER_01_characterization.md:41 (P1.17a): 'A fixup of P1.17's commit collects the source targets as qt_add_translations does'. `git merge-base --is-ancestor 5cb743366 05-semantics` succeeds, so the message is unchanged at the tip.
-- **Fix:** On the next restack, reword 5cb743366 to say the target collects every translation source target at the end of the top-level directory, as qt_add_translations does for update_translations.
-- **Verifier:** `git show 5cb743366 --format=%B` opens with 'A translatable_strings_lupdate target runs qt_add_lupdate over wiredpanda and wiredpanda_lib with update_translations' options'. The same commit's CMakeLists.txt diff defines add_translatable_strings_lupdate() with `qt_collect_translation_source_targets(source_targets)` / `qt_add_lupdate(SOURCE_TARGETS ${source_targets} ...)`, deferred with `cmake_language(DEFER DIRECTORY "${PROJECT_SOURCE_DIR}" CALL ...)`. So the message describes the version that the P1.17a fixup replaced. LEDGER_01:41 records that the fixup was folded into this commit, and PLAN_01 §3.13 says naming wiredpanda and wiredpanda_lib alone would miss strings. The same paragraph also says the target writes 'build/translatable_strings.ts', when it writes ${CMAKE_BINARY_DIR}/translatable_strings.ts. Its second paragraph repeats the stale 'as does every check before a slice is finished' claim. `git merge-base --is-ancestor 5cb743366 05-semantics` succeeds, so the message is unchanged at the tip.
-- **Corrected fix:** On the next restack, reword 5cb743366's message. The target collects every translation source target at the end of the top-level directory, as qt_add_translations does for update_translations, and writes translatable_strings.ts into the build directory. One CI job builds it before the suite; a local change to strings builds it in the same commit.
-
 ### SIM-5 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `Tests/Integration/TestSimulationTraceSnapshot.cpp:0`, commit `2e15b068c`
@@ -134,28 +79,6 @@ Findings from `.claude/REVIEW_01_characterization.md` that are still open. Fixed
 - **Fix:** Correct P1.19's note, and the record of the commit message, to name the real basis for each of the seven. Decide for the orphaned, empty-label, mismatched-label and case-sensitive Rx cases whether master's Unknown is a defect for plan 2 (the master tests documented Inactive) or a reading plan 5 changes, and give that decision a row.
 - **Verifier:** The quotes are exact: 01:.claude/LEDGER_01_characterization.md:43 says "seven wrong tests in `TestSimulation`, whose own comments say Unknown", and 0341f5bde's message says "as their comments say". On master (00-plans, and the `-` lines of `git show 0341f5bde -- Tests/Integration/TestSimulation.cpp`): testWirelessTxUnconnectedInput says "propagates Unknown ... (Unknown → false)", testUnconnectedRequiredInputGraceful says "receives Status::Unknown → inputStatus returns false", and testDanglingConnectionGraceful says "logic is unknown → LED input stays inactive". So three of the seven do mention Unknown. The reviewer counts Dangling among those that say the opposite, so "at least five" is overstated: the false basis covers four. testWirelessOrphanedRx says "should output its default (Inactive) status" and testWirelessEmptyLabelIgnored "LED stays inactive"; testWirelessLabelMismatchIsolation and testWirelessLabelCaseSensitive state no level. The proposed fix's second half is also wrong. The 'wrong test' classification itself holds: 05:.claude/PLAN_05_semantics.md:148/758/942 specifies that an Rx with no Tx (and an Rx or Tx with an empty label) reads Unknown, so master's Unknown is the specified reading, not a plan-2 defect. The 'Inactive' in master's comments described the old bool reader, which mapped Unknown to false. The defect is only the stated evidence.
 - **Corrected fix:** Reword P1.19's note, and 0341f5bde's message at the next rewrite of plan 1's branch, to give the real basis. Three of the seven comments already said the LED reads Unknown (read as false by the old bool reader). For the four Rx cases (no Tx, empty, mismatched or differently cased label), nothing drives the Rx, and the spec reads that as Unknown (plan 5 §2.2), so master's Unknown is correct and the old 'Inactive'/'false' expectation was an artifact of the bool reader. No plan-2 row is needed.
-
-### DOCS-4 (partly; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_01_characterization.md:53`, commit `974dadd04`
-- **Quote:** At `919300571`, whose code the branch's tip keeps, Build (run 40094865188), Sanitizers (40094865151), Lint (40094865160) and API docs (40094865141) are green
-- **Problem:** The CI runs ran on 26e08f319, not on 919300571. The log (line 206) still says "slice 5 is green on CI at `26e08f319`", so the row and the log disagree. The restack rule says "a CI run ... keep their hash", yet this row's CI-run hash was re-mapped, and the edit sits inside a code commit (974dadd04, the feat(simulation) commit, which changes this ledger line). "Whose code the branch's tip keeps" is also false: 974dadd04, d3491cfde, b9af5e0df and 8651e562a change code after it.
-- **Evidence:** `git show 974dadd04 -- .claude` shows `-At \`26e08f319\`` and `+At \`919300571\``. Running `git diff --stat 26e08f319 919300571 -- . ':!.claude'` gives no output, so the two differ only in docs. `git for-each-ref --contains 26e08f319` returns nothing. Ledger line 206: "P1.29 done: slice 5 is green on CI at `26e08f319`".
-- **At the tip:** Unchanged at 05-semantics.
-- **Fix:** Restore `26e08f319` in P1.29, as the CI-run rule requires, with "(code identical to 919300571)". Drop "whose code the branch's tip keeps". Keep ledger edits out of feat commits.
-- **Verifier:** The core facts are right:
-  - `git show 974dadd04 -- .claude` changes P1.29 from `26e08f319` to `919300571`.
-  - The non-.claude diff between those two commits is empty.
-  - 26e08f319 is on no ref.
-  - Log line 206 still says "slice 5 is green on CI at `26e08f319`", so the row and the log disagree.
-  - "Whose code the branch's tip keeps" is no longer true, since 974dadd04, d3491cfde, b9af5e0df and 8651e562a change code after it.
-
-  Two points are overstated:
-  - The restack rule does not plainly require keeping 26e08f319. It also says a citation of a replaced copy is re-mapped "where ... the copy's code is the current commit's", which applies here because the code is identical. What "keep their hash" protects is the CI run (the run ids, which are kept).
-  - The edit sits in the feat commit only because 919300571 cannot name its own hash, and 974dadd04 is the next commit that touches the ledger. Ledger edits do not need to be kept out of feat commits as a general rule.
-
-  The proper fix is to make the row and log line 206 cite the same hash. Either keep `26e08f319` in both with "(code identical to `919300571`)", or re-map both. Drop "whose code the branch's tip keeps". Carry the re-map in the next docs commit that touches the ledger (c1098e073) rather than in 974dadd04.
-- **Corrected fix:** Make P1.29's row and log line 206 cite the same commit, for example `26e08f319` (code identical to `919300571`) in both. Drop "whose code the branch's tip keeps". Move the hash edit out of 974dadd04 into c1098e073, the next docs commit that touches the ledger.
 
 ### DOCS-8 (partly; low; doc; at the tip: live)
 
@@ -209,7 +132,7 @@ Findings from `.claude/REVIEW_01_characterization.md` that are still open. Fixed
 ## Waiting on
 
 - **Restack of 02 to 05 onto the new 01 tip.** The attempt was aborted, and every ref was restored. Plans 2 to 4 still sit on the old tip `c9a2fd79a`.
-- **History rewrites.** HIST-2, HIST-3, PERF-9, PROPS-4 and SIM-5 each rewrite 01 and every later hash, so they wait for the restack and the 2026-12-10 remap.
+- **History rewrites.** SIM-5 rewrites 01 and every later hash, so it waits for the restack and the 2026-12-10 remap.
 - **Verification.** The full suite, the CI runs, and the baseline rows for plans 2 to 4 have not run. The targeted classes pass in the debug build.
 - **Decision:** SIM-3, whether master's Unknown is a plan 2 defect or a reading that plan 5 changes.
 - **Design choices to confirm:** SIM-1 (reset-style pins held inactive and asserted once in 16 steps), SIM-2 (the walk drives Clock elements), PROPS-2 (the strings golden reads `WIREDPANDA_REQUIRE_STRINGS_CATALOG`).
