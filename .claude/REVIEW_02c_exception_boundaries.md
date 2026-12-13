@@ -1,26 +1,14 @@
-# Review of `02c-exception-boundaries`
+# Review of `02c-exception-boundaries`: open findings
 
-A workflow review (run `wf_0a2d1bca-c33`): one reviewer per area, each finding then checked by an adversarial verifier that tried to refute it. Read-only and static: no builds or test runs. "At the tip" is the finding's state at `05-semantics`.
+Findings from `.claude/REVIEW_02c_exception_boundaries.md` that are still open. Superseded findings are removed. The full review is in git history.
+
+No disposition record exists for this review, so the remaining findings are open as far as this file shows. Their "at the tip" labels describe the branch at review time.
 
 ## Summary
 
-- Findings: 57; confirmed 50, partly 6, needs a run 1, refuted 0, not verified 0.
-- Of the confirmed, partly and needs-run findings, at the tip: live 56, superseded 1.
+- 56 of 57 findings are open. Removed: 1 superseded (ELEMENTS-5).
 
-| Unit | Findings | Confirmed | Partly | Needs a run | Refuted | Not verified |
-|---|---|---|---|---|---|---|
-| INVENTORY | 6 | 5 | 1 | 0 | 0 | 0 |
-| ESCAPES | 4 | 4 | 0 | 0 | 0 | 0 |
-| UIREPORT | 11 | 10 | 1 | 0 | 0 | 0 |
-| ELEMENTS | 5 | 5 | 0 | 0 | 0 | 0 |
-| COMMANDS | 7 | 7 | 0 | 0 | 0 | 0 |
-| IC | 7 | 3 | 3 | 1 | 0 | 0 |
-| HIST | 8 | 8 | 0 | 0 | 0 | 0 |
-| PLAN | 9 | 8 | 1 | 0 | 0 | 0 |
-
-## Findings
-
-Ordered by verdict (confirmed, partly, needs a run; refuted last), then severity.
+## Open findings
 
 ### COMMANDS-1 (confirmed; high; escape; at the tip: live)
 
@@ -516,25 +504,6 @@ Ordered by verdict (confirmed, partly, needs a run; refuted last), then severity
 - **Fix:** In handleCreateElement and handleMorphElement, check `ElementFactory::hasCreator(type)` alongside Unknown, so the handler checks a request's type itself as ElementFactory.cpp's comment says. Rewrite the comment to name that check (and the schema) as what keeps the factory's assertion unreachable.
 - **Verifier:** The quote is exact (ElementHandler.cpp:251-253 at 02c-exception-boundaries). Both of the comment's claims are false after 0bf9a04d2. First, buildElement (ElementFactory.cpp:113-126) no longer has an Unknown branch; it has only a no-creator branch with Q_ASSERT_X followed by a throw. Its pre-0bf9a04d2 version had both throws. Second, textToType (ElementFactory.cpp:13-22) maps 'JKLatch' to ElementType::JKLatch (Enums.h:59), which has no creator. handleCreateElement (:239-243) and handleMorphElement (:974-978) reject only Unknown. In release, the create path's catch at :256 handles it. The morph path, through tryCommand, pushes MorphCommand, whose redo() (Commands.cpp:1154) calls buildElement(m_newType) outside any try. That makes a throw through QUndoStack::push, or an assertion in debug. What keeps it out in production is the schema enum (schema-mcp.json definitions.ElementType has no JKLatch) and MCPProcessor's validation, not the handler. Direct handler calls, as in TestElementHandler, bypass it. At 05-semantics the comment is at ElementHandler.cpp:300 and the checks at :288-292 still test only Unknown.
 
-### ELEMENTS-5 (confirmed; low; test; at the tip: superseded)
-
-- **Where:** `Tests/Unit/Elements/TestAudioBox.cpp:341`
-- **Quote:** auto *player = audioBox.findChild<QMediaPlayer *>();
-      if (player) {
-          QCOMPARE(player->source(), QUrl(QString("qrc") + AudioBox::kDefaultAudioPath));
-      }
-- **Problem:** Nothing in CI exercises the half of EB.3 that plays a sound once its file is back (AudioBox::startAudio()'s `setAudio(m_failedAudioPath)`, AudioBox.cpp:123-126). On a machine without an audio output device the box builds no QMediaPlayer, play() never calls startAudio(), and both player checks are skipped. The rest of the test checks reportFailedFiles(), which re-reads the file's readability itself. So deleting startAudio()'s re-set still passes the suite on device-less CI jobs. The ledger confirms such jobs exist: EB.3's test failed on CI 'with no output device' and was made conditional in the fold. setHasOutputDeviceForTesting() can only turn the device off: m_player is created only in the constructor.
-- **Evidence:** At 02c-exception-boundaries:
-  - AudioBox.cpp:54-57: `if (m_hasOutputDevice) { m_player = new QMediaPlayer(this); ... }`.
-  - AudioOutputElement.cpp play(): `if (m_hasOutputDevice) { startAudio(); }`.
-  - TestAudioBox.cpp's new test guards both source checks with `if (player)`.
-  - LEDGER EB.3's log line of 2026-10-29: 'CI at 9559fa4fa and 0fcfae66d: EB.3's test failed with no output device ... fixed and folded'.
-  - AudioOutputElement.h:93: `void setHasOutputDeviceForTesting(bool has) { m_hasOutputDevice = has; }`.
-  Run to settle it: delete AudioBox.cpp:123-126 and run `./build/test_wiredpanda TestAudioBox` on a machine without a default audio output (as CI's jobs); it passes.
-- **At the tip:** 78a966958 (refactor(audio): one application service plays the audio elements) moved playback to an AudioService. 05-semantics's TestAudioBox.cpp:257 defers to TestAudioService::testAnAudioBoxPlaysItsFileOrTheBuiltInSound().
-- **Fix:** Check the fallback and the file's return without a device: keep the resolved source in AudioBox (for example a `playedSource()` accessor that setAudio() sets whether or not a player exists) and assert it switches from the built-in sound to the file after play(). Or construct the player behind a seam the test can enable.
-- **Verifier:** Re-read at 02c-exception-boundaries. The quote is at TestAudioBox.cpp:342-345 (the comment is at :341). AudioBox.cpp:54-57 creates m_player only when m_hasOutputDevice is set. That flag comes from a process-wide static (AudioOutputElement.cpp:20-21). play() (AudioOutputElement.cpp:68-81) calls startAudio() only when there is a device, and both `if (player)` checks are skipped without one. The reports at :335 and :356 pass either way: AudioBox::reportFailedFiles (:155-167) re-checks QFileInfo(m_failedAudioPath).isReadable() itself. EB.3's own ledger row says CI at 9559fa4fa 'failed the box's test on every job ... with no output device, which CI's runners have'. So no CI job takes the player branch, and deleting AudioBox.cpp:123-126 passes on CI. It fails only on a local machine with a device, where the ledger says the test was shown to fail. At the tip it is superseded: 78a966958 (an ancestor of 05-semantics) moved playback to AudioService. TestAudioBox.cpp:257 defers to TestAudioService::testAnAudioBoxPlaysItsFileOrTheBuiltInSound (TestAudioService.cpp:164-189), which compares AudioService::instance().playback(...)->source without a player and switches back to the file once it returns.
-
 ### ESCAPES-3 (confirmed; low; inventory; at the tip: live)
 
 - **Where:** `App/Scene/Scene.cpp:696`
@@ -940,121 +909,3 @@ Ordered by verdict (confirmed, partly, needs a run; refuted last), then severity
 - **Fix:** On Windows, also remove the sibling record (the file name with its '$R' prefix replaced by '$I') after a successful rename. If that is not wanted, correct the comment to say the record is left behind.
 - **Verifier:** The quote at Commands.cpp:1680-1681 is exact, and 56422bb72's message limits the record handling to freedesktop.org's trash. Qt's Windows implementation (qfilesystemengine_win.cpp:827-839, :1858 in 6.9.3) does return the recycled item's own path. The claim that the $I record sits beside the $R file in $Recycle.Bin\<SID>, and that renaming $R away leaves the Recycle Bin listing an item that cannot be restored, rests on undocumented Windows behaviour. It cannot be checked on this Linux machine. Run on Windows: remove an IC file from the palette, undo, list C:\$Recycle.Bin\<SID> with hidden and system files shown, and open the Recycle Bin to see whether a ghost entry remains. Tip: forgetTrashRecord at 05-semantics is unchanged.
 - **Corrected fix:** Do not derive and delete a '$I' sibling: the layout is undocumented, and deleting files in $Recycle.Bin by name is fragile. If the Windows run confirms a leftover record, correct the comment to say Windows' (and macOS's) record is left behind, and drop the claim that taking the file back cannot reach it.
-
-## Coverage
-
-What each reviewer read and checked, in its own words.
-
-### INVENTORY
-
-Exported 02c-exception-boundaries to /tmp/claude-1000/s/255042384893/scratchpad/eb-review/INVENTORY/tree. `python3 Scripts/check_exception_inventory.py` passes there (exit 0: "124 throw, 53 catch, 94 guardedSlot"). It also passes at 05-semantics, where the script is byte-identical. pylint 10.00/10, ruff check and ruff format, pyrefly (0 errors), vulture and actionlint are all clean on the script and the workflow.
-
-  I ran 15 mutations on a copy, using /tmp/claude-1000/s/255042384893/scratchpad/eb-review/INVENTORY/mut.sh (log in mut.log).
-
-  Caught (exit 1, right file:line):
-  - removed row
-  - bogus row
-  - throw inside a lambda
-  - multi-line `throw` / `PANDACEPTION(` (both lines)
-  - a site in a header
-  - a renamed file
-  - a catch row put in the throw table
-  - a throw on a `#define` continuation line
-
-  Correctly ignored: throws and catches inside `//`, `/* */`, string and raw-string literals.
-
-  Missed (exit 0):
-  - `std::rethrow_exception`
-  - `catch` split from its `(`
-  - `guardedSlot<T>(`
-  - a `.hpp` file
-  - duplicate rows
-
-  Wrong line: `u' '` shifts every later site in the file up by one line.
-
-  Workflow: path filters cover App/**, MCP/Server/**, the inventory, the script and the workflow. Its triggers (push except master/wasm, PRs to master, fork-PR guard) match build.yml and lint.yml. build.yml and sanitizers.yml list it in their ignore lists, as the ledger says.
-
-  Row verification:
-  - For all 271 rows I matched the row's function name against the function enclosing its line (rows.py). They all agree; I checked the header-defined ones (BaseHandler.h:59/62, Application.h:137/141, DragDropPayload.cpp:43) by hand.
-  - I resolved every backticked `file:line` / `:line` reference inside the rows and the Entry paths table to the line it names (xref.py, refs.py).
-  - I verified about 30 rows' paths and classes against their callers: removeICFile, saveToTxt, exportToWaveFormFile, renderToPdf/Image, DolphinFile save/load, DolphinExporter::exportToPdf, autosave/flushPendingAutosave (test-only), copyToDir, createVersionedBackup, migrateFile, WorkSpace::save/load (migration save), ElementFactory::buildElement (Q_ASSERT then throw), the ArduinoCodeGen rows, every rethrow's catch, the catch rows of MCPProcessor, MCPValidator, BaseHandler, ElementHandler, ICHandler, BeWavedDolphin, ICLoader, Serialization, ClipboardManager and WorkspaceManager, and every guardedSlot row's enclosing function.
-  - I recounted the base (141c90949) with the script: 135/42/83, with 123 PANDACEPTIONs.
-
-  Not checked: runtime behaviour (no builds or tests). Escape and bug analysis beyond the inventory's own claims is left to the other units. I did trace every caller of Scene::throwCommandFailure and found each one covered by a guardedSlot, the MCP processor's catch or WorkSpace::save's guarded callers, so the missing rows are a completeness gap, not a live escape.
-
-### ESCAPES
-
-Listed all 180 grep hits for `\bthrow\b|PANDACEPTION` in App/ and MCP/Server at 02c-exception-boundaries (scratch: /tmp/claude-1000/s/255042384893/scratchpad/eb-review/ESCAPES/throws.txt) and read the inventory, plan and ledger so as not to repeat what they record. Traced each throwing family to the frames Qt calls:
-  - Serialization readers, readPreamble/readPandaHeader, GraphicElementSerializer, IC::load, ICLoader loadFile/loadFileDirectly/deserializeAndLoad/renderPreview, ICRegistry (all of it), and Workspace save/load/autosave/autosaveOnTimer/saveChildICBlob/loadFromBlob/flushPendingAutosave (no callers in App).
-  - WorkspaceManager open, save, close, autosave restore, eventFilter, openICInTab and onBlobRenamed; Main.cpp's GUI path.
-  - Every undo()/redo()/mergeWith() in Commands.cpp: Add, Delete, Update, Morph, ChangePortSize, Split, SetProperty, Toggle, Register/Remove/Rename/UpdateBlob, RemoveICFile.
-  - Scene receiveCommand/pushCommand/undo/redo/keepCommandFailure, the context menu, the drop handlers and the eventFilter; ClipboardManager copy, cut, paste, duplicate and cloneDrag; SceneDropHandler; ElementContextMenu; ElementEditor's slots (blob rename, port sizes, pictures, audio); ElementPalette.
-  - Every MainWindow connect(), the Examples/Exercises/Tours menus, MainWindow::event, closeEvent and onCurrentTabChanged; SceneUiBinder's connections; every ICController slot.
-  - BeWavedDolphin's slots, closeEvent and checkSave, and its connections to its undo stack.
-  - MCPProcessor's dispatch and catches, BaseHandler, and the MCP handlers' pushCommand/undo/redo and createEmbeddedIC uses.
-  - Application::guardedSlot and notify, every destructor in App/ and MCP/Server, noexcept uses, QtConcurrent and threads (none), and ElementFactory::buildElement's assertion against MCP's schema enum.
-
-  I ran Scripts/check_exception_inventory.py on an exported tree (exit 0, 124/53/94). Status at the tip was checked by `git show 05-semantics:<path>` for every cited function.
-
-  Not checked:
-  - Qt's own QUndoStack::push() source was not read. That a throw from redo() leaks the command and ends the process on macOS rests on the ledger's EB.4, EB.15 and P2.16 statements.
-  - No build or run was done. Each finding gives the exact run that would confirm it.
-  - UpdateCommand's constructor reload (BUILD, nodes only, own bytes) and the second live read in loadItems() after the copy read were judged unreachable and not reported.
-
-### UIREPORT
-
-Read all eight commits in full (bebdce8a8, bf1882f9a, 9d6a07ed5, d698a8220, 2ad7347eb, c5d900fd9, 7a447a30b, 2cf0ed98a), including the code and test hunks. At 02c-exception-boundaries I read these files: WorkspaceManager.cpp/.h, Workspace.cpp/.h, SceneDropHandler.cpp, the drag and drop handlers in Scene.cpp, the relays in SceneUiBinder.cpp, and the relevant parts of MainWindow.cpp (constructor, Examples menu, setupConnections, connectSceneAction, openRecentFile/createRecentFileActions, loadPandaFile/openICInTab). I also read Application.h/.cpp (guardedSlot, handleException, notify), Main.cpp's open paths, MCP FileHandler::handleLoadCircuit, ICController's slot guards, ICRegistry::initEmbeddedIC, UpdateBlobCommand, Scene::receiveCommand/pushCommand/throwCommandFailure, ElementFactory::buildElement and ElementMetadataRegistry, Serialization::createVersionedBackup, and the stream-error messages.
-
-  Tests read: the new slots in TestMainWindowGui, TestWorkspaceUnit::testAutosaveTimerReportsAFailureOnceAndTriesAgain, TestScene's paste and drop tests, TestSceneDropHandler, and TestICInline's renames. I also read the plan, the ledger and EXCEPTION_INVENTORY.md.
-
-  I exported the branch to /tmp/claude-1000/s/255042384893/scratchpad/eb-review/UIREPORT/tree and ran Scripts/check_exception_inventory.py there. It passed ("124 throw, 53 catch, 94 guardedSlot", exit 0), so finding 7 is a gap in the script's search, not a failing check.
-
-  The tab-selection claim was checked against Qt 6.9.3's qtabbar.cpp (QTabBar::removeTab, default SelectRightTab), and the trigger-on-hidden-action question against qaction.cpp. Every finding was checked against 05-semantics.
-
-  Not run, as the task forbids builds and tests: the behavioural findings are from reading. Each fix states the test that would show it. Out of scope or already recorded and not re-reported: the ledger's EB.7 design (report once, then log), the WASM paths beyond reading, and migration-backup refusals. My unit's commits add or remove no tr() string, so the translatable-strings golden needs no change for them.
-
-### ELEMENTS
-
-I read all of fd0f37f44, b9067548a and 0bf9a04d2, including their tests and golden changes. At 02c-exception-boundaries I read AudioBox.{h,cpp}, AudioOutputElement.cpp, ElementFactory.cpp, ElementMetadata.{h,cpp}, GraphicElement.{h,cpp} (only the parts the branch changed), SerializationContext.h, Serialization::deserialize() and readPandaHeader(), Enums.cpp's ElementType stream operators, DragDropPayload.cpp, SceneDropHandler.cpp, the branch's diff of Scene.{h,cpp}, InlineLabelEditor::commit(), ElementContextMenu.cpp, ElementEditor::audioBox() and contextMenu(), and in Commands.cpp the parts for UpdateCommand, MorphCommand, AddItemsCommand, DeleteItemsCommand, abandon(), drop() and copiesOf(). On the MCP side I read MCPProcessor::processCommand() and its schema gate, MCPValidator::validateCommand(), schema-mcp.json's ElementType enum, and in ElementHandler.cpp the create, set_element_properties, toggle_truth_table_output and morph handlers, plus every push and catch in MCP/Server/Handlers. I read the tests the unit commits changed (TestAudioBox, TestCommands, TestWorkspace, TestElementEditor, TestElementFactory, TestElementContextMenu, TestSerialization, TestSceneDropHandler), the TestElementHandler/TestScene/TestCommands drop tests from ad84b9d72, and the fuzz harnesses that call buildElement (FuzzOldFormat, FuzzUndo, FuzzStructured, FuzzICBlob, FuzzCodeGen).
-
-  Assertion reachability: I traced every caller of buildElement(), metadata() and its wrappers, hasCreator() and hasMetadata(). Every type that has metadata also has a creator: grep finds 35 registerMetadata and 36 registerCreator matches, and no file has the first without the second. Streams (files of every version, clipboard, IC blobs) go through deserialize()'s hasCreator() check, and drags through readDragDropPayload()'s hasMetadata() check. MCP requests are gated by the schema enum, which leaves out JKLatch. The palette, context menu and fuzz harnesses use constant types.
-
-  Other checks:
-  - The AudioBox fallback through UpdateCommand and MorphCommand undo, the editor's refusal, and the file-open report.
-  - The palette add path and the MainWindow no-tab delete.
-  - The inventory script run on an exported copy: exit 0, 124 throw, 53 catch, 94 guardedSlot. I also cross-checked the inventory's same-file "as `:N`" references.
-  - Every finding checked against 05-semantics.
-
-  Not checked: nothing was built or run. A run of TestElementHandler::testSetElementPropertiesAnswersAPushThatDropsWithAnError with `QCOMPARE(ic->label(), oldLabel)` added would settle finding 1 empirically. ElementType truncation is argued from the C++20 conversion rules, not run. The Copy/Cut/Delete text matching on KDE-style automatic accelerators was not investigated.
-
-### COMMANDS
-
-Read in full: cd39f1012, c32f50630 and ad84b9d72 (every hunk, saved to /tmp/claude-1000/s/255042384893/scratchpad/eb-review/COMMANDS/*.diff); App/Scene/Commands.{h,cpp} and the push/undo/redo/keepCommandFailure part of Scene.{h,cpp} at 02c-exception-boundaries; the TestCommands hunks from fd0f37f44, f027faf0f, cd39f1012, c32f50630, ad84b9d72 and 42a47ad28, plus the TestScene and TestElementHandler tests ad84b9d72 adds. Checked every QUndoCommand subclass's constructor, undo() and redo() for what can throw. Checked every push caller: receiveCommand/pushCommand sites, the macros (ClipboardManager, ICRegistry::createEmbeddedIC, WorkSpace::removeEmbeddedIC, PropertyShortcutHandler, ElementEditor, the MCP wireless macro), ICController::runAsOneStep's group, and the RegisterBlobCommand callers. Checked QUndoStack's push/undo/redo/beginMacro/endMacro/setIndex and QUndoCommand::undo/redo against the local Qt 6.9.3 source (~/Qt/6.9.3/Src/qtbase/src/gui/util/qundostack.cpp). The 6.12.0 install has no sources, so I assumed 6.12 behaves the same. Also read the ledger, the plan, and EXCEPTION_INVENTORY.md's rows for Commands.cpp, Scene.cpp, Serialization.cpp and ICRegistry.cpp. Ran Scripts/check_exception_inventory.py on an exported 02c tree: clean (124 throw, 53 catch, 94 guardedSlot). Checked status at 05-semantics by reading the same functions there. Not checked: no build and no test run. The claim in COMMANDS-1 that a garbage file throws relies on reading readPandaHeader (an input under 16 bytes without the magic throws "Invalid file format."); a run would confirm the macOS terminate. The ledger already records that the parent stays when a macro child gives up, so I did not report that on its own; COMMANDS-5 reports only its assertion consequence.
-
-### IC
-
-I read all of 56422bb72, f027faf0f and 42a47ad28, including the tests and the inventory hunk. At 02c-exception-boundaries I read these files: App/Element/IC.cpp (load/save/loadFile/adoptLoadedCircuit/preview), ICLoader.cpp in full, App/Scene/ICRegistry.cpp in full, App/UI/TrashButton.cpp, ICDropZone.cpp, ICController.cpp (removeICFile and the guarded slots), the RemoveICFileCommand and DeleteItemsCommand code in Commands.cpp along with CommandUtils (abandon/drop/loadItems/copiesOf), Scene::receiveCommand/undo/redo/keepCommandFailure, Scene::itemChange's watchFile, the MainWindow wiring of the trash button, DragDropPayload.cpp, ClipboardManager copy/paste, SceneDropHandler clone drop, WorkSpace::save's copy step and autosave, Serialization::copyPandaFile, readBoundedMetadata/readBoundedBlobMap and ElementAppearance::reportFailedPicture. I also read the branch diffs of TestICController, TestIC, TestTrashButton and TestICDropZone, and the TestCommands tests added by f027faf0f and 42a47ad28. I checked Qt 6.9.3's own sources (qundostack.cpp's obsolete handling; moveFileToTrash on unix and windows; QFile::moveToTrash docs) under /home/torres/Qt/6.9.3/Src. I ran Scripts/check_exception_inventory.py on an exported tree: "The inventory holds every site: 124 throw, 53 catch, 94 guardedSlot", exit 0. The rows for ICLoader.cpp:150/226/237/244/328/337/406/530, IC.cpp:158 and ICController.cpp:168 match the sources. I made a static count of the IC fixture's nested references with a scratch Python script (approximate). Each finding was checked against 05-semantics. Not reviewed: the ledger's records of what is already known (the child command that gives up while its parent RemoveICFileCommand stays is recorded under EB.5, so not re-reported), and TestICInline, which the branch does not touch. Not done: no build or test run. The Windows Recycle Bin behaviour (IC-6) and the memory figures (IC-4) need runs on the target platform to measure, and those runs are named in each finding.
-
-### HIST
-
-Read the full diff and message of all 18 code commits (fd0f37f44, 56422bb72, f027faf0f, cd39f1012, c32f50630, bebdce8a8, bf1882f9a, 9d6a07ed5, b9067548a, d698a8220, 2ad7347eb, c5d900fd9, ad84b9d72, 7a447a30b, 2cf0ed98a, 0bf9a04d2, f780a8620, 42a47ad28) and checked each message against its diff, the tr() golden edits (fd0f37f44, 56422bb72, cd39f1012, 0bf9a04d2 all update strings.txt; no other commit adds or removes tr()), test registrations (no commit adds a QTest class, only slots in existing classes), includes at the commits that add new uses, and the added comments for history and IDs. Exported every one of the 58 commits' App/, MCP/Server/ and inventory into scratch trees and ran the branch's own Scripts/check_exception_inventory.py on each one (outputs are in /tmp/claude-1000/s/255042384893/scratchpad/eb-review/HIST/trees/<hash>.out). I also ran it on 05-semantics, where it passes. Diffed the check output between neighbouring commits to tell inconsistencies from the rebase apart from what each commit itself did. Checked every hash in the ledger, plan, inventory and commit messages for ancestry and subject. Checked the ledger's CI-run citations against GitHub with `gh run view <id> --json headSha` (read-only). Checked the inventory's prose line references for entry paths against the tip's sources. Ruled out: an MCP request reaching ElementFactory's new Q_ASSERT with JKLatch, because schema-mcp.json's ElementType enum leaves it out. Ruled out: m_parentWorkspace dangling after 2ad7347eb, because it is a QPointer and checked first. Ruled out: TestMainWindowGui needing the clipboard RESOURCE_LOCK, because GUI tests run in sequence after all others. Found no direct undo-stack push, undo or redo that bypasses Scene, apart from BeWavedDolphin's, which the ledger records. Not checked: anything only a build or test run could settle, such as whether the Examples entry of bebdce8a8's test runs at all. That test skips the Examples case silently when the test environment has no Examples folder; settling it needs `./build/test_wiredpanda TestMainWindowGui testOpeningAFileThatDoesNotReadFromEachEntryReportsIt` with a check that menuExamples has actions. Also not done: a full re-trace of escapes, which belongs to the other units.
-
-### PLAN
-
-I read all of PLAN_02c_exception_boundaries.md and LEDGER_02c_exception_boundaries.md at 02c-exception-boundaries, plus the 02c row and note in RENDERING_BASELINE.md, the CLAUDE.md diff 02b-qt-ceiling..02c-exception-boundaries, PLAN_rules.md §1-§3, and the inventory's header and entry-path table. I also listed all 58 commits of 02b-qt-ceiling..02c-exception-boundaries (the task says 57; `git rev-list --count` gives 58).
-
-  Hashes: every hash in the ledger was checked for existence, ancestry (`git merge-base --is-ancestor`) and subject. All row Commits are ancestors and their subjects match. Every CI run ID the ledger cites, plus the three Windows job IDs EB.15 cites, was resolved with `gh run view` / `gh api .../actions/jobs` to its head SHA. Also compared author and commit dates and trees of the cited copies against their on-branch copies.
-
-  Counts: recounted with the branch's own `source_sites()` (imported from Scripts/check_exception_inventory.py) on exported trees of 02c-exception-boundaries, 02b-qt-ceiling, 141c90949 and 77b993645. At the tip the check passes: 124 throw, 53 catch, 94 guardedSlot. The base gives 135 throw (123 PANDACEPTION, 11 rethrows, 1 runtime_error), 42 catch and 83 guardedSlot. The inventory's change arithmetic (135-10+1-3+1=124; 42+8+1+1+1=53; 82+11=93) checks out.
-
-  Inventory check over history: ran it on every commit from f780a8620 to the tip, using exported App/, MCP/Server/, the script and the inventory.
-
-  Checked against the code: ledger claims for status changes, decisions EB.D2-D7, named functions, test classes and test names, the Undo/Redo wiring, receiveCommand/pushCommand, the macro sites, the workflow triggers, and the Build ignore list. Each CLAUDE.md addition was checked for placement and truth.
-
-  Not checked:
-  - Runtime claims in the ledger: suite results, "shown to fail" mutation runs, fuzz rounds, timing numbers.
-  - Whether the rendering-baseline numbers are reproducible.
-  - That the tool runs (ruff, pylint, actionlint) were clean.
-  - Approximate counts ("about 49 push sites", "some 20 entries") were only roughly reproduced (about 45 call lines in 12 App files).
-
-  No builds or tests were run.
