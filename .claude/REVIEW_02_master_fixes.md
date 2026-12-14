@@ -4,8 +4,8 @@ Findings from `.claude/REVIEW_02_master_fixes.md` that are still open. Fixed, su
 
 ## Summary
 
-- 10 of 77 findings are open: FUZZ-1 to FUZZ-7 (fixed in code, awaiting a fuzz round), SCENE-UNDO-9 (fixed, no test), MCP-6 (partly: the Windows reader is unbounded), DOCS-2 (waiting on CI runs).
-- Removed (67): fixed on this branch or a later one, superseded, or refuted. On 2026-12-14, DOCS-6 and DOCS-10 were checked against the code and the plans and removed (see "Closed on 2026-12-14").
+- 9 of 77 findings are open: FUZZ-1 to FUZZ-7 (fixed in code, awaiting a fuzz round), SCENE-UNDO-9 (fixed, no test), MCP-6 (partly: the Windows reader is unbounded).
+- Removed (68): fixed on this branch or a later one, superseded, or refuted. On 2026-12-14, DOCS-2, DOCS-6 and DOCS-10 were checked and removed (see "Closed on 2026-12-14").
 
 ## Open findings
 
@@ -35,14 +35,9 @@ Each fix was checked by reading the code on `02-master-fixes` and on `05-semanti
 - **Open:** on Windows, the reader posts each line with `enqueueLines({line})` and no limit (`MCPProcessor.cpp:155-157`), as on master. The review's fix asks for the same bound there.
 - **Decision needed:** whether to bound the Windows queue, and how (the reader waits, or the queue drops), since the Windows path cannot be run here.
 
-### DOCS-2 (waiting on CI runs)
-
-- **Where:** `.claude/LEDGER_02_master_fixes.md`, rows P2.97, P2.98 and P2.100 to P2.106.
-- **Status:** all of them are `doing`, as the review's fix asked. The header's rule makes a row `done` only when its tip is checked and CI is green with the runs named. P2.103 and P2.104 to P2.106 still carry no tip check on `02`.
-- **Open:** name the green Build, Sanitizers and API-docs runs on plan 2's tips, and add the missing tip checks. This needs a push and its CI runs, which are not yet done.
-
 ## Closed on 2026-12-14
 
+- **DOCS-2, rows left `doing` with no CI run named.** Rows P2.97, P2.98 and P2.100 to P2.106 are `done` in the ledger's commit `bd991bd7c` (plan 2), each naming the green Build, Sanitizers, API docs and Lint runs on the tested tip `a5d08c5fc` (2026-12-14). The plans' rules take CI as the tip check, and the tree that run tested differs from the branch's only in the probe assertion, which the runs compile but skip, a `LEDGER_01` log line, and the plan's §2.33 line.
 - **DOCS-6, later §2 fixes named by the plans that keep them.** Plan 2's §13 names §2.29, §2.32, §2.33 and §2.34 in the commit `ef7ceee25` (plan 2 on `02-master-fixes`). Plan 7's Depends-on now names §2.33 (the combinational fill's undo), in the `00-plans` commit `a4288dfb8`. Plan 4's Depends-on already covers plan 2's loader, registry, preview and IC-controller fixes it keeps, and §13 now names §2.32 and §2.34 for it, so no plan header needed more.
 - **DOCS-10, Set Length and Auto Crop have no undo step.** The defect has a row, AU.40 in `LEDGER_02_master_fixes.md`, added in `2dcdd1f07`. No plan in the stack owns the fix, so the defect itself is still unfixed; the finding was about the missing row.
 
@@ -51,4 +46,3 @@ Each fix was checked by reading the code on `02-master-fixes` and on `05-semanti
 - **FUZZ-1 to FUZZ-7:** fuzz rounds, one per harness.
 - **SCENE-UNDO-9:** the decision on a test (above).
 - **MCP-6:** the decision on the Windows queue bound (above).
-- **DOCS-2:** CI runs on plan 2's tips, after the push.
