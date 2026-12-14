@@ -68,7 +68,7 @@ jobs:
       run: sudo apt-get update && sudo apt-get install -y ninja-build
 
     - name: Setup ccache
-      uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # main
+      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # main
       with:
         key: wasm-${{ runner.os }}
 
