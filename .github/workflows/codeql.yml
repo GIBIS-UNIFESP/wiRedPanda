@@ -82,7 +82,7 @@ jobs:
 
     - name: ccache
       if: matrix.language == 'cpp'
-      uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # main
+      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # main
       with:
         key: codeql-${{ runner.os }}
 
@@ -152,7 +152,7 @@ jobs:
         modules: qtmultimedia qtimageformats
 
     - name: ccache
-      uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # main
+      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # main
       with:
         key: codeql-experimental-${{ runner.os }}
 
