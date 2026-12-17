@@ -16,6 +16,7 @@
 
 #include "App/Core/Enums.h"
 #include "App/Element/ElementFactory.h"
+#include "App/Element/ElementSerializer.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/Buzzer.h"
@@ -34,6 +35,7 @@
 #include "App/Element/GraphicElements/Or.h"
 #include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
+#include "App/Element/Parameters.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Commands.h"
@@ -1938,16 +1940,16 @@ void TestCommands::testUndoWithASnapshotThatDoesNotReadChangesNothing()
 
 void TestCommands::testUndoWithAParameterBlockThatDoesNotReadChangesNothing()
 {
-    // An update's undo whose snapshot cuts the second clock's own fields short: both elements' base records read, the
-    // trailer does not, so no element changes, not even the first clock's frequency, and the stack drops the command
+    // An update's undo whose snapshot cuts the second clock's parameter map short: both elements' base records read,
+    // the map does not, so no element changes, not even the first clock's frequency, and the stack drops the command
     using namespace TestCommandsHelpers;
     WorkSpace workspace;
     auto *scene = workspace.scene();
-    auto *first = ElementFactory::buildElement(ElementType::Clock);
-    auto *second = ElementFactory::buildElement(ElementType::Clock);
+    auto *first = new Clock();
+    auto *second = new Clock();
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{first, second}, scene));
-    first->setFrequency(2.0);
-    second->setFrequency(2.0);
+    first->setParam(ParamId::Frequency, 2.0);
+    second->setParam(ParamId::Frequency, 2.0);
 
     QByteArray oldData;
     {
@@ -1960,18 +1962,24 @@ void TestCommands::testUndoWithAParameterBlockThatDoesNotReadChangesNothing()
         QDataStream stream(&secondData, QIODevice::WriteOnly);
         second->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
     }
-    // The second element's save() is its base record, then its trailer map, which a clock writes last: keep the base
-    // and cut the map's last four bytes, inside its final value, so its count still fits the stream and the map stops
-    oldData.append(secondData.first(secondData.size() - 4));
+    QByteArray parameters;
+    {
+        QDataStream stream(&parameters, QIODevice::WriteOnly);
+        ElementSerializer::saveParameters(*second, stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    }
+    // The second element's save() is its base record, then its parameter map: keep the base, and cut the map's last
+    // four bytes, inside its final value, so its count still fits the stream and the map stops reading
+    oldData.append(secondData.first(secondData.size() - parameters.size()));
+    oldData.append(parameters.first(parameters.size() - 4));
 
-    first->setFrequency(5.0);
-    second->setFrequency(5.0);
+    first->setParam(ParamId::Frequency, 5.0);
+    second->setParam(ParamId::Frequency, 5.0);
     scene->receiveCommand(new UpdateCommand({first, second}, oldData, scene));
     const int count = scene->undoStack()->count();
 
     QVERIFY(!failure([scene] { scene->undo(); }).isEmpty());
-    QCOMPARE(first->frequency(), 5.0);
-    QCOMPARE(second->frequency(), 5.0);
+    QCOMPARE(first->param<double>(ParamId::Frequency), 5.0);
+    QCOMPARE(second->param<double>(ParamId::Frequency), 5.0);
     QCOMPARE(scene->undoStack()->count(), count - 1);
 }
 
