@@ -4,6 +4,8 @@ Tracks the coverage rounds run on `05-semantics` for FUZZ-1 to FUZZ-7 (`REVIEW_0
 
 Status: round 1 and round 2 are complete for all twelve harnesses. Round 2 was stopped once by the user because of load outside the VM and resumed afterwards. Findings are triaged as written below.
 
+Since round 2, the two-phase snapshot restore has landed on the stack (see "Change since round 2"). The `undo` reproducer has not been re-measured against it yet: that needs a fuzzer-preset build of the current tip, which has not been run.
+
 ## Round 1 (all 12 harnesses, complete)
 
 | Harness | Findings | Peak RSS (of 2,048 MB) |
@@ -64,6 +66,14 @@ Each reproducer was run alone, one at a time, after the stop. All four exit 0 wi
 - The `undo` run took 55 s the first time, while round 2 was loading the machine, so these times depend on load. Only the `deserialize`, `ic_blob` and `codegen` inputs stay over the limit on a quiet run.
 - Classification: slow inputs at the harness's 30 s limit under ASan. Not a memory-safety bug and not a hang. The open question is whether the limit or the teardown cost should change; that is a decision for the user.
 
+## Change since round 2: two-phase restore
+
+- **What changed.** `CommandUtils::restoreElements` (`App/Scene/Commands.cpp`) reads every element's record from the snapshot, checks it, and only then applies the records to the live elements. Applying cannot fail, so a snapshot that does not read changes nothing. It covers keyed-QMap snapshots (format 4.1 and later) without an IC.
+- **Still on the copy path.** An IC snapshot, or a snapshot in an older format, is read into throwaway copies first (`readCopies`, then `readElements`), as before. `UpdateBlobCommand::loadData` also still calls `readCopies` directly; this change does not touch it.
+- **What it means for the replay cost.** The copy pass (about 36% of the `undo` reproducer's time, see Round 1) is skipped only when the snapshot is an IC-free QMap snapshot. Whether the reproducer's snapshot qualifies was not checked, and the time has not been measured since the change.
+- **Parameters.** A parameter block is read in the read phase, and a bad stream status after it throws there, so a truncated block cannot change an element. `Serialization::readBoundedMetadata` stops silently on a bad status inside its loop, which is why the status check follows it.
+- **Verification.** Full suite on the `05-semantics` tip `5da160b4b`: 243 of 243 pass. The new test `testUndoWithAParameterBlockThatDoesNotReadChangesNothing` is in `TestCommands`. Its break-once checks (the status check disabled; a parameter applied during the read) failed the test in the option A validation, before the restack; they have not been re-run on the restacked tree.
+
 ## Other observations
 
 - `llvm-cov` prints "N functions have mismatched data" on the `report` and `export` runs in `coverage-round.sh`, not on `llvm-profdata merge`, which is silent. In the `codegen` replay (7 functions reported) the coverage mapping lacks 11 profile records. They are internal-linkage (`t`) definitions emitted once per translation unit: `Scene::tr`, `GraphicsView::tr`, `MinimapWidget::tr`, `ArduinoCodeGen::tr`, `qt_getEnumName`, an `operator|` for `ElementChange`, and `zero`, `three`, `four`, `five`. The profile keys them by plain mangled name, so copies from different units collide and the report cannot reconcile them.
@@ -73,7 +83,7 @@ Each reproducer was run alone, one at a time, after the stop. All four exit 0 wi
 
 ## Open decisions
 
-1. **Replay cost in `undo`.** Options: change the replay in `App/Scene/Commands.cpp` (a fixup on `02c-exception-boundaries`, then a restack of 02c–05), or accept the 30 s limit for these inputs. No fixup exists yet; the replay path has not been changed or validated.
+1. **Replay cost in `undo`.** The two-phase restore (above) removes the copy pass for IC-free QMap snapshots, but not for IC snapshots or `UpdateBlobCommand`, and it has not been measured. Options: measure the reproducer on a fuzzer-preset build of the tip; extend the single-pass path to IC snapshots; or accept the 30 s limit for these inputs.
    - Where the time goes: `UpdateCommand::loadData` reads each snapshot twice per undo or redo. First into throwaway copies, which guards against a partial live load (commit `777b2860a`), then into the live elements. The copy pass is about 36% of the reproducer's time.
    - Caching the copy pass "once per snapshot" is unsound. A read depends on more than its bytes:
      - `IC::loadState` resolves an IC name that is not in the blob registry through `ICLoader::fileBytes`, a read from disk. A file deleted after the push changes the outcome.
