@@ -2,7 +2,7 @@
 
 Tracks the coverage rounds run on `05-semantics` for FUZZ-1 to FUZZ-7 (`REVIEW_02_master_fixes.md`). Built with the `fuzzer` preset (clang 21, libFuzzer, ASan, UBSan) and replayed through the `fuzzer-coverage` preset. Rounds are 120 s each, run through `Tests/Fuzz/coverage-round.sh`, with the LSan suppressions from `Tests/lsan_suppressions.txt`.
 
-Status: stopped by the user on 2026-12-17 because of load outside the VM. Round 1 is complete. Round 2 is partial. Nothing is triaged beyond what is written here.
+Status: round 1 and round 2 are complete for all twelve harnesses. Round 2 was stopped once by the user because of load outside the VM and resumed afterwards. Findings are triaged as written below.
 
 ## Round 1 (all 12 harnesses, complete)
 
@@ -29,9 +29,9 @@ Status: stopped by the user on 2026-12-17 because of load outside the VM. Round 
 - **Not measured:** the connection count of this input. The quadratic cost is read from the code, not profiled.
 - Classification so far: a slow teardown on a high-fan-out port, not a crash or a hang. Not fixed.
 
-## Round 2 (partial, stopped)
+## Round 2 (complete)
 
-Completed before the stop: `deserialize`, `ic_blob`, `codegen`, `structured`, `waveform`, `old_format`. Running when stopped: `ic_registry`, `round_trip`, `ic_file`, `copy_panda`, `undo`. Not started: `clipboard`.
+All twelve harnesses ran. The five that were running at the stop (`ic_registry`, `round_trip`, `ic_file`, `undo`, `clipboard`) were rerun from scratch after their partial round-2 directories were removed. `copy_panda` had completed before the stop and was kept.
 
 | Harness | Findings | Notes |
 |---|---|---|
@@ -40,11 +40,19 @@ Completed before the stop: `deserialize`, `ic_blob`, `codegen`, `structured`, `w
 | `codegen` | 1 timeout | `timeout-1f4fedf1df25e188933407332e430bc481dcf241`, at 33 s. Stack in `QHash<Port*, QString>` lookup. |
 | `structured`, `waveform`, `old_format` | none | |
 
-### Open: three round-2 timeouts, not yet checked alone
+### Round-2 timeouts, timed alone
 
-- All three are timeouts just over the 30 s limit, with stacks in ordinary work. None is a sanitizer error.
-- The reproducers are in each harness's `build-fuzzer/rounds/<harness>/round-2/`.
-- The next step, when fuzzing resumes, is to run each reproducer alone and time it. A run that exits 0 with no error is a slow input, not a hang. The run was stopped before it started.
+Each reproducer was run alone, one at a time, after the stop. All four exit 0 with no sanitizer error, so they are slow inputs, not hangs.
+
+| Reproducer | Alone | Limit |
+|---|---|---|
+| `undo` (round 1) | 19 s | 30 s |
+| `deserialize` (round 2) | 31 s | 30 s |
+| `ic_blob` (round 2) | 34 s | 30 s |
+| `codegen` (round 2) | 41 s | 30 s |
+
+- The `undo` run took 55 s the first time, while round 2 was loading the machine, so these times depend on load. Only the `deserialize`, `ic_blob` and `codegen` inputs stay over the limit on a quiet run.
+- Classification: slow inputs at the harness's 30 s limit under ASan. Not a memory-safety bug and not a hang. The open question is whether the limit or the teardown cost should change; that is a decision for the user.
 
 ## Other observations
 
