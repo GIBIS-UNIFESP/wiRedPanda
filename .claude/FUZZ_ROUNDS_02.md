@@ -21,13 +21,23 @@ Status: round 1 and round 2 are complete for all twelve harnesses. Round 2 was s
 | `copy_panda` | none | 792 MB |
 | `undo` | 1 timeout | 701 MB |
 
-### Open: `undo` timeout
+### `undo` timeout: slow replay, not teardown
 
 - Input: `build-fuzzer/rounds/undo/round-1/timeout-a82ccd5f25171237d17aad22eed6fc2a0b260af5`.
-- Reported as a timeout at 37 s, against the harness limit of 30 s. Alone, it ran for 55 s under ASan (with round 2 loading the machine) and exited 0, with no sanitizer error.
-- The stack is in scene teardown. `Port::drainConnections()` detaches each connection, and each detach calls `Port::revalidateStatus()`, which walks the port's remaining connections again. On a port with many connections that is quadratic, and each step rebuilds a `QBrush`.
-- **Not measured:** the connection count of this input. The quadratic cost is read from the code, not profiled.
-- Classification so far: a slow teardown on a high-fan-out port, not a crash or a hang. Not fixed.
+- Reported as a timeout at 37 s, against the harness limit of 30 s. Alone, it took 19 s (and 55 s once while round 2 loaded the machine) and exited 0, with no sanitizer error.
+- **Earlier claim withdrawn:** this section previously said the cost was a quadratic port teardown (`Port::drainConnections` → `revalidateStatus`). That was read from the code and never measured. Measured now, it is not the cost.
+- Port teardown measured alone, optimized `relwithdebinfo` build, CPU time (a probe test, reverted):
+
+  | wires | output port destroyed | input port destroyed |
+  |---|---|---|
+  | 2,000 | 3.4 ms | 3.1 ms |
+  | 8,000 | 14.1 ms | 7.9 ms |
+  | 32,000 | 58.1 ms | 37.9 ms |
+
+  Four times the wires costs about four times the time, so the teardown is linear. The input-side numbers are noisy (load average about 6).
+- Profile of the reproducer (`perf`, the sanitizer fuzz build, Debug): inclusive time sits in `UpdateCommand::redo` (35%) and `UpdateCommand::undo` (27%), which reload whole element copies on every replay through `CommandUtils::readCopies` and `readElements`, with `Serialization::readBoundedMetadata` (17%) and `QMap<QString, QVariant>::insert` under them. Port teardown is not in the top entries. The profile is under ASan at Debug and its call stacks are partly unattributed, so the percentages are approximate.
+- The replay code is `App/Scene/Commands.cpp`. `CommandUtils::readCopies` was introduced by `777b2860a`, first contained on `02c-exception-boundaries`.
+- Classification: a slow replay of large undo entries at the harness's 30 s limit under ASan. Not a crash, a leak or a hang. Not fixed. The choice of fix (a change to the replay on 02c with a restack of 02c–05, or the limit) is open.
 
 ## Round 2 (complete)
 
@@ -56,12 +66,13 @@ Each reproducer was run alone, one at a time, after the stop. All four exit 0 wi
 
 ## Other observations
 
-- `llvm-cov` printed "functions have mismatched data" for several harnesses in round 1 (between 1 and 11 functions each). Not yet explained. It may be a stale profile against the coverage build; check before trusting per-function numbers.
+- `llvm-cov` prints "N functions have mismatched data" on the `report` and `export` runs in `coverage-round.sh`, not on `llvm-profdata merge`, which is silent. In the `codegen` replay (7 functions reported) the coverage mapping lacks 11 profile records. They are internal-linkage (`t`) definitions emitted once per translation unit: `Scene::tr`, `GraphicsView::tr`, `MinimapWidget::tr`, `ArduinoCodeGen::tr`, `qt_getEnumName`, an `operator|` for `ElementChange`, and `zero`, `three`, `four`, `five`. The profile keys them by plain mangled name, so copies from different units collide and the report cannot reconcile them.
+- Not explained: the `zero/three/four/five` helpers are not defined anywhere in the repository (searched `App`, `Tests`, `Scripts`, `MCP`), and the 7 reported functions are not yet matched to the 11 records.
+- Effect: the per-file and per-function numbers leave those functions out. The fuzz findings do not depend on them. Not fixed; the fix would be a change to the coverage flags or the profile naming, not to the harnesses.
 - The LSan leaks in `structured` and `codegen` came from fontconfig and expat, and are covered by `Tests/lsan_suppressions.txt`. They appeared only before the suppressions were applied.
 
-## Next steps (once the user says to continue)
+## Open decisions
 
-1. Time the three round-2 timeouts alone, and the `undo` one, to separate slow inputs from hangs.
-2. Finish round 2 for `ic_registry`, `round_trip`, `ic_file`, `copy_panda`, `undo`, and run `clipboard`.
-3. Explain the `llvm-cov` mismatch warnings.
-4. Decide whether the quadratic teardown is worth a fix or a harness timeout change. That is a decision for the user.
+1. **Replay cost in `undo`.** Options: change the replay in `App/Scene/Commands.cpp` (a fixup on `02c-exception-boundaries`, then a restack of 02c–05), or accept the 30 s limit for these inputs. No fixup exists yet; the replay path has not been changed or validated.
+2. **Harness limit.** Whether the 30 s limit should rise for `deserialize`, `ic_blob`, `codegen` and `undo`, which are slow but not hung.
+3. **`llvm-cov` naming.** Whether to change how the coverage build names internal-linkage functions, to recover the 11 records. Cosmetic for the fuzz findings.
