@@ -17,6 +17,7 @@
 
 class Element;
 struct ElementRecord;
+struct ElementTypeDescriptor;
 class Port;
 class QDataStream;
 class QPointF;
@@ -56,10 +57,45 @@ public:
     /// Reads \a element from \a stream, dispatching on the format version in \a context.
     static void load(Element &element, QDataStream &stream, SerializationContext &context);
 
+    /**
+     * \brief Writes \a element's keyed parameters as a map after the common part, when its type has any.
+     * \details A snapshot writes every key; a portable file omits a default its spec does not keep, and a file
+     * reference to a resource.
+     */
+    static void saveParameters(const Element &element, QDataStream &stream, SerializationOptions options);
+
+    /**
+     * \brief Reads \a element's keyed parameters, each through Element::setParam(), as its type's file holds them.
+     * \details A file older than the type's map holds what its descriptor's readBeforeMap reads; a map's keys are read
+     * from the version each spec means something, each as QVariant converts it to the spec's kind: a number that does
+     * not read as one is dropped and keeps the element's value; a flag, a string and a bit array are what
+     * QVariant gives;
+     * the descriptor's readOlderKeys and loaded follow.
+     */
+    static void loadParameters(Element &element, QDataStream &stream, const SerializationContext &context);
+
+    /**
+     * \brief Reads \a element's keyed parameter map from \a stream into \a record, and changes nothing.
+     * \details The read half of loadParameters(): a file older than the type's map has none to read, and a type with
+     * no keyed parameters reads nothing. Throws when the stream does not read.
+     */
+    static void readParameters(const Element &element, QDataStream &stream, const SerializationContext &context,
+                               ElementRecord &record);
+
+    /**
+     * \brief Applies the parameters \a record holds to \a element, which cannot fail.
+     * \details The apply half of loadParameters(): each key through Element::setParam(), the descriptor's
+     * readOlderKeys, then its loaded rules and the source levels.
+     */
+    static void applyParameters(Element &element, const ElementRecord &record, const SerializationContext &context);
+
 private:
     friend class Element;
 
     static void loadOldFormat(Element &element, QDataStream &stream, SerializationContext &context);
+
+    /// Runs the descriptor's loaded rules once a load has applied the parameters, as every load does.
+    static void applyLoadedRules(Element &element, const ElementTypeDescriptor &descriptor);
 
     /// Reads \a element's keyed-QMap fields from \a stream, checking each as it reads it, and changes nothing. The
     /// element's type-specific fields are read by Element::readRecord() after these.

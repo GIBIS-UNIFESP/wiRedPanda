@@ -48,15 +48,6 @@ public:
     /// The 17 segment inputs, by their places and names.
     std::optional<PortAttributes> inputAttributes(int index) const override;
 
-    // --- Serialization ---
-
-    /// \reimp
-    void readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const override;
-    void applyTrailer(const ElementRecord &record, SerializationContext &context) override;
-
-    /// Serializes the color selection to \a stream.
-    void save(QDataStream &stream, SerializationOptions options) const override;
-
 protected:
     /// Picks the segments' colour from a new colour.
     void parameterChanged(ParamId id, const ParamValue &previous) override;
