@@ -74,5 +74,10 @@ Each reproducer was run alone, one at a time, after the stop. All four exit 0 wi
 ## Open decisions
 
 1. **Replay cost in `undo`.** Options: change the replay in `App/Scene/Commands.cpp` (a fixup on `02c-exception-boundaries`, then a restack of 02c–05), or accept the 30 s limit for these inputs. No fixup exists yet; the replay path has not been changed or validated.
+   - Where the time goes: `UpdateCommand::loadData` reads each snapshot twice per undo or redo. First into throwaway copies, which guards against a partial live load (commit `777b2860a`), then into the live elements. The copy pass is about 36% of the reproducer's time.
+   - Caching the copy pass "once per snapshot" is unsound. A read depends on more than its bytes:
+     - `IC::loadState` resolves an IC name that is not in the blob registry through `ICLoader::fileBytes`, a read from disk. A file deleted after the push changes the outcome.
+     - `Scene::deserializationContext` hands loaders `m_icRegistry.blobMapRef()`, a live mutable reference, and `ClipboardManager` paste writes through it. So the registry can change under a cached result.
+   - The sound version needs every external input resolved once, then the apply step working from memory: parse and resolve each snapshot, validate the result, then apply it to the live elements. That touches about 29 load implementations across 12 files, plus `IC::loadState` and `ICLoader`. Scope is not yet agreed.
 2. **Harness limit.** Whether the 30 s limit should rise for `deserialize`, `ic_blob`, `codegen` and `undo`, which are slow but not hung.
 3. **`llvm-cov` naming.** Whether to change how the coverage build names internal-linkage functions, to recover the 11 records. Cosmetic for the fuzz findings.
