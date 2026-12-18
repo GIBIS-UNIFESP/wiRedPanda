@@ -3,6 +3,8 @@
 
 #include "Tests/Unit/Simulation/TestSimulationBlocker.h"
 
+#include <memory>
+
 #include <QTest>
 
 #include "App/Element/ElementFactory.h"
@@ -18,10 +20,10 @@
 void TestSimulationBlocker::testRAIIPatternStopsSimulation()
 {
     // Test that SimulationBlocker stops simulation on construction
-    auto *scene = createSimpleCircuit();
+    std::unique_ptr<Scene> scene(createSimpleCircuit());
     QVERIFY(scene != nullptr);
 
-    Simulation sim(scene);  // Simulation takes ownership of scene
+    Simulation sim(scene.get());  // sim borrows scene; scene is freed after sim
 
     // Start simulation
     sim.start();
@@ -35,17 +37,15 @@ void TestSimulationBlocker::testRAIIPatternStopsSimulation()
 
     // After blocker scope, simulation should be running again
     QVERIFY(sim.isRunning());
-
-    // Note: Do NOT delete scene here - Simulation owns it and will delete it
 }
 
 void TestSimulationBlocker::testRAIIPatternRestartsSimulation()
 {
     // Test that SimulationBlocker restarts simulation on destruction
-    auto *scene = createSimpleCircuit();
+    std::unique_ptr<Scene> scene(createSimpleCircuit());
     QVERIFY(scene != nullptr);
 
-    Simulation sim(scene);  // Simulation takes ownership of scene
+    Simulation sim(scene.get());  // sim borrows scene; scene is freed after sim
 
     // Start simulation
     sim.start();
@@ -62,17 +62,15 @@ void TestSimulationBlocker::testRAIIPatternRestartsSimulation()
 
     // Stop simulation for cleanup
     sim.stop();
-
-    // Note: Do NOT delete scene here - Simulation owns it and will delete it
 }
 
 void TestSimulationBlocker::testNestedSimulationBlockers()
 {
     // Test that nested blockers work correctly (inner blocker should not restart outer blocker)
-    auto *scene = createSimpleCircuit();
+    std::unique_ptr<Scene> scene(createSimpleCircuit());
     QVERIFY(scene != nullptr);
 
-    Simulation sim(scene);  // Simulation takes ownership of scene
+    Simulation sim(scene.get());  // sim borrows scene; scene is freed after sim
 
     // Start simulation
     sim.start();
@@ -99,8 +97,6 @@ void TestSimulationBlocker::testNestedSimulationBlockers()
 
     // Stop simulation for cleanup
     sim.stop();
-
-    // Note: Do NOT delete scene here - Simulation owns it and will delete it
 }
 
 void TestSimulationBlocker::testBlockerOnAlreadyStoppedSimulationDoesNotStartIt()
@@ -109,10 +105,10 @@ void TestSimulationBlocker::testBlockerOnAlreadyStoppedSimulationDoesNotStartIt(
     // SimulationBlocker's constructor only flags for restart if the simulation was actually
     // running. A simulation that was never started (or intentionally left stopped) must stay
     // stopped once the blocker goes out of scope, not be started as a side effect.
-    auto *scene = createSimpleCircuit();
+    std::unique_ptr<Scene> scene(createSimpleCircuit());
     QVERIFY(scene != nullptr);
 
-    Simulation sim(scene);  // Simulation takes ownership of scene
+    Simulation sim(scene.get());  // sim borrows scene; scene is freed after sim
     QVERIFY(!sim.isRunning());
 
     {
@@ -122,14 +118,13 @@ void TestSimulationBlocker::testBlockerOnAlreadyStoppedSimulationDoesNotStartIt(
 
     QVERIFY2(!sim.isRunning(),
              "A blocker constructed on an already-stopped simulation must not start it on destruction");
-
-    // Note: Do NOT delete scene here - Simulation owns it and will delete it
 }
 
 // ============================================================
 // Helper Functions
 // ============================================================
 
+/// The caller owns the returned scene.
 Scene *TestSimulationBlocker::createSimpleCircuit()
 {
     auto *scene = new Scene();
