@@ -804,22 +804,11 @@ void Scene::resizeScene()
         return;
     }
 
-    // The rect holds what the view shows, with a margin: a rect no larger than the viewport is centred in it by Qt,
-    // which has no scroll position to keep
+    // The rect holds what the view shows, with a margin
     auto *view = viewList.first();
-    constexpr qreal margin = 100.0;
     const auto visibleScene = view->mapToScene(view->viewport()->rect()).boundingRect()
-                                  .adjusted(-margin, -margin, margin, margin);
-
-    // The scene point at the viewport's corner stays there. The scroll bars' values do not say where the view is
-    // while Qt centres a rect smaller than the viewport, and a right-to-left view counts from the other end; the
-    // drift is in whole pixels, as the scroll position is
-    const QPointF corner = view->mapToScene(QPoint(0, 0));
-    setSceneRect(quantizeOutward(rect.united(visibleScene)));
-    const QPointF drift = view->viewportTransform().map(corner);
-    const int direction = view->isRightToLeft() ? -1 : 1;
-    view->horizontalScrollBar()->setValue(view->horizontalScrollBar()->value() + (direction * qRound(drift.x())));
-    view->verticalScrollBar()->setValue(view->verticalScrollBar()->value() + qRound(drift.y()));
+                                  .adjusted(-kSceneRectMargin, -kSceneRectMargin, kSceneRectMargin, kSceneRectMargin);
+    setSceneRectKeepingView(this, view, quantizeOutward(rect.united(visibleScene)));
 }
 
 void Scene::growSceneOver(const QRectF &shown)
