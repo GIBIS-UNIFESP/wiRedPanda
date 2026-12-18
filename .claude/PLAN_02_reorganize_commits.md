@@ -192,7 +192,7 @@ The standalone review fixes have no ledger rows today, so they get P2.110 to P2.
    Update the plans and ledgers of 02b, 02c and 03 for the moves.
 
    **Exception inventory:** the successor fix moves six sites in `Scene.cpp` and `Simulation.cpp` on 02c and three on 03 to 05. The four re-line commits at the tips take in the new lines. Commits between them that rewrite those rows conflict; keep their text and the new line numbers.
-8. **Move the local branches** 02 to 05 and verify. Nothing is pushed. Delete both steps' backups after the checks pass.
+8. **Move the local branches** 02 to 05 and verify. Done locally. Both steps' backups were deleted on 2026-12-18 at the user's request, with the `refs/import/` references: the post-step-1 comparison reference was `s1-05` at `721c21afa`, which is still an object, so the comparisons can be redone by that hash.
 
 ## Verification
 
@@ -215,6 +215,6 @@ The standalone review fixes have no ledger rows today, so they get P2.110 to P2.
 
 - **AU.40** (Set Length and Auto Crop push no undo step) is open with no owner. Plan 2 cannot land until it is fixed, dropped or given to a later plan.
 - **The fuzz rounds**, postponed, and the three decisions open in `.claude/FUZZ_ROUNDS_02.md`: the undo's replay cost, the harnesses' 30 s limit and the `llvm-cov` names. When they resume, a harness change belongs to its harness's commit in block 12, a new limit to 100, and a cheaper replay to 02c's restore commit. If the layout of `fuzz_clipboard` or `fuzz_ic_file` changes, 161's inputs are checked again.
-- **Pushing** any branch.
-- **Hashes cited in `.claude/`** and in the messages of 02a to 05: left as they are. Only the new rows P2.110 to P2.130 name their commits.
+- **Pushing:** the seven branches 02 to 05 were force-pushed on 2026-12-18, each with a lease on its remote SHA (the user's request). `00-plans` and `01-characterization` already matched, and `master` was not pushed.
+- **Hashes cited in `.claude/`** and in the messages of 02a to 05: left as they are. Only the new rows P2.110 to P2.130 name their commits. Exception: `6cdf0cf4c`, `40ba0bde3` and `abc46451c` on 02 correct citations that were wrong (92926e1ca is not master's commit; a docs commit is not cited in a Commits column). The plan's docs count of 4 becomes 8 with them.
 - Reorganizing 02a to 05 themselves.
