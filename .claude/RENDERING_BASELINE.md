@@ -23,12 +23,12 @@ changes only the first frame of each phase, so the counts after it are the ones 
 Environment of the row: valgrind 3.26.0, glibc 2.43 (Ubuntu), an Intel Core i7-8700 at 3.20 GHz, and the sans-serif
 font Noto Sans. `Scripts/profile_probe.sh baseline` prints these at each run.
 
-**Open, 2026-12-18.** The probe run on the floor's tip (`a7def4500`, the App tree of `ef24e446b`'s branch) did not
+**Open, 2026-12-18.** The probe run on the floor's tip (`a7def4500`, the App tree of `c0d07f60d`'s branch) did not
 complete: `combinational_1000` fails the probe's own check, `check.clocks > 0` in `TestPerfProbe`'s `runFitted`
-and `run` (added by `f97d7adca`, "count the instructions of a circuit's frames as it runs"), because that circuit has
+and `run` (added by `8494747a6`, "count the instructions of a circuit's frames as it runs"), because that circuit has
 no clock, so the baseline script exits 1. The other two circuits measured, `clocked_2000` at 20,936,537,015 (`run`) and
 2,998,907,492 (`runfit`), `ic_heavy` at 50,774,303,059 and 9,408,397,719. These are not comparable with the rows above:
-the probe has changed since (the rows' "before the warm-up", the fixtures regenerated in `4eff9a518`, and the
+the probe has changed since (the rows' "before the warm-up", the fixtures regenerated in `d6560ae41`, and the
 `combinational_1000` run's count, 225 M above, 117 M in plan 1's row). No row is written until the user rules on the
 probe's check for a circuit with no clock (QF.7, QC.6).
 
