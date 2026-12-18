@@ -116,6 +116,9 @@ What no single change owns: the pitfalls of building and testing this code base,
   `-Wdouble-promotion`), and a lambda init-capture named after the structured binding it copies (`[inputs = inputs]`,
   clang's `-Wshadow`). CI's macOS jobs build the tests with Apple clang; nothing checks clang locally, and ASan and
   UBSan are left to CI's Sanitizers workflow.
+- CI's Ubuntu 24.04 GCC 13.3 raises `-Wrange-loop-construct` where GCC 13.4 and 15 do not: a structured binding that
+  copies a small pair from an initializer list (`for (const auto [a, b] : {std::pair(...), ...})`) binds by reference.
+  The `ubuntu:24.04` image's `g++` reproduces it.
 - CI's Debian i386 job has a 32-bit `qsizetype`, so a `qint64` such as `QIODevice::pos()` passed where a `qsizetype` is
   taken narrows (`-Wconversion`), while a `static_cast<qsizetype>` is a useless cast on 64-bit Qt 6.9, where
   `qsizetype` is `qint64`: a value known to be small is cast to `int`.
