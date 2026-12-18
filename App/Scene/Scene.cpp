@@ -18,6 +18,7 @@
 #include <QPointer>
 #include <QPolygon>
 #include <QScrollBar>
+#include <QSet>
 #include <QUrl>
 
 #include "App/Core/Common.h"
@@ -402,14 +403,17 @@ const QVector<GraphicElement *> Scene::elements(const QRectF &rect) const
 QVector<GraphicElement *> Scene::sortByTopology(QVector<GraphicElement *> elements)
 {
     QHash<GraphicElement *, QVector<GraphicElement *>> successors;
+    // Each successor once, in the order first reached; a set finds the repeats, since a source may drive thousands
+    QSet<GraphicElement *> listed;
     for (auto *elm : elements) {
+        listed.clear();
         for (auto *port : elm->outputs()) {
             for (auto *conn : port->connections()) {
                 if (auto *endPort = conn->endPort()) {
                     if (auto *successor = endPort->graphicElement()) {
-                        auto &vec = successors[elm];
-                        if (!vec.contains(successor)) {
-                            vec.append(successor);
+                        if (!listed.contains(successor)) {
+                            listed.insert(successor);
+                            successors[elm].append(successor);
                         }
                     }
                 }
