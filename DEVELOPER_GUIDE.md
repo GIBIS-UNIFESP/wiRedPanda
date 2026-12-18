@@ -152,7 +152,7 @@ brew install cmake ninja ccache
 #### Windows
 
 1. Install [Qt 6.12.1](https://www.qt.io/download) with the MSVC 2022 64-bit build and, under its Additional Libraries, Qt Multimedia, Qt Image Formats and Qt SVG, as [BUILD.md](BUILD.md) names them.
-2. Install [CMake](https://cmake.org/download/) and [Ninja](https://github.com/nicollasricas/ninja) (`choco install cmake ninja` or `scoop install cmake ninja`).
+2. Install [CMake](https://cmake.org/download/) and [Ninja](https://github.com/ninja-build/ninja/releases) (`choco install cmake ninja` or `scoop install cmake ninja`).
 3. Configure Visual Studio Build Tools 2022 or later.
 
 > **Note**: On Linux/macOS, always use `python3` (never `python`). The `python` command may not exist or point to Python 2.
