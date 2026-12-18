@@ -408,7 +408,7 @@ there was none. Callers pick a free name, so this is reached only by a caller th
 
 ### 2.35 `get_output_value` answers a boolean that reads Unknown and Error as low
 
-`92926e1ca` gave `get_output_value` a four-state `status` and kept `value`, a boolean true only for high, which the
+`224a2bb29` gave `get_output_value` a four-state `status` and kept `value`, a boolean true only for high, which the
 schema calls a "lossy convenience". Every output check in the MCP client read `value`: the truth-table and state-table
 helper, `verify_output_value`, and the reads in the topology, sequential and waveform tests and the example. Most also
 took a failed read as `False`. So a check that expects a low passes on an output that is Unknown or Error, or that
@@ -1277,19 +1277,19 @@ writes its own on `master`. A hash is the branch's, kept read-only.
 | The buzzer's teardown | `84d63d6ff` | `TestBuzzer` on 6.7.3 |
 | `ItemWithId`'s comment | `0f66402ef` | none |
 | SR and T defaults | `b96dd56fd`, `14584176a` | `TestSequentialLogic::testSRFlipFlopWithOneOfSAndROpen`, `testTFlipFlopWithTOpen` |
-| The loader's port counts | `d21508b31` | `TestGraphicElementSerializer::testLoadRefusesPortCountsAboveTheTypeMaximum`, `testLoadRefusesDemuxInputsItsOutputsDoNotNeed` |
+| The loader's port counts | `f36ab391b` | `TestGraphicElementSerializer::testLoadRefusesPortCountsAboveTheTypeMaximum`, `testLoadRefusesDemuxInputsItsOutputsDoNotNeed` |
 | The AudioBox's undo | `9287e8069` | `testAudioBoxChangeIsUndoable` |
 | The lowercase trigger | `96ba1c28a` | `testLowercaseTriggerPushesOneCommand` |
 | No appearance where none is drawn | `bca2a3a40` | `testBodiesDrawnInCodeOfferNoAppearance` |
 | Input operations | `d7d6c4a33` | four tests in `TestInputElements` |
-| Themed pictures | `c5513be5e` | three tests in `TestSequentialLogic` |
-| A morph's undo | `0bfb3f672`, `0848a90c3` | two tests in `TestCommands`; `TestInputElements::testSnapshotRestoresWithAPictureThatIsGone` |
-| Duplicate Tx labels | `8ac89cb18` | `testDuplicateTxLabel` (9 rows) and the inline refusal in `TestScene`; two in `TestElementEditor` |
-| The property editor | `aabb6d806`, `109392047`, `90a651f46`, `22e6f99ce` | eleven tests in `TestCommands`, eleven in `TestElementEditor` |
+| Themed pictures | `1d29a4d21` | three tests in `TestSequentialLogic` |
+| A morph's undo | `6d1c07a13`, `0848a90c3` | two tests in `TestCommands`; `TestInputElements::testSnapshotRestoresWithAPictureThatIsGone` |
+| Duplicate Tx labels | `43b93d5e0` | `testDuplicateTxLabel` (9 rows) and the inline refusal in `TestScene`; two in `TestElementEditor` |
+| The property editor | `aabb6d806`, `41facff6a`, `90a651f46`, `22e6f99ce` | eleven tests in `TestCommands`, eleven in `TestElementEditor` |
 | MCP's property setter | `18dec210c`, `afa255b54` | `TestElementHandler`; the MCP responses golden |
 | The display's small picture | `871390d61` | `TestDisplay7::testLitSegmentsPastACustomPictureStayInTheBounds` |
-| An IC's tooltip | `b5669e58a` | `TestICUnit::testLoadedIcKeepsNoToolTipAfterRetranslate` |
-| SystemVerilog truth tables | `fe82ee34e` | `TestSystemVerilogExport::testTruthTablesExportAsTheirOwnRegs` |
+| An IC's tooltip | `a56ccae91` | `TestICUnit::testLoadedIcKeepsNoToolTipAfterRetranslate` |
+| SystemVerilog truth tables | `4d7cec84e` | `TestSystemVerilogExport::testTruthTablesExportAsTheirOwnRegs` |
 | Untranslated names | `bea9b2e95`, `e187dad16`, `736d79a2e` | the generators' unit tests under the tagging translator; `TestPort`'s and `TestGraphicElement`'s source-name tests; `TestIC`'s display pins under a translator |
 | MCP's empty-scene error | `fc780d437` (with plan 9's bounds work) | `TestFileHandler::testHandleExportImageRejectsEmptyCircuit` |
 | The wheel zoom | `675f7bbe5`, `2966a6c33` | `testWheelKeepsCursorPoint`, `testWheelNearSceneEdgeKeepsViewInsideSceneRect` |
