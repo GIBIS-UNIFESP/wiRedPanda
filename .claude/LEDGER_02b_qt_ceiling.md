@@ -74,7 +74,7 @@ every commit of the item. Every status change gets a dated log line.
   Qt SVG with the other two components the build documents name. QC.5's cited hash is off the stack, so QC.6 re-measures
   (open). The palette drag's picture over the IC trash buttons and drop zones: QC.7, blocked on the user's ruling, and the
   plan's §1.2, §2.1 and §7 now say so. No code changed.
-- 2026-12-18: QC.6 blocked: the baseline probe's clock check (`f97d7adca`) fails on `combinational_1000`, which has no clock, on
+- 2026-12-18: QC.6 blocked: the baseline probe's clock check (`8494747a6`) fails on `combinational_1000`, which has no clock, on
   the floor's tip, so the script cannot complete here either (QF.7). The user's ruling on the check decides QC.5's
   re-measurement as well.
 - 2026-12-19: QC.8 added, `blocked`: the aqtinstall stopgap (QC.D4) stays until an aqtinstall release reads Qt 6.12's Windows x64 repository.

@@ -455,7 +455,7 @@ an earlier commit, and the space fix shares this commit. Open until built and te
 ### 2.39 The MCP stderr drain reads a line past the stream limit
 
 The stderr drain ended at the stream's line limit rather than reading the line that crosses it. The fix reads that
-line. An earlier fix had scoped its change to stdout. Standalone commit `1a789828b`; the drain predates the branch
+line. An earlier fix had scoped its change to stdout. Standalone commit `dcfa25884`; the drain predates the branch
 (`108d043b7`). Open until built and tested on the rebuilt branch.
 
 ### 2.40 `instantiate_ic` refuses a non-numeric x or y
