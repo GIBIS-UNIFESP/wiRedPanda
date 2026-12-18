@@ -24,4 +24,4 @@ Each fix was checked by reading the code on `02-master-fixes` and on `05-semanti
 
 ## Waiting on
 
-- **FUZZ-1 to FUZZ-7:** fuzz rounds, one per harness.
+- **FUZZ-1 to FUZZ-7:** fuzz rounds, one per harness. Postponed by the user (2026-12-17); the findings stay open until the rounds resume (`FUZZ_ROUNDS_02.md`).

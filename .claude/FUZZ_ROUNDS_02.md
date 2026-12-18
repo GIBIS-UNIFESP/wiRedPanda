@@ -2,7 +2,7 @@
 
 Tracks the coverage rounds run on `05-semantics` for FUZZ-1 to FUZZ-7 (`REVIEW_02_master_fixes.md`). Built with the `fuzzer` preset (clang 21, libFuzzer, ASan, UBSan) and replayed through the `fuzzer-coverage` preset. Rounds are 120 s each, run through `Tests/Fuzz/coverage-round.sh`, with the LSan suppressions from `Tests/lsan_suppressions.txt`.
 
-Status: round 1 and round 2 are complete for all twelve harnesses. Round 2 was stopped once by the user because of load outside the VM and resumed afterwards. Findings are triaged as written below.
+Status: postponed by the user (2026-12-17); FUZZ-1 to FUZZ-7 stay open until the rounds resume. Round 1 is complete for all twelve harnesses. Round 2 was stopped once by the user because of load outside the VM and resumed afterwards. Findings are triaged as written below; the six round-2 rows for `clipboard`, `ic_file`, `ic_registry`, `round_trip`, `copy_panda` and `undo` are not written up yet.
 
 Since round 2, the two-phase snapshot restore has landed on the stack (see "Change since round 2"). The `undo` reproducer has not been re-measured against it yet: that needs a fuzzer-preset build of the current tip, which has not been run.
 
@@ -51,6 +51,12 @@ All twelve harnesses ran. The five that were running at the stop (`ic_registry`,
 | `ic_blob` | 1 timeout | `timeout-5b39c86dc40a2451ebca3902c01ffb99642bc426`, at 34 s. Stack in `QArrayDataPointer<Connection*>` access. |
 | `codegen` | 1 timeout | `timeout-1f4fedf1df25e188933407332e430bc481dcf241`, at 33 s. Stack in `QHash<Port*, QString>` lookup. |
 | `structured`, `waveform`, `old_format` | none | |
+| `clipboard` | not written up | Ran in round 2; its findings are not recorded here yet. |
+| `ic_file` | not written up | Ran in round 2; its findings are not recorded here yet. |
+| `ic_registry` | not written up | Ran in round 2; its findings are not recorded here yet. |
+| `round_trip` | not written up | Ran in round 2; its findings are not recorded here yet. |
+| `copy_panda` | not written up | Ran in round 2; its findings are not recorded here yet. |
+| `undo` | not written up | Ran in round 2; its findings are not recorded here yet. The round-1 timeout is timed below. |
 
 ### Round-2 timeouts, timed alone
 
