@@ -1,9 +1,16 @@
 # Review of `02a-qt-floor`: open findings
 
+Findings from `.claude/REVIEW_02a_qt_floor.md` that are still open. Refuted findings, those the review labels fixed on a later branch, and those the stack completes are removed. The full review is in git history.
 
+Their "at the tip" labels describe the branch at review time.
 
 ## Summary
 
+- 3 of 54 findings are open: XPLAN-1 and USERDOCS-7 need the user's decision (USERDOCS-7's contradiction is resolved on
+  the stack; its MSVC wording and the Qt SVG check remain), and HASHES-1 (found 2026-12-18 while disposing of the rest)
+  needs the user's approval of a scripted re-map. HASHES-1 is not in the review's 53.
+- Removed: 1 refuted (CI-4), 2 fixed on a later branch (USERDOCS-6, XPLAN-5), 48 completed on the stack.
+- The rendering baseline re-measurements (QF.7, QC.6) stay blocked on the probe's clock check, as their ledger rows say.
 
 ## Open findings
 
@@ -30,4 +37,9 @@
 - **Corrected fix:** Fold into f28065cf2 (02b, QC.2c): make DEVELOPER_GUIDE.md's Windows step 1 name what BUILD.md names, 'the MSVC 2022 64-bit build and, under Additional Libraries, Qt Multimedia and Qt Image Formats'.
 - **Stack status (2026-12-19):** the commit "docs: BUILD.md names the Windows installer's components instead of a screenshot" (02b) made DEVELOPER_GUIDE.md name the components BUILD.md names, so the contradiction is gone on 05. Still open: the guide does not name the MSVC 2022 64-bit build, and whether Qt SVG is a separate installer component is unverified (no installer or network here).
 
+### HASHES-1 (found 2026-12-18 while disposing of the findings above; stale citations; medium; plan; at the tip: live)
 
+- **Where:** the Commits columns of `.claude/LEDGER_03_element_types.md` (111 citations unreachable), `LEDGER_04_ics_and_format.md` (20), `LEDGER_05_semantics.md` (62) and `LEDGER_02c_exception_boundaries.md` (17), and log and note hashes in the other `.claude/` documents.
+- **Problem:** About 900 distinct hash-like tokens in `.claude/` name commits that no branch of the stack has. `git cat-file -e <hash>^{commit}` fails in the clone for each. Most name commits of the pre-rewrite history, which the main repository still holds: `LEDGER_05_semantics.md`'s P5.1 cites `5957e43d6`, which is in the main repository and not in the clone. The 12-10 re-map (`cbc0844d7`, a 622-entry table) reached the 02 ledgers' hashes but not ledgers 03 to 05 or most of 02c. Three measurement hashes (`3a8bfebb3`, `b060c198a`, `7d72bdf75`) are unreachable by design: the rendering baseline rows label them as off the stack.
+- **Evidence:** `git cat-file -e 5957e43d6^{commit}` fails in the clone and succeeds in `/home/torres/wiredpanda`. The unreachable tokens were counted with `git grep -o -h -E` over `.claude/` and a `git cat-file` check per token.
+- **Fix:** Map each unreachable citation to the clone's copy of the same commit, matched by subject and author date, then check every citation with `git cat-file` and `git merge-base --is-ancestor`. Citations with no copy keep their hash and say so. Every fold changes every later hash too, so this re-map has to follow the last fold. It is a scripted re-map, which needs the user's approval, as the earlier one did.
