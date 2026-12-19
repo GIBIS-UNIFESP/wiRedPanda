@@ -3640,6 +3640,7 @@ void TestScene::testContextMenuOnEmptyCanvasWithPasteableClipboard()
 void TestScene::testContextMenuPasteOfAClipboardThatDoesNotReadReportsIt()
 {
     // The canvas menu's Paste is a slot Qt calls: a clipboard that does not read is reported there, nothing added
+    TestUtils::ScopedInteractiveReports reporting;
     WorkSpace workspace;
     Scene *scene = workspace.scene();
     QByteArray items;
@@ -3675,6 +3676,7 @@ void TestScene::testContextMenuPasteOfAClipboardThatDoesNotReadReportsIt()
     }
     QVERIFY2(thrown.isEmpty(), qPrintable("Paste threw: " + thrown));
     QCOMPARE(scene->elements().size(), 0);
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
 }
 
 void TestScene::testDroppedPandaFileSkipsNonLocalUrls()

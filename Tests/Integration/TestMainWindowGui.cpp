@@ -568,6 +568,7 @@ void TestMainWindowGui::testOpeningAFileThatDoesNotReadFromEachEntryReportsIt()
 void TestMainWindowGui::testPastingAClipboardThatDoesNotReadReportsIt()
 {
     // Another program may have written the clipboard: Edit's Paste, a slot Qt calls, reports it there, nothing added
+    TestUtils::ScopedInteractiveReports reporting;
     std::unique_ptr<MainWindow> window(createMW());
     auto *scene = window->currentTab()->scene();
     scene->addItem(new And());
@@ -587,11 +588,13 @@ void TestMainWindowGui::testPastingAClipboardThatDoesNotReadReportsIt()
         QFAIL(qPrintable(QString("Paste threw: %1").arg(e.what())));
     }
     QCOMPARE(scene->elements().size(), elementCount);
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
 }
 
 void TestMainWindowGui::testAddingAnICWhoseFileIsGoneFromThePaletteReportsIt()
 {
     // The palette's add is a slot Qt calls: an IC whose file is gone is reported there, nothing added
+    TestUtils::ScopedInteractiveReports reporting;
     std::unique_ptr<MainWindow> window(createMW());
     auto *scene = window->currentTab()->scene();
     scene->setContextDir(m_fixtureDir);
@@ -610,6 +613,7 @@ void TestMainWindowGui::testAddingAnICWhoseFileIsGoneFromThePaletteReportsIt()
         QFAIL(qPrintable(QString("the palette's add threw: %1").arg(e.what())));
     }
     QCOMPARE(scene->elements().size(), elementCount);
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
 }
 
 // ===========================================================================
@@ -2356,6 +2360,7 @@ void TestMainWindowGui::testOpeningASubCircuitThatDoesNotReadReportsIt()
     // Opening a sub-circuit in its tab is a slot Qt calls: one whose circuit does not read is reported there, and the
     // tab it was opening is closed again. The parent is the middle of three tabs, so the one Qt would pick after the
     // new tab closes is not the parent: the parent is the one shown again
+    TestUtils::ScopedInteractiveReports reporting;
     std::unique_ptr<MainWindow> window(createMW());
     auto *tabs = findTabs(window.get());
     QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
@@ -2369,6 +2374,9 @@ void TestMainWindowGui::testOpeningASubCircuitThatDoesNotReadReportsIt()
     QCOMPARE(tabCount, 3);
 
     const auto opens = [&](const char *entry, const std::function<void()> &open) {
+        for (auto *box : TestUtils::visibleMessageBoxes()) {
+            box->close();
+        }
         try {
             open();
         } catch (const std::exception &e) {
@@ -2376,6 +2384,7 @@ void TestMainWindowGui::testOpeningASubCircuitThatDoesNotReadReportsIt()
         }
         QVERIFY2(tabs->count() == tabCount, entry);
         QVERIFY2(window->currentTab()->scene() == rootScene, entry);
+        QVERIFY2(TestUtils::visibleMessageBoxes().size() == 1, entry);
     };
     opens("the scene", [&] {
         emit window->m_binder->openICRequested("parent_ic", ic->id(), rootScene->icRegistry()->blob("parent_ic"));
@@ -2387,6 +2396,7 @@ void TestMainWindowGui::testSavingASubCircuitItsParentCannotTakeLeavesItUnsaved(
 {
     // A sub-circuit tab's Save hands its circuit to the parent tab: one the parent cannot load, a chain of sub-circuits
     // a level deeper than an IC may nest, fails the save where it was chosen, the tab left unsaved, the parent as it was
+    TestUtils::ScopedInteractiveReports reporting;
     std::unique_ptr<MainWindow> window(createMW());
     auto *rootScene = window->currentTab()->scene();
     rootScene->setContextDir(m_fixtureDir);
@@ -2433,6 +2443,7 @@ void TestMainWindowGui::testSavingASubCircuitItsParentCannotTakeLeavesItUnsaved(
     QVERIFY2(!inlineTab->scene()->undoStack()->isClean(), "the sub-circuit tab must stay unsaved");
     QCOMPARE(rootScene->undoStack()->index(), rootIndex);
     QCOMPARE(rootScene->icRegistry()->blob("parent_ic"), parentBlob);
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
 }
 
 void TestMainWindowGui::testInlineICDropSaveCloseReopen()
