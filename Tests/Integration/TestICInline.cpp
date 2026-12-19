@@ -1844,7 +1844,7 @@ void TestICInline::testReEmbedWithDifferentBlob()
 
 void TestICInline::testSaveChildICBlobOrphan()
 {
-    // saveChildICBlob should be a no-op if the IC element no longer exists.
+    // saveChildICBlob fails if the IC element no longer exists: the blob has no IC to go to, so nothing is saved.
 
     QByteArray blob = readFile(m_fixtureDir + "/simple_and.panda");
     QVERIFY(!blob.isEmpty());
@@ -1863,9 +1863,9 @@ void TestICInline::testSaveChildICBlobOrphan()
     ws.scene()->removeItem(ic.get());
     ic.reset();
 
-    // These should be no-ops, not crash
-    ws.saveChildICBlob(icId, blob);
-    ws.saveChildICBlob(99999, blob);
+    // Both fail with a report, not a crash or a silent save
+    QVERIFY_THROWS_EXCEPTION(Pandaception, ws.saveChildICBlob(icId, blob));
+    QVERIFY_THROWS_EXCEPTION(Pandaception, ws.saveChildICBlob(99999, blob));
 }
 
 void TestICInline::testSaveChildICBlobPropagation()
@@ -1925,7 +1925,7 @@ void TestICInline::testSaveChildICBlobPropagation()
 
 void TestICInline::testSaveChildICBlobNonEmbeddedTarget()
 {
-    // saveChildICBlob should be a no-op when the target is not embedded.
+    // saveChildICBlob fails when the target is not embedded, and pushes nothing onto the undo stack.
 
     QByteArray blob = readFile(m_fixtureDir + "/simple_and.panda");
     QVERIFY(!blob.isEmpty());
@@ -1947,8 +1947,8 @@ void TestICInline::testSaveChildICBlobNonEmbeddedTarget()
 
     int stackIndex = ws.scene()->undoStack()->index();
 
-    ws.saveChildICBlob(fileBackedId, blob);
-    ws.saveChildICBlob(swId, blob);
+    QVERIFY_THROWS_EXCEPTION(Pandaception, ws.saveChildICBlob(fileBackedId, blob));
+    QVERIFY_THROWS_EXCEPTION(Pandaception, ws.saveChildICBlob(swId, blob));
 
     QCOMPARE(ws.scene()->undoStack()->index(), stackIndex);
 }
@@ -3476,7 +3476,8 @@ void TestICInline::testSceneDropEmbeddedICMissingBlob()
 
     auto *mimeData = new QMimeData();
     mimeData->setData("wpanda/x-dnditemdata", itemData);
-    ws.scene()->addItem(mimeData);
+    // The drop is reported, not dropped without a word: the sub-circuit is not in this circuit
+    QVERIFY_THROWS_EXCEPTION(Pandaception, ws.scene()->addItem(mimeData));
 
     QCOMPARE(ws.scene()->elements().size(), countBefore);
 }
