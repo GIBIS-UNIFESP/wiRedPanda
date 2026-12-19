@@ -171,8 +171,8 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/UI/ICController.cpp:278` | `ICController::embedSelectedIC()`: rethrow (catch at `:283`) | boundaries only | — | B: stays |
 | `App/UI/ICController.cpp:337` | `ICController::extractSelectedIC()`: rethrow (catch at `:342`) | boundaries only | — | B: stays |
 | `App/UI/ICController.cpp:486` | `ICController::makeSelfContained()`: rethrow (catch at `:491`) | boundaries only | — | B: stays |
-| `App/UI/WorkspaceManager.cpp:310` | `WorkspaceManager::loadPandaFile()`: rethrow (catch at `:305`) | MCP, OPEN-Q | — | Q: OPEN-Q (EB.6) |
-| `App/UI/WorkspaceManager.cpp:358` | `WorkspaceManager::openICInTab()`: rethrow (catch at `:361`), added by EB.6; its callers are guarded (CHILD) | boundaries only | — | B: stays |
+| `App/UI/WorkspaceManager.cpp:317` | `WorkspaceManager::loadPandaFile()`: rethrow (catch at `:305`) | MCP, OPEN-Q | — | Q: OPEN-Q (EB.6) |
+| `App/UI/WorkspaceManager.cpp:369` | `WorkspaceManager::openICInTab()`: rethrow (catch at `:361`), added by EB.6; its callers are guarded (CHILD) | boundaries only | — | B: stays |
 | `App/Wiring/ConnectionSerializer.cpp:40` | `ConnectionSerializer::load()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `App/Wiring/ConnectionSerializer.cpp:50` | `ConnectionSerializer::load()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `MCP/Server/Core/MCPValidator.cpp:291` | `MCPValidator::qjsonToNlohmann()`: translated for its callers (catch at `:290`) | boundaries only | — | B: stays |
@@ -211,10 +211,10 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/UI/ICController.cpp:276` | `ICController::embedSelectedIC()` | Anything: the palette refreshed, rethrown (`:285`) | Stays: inside its `guardedSlot()` |
 | `App/UI/ICController.cpp:335` | `ICController::extractSelectedIC()` | Anything: the palette refreshed, rethrown (`:344`) | Stays: inside its `guardedSlot()` |
 | `App/UI/ICController.cpp:484` | `ICController::makeSelfContained()` | Anything: the embedded list refreshed, rethrown (`:493`) | Stays: inside its `guardedSlot()` |
-| `App/UI/WorkspaceManager.cpp:304` | `WorkspaceManager::loadPandaFile()` | A load that fails: the half-loaded tab closed, rethrown (`:317`) | Stays: cleans up for its callers, OPEN-Q's guarded since EB.6 |
-| `App/UI/WorkspaceManager.cpp:354` | `WorkspaceManager::openICInTab()` | A blob that does not read: the tab closed, the parent shown again, rethrown (`:369`), added by EB.6 | Stays: cleans up for its callers, which are guarded (CHILD) |
-| `App/UI/WorkspaceManager.cpp:626` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
-| `App/UI/WorkspaceManager.cpp:724` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
+| `App/UI/WorkspaceManager.cpp:305` | `WorkspaceManager::loadPandaFile()` | A load that fails: the half-loaded tab closed, rethrown (`:317`) | Stays: cleans up for its callers, OPEN-Q's guarded since EB.6 |
+| `App/UI/WorkspaceManager.cpp:361` | `WorkspaceManager::openICInTab()` | A blob that does not read: the tab closed, the parent shown again, rethrown (`:369`), added by EB.6 | Stays: cleans up for its callers, which are guarded (CHILD) |
+| `App/UI/WorkspaceManager.cpp:637` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
+| `App/UI/WorkspaceManager.cpp:735` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
 | `MCP/Server/Core/MCPProcessor.cpp:398` | `MCPProcessor::processCommand()` | Any `std::exception` from a request's handler: an error response | Stays: MCP's boundary |
 | `MCP/Server/Core/MCPProcessor.cpp:401` | `MCPProcessor::processCommand()` | Anything else: an error response | Stays: MCP's boundary |
 | `MCP/Server/Core/MCPValidator.cpp:58` | `MCPValidator::loadSchema()` | The schema's JSON parse error: `false` | Stays: a fallback |
@@ -334,8 +334,8 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/UI/MainWindow.cpp:1345` | `MainWindow::on_actionCheckForUpdates_triggered()` | Stays |
 | `App/UI/MainWindow.cpp:1353` | `MainWindow::on_actionShowMinimap_triggered()` | Stays |
 | `App/UI/WorkspaceManager.cpp:281` | `WorkspaceManager::newTab()` | Stays |
-| `App/UI/WorkspaceManager.cpp:329` | `WorkspaceManager::openPandaFile()` (EB.6) | Stays |
-| `App/UI/WorkspaceManager.cpp:395` | `WorkspaceManager::openFile()` | Stays |
-| `App/UI/WorkspaceManager.cpp:429` | `WorkspaceManager::saveFile()` | Stays |
-| `App/UI/WorkspaceManager.cpp:472` | `WorkspaceManager::saveFileAs()` | Stays |
-| `App/UI/WorkspaceManager.cpp:516` | `WorkspaceManager::reloadFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:336` | `WorkspaceManager::openPandaFile()` (EB.6) | Stays |
+| `App/UI/WorkspaceManager.cpp:406` | `WorkspaceManager::openFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:440` | `WorkspaceManager::saveFile()` | Stays |
+| `App/UI/WorkspaceManager.cpp:483` | `WorkspaceManager::saveFileAs()` | Stays |
+| `App/UI/WorkspaceManager.cpp:527` | `WorkspaceManager::reloadFile()` | Stays |

@@ -504,6 +504,11 @@ void TestMainWindowGui::testOpeningAFileThatDoesNotReadFromEachEntryReportsIt()
     // Each place a file is opened from is a slot Qt calls: a file that does not read is reported there, no tab left
     std::unique_ptr<MainWindow> window(createMW());
     auto *tabs = findTabs(window.get());
+    // The first of three tabs is the one shown: a failed open must show it again, not the tab Qt picks as the new one closes
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    tabs->setCurrentIndex(0);
+    auto *shown = window->currentTab()->scene();
     const int tabCount = tabs->count();
     const QString broken = m_fixtureDir + "/does_not_read.panda";
     {
@@ -538,6 +543,7 @@ void TestMainWindowGui::testOpeningAFileThatDoesNotReadFromEachEntryReportsIt()
             QFAIL(qPrintable(QString("opening from %1 threw: %2").arg(entry, e.what())));
         }
         QVERIFY2(tabs->count() == tabCount, entry);
+        QVERIFY2(window->currentTab()->scene() == shown, entry);
         QVERIFY2(reports().size() == 1, entry);
         for (auto *box : reports()) {
             box->close();
@@ -2352,15 +2358,20 @@ void TestMainWindowGui::testEmbeddedICSaveReloadRoundTrip()
 void TestMainWindowGui::testOpeningASubCircuitThatDoesNotReadReportsIt()
 {
     // Opening a sub-circuit in its tab is a slot Qt calls: one whose circuit does not read is reported there, and the
-    // tab it was opening is closed again
+    // tab it was opening is closed again. The parent is the middle of three tabs, so the one Qt would pick after the
+    // new tab closes is not the parent: the parent is the one shown again
     TestUtils::ScopedInteractiveReports reporting;
     std::unique_ptr<MainWindow> window(createMW());
     auto *tabs = findTabs(window.get());
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    tabs->setCurrentIndex(0);
     auto *rootScene = window->currentTab()->scene();
     rootScene->setContextDir(m_fixtureDir);
     auto *ic = placeEmbeddedIC(rootScene, m_fixtureDir, "parent_ic");
     rootScene->icRegistry()->setBlob("parent_ic", QByteArray("not a circuit"));
     const int tabCount = tabs->count();
+    QCOMPARE(tabCount, 3);
 
     const auto opens = [&](const char *entry, const std::function<void()> &open) {
         for (auto *box : TestUtils::visibleMessageBoxes()) {
@@ -2372,6 +2383,7 @@ void TestMainWindowGui::testOpeningASubCircuitThatDoesNotReadReportsIt()
             QFAIL(qPrintable(QString("opening from %1 threw: %2").arg(entry, e.what())));
         }
         QVERIFY2(tabs->count() == tabCount, entry);
+        QVERIFY2(window->currentTab()->scene() == rootScene, entry);
         QVERIFY2(TestUtils::visibleMessageBoxes().size() == 1, entry);
     };
     opens("the scene", [&] {
