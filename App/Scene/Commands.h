@@ -635,7 +635,9 @@ private:
  *
  * \details The caller moves the file to the trash before pushing, so a file that cannot be moved is refused before
  * anything changes; the first redo deletes the instances only. Undo puts the file back from the trash, then the
- * instances, which load it. A later redo deletes the instances and moves the file to the trash again.
+ * instances, which load it. A file that cannot come back stays in the trash, and undo reports it: the instances then
+ * load whatever is at the path, which is another file when one took the name. A later redo deletes the instances and
+ * moves whatever is at the path to the trash.
  */
 class RemoveICFileCommand : public QUndoCommand
 {
@@ -664,8 +666,13 @@ private:
     /// Removes the record the freedesktop.org trash keeps of a file taken back out of it.
     static void forgetTrashRecord(const QString &pathInTrash);
 
+    /// Reports a trash move that failed on redo, or that moved the file but named no place for it (\p moved): the scene
+    /// keeps the report for Scene::redo() to throw.
+    void reportTrashFailure(const QString &error, bool moved);
+
     QString m_filePath;
     QString m_pathInTrash;
+    Scene *m_scene;
     std::function<void()> m_filesChanged;
     bool m_firstRedo = true;
 };

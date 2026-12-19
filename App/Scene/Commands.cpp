@@ -1671,6 +1671,7 @@ RemoveICFileCommand::RemoveICFileCommand(const QString &filePath, const QString 
     : QUndoCommand(parent)
     , m_filePath(filePath)
     , m_pathInTrash(pathInTrash)
+    , m_scene(scene)
     , m_filesChanged(std::move(filesChanged))
 {
     setText(tr("Remove IC file \"%1\"").arg(QFileInfo(filePath).fileName()));
@@ -1686,10 +1687,10 @@ void RemoveICFileCommand::redo()
     // The caller moved the file before the first redo
     if (!m_firstRedo && QFileInfo::exists(m_filePath)) {
         QFile file(m_filePath);
-        if (file.moveToTrash()) {
+        if (const bool moved = file.moveToTrash(); moved && !file.fileName().isEmpty()) {
             m_pathInTrash = file.fileName();
         } else {
-            qCWarning(zero) << "Could not move the IC file to the trash again:" << m_filePath << file.errorString();
+            reportTrashFailure(file.errorString(), moved);
         }
     }
     m_firstRedo = false;
@@ -1701,15 +1702,19 @@ void RemoveICFileCommand::redo()
 
 void RemoveICFileCommand::undo()
 {
-    // The file first, so the instances restored next load it. A file that cannot come back (the trash emptied, or
-    // another file now at its path) leaves the instances to load what their snapshots hold
+    // The file first, so the instances restored next load it. A file that cannot come back stays in the trash, so
+    // undo can try again, and the scene keeps the report for Scene::undo() to throw
     if (!m_pathInTrash.isEmpty()) {
         if (!QFileInfo::exists(m_filePath) && QFile::rename(m_pathInTrash, m_filePath)) {
             forgetTrashRecord(m_pathInTrash);
+            m_pathInTrash.clear();
         } else {
             qCWarning(zero) << "Could not take the IC file back out of the trash:" << m_pathInTrash;
+            m_scene->keepCommandFailure(std::make_exception_ptr(PANDACEPTION(
+                "Could not take the IC file \"%1\" back out of the trash. The restored sub-circuits load what is at its "
+                "path now: another file, or their own copies when there is none.",
+                QFileInfo(m_filePath).fileName())));
         }
-        m_pathInTrash.clear();
     }
 
     QUndoCommand::undo();
@@ -1902,4 +1907,20 @@ void UpdateBlobCommand::reconnectConnections()
         m_scene->updateItemId(conn, ci.connectionId);
         m_scene->addItem(conn);
     }
+}
+
+void RemoveICFileCommand::reportTrashFailure(const QString &error, bool moved)
+{
+    const QString name = QFileInfo(m_filePath).fileName();
+    if (moved) {
+        // The system did not report where the file went, so undo has no path to take it back from
+        qCWarning(zero) << "The system did not report where the IC file went:" << m_filePath;
+        m_scene->keepCommandFailure(std::make_exception_ptr(PANDACEPTION(
+            "The IC file \"%1\" went to the trash, but the system did not say where, so undo cannot bring it back.",
+            name)));
+        return;
+    }
+    qCWarning(zero) << "Could not move the IC file to the trash again:" << m_filePath << error;
+    m_scene->keepCommandFailure(std::make_exception_ptr(PANDACEPTION(
+        "Could not move the IC file \"%1\" to the trash. It stays on disk.", name)));
 }

@@ -163,14 +163,21 @@ void ICController::removeICFile(const QString &icFileName)
     const QString filePath = m_host.currentDir().absolutePath() + "/" + icFileName;
     QFile file(filePath);
     QString pathInTrash;
+    bool unrecoverable = false;
     if (file.exists()) {
         if (!file.moveToTrash()) {
             throw PANDACEPTION("Error moving file to trash: %1", file.errorString());
         }
         pathInTrash = file.fileName();
+        // The trash named no place for the file, so undo has nothing to take back: the removal goes through, and says so
+        unrecoverable = pathInTrash.isEmpty();
     }
 
-    if (!pathInTrash.isEmpty() || !toDelete.isEmpty()) {
+    if (unrecoverable) {
+        tab->scene()->keepCommandFailure(std::make_exception_ptr(PANDACEPTION(
+            "The IC file \"%1\" went to the trash, but Undo cannot take it back.", icFileName)));
+    }
+    if (!pathInTrash.isEmpty() || !toDelete.isEmpty() || unrecoverable) {
         tab->scene()->receiveCommand(new RemoveICFileCommand(filePath, pathInTrash, toDelete, tab->scene(), [&host = m_host] {
             host.palette()->updateICList(host.icListFile());
         }));
