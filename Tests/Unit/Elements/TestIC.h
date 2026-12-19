@@ -34,6 +34,7 @@ private slots:
     void testGeneratePreviewPixmapWithDegenerateAspectRatioIsEmpty();
     void testGeneratePreviewPixmapScalesAnExtentBeyondIntRange();
     void testAPreviewShowsTheDefaultForAPictureThatIsGone();
+    void testAPreviewShowsTheDefaultForAPictureOneICDeeperThatIsGone();
     void testAPreviewRendersOnlyWhenShown();
     void testLoadGrowsLinearlyInICs();
 
