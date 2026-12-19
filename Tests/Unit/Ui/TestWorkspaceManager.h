@@ -37,6 +37,7 @@ private slots:
     void testSaveFileAsCancelledIsNoOp();
 
     void testReloadFileIsNoOpWithoutAnExistingFile();
+    void testReloadOfAFileThatNoLongerReadsKeepsTheCircuit();
 
     void testCloseFilesClosesEveryTab();
     void testCloseFilesStopsWhenATabCancels();

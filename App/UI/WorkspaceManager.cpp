@@ -284,13 +284,13 @@ void WorkspaceManager::newTab()
     });
 }
 
-void WorkspaceManager::loadPandaFile(const QString &fileName)
+void WorkspaceManager::loadPandaFile(const QString &fileName, WorkSpace *replacing)
 {
     const QFileInfo newFileInfo(fileName);
 
     for (int i = 0; i < m_tab->count(); ++i) {
         if (auto *workspace = qobject_cast<WorkSpace *>(m_tab->widget(i))) {
-            if (workspace->fileInfo() == newFileInfo) {
+            if (workspace != replacing && workspace->fileInfo() == newFileInfo) {
                 m_tab->setCurrentIndex(i);
                 return;
             }
@@ -531,9 +531,24 @@ void WorkspaceManager::reloadFile()
         }
 
         const QString file = currentFile().absoluteFilePath();
+        auto *reloaded = m_currentTab;
 
-        closeTab(m_tabIndex);
-        loadPandaFile(file);
+        if (!reloaded->scene()->undoStack()->isClean()) {
+            // Unsaved changes: the user saves, discards or cancels first, as the close prompt asks
+            if (closeTab(m_tabIndex)) {
+                loadPandaFile(file);
+            }
+            return;
+        }
+
+        // Nothing to ask: the file loads into a new tab before the reloaded one closes, so a file that does not read
+        // leaves the circuit on screen, the only intact copy once the file on disk is broken
+        loadPandaFile(file, reloaded);
+        auto *fresh = m_currentTab;
+        if (const int oldIndex = m_tab->indexOf(reloaded); oldIndex >= 0) {
+            closeTab(oldIndex);
+        }
+        m_tab->setCurrentIndex(m_tab->indexOf(fresh));
     });
 }
 
