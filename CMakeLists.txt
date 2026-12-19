@@ -45,9 +45,8 @@ set(QT_LIBS Qt6::Core Qt6::Gui Qt6::Network Qt6::PrintSupport Qt6::Multimedia Qt
 add_compile_definitions(
     APP_VERSION="${PROJECT_VERSION}"
     QT_DEPRECATED_WARNINGS
-    # Stays at 6.2 while three tests call QApplication::setActiveWindow(), which
-    # Qt 6.5 deprecated and a cutoff of 6.5 or later removes.
-    QT_DISABLE_DEPRECATED_BEFORE=0x060200
+    # Hides the APIs Qt deprecated before the 6.8 floor.
+    QT_DISABLE_DEPRECATED_BEFORE=0x060800
     QT_MESSAGELOGCONTEXT
 )
 
