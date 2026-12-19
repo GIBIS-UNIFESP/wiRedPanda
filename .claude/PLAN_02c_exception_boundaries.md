@@ -124,6 +124,21 @@ user's choice between workable options).
   then "go ahead").
 - **EB.D3. What an AudioBox restored with its sound gone plays** (§4): its default sound, the path kept, as P2.50's
   pictures and plan 3's P3.D5. Basis: a ruling, 2026-10-28 ("go ahead").
+- **EB.D4. What an IC restored with its file gone loads** (EB.4). Removing an IC file from the palette is undone with
+  the file taken back out of the trash (EB.10). A file deleted outside the application: the snapshot carries the IC's
+  content and the restore loads it, so the undo gives back the working IC; reopening the circuit still reports the file
+  missing. A placeholder with no internals was turned down. Basis: a ruling, 2026-10-29.
+- **EB.D5. What a command does when its own snapshot does not read** (EB.5). The operation is dropped and the failure
+  thrown, and nothing is left half loaded; a restore reads into copies before the live elements. A catch with the
+  element left half loaded, and an assertion alone, were turned down. Basis: a ruling, 2026-10-29 ("if it somehow fails
+  to parse we should probably drop the operation and throw", "the circuit should never go into an invalid state").
+- **EB.D6. The cost of reading a snapshot twice** (EB.5). Keep the copies, and let an IC keep a circuit whose bytes are
+  unchanged, so an IC's label undo builds nothing; a deletion's undo stays doubled. Basis: a ruling, 2026-10-29, from
+  the measurement in EB.5's notes.
+- **EB.D7. Where a push that drops its command is caught** (EB.13). The scene reports it in `Scene::receiveCommand()`,
+  one boundary for every push of the interface, and `pushCommand()` throws it for the MCP server and the callers that
+  fail as a whole. Guarding each of the twenty or so entries was turned down. Basis: a ruling, 2026-10-30, of two
+  options.
 
 ## 9. Claims to check and open questions
 
