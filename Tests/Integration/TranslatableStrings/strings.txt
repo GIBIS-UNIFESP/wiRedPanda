@@ -292,6 +292,7 @@ ExportController	SystemVerilog code successfully generated.
 ExportController	SystemVerilog file
 ExportController	The .panda file is empty.
 FileUtils	Could not copy %1 to %2: %3
+FileUtils	Error copying file: %1
 FlipCommand	Flip %1 elements in axis %2
 GraphicElement	Default
 GraphicElementSerializer	%1 with %2 input ports, above its maximum of %3 — stream may be corrupt
@@ -341,6 +342,7 @@ ICController	Replace
 ICController	Save required
 ICController	Select IC file to embed
 ICController	Selected files (and their dependencies) will be copied to the current project folder.
+ICController	The IC file "%1" went to the trash, but Undo cannot take it back.
 ICController	This action needs the project saved to a file first, so IC paths can be resolved.\n\nSave it now?
 ICDropZone	Drop a file-based IC here to embed it directly in the circuit.
 ICDropZone	Drop an embedded IC here to extract it to its own file.
@@ -526,6 +528,7 @@ QObject	Rotate left
 QObject	Rotate right
 RegisterBlobCommand	Register blob "%1"
 RemoveBlobCommand	Remove blob "%1"
+RemoveICFileCommand	Could not take the IC file "%1" back out of the trash. The restored sub-circuits load what is at its path now: another file, or their own copies when there is none.
 RemoveICFileCommand	Remove IC file "%1"
 RenameBlobCommand	Rename IC "%1" to "%2"
 RotateCommand	Rotate %1 degrees
@@ -539,6 +542,7 @@ Scene	More than one Tx node holds each of the wireless channels "%1": each chann
 Scene	More than one Tx node holds the wireless channel "%1": each channel should have one.
 Scene	Paste
 Scene	Select all
+SceneDropHandler	Cannot place the sub-circuit "%1": it is not in this circuit.
 SceneUiBinder	Mute
 SceneUiBinder	Unmute
 SceneUiBinder	Zoom: %1%    Selected: %2 / %3
@@ -608,6 +612,9 @@ UpdateController	Update Available
 UpdateController	wiRedPanda has been downloaded to:\n%1
 WorkSpace	Cannot save.
 WorkSpace	Cannot save: sub-circuit "%1" could not be read to embed it.
+WorkSpace	Cannot save: the parent circuit of this sub-circuit was closed.
+WorkSpace	Cannot save: the sub-circuit's IC is no longer embedded in its parent circuit.
+WorkSpace	Cannot save: the sub-circuit's IC is no longer in its parent circuit.
 WorkSpace	Could not commit autosave file: %1
 WorkSpace	Could not open file: %1
 WorkSpace	Could not save file: %1
