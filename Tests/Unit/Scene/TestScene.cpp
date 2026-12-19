@@ -1558,10 +1558,12 @@ void TestScene::testInlineLabelEditorRefusesADuplicateTxLabel()
     QVERIFY(messages.constFirst().constFirst().toString().contains("\"x\""));
 }
 
-void TestScene::testInlineLabelEditorReportsAPushThatDrops()
+void TestScene::testInlineLabelEditorRecordsAPushOfAFileThatNoLongerReads()
 {
-    // Return in the inline editor is a slot Qt calls, which pushes the label's change: a file-backed IC whose file
-    // changed to bytes that do not read, its cache dropped, drops the push, reported there and thrown nowhere
+    // Return in the inline editor is a slot Qt calls, which pushes the label's change. The editor applies the label
+    // before the push, and a file-backed IC whose file changed to bytes that do not read, its cache dropped, still
+    // records the change: the push reads no snapshot, so the step is on the stack, the label stays set, and nothing is
+    // reported
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString path = dir.filePath("sub.panda");
@@ -1599,7 +1601,8 @@ void TestScene::testInlineLabelEditorReportsAPushThatDrops()
     } catch (const std::exception &e) {
         QFAIL(qPrintable(QString("the label's edit threw: %1").arg(e.what())));
     }
-    QCOMPARE(scene->undoStack()->count(), undoCount);
+    QCOMPARE(scene->undoStack()->count(), undoCount + 1);
+    QCOMPARE(ic->label(), QStringLiteral("renamed"));
     QVERIFY(scene->elements().contains(ic));
 }
 

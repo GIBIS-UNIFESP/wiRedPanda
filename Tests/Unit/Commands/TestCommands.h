@@ -79,7 +79,8 @@ private slots:
     void testMorphUndoThatDoesNotReadChangesNothing();
     void testLabelUndoOnAFileICKeepsItsCircuit();
     void testUndoReadsAnICsFileAsTheSceneDoes();
-    void testAPushThatDropsIsReportedAndPushCommandThrowsIt();
+    void testAPushWhoseSnapshotNoLongerReadsIsRecorded();
+    void testAnUndoThatDropsDoesNotReadAsSaved();
     void testStepWithAFileGoneKeepsTheSceneWhole_data();
     void testStepWithAFileGoneKeepsTheSceneWhole();
 

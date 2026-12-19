@@ -690,7 +690,14 @@ void Scene::pushCommand(QUndoCommand *cmd)
 
 void Scene::undo()
 {
+    const int count = m_undoStack.count();
     m_undoStack.undo();
+    // An undo that dropped or abandoned its command changed nothing, yet the stack has moved down to the state before
+    // it, which may be the clean state of a saved file. The scene still holds the command's effect, so it must not
+    // read as saved.
+    if ((m_undoStack.count() < count) || m_commandFailure) {
+        m_undoStack.resetClean();
+    }
     throwCommandFailure();
 }
 

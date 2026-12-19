@@ -685,11 +685,17 @@ void UpdateCommand::redo()
     if (!found) {
         return;
     }
-    try {
-        loadData(*found, m_newData);
-    } catch (const std::exception &) {
-        CommandUtils::drop(this, m_scene);
-        return;
+    // The first redo() runs inside push(), after the caller changed the elements (see the constructor): they already
+    // hold m_newData, so nothing is read here, and a push cannot drop
+    if (std::exchange(m_firstRedo, false)) {
+        selectElements(*found);
+    } else {
+        try {
+            loadData(*found, m_newData);
+        } catch (const std::exception &) {
+            CommandUtils::drop(this, m_scene);
+            return;
+        }
     }
     refreshRuntimeState();
 }
@@ -752,6 +758,11 @@ void UpdateCommand::loadData(const QList<GraphicElement *> &elements, QByteArray
     }
 
     CommandUtils::restoreElements(m_scene, itemData, elements);
+    selectElements(elements);
+}
+
+void UpdateCommand::selectElements(const QList<GraphicElement *> &elements)
+{
     for (auto *elm : elements) {
         elm->setSelected(true);
     }
@@ -1774,13 +1785,21 @@ void UpdateBlobCommand::redo()
     }
 
     setBlob(m_newBlob);
-    try {
-        loadData(*found, m_newData);
-    } catch (const std::exception &) {
-        // The registry back as it was, with the elements, which the read did not reach
-        setBlob(m_oldBlob);
-        CommandUtils::drop(this, m_scene);
-        return;
+    // The first redo() runs inside push(), after the caller loaded the targets with the new circuit: they already hold
+    // it, so nothing is read here, and a push cannot drop
+    if (std::exchange(m_firstRedo, false)) {
+        for (auto *elm : *found) {
+            elm->setSelected(true);
+        }
+    } else {
+        try {
+            loadData(*found, m_newData);
+        } catch (const std::exception &) {
+            // The registry back as it was, with the elements, which the read did not reach
+            setBlob(m_oldBlob);
+            CommandUtils::drop(this, m_scene);
+            return;
+        }
     }
     reconnectConnections();
     m_scene->setCircuitUpdateRequired();
