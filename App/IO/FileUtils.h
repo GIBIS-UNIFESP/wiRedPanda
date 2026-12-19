@@ -3,9 +3,11 @@
 
 #pragma once
 
+#include <QByteArray>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QMap>
 #include <QSaveFile>
 #include <QString>
 
@@ -52,6 +54,14 @@ inline void copyToDir(const QString &srcPath, const QString &destDir)
  * makes it do. Where the file system has no POSIX semantics, commit() replaces the target as it always has.
  */
 bool commitWhenWritten(QSaveFile &file);
+
+/**
+ * \brief Writes the files \a held holds, by their names, into \a destDir where none is yet.
+ * \details For a file-backed IC whose own \a file is gone but which read it before: the bytes it read, nested files
+ * included, go where a save copies to, so the save does not fail on a definition the circuit still has. Returns false,
+ * writing nothing, when \a held does not hold \a file. Throws PANDACEPTION when a file cannot be written.
+ */
+[[nodiscard]] bool writeHeldFiles(const QMap<QString, QByteArray> &held, const QString &file, const QString &destDir);
 
 /// Returns true if \a a and \a b are the same file on disk or hold identical bytes. Used to
 /// tell a harmless "same file, same name" re-add from a genuine name collision (a different

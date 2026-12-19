@@ -145,6 +145,8 @@ public:
 
     /// \reimp Returns IC .panda file path for file-backed ICs.
     QStringList externalFiles() const override;
+    /// The IC files the circuit last read, by absolute path, nested ones included: what a save writes for a missing one.
+    [[nodiscard]] const QMap<QString, QByteArray> &filesRead() const { return m_filesRead; }
 
     // --- Serialization ---
 
