@@ -148,6 +148,7 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/Scene/ICRegistry.cpp:382` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
 | `App/Scene/ICRegistry.cpp:445` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:432`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:453` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO: not reached, RegisterBlobCommand's redo stores bytes parsed before the push |
+| `App/Scene/Scene.cpp:718` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()` | boundaries only | — | B: stays |
 | `App/Scene/SceneDropHandler.cpp:62` | `SceneDropHandler::handleNewElementDrop()`: a dropped sub-circuit this circuit does not hold | boundaries only | E | B: stays |
 | `App/Scene/SceneDropHandler.cpp:180` | `SceneDropHandler::addFromMimeData()`: a palette or paste sub-circuit this circuit does not hold | boundaries only | E | B: stays |
 | `App/Scene/Workspace.cpp:272` | `WorkSpace::save()`: a sub-circuit tab whose parent circuit was closed: the save fails, the tab stays unsaved | boundaries only | E | B: stays |
@@ -160,6 +161,7 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/Scene/Workspace.cpp:494` | `WorkSpace::load()`: a file that is gone or does not open | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/Scene/Workspace.cpp:734` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
 | `App/Scene/Workspace.cpp:745` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
+| `App/Scene/Workspace.cpp:776` | `WorkSpace::autosaveOnTimer()`: the first failure of a run, rethrown inside `guardedSlot()` (`std::rethrow_exception`) | TIMER | — | Q: TIMER (EB.7) |
 | `App/Scene/Workspace.cpp:888` | `WorkSpace::saveChildICBlob()`: rethrow (catch at `:885`); called from `WorkSpace::save()`, whose callers are boundaries (EB.6) | boundaries only | — | B: stays |
 | `App/UI/CircuitExporter.cpp:39` | `renderToPdf()`: an export that cannot be written | boundaries only | E | B: stays |
 | `App/UI/CircuitExporter.cpp:77` | `renderScaledImage()`: an image too large to render | boundaries only | E | B: stays |

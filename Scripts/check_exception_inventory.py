@@ -37,7 +37,8 @@ SOURCE_SUFFIXES = (".cpp", ".h")
 
 # Each kind of site, the inventory's table that holds it, and how a line of code shows it
 KINDS = (
-    ("throw", "Throw sites", re.compile(r"\bthrow\b|\bPANDACEPTION(?:_WITH_CONTEXT|_LITERAL)?\s*\(")),
+    # rethrow_exception() rethrows a stored exception, so it is a throw site though \bthrow\b does not match it
+    ("throw", "Throw sites", re.compile(r"\bthrow\b|\bPANDACEPTION(?:_WITH_CONTEXT|_LITERAL)?\s*\(|\brethrow_exception\s*\(")),
     ("catch", "Catch sites", re.compile(r"\bcatch\s*\(")),
     ("guardedSlot", "`guardedSlot()` uses", re.compile(r"\bguardedSlot\s*\(")),
 )
