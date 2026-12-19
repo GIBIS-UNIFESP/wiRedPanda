@@ -608,6 +608,9 @@ UpdateController	Update Available
 UpdateController	wiRedPanda has been downloaded to:\n%1
 WorkSpace	Cannot save.
 WorkSpace	Cannot save: sub-circuit "%1" could not be read to embed it.
+WorkSpace	Cannot save: the parent circuit of this sub-circuit was closed.
+WorkSpace	Cannot save: the sub-circuit's IC is no longer embedded in its parent circuit.
+WorkSpace	Cannot save: the sub-circuit's IC is no longer in its parent circuit.
 WorkSpace	Could not commit autosave file: %1
 WorkSpace	Could not open file: %1
 WorkSpace	Could not save file: %1

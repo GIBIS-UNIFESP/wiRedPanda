@@ -27,6 +27,7 @@
 #include "App/Core/Common.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementLabel.h"
+#include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/IC.h"
@@ -1353,8 +1354,8 @@ void TestICInline::testWorkspaceInlineTab()
 
 void TestICInline::testWorkspaceInlineSaveOrphanedParent()
 {
-    // When the parent workspace is deleted, saving the inline tab should be
-    // a no-op (no signal emitted, no crash).
+    // When the parent workspace is deleted, saving the inline tab fails: there is no circuit left to take the blob, so
+    // no signal is emitted and the save throws instead of passing as a no-op (no crash).
 
     QByteArray blob = readFile(m_fixtureDir + "/simple_and.panda");
     QVERIFY(!blob.isEmpty());
@@ -1379,7 +1380,7 @@ void TestICInline::testWorkspaceInlineSaveOrphanedParent()
     parent.reset();
 
     QSignalSpy spy(&child, &WorkSpace::icBlobSaved);
-    child.save({});
+    QVERIFY_THROWS_EXCEPTION(Pandaception, child.save({}));
     QCOMPARE(spy.size(), 0);
 }
 
@@ -5458,6 +5459,27 @@ void TestICInline::testExtractToFileUsesContextDir()
 // ============================================================================
 // Edge cases: rollback, rename, and missing deps
 // ============================================================================
+
+void TestICInline::testChildBlobSaveFailsWhenItsICIsGone()
+{
+    // A sub-circuit whose IC is no longer in the parent (deleted, or undone) has no IC to hand its blob to: the save
+    // throws and the registry keeps its blob, instead of reporting the circuit saved and losing it
+    QByteArray andBlob = readFile(m_fixtureDir + "/simple_and.panda");
+    QVERIFY(!andBlob.isEmpty());
+
+    WorkSpace ws;
+    ws.scene()->setContextDir(m_fixtureDir);
+    auto *reg = ws.scene()->icRegistry();
+    reg->setBlob("gone_test", andBlob);
+
+    QVERIFY_THROWS_EXCEPTION(std::exception, ws.saveChildICBlob(987654, andBlob));
+
+    auto *notEmbedded = new And();
+    ws.scene()->addItem(notEmbedded);
+    QVERIFY_THROWS_EXCEPTION(std::exception, ws.saveChildICBlob(notEmbedded->id(), andBlob));
+
+    QCOMPARE(reg->blob("gone_test"), andBlob);
+}
 
 void TestICInline::testChildBlobSavedPartialFailureRollback()
 {

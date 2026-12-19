@@ -77,10 +77,12 @@ public:
      * \brief Saves the current circuit to \a fileName.
      * \details Pure: \a fileName must already be a resolved, non-empty, ".panda"-suffixed
      * path (inline-IC tabs are the one exception -- they ignore it and serialize to a blob
-     * instead). Shows no dialogs and never recurses; a read-only/unwritable target is
-     * reported via the return value rather than retried in place, regardless of
-     * Application::interactiveMode -- callers decide how to react to that themselves.
-     * Throws PANDACEPTION only on a genuine, non-read-only I/O error.
+     * instead). Never recurses. In interactive mode a read-only target is reported through the
+     * return value, so the caller can offer a writable location; otherwise a failed write throws
+     * PANDACEPTION, as does a sub-circuit that does not read to embed, or, for a sub-circuit tab,
+     * a parent that cannot take the blob (its IC is gone, the blob does not load there, or the
+     * parent's command drops). The one dialog is the warning for a newer-version file in
+     * interactive mode, which saves nothing.
      */
     SaveOutcome save(const QString &fileName);
     /// Saves the current circuit to \a stream.
