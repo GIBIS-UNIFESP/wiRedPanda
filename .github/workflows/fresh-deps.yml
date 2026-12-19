@@ -249,24 +249,37 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - name: Install Qt + pin CMake to the declared minimum
-        # Keep this version in sync with cmake_minimum_required in CMakeLists.txt.
-        # If the project stops configuring/building here, the declared floor is a
-        # lie -- raise it to the lowest version this job passes at.
+      - name: Install toolchain + checkout plumbing
         run: |
           set -eu
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
-          apt-get install -y build-essential ninja-build git ca-certificates python3-pip \
-            qt6-base-dev qt6-multimedia-dev qt6-svg-dev
-          python3 -m pip install --break-system-packages 'cmake==3.27.*'
-          cmake --version
-          cmake --version | head -1 | grep -q ' 3\.27\.' || { echo "ERROR: expected pinned CMake 3.27.x"; exit 1; }
+          apt-get install -y git ca-certificates python3-pip
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           fetch-depth: 0
+
+      - name: Install the documented Qt dependencies, with CMake pinned to the declared minimum
+        # Keep this version in sync with cmake_minimum_required in CMakeLists.txt.
+        # If the project stops configuring/building here, the declared floor is a
+        # lie -- raise it to the lowest version this job passes at.
+        # The apt line is read from BUILD.md as the distro job reads it; its cmake
+        # is left out, because pip installs the pinned one.
+        run: |
+          set -eu
+          export DEBIAN_FRONTEND=noninteractive
+          line=$(awk '/^# Debian 13, Ubuntu 26\.04$/ { getline; print; exit }' BUILD.md)
+          case "$line" in
+            "sudo apt install "*) ;;
+            *) echo "BUILD.md's Debian 13 and Ubuntu 26.04 line is not an apt install: $line"; exit 1 ;;
+          esac
+          packages=$(echo "${line#sudo apt install }" | tr ' ' '\n' | grep -v -x cmake)
+          apt-get install -y $packages
+          python3 -m pip install --break-system-packages 'cmake==3.27.*'
+          cmake --version
+          cmake --version | head -1 | grep -q ' 3\.27\.' || { echo "ERROR: expected pinned CMake 3.27.x"; exit 1; }
 
       - name: Configure & build at the declared minimum CMake
         run: |
