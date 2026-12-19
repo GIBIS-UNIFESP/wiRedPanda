@@ -4614,6 +4614,38 @@ void TestICInline::testRenameBlobCollisionRejected()
     QCOMPARE(icA->blobName(), QString("A"));
 }
 
+void TestICInline::testRenameBlobCompletesNextToAnUnreadableBlob()
+{
+    // A registry blob that does not read (here, empty bytes, as a .panda loaded with no content would give) used to make
+    // the rename throw out of the command's redo part way: the key moved and the instance renamed, and no rename was
+    // recorded. Renaming a blob beside it now completes, and the unreadable blob stays as it was.
+    QByteArray blobA = readFile(m_fixtureDir + "/simple_and.panda");
+
+    Scene scene;
+    scene.setContextDir(m_fixtureDir);
+    auto *reg = scene.icRegistry();
+
+    reg->setBlob("A", blobA);
+    reg->setBlob("junk", QByteArray());
+
+    auto *icA = new IC();
+    icA->setBlobName("A");
+    icA->loadFromBlob(blobA, m_fixtureDir);
+    scene.addItem(icA);
+
+    try {
+        reg->renameBlob("A", "B");
+    } catch (const std::exception &e) {
+        QFAIL(qPrintable(QString("the rename threw: %1").arg(e.what())));
+    }
+
+    QVERIFY(!reg->hasBlob("A"));
+    QVERIFY(reg->hasBlob("B"));
+    QCOMPARE(reg->blob("B"), blobA);
+    QCOMPARE(reg->blob("junk"), QByteArray());
+    QCOMPARE(icA->blobName(), QString("B"));
+}
+
 void TestICInline::testRenameBlobNonExistentNoOp()
 {
     // Renaming a blob that doesn't exist must be a no-op.
