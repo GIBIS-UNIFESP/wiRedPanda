@@ -1,788 +1,493 @@
 # Review of `02b-qt-ceiling`: open findings
 
-Findings from `.claude/REVIEW_02b_qt_ceiling.md` that are still open. The full review is in git history.
+Each finding was re-checked against the source, the ledgers and the plans on two tips: `02b-qt-ceiling` (head `b3fdfc4311`,
+which carries one unbuilt, untested fixup for LOADER-1 and LOADER-2) and `05-semantics` (head `de807ca2c5`). Line numbers
+are for `02b-qt-ceiling` unless marked `05`. The Qt sources cited are Qt 6.9.3 (the only Qt sources installed here); Qt 6.12
+sources are not available.
 
-No disposition record exists for this review, and every finding is labelled live at the branch's tip. Whether they were fixed since the review is not recorded here.
+Status is given per tip. "Live" means the defect is present on that tip. "Resolved" means it is not.
 
 ## Summary
 
-- 48 of 48 findings are open. None removed.
+- 48 findings.
+- 6 resolved on both tips: BUILD-2, COMPLETE-4, HIST-3, HIST-6, PLAN-4, PLAN-7.
+- 1 partly resolved: TESTS-7 (the README is fixed on both tips; the plan 2 ledger rows are live on `02b-qt-ceiling`).
+- 1 not a defect: HIST-7.
+- 2 fixed on `02b-qt-ceiling` by `b3fdfc4311` (unbuilt, untested) but live on `05-semantics`: LOADER-1, LOADER-2.
+- 38 live on at least one tip.
+- Items needing a ruling or a run that this checkout cannot produce are listed at the end.
 
-## Open findings
+## Dispositions
 
-### COMPLETE-2 (confirmed; medium; incomplete; at the tip: live)
+Status values: **resolved** (not present on either tip); **live** (present on the tip(s) given, fix planned); **fixed on 02b, unbuilt** (`b3fdfc4311` changes it on `02b-qt-ceiling`, not built or tested, still live on `05-semantics`); **needs-run** (depends on a run this checkout cannot make); **needs-ruling** (the user's decision); **not a defect**.
 
+| ID | Status | Fix / disposition |
+|---|---|---|
+| COMPLETE-2 | live (both); needs-run | Ledger row for the WebAssembly build; run it without publishing (do not push `wasm`). |
+| DRAG-1 | fixed | Scoped flag on `Scene` that skips background and dots only around the drag render; clone test checks an alpha-0 pixel in the padding. |
+| HIST-1 | live (both) | `02b`: cite an on-branch commit; state that the measured commit is off-branch until QC.6 re-measures. |
+| VIEW-1 | fixed | Invalidate circuit bounds in `MoveCommand`, `RotateCommand`, `FlipCommand` undo/redo; tests for tightening resize, zoom-to-fit. Into the plan 2 commit. |
+| VIEW-2 | fixed | Keep the corner across the first bar appearance; tests run the event loop before comparing. Into the plan 2 commit. |
+| BUILD-2 | resolved | none |
+| BUILD-3 | fixed | State the glibc 2.34 floor in all three BUILD guides; drop the unverified AppImage claim. |
+| BUILD-4 | live (both) | Two `blocked` ledger rows (aqtinstall `076e1659807d`; move to 6.12.1); correct QC.D4's "6.12.0". |
+| BUILD-5 | fixed | `depends` adds `zlib` in `Packaging/AUR/PKGBUILD`. |
+| BUILD-6 | live (both) | Delete "Waiting on CI " from QC.2's note (`02b` ledger line 17). |
+| COMPLETE-4 | resolved | none |
+| COMPLETE-5 | live (both) | Rewrite QC.2 and QC.2d notes in final state. |
+| COMPLETE-6 | live (both) | Put `ac092822dc` in QC.5's Commits cell. |
+| DRAG-2 | live (both) | IC palette ghost built from the IC the drop creates, or narrow the claim to non-IC elements; test with >4 ports. |
+| DRAG-3 | live (both); needs-run (macOS, Qt 6.12) | 1x1 transparent `QDrag` pixmap; the macOS marker check needs a run. |
+| HIST-2 | live (both) | Restack pass: map change-naming citations to on-branch hashes; correct the 2026-12-10 log claim. |
+| HIST-4 | fixed | Reword messages of `c82c5540ba` (C4702) and `c423df2755` (range-loop note) at the restack. |
+| HIST-5 | live (both) | Fix the two garbled ledger strings (lines 17, 20). |
+| HIST-6 | resolved | none |
+| LOADER-3 | fixed | As BUILD-5. |
+| PLAN-3 | live (both) | As BUILD-4 (the §7 risk row needs its ledger rows). |
+| PLAN-4 | resolved | none |
+| PLAN-5 | live (both) | As HIST-1. |
+| PLAN-6 | live (both) | As COMPLETE-5. |
+| TESTS-2 | not a defect | The comment above `loadList()` already says the set and element list are sized and the wires are not; the code matches it. No change. |
+| TESTS-5 | live (both) | Log line 44: "the tests log their times". |
+| TESTS-6 | fixed | Reword the 991215cd11 message: label wall-clock figures; "past the old code's 2.4" is wrong. |
+| TESTS-7 | partly resolved | README resolved on both tips. Plan 2 ledger rows (`:105`, `:190`, `:216`) still say "plan 2b" on `02b`; resolved on `05`. Fix in the plan 2 commits. |
+| VIEW-3 | fixed | Fit: grow the scene first, then scroll the target to the centre; centring test. |
+| VIEW-5 | fixed | Restate the comment at `SceneInteraction.cpp:215-219`. |
+| VIEW-6 | live (both) | Reword QC.4a's pivot text (cursor while over the view, else centre). |
+| BUILD-1 | live (both); needs-run | Ledger rows for the WebAssembly and release runs; release dry run via `workflow_dispatch`. |
+| COMPLETE-1 | live (both); needs-ruling | User's decision on the macOS floor; `vtool -show-build` on a macOS build to confirm the binary's minimum. |
+| LOADER-1 | fixed, built and tested | Build and test `b3fdfc4311`; the test must observe allocation (`RLIMIT_AS`), not only the throw. Severity low. |
+| PLAN-1 | live (both); needs-ruling | Choose (a) amend `PLAN_rules.md` §1, or (b) reword ledger lines 12 and 51. |
+| PLAN-2 | live (both); needs-run | `fresh-deps.yml` run on `02b` recorded in QC.2a; blocked rows for WebAssembly and release. |
+| TESTS-1 | live (both); needs-run | Comment and P2.59 row say what the ratio misses; a deterministic walk check, broken once. |
+| COMPLETE-3 | fixed | zlib in the three READMEs' Requirements; developer guide's Dependencies row. |
+| DRAG-4 | fixed | Hide only visible items and show exactly those; test with `showWires(false)`. |
+| HIST-3 | resolved | none |
+| HIST-7 | not a defect | none |
+| LOADER-2 | fixed, built and tested | Build and test `b3fdfc4311`; trailing-bytes test broken once. Low severity. |
+| PLAN-7 | resolved | none |
+| PLAN-8 | live (both) | Add one dated 2026-11-02 log line (five restacks). |
+| PLAN-9 | live (both) | As HIST-4. |
+| TESTS-3 | fixed | Exposure check with its own message in the test body. |
+| TESTS-4 | fixed | Reword the comment at `TestScene.cpp:2159-2162`; offscreen is optional. |
+| VIEW-4 | fixed | `GraphicsView::resizeEvent()` override that grows the scene before the base call; tests. Into the plan 2 commit. |
+
+### Order of work
+
+1. Build and test `b3fdfc4311` (LOADER-1, LOADER-2): the release build with `-Werror`, the Serialization tests, and the new trailing-bytes and `RLIMIT_AS` checks, each broken once. Then fold it into `77dbad827b`, the loader commit.
+2. Code fixes in their owning commits: DRAG-1 to DRAG-4 (the drag commits, including `72351faf58` and its follow-ups); VIEW-1, VIEW-2, VIEW-3, VIEW-4, TESTS-1 to TESTS-4, VIEW-5 (plan 2's commits on `02-master-fixes`, then restack). Each new check is broken once before it is trusted.
+3. Packaging and documentation: BUILD-3, BUILD-5 (and LOADER-3), COMPLETE-3, HIST-4 (the messages), TESTS-6 (the message).
+4. Ledger text: BUILD-6, COMPLETE-5, HIST-5, PLAN-6, VIEW-6, COMPLETE-6, TESTS-5, PLAN-8, PLAN-3 and BUILD-4 rows, TESTS-7 rows on the plan 2 branch.
+5. Restack `02a-qt-floor` through `05-semantics` onto the changed branches.
+6. One final hash re-mapping pass (HIST-1, HIST-2, PLAN-5), after the restack, so that it is not redone.
+7. Run-only items (COMPLETE-2, BUILD-1, PLAN-2, DRAG-3, TESTS-1, VIEW-2, VIEW-3, HIST-1/QC.6) and the two rulings (COMPLETE-1, PLAN-1) are recorded as ledger rows that stay open until closed.
+
+Nothing is pushed or committed.
+
+## Findings
+
+### COMPLETE-2
+
+- **Status:** live on both tips.
 - **Where:** `.github/workflows/wasm.yml:65`
-- **Quote:** git clone --depth 1 --branch 5.0.5 https://github.com/emscripten-core/emsdk
-- **Problem:** Three changes to the WebAssembly build were never built:
-  - the move to Qt 6.12.0 wasm_multithread;
-  - the move from Emscripten 3.1.70 to 5.0.5, two major versions;
-  - the WebAssembly-only zlib-from-source branch (FetchContent zlib v1.3.2 under emcc) added by 102a27e60.
+- **Quote:** `git clone --depth 1 --branch 5.0.5 https://github.com/emscripten-core/emsdk`
+- **Problem:** The WebAssembly build has not run on this configuration. It uses Qt 6.12.1 `wasm_multithread` (`wasm.yml:56-57`),
+  Emscripten 5.0.5 (`wasm.yml:65-67`), and the zlib built from source under `EMSCRIPTEN` (`CMakeLists.txt:276-289`, FetchContent of
+  zlib `v1.3.2` at `:284`). `wasm.yml` runs only on a push to the `wasm` branch (`:6-9`). A successful run commits the build to `site`
+  and pushes it (`:84-112`), so the first run of this configuration is also a publish.
+- **Evidence:** QC.2 (`LEDGER_02b_qt_ceiling.md:17`) lists CI runs for Build, Sanitizers, Lint and API docs only. QC.2a's note says
+  the zlib path was "checked on Linux with its condition forced", which does not exercise the emcc build. No ledger row marks the
+  WebAssembly build as unverified. `PLAN_02b_qt_ceiling.md` §6 checks only the Emscripten version against Qt's documentation.
+- **Fix:** Add a ledger row for the WebAssembly build, `blocked` until it runs. Run it without publishing: either a
+  `workflow_dispatch` trigger on `wasm.yml` whose site steps run only for ref `wasm`, or a local build (emsdk 5.0.5, Qt 6.12.1
+  `wasm_multithread` through `qt-cmake`, then `cmake --build` on the `wiredpanda` target). Do not push to `wasm`. Record the run in the row.
 
-  wasm.yml runs only on a push to the `wasm` branch. The ledger's CI evidence for QC.2 lists Build, Sanitizers, Lint and API docs only. QC.2a says the from-source zlib was "checked on Linux, with its condition forced", which is not emcc.
+### DRAG-1
 
-  No row records the WebAssembly build as unverified. The next push to `wasm` is also a deploy to the site branch, so the first build of this configuration will be a publish.
-- **Evidence:** 02b-qt-ceiling:.github/workflows/wasm.yml:6-9 `on:\n  push:\n    branches:\n      - wasm`. Lines 54-57: `version: 6.12.0`, `target: wasm`, `arch: wasm_multithread`. Lines 84-112: on success it commits to `site` and pushes. 02b-qt-ceiling:CMakeLists.txt:275 `if(WIN32 OR EMSCRIPTEN)` then FetchContent zlib `GIT_TAG v1.3.2`. Ledger QC.2 (LEDGER_02b_qt_ceiling.md:17): "CI green at `10ea721bb` ... Build 40878535524, Sanitizers 40878535500, Lint 40878535545, API docs 40878535569". QC.2a (line 18): "That build checked on Linux with its condition forced". `git grep -n -i -E 'wasm\.yml|webassembly build|emscripten' 05-semantics -- .claude/` finds no recorded WebAssembly run. Settling it needs this run: `git clone --branch 5.0.5 https://github.com/emscripten-core/emsdk && ./emsdk/emsdk install 5.0.5 && ./emsdk/emsdk activate 5.0.5 && source ./emsdk/emsdk_env.sh && <Qt6.12.0 wasm_multithread>/bin/qt-cmake -B build-wasm -DCMAKE_BUILD_TYPE=Release -G Ninja && cmake --build build-wasm --target wiredpanda`.
-- **At the tip:** 05-semantics: wasm.yml still triggers only on the `wasm` branch, and no later ledger records a WebAssembly build.
-- **Fix:** Build the WebAssembly target once with Qt 6.12.0 and emsdk 5.0.5, locally or with a workflow_dispatch trigger that skips the site deploy, and record the result. Until then, a ledger row marks the WebAssembly build as unverified.
-- **Verifier:** 02b-qt-ceiling:.github/workflows/wasm.yml:6-9 triggers only on a push to `wasm`, and lines 84-112 commit the build to `site` and push it.
+- **Status:** live on both tips.
+- **Where:** `App/Scene/ClipboardManager.cpp:225` (`buildDragImage()`, `:221-226`)
+- **Quote:** `scene->render(&painter, QRectF(QPointF(), image.size()), sourceRect);`
+- **Problem:** The copy-drag picture is rendered with `QGraphicsScene::render()`, which calls the virtual `drawBackground()` before
+  it draws the items. The base `drawBackground()` fills the source rect with the background brush unless the brush is `Qt::NoBrush`
+  (Qt 6.9.3 `qgraphicsscene.cpp:1806-1808` and `:4147-4151`). `Scene::drawBackground()` (`Scene.cpp:243-261` on `02b`; `:279` on `05`)
+  calls the base and then draws the grid dots. The brush is `theme.m_sceneBgBrush`, which is opaque in both themes
+  (`App/Core/ThemeManager.cpp:155` `QColor(255, 255, 230)`, `:198` `QColor(64, 69, 82)`). So the picture is an opaque tile, not
+  "the selection alone" as `ClipboardManager.h:70` documents.
+  The ghost is drawn at opacity 0.6 and at the highest z (`Scene.cpp:1382-1384`). Every unselected element and wire under the
+  selection's padded rect is therefore veiled at 60% for the whole copy-drag. The ghost moves in steps of 8
+  (`DragPreview.cpp:25` uses `snapToGrid()`'s default step, `GraphicElement.h:380`), and the dots are 16 apart, so at an odd step the
+  tile's dots fall between the scene's dots.
+- **Evidence:** `TestSceneDropHandler.cpp:285-322` checks the clone ghost's size and position only, never its pixels.
+  `drawBackground()` returns early below a zoom of 0.3 (`Scene.cpp:255-258`), so the tile is absent there.
+- **Fix:** Render the picture without the scene background. Add a scoped flag on `Scene` that `drawBackground()` checks before both
+  the fill and the dots, and set it only around `buildDragImage()`'s render. Add a check to the clone test that a pixel inside the
+  8-px padding has alpha 0. Break the fix once by removing the flag and confirm the test fails.
 
-  `git diff 02a-qt-floor 02b-qt-ceiling -- .github/workflows/wasm.yml` shows three changes:
-  - Qt 6.9.3 to 6.12.0 (host and wasm_multithread);
-  - aqtinstall 3.3.0 to the pinned master commit;
-  - emsdk 3.1.70 to 5.0.5.
+### HIST-1
 
-  CMakeLists.txt:275 adds the `if(WIN32 OR EMSCRIPTEN)` FetchContent zlib v1.3.2 branch. Windows exercises it in CI; emcc does not.
+- **Status:** live on `02b-qt-ceiling`. On `05-semantics` the ledger and `RENDERING_BASELINE.md` agree, but on a commit that is not on the branch.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:26` (QC.5 row) and `:54` (2026-10-31 log line); `.claude/RENDERING_BASELINE.md:15`
+- **Quote:** `| QC.5 | ... | done | | Measured 2026-10-31 at \`59d41bbcd\`, after plan 1's P1.40 put the baseline in:`
+- **Problem:** On `02b`, the QC.5 row and its log line cite `59d41bbcd`, while `RENDERING_BASELINE.md:15` cites `b060c198a`. Neither is an
+  ancestor of `02b-qt-ceiling`. `b060c198a` is not an ancestor of `05-semantics` either. On `05` the ledger and the baseline cite
+  `b060c198a` in both places, so the records agree, but the cited commit is off the branch.
+- **Evidence:** `git merge-base --is-ancestor` fails for both hashes against both tips. `b060c198a`'s tree differs from the `02b` tip in
+  `App`, `Scripts`, `CMakeLists.txt` and `Tests`.
+- **Fix:** Cite a commit that is on the branch. The baseline is re-measured by QC.6 at the plan's tip (see "Needs a run or a ruling");
+  until then the row states that the measured commit is off the branch and cites the on-branch commit that adds the baseline row.
 
-  The wasm refs (heads and origin) are still at 1220dfc98 of 2026-08-30, before this plan. Ledger QC.2 lists only the Build, Sanitizers, Lint and API docs runs. QC.2a says the from-source zlib was "checked on Linux with its condition forced". Plan §6 checks only the Emscripten version against Qt's documentation.
+### VIEW-1
 
-  A `git grep` of .claude/ at 05-semantics finds no WebAssembly build recorded for this plan, and no row marks it open or blocked. The next push to `wasm` both builds and publishes.
+- **Status:** live on both tips.
+- **Where:** `App/Scene/Commands.cpp:447` (`MoveCommand::undo()`; redo at `:458`), `:385` and `:400` (`RotateCommand`), `:1173` and `:1189` (`FlipCommand`); all end with `setAutosaveRequired()` only.
+- **Problem:** A move never marks the cached circuit bounds dirty. `Scene::setPropertyUpdateRequired()` is the only setter of
+  `m_circuitBoundingRectDirty` (`Scene.cpp:351` on `02b`; `:369` on `05`). `cachedCircuitBoundingRect()` (`Scene.cpp:706-720`) returns
+  the stored value unless it is dirty or a drag is in progress. The nudge (`Scene.cpp:1484-1494`) does `setPos`, a `MoveCommand`, then
+  `resizeScene()`, all on the stale cache. The tightening `resizeScene()` and `zoomToFit()` (`GraphicsView.cpp:254`) read the cache, and
+  `WorkSpace::save()` calls `resizeScene()` (`Workspace.cpp:383` and `:428`).
+  Concrete case: load a file, drag one element far away with auto-scroll, scroll back, then zoom in elsewhere. The tightening
+  `resizeScene()` unites the pre-move bounds with the visible area, so the moved element can fall outside the scene rect and cannot be
+  scrolled to. `zoomToFit()` with nothing selected fits the pre-move circuit. Undoing a move after a tightening leaves the element
+  outside the cached bounds only if the cache was recomputed after the move, which is the case above.
+  The gap is pre-existing: `37a81f396` on `master` has the cache and the same undo path.
+- **Evidence:** `GraphicElement::itemChange()` updates only wires. `05`: the MoveCommand undo at `Commands.cpp:596`.
+- **Fix:** Add a `Scene` method that sets `m_circuitBoundingRectDirty`, and call it in `MoveCommand`, `RotateCommand` and `FlipCommand`
+  undo and redo. The drag release and the nudge go through `MoveCommand`'s redo, so they are covered. Add tests that a tightening
+  `resizeScene()` after a move, a rotate and a flip, and `zoomToFit()` with nothing selected, all include the moved element. Run to
+  confirm: in `TestScene`, add two elements, call `resizeScene()`, `setPos` one to `(5000, 0)` and push a `MoveCommand`, `clearSelection()`,
+  `centerOn(0, 0)`, `zoomIn()`, then `QVERIFY(scene->sceneRect().contains(moved->sceneBoundingRect()))`. Break the invalidation once and confirm the test fails.
 
-### DRAG-1 (confirmed; medium; bug; at the tip: live)
+### VIEW-2
 
-- **Where:** `App/Scene/ClipboardManager.cpp:225`
-- **Quote:** scene->render(&painter, QRectF(QPointF(), image.size()), sourceRect);
-- **Problem:** d9a8257eb removed `painter.setOpacity(0.0)` from buildDragImage, so the copy-drag's picture is now visible, but the picture is still a full scene->render(). QGraphicsScene::render calls the virtual drawBackground. Scene::drawBackground fills the whole source rect with the scene's opaque theme background (QGraphicsScene::drawBackground -> fillRect(rect, backgroundBrush)) and draws the grid dots. The picture is therefore an opaque background-coloured tile, not "the selection alone" as ClipboardManager.h documents it. Scene::showDragGhost draws it at opacity 0.6 and z = max, so every unselected element and wire under the selection's padded bounding rect is veiled at 60% while the copy is dragged, starting at the moment the drag begins (the ghost sits on the originals). Separately, the tile's dots move with the selection's corner: the travel snaps in steps of gridSize/2 = 8 while dots are 16 apart, so an odd step puts a second dot lattice between the scene's own dots.
-- **Evidence:** Static read only, not run. `git show d9a8257eb -- App/Scene/ClipboardManager.cpp` removes `painter.setOpacity(0.0);`. 02b-qt-ceiling:App/Scene/ClipboardManager.cpp:221-226: `image.fill(Qt::transparent); QPainter painter(&image); scene->render(...)`. ~/Qt/6.9.3/Src/qtbase/src/widgets/graphicsview/qgraphicsscene.cpp:1806-1808: `drawBackground(painter, sourceRect); drawItems(...); drawForeground(...)`, and lines 4147-4151 `if (d->backgroundBrush.style() != Qt::NoBrush) ... painter->fillRect(rect, backgroundBrush());`. 02b-qt-ceiling:App/Scene/Scene.cpp:260 `QGraphicsScene::drawBackground(painter, rect);` then the dots loop; Scene.cpp:916 `setBackgroundBrush(theme.m_sceneBgBrush);` and ThemeManager.cpp:155 `m_sceneBgBrush = QColor(255, 255, 230);` (opaque). Scene.cpp:1382-1384: `new QGraphicsPixmapItem(picture.pixmap); setOpacity(0.6); setZValue(max)`. ClipboardManager.h doc: "the selection alone". testCloneDragGhostIsWhereTheDropPutsTheCopies checks only position and size, never pixels.
-- **At the tip:** 05-semantics:App/Scene/ClipboardManager.cpp:221-226 is unchanged, and 05-semantics:App/Scene/Scene.cpp:278 still calls QGraphicsScene::drawBackground.
-- **Fix:** Render the drag picture without the background: a scoped flag on Scene that drawBackground checks to skip both the fill and the dots (or swap the background brush to Qt::NoBrush and restore it), set only around buildDragImage's render. Add a check to the clone test that a pixel of the picture outside the element (e.g. the corner within the 8-px padding) has alpha 0. Break it once by removing the flag.
-- **Verifier:** The quote is exact. 02b:App/Scene/ClipboardManager.cpp:221-225 fills the image with transparent and then calls scene->render(). In ~/Qt/6.9.3/Src/qtbase/src/widgets/graphicsview/qgraphicsscene.cpp:1806, render() calls the virtual drawBackground(painter, sourceRect) before drawItems, and at :4147-4151 the base drawBackground does fillRect(rect, backgroundBrush()) whenever the brush is not NoBrush. Scene::drawBackground (02b Scene.cpp:242-300) calls QGraphicsScene::drawBackground at :260 and then draws the grid dots. The brush comes from Scene.cpp:916 setBackgroundBrush(theme.m_sceneBgBrush), which is opaque in both themes: App/Core/ThemeManager.cpp:155 QColor(255,255,230) and :198 QColor(64,69,82). The reviewer cited Scene/ThemeManager.cpp, which does not exist at 02b; the file is App/Core/ThemeManager.cpp. Before d9a8257eb, `painter.setOpacity(0.0)` made the picture invisible; the commit removed it (diff line 77), so the opaque tile is new with this commit. Scene.cpp:1382-1384 draws the ghost at opacity 0.6 and z = max, which veils everything under the padded rect at 60%. The dot-lattice point also holds. DragPreview::position = snapToGrid(scenePos - grab) + topLeft, and snapToGrid's default step is gridSize/2 = 8 (GraphicElement.h:380, Constants.h:12 gridSize = 16). The tile's dots therefore move by multiples of 8 against the scene's 16-spaced dots. One limit, which does not change the verdict: below zoom 0.3 drawBackground returns early (Scene.cpp:256), so at that zoom no tile is drawn. Nothing in the plan or ledger records this. Tip: 05-semantics ClipboardManager.cpp:221-226 is unchanged, and Scene.cpp:278 still calls QGraphicsScene::drawBackground.
-- **Corrected fix:** Render the drag picture without the scene background. Either add a scoped flag on Scene that drawBackground checks before both the fill and the dots, or render only the selected items, for example a scene->render variant that skips drawBackground. Set it only around buildDragImage's render. In testCloneDragGhostIsWhereTheDropPutsTheCopies, check that a pixel inside the 8-px padding has alpha 0, and break the fix once to see the check fail.
+- **Status:** live on both tips.
+- **Where:** `App/Scene/Scene.cpp:837-846` (`setSceneRectKeepingView()`); `:904` on `05`.
+- **Quote:** `const QPointF corner = view->mapToScene(QPoint(0, 0));` / `scene->setSceneRect(rect);` / `const QPointF drift = view->viewportTransform().map(corner);`
+- **Problem:** The corner is kept only until the next layout. A new tab's scene rect (640x480, `Workspace.cpp:58`) is smaller than the
+  viewport, so the scroll bars are hidden. The first growth gives the bars a range; Qt shows them through a queued connection
+  (`qabstractscrollarea.cpp:261, 269`, which runs `layoutChildren()` at `:1381-1384`), and the viewport then shrinks by the bar's extent.
+  `QGraphicsView::resizeEvent()` re-anchors with `centerView(resizeAnchor)` (`qgraphicsview.cpp:3588-3605`). The view's anchor is
+  `AnchorUnderMouse` (`GraphicsView.cpp:41`), so:
+  - when the view is not under the mouse, `centerView()` keeps `lastCenterPoint`, which `scrollContentsBy()` sets from the old, larger viewport (`qgraphicsview.cpp:3648`). The corner moves by half a scroll-bar extent (`PM_ScrollBarExtent` is 14 in Fusion, `qfusionstyle.cpp:2766-2767`, so about 7 px);
+  - when it is under the mouse, `centerView()` keeps `lastMouseMoveScenePoint`, which is set only by mouse events (`qgraphicsview.cpp:656, 2949, 3157, 3207`), not by drag events. The view can then shift by up to the 100-unit margin.
+  The tests compare the corner right after `sendDragEvent()`, which calls `QCoreApplication::sendEvent()`, so the queued layout never runs before the comparison: `TestSceneDropHandler.cpp:360` and `:383`, and `testDraggingElementInACentredSceneKeepsTheViewStill` (`TestScene.cpp:3220`).
+- **Evidence:** No `ScrollBarPolicy` is set in `App/` outside Dolphin. `05`: the same tests (`TestSceneDropHandler.cpp:413-415`).
+- **Fix:** Keep the bars from appearing after the first layout: grow the scene rect beyond the viewport from the first show, as VIEW-4's fix does, so the bars come on during the initial show. Alternatively, restore the corner after Qt's resize anchoring when the resize comes from a bar toggle. Make the three tests run the event loop (`QTest::qWait(0)`) before comparing the corner, and break the fix once to confirm they fail.
+- **Run to confirm the size:** add `QCoreApplication::processEvents()` before the final `QCOMPARE` in `testPaletteDropGrowsTheSceneOverTheElement`. The expected shift is about half the Fusion bar's extent.
 
-### HIST-1 (confirmed; medium; doc; at the tip: live)
+### BUILD-2
 
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:26`
-- **Quote:** | QC.5 | The rendering baseline at the plan's end (...) | done | | Measured 2026-10-31 at `59d41bbcd`, after plan 1's P1.40 put the baseline in:
-- **Problem:** QC.5 cites `59d41bbcd` for the commit the baseline was measured at, in both its row and its 2026-10-31 log line (line 54). That commit is not on the branch. It is an earlier copy of b060c198a, which is on the branch, and RENDERING_BASELINE.md's 02b row (line 15) names b060c198a for the same measurement, so the two records disagree. The cited copy's committer date is also 2026-11-02, after the 2026-10-31 measurement it is said to date. Every restack record re-mapped this one hash to yet another off-branch copy and never to the on-branch one. The 2026-12-10 log line says every hash cited was re-mapped.
-- **Evidence:** `git merge-base --is-ancestor 59d41bbcd 02b-qt-ceiling` -> off. `git log -1 --format='%h %s | %cd' 59d41bbcd` -> "59d41bbcd docs: record the Qt ceiling rebased onto plan 1's rendering baseline, the hashes re-mapped | Mon Nov 2 14:59:13 2026", the same subject as on-branch b060c198a. `git show 02b-qt-ceiling:.claude/RENDERING_BASELINE.md` line 15: "| 02b | `b060c198a` | 6.12.0 | ...". The QC.5 hash in each commit: 2ef494e2b `69ad716ea`, 37f492047 `97703ffb3`, 606abeeff `9b9dcdccf`, 9f9c8ad11 `6b501130d` (object missing), c0fd7ea75 `302195da9` (missing), 94ddcf7d8 and 9bcc3310f `59d41bbcd`. RENDERING_BASELINE names `b060c198a` in every one of these commits. In 2ef494e2b itself, the ledger says `69ad716ea` while the RENDERING_BASELINE row added by the same commit says `b060c198a`.
-- **At the tip:** 05-semantics:.claude/LEDGER_02b_qt_ceiling.md still reads "Measured 2026-10-31 at `59d41bbcd`"; no commit in 02b-qt-ceiling..05-semantics touches the ledger.
-- **Fix:** In the QC.5 row and its 2026-10-31 log line, replace `59d41bbcd` with `b060c198a`, the on-branch commit RENDERING_BASELINE.md names. Fold the change into 2ef494e2b and the later restack records, so that every commit's ledger names a hash that is an ancestor of it.
-- **Verifier:** Checked directly. 02b-qt-ceiling:.claude/LEDGER_02b_qt_ceiling.md:26 reads "Measured 2026-10-31 at `59d41bbcd`", and line 54 says the same. `git merge-base --is-ancestor 59d41bbcd 02b-qt-ceiling` reports it is not an ancestor. Its subject matches on-branch b060c198a, and both have author date Oct 31 20:40:19 and committer date Nov 2 14:59:13. The 02b row of RENDERING_BASELINE.md names `b060c198a`, at the branch tip, in 2ef494e2b and at 05-semantics. The hash QC.5 cites changes in every restack commit: 2ef494e2b `69ad716ea`, 37f492047 `97703ffb3`, 606abeeff `9b9dcdccf`, 9f9c8ad11 `6b501130d` (object missing), c0fd7ea75 `302195da9` (missing), then 94ddcf7d8 and 9bcc3310f `59d41bbcd`. So it was treated as a change hash that gets re-mapped, not as a fixed validation citation like the CI-run hashes (10ea721bb and others stay put), and it never landed on the branch. It is also the only off-branch hash in the tip ledger that is not a CI-run or probe citation. One caveat: the committer-date argument shows only that this object did not exist on 10-31. It does not show which object was measured, since rebases rewrite committer dates. That is enough to say the hash is wrong either way. 05-semantics: no commit in 02b-qt-ceiling..05-semantics touches the ledger, so the line is unchanged.
-- **Corrected fix:** Cite `b060c198a` in the QC.5 row and in its 2026-10-31 log line, matching RENDERING_BASELINE.md. Apply the same correction in 2ef494e2b and each later restack record, so each commit cites an ancestor. If HIST-2's fix drops the empty b060c198a, cite its parent 259d452ae in both the ledger and RENDERING_BASELINE (same tree).
+- **Status:** resolved on both tips. `DEVELOPER_GUIDE.md:136` on `02b` (`:154` on `05`) now names Qt 6.12.1 and the components as `BUILD.md` does.
 
-### VIEW-1 (confirmed; medium; bug; at the tip: live)
+### BUILD-3
 
-- **Where:** `App/Scene/Commands.cpp:454`, commit `37a81f396 (master, pre-existing); relied on by f26ea788c`
-- **Quote:** void MoveCommand::undo()
-  {
-      ...
-          elements.at(i)->setPos(m_oldPositions.at(i));
-      }
+- **Status:** live on both tips.
+- **Where:** `BUILD.md:15-16`, `BUILD_es.md:14-16`, `BUILD_pt_BR.md:14-16`
+- **Quote:** `installed with [aqtinstall](https://github.com/miurahr/aqtinstall), which gives the same Qt whatever your OS release.`
+- **Problem:** The recipe installs Qt 6.12.1, whose Linux libraries need glibc 2.34. Measured with
+  `objdump -T <lib> | grep -o 'GLIBC_[0-9.]*' | sort -V -u | tail -1`:
+  - Qt 6.9.3: `libQt6Core.so.6` GLIBC_2.28, `libQt6Gui.so.6` GLIBC_2.27, `libexec/moc` GLIBC_2.28.
+  - Qt 6.12.1: `libQt6Core.so.6`, `libQt6Gui.so.6` and `libexec/moc` all GLIBC_2.34.
+  The recipe therefore fails on glibc older than 2.34, such as Debian 11 and Ubuntu 20.04 (2.31) and RHEL 8 (2.28). All three guides still say the recipe gives the same Qt on any OS release.
+- **Fix:** In all three languages, state that the recipe's Qt needs glibc 2.34 or later, and say what systems older than that should do. Do not claim that the AppImage avoids the problem unless it is checked.
 
-      m_scene->setAutosaveRequired();
-  }
-- **Problem:** A move never marks the cached circuit bounds dirty. This covers a drag's MoveCommand, its undo and redo, and a nudge. As a result, resizeScene() and zoomToFit() keep reading the bounds from before the move. f26ea788c relies on resizeScene() to keep elements in the scroll range: its message says the paths resize the scene "as a paste, a copy drop, a nudge and a move do, so the new element is in the scroll range". For moved elements this does not hold.
+### BUILD-4
 
-  Concrete case: load a file, so the cache is computed clean. Drag one element far off with auto-scroll; the drag's expand-only resize reads fresh bounds and is correct. Then scroll back and zoom in elsewhere. The tightening resizeScene() unites the stale, pre-move bounds with the visible area, so the moved element falls outside the scene rect and cannot be reached by scrolling. The minimap's src (sceneRect united with the same cache) leaves it out too. Likewise, deselecting and choosing Zoom to Fit fits the pre-move circuit. Undoing a move after a tightening puts the element back where the cache does not reach.
-- **Evidence:** Scene.cpp:337-351: only setPropertyUpdateRequired() sets m_circuitBoundingRectDirty = true.
-  Scene.cpp:707-721: cachedCircuitBoundingRect() returns the stored value unless dirty or dragging.
-  Scene.h:83-84 documents the cache as "invalidated on structural/positional edits (see setPropertyUpdateRequired())".
-  Commands.cpp:446-466: MoveCommand::undo/redo call only setAutosaveRequired(), and Scene.cpp:317-320 sets only m_autosaveRequired.
-  GraphicElement.cpp:353-358: itemChange(ItemPositionHasChanged) only updates wires.
-  The nudge (Scene.cpp:1489-1494) does setPos, then MoveCommand, then resizeScene(), on the stale cache.
-  GraphicsView.cpp:251-252: zoomToFit's target is cachedCircuitBoundingRect().
-  The gap is pre-existing: MoveCommand already called only setAutosaveRequired when the cache came in (git show 37a81f396:App/Scene/Commands.cpp:405-414), and 37a81f396 is on master.
-  Run to confirm: in TestScene, load or add two elements, call scene->resizeScene(), setPos one to (5000,0) and push a MoveCommand, clearSelection(), centerOn(0,0), zoomIn(); then QVERIFY(scene->sceneRect().contains(moved->sceneBoundingRect())). Expected to fail.
-- **At the tip:** 05-semantics Commands.cpp:559-586 still calls only setAutosaveRequired(). Scene.cpp:368 (setPropertyUpdateRequired) is still the only place the flag is set. The new Element::changed(ElementChange::Placement) funnel ends in Scene::reportElementChange, which only emits elementChanged; nothing connects to that signal.
-- **Fix:** Mark the bounds dirty on every placement change: MoveCommand undo/redo, and the nudge and drag release (or Element's Placement change via the scene listener). Add a test that a tightening resize after a move, and zoomToFit after a move, include the moved element. Break it once by removing the invalidation.
-- **Verifier:** I re-read the code at 02b-qt-ceiling. Scene.cpp:337-351: setPropertyUpdateRequired() is the only place that sets m_circuitBoundingRectDirty (git grep across App finds only Scene.cpp:350). Commands.cpp:446-466: MoveCommand::undo() and redo() call only setAutosaveRequired(), and Scene.cpp:317-320 sets only m_autosaveRequired. Scene.cpp:707-721: cachedCircuitBoundingRect() goes around the cache during a drag but never refreshes it, so after the drag's MoveCommand (SceneInteraction.cpp:212) the cache still holds the bounds from before the move. The nudge (Scene.cpp:1489-1494) and receiveCommand() (Scene.cpp:656-661, push plus update()) do not mark it dirty either.
+- **Status:** live on both tips.
+- **Where:** `.claude/PLAN_02b_qt_ceiling.md:119-120` (QC.D4) and `:140` (§7 risk row); `.claude/LEDGER_02b_qt_ceiling.md:12` ("Open decisions: none.")
+- **Quote:** "When a release carries the fix, CI goes back to a release." / "6.12.1 is taken when it ships"
+- **Problem:** Two follow-ups the plan commits to have no ledger row. `PLAN_rules.md` requires one ("Nothing in prose only"). Until they close, CI's 11 `install-qt-action` steps pin the unreleased aqtinstall commit `076e1659807d` for Qt 6.12 on Windows x64 (`wasm.yml:48` shows the comment), and the plan's QC.D4 text says the recipes install 6.12.0, where `BUILD.md:28` installs 6.12.1.
+- **Fix:** Add two `blocked` ledger rows: one for CI returning from `076e1659807d` to the first aqtinstall release that installs Qt 6.12 on Windows x64, and one for moving CI, the releases, the documents and the dev container to Qt 6.12.1 once it ships. Correct QC.D4's version.
 
-  The tightening resizeScene() (Scene.cpp:849-872) and zoomToFit (GraphicsView.cpp:250-251) both read this cache. One more trigger the reviewer did not name: WorkSpace::save(fileName), Workspace.cpp:383, tightens on every Ctrl+S.
+### BUILD-5
 
-  The gap is wider than moves. RotateCommand undo/redo (Commands.cpp:396, 430) and FlipCommand undo/redo (1185, 1211) also reposition elements and call only setAutosaveRequired().
-
-  One overstatement: undoing a move puts the element back inside the cached pre-move bounds. It falls outside the cache only if something recomputed the cache after the move.
-
-  The ledger records none of this, and the defect is pre-existing: 37a81f396 is an ancestor of master. At 05-semantics it is live: Commands.cpp:559-586 still calls only setAutosaveRequired(), and Scene.cpp:368 is still the only place the flag is set.
-- **Corrected fix:** Mark the circuit bounds dirty whenever an element's placement changes. That covers MoveCommand::undo() and redo(), which the drag release and the nudge also go through, because QUndoStack::push() runs redo(). It also covers RotateCommand and FlipCommand undo/redo, which move elements too. For example, add a Scene method that sets m_circuitBoundingRectDirty and call it next to setAutosaveRequired() in those three commands. Add tests that a tightening resizeScene() after a move, a rotate and a flip, and zoomToFit() with nothing selected, all include the moved element. Break the invalidation once to see them fail.
-
-### VIEW-2 (confirmed; medium; bug; at the tip: live)
-
-- **Where:** `App/Scene/Scene.cpp:838`, commit `f26ea788c`
-- **Quote:** void setSceneRectKeepingView(QGraphicsScene *scene, QGraphicsView *view, const QRectF &rect)
-  {
-      const QPointF corner = view->mapToScene(QPoint(0, 0));
-      scene->setSceneRect(rect);
-      const QPointF drift = view->viewportTransform().map(corner);
-- **Problem:** The corner is kept only until the next turn of the event loop. A new tab's scene rect is smaller than the viewport (640x480 from Workspace.cpp:58), so the scroll bars are hidden. The first growth (a palette drop, an add, or the first zoom) gives the bars a range, and Qt shows them through a queued connection. The viewport then shrinks by the bar's extent, and QGraphicsView::resizeEvent re-anchors with AnchorUnderMouse:
-  - If the view is not under the mouse, it keeps lastCenterPoint. That moves the corner by half a scroll-bar extent (about 8 px) right after the drop: the jump QC.4 fixed, in smaller form.
-  - If the view is under the mouse, it keeps lastMouseMoveScenePoint. A DnD does not refresh that point, so the view can shift by up to the 100-unit margin.
-
-  The new tests compare mapToScene(QPoint(0,0)) synchronously, before the queued layout runs, so they cannot see this. This covers testPaletteDropGrowsTheSceneOverTheElement, testCloneDropKeepsTheViewStill and testDraggingElementInACentredSceneKeepsTheViewStill. (Platforms whose style has transient overlay bars, which take no space, are unaffected.)
-- **Evidence:** Qt 6.9.3 qabstractscrollarea.cpp:261,269: rangeChanged is connected to _q_showOrHideScrollBars with Qt::QueuedConnection, and that slot runs layoutChildren() (1381-1384).
-  qabstractscrollarea.cpp:1036-1039: the viewport's Resize goes to the scroll area's resizeEvent.
-  qgraphicsview.cpp:3588-3605: resizeEvent calls centerView(d->resizeAnchor).
-  qgraphicsview.cpp:478-497: centerView keeps lastCenterPoint when not under the mouse, else lastMouseMoveScenePoint.
-  qgraphicsview.cpp:3648: scrollContentsBy (run by the drift correction's setValue) sets lastCenterPoint to the old viewport's centre.
-  lastMouseMoveScenePoint is set only by mouse moves and presses (qgraphicsview.cpp:656, 2949, 3157, 3207), never by drag events.
-  GraphicsView.cpp:41 sets resizeAnchor to AnchorUnderMouse. No ScrollBarPolicy is set anywhere in App (git grep ScrollBarPolicy, outside Dolphin: none).
-  TestSceneDropHandler.cpp (f26ea788c) compares the corner right after sendDragEvent, with no processEvents.
-  Run to confirm: add QCoreApplication::processEvents() before the final QCOMPARE in testPaletteDropGrowsTheSceneOverTheElement. Expected to fail by about half the Fusion scroll-bar extent.
-- **At the tip:** setSceneRectKeepingView and the three tests are unchanged at 05-semantics (TestSceneDropHandler.cpp:413-415 still compares synchronously).
-- **Fix:** Keep the corner across the bars' appearance. One option: in GraphicsView::resizeEvent, when a resize comes from the scroll bars toggling, restore the corner's scene point rather than Qt's anchor. Another: set resizeAnchor to NoAnchor and restore the corner after QGraphicsView::resizeEvent. Make the tests process events (QTest::qWait(0) or processEvents) before comparing the corner, and break them once.
-- **Verifier:** I traced this through the local Qt 6.9.3 sources; no 6.12.0 sources exist on this machine.
-
-  The chain:
-  - qabstractscrollarea.cpp:261 and 269: rangeChanged is connected to _q_showOrHideScrollBars with Qt::QueuedConnection, and that slot calls layoutChildren() (1381-1384).
-  - qgraphicsview.cpp:343-380: recalculateContentSize sizes the range for the viewport after the bars are shown, but the viewport only shrinks later, when the queued layout runs.
-  - The viewport's Resize then reaches QGraphicsView::resizeEvent (qabstractscrollarea.cpp:1036-1064), which calls centerView(resizeAnchor) (qgraphicsview.cpp:3588-3605).
-  - With AnchorUnderMouse (GraphicsView.cpp:41), centerView recentres on lastCenterPoint or on lastMouseMoveScenePoint (qgraphicsview.cpp:478-497).
-  - scrollContentsBy (3648) sets lastCenterPoint from the old, larger viewport.
-  - With Fusion's PM_ScrollBarExtent of 14 (qfusionstyle.cpp:2766-2767), the corner then shifts by about 7 px.
-
-  The bars do toggle on the first growth. The new tab's rect is 640x480 (Workspace.cpp:58, from a parentless view; the ledger's corner (-68,-48) fits a 776x576 viewport), and after resizeScene() the rect is the visible area plus 200, which is larger than the viewport.
-
-  The tests from f26ea788c (TestSceneDropHandler.cpp, TestScene.cpp) compare the corner right after sendDragEvent or the mouse events, without running the event loop, so the queued layout never runs before the QCOMPARE.
-
-  Only the exact size of the shift needs a run (add processEvents() before the final QCOMPARE). Unchanged at 05-semantics (Scene.cpp:908-916, TestSceneDropHandler.cpp:413-415).
-- **Corrected fix:** Keep the bars from toggling after the first layout. Keep the scene rect larger than the viewport from the first show by growing it whenever the view resizes, as the VIEW-4 fix does, so the bars come on during the initial show and never appear later in response to an edit. An alternative is to restore the corner after Qt's resize anchoring when the resize comes from a bar toggle. Make the three tests run the event loop (QCoreApplication::processEvents() or QTest::qWait(0)) before comparing the corner, and break the fix once to see them fail.
-
-### BUILD-2 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `DEVELOPER_GUIDE.md:136`
-- **Quote:** 1. Install [Qt 6.12.0](https://www.qt.io/download) with Multimedia and SVG modules.
-- **Problem:** After f28065cf2, the three BUILD documents name the Windows installer components as the MSVC 2022 64-bit build plus Qt Multimedia and Qt Image Formats under Additional Libraries. The developer guide's Windows step, which 1295a5fe6 bumped to 6.12.0, still asks for 'Multimedia and SVG modules'.
-  - It leaves out Qt Image Formats, which CI and the releases install everywhere: `modules: qtmultimedia qtimageformats` in every workflow, and `qt6-image-formats-plugins` on i386.
-  - It names SVG as if it were an installer choice, which BUILD.md does not.
-  The two guides now give different Windows instructions.
-- **Evidence:** `git show 02b-qt-ceiling:DEVELOPER_GUIDE.md | sed -n 136p` gives the quote. `git show 02b-qt-ceiling:BUILD.md | sed -n 5,6p` gives 'selecting under Qt 6.12.0 the MSVC 2022 64-bit build and, under its Additional Libraries, Qt Multimedia and Qt Image Formats.'
-- **At the tip:** At 05-semantics the line is DEVELOPER_GUIDE.md:154 with the same text.
-- **Fix:** Replace the step with BUILD.md's wording: 'Install Qt 6.12.0, selecting under Qt 6.12.0 the MSVC 2022 64-bit build and, under its Additional Libraries, Qt Multimedia and Qt Image Formats.' Or link to BUILD.md's Windows section.
-- **Verifier:** `git show 02b-qt-ceiling:DEVELOPER_GUIDE.md` line 136 reads exactly '1. Install [Qt 6.12.0](https://www.qt.io/download) with Multimedia and SVG modules.' 1295a5fe6 only changed 6.9.3 to 6.12.0 there. BUILD.md:5-6 (after f28065cf2) names the MSVC 2022 64-bit build plus Qt Multimedia and Qt Image Formats under Additional Libraries. The guide omits Image Formats and the MSVC build, and names SVG, which comes with the base install: the local ~/Qt/6.12.0/gcc_64, installed with only `-m qtmultimedia qtimageformats`, has config_qtsvg.summary. The two guides disagree. At 05-semantics the same text is at DEVELOPER_GUIDE.md:154, and line 127 'Qt 6.12.0 with Multimedia and SVG modules' sits in the prerequisites. Ledger QC.2c covers only the BUILD documents.
-- **Corrected fix:** Replace step 1 with BUILD.md's wording: 'Install Qt 6.12.0 with the Qt online installer, selecting under Qt 6.12.0 the MSVC 2022 64-bit build and, under its Additional Libraries, Qt Multimedia and Qt Image Formats', or link to BUILD.md's Windows section. Fold it into f28065cf2.
-
-### BUILD-3 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `BUILD.md:14`
-- **Quote:** installed with [aqtinstall](https://github.com/miurahr/aqtinstall), which gives the same
-  Qt whatever your OS release.
-- **Problem:** Qt 6.12.0's prebuilt Linux binaries, which the recipe installs, need glibc 2.34 (GCC 11.5). The 6.9.3 binaries the recipe used before needed only glibc 2.28 (GCC 10.3).
-  After the bump, the aqtinstall recipe fails on distributions with glibc below 2.34 that it used to serve: Debian 11 (2.31), Ubuntu 20.04 (2.31), and RHEL/Rocky/Alma 8 (2.28, supported until 2029). moc and the Qt libraries fail with 'GLIBC_2.34 not found'.
-  All three languages still promise the same Qt 'whatever your OS release'. The AppImage is not affected, since go-appimage bundles glibc.
-- **Evidence:** Measured with `objdump -T ~/Qt/<v>/gcc_64/lib/libQt6Core.so.6 | grep -o 'GLIBC_[0-9.]*' | sort -V -u | tail -1`. Qt 6.9.3 gives GLIBC_2.28 and its config_qtbase.summary says 'Compiler: gcc 10.3.1'. Qt 6.12.0 gives GLIBC_2.34, also for libQt6Gui and libqxcb, and 'Compiler: gcc 11.5.0'. BUILD_es.md:14-16 and BUILD_pt_BR.md:14-16 make the same claim.
-- **At the tip:** The text is unchanged at 05-semantics BUILD.md:14-16.
-- **Fix:** In all three languages, say the recipe's Qt needs glibc 2.34 or later (Debian 12, Ubuntu 22.04 or newer) and point older systems to the AppImage. Or drop 'whatever your OS release'.
-- **Verifier:** Measured locally with `objdump -T <lib> | grep -o 'GLIBC_[0-9.]*' | sort -V -u | tail -1`:
-  - Qt 6.9.3: libQt6Core GLIBC_2.28, libQt6Gui GLIBC_2.27, libexec/moc GLIBC_2.28, config_qtbase.summary 'Compiler: gcc 10.3.1'.
-  - Qt 6.12.0: libQt6Core GLIBC_2.34, libQt6Gui GLIBC_2.34, libexec/moc GLIBC_2.34, 'Compiler: gcc 11.5.0'.
-  So the aqtinstall recipe that 1295a5fe6 bumped (BUILD.md:30-31) no longer runs on glibc < 2.34 (Debian 11, Ubuntu 20.04, RHEL 8), which 6.9.3 served. Yet BUILD.md:14-16, BUILD_es.md:14-16 and BUILD_pt_BR.md:14-16 still say it 'gives the same Qt whatever your OS release'.
-  One evidence detail is wrong: libqxcb.so itself needs only GLIBC_2.2.5 on both versions, and libQt6XcbQpa needs GLIBC_2.14. This does not change the conclusion, since Core, Gui and moc need 2.34. The text is unchanged at 05-semantics BUILD.md:14-16.
-- **Corrected fix:** In all three languages, replace 'whatever your OS release' with a statement that the recipe's Qt 6.12.0 needs glibc 2.34 or later (Debian 12, Ubuntu 22.04, RHEL 9 or newer), and point older systems to the AppImage. Fold it into 1295a5fe6.
-
-### BUILD-4 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/PLAN_02b_qt_ceiling.md:110`
-- **Quote:** When
-    a release carries the fix, CI goes back to a release.
-- **Problem:** Two follow-ups the plan commits to are written only in prose, with no ledger row:
-  - QC.D4 says CI goes back to an aqtinstall release once one carries the Windows x64 fix. Until then all 12 install-qt-action steps take an unreleased commit of aqtinstall's master.
-  - §7's risk table says '6.12.1 is taken when it ships'.
-  The ledger says 'Open decisions: none', and no row at the branch or at the tip tracks either item. So the pinned unreleased aqtinstall and the .0 Qt can stay in place with nothing to prompt the change.
-- **Evidence:** PLAN_02b_qt_ceiling.md:107-112 (QC.D4) and :131 ('Its suite runs on every CI platform before the plan lands; 6.12.1 is taken when it ships'). `git grep -n -E '6\.12\.1|goes back to a release' 05-semantics -- .claude` finds only these two plan lines, no ledger row. LEDGER_02b_qt_ceiling.md:12 reads 'Open decisions: none.' PLAN_rules.md:69: 'Nothing in prose only. An open item ... gets a ledger row in the same change.'
-- **At the tip:** Same text at 05-semantics PLAN_02b_qt_ceiling.md:110-111 and :131, still with no rows.
-- **Fix:** Add two rows, QC.2f and QC.2g say, both `blocked`: one for 'CI returns from aqtinstall commit 076e1659807d to the first release that installs Qt 6.11+ on Windows x64', blocked on that release; one for 'move CI, releases, documents and dev container to Qt 6.12.1', blocked on its release.
-- **Verifier:** PLAN_02b_qt_ceiling.md:110-111 (QC.D4) reads 'When a release carries the fix, CI goes back to a release.' PLAN:131 reads '6.12.1 is taken when it ships'. `git grep -n -E '6\.12\.1|goes back to a release' 05-semantics -- .claude` finds only those plan lines. LEDGER:12 says 'Open decisions: none.', and no row (QC.1-QC.5, QC.2a-e) tracks either follow-up. PLAN_rules.md:69: 'An open item, a user choice or an unchecked claim written anywhere gets a ledger row in the same change.'
-  One overstatement: there are 11 install-qt-action steps on the pinned commit, not 12. `git grep -c install-qt-action` gives build 2 (one a comment line? no: build.yml has 1 step plus a comment at :254), codeql 2, coverage 1, deploy 1 step (:132) plus a comment (:23), sanitizers 1, translate 3, wasm 2. The pinned aqtsource line appears 11 times.
-- **Corrected fix:** Add two `blocked` rows: one for CI returning from aqtinstall 076e1659807d to the first aqtinstall release that installs Qt 6.11+ on Windows x64 (the 11 aqtsource lines and the comment at build.yml:104-105), blocked on that release; one for moving CI, the releases, the documents and the dev container to Qt 6.12.1, blocked on its release.
-
-### BUILD-5 (confirmed; low; build-ci; at the tip: live)
-
+- **Status:** live on both tips (`Packaging/AUR/PKGBUILD` is unchanged).
 - **Where:** `Packaging/AUR/PKGBUILD:9`
-- **Quote:** depends=('qt6-base' 'qt6-multimedia' 'qt6-svg')
-- **Problem:** On this branch the binary links zlib directly (102a27e60: `find_package(ZLIB REQUIRED)` and `ZLIB::ZLIB` on Linux). The AUR package that aur-publish.yml publishes for each release still does not declare `zlib`. Every other place that installs build dependencies was updated: the recipes, the guides, the dev container and the CI apt lines all add zlib1g-dev.
-  On Arch the build works because zlib comes in through base and qt6-base. But Arch's packaging rules require direct dependencies to be listed, and namcap reports zlib as only implicitly satisfied.
-- **Evidence:** `git grep -n -i -E 'depends|zlib' 02b-qt-ceiling -- Packaging` returns only `depends=('qt6-base' 'qt6-multimedia' 'qt6-svg')` and `makedepends=('cmake' 'ninja' 'git')`. CMakeLists.txt at 02b-qt-ceiling has `find_package(ZLIB REQUIRED)` / `set(WIREDPANDA_ZLIB ZLIB::ZLIB)` and `target_link_libraries(wiredpanda_lib PRIVATE $<LINK_ONLY:${WIREDPANDA_ZLIB}>)`. 102a27e60's message says 'the documents' recipes, the developer guides, the dev container and the CI jobs that install their own packages name it', and Packaging is not among them.
-- **At the tip:** 05-semantics Packaging/AUR/PKGBUILD:9 is unchanged.
-- **Fix:** Add 'zlib' to the PKGBUILD's depends, in the same commit as the loader's switch to zlib (102a27e60).
-- **Verifier:** `git show 02b-qt-ceiling:Packaging/AUR/PKGBUILD` line 9 reads `depends=('qt6-base' 'qt6-multimedia' 'qt6-svg')`. CMakeLists.txt:302-303 has `find_package(ZLIB REQUIRED)` / `set(WIREDPANDA_ZLIB ZLIB::ZLIB)` on Linux, and :448 has `target_link_libraries(wiredpanda_lib PRIVATE $<LINK_ONLY:${WIREDPANDA_ZLIB}>)`. So the installed binary now needs libz.so.1 directly, which it did not before 102a27e60. That commit's stat touches the Dockerfile, the workflows, the BUILD docs, CONTRIBUTING, DEVELOPER_GUIDE and the Fuzz README, but not Packaging/, and aur-publish.yml:43-57 publishes this PKGBUILD.
-  The build is not broken, since zlib arrives through base and qt6-base. The harm is a packaging-guideline gap (namcap 'implicitly satisfied'), so the severity is low. It is unchanged at 05-semantics.
-- **Corrected fix:** Add 'zlib' to the PKGBUILD's depends in 102a27e60, the commit that makes the binary link zlib directly.
-
-### BUILD-6 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:17`
-- **Quote:** Waiting on CI CI green at `10ea721bb`, after QC.2d and QC.2e
-- **Problem:** QC.2's notes run two status texts together. A leftover 'Waiting on CI' from the `doing` state sits in front of the later 'CI green at ...' sentence, so a row marked `done` still says it is waiting on CI.
-- **Evidence:** `git show 02b-qt-ceiling:.claude/LEDGER_02b_qt_ceiling.md | grep -o 'Waiting on CI CI green at \`10ea721bb\`'` matches once, in row QC.2 (line 17), whose status column is `done`.
-- **At the tip:** The text is still in 05-semantics:.claude/LEDGER_02b_qt_ceiling.md:17.
-- **Fix:** Delete the stray 'Waiting on CI' so the note reads 'CI green at `10ea721bb`, after QC.2d and QC.2e: ...'.
-- **Verifier:** `git show 02b-qt-ceiling:.claude/LEDGER_02b_qt_ceiling.md` line 17 (row QC.2, status `done`) contains '... and passed on the next two: QC.2d. Waiting on CI CI green at `10ea721bb`, after QC.2d and QC.2e: Build 40878535524, ...'. A leftover from the `doing` state. `git grep 'Waiting on CI CI' 05-semantics -- .claude` still matches LEDGER_02b_qt_ceiling.md:17.
-- **Corrected fix:** Delete 'Waiting on CI ' so the note reads 'CI green at `10ea721bb`, after QC.2d and QC.2e: ...'.
-
-### COMPLETE-4 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `DEVELOPER_GUIDE.md:136`
-- **Quote:** 1. Install [Qt 6.12.0](https://www.qt.io/download) with Multimedia and SVG modules.
-- **Problem:** QC.2c (f28065cf2) replaced the 6.9.3 installer screenshot so the build documents name the components to select: the MSVC 2022 64-bit build, Qt Multimedia and Qt Image Formats. The developer guide's Windows step, changed in the same plan (1295a5fe6 bumped its version), still says "Multimedia and SVG modules".
-
-  It names no compiler build and leaves out Image Formats, which CI and the releases install. The two Windows recipes disagree on what to select in the installer.
-- **Evidence:** 02b-qt-ceiling:BUILD.md:5-6 "selecting under Qt 6.12.0 the MSVC 2022 64-bit build and, under its Additional Libraries, Qt Multimedia and Qt Image Formats". 02b-qt-ceiling:DEVELOPER_GUIDE.md:136 as quoted. f28065cf2 changed only BUILD.md, BUILD_es.md and BUILD_pt_BR.md (`git show --stat f28065cf2`). Ledger QC.2c: "The three build documents name the components instead".
-- **At the tip:** 05-semantics:DEVELOPER_GUIDE.md:154 has the same text.
-- **Fix:** Make the developer guide's Windows step name the same components as BUILD.md (the MSVC 2022 64-bit build, Qt Multimedia, Qt Image Formats), or point to BUILD.md's Windows section.
-- **Verifier:** 02b-qt-ceiling:DEVELOPER_GUIDE.md:136 reads exactly "1. Install [Qt 6.12.0](https://www.qt.io/download) with Multimedia and SVG modules." BUILD.md:5-6 names the MSVC 2022 64-bit build, Qt Multimedia and Qt Image Formats. `git show --stat f28065cf2` touches only BUILD.md, BUILD_es.md and BUILD_pt_BR.md. No developer guide or README mentions Image Formats.
-
-  The two Windows recipes disagree. The developer guide's names no compiler kit to select in the installer, and it calls Qt SVG a module to select, although in Qt 6's installer SVG is not an Additional Library (unverified locally).
-
-  The ledger's QC.2c claims only "the three build documents", so the ledger itself does not contradict the guide. The defect is the guide being inconsistent. 05-semantics:DEVELOPER_GUIDE.md:154 has the same text.
-
-### COMPLETE-5 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:17`
-- **Quote:** passed on the next two: QC.2d. Waiting on CI CI green at `10ea721bb`, after QC.2d and QC.2e
-- **Problem:** Two rows marked done still carry superseded status text merged into their final notes.
-
-  QC.2 reads "Waiting on CI CI green at": the old "Waiting on CI" status was left before the new text.
-
-  QC.2d (line 20) still says "Being probed on `probe/qc2d-yardstick` ... the paste 1.54 and 11.5 Probed four times on CI". The in-progress sentence was kept, and the next sentence was appended without a full stop.
-- **Evidence:** `git grep -n -E 'Waiting on CI CI|Being probed on' 02b-qt-ceiling -- .claude/LEDGER_02b_qt_ceiling.md` hits lines 17 and 20. Line 20 contains "Here the redo as the yardstick reads 1.82 and the control 13.6, the paste 1.54 and 11.5 Probed four times on CI (Builds 40867904558, ...)". Both rows have Status `done`.
-- **At the tip:** 05-semantics:.claude/LEDGER_02b_qt_ceiling.md lines 17 and 20 still contain "Waiting on CI CI green", "Being probed on" and "11.5 Probed".
-- **Fix:** Rewrite the two notes in their final state: drop "Waiting on CI" from QC.2, and in QC.2d say "Probed on `probe/qc2d-yardstick`" and end the sentence before "Probed four times on CI".
-- **Verifier:** I re-ran the check: `git grep -n -o -E '.{40}(Waiting on CI CI|Being probed on|11\.5 Probed).{40}'`. At 02b-qt-ceiling it hits LEDGER_02b_qt_ceiling.md:17 ("QC.2d. Waiting on CI CI green at `10ea721bb`") and line 20 ("Being probed on `probe/qc2d-yardstick` (`c4fa6100b`)" and "the paste 1.54 and 11.5 Probed four times on CI"). Both rows have Status `done`.
-
-  The same strings are at 05-semantics lines 17 and 20, so it is live. The proposed fix is right.
-
-### COMPLETE-6 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:26`
-- **Quote:** | QC.5 | The rendering baseline at the plan's end (`PLAN_01_characterization.md` §4.7, `Scripts/profile_probe.sh baseline`), its row in `.claude/RENDERING_BASELINE.md` | done | | Measured 2026-10-31 at `59d41bbcd`,
-- **Problem:** QC.5 is done but its Commits column is empty. The ledger's rule is that "The Commits column lists every commit of the item", and the item's commit is 2ef494e2b ("docs: record the Qt ceiling's rendering baseline"), which adds this row and the baseline table's 02b row.
-
-  The row also says the baseline was measured at `59d41bbcd`, a pre-restack copy not on the branch, while RENDERING_BASELINE.md's 02b row cites `b060c198a`. The two documents name different commits for the same measurement. The 2026-12-10 log says every cited hash was re-mapped.
-- **Evidence:** `git show --stat 2ef494e2b`: subject "docs: record the Qt ceiling's rendering baseline", touching .claude/LEDGER_02b_qt_ceiling.md and .claude/RENDERING_BASELINE.md. 02b-qt-ceiling:.claude/RENDERING_BASELINE.md:15 `| 02b | \`b060c198a\` | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | ...`. `git merge-base --is-ancestor 59d41bbcd 02b-qt-ceiling` fails. 59d41bbcd and b060c198a share the subject "docs: record the Qt ceiling rebased onto plan 1's rendering baseline, the hashes re-mapped". Their App/Tests trees differ only in Tests/Unit/Elements/TestICRegistry.cpp.
-- **At the tip:** 05-semantics: the ledger still says "Measured 2026-10-31 at `59d41bbcd`" with an empty Commits cell, and RENDERING_BASELINE.md:15 still cites `b060c198a`.
-- **Fix:** Put `2ef494e2b` in QC.5's Commits column. Make the ledger and RENDERING_BASELINE.md cite the same measured commit, either both the measured copy 59d41bbcd as a validation hash or both its on-branch equivalent b060c198a, and say which.
-- **Verifier:** Both parts check out.
-
-  The Commits column: 02b-qt-ceiling:.claude/LEDGER_02b_qt_ceiling.md:26 (QC.5) is `done` with an empty Commits cell. 2ef494e2b ("docs: record the Qt ceiling's rendering baseline") is an ancestor of the branch and touches the ledger and RENDERING_BASELINE.md. The ledger's rule says "The Commits column lists every commit of the item".
-
-  The hashes: `git merge-base --is-ancestor 59d41bbcd 02b-qt-ceiling` fails, while b060c198a is an ancestor and is what RENDERING_BASELINE.md:15 cites. The two share a subject, and their code trees differ only in Tests/Unit/Elements/TestICRegistry.cpp. The 2026-12-10 log line says "every hash cited re-mapped".
-
-  The same pattern appears elsewhere, so the fix should cover those rows too:
-  - Plan 2's P2.99 (LEDGER_02_master_fixes.md:126) cites `1994a642c`, the same hash as its baseline-table row, so it was re-mapped.
-  - 02a's QF.7 (LEDGER_02a_qt_floor.md:24) cites `adc9c7258`, which is off the branch, against the table's 3a8bfebb3: the same defect as QC.5.
-  - P2.99 and QF.7 also leave Commits empty.
-
-  Both parts are unchanged at 05-semantics (ledger line 26 and RENDERING_BASELINE.md:15).
-- **Corrected fix:** Put `2ef494e2b` in QC.5's Commits cell. Make the measured commit agree with RENDERING_BASELINE.md: cite b060c198a as P2.99 does, or keep 59d41bbcd and say it is the pre-restack copy that was measured. Apply the same fix to QF.7 (adc9c7258 against 3a8bfebb3), and fill the empty Commits cells of QF.7 and P2.99 with their baseline-recording commits.
-
-### DRAG-2 (confirmed; low; bug; at the tip: live)
-
-- **Where:** `App/UI/ElementPalette.cpp:95`
-- **Quote:** const QPixmap pixmap(":/Components/Logic/ic-panda.svg");
-- **Problem:** The plan (§2.1), the QC.1 ledger row and the commit message all say the ghost shows "the element at its size in the scene" where the drop will put it. For IC files and embedded ICs the palette label's pixmap, which ElementLabel::dragPicture hands to DragPreview, is a fixed 64x64 generic icon. The IC the drop builds is sized by its ports: IC::boundingRect() = renderBodyBounds() = portsBoundingRect() united with (0,0,64,64). Ports are centred on y=32 and spaced 16 apart, so an IC with five or more ports on a side is taller than 64 and extends above its origin. Example: 8 inputs put ports at y = -24..88, so the body is about 125 tall and starts about 30 units above the ghost's top edge, while the ghost shows a 64x64 box at the origin. The palette test cannot catch this: it compares the ghost to the label's own pixmap (`QCOMPARE(ghost->boundingRect().size(), label.pixmap().deviceIndependentSize())`), not to the dropped element.
-- **Evidence:** 02b-qt-ceiling:App/UI/ElementPalette.cpp:95 and :141 (`ic-panda-embedded.svg`). `git show 02b-qt-ceiling:App/Resources/Components/Logic/ic-panda.svg` shows `width="64px" height="64px"`. App/Element/ElementLabel.cpp:151 `return {pixmap(), QPointF(dragOffset()), QPointF()};`. App/Element/IC.cpp:329-331 `return renderBodyBounds();`. App/Element/GraphicElement.cpp:192-195 `return portsBoundingRect().united(QRectF(0, 0, 64, 64));` and :296-313 `int y = 32 - (inputs.size() * step) + step; ... port->setPos(0, y); ... y += step * 2;` (step = 8). Tests/Unit/Scene/TestSceneDropHandler.cpp (02b) testPaletteDragGhostIsWhereTheDropPutsTheElement uses only ElementType::And.
-- **At the tip:** 05-semantics:App/UI/ElementPalette.cpp:95/141 still use the generic SVGs, ElementLabel::dragPicture is unchanged, and the test still compares against label.pixmap() (TestSceneDropHandler.cpp:312).
-- **Fix:** For IC labels, build the picture from the IC as the drop will load it: build it off-scene through ElementFactory + loadFromDrop/initEmbeddedIC, render it, and set Picture::topLeft to its boundingRect().topLeft(). Alternatively, narrow the plan, ledger and commit-message claim to non-IC elements. Make the palette test compare the ghost's rect with the dropped element's sceneBoundingRect body, not with the label's pixmap, and add an IC case with more than four ports on a side.
-- **Verifier:** Both quotes are exact: 02b:App/UI/ElementPalette.cpp:95 `const QPixmap pixmap(":/Components/Logic/ic-panda.svg");` and :141 ic-panda-embedded.svg. ElementLabel::dragPicture (ElementLabel.cpp:148-152) returns {pixmap(), dragOffset, QPointF()}, so the ghost is the label's fixed icon with its top-left at the snapped point. The drop instead does raw->setPos(snapToGrid(scenePos - offset)) (SceneDropHandler.cpp:58,85). IC::boundingRect() is renderBodyBounds() (IC.cpp:329-331), which is portsBoundingRect().united(QRectF(0,0,64,64)) (GraphicElement.cpp:192-195). Ports sit at y = 32 - n*8 + 8, spaced 16 apart (GraphicElement.cpp:296-313), and ICRenderer::drawBody translates to boundingRect().topLeft(). An IC with 5 or more ports on a side therefore extends above y=0 and past 64, while the ghost shows a 64x64 box at the origin. The ghost is also the generic logo, not the IC's body. Commit d9a8257eb, PLAN §2.1 (line 66) and LEDGER QC.1 all claim 'the element at its size in the scene', which holds only for non-IC types. The ghost test (TestSceneDropHandler.cpp:262-277) uses only And and compares the ghost with label.pixmap(), so it cannot catch this. Nothing in the ledger records it. Tip: 05-semantics ElementPalette.cpp:95/141 and ElementLabel::dragPicture are unchanged. Element::boundingRect there is portsBoundingRect united with the body (Element.cpp:272-285), so the mismatch is still live and may also affect other port-bearing types.
-- **Corrected fix:** For IC labels, build the picture from the IC the drop will create: build it off-scene through ElementFactory and loadFromDrop/initEmbeddedIC, render it, and set Picture::topLeft to its boundingRect().topLeft(). The other option is to narrow the claim in the plan, the ledger and the commit message to non-IC elements. The palette test should compare the ghost's scene rect with the dropped element's sceneBoundingRect, not with the label's pixmap, and add an IC case with more than four ports on a side.
-
-### DRAG-3 (confirmed; low; bug; at the tip: live)
-
-- **Where:** `App/Element/ElementLabel.cpp:145`
-- **Quote:** drag->exec(Qt::CopyAction, Qt::CopyAction);
-- **Problem:** Both drags now run QDrag with no pixmap (ElementLabel::startDrag, and ClipboardManager::cloneDrag at line 301). On macOS, Qt's Cocoa backend substitutes QPlatformDrag::defaultPixmap(), a 13x9 dotted-rectangle XPM, when the QDrag pixmap is null and the MIME data has no image, text or URLs, which is true of both drags. Its hot spot is (0,0). So on macOS, where the native drag image worked, a stray dotted marker now sits at the cursor for the whole drag, including over the scene next to the scene's ghost: a double picture. Before this commit the palette drag showed the element's icon, and the copy-drag had a non-null (transparent) pixmap, so no default marker appeared. Windows (cursor only when the pixmap is null) and X11/QBasicDrag (empty icon window) are not affected.
-- **Evidence:** ~/Qt/6.9.3/Src/qtbase/src/plugins/platforms/cocoa/qcocoadrag.mm:236-290: QCocoaDrag::dragPixmap starts from `QPixmap pm = drag->pixmap();` and builds a text picture only for `data->hasText() || data->hasUrls()`, then `if (pm.isNull()) pm = defaultPixmap();`. ~/Qt/6.9.3/Src/qtbase/src/gui/kernel/qplatformdrag.cpp:153-173: the `default_pm` XPM is "13 9 3 1". d9a8257eb removed `drag->setPixmap(pixmap()); drag->setHotSpot(offset);` from ElementLabel and `drag->setPixmap(QPixmap::fromImage(image));` from ClipboardManager. The MIME data carries only the custom formats MimeType::DragDrop / MimeType::CloneDrag. Read on the 6.9.3 source only: no 6.12 Cocoa source is installed locally. Settle it with a palette drag on macOS with Qt 6.12.0.
-- **At the tip:** 05-semantics:App/Element/ElementLabel.cpp:142-145 and ClipboardManager.cpp:299-301 still set no pixmap.
-- **Fix:** Give each QDrag an explicit 1x1 fully transparent pixmap (QPixmap(1,1) filled with Qt::transparent) so no platform substitutes its default. The affected Wayland compositors show no icon anyway, so this changes nothing there. Note it next to the existing 'QDrag is given no picture' comments.
-- **Verifier:** In ~/Qt/6.9.3/Src/qtbase/src/plugins/platforms/cocoa/qcocoadrag.mm:236-290, QCocoaDrag::dragPixmap starts from drag->pixmap(). It falls back to an image only for hasImage(), and to a text picture only for hasText()/hasUrls(), then does `if (pm.isNull()) pm = defaultPixmap();`. It is called at :115 and :176 with hotSpot = m_drag->hotSpot(), which defaults to (0,0). qplatformdrag.cpp:153-173 defines default_pm as the 13x9 dotted XPM. d9a8257eb removed `drag->setPixmap(pixmap()); drag->setHotSpot(offset);` from ElementLabel and `drag->setPixmap(QPixmap::fromImage(image));` from cloneDrag (diff lines 46-47, 145-148). The old clone pixmap was non-null even though it was transparent. Both drags now carry only the custom MIME formats, so on macOS the default marker is used. This is verified on Qt 6.9.3, which is inside the supported range (floor 6.8). No 6.12 Cocoa source is installed (~/Qt/6.12.0 holds only gcc_64), so whether 6.12 still does this is unverified; a palette drag on macOS with 6.12.0 would settle it. Tip: 05-semantics ElementLabel.cpp:142-145 and ClipboardManager.cpp:299-301 still set no pixmap.
-- **Corrected fix:** Give each QDrag an explicit 1x1 pixmap filled with Qt::transparent, so no platform substitutes its default, and say so in the existing 'QDrag is given no picture' comments. On the affected Wayland compositors the icon is ignored anyway.
-
-### HIST-2 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:56`
-- **Quote:** - 2026-12-10: Every branch rewritten (plan 1's ledger, 2026-12-10): this plan and its ledger named after the branch,
-    `02b`, from the commit that made them; the rendering baseline's repeated rows gone; every hash cited re-mapped in
-    every commit and message.
-- **Problem:** The restack records were not re-mapped consistently by the rewrite, so the log line's claim is false. Three problems remain in the history:
-  (a) b060c198a, "record the Qt ceiling rebased onto plan 1's rendering baseline, the hashes re-mapped", is an empty commit. It re-maps nothing and has no log line, while its earlier copies (69ad716ea, 59d41bbcd) each changed 36 ledger lines.
-  (b) 9f9c8ad11 ("rebased onto the Qt floor's new hashes, the hashes re-mapped") and c0fd7ea75 re-map every code commit's hash to objects that do not exist in the repository, although the real commits are ancestors of both records. 94ddcf7d8 then maps them back.
-  (c) Three commits cite an older copy of a commit that is their own ancestor: 3a8d9bc62 and a69fc610b cite `77637a868`, a copy of eb128ee8d (the parent of 3a8d9bc62), until 2f6eb8df0; 2ef494e2b cites `69ad716ea`, a copy of its parent b060c198a.
-- **Evidence:** `git show --stat b060c198a` prints no files. `git show --stat 59d41bbcd` -> ".claude/LEDGER_qt_ceiling.md | 36 ++++----".
-  `git show 9f9c8ad11` changes QC.1 `d9a8257eb`->`d1f64a608`, QC.2 `1295a5fe6`->`d749c2dc0`, QC.2a `102a27e60`->`9b9ddcda3`, QC.4 `f26ea788c`->`ddf2ce25f`, QC.4a `3d66e2c28`->`0b1a7ffbc`, QC.2c `f28065cf2`->`0af62cce7`, QC.2d `eb128ee8d`->`592741f7d`. `git cat-file -e` fails for each new hash ("Not a valid object name"). c0fd7ea75 maps them on to other missing objects (030facb30, 33080d672, 495f03be4, 87b75a129, c86b063d9, e2bf182be, f9511f84c).
-  `git show 3a8d9bc62` adds "| doing | `77637a868` |"; `git log -1 --format=%s 77637a868` -> "test: the undo-of-a-paste growth test reports its times on every run", which is off the branch.
-- **At the tip:** At 02b-qt-ceiling the code-commit hashes are correct again (fixed in-branch by 2f6eb8df0 and 94ddcf7d8). The intermediate commits stay in 05-semantics' history, and the false log line is unchanged at the tip.
-- **Fix:** Re-run the rewrite's hash map over every commit's ledger, so that each restack record either re-maps to the current, on-branch hashes or is dropped. Drop the empty commit b060c198a, or give it the change its subject claims, and move the RENDERING_BASELINE row's citation to its replacement. Otherwise, correct the 2026-12-10 log line.
-- **Verifier:** (a) `git show --stat b060c198a` lists no files, while its earlier copies 59d41bbcd and 69ad716ea each change LEDGER_qt_ceiling.md by 18 insertions and 18 deletions. The emptiness follows from the rewrite already re-mapping the parent 259d452ae's ledger. The earlier copies had no log line for that rebase either, so the missing log line is not new. Even so, the commit is empty, its subject claims a re-mapping, and RENDERING_BASELINE.md cites it. (b) `git show 9f9c8ad11` changes QC.1 d9a8257eb->d1f64a608, QC.2 1295a5fe6->d749c2dc0, QC.2a 102a27e60->9b9ddcda3, QC.2d eb128ee8d->592741f7d, QC.2c f28065cf2->0af62cce7, QC.4 f26ea788c->ddf2ce25f and QC.4a 3d66e2c28->0b1a7ffbc. `git cat-file -e <h>^{commit}` fails for all seven, and for c0fd7ea75's 030facb30, 33080d672, 495f03be4, 87b75a129, c86b063d9, e2bf182be and f9511f84c. The real commits are ancestors of 9f9c8ad11. (c) 3a8d9bc62's parent is eb128ee8d, but it adds "| doing | `77637a868` |". 77637a868 is off-branch, has the older one-test subject, and is still cited in a69fc610b until 2f6eb8df0 changes it to `eb128ee8d`. 2ef494e2b's parent is b060c198a, but its ledger cites `69ad716ea`. So the 2026-12-10 log line ("every hash cited re-mapped in every commit and message") is false for these commits. At the tip, every cited change hash except QC.5's (HIST-1) is an ancestor, and the remaining off-branch hashes are CI-run or probe citations.
-
-### HIST-4 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `CMakeLists.txt:86`
-- **Quote:** add_compile_options(/W4 /WX /external:W0 /wd4702 /permissive-)
-- **Problem:** Two fixes folded in after CI failures are missing from the messages of the commits that now hold them. 1295a5fe6 ("build: use Qt 6.12.0") adds MSVC's `/wd4702` and the CLAUDE.md C4702 bullet (CLAUDE.md:121-123), but its message describes only version bumps, aqtinstall, Emscripten, libqwayland, the qUncompress warning and comments; it says nothing of turning off an MSVC warning project-wide. 3d66e2c28 ("fix: a zoom keeps the point it pivots on still") adds the CLAUDE.md bullet on GCC 13.3's `-Wrange-loop-construct` (CLAUDE.md:118-120), which its message does not mention. A reader of either message would not know that a project-wide warning was disabled or that a build rule was documented.
-- **Evidence:** `git show -s --format=%B 1295a5fe6`: there is no mention of C4702, /wd4702 or MSVC. `git show 1295a5fe6 -- CMakeLists.txt CLAUDE.md` adds `/wd4702` and "- MSVC's C4702 (unreachable code) comes from its code generator...". `git show -s --format=%B 3d66e2c28`: there is no mention of CLAUDE.md or range-loop. `git show 3d66e2c28 -- CLAUDE.md` adds "- CI's Ubuntu 24.04 GCC 13.3 raises `-Wrange-loop-construct`...". Ledger log 2026-10-29: "MSVC's C4702 ... (QC.2) and GCC 13.3's range-loop copy (QC.4a) folded into their commits".
-- **At the tip:** Both commits are ancestors of 05-semantics with unchanged messages.
-- **Fix:** Add a sentence to each message. In 1295a5fe6: MSVC raises C4702 from Qt 6.12's qnumeric.h through its code generator, which /external:W0 does not reach, so the build disables it, as CLAUDE.md notes. In 3d66e2c28: the test's loop binds its pairs by reference for GCC 13.3, which CLAUDE.md records.
-- **Verifier:** `git show -s --format=%B 1295a5fe6` covers the version bump, aqtinstall, Emscripten, libqwayland, the qUncompress warning and the comments. It never mentions C4702, /wd4702 or MSVC. Yet the commit's diff adds `add_compile_options(/W4 /WX /external:W0 /wd4702 /permissive-)` (02b-qt-ceiling:CMakeLists.txt:86) with its comment, plus the CLAUDE.md C4702 bullet (CLAUDE.md:121). `git show 3d66e2c28 --stat` includes CLAUDE.md with 3 lines added: the GCC 13.3 `-Wrange-loop-construct` bullet (CLAUDE.md:118). Its message does not mention it. The ledger's 2026-10-29 log records both as folded into these commits. Both commits are ancestors of 05-semantics with unchanged messages. Severity is low: the ledger and CLAUDE.md record both changes, only the commit messages do not.
-
-### HIST-5 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:17`
-- **Quote:** passed on the next two: QC.2d. Waiting on CI CI green at `10ea721bb`, after QC.2d and QC.2e: Build 40878535524,
-- **Problem:** 71cda4843 meant to replace QC.2's "Waiting on CI" with the CI result, but appended the result instead, which leaves the garbled "Waiting on CI CI green" in a row marked done. QC.2d's notes (line 20) are also missing a sentence break where a69fc610b and 2f6eb8df0 joined two notes: "the paste 1.54 and 11.5 Probed four times on CI".
-- **Evidence:** `git show 71cda4843`: the QC.2 row goes from "...QC.2d. Waiting on CI |" to "...QC.2d. Waiting on CI CI green at `10ea721bb`, after QC.2d and QC.2e: ...". `git show 02b-qt-ceiling:.claude/LEDGER_02b_qt_ceiling.md | grep -n '11.5 Probed'` -> line 20.
-- **At the tip:** Both strings are present in 05-semantics:.claude/LEDGER_02b_qt_ceiling.md.
-- **Fix:** Line 17: "... QC.2d. CI green at `10ea721bb`, after QC.2d and QC.2e: ...". Line 20: "... the paste 1.54 and 11.5. Probed four times on CI ...". Fold into 71cda4843 and 2f6eb8df0.
-- **Verifier:** `git show 71cda4843` changes the end of the QC.2 row from "...QC.2d. Waiting on CI |" to "...QC.2d. Waiting on CI CI green at `10ea721bb`, after QC.2d and QC.2e: Build 40878535524, ...", in a row marked done. For QC.2d, a69fc610b's row ends at "the paste 1.54 and 11.5 |", and 2f6eb8df0 appends " Probed four times on CI (..." without a period. That leaves "11.5 Probed" at 02b-qt-ceiling ledger line 20. So 2f6eb8df0 alone made the join, not a69fc610b. Both strings are present at 05-semantics.
-- **Corrected fix:** Line 17: "... and passed on the next two: QC.2d. CI green at `10ea721bb`, ..." (fold into 71cda4843). Line 20: "... the paste 1.54 and 11.5. Probed four times on CI ..." (fold into 2f6eb8df0, the commit that made the join).
-
-### HIST-6 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/PLAN_02b_qt_ceiling.md:94`
-- **Quote:** | QC.3 | Issue #367's resolution: what the issue is told, the user's to post (§5) | after 2 |
-- **Problem:** The plan's step QC.3 points to §5, which is "Decisions" (QC.D1-QC.D4). The open question on issue #367 and the posts to QTBUG-142809 and Launchpad is in §6 ("Claims to check and open questions"). The ledger's QC.3 row cites §6, so the plan and the ledger disagree.
-- **Evidence:** PLAN_02b_qt_ceiling.md at 02b-qt-ceiling: line 96 "## 5. Decisions", line 114 "## 6. Claims to check and open questions", line 123 "- **Issue #367:** whether to close it once the ghost has landed, and what to post on it and on QTBUG-142809 and Launchpad". Ledger: "| QC.3 | Issue #367's resolution, and whether to post on QTBUG-142809 and Launchpad (§6) | dropped |".
-- **At the tip:** 05-semantics:.claude/PLAN_02b_qt_ceiling.md:94 still reads (§5).
-- **Fix:** Change the plan's QC.3 row to cite §6, in the commit that wrote the plan.
-- **Verifier:** 02b-qt-ceiling:.claude/PLAN_02b_qt_ceiling.md:94 reads "| QC.3 | Issue #367's resolution: what the issue is told, the user's to post (§5) | after 2 |". §5 (line 96) is "Decisions": QC.D1 to QC.D4 cover the plan split, the scene's drag picture, Qt 6.12.0 and aqtinstall, and none is about issue #367. The open question is in §6, line 123. The ledger's QC.3 row cites §6. The plan was written with this reference in 15b58a821 (§6 was then at line 108), so it was wrong from the start. 05-semantics line 94 is unchanged. QC.3 itself is dropped, but this finding is about the plan's cross-reference, not the dropped step, so it stands as a small doc fix.
-- **Corrected fix:** Change (§5) to (§6) in the plan's QC.3 row, in 15b58a821, the commit that wrote the plan, and in its successors.
-
-### LOADER-3 (confirmed; low; build-ci; at the tip: live)
-
-- **Where:** `Packaging/AUR/PKGBUILD:9`
-- **Quote:** depends=('qt6-base' 'qt6-multimedia' 'qt6-svg')
-- **Problem:** From 102a27e60 on, wiredpanda links the system zlib directly on Linux (find_package(ZLIB REQUIRED), ZLIB::ZLIB linked into wiredpanda_lib), so the binary needs libz.so.1 itself. The AUR package, which aur-publish.yml publishes on every release, still lists only Qt in depends. zlib is satisfied only through qt6-base, and namcap reports a directly linked library missing from depends. Arch's packaging guidelines ask for every direct dependency to be listed.
-- **Evidence:** 02b-qt-ceiling:CMakeLists.txt:302-303: `find_package(ZLIB REQUIRED)` and `set(WIREDPANDA_ZLIB ZLIB::ZLIB)`; :448: `target_link_libraries(wiredpanda_lib PRIVATE $<LINK_ONLY:${WIREDPANDA_ZLIB}>)`.
-  02b-qt-ceiling:Packaging/AUR/PKGBUILD:9 lists no zlib; .github/workflows/aur-publish.yml renders and publishes that PKGBUILD on `release: published`.
-  `git log --oneline 02b-qt-ceiling..05-semantics -- Packaging/AUR/PKGBUILD` is empty.
-- **At the tip:** The PKGBUILD has no change after 02b-qt-ceiling.
-- **Fix:** Add 'zlib' to depends in Packaging/AUR/PKGBUILD: `depends=('qt6-base' 'qt6-multimedia' 'qt6-svg' 'zlib')`.
-- **Verifier:** Re-read at 02b-qt-ceiling:
-  - CMakeLists.txt:302-303 take `find_package(ZLIB REQUIRED)` and `set(WIREDPANDA_ZLIB ZLIB::ZLIB)` on every platform but Windows and WASM, so this applies on Arch.
-  - :441 makes wiredpanda_lib STATIC, and :448 links `$<LINK_ONLY:${WIREDPANDA_ZLIB}>`. That LINK_ONLY dependency carries through to the executables, and inflateInit/inflate are actually called, so libz.so.1 becomes a direct NEEDED entry even under --as-needed.
-  - Packaging/AUR/PKGBUILD:9 is `depends=('qt6-base' 'qt6-multimedia' 'qt6-svg')`, and its build() builds from source with `cmake --preset release`. zlib is therefore satisfied only through qt6-base.
-  - The ledger has no AUR or PKGBUILD row (grep of LEDGER/PLAN_02b_qt_ceiling.md finds none). The QC.2a row names zlib1g-dev for the Debian/Ubuntu recipes only.
-
-  The Arch-guideline and namcap claims (a direct dependency must be listed; namcap warns 'implicitly satisfied') come from Arch's documentation and could not be checked offline here. The code facts stand on their own.
-
-  Tip: `git log 02b-qt-ceiling..05-semantics -- Packaging/AUR/PKGBUILD` lists no commit, and 05-semantics:Packaging/AUR/PKGBUILD still has the same depends line.
-- **Corrected fix:** `depends=('qt6-base' 'qt6-multimedia' 'qt6-svg' 'zlib')`. Arch's zlib package ships the headers too, so no makedepends change is needed.
-
-### PLAN-3 (confirmed; low; incomplete; at the tip: live)
-
-- **Where:** `.claude/PLAN_02b_qt_ceiling.md:131`
-- **Quote:** | Qt 6.12.0, a `.0` release, carries regressions | Its suite runs on every CI platform before the plan lands; 6.12.1 is taken when it ships |
-- **Problem:** Two commitments the plan leaves open have no ledger row, which the rules require: §7's 'take 6.12.1 when it ships' and QC.D4's 'When a release carries the fix, CI goes back to a release' (plan line 110-111). Nothing tracks either, so CI stays pinned to an unreleased aqtinstall commit and to 6.12.0 with no reminder.
-- **Evidence:** PLAN_rules.md §2 'Nothing in prose only. An open item, a user choice or an unchecked claim written anywhere gets a ledger row in the same change'. The ledger's rows are QC.1-QC.5, none about 6.12.1 or aqtinstall's release. git grep -n '6\.12\.1' 05-semantics -- .claude .github matches only PLAN_02b_qt_ceiling.md:131. The aqtinstall pin appears only in QC.D4 and the workflows (076e1659807d0b362a3ed684d54c2e9c775eb9c7 in every install-qt-action step).
-- **Fix:** Add ledger rows, e.g. 'QC.2f: CI back on an aqtinstall release once one reads Qt 6.11+ Windows x64' and 'QC.2g: Qt 6.12.1 when it ships'. Mark each blocked on its upstream release, with a log line.
-- **Verifier:** Both commitments are in prose only. PLAN_02b_qt_ceiling.md:131 says '6.12.1 is taken when it ships', and :110-111 says 'When a release carries the fix, CI goes back to a release'. `git grep -n -E '6\.12\.1|aqtinstall' 05-semantics -- .claude` finds no ledger row for either. The only ledger hits are QC.2's notes and log line 34, which mention the pinned master and no follow-up. The aqtinstall commit 076e1659807d is pinned in 11 places under .github at the tip. PLAN_rules.md §2 ('Nothing in prose only... an open item... gets a ledger row in the same change') and §3 lines 102-104 require a row. The ledger already keeps a blocked row (QC.2b) on a landed plan, so blocked rows on the upstream releases fit its current practice. Whatever PLAN-1's ruling decides about landing applies to these rows too.
-
-### PLAN-4 (confirmed; low; incomplete; at the tip: live)
-
-- **Where:** `.claude/PLAN_rules.md:132`
-- **Quote:** The push runs CI, which covers Qt 6.8 and 6.9, the
-- **Problem:** The ceiling's rule is that every place naming the Qt the project uses changes in one commit. Yet the shared rules still say CI covers Qt 6.9. Since 1295a5fe6, the build matrix is 6.8.3 and 6.12.0 and nothing builds 6.9. Plan §1.3's inventory left this file out.
-- **Evidence:** git show 02b-qt-ceiling:.github/workflows/build.yml:57 `qt: [6.8.3, 6.12.0]`; git grep -n 'Qt 6.8 and 6\.' 05-semantics -- .claude/PLAN_rules.md -> line 132 unchanged. Plan line 16-17: "the Qt the project uses is one number, so every place that names it changes in one commit".
-- **Fix:** Change to 'which covers Qt 6.8 and 6.12'. Since 6.12 is the ceiling's, the fix belongs in 1295a5fe6 or in the ceiling's own docs commit.
-- **Verifier:** At both 02b-qt-ceiling and 05-semantics, PLAN_rules.md:132 reads 'The push runs CI, which covers Qt 6.8 and 6.9, the'. build.yml:57 at 02b is `qt: [6.8.3, 6.12.0]`, and every 6.9.3 entry moved to 6.12.0 (lines 60-65, 151). `git log -S` puts the sentence in ee4b01fd1 (2026-11-01), an ancestor of 02a-qt-floor. At that point in the stack '6.9' was true, so the ceiling, which changes CI's Qt, should update it. Plan line 16-17 says every place that names the Qt the project uses changes in one commit. `git diff 02b-qt-ceiling 05-semantics -- .claude/PLAN_rules.md` leaves line 132 unchanged.
-- **Corrected fix:** Fold into 1295a5fe6 (QC.2): change line 132 to 'which covers Qt 6.8 and 6.12'. Then restack the later branches.
-
-### PLAN-5 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:26`
-- **Quote:** Measured 2026-10-31 at `59d41bbcd`, after plan 1's P1.40 put the baseline in
-- **Problem:** The ledger and RENDERING_BASELINE.md disagree on the commit the baseline was measured at. The ledger (QC.5 notes and the 2026-10-31 log line) cites 59d41bbcd, which is on no branch. It is the pre-rewrite copy of b060c198a: same subject, same author and commit dates. RENDERING_BASELINE.md's 02b row cites b060c198a. Every restack up to 94ddcf7d8 re-mapped this hash as a change hash (69ad716ea -> 97703ffb3 -> 9b9dcdccf -> 6b501130d -> 302195da9 -> 59d41bbcd). The 2026-12-10 rewrite, whose log line says 'every hash cited re-mapped in every commit and message', missed it.
-- **Evidence:** git branch -a --contains 59d41bbcd -> (nothing); git log -1 --format='%ad %cd %s' 59d41bbcd and b060c198a both give 'Sat Oct 31 20:40:19 2026 / Mon Nov 2 14:59:13 2026 docs: record the Qt ceiling rebased onto plan 1's rendering baseline, the hashes re-mapped'. git show 02b-qt-ceiling:.claude/RENDERING_BASELINE.md:15 `| 02b | `b060c198a` | 6.12.0 |`. git show 37f492047/606abeeff/9f9c8ad11/c0fd7ea75/94ddcf7d8 -- .claude/LEDGER_02b_qt_ceiling.md each rewrite the QC.5 hash. Ledger log line 54 also cites `59d41bbcd`.
-- **Fix:** Replace 59d41bbcd with b060c198a in QC.5's notes and the 2026-10-31 log line. App/, Scripts/ and CMakeLists.txt do not differ between b060c198a and the tip (git diff --stat b060c198a 02b-qt-ceiling -- App Scripts CMakeLists.txt is empty).
-- **Verifier:** `git branch -a --contains 59d41bbcd` prints nothing. 59d41bbcd and b060c198a share author date 2026-10-31 20:40:19, commit date 2026-11-02 14:59:13, and subject ('docs: record the Qt ceiling rebased onto plan 1's rendering baseline, the hashes re-mapped'). b060c198a is an ancestor of both 02b-qt-ceiling and 05-semantics. RENDERING_BASELINE.md:15 at 02b cites `b060c198a`, while ledger line 26 (QC.5) and log line 54 cite `59d41bbcd`. The hash was handled as a change hash: each 2026-11-02 restack rewrote it (37f492047: 69ad716ea->97703ffb3; 606abeeff ->9b9dcdccf; 9f9c8ad11 ->6b501130d; c0fd7ea75 ->302195da9; 94ddcf7d8 ->59d41bbcd). It is not a CI-run or backup citation, since its commit date (11-02) is after the measurement (10-31). The 2026-12-10 rewrite (log line 56-58, 'every hash cited re-mapped') missed it. Ledger and baseline files are identical at the tip.
-- **Corrected fix:** In LEDGER_02b_qt_ceiling.md, replace `59d41bbcd` with `b060c198a` in QC.5's notes (line 26) and in the 2026-10-31 log line (54).
-
-### PLAN-6 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:17`
-- **Quote:** macOS's `TestScene::testUndoOfAPasteGrowsLinearly` failed once on this commit's push, growth 6.2 against its 5.0 bound, and passed on the next two: QC.2d. Waiting on CI CI green at `10ea721bb`
-- **Problem:** Two notes still carry leftover text from appended updates. QC.2 has a stale 'Waiting on CI' fused onto its resolution ('Waiting on CI CI green at'), so the done row still reads as waiting. QC.2d (line 20) runs a superseded sentence into the next one with no stop: 'the paste 1.54 and 11.5 Probed four times on CI'.
-- **Evidence:** git show 02b-qt-ceiling:.claude/LEDGER_02b_qt_ceiling.md line 17 (quoted) and line 20: "Here the redo as the yardstick reads 1.82 and the control 13.6, the paste 1.54 and 11.5 Probed four times on CI (Builds 40867904558, ...)".
-- **Fix:** Delete 'Waiting on CI' in QC.2, and in QC.2d end the earlier sentence with a full stop or remove it.
-- **Verifier:** Both quotes are exact in 02b-qt-ceiling:.claude/LEDGER_02b_qt_ceiling.md. Line 17 reads '...passed on the next two: QC.2d. Waiting on CI CI green at `10ea721bb`, after QC.2d and QC.2e: ...'. Line 20 reads '...Here the redo as the yardstick reads 1.82 and the control 13.6, the paste 1.54 and 11.5 Probed four times on CI (Builds 40867904558, ...'. The first is a leftover status phrase fused onto the resolution, the second a run-on sentence left over from an append. The ledger is unchanged at 05-semantics.
-
-### TESTS-2 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `App/Scene/Commands.cpp:90`
-- **Quote:** QList<QGraphicsItem *> connections;
-- **Problem:** QC.2d's fold of P2.60 says every set and list in loadList() is now sized up front, and the comment above it says "Each is sized for the items up front". The `connections` list is never reserved: it grows by reallocation and is then appended into `elements` (line 125). When `items` holds only selected element bodies, as a delete of the selection does, that append also grows `elements` past its reserved items.size(). This is the reallocate-and-fault-in cost the comment says sizing avoids on macOS.
-- **Evidence:** 02b-qt-ceiling:App/Scene/Commands.cpp:68-70: "Each list keeps its items' first-seen order; its set answers membership ... Each is sized for the items up front: a large block reallocated as it grows is a fresh one to fault in on every call, which on macOS costs more than the list's walk". Only lines 72 (`listed.reserve`) and 76 (`elements.reserve`) reserve; line 90 declares `connections` with no reserve, and line 125 is `elements.append(connections);`. The P2.60 row and the QC.2d row both say "Its set and lists now sized for the items, folded into the fix (`8fee08df8`)". The test passes scene->items(), which includes the ports, so its reserve covers this case and the test does not show the gap.
-- **At the tip:** At 05-semantics the comment is at Commands.cpp:71 and `QList<QGraphicsItem *> connections;` at :92, still unreserved.
-- **Fix:** Reserve `connections` (for example to items.size()) and reserve `elements` for elements plus connections before the append. Or make the comment and the two rows say that only the set and the element list are sized.
-- **Verifier:** 02b-qt-ceiling:App/Scene/Commands.cpp:68-70 says 'Each list keeps its items' first-seen order ... Each is sized for the items up front'. Only `listed.reserve(items.size())` (:72) and `elements.reserve(items.size())` (:76) exist. `QList<QGraphicsItem *> connections;` (:90) is never reserved, and `elements.append(connections);` (:125) then grows `elements` past its reserve. The same gap exists in 8fee08df8's message ('Each set and list is sized for the items up front'), in QC.2d's row ('Its set and lists now sized for the items'), and in the 2026-10-29 log line ('`loadList()` sizes its set and lists'). The reviewer is also right that the test hides this: TestCommands passes scene->items(), which includes the ports, so items.size() is about 4n and covers elements plus wires. The gap is wider than reported, though. When `items` holds only element bodies, as a delete of the selection does, the `listed` set also outgrows its reserve: it holds the elements plus their wires, so it rehashes. At 05-semantics the code is unchanged (comment at :71, `connections` at :92). No later commit fixes it.
-- **Corrected fix:** Size all three for what they will hold. Reserve `connections` (items.size() is a reasonable estimate). Reserve `listed` for elements plus their wires, either after the element pass or as a generous estimate. Reserve `elements` for elements.size() + connections.size() before the append. Or reword the comment, 8fee08df8's message and the QC.2d/P2.60 rows to say only the set and the element list are pre-sized. Whichever is chosen, the test should then also run loadList() over element bodies only, not scene->items(), so that it exercises the sizing it claims.
-
-### TESTS-5 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:20`
-- **Quote:** macOS failed P2.59's test once on Qt 6.12.0, growth 6.2 against its bound of 5.0, between a linear undo's 0.9 to 1.7 and the defect's 10, and passed on the next two pushes; on a later push P2.60's test failed there, 5.1 against its 4.0.
-- **Problem:** eb128ee8d's message, and its code logging both tests, cite P2.60's macOS failure (5.1 against 4.0). The ledger records that failure only four commits later, at 2f6eb8df0, and the commit's own record (3a8d9bc62) says only one test logs. Under the project's AU.34 standard (records in commits that predate what they describe), this commit was rewritten to include a finding it predates.
-- **Evidence:** `for c in eb128ee8d 3a8d9bc62 a69fc610b 2f6eb8df0; do git show $c:.claude/LEDGER_02b_qt_ceiling.md | grep -c "5.1 against its 4.0"; done` gives 0 0 0 1. The ledger log at 02b-qt-ceiling:.claude/LEDGER_02b_qt_ceiling.md:44: "QC.2d doing (`eb128ee8d`): Linux alike on 6.12.0 and 6.9.3; the test logs its times, macOS's spread next." ("the test", singular), while line 48 says "both tests log their times (`eb128ee8d`)". QC.2d's row says P2.60's failure was found by "The second probe", not on "a later push".
-- **At the tip:** The commits are ancestors of 05-semantics, unchanged.
-- **Fix:** Either split eb128ee8d (P2.59's log line with QC.2d doing, then P2.60's log line in the commit that records the probe's finding), or reword its message to log both tests without citing the later failure. Make the log line at :44 agree with the commit.
-- **Verifier:** I re-ran the check: `git show <c>:.claude/LEDGER_02b_qt_ceiling.md | grep -c '5.1 against its 4.0'` gives 0 for eb128ee8d, 3a8d9bc62 and a69fc610b, and 1 for 2f6eb8df0. eb128ee8d's message cites 'on a later push P2.60's test failed there, 5.1 against its 4.0', and its diff adds the log lines to both TestCommands.cpp and TestScene.cpp. Its record, 3a8d9bc62, adds the log line 'QC.2d doing (`eb128ee8d`): ... the test logs its times' (singular; still at 02b's ledger :44). The P2.60 macOS failure appears first in 2f6eb8df0 ('The second probe found P2.60's test failing macOS 26, 5.1 against its 4.0'), which also says 'both tests log their times (`eb128ee8d`)'. The commit also uses TestUtils::ThreadCpuTimer::unit() from P2.97 (2026-10-30), showing it was rewritten by later folds. This is the AU.34 pattern: a commit that predates the finding it describes, and a record that no longer matches the commit. Both commits are ancestors of 05-semantics and are unchanged.
-- **Corrected fix:** Restore the order. eb128ee8d logs P2.59's test only, and its message cites only the 6.2 macOS failure. P2.60's log line, and the 5.1 against 4.0 citation, fold into the commit that QC.2d's done record (2f6eb8df0) names, or into 8fee08df8 with the sizing. Alternatively, keep both log lines in eb128ee8d with the message reworded so it does not cite the later failure, and change 3a8d9bc62's log line to 'both tests log their times'.
-
-### TESTS-6 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `Tests/Unit/Commands/TestCommands.cpp:1958`
-- **Quote:** that ratio grows 7 to 15 times on the old code and 0.5 to 0.75 on the new, against a bound of 4. At 8,000 elements CI's runners measured the new code at up to 2.1, past the old code's 2.4 measured here.
-- **Problem:** The quote is from the messages of the commits QC.2d folded into (8fee08df8 for P2.60, 0b08731c7 for P2.59). Each message gives two different ranges for the same quantity and does not say which clock the first one used: wall-clock figures from before P2.97 stand next to the CPU-time figures that the tests' comments state. 8fee08df8 says the new code read "7 to 15"/"0.5 to 0.75", then "0.8 to 1.05 on the new code, 11 to 25 on the old". 0b08731c7 says "0.9 to 1.7"/"8 to 11 times here", then "0.9 to 1.45 ... 10 to 15". 8fee08df8's "up to 2.1, past the old code's 2.4" is wrong on its face, since 2.1 is below 2.4.
-- **Evidence:** `git show -s 8fee08df8` and `git show -s 0b08731c7`, read in full. The tests' comments at 02b-qt-ceiling:Tests/Unit/Commands/TestCommands.cpp:1958-1959 ("0.8 to 1.05 for a linear loadList() and 11 to 25 for a quadratic one") and Tests/Unit/Scene/TestScene.cpp:2055-2056 ("0.9 to 1.45 for a linear undo ... and 10 to 15") match only the second figure in each message. P2.60's row puts CI's readings at 1.90, 1.66 and 2.09 against master's 2.22-2.48.
-- **At the tip:** Both commits are in 05-semantics's history, unchanged.
-- **Fix:** When plan 2's history is next rewritten, label the first figures as wall-clock (before P2.97) or drop them, keep the CPU-time ranges the comments give, and fix "past the old code's 2.4" (for example "near").
-- **Verifier:** I read both messages in full (`git show -s 8fee08df8`, `git show -s 0b08731c7`; both are ancestors of 02b-qt-ceiling and 05-semantics). 8fee08df8 gives the eight-copies ratio twice for the same setup: '7 to 15 times on the old code and 0.5 to 0.75 on the new', then 'In CPU time with eight copies at once: 0.8 to 1.05 on the new code, 11 to 25 on the old'. It also says 'At 8,000 elements CI's runners measured the new code at up to 2.1, past the old code's 2.4 measured here'. P2.60's row (LEDGER_02_master_fixes.md:87) gives CI's 1.90/1.66/2.09 against master's 2.22-2.48, so 2.1 is below 2.4 and 'past' is wrong. 0b08731c7 likewise gives '0.9 to 1.7 ... 8 to 11 times here' and later 'In CPU time ...: 0.9 to 1.45 ... 10 to 15'. The comments in the tests (TestCommands.cpp:1958-1959, TestScene.cpp:2055-2056) match only the CPU-time figures. These are plan 2's commits, folded by QC.2d and P2.97, so the fix belongs on 02-master-fixes, with the later branches rebased.
-- **Corrected fix:** On 02-master-fixes, label the first figures in each message as wall-clock (before P2.97) or drop them, keep the CPU-time ranges the comments give, and change 'past the old code's 2.4' to 'near the old code's 2.2 to 2.5 measured here'. Then rebase the stack and re-map the hashes.
-
-### TESTS-7 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `Tests/Fuzz/README.md:290`
-- **Quote:** - The leak of a command whose first `redo()` throws (plan 2b's EB.4):
-- **Problem:** After the 2026-12-10 renaming, plan 2b is the Qt ceiling (PLAN_rules.md:21: "The Qt ceiling: Qt 6.12 | `PLAN_02b_qt_ceiling.md` | `02b-qt-ceiling`"). EB.4 is a row of the exception boundaries' ledger, LEDGER_02c_exception_boundaries.md:20. The README, and plan 2's ledger in the same words, name the wrong plan.
-- **Evidence:** `git grep -n "plan 2b" 02b-qt-ceiling -- Tests/Fuzz/README.md` gives README.md:290. The same phrase is at .claude/LEDGER_02_master_fixes.md:105 (P2.78), :167 (AU.8), :220 and :439. EB.4 is defined at .claude/LEDGER_02c_exception_boundaries.md:20.
-- **At the tip:** 05-semantics:Tests/Fuzz/README.md:290 and LEDGER_02_master_fixes.md :105/:167/:220/:439 still say "plan 2b's EB.4".
-- **Fix:** Change "plan 2b's EB.4" to "plan 2c's EB.4" in the README and in plan 2's ledger, through the commit that wrote each.
-- **Verifier:** 02b-qt-ceiling:Tests/Fuzz/README.md:290 reads '(plan 2b's EB.4)'. PLAN_rules.md maps plan 2b to `PLAN_02b_qt_ceiling.md` / `02b-qt-ceiling` and exception boundaries to `02c-exception-boundaries`. EB.4 is LEDGER_02c_exception_boundaries.md:20. The mapping was already the same before the 2026-12-10 rename (probe/qc2d-yardstick:.claude/PLAN_rules.md:21-22), so the citation was stale even then. Elsewhere plan 2's ledger already says 'plan 2c' for the EB rows (e.g. ':522 moved here from plan 2c (its EB.14)'). The reviewer missed one more instance: AU.34's row (LEDGER_02_master_fixes.md:193) twice says 'plan 2b's citation of §3.17' / 'plan 2b's commit cites §3.17'. §3.17 is plan 2's P2.50, which PLAN_02c_exception_boundaries.md:10,37 cites, so that is plan 2c too. All six instances are unchanged at 05-semantics: README:290 and the ledger's :105, :167, :193, :220 and :439. No commit between 02b and 05-semantics touches them in a way that fixes this.
-- **Corrected fix:** Change 'plan 2b' to 'plan 2c' in Tests/Fuzz/README.md:290 and in LEDGER_02_master_fixes.md :105, :167, :193 (both occurrences), :220 and :439. Make each change in the commit that wrote it, as the 2026-12-10 rewrite did for the other renames.
-
-### VIEW-3 (confirmed; low; incomplete; at the tip: live)
-
-- **Where:** `App/Scene/GraphicsView.cpp:276`, commit `3d66e2c28`
-- **Quote:** resetTransform();
-      const double scaleFactor = std::pow(1.25, level);
-      scale(scaleFactor, scaleFactor);
-      m_zoomLevel = level;
-      centerOn(target.center());
-
-      sentryBreadcrumb("ui", QStringLiteral("Zoom to fit: level %1").arg(m_zoomLevel));
-      emit zoomChanged();
-- **Problem:** Zoom to fit still has the defect QC.4a fixed for the other zooms: it scales and calls centerOn() against the old scene rect, and only then does zoomChanged let resizeScene() grow it. Where the fitted scale shows more than the rect in one dimension, Qt centres the rect instead of the target. resizeScene() then keeps that corner, so the fitted circuit or selection lands off-centre. It stays visible, but not centred as the code intends.
-
-  Worked case: a 800x600 viewport, an InputSwitch at (0,0) and an Led at (2000,0), after one resizeScene(). The rect becomes (-256,-256)-(2304,768), and fit picks level -5 (s=0.32768). The rect is then 335 px tall against 600, so Qt centres it at y=256 instead of the target's y=32: the circuit sits about 73 px above the viewport's centre.
-
-  3d66e2c28's message lists every zoom except fit ("a wheel notch, the buttons and keys, the reset"). The golden's fit row cannot catch this, because the zoom-out sweep before it leaves a huge rect.
-- **Evidence:** GraphicsView.cpp:268-279 at 02b-qt-ceiling: fitInView, resetTransform, scale, centerOn, then emit zoomChanged.
-  Workspace.cpp:72: zoomChanged is connected to Scene::resizeScene.
-  Qt 6.9.3 qgraphicsview.cpp:420-436: recalculateContentSize centres the rect (topIndent) and sets vbar->setRange(0,0) when it is shorter than the viewport.
-  qgraphicsview.cpp:1897-1898: centerOn skips the vertical bar when topIndent != 0.
-  Scene.cpp:869-871: resizeScene keeps the corner.
-  Arithmetic: visible (-80,-60)-(720,540) ±100 united with the circuit (0,0)-(2064,64), quantized to 256, gives (-256,-256)-(2304,768). fitInView ratio 796/2096 = 0.380 gives floor(log_1.25 0.380) = -5. 1024 × 0.32768 = 335.5 < 600.
-  Run to confirm: that setup in TestGraphicsView with layOutView, then zoomToFit(), then QVERIFY(QLineF(view->mapFromScene(target.center()), viewport centre).length() < 2). Expected to fail by about 73 px.
-- **At the tip:** At 05-semantics, zoomToFit only changed how a selection's target is computed (4ec68fc80); the scale-then-centerOn order is unchanged.
-- **Fix:** Grow the scene over the area the fitted view will show (Scene::growSceneOver with the target's centre ± viewport/scale/2) before setting the transform. Better: route the fit through zoomToLevel-style code (set the level's transform, then scroll the target's centre to the viewport's centre). Add a test that a fitted target is centred and break it once.
-- **Verifier:** At 02b-qt-ceiling, GraphicsView.cpp:268-279 calls fitInView, then resetTransform() and scale(), then centerOn(target.center()) against the current scene rect, and only then emits zoomChanged, which runs resizeScene() (Workspace.cpp:72).
-
-  In Qt 6.9.3, centerOn skips any axis that has an indent (qgraphicsview.cpp:1886-1898), and recalculateContentSize centres a rect that fits in the viewport (420-436). resizeScene() then keeps the corner (Scene.cpp:838-846), so the off-centre view stays.
-
-  I redid the arithmetic: the rect is (-256,-256)-(2304,768); the fit ratio 796/2096 = 0.380 gives level -5 (s = 0.32768); the rect's scaled height is 335.5 against 600; the rect's centre y is 256 against the target's 32, an offset of (256-32) × 0.328 ≈ 73 px. The same thing happens without an indent when centerOn's value is clamped to the old range.
-
-  3d66e2c28's message lists only the wheel, the buttons and keys, and the reset. The ledger does not record the fit as open. Unchanged at 05-semantics (GraphicsView.cpp:271-282).
-- **Corrected fix:** Before setting the fitted transform, grow the scene over the area the fit will show: call Scene::growSceneOver() with target.center() ± viewport size / scale / 2. Then set the level's transform (setTransform(QTransform::fromScale(s, s))) and scroll so that target.center() lands at the viewport's centre, using the same drift correction and right-to-left sign as zoomToLevel(). Add a test that the fitted target is centred, both when the rect is shorter than the viewport and when the target sits at the rect's edge, and break the fix once.
-
-### VIEW-5 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `App/Scene/SceneInteraction.cpp:217`, commit `f26ea788c`
-- **Quote:** // Resize while m_draggingElement is still true, so this still takes
-                  // resizeScene()'s expand-only branch like every other call during this
-                  // gesture. Tightening here instead — after the flag is cleared below —
-                  // would shrink the scene rect at the exact instant of mouse-up and jump
-                  // the viewport to a different scroll position.
-- **Problem:** Since f26ea788c, both branches of resizeScene() go through the corner-keeping code, and the tightened rect always holds the visible area plus 100. So tightening at mouse-up no longer jumps the viewport. The comment's stated constraint is no longer live, and it is the reason a reader would keep this ordering. The real reason to keep the expand-only branch here is different (see VIEW-1: the tightening branch reads a stale cache after a move).
-- **Evidence:** Scene.cpp:849-872 at 02b-qt-ceiling: both the dragging and the non-dragging paths end in setSceneRectKeepingView(this, view, quantizeOutward(rect.united(visibleScene))). Scene.cpp:838-846 restores the corner's scene point. The comment is unchanged by f26ea788c (git show f26ea788c --stat does not list SceneInteraction.cpp).
-- **At the tip:** 05-semantics SceneInteraction.cpp:215-219 is unchanged.
-- **Fix:** Restate the comment as the constraint that is live now, or drop the jump rationale.
-- **Verifier:** The comment's rationale is no longer true. SceneInteraction.cpp:215-219 at 02b-qt-ceiling says tightening at mouse-up "would shrink the scene rect at the exact instant of mouse-up and jump the viewport to a different scroll position." Since f26ea788c, both branches of resizeScene() end in setSceneRectKeepingView() (Scene.cpp:849-872, 838-846), which restores the corner's scene point. The tightened rect always holds the visible area ±100, so the needed scroll value is in range, and the rect stays larger than the viewport, so the bars do not toggle. f26ea788c did not touch SceneInteraction.cpp (its --stat confirms). The project's rule is that comments state live constraints. Unchanged at 05-semantics (SceneInteraction.cpp:215-219).
-- **Corrected fix:** Restate the comment so it gives the reason that still holds. As things stand, the expand-only branch reads fresh item bounds, whereas the tightening branch would read the bounds cache that the move left stale (see VIEW-1). Alternatively, drop the jump rationale. Once VIEW-1 is fixed, either branch works at mouse-up.
-
-### VIEW-6 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:25`, commit `93a8f1d36`
-- **Quote:** the buttons and keys pivot on the viewport's centre, not Qt's stale last centre (their first steps had moved the centre to the scene's origin)
-- **Problem:** The code makes buttons and keys pivot on the cursor while it is over the view, and on the viewport's centre only otherwise. The commit message says so ("the cursor while it is over the view, else the viewport's centre"), but the ledger row does not.
-- **Evidence:** GraphicsView.cpp:207-214 at 02b-qt-ceiling: zoomPivot() returns viewport()->mapFromGlobal(QCursor::pos()) if underMouse(), else viewport()->rect().center(). zoomIn(), zoomOut() and resetZoom() (189-205) pass zoomPivot(). TestGraphicsView.cpp:404-407 drives the button path with WA_UnderMouse and the cursor at a corner.
-- **At the tip:** Same text at 05-semantics:.claude/LEDGER_02b_qt_ceiling.md:25.
-- **Fix:** Say "the buttons and keys pivot on the cursor while it is over the view, else the viewport's centre, not Qt's stale last centre".
-- **Verifier:** The ledger contradicts the code and the commit message. LEDGER_02b_qt_ceiling.md:25 at 02b-qt-ceiling says "the buttons and keys pivot on the viewport's centre, not Qt's stale last centre". GraphicsView.cpp:207-214 (zoomPivot()) returns the cursor's viewport position while underMouse(), and the viewport's centre only otherwise; zoomIn(), zoomOut() and resetZoom() (189-205) all pass zoomPivot(). 3d66e2c28's message says "the cursor while it is over the view, else the viewport's centre", and the test drives the button path with WA_UnderMouse and the cursor at a corner (TestGraphicsView.cpp:404-407). The text was introduced in 93a8f1d36 (the count of matches is 1) and is identical at 05-semantics:.claude/LEDGER_02b_qt_ceiling.md:25.
-- **Corrected fix:** Reword the row: "the buttons and keys pivot on the cursor while it is over the view, else on the viewport's centre, not on Qt's stale last centre".
-
-### BUILD-1 (partly; medium; incomplete; at the tip: live)
-
-- **Where:** `.github/workflows/wasm.yml:65`
-- **Quote:** git clone --depth 1 --branch 5.0.5 https://github.com/emscripten-core/emsdk
-- **Problem:** Two workflows that 1295a5fe6 changed for 6.12.0 have never run, and QC.2 is marked done with no row for that.
-  - WebAssembly: the build jumped Emscripten 3.1.70 -> 5.0.5 (two major versions), moved to Qt 6.12.0 wasm_multithread through aqtinstall's master, and with 102a27e60 builds zlib 1.3.2 from source under Emscripten.
-  - Release: Deploy installs `qtmultimedia qtimageformats debug_info` for win64_msvc2022_64 through aqtinstall's master, in the per-compiler Windows repository that QC.D4 says 3.3.0 cannot read. Build installs only the two modules, never `debug_info`.
-  The ledger's runs for QC.2 are Build, Sanitizers, Lint and API docs only.
-- **Evidence:** wasm.yml:6-9 triggers only on `push: branches: [wasm]`. deploy.yml:6-13 triggers on `release: published` or workflow_dispatch, and its line 138 is `modules: qtmultimedia qtimageformats debug_info`. LEDGER_02b_qt_ceiling.md:17 lists 'CI green at `10ea721bb`, after QC.2d and QC.2e: Build 40878535524, Sanitizers 40878535500, Lint 40878535545, API docs 40878535569', with no WASM or Deploy run. QC.D4 (PLAN:112) measured only that the commit 'installs `win64_msvc2022_64` with Qt Multimedia'. QC.2a's note says the from-source zlib was 'checked on Linux with its condition forced', not under Emscripten. PLAN_rules.md:69: 'An open item, a user choice or an unchecked claim written anywhere gets a ledger row in the same change'. Precedent: plan 1's P1.37 row records 'The release workflow runs only on a release, so no CI run exercises it'.
-- **At the tip:** wasm.yml and deploy.yml are unchanged at 05-semantics apart from f780a8620, which does not touch them. No ledger row covers either run.
-- **Fix:** Run both workflows once and record the runs in QC.2, or give each a ledger row that stays open until it runs:
-  - WASM: push the tip to the `wasm` branch, or locally `source emsdk/emsdk_env.sh` (5.0.5), then `~/Qt/6.12.0/wasm_multithread/bin/qt-cmake -B build-wasm -G Ninja -DCMAKE_BUILD_TYPE=Release` and `cmake --build build-wasm --target wiredpanda`.
-  - Deploy: `gh workflow run deploy.yml --ref 02b-qt-ceiling -f version=<x>` as a dry run.
-- **Verifier:** The gap is real. At 02b-qt-ceiling, wasm.yml:6-9 runs only on `push: branches: [wasm]`, and deploy.yml:6-13 only on `release: published` / workflow_dispatch. `git diff 02a-qt-floor 02b-qt-ceiling` shows 1295a5fe6 moving emsdk 3.1.70 -> 5.0.5 (wasm.yml:65-68), wasm_multithread to 6.12.0, and every Qt install to aqtsource 076e1659807d. deploy.yml:138 keeps `modules: qtmultimedia qtimageformats debug_info`, while build.yml:107 has only `qtmultimedia qtimageformats`. QC.2's row (LEDGER:17) lists only Build/Sanitizers/Lint/API-docs runs. The plan's §6 (PLAN:118-120) checked Emscripten 5.0.5 only by reading Qt's page. QC.2a and the 102a27e60 message say the from-source zlib was 'checked on Linux, with the condition forced'. QC.D4 measured only that the commit 'installs `win64_msvc2022_64` with Qt Multimedia'.
-
-  Plan 1's own precedent (P1.37: 'The release workflow runs only on a release, so no CI run exercises it'; P1.38: 'the WASM workflow runs only on the `wasm` branch') at least records the fact. QC.2 records nothing, against PLAN_rules.md:69 ('an unchecked claim written anywhere gets a ledger row'). Whether either workflow actually fails can only be settled by a run.
-
-  The proposed fix is wrong in one part. Pushing the tip to the `wasm` branch is not a harmless check: wasm.yml:88-120 commits the build to the `site` branch, pushes it, and dispatches site.yml, so it would publish an unmerged branch's WebAssembly build. The Deploy dry run is fine: `gh workflow run deploy.yml -f version=...`, where every upload/Sentry step is gated on `github.event_name == 'release'` (deploy.yml:478,491,677,688,984).
-- **Corrected fix:** Add a QC.2 sub-row (e.g. QC.2f, todo or blocked) for 'the WebAssembly and release workflows have not run on 6.12.0 / emsdk 5.0.5 / aqtinstall 076e1659807d / from-source zlib under Emscripten'. Close it with:
-  (a) a local WebAssembly build: `git clone --depth 1 --branch 5.0.5 emsdk`, `./emsdk install 5.0.5 && ./emsdk activate 5.0.5`, install Qt 6.12.0 all_os wasm_multithread plus linux_gcc_64 host with aqtinstall 076e1659807d, then `source emsdk/emsdk_env.sh; ~/Qt/6.12.0/wasm_multithread/bin/qt-cmake -B build-wasm -G Ninja -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH=~/Qt/6.12.0/gcc_64 && cmake --build build-wasm --target wiredpanda`. Do not push to `wasm`, which publishes to `site`.
-  (b) `gh workflow run deploy.yml --ref 02b-qt-ceiling -f version=<x>` as a dry run.
-  Record both runs in the row.
-
-### COMPLETE-1 (partly; medium; incomplete; at the tip: live)
-
-- **Where:** `.github/workflows/deploy.yml:33`
-- **Quote:** - { os: macos-26,             qt: 6.12.0, arch: universal, qt_host: mac,        qt_arch: clang_64             }
-- **Problem:** Moving the macOS release from Qt 6.9.3 to 6.12.0 raises the macOS it runs on from 12 to 14.4, and neither the plan nor the ledger says so.
-
-  The project sets no CMAKE_OSX_DEPLOYMENT_TARGET and its Info.plist has no LSMinimumSystemVersion, so the build takes Qt's default. That default is 12 in 6.9.3 and 14.4 in 6.12.0, and the bundled Qt 6.12 frameworks need it anyway. The DMG published from this branch will not launch on macOS 12, 13 or 14.0-14.3.
-
-  The in-app update checker picks the asset by platform alone (releaseAssetKey returns "macosUniversal" for any macOS). So users on those systems will be offered an update that does not run. The plan's §7 risks and §2.2 cover deprecations, goldens and architectures but not the platform floor Qt 6.12 drops.
-- **Evidence:** ~/Qt/6.12.0/gcc_64/lib/cmake/Qt6/Qt6ConfigExtras.cmake:61 `set(QT_SUPPORTED_MIN_MACOS_VERSION "14.4")`; ~/Qt/6.9.3/gcc_64/lib/cmake/Qt6/Qt6ConfigExtras.cmake:61 `set(QT_SUPPORTED_MIN_MACOS_VERSION "12")`; ~/Qt/6.12.0/.../QtAutoDetectHelpers.cmake:420-430: `if(NOT CMAKE_OSX_DEPLOYMENT_TARGET) ... set(version "${QT_SUPPORTED_MIN_MACOS_VERSION}") ... set(CMAKE_OSX_DEPLOYMENT_TARGET "${version}" CACHE ...)`. `git grep -n -i -E 'OSX_DEPLOYMENT_TARGET|LSMinimumSystemVersion' 02b-qt-ceiling -- CMakeLists.txt CMakePresets.json App/Resources/macOS .github` gives no hits (CMakeLists.txt:216 sets only CMAKE_OSX_ARCHITECTURES). 02b-qt-ceiling:App/Core/UpdateChecker.cpp:56-58 `if (platform == "macOS") { ... return QStringLiteral("macosUniversal"); }`, with no OS-version check (no QOperatingSystemVersion use in App/). `git grep -n -i -E '14\.4|deployment target|minimum macOS' 02b-qt-ceiling -- .claude/PLAN_02b_qt_ceiling.md .claude/LEDGER_02b_qt_ceiling.md` gives no hits. Caveat: I read the value from the Linux package's Qt6ConfigExtras.cmake, which is generated from the same qtbase settings; the clang_64 package's own copy is not on disk. Confirming it takes `aqt install-qt mac desktop 6.12.0 clang_64`, reading Qt6ConfigExtras.cmake, then `vtool -show-build` on the built wiredpanda binary.
-- **At the tip:** 05-semantics: deploy.yml:33 unchanged, still no deployment target or LSMinimumSystemVersion, and no ledger row.
-- **Fix:** Record the platform change as a decision or risk row in PLAN/LEDGER_02b. Either set CMAKE_OSX_DEPLOYMENT_TARGET and LSMinimumSystemVersion to 14.4 explicitly so the bundle declares it, or keep an older-Qt macOS asset. Have the update checker skip the offer when QOperatingSystemVersion::current() is older than the release's minimum, and state the new minimum in the release notes and README.
-- **Verifier:** The quote at 02b-qt-ceiling:.github/workflows/deploy.yml:33 is exact, and nothing sets a deployment target. `git grep -i 'DEPLOYMENT_TARGET|version-min|minos'` over .github, CMakeLists.txt, CMakePresets.json, cmake and Scripts finds nothing, and App/Resources/macOS/Info.plist.in has no LSMinimumSystemVersion. The Qt6ConfigExtras.cmake values are also right: 14.4 in 6.12.0 and 12 in 6.9.3.
-
-  The mechanism the reviewer gives is wrong, though. QtAutoDetectHelpers.cmake:420-430 runs only in Qt's own build and in the generated qt.toolchain.cmake (QtToolchainHelpers.cmake:211-213). A plain find_package(Qt6) does not load it: Qt6Config.cmake includes Qt6ConfigExtras and the Public helpers, not AutoDetect. The macOS release job builds with a plain `cmake --preset sentry-breakpad` (deploy.yml:705-708), and CMakePresets.json has no toolchainFile. So the build never takes Qt's 14.4 default.
-
-  CMake's Darwin-Initialize.cmake:294-327 then sets CMAKE_OSX_DEPLOYMENT_TARGET to $ENV{MACOSX_DEPLOYMENT_TARGET}, which is empty. It computes a value only for the Xcode generator, and this build uses Ninja. With the target empty, Apple clang falls back to its own default, which comes from the SDK or host of the macos-26 runner. That was already the case at 02a, whose job was also macos-26 with 6.9.3.
-
-  So the DMG did not run on macOS 12 before this branch, and the branch does not raise the floor from 12 to 14.4. The real floor is set by the runner and was most likely above 14.4 before and after the branch. Only a run can settle the actual LC_BUILD_VERSION minos: build at 02a and 02b on macos-26 and run `vtool -show-build wiredpanda.app/Contents/MacOS/wiredpanda`.
-
-  What is real is an undeclared and undocumented macOS floor, with an update checker that offers the DMG to any macOS. That is pre-existing; this branch did not cause it.
-- **Corrected fix:** Declare the floor instead of inheriting the runner's.
-  - On APPLE, before project(), set CMAKE_OSX_DEPLOYMENT_TARGET to 14.4 (Qt 6.12's QT_SUPPORTED_MIN_MACOS_VERSION) as a cache default.
-  - Add LSMinimumSystemVersion to App/Resources/macOS/Info.plist.in from the same value.
-  - Record it as a QC decision.
-  - State the minimum macOS in the release notes and README.
-  - Optionally, have the update checker skip the offer below that version.
-
-  Check the result with `vtool -show-build` on the built binary.
-
-### LOADER-1 (partly; medium; bug; at the tip: live)
-
-- **Where:** `App/IO/Serialization.cpp:364`
-- **Quote:** const quint32 compressedBytes = static_cast<quint32>(raw.size() - 4);
-      if (expectedSize > kMaxUncompressedPayload ||
-          (compressedBytes > 0 && expectedSize / compressedBytes > kMaxExpansionRatio)) {
-  ...
-      return inflatePayload(QByteArrayView(raw).sliced(4), expectedSize);
-  ...
-      if (compressed.isEmpty() && (expectedSize == 0)) {
-          return {};
-      }
-  ...
-      QByteArray decompressed(static_cast<qsizetype>(expectedSize), Qt::Uninitialized);
-- **Problem:** A payload holding only its 4-byte header with a nonzero size gets past the decompression-bomb guard. The ratio check is skipped when compressedBytes == 0, and inflatePayload's early return covers only expectedSize == 0. So a 4-byte payload whose header claims up to 1 GiB (exactly 1u<<30 passes the `>` cap) makes the loader allocate a 1 GiB QByteArray before inflate fails with Z_BUF_ERROR (avail_in 0) and the load throws. qUncompress, which 102a27e60 replaced, refused this input before allocating anything. Neither the readPayload comment's stated aim ("Peek and bound it first" so a crafted size cannot OOM the process) nor the header doc ("Bounds-checks ... before allocating that many bytes") holds for this input. On 64-bit Linux the uninitialized allocation is mostly lazy. On the i386 build a contiguous 1 GiB allocation can fail with std::bad_alloc instead of the Pandaception the callers expect. On WebAssembly, growing linear memory by 1 GiB is never given back (not run here).
-- **Evidence:** Traced at 02b-qt-ceiling:App/IO/Serialization.cpp:
-  - 352: only raw.size() < 4 is refused.
-  - 362-364: with raw.size() == 4, compressedBytes == 0, so the ratio clause is false and an expectedSize <= 1<<30 passes.
-  - 371: sliced(4) gives an empty view.
-  - 377: the early return needs expectedSize == 0.
-  - 384: allocates expectedSize bytes.
-  - 392: inflate(&zs, Z_FINISH) with avail_in 0 returns Z_BUF_ERROR.
-  - 396: then it throws.
-  The old behaviour, from ~/Qt/6.9.3/Src/qtbase/src/corelib/text/qbytearray.cpp:797-801: `if (nbytes == HeaderSize) { if (expectedSize != 0) return invalidCompressedData(); return QByteArray(); }`, which returns before `QArrayDataPointer<char> d(capacity)` at line 816.
-  The existing test testImplausibleCompressedSizeRejected (TestSerialization.cpp ~line 497) uses header 0xFFFFFFFF, which the 1 GiB cap catches, so this case is untested.
-  `git show 05-semantics:App/IO/Serialization.cpp | grep -n 'compressedBytes > 0'` gives 364, unchanged.
-- **At the tip:** 05-semantics:App/IO/Serialization.cpp:364 and :384 are identical. The test-side copy at 05-semantics:Tests/Common/PandaFile.cpp:72-98 also allocates before any check that the stream is non-empty.
-- **Fix:** Refuse an empty stream with a nonzero size before allocating. In readPayload, change the guard to `(compressedBytes == 0 ? expectedSize != 0 : expectedSize / compressedBytes > kMaxExpansionRatio)`, or have inflatePayload throw when `compressed.isEmpty()` before the QByteArray is built. Add a row that feeds header (1u << 30) with no body and expects Pandaception, broken once by removing the check.
-- **Verifier:** The code path is as the reviewer describes. At 02b-qt-ceiling:App/IO/Serialization.cpp:352 only raw.size() < 4 is refused. At :363-364, with raw.size() == 4 compressedBytes is 0, so the clause `(compressedBytes > 0 && ...)` is false and any expectedSize <= 1u<<30 gets through. Line 371 passes an empty view. The early return at :377 needs expectedSize == 0, and :384 then allocates expectedSize bytes before inflate fails and :396 throws. The 'before' behaviour also checks out: ~/Qt/6.9.3/Src/qtbase/src/corelib/text/qbytearray.cpp:797-801 returns invalidCompressedData() for nbytes == HeaderSize with a nonzero size, before `QArrayDataPointer<char> d(capacity)` at :816. So for this one input the commit really is a regression from qUncompress, and the 'Bounds-checks ... before allocating' doc does not hold for it.
-
-  Two things are overstated.
-  (1) Impact. The same guard already lets a file of about 1 MiB make the same 1 GiB allocation: 1 MiB of garbage after a header of 1u<<30 has ratio 1024 <= kMaxExpansionRatio 1032. qUncompress also allocated max(expectedSize, nbytes) up front for any nonempty body (qbytearray.cpp:813-816). So the i386 bad_alloc and WASM memory-growth exposure exists without the empty case. The gap only shrinks the crafted file from about 1 MiB to 4 bytes. Severity is low, not medium.
-  (2) The proposed test is vacuous. Without the fix, a header of 1u<<30 with no body already throws Pandaception: inflate returns Z_BUF_ERROR and :396 throws. On 64-bit Linux the uninitialized 1 GiB allocation is lazy and succeeds, so the row passes with or without the check and cannot fail when the check is removed.
-
-  Ledger: QC.2a (LEDGER_02b_qt_ceiling.md:18) does not record this case. Tip: 05-semantics:App/IO/Serialization.cpp:364/377/384 are unchanged. The later commits touching the file do not alter readPayload or inflatePayload.
-- **Corrected fix:** Mirror qUncompress in inflatePayload, before the QByteArray is built: `if (compressed.isEmpty()) { if (expectedSize == 0) return {}; throw PANDACEPTION_WITH_CONTEXT(..."Failed to decompress circuit payload -- stream may be corrupt"); }`. This also keeps the guard in the function that does the allocating. readPayload's ratio clause can stay as it is.
-
-  To make the test able to fail, it has to observe the allocation and not just the throw. Under a lowered RLIMIT_AS, in the style of the project's ScopedTinyFsizeLimit, a header of 1u<<30 with no body must throw Pandaception and must not throw std::bad_alloc. Break it once by removing the check, and confirm it then fails with bad_alloc. A plain 'expects Pandaception' row passes without the fix.
-
-### PLAN-1 (partly; medium; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:19`
-- **Quote:** Blocked on the merge of the plans' branches into `master`, when the user changes it (the user's ruling)
-- **Problem:** QC.2b is blocked on an event the plans' own rules rule out. PLAN_rules.md §1 says nothing is ever merged into master. The ledger still declares the plan landed while a row is neither done nor dropped. Under the rules' definition of landing ('every row done or dropped'), the ceiling has not landed, yet 02c and later started on it. So the row either waits forever, or the 'landed' claim is wrong.
-- **Evidence:** git show 02b-qt-ceiling:.claude/PLAN_rules.md line 37: "The branches stack, and nothing is merged into `master` (the user, 2026-10-21: \"we arent going to merge anything to master...\")"; line 40-41: "A plan **lands** when its branch is finished: every row done or dropped". Ledger line 12: "QC.2b waits on the merge of the plans' branches into `master`." Ledger log line 50-51: "The ceiling has landed; QC.2b waits on the merge into `master`." QC.2b status column: `blocked`.
-- **At the tip:** git show 05-semantics:.claude/LEDGER_02b_qt_ceiling.md is identical to 02b's; PLAN_rules.md:37 unchanged at the tip.
-- **Fix:** Restate QC.2b's blocker as an event that can happen. One option is the user changing the required checks whenever the stack reaches master, recorded as a user action outside the plans' order. Another is to drop the row with the user's ruling. Then either reconcile 'The ceiling has landed' with §1's definition of landing, or amend PLAN_rules to allow a plan to land with a row blocked on a repository setting.
-- **Verifier:** The quote is exact (LEDGER_02b_qt_ceiling.md:19), and the landing contradiction is real. PLAN_rules.md:40-41 says a plan lands when 'every row done or dropped'. Yet ledger lines 12 and 50-51 say 'The ceiling has landed; QC.2b waits on the merge into `master`' while QC.2b's status is `blocked`. No other ledger does this. LEDGER_01 (line 207) and LEDGER_02a (line 43) declare landing with no blocked row. The other half of the finding is overstated: that QC.2b waits on an event the rules rule out. PLAN_rules.md:37-39 quotes the user ('we arent going to merge anything to master. we are going to do plan 1 on a branch then ... plan 2 and so on'). That describes how the plans run, not a ban on the stack ever reaching master. QC.2b's blocker is the user's own ruling (log line 39-40, 2026-10-29), so the row does not necessarily wait forever. The task also says not to report items the ledger records as blocked. The defect is the 'landed' claim against §1's definition, not the blocked row itself.
-- **Corrected fix:** Keep QC.2b's blocker: it is the user's ruling. Fix the inconsistency with the rules. Either (a) amend PLAN_rules.md §1, with the user's word, so a row blocked on a repository setting the user changes outside the plans' order does not hold up landing, and cite that in the ledger's 'has landed' line. Or (b) reword ledger lines 12 and 50-51 to say the ceiling's own work landed with QC.2b carried as the user's action at the merge, naming the rule that allows it. Which one is the user's choice, so it needs their ruling.
-
-### PLAN-2 (partly; medium; build-ci; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:17`
-- **Quote:** CI green at `10ea721bb`, after QC.2d and QC.2e: Build 40878535524, Sanitizers 40878535500, Lint 40878535545, API docs 40878535569
-- **Problem:** Three of the workflows the plan moved to 6.12.0 never ran on this branch, and no ledger row says so: wasm.yml (Qt 6.12 wasm_multithread through aqtinstall's master, Emscripten 3.1.70 to 5.0.5, and QC.2a's FetchContent zlib under EMSCRIPTEN), deploy.yml (every release platform on 6.12.0, its debug_info module through aqtinstall's master, the AppImage, DMG and ZIP packaging) and translate.yml. The fresh distro workflow last ran before QC.2a made zlib a required dependency. Plan §7 says 'Its suite runs on every CI platform before the plan lands', and QC.2a states as fact that WebAssembly builds zlib from source, checked only 'on Linux with its condition forced'. Unchecked claims like these need a row ('Nothing in prose only'). As things stand, the first release or WASM push is the first build of these paths.
-- **Evidence:** git show 02b-qt-ceiling:.github/workflows/wasm.yml lines 6-9: `on: push: branches: - wasm`; deploy.yml lines 6-13: `on: release: types: [published]  workflow_dispatch:`; translate.yml triggers only on master/translations/PRs. The ledger's CI green list names only Build, Sanitizers, Lint and API docs. QC.2 cites the fresh distro run on 894efd0bd (the 'QC.2 doing' record), which predates 102a27e60 (QC.2a). git grep -n -i 'wasm.yml\|deploy.yml\|gh workflow run' 05-semantics -- .claude finds no record of either workflow run. QC.2a notes: "That build checked on Linux with its condition forced".
-- **At the tip:** No ledger at 05-semantics records a WASM or deploy run.
-- **Fix:** Run deploy.yml by workflow_dispatch (dry-run version) and the WASM workflow (push the tip to a `wasm` branch, or add workflow_dispatch), and rerun fresh-deps.yml on the branch. Record the run IDs in QC.2/QC.2a. Until then, give each a ledger row (QC.2f...) as an unchecked claim.
-- **Verifier:** The core fact holds. At 02b-qt-ceiling, wasm.yml triggers only on a push to branch `wasm`, and deploy.yml only on a published release or workflow_dispatch. `git grep` over 05-semantics:.claude finds no run of either. So Qt 6.12.0 for wasm_multithread, Emscripten 5.0.5 (`git clone --branch 5.0.5 .../emsdk`), QC.2a's FetchContent zlib under EMSCRIPTEN, and the release packaging on 6.12.0 have never been built. QC.2a's notes and 102a27e60's message say that zlib build was 'checked on Linux, with the condition forced'. The strongest point is fresh-deps. 102a27e60 (2026-10-29 01:22) itself edited fresh-deps.yml, adding zlib1g-dev to the distro and cmake-floor jobs' apt lines. The only fresh-deps run cited is on 894efd0bd (2026-10-28 23:03), which is before that edit. PLAN_rules.md:113-115 says a plan that needs that workflow starts it by hand. Overstated parts: plan §7's 'suite runs on every CI platform' means the Build workflow's platforms, since WASM and deploy run no suite. PLAN_rules.md:110-112 names only build, Sanitizers, docs and lint as the per-push checks. translate.yml runs only lupdate, on master/translations, so it is a weak item. The proposed fix is also unsafe. Pushing the tip to `wasm` runs wasm.yml's 'Commit to site branch' step (contents: write, actions: write), which publishes the live site.
-- **Corrected fix:** Run `gh workflow run fresh-deps.yml --ref 02b-qt-ceiling` (or on the tip) and record its run ID in QC.2a. Dispatch deploy.yml with a dry-run version on the branch and record it in QC.2. Do not push to `wasm`: that publishes the site. Either add a workflow_dispatch trigger to wasm.yml that skips the site commit unless the ref is `wasm`, or record the WASM build as unchecked. Until each has run, give it a ledger row (next free QC.2 sub-ID) as an unchecked claim: Emscripten 5.0.5, zlib from source under EMSCRIPTEN, the 6.12.0 release packages.
-
-### TESTS-1 (partly; medium; test; at the tip: live)
-
-- **Where:** `Tests/Unit/Scene/TestScene.cpp:2129`
-- **Quote:** QVERIFY2(growth < 5.0, qPrintable(QString("against the paste of the same items, its undo took %1 times as long "
-- **Problem:** The test's only control that has been shown to fail is Qt's own: the undo run before Qt polishes and indexes the paste (10-15). A quadratic regression in our own removal path is weaker, and the ledger records that it passes the bound of 5. The comment (TestScene.cpp:2051) says the undo "must stay linear in them", but a P2.60-class regression in CommandUtils::deleteItems()/Scene::removeItem() (a search of the scene's items for each removed item) would go through unseen.
-- **Evidence:** In 02b-qt-ceiling:.claude/LEDGER_02_master_fixes.md:86 (P2.59's row): "Shown to fail with the repaint removed ...: 9.93 and 8.09. Sized against that control: a removal walking a list of the scene's items once per removed item grew it only 2.6 to 2.9 at 500 against 16,000". That is under the bound of 5, and CI's linear readings already reach 2.2 (QC.2d), so the bound cannot be tightened to catch it. P2.97's row lists only the Qt-index control under CPU time ("undo of a paste 0.90 to 1.45 and 10.4 to 15.2 (bound 5)"). No row records the walking mutation failing the current configuration (CPU time, 250 vs 16,000, large size first). To settle it: put a `scene->items().indexOf(item)` per removed item back into CommandUtils::deleteItems() on a relwithdebinfo build, then run `./build/test_wiredpanda TestScene testUndoOfAPasteGrowsLinearly` eight copies at once.
-- **At the tip:** Unchanged at 05-semantics (TestScene.cpp:2161).
-- **Fix:** Size the test so that a cheap per-item walk fails too: a larger top size, or timing the undo against a yardstick without Qt's removal cost. Alternatively, add a second check that counts operations rather than time (for example, the calls of a scene-walk counter during the undo). Then break it on purpose with the walking removal and record the result in P2.59's row.
-- **Verifier:** The gap is real, but the author already knows about it: it is not 'unseen'. I re-read 02b-qt-ceiling:.claude/LEDGER_02_master_fixes.md:86 (P2.59). The user ruled that the test be 'shown to fail with a quadratic removal put in'. The row meets that with Qt's own quadratic removal: the undo runs before the paint, so each removal does `unindexedItems.removeOne()` / `unpolishedItems.indexOf()`, giving 9.93/8.09, 11.2 after the event-loop fix, and 10.4 to 15.2 in CPU time (P2.97, line 124). The same row then says 'Sized against that control: a removal walking a list of the scene's items once per removed item grew it only 2.6 to 2.9 at 500 against 16,000'. So the author knowingly accepted that a cheap per-item pointer walk passes the bound of 5. That measurement used the old setup (wall clock, 500 vs 16,000). A rough model gives about 2.8 at 250 vs 16,000 too: the quadratic term's share scales with n and is small beside a paste. Still, only the reviewer's proposed run can settle the current setup. The undo path I traced is AddItemsCommand::undo() -> findItems() -> saveItems() -> deleteItems() -> Scene::removeItem() (Commands.cpp:328-335, 262-269). It does not use loadList(), so TestCommands::testLoadListGrowsLinearly does not cover a walk added there. The actionable part is overstatement: the comment at TestScene.cpp:2051 says the undo 'must stay linear in them', but the test only bounds a quadratic term the size of Qt's. The noise floor rules out tightening the bound: CI's linear readings go up to 2.2 after QC.2d, and 4.35 on macOS 26 before it. A larger top size would make the 16,000-element step even longer, which is the ghosting hazard of QC.2e.
-- **Corrected fix:** Make the comment (and P2.59's row) say what the ratio catches: a removal whose per-item cost grows like Qt's unindexed-list search. Also say what it misses: a cheap per-item walk of the scene's items, which measured 2.6 to 2.9. If the walk must be pinned, add a deterministic check, not a timing one: for example, count the items deleteItems()/Scene::removeItem() visit per removed item through a test hook, or assert that the undo makes no scene->items() query. Then break that check on purpose with the walking removal. The exact growth of the walking mutation at the current setup is needs-run: put `scene->items().indexOf(*it)` into CommandUtils::deleteItems() on relwithdebinfo, then run eight concurrent `./build/test_wiredpanda TestScene testUndoOfAPasteGrowsLinearly`.
-
-### COMPLETE-3 (partly; low; doc; at the tip: live)
-
-- **Where:** `README.md:26`
-- **Quote:** - Qt 6.8+ (with Multimedia, Svg modules)
-- **Problem:** 102a27e60 makes zlib a hard build dependency on Linux and macOS (find_package(ZLIB REQUIRED)). Its message says the documents name it, but several still omit it:
-  - the README's Requirements list, in all three languages;
-  - the developer guide's tech-stack Dependencies row (DEVELOPER_GUIDE.md:84 still reads "nlohmann/json, json-schema-validator");
-  - the AUR PKGBUILD's depends (Packaging/AUR/PKGBUILD:9), even though the binary now links libz directly.
-
-  On a Debian or Ubuntu system without zlib1g-dev, following the README fails at configure with CMake's "Could NOT find ZLIB".
-- **Evidence:** 02b-qt-ceiling:CMakeLists.txt:302 `find_package(ZLIB REQUIRED)` (the non-WIN32/EMSCRIPTEN branch). 02b-qt-ceiling:README.md:22-30 lists CMake, Qt 6.8+, a C++20 compiler and Ninja only; README_es.md:26 and README_pt_BR.md:26 are the same. DEVELOPER_GUIDE.md:84 `| Dependencies    | nlohmann/json, json-schema-validator |`. Packaging/AUR/PKGBUILD:9 `depends=('qt6-base' 'qt6-multimedia' 'qt6-svg')`. 102a27e60's message: "a Linux build needs zlib1g-dev: the documents' recipes, the developer guides, the dev container and the CI jobs that install their own packages name it".
-- **At the tip:** 05-semantics: README.md:22-28 unchanged, DEVELOPER_GUIDE.md:102 Dependencies row unchanged, PKGBUILD depends unchanged.
-- **Fix:** Add zlib (zlib1g-dev on Debian/Ubuntu; built from source on Windows and WebAssembly) to the README requirements in all three languages and to the developer guide's Dependencies row, and add 'zlib' to the PKGBUILD's depends.
-- **Verifier:** Real, but overstated in two places.
-
-  The main point holds. 02b-qt-ceiling:CMakeLists.txt:302 has `find_package(ZLIB REQUIRED)` outside WIN32/EMSCRIPTEN. The Requirements lists in README.md, README_es.md and README_pt_BR.md ("Qt 6.8+ (with Multimedia, Svg modules)" at line 26) still omit zlib, at 02b and at 05-semantics. 102a27e60's message says the documents' recipes and guides name it.
-
-  Two parts are overstated:
-  - The developer guide does name it where it matters: DEVELOPER_GUIDE.md:127 has `sudo apt install build-essential zlib1g-dev ...`. Only the tech-stack table row (line 84) lacks it, which is a minor inconsistency.
-  - The PKGBUILD will not fail to build or run for lack of 'zlib' in depends. On Arch it comes in through qt6-base (unverified here). Listing it is namcap hygiene, not a broken package.
-
-  The README lacking zlib is a real gap on a bare Debian/Ubuntu system with aqt-installed Qt.
-- **Corrected fix:** Add zlib to the Requirements list in all three READMEs: the system's on Linux and macOS (zlib1g-dev on Debian/Ubuntu), built from source on Windows and WebAssembly. Optionally add zlib to DEVELOPER_GUIDE.md's Dependencies row and 'zlib' to the PKGBUILD's depends, for hygiene.
-
-### DRAG-4 (partly; low; bug; at the tip: live)
-
-- **Where:** `App/Scene/ClipboardManager.cpp:265`
-- **Quote:** item->show();
-- **Problem:** selectionDragPicture hides every unselected element and connection and then calls show() on all of them, without remembering which were already hidden. VisibilityManager hides items through setVisible(false): wires and Nodes when 'show wires' is off, logic gates when 'show gates' is off. After any Ctrl+drag (and, since this commit, any call to the new public selectionDragPicture), every unselected hidden wire, Node and gate reappears while the toggles still say hidden. Nothing marks visibility dirty, so they stay visible until the toggle is used again. The loop predates the branch; d9a8257eb moved it unchanged into the new function.
-- **Evidence:** 02b-qt-ceiling:App/Scene/ClipboardManager.cpp:242-246 `if (((item->type() == GraphicElement::Type) || (item->type() == Connection::Type)) && !item->isSelected()) { item->hide(); }` and :263-267 the same condition with `item->show();`. 02b-qt-ceiling:App/Scene/VisibilityManager.cpp showWires: `if (item->type() == Connection::Type) { item->setVisible(visible); ...}` and `if (element->elementType() == ElementType::Node) { element->setVisible(visible); }`; showGates: `item->setVisible(visible);` for non-Input/Output/Other groups. The context lines of `git show d9a8257eb -- App/Scene/ClipboardManager.cpp` show the loop already in cloneDrag before the commit.
-- **At the tip:** 05-semantics:App/Scene/ClipboardManager.cpp:242-267 has the same hide/show loops (Element::Type).
-- **Fix:** Hide only the items that are visible and keep that list, then show exactly those afterwards (e.g. collect `item->isVisible()` items into a QList before hiding). Add a test: with showWires(false), call selectionDragPicture and check that an unselected wire is still hidden.
-- **Verifier:** The loops are real and the quote is exact. 02b:ClipboardManager.cpp:242-246 hides, and :263-267 calls show() on, every unselected GraphicElement or Connection without remembering whether it was hidden before. VisibilityManager hides wires and Nodes (showWires, :44 and :54) and gates (showGates, :31) through setVisible(false). The code predates the branch: it is in d9a8257eb^ cloneDrag at :249-271. The claim 'Nothing marks visibility dirty, so they stay visible until the toggle is used again' is overstated. Any structural edit calls setCircuitUpdateRequired, which calls setPropertyUpdateRequired (Scene.cpp:322-345, m_visibilityDirty = true), and the next drawBackground then runs VisibilityManager::reapply() (Scene.cpp:249-252), which re-applies m_showWires and m_showGates. A completed clone drop runs AddItemsCommand::redo (Commands.cpp:340-344), so it re-hides them on the next paint. The defect therefore holds only for a cancelled or refused copy-drag (Esc, or a drop outside the scene), or a direct call to the now-public selectionDragPicture. In those cases the items stay visible against the toggles until the next structural edit, property edit or toggle. The items are also visible for the whole drag, since show() runs before exec(). Tip: 05-semantics ClipboardManager.cpp:242-267 has the same loops (Element::Type).
-- **Corrected fix:** Hide only the items that are visible, keep that list, and show exactly those afterwards. Test it by calling selectionDragPicture with showWires(false) and no structural edit afterwards, then checking that an unselected wire and Node are still hidden. Break the fix once to see the test fail.
-
-### HIST-3 (partly; low; doc; at the tip: live)
-
-- **Where:** `BUILD.md:5`
-- **Quote:** -Install Qt 6.9.3 with the [Qt online installer](https://www.qt.io/download), selecting these components:
-  +Install Qt 6.12.0 with the [Qt online installer](https://www.qt.io/download), selecting these components:
-   ![qt6](https://github.com/user-attachments/assets/aedc8749-8b5c-4f4d-9c65-651b703dccea)
-- **Problem:** 1295a5fe6 is the commit that, by the plan's own rule, moves "every place that names it" to 6.12.0 "in one commit". In all three build documents it left the Qt installer's 6.9.3 component screenshot under the new "Install Qt 6.12.0" line. A later commit of the same plan, f28065cf2 (QC.2c, "The screenshot showed the installer's component list for Qt 6.9.3"), fixes it. That fix belongs to 1295a5fe6, so 1295a5fe6 is not correct as of its own commit, and both the commit and the plan's one-commit rule are contradicted.
-- **Evidence:** `git show 1295a5fe6 -- BUILD.md BUILD_es.md BUILD_pt_BR.md` keeps the `![qt6](...aedc8749...)` image under the 6.12.0 line in each file. `git show f28065cf2` removes it. PLAN_02b_qt_ceiling.md line 16-17: "the Qt the project uses is one number, so every place that names it changes in one commit". Ledger QC.2c: "`BUILD.md`'s Windows section shows the Qt installer's component list for 6.9.3 as a screenshot ... done | `f28065cf2`".
-- **At the tip:** The text is right at 02b-qt-ceiling and 05-semantics (the screenshot is gone). The defect is the history: 1295a5fe6 still names 6.9.3 through the screenshot.
-- **Fix:** Fold f28065cf2 into 1295a5fe6, mention the component names in 1295a5fe6's message, and point QC.2c's Commits column (and QC.2's) at the folded commit.
-- **Verifier:** The facts are right. `git show 1295a5fe6:BUILD.md` (and BUILD_es.md, BUILD_pt_BR.md) has line 5 "Install Qt 6.12.0 ..." followed by line 6 `![qt6](...aedc8749...)`. f28065cf2's message says the screenshot showed 6.9.3's component list, and its diff removes the image in all three files. The finding overstates the case, though. The ledger records this as its own done row, QC.2c: "Found in QC.2; removed at the user's ruling". So it was tracked deliberately and settled by a user ruling (names in place of a screenshot), not silently left behind. The image also shows the version only as a picture, not as text the plan's §1.3 list would catch. At 02b-qt-ceiling and 05-semantics the documents are correct. What remains is history shape: folding f28065cf2 into 1295a5fe6 would make 1295a5fe6 correct on its own and honour the one-commit rule. That is a low-value nit consistent with the author's fold-freely practice, not a defect in the tree.
-- **Corrected fix:** Optional: fold f28065cf2 into 1295a5fe6 and add the component names to its message. Point QC.2 and QC.2c's Commits at the folded hash, and note in QC.2c that it was found in QC.2 and folded.
-
-### HIST-7 (partly; low; doc; at the tip: live)
-
-- **Where:** `App/Scene/DragPreview.h:15`
-- **Quote:** * that ignores a drag icon committed before the drag starts (Mutter before 50.2, Weston) shows none from Qt 6.10 on
-   * (issue #367), and a picture under the cursor cannot show where the drop snaps.
-- **Problem:** The branch adds code comments that carry defect IDs. The plans' rules say "Comments state live constraints, with no history" (PLAN_rules.md:97), and the task's rule is no comment with history or defect IDs. DragPreview.h:15 (d9a8257eb) cites "(issue #367)". Serialization.cpp:381 (102a27e60) cites "(QTBUG-150081, picked to 6.8)" and the history "until Qt 6.11.3 and 6.12.0 ... it reaches Q_UNREACHABLE". In both, the constraint is already stated without the ID: the compositor behaviour, and the Qt versions affected.
-- **Evidence:** `git diff 02a-qt-floor 02b-qt-ceiling -- App | grep -n 'QTBUG\|#367'` shows the two added lines. `git grep -n 'QTBUG-150081\|issue #367' 02b-qt-ceiling -- App` -> App/IO/Serialization.cpp:381 and App/Scene/DragPreview.h:15. PLAN_rules.md:97 at 02b-qt-ceiling: "Comments state live constraints, with no history."
-- **At the tip:** `git grep` at 05-semantics finds both comments unchanged (Serialization.cpp:381, DragPreview.h:15). Tests/Common/PandaFile.cpp:71 at the tip also cites QTBUG-150081, but a later plan added it.
-- **Fix:** Drop the IDs and keep the constraints. DragPreview.h: "...shows none from Qt 6.10 on, and a picture under the cursor cannot show where the drop snaps." Serialization.cpp: "Not qUncompress(): Qt before 6.11.3 and 6.12.0 (the floor's 6.8 included, unless patched) reaches Q_UNREACHABLE on a stream that ends before its end...". Make the edits in d9a8257eb and 102a27e60.
-- **Verifier:** The quotes are exact: DragPreview.h:15 "(issue #367)" and Serialization.cpp:381 "(QTBUG-150081, picked to 6.8)", both added on the branch and both still at 05-semantics. The "history" charge does not hold. "until Qt 6.11.3 and 6.12.0 ... picked to 6.8" states which Qt versions the project still accepts (floor 6.8) that are affected, a live constraint, and the reviewer's own fix keeps that wording. On IDs, the plans' rule against "defect IDs in comments" (PLAN_rules.md:146) is under "Rules for every new test". The general rule (line 97) bans only history. App/ already has a standing convention of citing upstream and GitHub tickets in comments, unchanged by this branch: Application.cpp:105 and Application.h:118 (QTBUG-15197), Main.cpp:48 (QTBUG-145847), ICRegistry.cpp:98-100 (QTBUG-15197, issue #525), MainWindow.cpp:420 (issue #525), Serialization.cpp:515 and ToneGenerator.h:70 (issue #453). Judged by the project's own rules and practice, these two comments follow the house style. They count only under the task's broader "no defect IDs" wording, which makes them a nit at most. If that rule is applied, it would have to be applied to the existing comments too.
-- **Corrected fix:** No change needed under PLAN_rules.md and App's existing convention. If the broader rule is adopted, remove the IDs in d9a8257eb and 102a27e60 as proposed. Keep the version range, which is a live constraint, and apply the same edit to the existing QTBUG and issue comments.
-
-### LOADER-2 (partly; low; bug; at the tip: live)
-
-- **Where:** `App/IO/Serialization.cpp:396`
-- **Quote:** if ((result != Z_STREAM_END) || (zs.avail_out != 0)) {
-- **Problem:** inflatePayload accepts bytes that follow the end of the zlib stream: after Z_STREAM_END, zs.avail_in is not checked. A .panda payload with junk appended after its stream (a concatenated or partly overwritten file) loads silently. The commit's own rule is that the payload must be exactly what qCompress() wrote ("throws unless the stream ends exactly filling it"; the header doc says "unless the stream is whole and fills exactly expectedSize bytes"). It also treats a header claiming more than the stream held as a laxity to remove, and trailing input is the same kind of laxity. The check is safe to add: writePayload's output is the last thing written to every compressed file, and readPayload takes readAll() of the rest.
-- **Evidence:** 02b-qt-ceiling:App/IO/Serialization.cpp:
-  - 389: zs.avail_in = compressed.size().
-  - 392: inflate(&zs, Z_FINISH).
-  - 396: only result and avail_out are checked.
-  zlib's inflate returns Z_STREAM_END once the adler32 trailer is read and leaves any further input in avail_in.
-  The writers (`git grep -n -A8 'writePayload(' 02b-qt-ceiling -- App`): ICLoader.cpp:252-254 writes the header, then the payload, then commits; Workspace and ICRegistry likewise end with the payload, which readPayload reads via `stream.device()->readAll()` (line 341).
-- **At the tip:** 05-semantics:App/IO/Serialization.cpp:396 is unchanged.
-- **Fix:** Throw when `zs.avail_in != 0` after Z_STREAM_END: `if ((result != Z_STREAM_END) || (zs.avail_out != 0) || (zs.avail_in != 0))`. Add a row to testCompressedPayloadMustFillItsDeclaredSize that appends a byte to qCompress()'s output.
-- **Verifier:** The behaviour is real. At 02b-qt-ceiling:App/IO/Serialization.cpp:396 only `result` and `zs.avail_out` are checked, so bytes after the zlib stream's adler32 trailer are left in avail_in and ignored. The fix is safe: every writer ends the device with writePayload's output (ICLoader.cpp:253, then commit; Workspace.cpp:320 and :470; ICRegistry.cpp:520 and :564; and the test and fuzz helpers), and readPayload takes readAll() (:341).
-
-  But it is not a regression, and it does not contradict the commit's stated rule.
-  - qUncompress in Qt 6.9.3 behaves the same way: xxflate (qbytearray.cpp:608ff) loops while res == Z_OK and, on Z_STREAM_END, returns the output without looking at the remaining input.
-  - 102a27e60's message and ledger row QC.2a define the rule by the decompressed size: 'truncated, corrupt, or longer or shorter than its header says'. Trailing input is outside that rule. Only the header doc's 'longer ... stream' (Serialization.h:158-159) can be read to cover it, and it is ambiguous.
-  - The 'partly overwritten file' scenario is wrong. Overwriting bytes inside the stream breaks inflate or the adler32 check and already throws. Only appended or concatenated data loads silently.
-
-  This is a low-priority hardening, not a defect the commit introduced. Tip: 05-semantics:App/IO/Serialization.cpp:396 is unchanged.
-- **Corrected fix:** Optional hardening as proposed: `if ((result != Z_STREAM_END) || (zs.avail_out != 0) || (zs.avail_in != 0))`. Add a row to testCompressedPayloadMustFillItsDeclaredSize that appends one byte to qCompress()'s output, and break it once by dropping the avail_in clause. If the change is made, Serialization.h:158-159 should say 'or followed by trailing bytes' explicitly.
-
-### PLAN-7 (partly; low; doc; at the tip: live)
-
-- **Where:** `.claude/PLAN_02b_qt_ceiling.md:94`
-- **Quote:** | QC.3 | Issue #367's resolution: what the issue is told, the user's to post (§5) | after 2 |
-- **Problem:** The step points to the wrong section. §5 is Decisions, and none of QC.D1-QC.D4 covers the issue's resolution. The question lives in §6 ('Issue #367: whether to close it once the ghost has landed...'), which the ledger's QC.3 row cites correctly as (§6). Also, QC.3's ledger row gives the ruling only as 'nothing is posted', with no quote and no reason. The rules ask that a dropped row carry 'why, with the user's decision', and the other rulings in this ledger are quoted.
-- **Evidence:** Plan line 96 '## 5. Decisions'; line 114 '## 6. Claims to check and open questions'; line 123 '- **Issue #367:** whether to close it once the ghost has landed, and what to post on it and on QTBUG-142809 and Launchpad'. Ledger line 23: '| QC.3 | Issue #367's resolution, and whether to post on QTBUG-142809 and Launchpad (§6) | dropped | | The user's ruling: nothing is posted |'.
-- **Fix:** Change '(§5)' to '(§6)' in the plan's step table. Quote the user's words and give the date (2026-10-29) in QC.3's notes.
-- **Verifier:** The section reference is wrong. PLAN_02b_qt_ceiling.md:94 says 'QC.3 | Issue #367's resolution: what the issue is told, the user's to post (§5)'. §5 (line 96) is Decisions, QC.D1-D4, none about the issue. The question is at §6 line 123, and the ledger's QC.3 row correctly cites (§6). The second half is refuted. PLAN_rules.md:105-106 requires a dropped row to give 'why, with the user's decision', and QC.3's note ('The user's ruling: nothing is posted') does that. The log line of 2026-10-29 (lines 39-40) dates it ('the user's rulings on the open decisions... QC.3 `dropped`: nothing is posted'). Quoting the user's exact words is not required.
-- **Corrected fix:** Change '(§5)' to '(§6)' in the plan's step table, line 94. Nothing more is required for QC.3's note.
-
-### PLAN-8 (partly; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:56`
-- **Quote:** - 2026-12-10: Every branch rewritten (plan 1's ledger, 2026-12-10)
-- **Problem:** The log is inconsistent about restacks. It logs the 2026-10-30 rebase (onto P2.97 and P2.98) and the 2026-12-10 rewrite. It has no line for the five restacks of 2026-11-02 (onto P1.41, P1.42, the floor's new hashes, P2.104 and P2.106), although each re-mapped every hash in this ledger and has its own record commit. Read alone, the log goes from 2026-10-31 to 2026-12-10 as if the hashes had not changed.
-- **Evidence:** git log 02a-qt-floor..02b-qt-ceiling: 37f492047 'record the Qt ceiling rebased onto P1.41', 606abeeff '...onto P1.42', 9f9c8ad11 '...onto the Qt floor's new hashes', c0fd7ea75 '...restack onto P2.104', 94ddcf7d8 '...restack onto plan 2's P2.106', all dated 2026-11-02. `git show <c> -- .claude/LEDGER_02b_qt_ceiling.md | grep '^+- 20'` shows only re-mapped existing lines, never a new log line. Ledger log line 52-53 does log the 2026-10-30 rebase.
-- **Fix:** Add one dated 2026-11-02 log line naming the five restacks and saying the hashes were re-mapped, as the 2026-10-30 line does.
-- **Verifier:** The fact holds. The five 2026-11-02 restack records (37f492047, 606abeeff, 9f9c8ad11, c0fd7ea75, 94ddcf7d8) each only re-map hashes in existing log lines and add none. The log logs the 2026-10-30 rebase (lines 52-53) but not these. The finding overstates the rule, though. The ledger's rule (lines 5-8) and PLAN_rules.md:106-107 at 02b require a dated log line for every status change. A restack changes no status, so its absence breaks no rule at 02b; it is an inconsistency. At the tip a later rule exists: ae9d94050 changed PLAN_rules to say 'a record commit is named in the log'. By that rule none of the ceiling's record commits are named in its log, not only the restacks: 7060c8448, d2050cf2d, a38bd2ad6, 93a8f1d36, 7e603aea1, fb590be00, 3a8d9bc62, a69fc610b, 2f6eb8df0, 71cda4843, 259d452ae, b060c198a, 2ef494e2b, the five restacks and 9bcc3310f. Severity is a nit.
-- **Corrected fix:** Add one dated 2026-11-02 log line: the restacks onto P1.41, P1.42, the floor's new hashes, P2.104 and P2.106, the hashes re-mapped. If the tip's rule (ae9d94050) is meant to apply to landed ledgers, name each record commit in its log line in the same pass.
-
-### PLAN-9 (partly; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:17`
-- **Quote:** MSVC's C4702 (unreachable code) raised from Qt 6.12's `qnumeric.h`, a back-end warning `/external:W0` does not reach (Microsoft's `/external` page); `/wd4702` folded in, noted in `CLAUDE.md`.
-- **Problem:** Changes folded into commits are missing from those commits' messages. 1295a5fe6 now turns off MSVC warning C4702 for the whole project and adds a CLAUDE.md pitfall about it, but its message ('build: use Qt 6.12.0') says nothing of either. Likewise 3d66e2c28 carries the CLAUDE.md note on GCC 13.3's -Wrange-loop-construct (QC.4a's fold), which its message does not mention. Anyone reading the history cannot learn from the message that a warning was disabled for the whole build.
-- **Evidence:** git show 1295a5fe6 -- CMakeLists.txt: `-    add_compile_options(/W4 /WX /external:W0 /permissive-)` / `+    add_compile_options(/W4 /WX /external:W0 /wd4702 /permissive-)`; git show -s 1295a5fe6 has no 'C4702' or 'wd4702'. git show 3d66e2c28 --stat lists CLAUDE.md | 3 +++ (the GCC 13.3 range-loop note); its message only describes zoomToLevel() and the golden.
-- **At the tip:** History: 1295a5fe6 and 3d66e2c28 are unchanged ancestors of 05-semantics.
-- **Fix:** Reword the commit messages during the next restack. Add a sentence to 1295a5fe6 on /wd4702 (Qt 6.12's qnumeric.h through QVarLengthArray, which /external:W0 does not reach) and its CLAUDE.md note, and one to 3d66e2c28 on the CLAUDE.md GCC 13.3 note.
-- **Verifier:** The facts hold. `git show 1295a5fe6 -- CMakeLists.txt` adds `/wd4702` to `add_compile_options(/W4 /WX /external:W0 /wd4702 /permissive-)`, with a comment, plus a CLAUDE.md pitfall. The commit message (read in full) never mentions C4702 or /wd4702. 3d66e2c28's --stat includes `CLAUDE.md | 3 +++`, the GCC 13.3 -Wrange-loop-construct note, and its message covers only zoomToLevel(), the golden and the new test. The finding overstates the harm, though. This is an omission, not a message the code contradicts. The disabled warning is documented where it lives (the CMakeLists.txt comment, CLAUDE.md) and in QC.2's and QC.4a's ledger notes, so the history is recoverable. It is worth fixing only as a nit during the next restack. Both commits are unchanged ancestors of 05-semantics.
-- **Corrected fix:** At the next restack, reword 1295a5fe6's message: one sentence saying MSVC's C4702 is disabled project-wide, because Qt 6.12's overflow helpers in qnumeric.h raise it from the code generator, which /external:W0 does not reach, and that CLAUDE.md notes it. Add one sentence to 3d66e2c28's message on the CLAUDE.md note about Ubuntu 24.04's GCC 13.3 -Wrange-loop-construct.
-
-### TESTS-3 (partly; low; test; at the tip: live)
-
-- **Where:** `Tests/Unit/Scene/TestScene.cpp:2089`
-- **Quote:** if (!QTest::qWaitForWindowExposed(&workspace)) {
-              return Times{};
-- **Problem:** If the shown workspace is never exposed (a native platform with no usable display, or a runner whose session is locked), bestTimes() returns zero times. The test then fails with "the paste or its undo lost or kept items" (line 2121), which points the reader at the paste and undo instead of the window.
-- **Evidence:** 02b-qt-ceiling:Tests/Unit/Scene/TestScene.cpp:2089-2091 return Times{} when the window is not exposed. Lines 2120-2121: `QVERIFY2((small.paste > 0) && ... , "the paste or its undo lost or kept items");` is the only check of that result. TestScene runs on the native platform on Windows and macOS; CMakeLists.txt sets offscreen only for TestPointerSnapshot and TestGraphicsView.
-- **At the tip:** 05-semantics TestScene.cpp:2121 has the same code.
-- **Fix:** Check the exposure with its own message, for example `QVERIFY2(QTest::qWaitForWindowExposed(&workspace), "the workspace was never exposed")`. Or return a distinct sentinel and report which step failed.
-- **Verifier:** The misleading message is real. At 02b-qt-ceiling:Tests/Unit/Scene/TestScene.cpp:2089-2091, `if (!QTest::qWaitForWindowExposed(&workspace)) { return Times{}; }`. The only check of the result is the QVERIFY2 at :2120-2121, whose message is 'the paste or its undo lost or kept items'. CMakeLists.txt:1133/1136 sets offscreen only for TestPointerSnapshot and TestGraphicsView, so TestScene runs natively on Windows and macOS. The proposed fix does not compile, though. The check is inside the `bestTimes` lambda, whose return type is deduced as Times. In the local Qt 6.12.0 (/home/torres/Qt/6.12.0/gcc_64/include/QtTest/qtestcase.h:55,77-81), QVERIFY2 expands to QTEST_FAIL_ACTION, which is a bare `return`. The project does not define QTEST_THROW_ON_FAIL (git grep finds nothing), so a `return;` in a lambda that also returns `Times{}` is ill-formed. Unchanged at 05-semantics (:2121 and :2153).
-- **Corrected fix:** Report which step failed from outside the lambda. For example, have bestTimes return std::optional<Times> plus a reason (or a Times with a `const char *failure` field set to 'the workspace was never exposed' or 'the paste or its undo lost or kept items'), and QVERIFY2 on that reason in the test body. Or pass the exposed WorkSpace into the lambda, with the exposure checked by QVERIFY2 in the test function itself.
-
-### TESTS-4 (partly; low; doc; at the tip: live)
-
-- **Where:** `Tests/Unit/Scene/TestScene.cpp:2058`
-- **Quote:** The window runs its event loop between
-      // steps, as it would between a user's actions: a window that reads no message for five seconds is hung to Windows,
-      // whose ghost of it then takes the desktop's foreground and refuses every other process a move of the cursor.
-- **Problem:** The comment says that running the event loop between steps keeps the window from being ghosted. QC.2e, the next recurrence, found the opposite: a single 16,000-element paste step can itself go five seconds without reading a message on a loaded runner. The ghost hazard is still there, and the branch fixed it by moving the victim (TestGraphicsView) offscreen rather than this test's window. TestScene itself still shows a native top-level window on Windows beside the rest of the non-gui suite.
-- **Evidence:** 02b-qt-ceiling:.claude/LEDGER_02b_qt_ceiling.md:21 (QC.2e): "P2.91's fix ran the event loop between the test's steps, but one step, a 16,000-element paste, takes 0.5 to 2 s at its best on CI and longer on a loaded runner, so its window can still read no message for five seconds and be ghosted. ... `TestGraphicsView` runs offscreen under CTest". 0dfa5a6a6's message says the same. CMakeLists.txt:1133-1136 at 02b sets QT_QPA_PLATFORM=offscreen only for TestPointerSnapshot and TestGraphicsView, not TestScene.
-- **At the tip:** 05-semantics TestScene.cpp:2091 has the same comment, and CMakeLists.txt still runs TestScene natively.
-- **Fix:** Say in the comment that a single large step can still hang the window on a loaded runner. Better, remove the cause: run TestScene (or this function) offscreen under CTest, as Linux already does, since the test needs a paint, not a native window.
-- **Verifier:** The quote is exact (02b-qt-ceiling:TestScene.cpp:2058-2060; tip :2091-2092). QC.2e (LEDGER_02b_qt_ceiling.md:21) and 0dfa5a6a6's message say a single 16,000-element paste step can still read no message for five seconds on a loaded runner, so the window can still be ghosted. The comment implies that running the event loop between steps avoids this, and the implication is incomplete. But the remaining hazard is not an unhandled defect. QC.2e records the author's deliberate remedy: 'Any process on the runner's desktop can move the cursor, so the test stops borrowing the system's'. TestGraphicsView runs offscreen (CMakeLists.txt:1134-1136), and git grep shows it is the only test that reads or sets QCursor. So what remains to fix is the comment, not the platform TestScene runs on. Moving all of TestScene offscreen is a larger choice than the evidence requires. Aside: 0dfa5a6a6's message repeats its second paragraph verbatim ('The pointer row borrows the desktop's cursor ... where the cursor is the process's own.' appears twice; see `git show -s 0dfa5a6a6`).
-- **Corrected fix:** Reword the comment: the event loop runs between steps so the window does not hang across the whole test, but one 16,000-element paste can still go five seconds without a message on a loaded runner, so no test relies on the desktop's cursor or foreground (TestGraphicsView runs offscreen). Running TestScene offscreen under CTest is optional. While P2.91's commit is being rewritten, remove the duplicated paragraph in 0dfa5a6a6's message.
-
-### VIEW-4 (partly; low; bug; at the tip: live)
-
-- **Where:** `App/Scene/Workspace.cpp:128`, commit `f26ea788c (premise); pre-existing`
-- **Quote:** void WorkSpace::resizeEvent(QResizeEvent *event)
-  {
-      QWidget::resizeEvent(event);
-- **Problem:** f26ea788c's own premise is that a rect no larger than the viewport makes Qt centre it, and that the scroll bars (range 0 to 0) then do not say where the view is. A view resize puts the view back into that state, because nothing resizes the scene when the view grows. Examples: maximizing the window, or closing a dock, so the viewport grows past the rect's 100-unit margins in scene units.
-
-  What happens: Qt centres the rect, which jumps the view, and middle-drag or space-drag panning does nothing, because the bars clamp to 0. This lasts until the next zoom or edit calls resizeScene(). A new tab starts the same way: its rect is the parentless view's default 640x480, smaller than any normal canvas, so an empty canvas cannot be panned.
-- **Evidence:** Workspace.cpp:128-145 and 147-159: neither resizeEvent nor showEvent calls resizeScene().
-  Workspace.cpp:58: m_scene.setSceneRect(m_view.rect()), taken before the view is laid out. The ledger's QC.4 repro corner (-68,-48) matches (776-640)/2 and (576-480)/2.
-  Qt 6.9.3 qgraphicsview.cpp:391-405: if left >= right, leftIndent is set and hbar->setRange(0, 0).
-  GraphicsView.cpp:96-97: panning only setValue()s the bars, which clamp.
-  Scene.cpp:869-871: the rect is the visible area + 100 at the last resizeScene().
-  This is a static trace; a run settles it. In TestGraphicsView: layOutView 800x600, resizeScene(), view->resize(1600,1000) with a QResizeEvent, then check horizontalScrollBar()->maximum() > minimum(). Expected to be equal.
-- **At the tip:** Workspace.cpp at 05-semantics still has no resizeScene() in resizeEvent or showEvent.
-- **Fix:** Call m_scene.resizeScene() after the view's resize, for example from GraphicsView::resizeEvent after QGraphicsView::resizeEvent, or from WorkSpace::resizeEvent and showEvent. resizeScene() then keeps the corner and restores the margins. Add a test that panning works after the view grows.
-- **Verifier:** The defect is real but pre-existing, and the proposed fix runs in the wrong order.
-
-  Neither WorkSpace::resizeEvent nor showEvent (Workspace.cpp:128-159) calls resizeScene(), and GraphicsView has no resizeEvent override (git grep finds none). When the viewport grows past the rect, which is the visible area plus 100 quantized to 256, recalculateContentSize indents and centres it (qgraphicsview.cpp:391-440, setRange(0,0)). centerView's centerOn then skips that axis (1886-1898), so the view jumps, and panning stops because it only calls setValue() on the bars (GraphicsView.cpp:91-92). A new tab's 640x480 rect is centred the same way.
-
-  The proposed fix calls resizeScene() after QGraphicsView::resizeEvent, or from WorkSpace::resizeEvent. By that point the jump has already happened: the QLayout resizes the child view before WorkSpace::resizeEvent runs, and the base class's resizeEvent centres the rect. resizeScene() would then keep the corner of the already-centred view and lock the jump in. It would restore panning but not the position. The ledger does not record this. Unchanged at 05-semantics.
-- **Corrected fix:** Add a GraphicsView::resizeEvent override that grows the scene before calling QGraphicsView::resizeEvent: call Scene::resizeScene() or growSceneOver() with the new viewport size while the scroll offsets still describe the old view. The rect is then never smaller than the viewport when Qt recalculates and applies its resize anchor. Add tests that after the view grows past the rect, the view's centre (the resize anchor) is unchanged and horizontalScrollBar()->maximum() > minimum(). Break the fix once to see them fail.
+- **Quote:** `depends=('qt6-base' 'qt6-multimedia' 'qt6-svg')`
+- **Problem:** On Linux the binary links zlib directly: `CMakeLists.txt:300-304` sets `WIREDPANDA_ZLIB` to `ZLIB::ZLIB` after `find_package(ZLIB REQUIRED)`, and `:449` links it into `wiredpanda_lib`. `aur-publish.yml` publishes this PKGBUILD on each release. `depends` does not list `zlib`, and every other build-dependency list does. The build works on Arch because zlib comes in through `qt6-base`, but the direct dependency is unlisted.
+- **Fix:** `depends=('qt6-base' 'qt6-multimedia' 'qt6-svg' 'zlib')`.
+
+### BUILD-6
+
+- **Status:** live on both tips.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:17` (QC.2 row, status `done`)
+- **Quote:** `... passed on the next two: QC.2d. Waiting on CI CI green at \`10ea721bb\`, after QC.2d and QC.2e: ...`
+- **Problem:** A leftover `doing` phrase ("Waiting on CI") sits in front of the result in a row marked `done`.
+- **Fix:** Delete "Waiting on CI " so the note reads "CI green at `10ea721bb`, after QC.2d and QC.2e: ...". Covered with COMPLETE-5 and HIST-5, which concern the same two ledger rows.
+
+### COMPLETE-4
+
+- **Status:** resolved on both tips (see BUILD-2).
+
+### COMPLETE-5
+
+- **Status:** live on both tips.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:17` and `:20` (QC.2 and QC.2d, both `done`)
+- **Problem:** Both rows carry in-progress text in their final notes. Row QC.2 has the "Waiting on CI" phrase (BUILD-6). Row QC.2d still says "Being probed on `probe/qc2d-yardstick` (`c4fa6100b`)", and the sentence after it runs on into "the paste 1.54 and 11.5 Probed four times on CI" with no sentence break (HIST-5).
+- **Fix:** Rewrite both notes in their final state: QC.2 without "Waiting on CI"; QC.2d as "Probed on `probe/qc2d-yardstick`", with a full stop before "Probed four times on CI".
+
+### COMPLETE-6
+
+- **Status:** live on both tips.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:26` (QC.5)
+- **Problem:** QC.5 is `done` but its Commits cell is empty. The ledger's rule is that the Commits column lists every commit of the item. The commit that adds the QC.5 row on this branch is `ac092822dc` ("docs: record the Qt ceiling's rendering baseline"), which is an ancestor of `02b`.
+- **Fix:** Put `ac092822dc` in QC.5's Commits cell. The cited measurement hash is HIST-1.
+
+### DRAG-2
+
+- **Status:** live on both tips.
+- **Where:** `App/UI/ElementPalette.cpp:95` (IC files) and `:141` (embedded ICs)
+- **Quote:** `const QPixmap pixmap(":/Components/Logic/ic-panda.svg");`
+- **Problem:** The palette ghost for an IC is the label's 64x64 generic icon (`ic-panda.svg` has `width="64px" height="64px"`), placed at the snapped drop point (`ElementLabel::dragPicture()` returns `{pixmap(), QPointF(dragOffset()), QPointF()}`, `ElementLabel.cpp:151`). The IC the drop creates is sized by its ports. `IC::boundingRect()` is `renderBodyBounds()` (`IC.cpp:329-331`), which is `portsBoundingRect().united(QRectF(0, 0, 64, 64))` (`GraphicElement.cpp:192-195`). Ports are placed at `y = 32 - n*step + step` with `step = 8`, spaced 16 apart (`GraphicElement.cpp:296-313`). With 8 inputs the first port is at y = -24 and the last at y = 88, so the IC is taller than the ghost and extends above its origin. The plan (§2.1), the QC.1 row and the commit message say the ghost shows "the element at its size in the scene", which holds only for non-IC elements.
+- **Evidence:** `TestSceneDropHandler.cpp:262-277` uses only `ElementType::And`, and compares the ghost with `label.pixmap()`, so it cannot see the mismatch.
+- **Fix:** For IC labels, build the picture from the IC the drop will create: build it off-scene through `ElementFactory` and `loadFromDrop`/`initEmbeddedIC`, render it, and set `Picture::topLeft` to its `boundingRect().topLeft()`. Make the palette test compare the ghost's rect with the dropped element's `sceneBoundingRect()`, and add an IC case with more than four ports on a side. Or narrow the plan, ledger and commit-message claim to non-IC elements.
+
+### DRAG-3
+
+- **Status:** live on both tips. Confirmed on Qt 6.9.3's source; needs a macOS run on Qt 6.12 (see "Needs a run or a ruling").
+- **Where:** `App/Element/ElementLabel.cpp:145` and `App/Scene/ClipboardManager.cpp:301`
+- **Quote:** `drag->exec(Qt::CopyAction, Qt::CopyAction);`
+- **Problem:** Both `QDrag`s have no pixmap and carry only the custom MIME formats (`MimeType::DragDrop`, `MimeType::CloneDrag`). On macOS, Qt's Cocoa backend substitutes `QPlatformDrag::defaultPixmap()`, a 13x9 dotted-rectangle XPM (`gui/kernel/qplatformdrag.cpp:153-173`), when the drag pixmap is null and the data has no image, text or URLs (`plugins/platforms/cocoa/qcocoadrag.mm:236-290` in 6.9.3). So a stray marker follows the cursor for the whole drag, next to the scene's own ghost. Windows and X11 do not show it.
+- **Fix:** Give each `QDrag` an explicit 1x1 pixmap filled with `Qt::transparent`, so no platform substitutes its default. State this in the existing "QDrag is given no picture" comments (`ElementLabel.cpp:141`, `ClipboardManager.cpp:298`).
+
+### HIST-2
+
+- **Status:** live on both tips.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:56-61` (the 2026-12-10 log line and the restack lines that follow it)
+- **Quote:** "2026-12-10: Every branch rewritten ... every hash cited re-mapped to its rewritten copy where one exists, and a citation with no copy kept as it was."
+- **Problem:** The log's claim is not true on the branch. Of the 97 hash citations in the commits of `02a..02b` (table at `/tmp/claude-1000/s/398213735754/scratchpad/adv/cited-hashes-02b.tsv`, pure-digit CI run IDs excluded), 79 name commits that are not ancestors of the commit that cites them, and 17 name objects the repository does not contain. `076e1659807d` is external (aqtinstall). `b060c198a` is an empty commit (its diff changes no files), while its subject says the hashes were re-mapped; it is cited by `RENDERING_BASELINE.md`. Validation citations (CI run IDs, probe commits, and named earlier copies that are explained as such) are legitimate off-branch references. Citations of changed commits are not.
+- **Fix:** After the restack, map each change-naming citation to its on-branch replacement and keep the validation citations. Correct the log line so it describes what the map did. The map is produced in one pass over the stack, not per commit.
+
+### HIST-4
+
+- **Status:** live on both tips (the commit messages are unchanged).
+- **Where:** `CMakeLists.txt:87` (`add_compile_options(/W4 /WX /external:W0 /wd4702 /permissive-)`, `02b`); `CLAUDE.md:119` (the GCC 13.3 `-Wrange-loop-construct` note)
+- **Problem:** Two rules that the branch adds are not stated in the messages of the commits that add them. `c82c5540ba` ("build: use Qt 6.12.1") disables MSVC warning C4702 project-wide, and its message does not mention C4702, `/wd4702` or MSVC. The `CLAUDE.md` note on GCC 13.3's `-Wrange-loop-construct` was added by `c423df2755` ("fix(view): a zoom keeps the point it pivots on still"), whose message does not mention it either.
+- **Fix:** Reword `c82c5540ba`'s message to say that C4702 is disabled project-wide, because Qt 6.12's overflow helpers in `qnumeric.h` raise it from the code generator, which `/external:W0` does not reach, and that `CLAUDE.md` notes it. Reword `c423df2755`'s message to say the test's loop binds its pairs by reference for GCC 13.3, which `CLAUDE.md` records. Do this in the restack.
+
+### HIST-5
+
+- **Status:** live on both tips.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:17` and `:20`
+- **Problem:** The text is garbled: "Waiting on CI CI green" (line 17) and "the paste 1.54 and 11.5 Probed four times on CI" with no break before "Probed" (line 20). Both rows are `done`.
+- **Fix:** Line 17: "... and passed on the next two: QC.2d. CI green at `10ea721bb`, after QC.2d and QC.2e: ...". Line 20: "... the paste 1.54 and 11.5. Probed four times on CI ...".
+
+### HIST-6
+
+- **Status:** resolved on both tips. `PLAN_02b_qt_ceiling.md:103` (QC.3) cites §6, where the open question on issue #367 is.
+
+### LOADER-3
+
+- **Status:** live on both tips. Same defect as BUILD-5, stated for the loader: the binary needs `libz.so.1` directly, and `Packaging/AUR/PKGBUILD` lists no zlib.
+- **Fix:** As BUILD-5.
+
+### PLAN-3
+
+- **Status:** live on both tips.
+- **Where:** `.claude/PLAN_02b_qt_ceiling.md:140` (§7 risk row: "Qt 6.12.0, a `.0` release, carries regressions | ... 6.12.1 is taken when it ships")
+- **Problem:** The plan's commitment to move to 6.12.1 when it ships, and the QC.D4 commitment to return CI to an aqtinstall release, have no ledger row (BUILD-4). Nothing tracks either.
+- **Fix:** The two rows in BUILD-4.
+
+### PLAN-4
+
+- **Status:** resolved on both tips. `PLAN_rules.md:133` reads "covers Qt 6.8 and 6.12".
+
+### PLAN-5
+
+- **Status:** live on `02b-qt-ceiling`; on `05-semantics` the same as HIST-1.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:26` and `:54`
+- **Fix:** As HIST-1.
+
+### PLAN-6
+
+- **Status:** live on both tips. Same ledger rows as COMPLETE-5 (`:17` and `:20`).
+- **Fix:** As COMPLETE-5.
+
+### TESTS-2
+
+- **Status:** live on both tips.
+- **Where:** `App/Scene/Commands.cpp:91` (`QList<QGraphicsItem *> connections;`, not reserved); `:126` (`elements.append(connections);`); `listed` receives wires at `:98` and `:107`.
+- **Problem:** The comment above `loadList()` (`:66-71`) says the set and the element list are sized for the items up front, and that the wires are not. The code does not follow through: `connections` is never reserved, and `elements` is not reserved for the wires appended at `:126`. When `items` holds only element bodies, as a delete of the selection does, `listed` and `elements` also outgrow their reserves. The timing test passes `scene->items()`, which includes the ports, so it does not exercise this input.
+- **Fix:** Reserve `connections` (for example to `items.size()`), reserve `elements` for elements plus connections before the append, and reserve `listed` for elements plus their wires. Run `loadList()` over element bodies only in the test. Break the reserve once and confirm the test's allocation or timing check fails. Or reword the comment so it says only the set and the element list are sized.
+
+### TESTS-5
+
+- **Status:** live on both tips.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:44` (the 2026-10-29 log line)
+- **Quote:** "QC.2d doing (`eb128ee8d`): Linux alike on 6.12.0 and 6.9.3; the test logs its times, macOS's spread next."
+- **Problem:** The log line says "the test" (singular). Both growth tests now log their times (`TestCommands.cpp:2090` and `TestScene.cpp:2229`). The QC.2d row also cites P2.60's macOS failure ("5.1 against its 4.0") before the log that records the logging. The commit that first carried that citation (`eb128ee8d`) is off the branch.
+- **Fix:** Change the log line to "the tests log their times". Keep the order of the record right at the next restack: the log entry that adds the logging comes before the row that cites the failure it found.
+
+### TESTS-6
+
+- **Status:** live on both tips. The message is on-branch in `991215cd11`.
+- **Where:** the message of `991215cd11` ("fix(commands): a command over n items deduplicates them in linear time")
+- **Quote:** "that ratio grows 7 to 15 times on the old code and 0.5 to 0.75 on the new, against a bound of 4. At 8,000 elements CI's runners measured the new code at up to 2.1, past the old code's 2.4 measured here."
+- **Problem:** The message gives two ranges for one quantity and does not say which clock the first pair uses. Its CPU-time paragraph then gives "0.8 to 1.05 on the new code, 11 to 25 on the old", which the test's comment states. The 7-to-15 pair precedes that paragraph and reads as wall-clock. "past the old code's 2.4": 2.1 is below 2.4. The P2.59 test's commit (`4e599f3923`) has the same pattern ("8 to 11 times here", then "12 to 15 on").
+- **Fix:** Label the wall-clock figures as wall-clock or drop them, keep the CPU-time ranges the comments give, and change "past the old code's 2.4" to "near the old code's 2.2 to 2.5 measured here".
+
+### TESTS-7
+
+- **Status:** partly resolved. The README is fixed on both tips (`Tests/Fuzz/README.md:292`, "plan 2c's EB.4"). The plan 2 ledger rows are live on `02b-qt-ceiling` and resolved on `05-semantics`.
+- **Where:** `.claude/LEDGER_02_master_fixes.md:105` (P2.78), `:190` (AU.8), `:216` (AU.34). `EB.4` is defined in `.claude/LEDGER_02c_exception_boundaries.md:20`.
+- **Problem:** The three rows still say "plan 2b's" where plan 2c is meant. Plan 2b is the Qt ceiling (`PLAN_rules.md`), and the exception-boundary rows belong to plan 2c.
+- **Fix:** Change each to "plan 2c" in the commit that wrote the row, on the plan 2 branch, and restack.
+
+### VIEW-3
+
+- **Status:** live on both tips.
+- **Where:** `App/Scene/GraphicsView.cpp:274-281` (`zoomToFit()`'s fit: `resetTransform()`, `scale()`, `m_zoomLevel = level`, `centerOn(target.center())`, then `emit zoomChanged()`)
+- **Problem:** Zoom to fit scales and calls `centerOn()` against the current scene rect, and only then emits `zoomChanged`, which runs `resizeScene()` (`Workspace.cpp:72` on `02b`, `:114` on `05`). In Qt 6.9.3, `recalculateContentSize()` centres a rect that fits within the viewport (`qgraphicsview.cpp:418-438`), and `centerOn()` skips an axis that has an indent (`:1897-1898`). `resizeScene()` then keeps that corner, so the fitted target lands off-centre. Static arithmetic (not run) for an 800x600 viewport with the target at (2000, 0) gives about 73 px of offset. The golden's fit row cannot catch this, because the zoom-out sweep before it leaves a very large rect. The zoom commit's message lists every zoom except fit.
+- **Fix:** Grow the scene over the area the fitted view will show (`growSceneOver()` with the target's centre and the viewport size divided by the scale and by two). Set the level's transform, then scroll so the target's centre lands at the viewport's centre, with the same drift correction and right-to-left sign as `zoomToLevel()`. Add a test that the fitted target is centred, both when the rect is shorter than the viewport and when the target sits at its edge. Break the fix once to confirm.
+
+### VIEW-5
+
+- **Status:** live on both tips.
+- **Where:** `App/Scene/SceneInteraction.cpp:215-219`
+- **Quote:** "Tightening here instead — after the flag is cleared below — would shrink the scene rect at the exact instant of mouse-up and jump the viewport to a different scroll position."
+- **Problem:** The stated reason no longer holds. Both branches of `resizeScene()` end in `setSceneRectKeepingView()` (`Scene.cpp:837-846`), which restores the corner's scene point, so tightening at mouse-up does not jump the view. The real reason to keep the expand-only branch during a drag is different: while `isDraggingElement()` is true, `cachedCircuitBoundingRect()` returns fresh bounds, while the tightening branch reads the cache that VIEW-1 leaves stale.
+- **Fix:** Restate the comment with the reason that still holds. Once VIEW-1 is fixed, either branch works at mouse-up, and the comment should say so.
+
+### VIEW-6
+
+- **Status:** live on both tips.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:25` (QC.4a)
+- **Quote:** "the buttons and keys pivot on the viewport's centre, not Qt's stale last centre"
+- **Problem:** The code pivots buttons and keys on the cursor while it is over the view, and on the viewport's centre otherwise. `GraphicsView::zoomPivot()` (`GraphicsView.cpp:207-214`) returns the cursor's viewport position when `underMouse()`, and the centre otherwise; `zoomIn()`, `zoomOut()` and `resetZoom()` (`:189-205`) use it. The row says only "the viewport's centre".
+- **Fix:** "the buttons and keys pivot on the cursor while it is over the view, else on the viewport's centre, not on Qt's stale last centre".
+
+### BUILD-1
+
+- **Status:** live on both tips. Needs a run.
+- **Where:** `.github/workflows/wasm.yml:65`; `.github/workflows/deploy.yml:138` (`modules: qtmultimedia qtimageformats debug_info`)
+- **Problem:** Two workflows changed for 6.12 have not run on this branch, and no ledger row records that. The WebAssembly build is COMPLETE-2 above. The release build (`deploy.yml`) runs only on `release: published` or `workflow_dispatch` (`deploy.yml:6-13`), and its `debug_info` module is not installed by `build.yml:107`, which installs only the two modules. Its upload and Sentry steps are gated on `github.event_name == 'release'` (`deploy.yml` `:478, :491, :677, :688, :984` on `02b`; `:498, :511, :697, :708, :1004, :1015` on `05`), so a dispatched dry run does not publish.
+- **Fix:** Add rows for both runs, blocked until run. The release dry run: `gh workflow run deploy.yml --ref 02b-qt-ceiling -f version=<x>`. Record the run IDs.
+
+### COMPLETE-1
+
+- **Status:** live on both tips. Needs a ruling and a macOS binary check.
+- **Where:** `.github/workflows/deploy.yml:33` (macos-26, Qt 6.12.1)
+- **Problem:** The macOS release is built on Qt 6.12.1, whose `Qt6ConfigExtras.cmake:61` sets `QT_SUPPORTED_MIN_MACOS_VERSION` to 14.4 (6.9.3 sets 12). Nothing in the project declares a deployment target: there is no `CMAKE_OSX_DEPLOYMENT_TARGET` and no `LSMinimumSystemVersion` in `App/Resources/macOS/Info.plist.in`, and the release build uses a plain `cmake --preset sentry-breakpad` (`deploy.yml:705-708`, with no toolchain file). The Qt default is applied by `QtAutoDetectHelpers.cmake:420-430`, which a plain `find_package(Qt6)` does not load, so the mechanism that would set 14.4 is not established. The binary's real minimum is set by the runner's SDK and needs `vtool -show-build` on the built app to settle. The update checker picks the macOS asset by platform alone (`App/Core/UpdateChecker.cpp:56-58`), so it offers the DMG to any macOS version.
+- **Fix:** A decision for the user (see "Needs a run or a ruling"). Either (a) declare the floor: set `CMAKE_OSX_DEPLOYMENT_TARGET` on Apple before `project()` and `LSMinimumSystemVersion` in `Info.plist.in` from the same value, and state the minimum macOS in the release notes and README; or (b) keep the floor undeclared and document it. Optionally have the update checker skip the offer below the declared minimum.
+
+### LOADER-1
+
+- **Status:** fixed on `02b-qt-ceiling` by `b3fdfc4311` (unbuilt, untested). Live on `05-semantics`. Severity low.
+- **Where:** `App/IO/Serialization.cpp:364` (the ratio guard in `readPayload()`), `:377` (`inflatePayload()`'s early return), `:384` (the allocation) on `05`.
+- **Quote:** `if (compressed.isEmpty() && (expectedSize == 0)) {`
+- **Problem:** A payload that is only its 4-byte header with a nonzero size gets past the decompression-bomb guard. The ratio clause is skipped when `compressedBytes == 0`, and the early return covers only `expectedSize == 0`. A header of up to `1u << 30` (exactly `1u << 30` passes the `>` cap) then makes the loader allocate a 1 GiB `QByteArray` before `inflate` fails with `Z_BUF_ERROR` and the load throws. Qt 6.9.3's `qUncompress()` refuses this input before allocating (`corelib/text/qbytearray.cpp:797-802`: for `nbytes == HeaderSize`, a nonzero size returns `invalidCompressedData()`).
+  The ratio guard already lets a file of about 1 MiB request the same 1 GiB allocation (`kMaxExpansionRatio` is 1032, `Serialization.cpp:361`), so the empty case extends an existing exposure rather than opening a new one. On 32-bit builds it can surface as `std::bad_alloc`. The existing test `testImplausibleCompressedSizeRejected` (`TestSerialization.cpp:497`) uses header `0xFFFFFFFF`, which the 1 GiB cap catches, so the 4-byte case is untested.
+- **Fix:** Mirror `qUncompress()` in `inflatePayload()`, before the buffer is built: `if (compressed.isEmpty()) { if (expectedSize == 0) { return {}; } throw PANDACEPTION_WITH_CONTEXT(...); }`. Keep the ratio clause in `readPayload()`.
+- **Test:** A plain "expects Pandaception" row passes without the fix, because `inflate` already throws on an empty body. The test must observe the allocation: under a lowered `RLIMIT_AS`, a header of `1u << 30` with no body must throw the load's error and must not throw `std::bad_alloc`. Break the check once and confirm the test then fails with `bad_alloc`.
+
+### PLAN-1
+
+- **Status:** live on both tips. Needs the user's ruling.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:12` and `:51`; `.claude/PLAN_rules.md:37` and `:40-42`
+- **Quote:** ledger line 51: "The ceiling has landed; QC.2b waits on the merge into `master`."
+- **Problem:** The ledger declares the plan landed while QC.2b is `blocked`. `PLAN_rules.md` defines landing as "every row done, dropped, or carried", and `blocked` is none of those. QC.2b waits on the merge of the stack into `master`, which `PLAN_rules.md:37` says is not done ("nothing is merged into `master`").
+- **Fix:** Decide between (a) amending `PLAN_rules.md` §1 so that a row blocked on a repository setting the user changes outside the plans' order does not hold up landing, and citing the amendment in the ledger's "has landed" line; and (b) rewording ledger lines 12 and 51 to say the ceiling's own work landed with QC.2b carried as the user's action at the merge.
+
+### PLAN-2
+
+- **Status:** live on both tips.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:17` (the CI run list)
+- **Problem:** Three workflows changed for 6.12 have no run on this branch and no row: `wasm.yml` (COMPLETE-2), `deploy.yml` (BUILD-1), and `fresh-deps.yml`. The fresh-distro run that the ledger cites (`894efd0bd`) is not an ancestor of `02b`, and `fresh-deps.yml` now reads its packages from `BUILD.md`, so a run must be made on the current tip.
+- **Fix:** Run `gh workflow run fresh-deps.yml --ref 02b-qt-ceiling` and record the run ID in QC.2a. Add blocked rows for the WebAssembly and release runs (COMPLETE-2 and BUILD-1). Do not push to `wasm`, which publishes the site.
+
+### TESTS-1
+
+- **Status:** live on both tips. The bound cannot tell a cheap per-item walk from linear cost.
+- **Where:** `Tests/Unit/Scene/TestScene.cpp:2230` (`QVERIFY2(growth < 5.0, ...)` on `02b`; `:2263` on `05`); the comment at `:2153` ("must stay linear in them")
+- **Problem:** The test's only control shown to fail is Qt's own quadratic removal, which the undo runs into before the paint indexes the paste. P2.59's row (`.claude/LEDGER_02_master_fixes.md:86`) records that a removal walking a list of the scene's items once per removed item grew the ratio only 2.6 to 2.9 at 500 against 16,000, under the bound of 5. The bound therefore does not catch that regression. The comment says the undo "must stay linear", but the test bounds only a quadratic term the size of Qt's removal cost.
+- **Fix:** Make the comment and P2.59's row say what the ratio catches (a removal whose per-item cost grows like Qt's unindexed-list search) and what it misses (a cheap per-item walk). Pin the walk with a deterministic check rather than timing: count the items `CommandUtils::deleteItems()` and `Scene::removeItem()` visit per removed item through a test hook, or assert that the undo makes no `scene->items()` query. Break the check with a walking removal and record the result in P2.59's row.
+
+### COMPLETE-3
+
+- **Status:** live on both tips.
+- **Where:** `README.md:26`, `README_es.md:26`, `README_pt_BR.md:26` (Requirements); `DEVELOPER_GUIDE.md:84` on `02b` (`:102` on `05`), the tech-stack Dependencies row
+- **Problem:** On Linux and macOS, `CMakeLists.txt:300-304` calls `find_package(ZLIB REQUIRED)`. The three READMEs' Requirements list names Qt, CMake, a C++20 compiler and Ninja, and no zlib. On a Debian or Ubuntu system without `zlib1g-dev`, following the README fails at configure with "Could NOT find ZLIB". The developer guide's install step names `zlib1g-dev` (`DEVELOPER_GUIDE.md:127`), but its Dependencies row does not.
+- **Fix:** Add zlib to the Requirements list in all three READMEs: the system's on Linux and macOS (`zlib1g-dev` on Debian and Ubuntu), built from source on Windows and WebAssembly. Add it to the developer guide's Dependencies row.
+
+### DRAG-4
+
+- **Status:** live on both tips.
+- **Where:** `App/Scene/ClipboardManager.cpp:243-246` (hide, `item->hide()` at `:244`) and `:264-267` (show, `item->show()` at `:265`) on `02b`; the same loops on `05`.
+- **Problem:** `selectionDragPicture()` hides every unselected element and connection, then calls `show()` on all of them, without recording which were already hidden. `VisibilityManager` hides wires and Nodes through `setVisible(false)` when "show wires" is off, and gates when "show gates" is off (`VisibilityManager.cpp:31, 44, 54, 59`). After a Ctrl+drag, or a direct call to the public `selectionDragPicture()`, the hidden wires, Nodes and gates are shown while the toggles still say hidden. They stay visible until the next structural or property edit, which reapplies visibility on the next paint (`Scene.cpp:338-346` sets `m_visibilityDirty`; the reapply is in `drawBackground()`, `Scene.cpp:252`). A completed clone drop re-hides them through `AddItemsCommand::redo()` (`Commands.cpp:336-344`, which call `setCircuitUpdateRequired()`). The defect therefore holds for a cancelled or refused copy-drag, and for a direct call. The items are also visible during the whole drag, because `show()` runs before `exec()`.
+- **Fix:** Hide only the items that are visible, keep that list, and show exactly those afterwards. Test: with `showWires(false)`, call `selectionDragPicture()` with no edit afterwards, then check that an unselected wire and Node are still hidden. Break the fix once and confirm the test fails.
+
+### HIST-3
+
+- **Status:** resolved on both tips. `BUILD.md`, `BUILD_es.md` and `BUILD_pt_BR.md` no longer contain the installer screenshot.
+
+### HIST-7
+
+- **Status:** not a defect. No change.
+- **Where:** `App/Scene/DragPreview.h:15` ("(issue #367)") and `App/IO/Serialization.cpp:387` on `02b` ("QTBUG-150081", with the version range)
+- **Assessment:** The rule is "Comments state live constraints, with no history" (`PLAN_rules.md:98`). The version range in the Serialization comment is a live constraint, since the floor is 6.8. The issue and QTBUG references follow the convention already used in `App/`: `Application.cpp:105`, `Application.h:118`, `Main.cpp:48` (QTBUG-145847), `ICRegistry.cpp:98-100`, `MainWindow.cpp:420`, and `Serialization.cpp:522` and `ToneGenerator.h:70` (issue #453).
+
+### LOADER-2
+
+- **Status:** fixed on `02b-qt-ceiling` by `b3fdfc4311` (unbuilt, untested). Live on `05-semantics`. Low severity: a hardening, not a regression.
+- **Where:** `App/IO/Serialization.cpp:396` on `05`; the same check on `02b` after the fixup
+- **Quote:** `if ((result != Z_STREAM_END) || (zs.avail_out != 0)) {`
+- **Problem:** After `Z_STREAM_END`, `zs.avail_in` is not checked. Bytes appended after a whole zlib stream are ignored, so a `.panda` payload with trailing bytes loads silently. Bytes inside the stream already fail (inflate or the adler32 check). Qt 6.9.3's `qUncompress()` behaves the same way: its loop returns on `Z_STREAM_END` without checking the remaining input (`corelib/text/qbytearray.cpp:668-674`). Every writer ends the device with the payload, so the check is safe to add.
+- **Fix:** `if ((result != Z_STREAM_END) || (zs.avail_out != 0) || (zs.avail_in != 0)) {`. Add a row to `testCompressedPayloadMustFillItsDeclaredSize` that appends one byte to `qCompress()`'s output, and break the check once by removing the `avail_in` clause. Say "or followed by trailing bytes" in the header doc of `Serialization.h` (`:158-159`).
+
+### PLAN-7
+
+- **Status:** resolved on both tips. `PLAN_02b_qt_ceiling.md:103` (QC.3) cites §6.
+
+### PLAN-8
+
+- **Status:** live on both tips.
+- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:50-61` (the log)
+- **Problem:** The log has no 2026-11 entry (`grep -c 2026-11` gives 0), although five record commits dated 2026-11-02 each rebased the stack and re-mapped hashes in the ledger: `48a8ee4848` (onto P1.41), `d3ff054452` (onto P1.42), `75205714d0` (onto the Qt floor's new hashes), and `6cdcaf59fb` and `afc6ae1230` (ledger re-maps). The log has the 2026-10-30 rebase but none of these. The rule at `PLAN_rules.md` on `05` (`ae9d94050`) requires a record commit to be named in the log.
+- **Fix:** Add one dated 2026-11-02 log line naming the restacks and saying the hashes were re-mapped. Name each record commit in the log in the same pass if the rule applies to this ledger.
+
+### PLAN-9
+
+- **Status:** live on both tips.
+- **Fix:** Same as HIST-4 (the commit messages of `c82c5540ba` and `c423df2755`).
+
+### TESTS-3
+
+- **Status:** live on both tips.
+- **Where:** `Tests/Unit/Scene/TestScene.cpp:2190-2191` (`if (!QTest::qWaitForWindowExposed(&workspace)) { return Times{}; }` in the `bestTimes` lambda) and `:2222` on `02b` (`:2224` and `:2255` on `05`)
+- **Problem:** If the workspace is never exposed, the lambda returns zero times, and the test then fails with "the paste or its undo lost or kept items". That message points at the paste and undo, not at the window. A `QVERIFY2` inside the lambda does not compile: `QVERIFY2` expands to a bare `return`, and the lambda's return type is `Times`.
+- **Fix:** Check exposure with its own message in the test body, for example `QVERIFY2(QTest::qWaitForWindowExposed(&workspace), "the workspace was never exposed")`, or have the lambda return a failure reason with the times and check it in the test body.
+
+### TESTS-4
+
+- **Status:** live on both tips.
+- **Where:** `Tests/Unit/Scene/TestScene.cpp:2159-2162` on `02b` (`:2194` on `05`)
+- **Quote:** "The window runs its event loop between steps, as it would between a user's actions: a window that reads no message for five seconds is hung to Windows, whose ghost of it then takes the desktop's foreground and refuses every other process a move of the cursor."
+- **Problem:** The comment implies that running the event loop between steps keeps the window from being ghosted. A single 16,000-element paste step can take 0.5 to 2 s on CI and longer on a loaded runner (QC.2e's row), so the window can go five seconds without reading a message. The branch addressed the cursor and foreground hazard by moving `TestGraphicsView` offscreen (`CMakeLists.txt:1137`), not this test's window; `TestScene` still runs natively.
+- **Fix:** Reword the comment: the event loop runs between steps, but one large paste can still go five seconds without a message on a loaded runner, so no test depends on the desktop's cursor or foreground. Running `TestScene` offscreen under CTest is optional.
+
+### VIEW-4
+
+- **Status:** live on both tips.
+- **Where:** `App/Scene/Workspace.cpp:128-145` (`WorkSpace::resizeEvent()`) and `:147-159` (`showEvent()`) on `02b`; `:170-188` and `:189-200` on `05`. Neither handler calls `resizeScene()`. `GraphicsView` has no `resizeEvent` override.
+- **Problem:** Nothing resizes the scene when the view grows. The scene rect is the visible area plus a 100-unit margin, set at the last `resizeScene()`. When the viewport grows past the rect, Qt centres the rect and sets the scroll ranges to zero (`qgraphicsview.cpp:410` and `:440`), so the view jumps and panning does nothing: `GraphicsView`'s pan only calls `setValue()` on the bars, which clamp (`GraphicsView.cpp:96-97`). This lasts until the next zoom or edit. A new tab starts the same way: its rect is `m_view.rect()` taken before layout (`Workspace.cpp:58`), so an empty canvas cannot be panned.
+- **Fix:** Add a `GraphicsView::resizeEvent()` override that grows the scene before calling `QGraphicsView::resizeEvent()`: call `Scene::resizeScene()` or `growSceneOver()` with the new viewport size while the scroll offsets still describe the old view. Calling it after the base class is wrong, because by then Qt has already centred the rect and the anchor restores the jump. Add tests that after the view grows past the rect, the view's centre (the resize anchor) is unchanged and `horizontalScrollBar()->maximum() > minimum()`. Break the override once to confirm the tests fail.
+
+## Resolved
+
+- **BUILD-2** and **COMPLETE-4**: `DEVELOPER_GUIDE.md` names Qt 6.12.1 and the components as `BUILD.md` does (`:136` on `02b`, `:154` on `05`).
+- **HIST-3**: no installer screenshot in the three build documents.
+- **HIST-6** and **PLAN-7**: `PLAN_02b_qt_ceiling.md:103` cites §6.
+- **PLAN-4**: `PLAN_rules.md:133` reads "covers Qt 6.8 and 6.12".
+- **TESTS-7** (README): `Tests/Fuzz/README.md:292` reads "plan 2c's EB.4".
+
+## Needs a run or a ruling
+
+These cannot be closed in this checkout. Each needs a ledger row, left open until its run or decision.
+
+- **COMPLETE-2, BUILD-1, PLAN-2:** the WebAssembly, release and fresh-distro workflows have not run on this configuration.
+- **DRAG-3:** the macOS marker. The mechanism is confirmed on Qt 6.9.3's source only; it needs a macOS run on Qt 6.12.
+- **TESTS-1:** the current growth of a cheap per-item walk, on a relwithdebinfo build.
+- **VIEW-2:** the size of the scroll shift, with `processEvents()` added before the comparison.
+- **VIEW-3:** the size of the fit offset (static arithmetic only).
+- **HIST-1 / QC.6:** the baseline re-measurement at the tip.
+- **COMPLETE-1:** the macOS floor. Needs the user's decision and `vtool -show-build` on a macOS build.
+- **PLAN-1:** the landing rule. Needs the user's ruling.
