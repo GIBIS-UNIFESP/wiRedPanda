@@ -279,6 +279,33 @@ void TestSceneDropHandler::testAddFromMimeDataKeepsDefaultPositionWhenScenePosOm
     QCOMPARE(added->pos(), QPointF(0, 0));
 }
 
+void TestSceneDropHandler::testAnEmbeddedICTheCircuitDoesNotHoldIsReportedOnEveryDrop()
+{
+    // A payload naming a sub-circuit this circuit does not hold has nothing to place: the drop throws, and the element
+    // it built is not added, instead of the drop ending without a word
+    WorkSpace workspace;
+    SceneDropHandler handler(workspace.scene());
+
+    QByteArray data;
+    QDataStream stream(&data, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    stream << QPoint(0, 0) << ElementType::IC << QString() << true << QString("not_in_this_circuit");
+
+    auto mimeData = std::make_unique<QMimeData>();
+    mimeData->setData(MimeType::DragDrop, data);
+    QGraphicsSceneDragDropEvent event(QEvent::GraphicsSceneDrop);
+    event.setMimeData(mimeData.get());
+    event.setScenePos(QPointF(200, 200));
+    QVERIFY_THROWS_EXCEPTION(std::exception, handler.handleNewElementDrop(&event));
+    QCOMPARE(workspace.scene()->elements().size(), 0);
+
+    // The palette and paste path refuses it the same way
+    auto *pasted = new QMimeData();
+    pasted->setData(MimeType::DragDrop, data);
+    QVERIFY_THROWS_EXCEPTION(std::exception, handler.addFromMimeData(pasted));
+    QCOMPARE(workspace.scene()->elements().size(), 0);
+}
+
 void TestSceneDropHandler::testAddFromMimeDataThatDoesNotReadReclaimsTheMimeData()
 {
     // The handler owns the payload from the start: one whose header does not read is still deleted

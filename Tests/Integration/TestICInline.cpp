@@ -3476,7 +3476,8 @@ void TestICInline::testSceneDropEmbeddedICMissingBlob()
 
     auto *mimeData = new QMimeData();
     mimeData->setData("wpanda/x-dnditemdata", itemData);
-    ws.scene()->addItem(mimeData);
+    // The drop is reported, not dropped without a word: the sub-circuit is not in this circuit
+    QVERIFY_THROWS_EXCEPTION(Pandaception, ws.scene()->addItem(mimeData));
 
     QCOMPARE(ws.scene()->elements().size(), countBefore);
 }
@@ -3549,7 +3550,7 @@ void TestICInline::testSceneDropEmbeddedEmptyBlobName()
 
     auto *mimeData = new QMimeData();
     mimeData->setData("wpanda/x-dnditemdata", itemData);
-    ws.scene()->addItem(mimeData);
+    QVERIFY_THROWS_EXCEPTION(Pandaception, ws.scene()->addItem(mimeData));
 
     QCOMPARE(ws.scene()->elements().size(), countBefore);
 }
