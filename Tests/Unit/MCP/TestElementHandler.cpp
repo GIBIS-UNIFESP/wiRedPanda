@@ -136,10 +136,10 @@ void TestElementHandler::testSetElementPropertiesAcceptsNegativeClockDelay()
     QCOMPARE(element->delay(), -0.25);
 }
 
-void TestElementHandler::testSetElementPropertiesLabelOfAnICWhoseFileChangedKeepsTheUndoStack()
+void TestElementHandler::testSetElementPropertiesLabelOfAnICWhoseFileChangedIsPushed()
 {
-    // A file-backed IC whose file changed to bytes that do not read, its cache dropped: the label's push drops and the
-    // handler throws, which the processor answers as an error (MCPProcessor::processCommand()), the undo stack as it was
+    // A file-backed IC whose file changed to bytes that do not read, its cache dropped: the label's push does not read
+    // its snapshot (UpdateCommand's first redo), so the change is pushed and the handler answers without an error
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString path = dir.filePath("sub.panda");
@@ -163,8 +163,10 @@ void TestElementHandler::testSetElementPropertiesLabelOfAnICWhoseFileChangedKeep
     const int commands = scene->undoStack()->count();
 
     const QJsonObject params{{"element_id", ic->id()}, {"label", "renamed"}};
-    QVERIFY_THROWS_EXCEPTION(std::exception, handler.handleCommand("set_element_properties", params, {}));
-    QCOMPARE(scene->undoStack()->count(), commands);
+    const QJsonObject reply = handler.handleCommand("set_element_properties", params, {});
+    QVERIFY2(!reply.contains("error"), qPrintable(QJsonDocument(reply).toJson(QJsonDocument::Compact)));
+    QCOMPARE(ic->label(), QString("renamed"));
+    QCOMPARE(scene->undoStack()->count(), commands + 1);
 }
 
 void TestElementHandler::testSetElementPropertiesRejectsClockDelayOutOfRange()

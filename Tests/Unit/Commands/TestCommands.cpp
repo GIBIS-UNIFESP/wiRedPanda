@@ -9,11 +9,15 @@
 #include <tuple>
 #include <utility>
 
+#include <QApplication>
 #include <QDir>
 #include <QFile>
 #include <QImage>
+#include <QMessageBox>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 
+#include "App/Core/Application.h"
 #include "App/Core/Enums.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/And.h"
@@ -2203,11 +2207,11 @@ void TestCommands::testUndoReadsAnICsFileAsTheSceneDoes()
     QCOMPARE(ic->label(), label);
 }
 
-void TestCommands::testAPushThatDropsIsReportedAndPushCommandThrowsIt()
+void TestCommands::testAPushWhoseSnapshotNoLongerReadsIsRecorded()
 {
-    // A label change on a file-backed IC whose file changed to bytes that do not read, its cache dropped: the push's
-    // first redo() builds the circuit again and drops. receiveCommand(), which the interface pushes through, reports
-    // it and throws nothing; pushCommand() throws it to a caller that fails as a whole
+    // A label change on a file-backed IC whose file changed to bytes that do not read, its cache dropped. The caller
+    // changed the label before the push, and the push's first redo() keeps that state without reading the snapshot: the
+    // change is recorded, the label stays set, and nothing is reported or thrown
     using namespace TestCommandsHelpers;
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -2234,15 +2238,78 @@ void TestCommands::testAPushThatDropsIsReportedAndPushCommandThrowsIt()
         ic->setLabel(label);
         return new UpdateCommand({ic}, oldData, scene);
     };
+    const auto reports = [] {
+        QList<QMessageBox *> boxes;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (auto *box = qobject_cast<QMessageBox *>(widget); box && box->isVisible()) {
+                boxes.append(box);
+            }
+        }
+        return boxes;
+    };
+    const bool interactive = Application::interactiveMode;
+    Application::interactiveMode = true;
+    const auto restore = qScopeGuard([&] {
+        Application::interactiveMode = interactive;
+        for (auto *box : reports()) {
+            box->close();
+        }
+    });
+
     try {
         scene->receiveCommand(labelChange("x"));
     } catch (const std::exception &e) {
         QFAIL(qPrintable(QString("receiveCommand() threw: %1").arg(e.what())));
     }
-    QCOMPARE(scene->undoStack()->count(), count);
-    QVERIFY_THROWS_EXCEPTION(std::exception, scene->pushCommand(labelChange("y")));
-    QCOMPARE(scene->undoStack()->count(), count);
+    QCOMPARE(scene->undoStack()->count(), count + 1);
+    QCOMPARE(ic->label(), QStringLiteral("x"));
+    QCOMPARE(reports().size(), 0);
+
+    try {
+        scene->pushCommand(labelChange("y"));
+    } catch (const std::exception &e) {
+        QFAIL(qPrintable(QString("pushCommand() threw: %1").arg(e.what())));
+    }
+    QCOMPARE(scene->undoStack()->count(), count + 2);
+    QCOMPARE(ic->label(), QStringLiteral("y"));
     QVERIFY(scene->elements().contains(ic));
+}
+
+void TestCommands::testAnUndoThatDropsDoesNotReadAsSaved()
+{
+    // The file was saved at the state before the edit, so the stack is clean there. The edit is pushed while the file
+    // reads, then the file stops reading: the undo drops its command and moves the stack down to the clean state. The
+    // scene still holds the edit, so the stack must not read as saved
+    using namespace TestCommandsHelpers;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("sub.panda");
+    writeSwitchToLed(path);
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *ic = new IC();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{ic}, scene));
+    ic->loadFile(path, dir.path());
+    scene->undoStack()->setClean();
+
+    QByteArray oldData;
+    QDataStream stream(&oldData, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    ic->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    ic->setLabel("x");
+    scene->receiveCommand(new UpdateCommand({ic}, oldData, scene));
+    QVERIFY(!scene->undoStack()->isClean());
+
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    file.write("not a circuit");
+    file.close();
+    scene->icRegistry()->invalidate(path);
+
+    QVERIFY_THROWS_EXCEPTION(std::exception, scene->undo());
+    QCOMPARE(ic->label(), QStringLiteral("x"));
+    QVERIFY(!scene->undoStack()->isClean());
 }
 
 void TestCommands::testStepWithAFileGoneKeepsTheSceneWhole_data()

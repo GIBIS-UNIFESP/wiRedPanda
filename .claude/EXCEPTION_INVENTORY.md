@@ -148,7 +148,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/ICRegistry.cpp:372` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
 | `App/Scene/ICRegistry.cpp:435` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:432`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:443` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO: not reached, RegisterBlobCommand's redo stores bytes parsed before the push |
-| `App/Scene/Scene.cpp:713` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()`: UNDO and BUILD via `receiveCommand()`, MCP via `pushCommand()`, CHILD via `saveChildICBlob()` | UNDO, BUILD, MCP, CHILD | — | B: stays |
+| `App/Scene/Scene.cpp:720` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()`: UNDO and BUILD via `receiveCommand()`, MCP via `pushCommand()`, CHILD via `saveChildICBlob()` | UNDO, BUILD, MCP, CHILD | — | B: stays |
 | `App/Scene/Workspace.cpp:294` | `WorkSpace::save()`: a sub-circuit that does not read to embed, in a sub-circuit tab's save (`m_isInlineIC`) | CHILD, MCP | E | B: stays |
 | `App/Scene/Workspace.cpp:378` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/Scene/Workspace.cpp:402` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
@@ -195,11 +195,11 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/Commands.cpp:469` | `AddItemsCommand::redo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/Commands.cpp:493` | `DeleteItemsCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/Commands.cpp:673` | `UpdateCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
-| `App/Scene/Commands.cpp:690` | `UpdateCommand::redo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
-| `App/Scene/Commands.cpp:1149` | `MorphCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
-| `App/Scene/Commands.cpp:1491` | `ChangePortSizeCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
-| `App/Scene/Commands.cpp:1779` | `UpdateBlobCommand::redo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
-| `App/Scene/Commands.cpp:1801` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
+| `App/Scene/Commands.cpp:695` | `UpdateCommand::redo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
+| `App/Scene/Commands.cpp:1160` | `MorphCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
+| `App/Scene/Commands.cpp:1502` | `ChangePortSizeCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
+| `App/Scene/Commands.cpp:1797` | `UpdateBlobCommand::redo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
+| `App/Scene/Commands.cpp:1820` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/ICRegistry.cpp:152` | `ICRegistry::onFileChanged()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:155`) | Stays: rethrows to its `guardedSlot()` (WATCH) |
 | `App/Scene/ICRegistry.cpp:341` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:347`) | Stays: rethrows to the IC controller's guarded slots |
 | `App/Scene/ICRegistry.cpp:433` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:434`) | Stays: rolls back for its callers, `:152`, `:345` and the extraction |
@@ -274,8 +274,8 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/Scene/Scene.cpp:97` | `Scene::Scene()`: the Undo action's lambda (EB.5) | Stays |
 | `App/Scene/Scene.cpp:107` | `Scene::Scene()`: the Redo action's lambda (EB.5) | Stays |
 | `App/Scene/Scene.cpp:680` | `Scene::receiveCommand()`: every push of the interface (EB.13) | Stays |
-| `App/Scene/Scene.cpp:1072` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
-| `App/Scene/Scene.cpp:1515` | `Scene::dropEvent()`: the drop's handlers (EB.8) | Stays |
+| `App/Scene/Scene.cpp:1079` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
+| `App/Scene/Scene.cpp:1522` | `Scene::dropEvent()`: the drop's handlers (EB.8) | Stays |
 | `App/Scene/Workspace.cpp:778` | `WorkSpace::autosaveOnTimer()`: the first failure of a run (EB.7) | Stays |
 | `App/Simulation/Simulation.cpp:54` | `Simulation::Simulation()` | Stays |
 | `App/UI/ExportController.cpp:114` | `ExportController::exportArduinoDialog()` | Stays |

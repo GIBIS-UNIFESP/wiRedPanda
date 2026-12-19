@@ -233,6 +233,8 @@ class UpdateCommand : public ElementsCommand
 public:
     /**
      * \brief Constructs the command.
+     * \details The change is applied to \a elements before the command is pushed: the first redo() does not read the
+     * post-change state back, so a caller that pushes first records a change with no snapshot of it.
      * \param elements Elements whose properties changed.
      * \param oldData  Serialized state before the change.
      * \param scene    Target scene.
@@ -250,6 +252,9 @@ private:
     // --- Helpers ---
     /// Loads \a elements, this command's targets, from \a itemData.
     void loadData(const QList<GraphicElement *> &elements, QByteArray &itemData);
+
+    /// Selects \a elements, as loadData() does, without reading a snapshot.
+    static void selectElements(const QList<GraphicElement *> &elements);
 
     /// One wireless-capable element's channel-relevant state (mode + label), used to detect
     /// whether the old→new edit changes wireless routing (a genuine topology change).
@@ -278,6 +283,9 @@ private:
     /// states forever) — computing it around loadData() instead would miss the FIRST redo(),
     /// whose load is a no-op because the caller mutated the elements before pushing.
     bool m_wirelessTopologyChange = false;
+    /// The first redo() runs inside push(), after the caller changed the elements: they already hold m_newData, so it
+    /// does not read the snapshot, and a push cannot drop (a drop there would leave the change applied, with no step).
+    bool m_firstRedo = true;
 };
 
 /// A property of an element that a SetPropertyCommand sets, through the element's own setter.
@@ -735,4 +743,7 @@ private:
     QByteArray m_newBlob;
     QString m_blobName;
     QList<ConnectionInfo> m_connections;
+    /// The first redo() runs inside push(), after the caller loaded the targets with the new circuit: they already hold
+    /// it, so it does not read the snapshot, and a push cannot drop.
+    bool m_firstRedo = true;
 };
