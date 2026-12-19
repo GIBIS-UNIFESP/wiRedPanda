@@ -297,6 +297,7 @@ void WorkspaceManager::loadPandaFile(const QString &fileName)
         }
     }
 
+    auto *previousTab = m_currentTab;
     createNewTab();
     qCDebug(zero) << "Loading in editor.";
     try {
@@ -304,9 +305,15 @@ void WorkspaceManager::loadPandaFile(const QString &fileName)
     } catch (...) {
         // Drop the half-populated tab so we don't leak an empty workspace
         // into the tab bar. Clear the undo stack first so closeTab doesn't
-        // prompt the user to save the partial load.
+        // prompt the user to save the partial load. The tab the user was on
+        // is shown again, as closing the new tab may show another.
         m_currentTab->scene()->undoStack()->clear();
         closeTab(m_tabIndex);
+        if (previousTab) {
+            if (const int previousIndex = m_tab->indexOf(previousTab); previousIndex >= 0) {
+                m_tab->setCurrentIndex(previousIndex);
+            }
+        }
         throw;
     }
     // Tighten the scene rect to the loaded items immediately so subsequent
@@ -352,9 +359,13 @@ void WorkspaceManager::openICInTab(const QString &blobName, int icElementId, con
     try {
         m_currentTab->loadFromBlob(blob, parentWorkspace, icElementId, parentWorkspace->scene()->contextDir());
     } catch (...) {
-        // A blob that does not read leaves no half-loaded tab behind, as loadPandaFile() does
+        // A blob that does not read leaves no half-loaded tab behind, as loadPandaFile() does, and the parent the user
+        // was on is shown again: closing the new tab would otherwise show whichever tab Qt picks
         m_currentTab->scene()->undoStack()->clear();
         closeTab(m_tabIndex);
+        if (const int parentIndex = m_tab->indexOf(parentWorkspace); parentIndex >= 0) {
+            m_tab->setCurrentIndex(parentIndex);
+        }
         throw;
     }
     // Tighten the scene rect to the loaded items immediately so subsequent
