@@ -28,6 +28,10 @@ every commit of the item. Every status change gets a dated log line.
 | QC.9 | Qt 6.12.1 in place of 6.12.0 in CI, the releases, the documents and the dev container (the plan's §7 risk row, "6.12.1 is taken when it ships") | done | `2a70b1c4b5` | "build: use Qt 6.12.1" makes the move in all of them; the risk row's condition is met by it. |
 | QC.10 | The macOS floor: `CMAKE_OSX_DEPLOYMENT_TARGET` 14.4 set before `project()`, `LSMinimumSystemVersion` in `Info.plist.in`, the update checker offers no release below it (`macOsMeetsFloor()`), and the README's line names it (COMPLETE-1) | done | `e69973c7bd` | `TestUpdateChecker::testMacOsFloor` passes and fails when the floor is broken; the release notes name it. |
 | QC.11 | `vtool -show-build` on a macOS release build confirms the binary's minimum is 14.4 (COMPLETE-1) | blocked | | Needs a macOS build: the release workflow's macOS runner, or a local build on macOS 14.4 or later. |
+| QC.2f | The WebAssembly build (`wasm.yml`) on Qt 6.12.1 `wasm_multithread`, Emscripten 5.0.5 and zlib built under `EMSCRIPTEN` has not run on this configuration (COMPLETE-2) | blocked | | Needs the user's go-ahead to run it without publishing: a `workflow_dispatch` run, or a local build. A push to `wasm` publishes the site, so that branch is not pushed. |
+| QC.2g | The release build (`deploy.yml`, Qt 6.12.1 with `debug_info`) has not run on this branch (BUILD-1) | blocked | | Needs the user's go-ahead for a dispatched dry run. Its upload and Sentry steps run only on `release`. |
+| QC.2h | `fresh-deps.yml` on this branch's tip, its run ID recorded here (PLAN-2) | blocked | | Needs the user's go-ahead to dispatch it. QC.2a's fresh-distro run is not on this branch. |
+| QC.12 | The palette's and the copy-drag's `QDrag` pictures show no marker on macOS's Qt 6.12 (DRAG-3): each `QDrag` gets a 1x1 transparent pixmap, so the Cocoa backend draws no default one | blocked | | Needs a macOS run on Qt 6.12. |
 
 ## Log
 
@@ -57,6 +61,7 @@ every commit of the item. Every status change gets a dated log line.
   added naming the unit, and P2.98, the update checker's failed reply from a local server; the hashes above re-mapped.
 - 2026-10-31: QC.5 added and done: the rendering baseline measured at the plan's end, `97703ffb3`, after plan 1 took it
   (P1.40).
+- 2026-11-02: restacked onto P1.41, then P1.42, then the Qt floor's re-mapped hashes, and two ledger re-maps; each one re-mapped the hashes the ledger cites. No code changed.
 - 2026-12-10: Every branch rewritten (plan 1's ledger, 2026-12-10): this plan and its ledger named after the branch,
   `02b`, from the commit that made them; the rendering baseline's repeated rows gone; every hash cited re-mapped to
   its rewritten copy where one exists, and a citation with no copy kept as it was. No application or test code
@@ -67,3 +72,5 @@ every commit of the item. Every status change gets a dated log line.
 - 2026-12-19: QC.9 added, `done`: `2a70b1c4b5` moves CI, the releases, the documents and the dev container to 6.12.1.
 - 2026-12-19: rebased onto plan 2's rewritten branch and the Qt floor's; the hashes above re-mapped; no code changed.
 - 2026-12-19: QC.10 done (`e69973c7bd`), QC.11 added, `blocked`: the macOS floor is declared; the binary's minimum waits on a macOS build.
+- 2026-12-19: QC.2f, QC.2g, QC.2h and QC.12 added, `blocked`: their runs have not been made, and each needs the user's go-ahead (CI dispatches, and a macOS run).
+- 2026-12-19: QC.1's ghost for an IC is the IC the drop builds, at its size with its ports; an IC that does not load has no ghost, and its drop reports it.
