@@ -1219,3 +1219,41 @@ void TestICController::testUndoingAnICFileRemovalPutsTheFileBack()
     QVERIFY(QFileInfo::exists(filePath));
     QCOMPARE(f.tab.scene()->elements().size(), 1);
 }
+
+void TestICController::testAnICFileThatCannotComeBackFromTheTrashIsReportedOnUndo()
+{
+    // Another file took the removed file's name while it was in the trash: undo cannot take the removed file back, so it
+    // stays in the trash, where the command still records it, and the undo reports that
+    ICControllerFixture f;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    f.host.currentDirValue = QDir(dir.path());
+    const QString filePath = dir.filePath("dep.panda");
+
+    QFile icFile(filePath);
+    QVERIFY(icFile.open(QIODevice::WriteOnly));
+    icFile.write(minimalPandaBytes());
+    icFile.close();
+
+    auto *ic = new IC();
+    f.tab.scene()->addItem(ic);
+    ic->loadFile(filePath, dir.path());
+    auto *undoStack = f.tab.scene()->undoStack();
+    const int countBefore = undoStack->count();
+
+    ICController controller(f.host);
+    controller.removeICFile(QStringLiteral("dep.panda"));
+    const auto *command = dynamic_cast<const RemoveICFileCommand *>(undoStack->command(countBefore));
+    QVERIFY(command);
+    const QString pathInTrash = command->pathInTrash();
+    QVERIFY(QFileInfo::exists(pathInTrash));
+
+    QFile other(filePath);
+    QVERIFY(other.open(QIODevice::WriteOnly));
+    other.write(minimalPandaBytes());
+    other.close();
+
+    QVERIFY_THROWS_EXCEPTION(Pandaception, f.tab.scene()->undo());
+    QVERIFY(QFileInfo::exists(pathInTrash));
+    QCOMPARE(command->pathInTrash(), pathInTrash);
+}

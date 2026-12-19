@@ -83,6 +83,7 @@ private slots:
     void testRemoveICFileThrowsWhenTrashFails();
     void testRemoveICFileDeletesInstancesAndSaves();
     void testUndoingAnICFileRemovalPutsTheFileBack();
+    void testAnICFileThatCannotComeBackFromTheTrashIsReportedOnUndo();
 
     void testResolveUniqueBlobNameCollisionCancelled();
 };
