@@ -708,6 +708,36 @@ void TestWorkspaceUnit::testAutosaveThrowsWhenCommitFails()
 #endif
 }
 
+void TestWorkspaceUnit::testAFailedAutosaveKeepsThePreviousFileRecorded()
+{
+#ifdef Q_OS_WIN
+    QSKIP("RLIMIT_FSIZE (used to force a deferred QSaveFile write failure) has no Windows equivalent");
+#else
+    // The previous autosave is still on disk after a write that fails, so it must stay in the recovery list too
+    const auto previousList = Settings::autosaveFiles();
+    const auto restoreList = qScopeGuard([previousList] { Settings::setAutosaveFiles(previousList); });
+
+    WorkSpace workspace;
+    auto *gate = new And();
+    workspace.scene()->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{gate}, workspace.scene()));
+    workspace.autosave();
+    const QString autosavePath = workspace.m_autosaveFileName;
+    QVERIFY(QFile::exists(autosavePath));
+    QVERIFY(Settings::autosaveFiles().contains(autosavePath));
+
+    auto *second = new And();
+    workspace.scene()->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{second}, workspace.scene()));
+    {
+        TestUtils::ScopedTinyFsizeLimit tinyLimit;
+        QVERIFY_THROWS_EXCEPTION(std::exception, workspace.autosave());
+    }
+
+    QVERIFY2(QFile::exists(autosavePath), "The previous autosave must still be on disk");
+    QVERIFY2(Settings::autosaveFiles().contains(autosavePath),
+             "A failed write must not drop the previous autosave from the recovery list");
+#endif
+}
+
 void TestWorkspaceUnit::testAutosaveTimerReportsAFailureOnceAndTriesAgain()
 {
     // The debounce timer's slot, which Qt calls: an autosave that cannot be written is reported the first time and

@@ -720,11 +720,9 @@ void WorkSpace::autosave()
         m_autosaveFileName = path.absoluteFilePath(prefix + tag + ".panda");
     }
 
-    // Drop the previous registry entry before writing so we don't double-list it.
-    if (autosaves.contains(m_autosaveFileName)) {
-        autosaves.removeAll(m_autosaveFileName);
-        Settings::setAutosaveFiles(autosaves);
-    }
+    // Drop the previous registry entry before writing so we don't double-list it. The list is persisted only once the
+    // new file is committed: a write that fails leaves the previous file, still on disk, recorded for recovery.
+    autosaves.removeAll(m_autosaveFileName);
 
     qCDebug(three) << "Writing to autosave file.";
     // QSaveFile writes to a sibling temp file and atomically renames on commit,
