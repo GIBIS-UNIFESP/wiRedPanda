@@ -29,7 +29,7 @@ trip only reloads nodes), which each fix narrows by reading.
 | Path | Where control enters | Boundary? |
 |---|---|---|
 | CLI | `Main.cpp`'s command-line modes, inside its `try` (`Main.cpp:445`) | Yes |
-| OPEN-G | Opening a file through a `guardedSlot()`: the Open dialog (`WorkspaceManager::loadPandaFile`'s callers in `WorkspaceManager.cpp:433`), Reload (`:536`), the autosave restore (`loadAutosaveFiles()`, its own catch at `:626`) | Yes |
+| OPEN-G | Opening a file through a `guardedSlot()`: the Open dialog (`WorkspaceManager::loadPandaFile`'s callers in `WorkspaceManager.cpp:433`), Reload (`:539`, `:546`), the autosave restore (`loadAutosaveFiles()`, its own catch at `:652`) | Yes |
 | OPEN-Q | Opening a file from a frame Qt owns: the Examples menu's lambda (`MainWindow.cpp:262`), `openRecentFile()` (connected at `:1002`), `SceneUiBinder::loadFileRequested` (`:113`; a `.panda` file dropped on the scene, relayed at `SceneUiBinder.cpp:166` and `:170`), `ElementEditor::openSubcircuitFileRequested` (`:392`) and WebAssembly's file-content callback (`WorkspaceManager.cpp:422`). Since EB.6 each calls `WorkspaceManager::openPandaFile()` (`WorkspaceManager.cpp:334`), which runs `loadPandaFile()` inside `guardedSlot()` | Yes (EB.6) |
 | UNDO | A command's `undo()` or `redo()`: `QUndoStack::push()` runs the first `redo()`, and `QUndoStack::undo()` and `redo()` the others; QtGui is built without unwinding, so a throw ends the process on macOS (P2.16) even under a `guardedSlot()`. Since EB.5 the scene's Undo and Redo actions call `Scene::undo()` and `redo()` inside `guardedSlot()`, which throw what a dropped command kept once the stack has returned; since EB.13 a push through `Scene::receiveCommand()` reports it, and `pushCommand()` throws it; BeWavedDolphin's are connected straight to its stack (`BeWavedDolphin.cpp:112`, `:113`), which is sound: its one command, `SetCellsCommand`, sets cells and runs the sweep again (`BewavedDolphin::run()`, `WaveformSimulator::sweep()`), which saves, steps and restores the simulation's state and reaches no throw site (read 2026-10-30) | **No** |
 | TIMER | The autosave's debounce timer's `timeout` (`Workspace.cpp:80`). Since EB.7 it calls `WorkSpace::autosaveOnTimer()` (`:765`), which runs `autosave()` in a `catch` and reports the first failure of a run inside `guardedSlot()` | Yes (EB.7) |
@@ -235,8 +235,8 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/UI/ICController.cpp:484` | `ICController::makeSelfContained()` | Anything: the embedded list refreshed, rethrown (`:479`) | Stays: inside its `guardedSlot()` |
 | `App/UI/WorkspaceManager.cpp:305` | `WorkspaceManager::loadPandaFile()` | A load that fails: the half-loaded tab closed, rethrown (`:317`) | Stays: cleans up for its callers, OPEN-Q's guarded since EB.6 |
 | `App/UI/WorkspaceManager.cpp:361` | `WorkspaceManager::openICInTab()` | A blob that does not read: the tab closed, the parent shown again, rethrown (`:369`), added by EB.6 | Stays: cleans up for its callers, which are guarded (CHILD) |
-| `App/UI/WorkspaceManager.cpp:637` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
-| `App/UI/WorkspaceManager.cpp:735` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
+| `App/UI/WorkspaceManager.cpp:652` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
+| `App/UI/WorkspaceManager.cpp:750` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
 
 ## `guardedSlot()` uses
 

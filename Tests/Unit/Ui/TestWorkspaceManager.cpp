@@ -5,10 +5,12 @@
 
 #include <memory>
 
+#include <QApplication>
 #include <QFile>
 #include <QMainWindow>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -430,6 +432,52 @@ void TestWorkspaceManager::testReloadFileIsNoOpWithoutAnExistingFile()
     WorkspaceManagerFixture f; // no tab at all
     f.manager.reloadFile();
     QCOMPARE(f.tabWidget.count(), 0);
+}
+
+void TestWorkspaceManager::testReloadOfAFileThatNoLongerReadsKeepsTheCircuit()
+{
+    // A clean tab is reloaded without a prompt. Once the file on disk is broken, the circuit on screen is the only
+    // intact copy: the reload reports the failure and leaves the tab open with its circuit
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("reload.panda");
+    TestWorkspaceManagerTxHelpers::saveTxNodes(path, {"a", "b"});
+
+    WorkspaceManagerFixture f;
+    f.manager.loadPandaFile(path);
+    QCOMPARE(f.tabWidget.count(), 1);
+    QVERIFY(f.manager.currentTab()->scene()->undoStack()->isClean());
+    QCOMPARE(f.manager.currentTab()->scene()->elements().size(), 2);
+
+    {
+        QFile broken(path);
+        QVERIFY(broken.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        broken.write("corrupt");
+    }
+
+    const auto reports = [] {
+        QList<QMessageBox *> boxes;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (auto *box = qobject_cast<QMessageBox *>(widget); box && box->isVisible()) {
+                boxes.append(box);
+            }
+        }
+        return boxes;
+    };
+    const bool interactive = Application::interactiveMode;
+    Application::interactiveMode = true;
+    const auto restore = qScopeGuard([&] {
+        Application::interactiveMode = interactive;
+        for (auto *box : reports()) {
+            box->close();
+        }
+    });
+
+    f.manager.reloadFile();
+
+    QCOMPARE(reports().size(), 1);
+    QCOMPARE(f.tabWidget.count(), 1);
+    QCOMPARE(f.manager.currentTab()->scene()->elements().size(), 2);
 }
 
 void TestWorkspaceManager::testCloseFilesClosesEveryTab()

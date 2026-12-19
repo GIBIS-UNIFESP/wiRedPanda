@@ -56,7 +56,9 @@ public:
     // --- Headless operations (called by CLI batch mode, the MCP server, and tests) ---
 
     void createNewTab();
-    void loadPandaFile(const QString &fileName);
+    /// Loads \a fileName into a new tab, or shows the tab that already has it open. \a replacing is a tab being
+    /// replaced by a reload: the file is loaded even though that tab has it open, and that tab is left for the caller to close.
+    void loadPandaFile(const QString &fileName, WorkSpace *replacing = nullptr);
     /// Opens \a fileName where the user asked for it (a menu, a drop, a link): a file that does not open is reported
     /// there, inside the slot, and nothing is thrown back into Qt's frames.
     void openPandaFile(const QString &fileName);
