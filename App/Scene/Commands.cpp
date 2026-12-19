@@ -1727,7 +1727,7 @@ void RemoveICFileCommand::undo()
 void RemoveICFileCommand::forgetTrashRecord(const QString &pathInTrash)
 {
     // freedesktop.org's trash keeps each file under files/ and a record of where it came from under info/; Windows'
-    // recycle bin and macOS's trash keep theirs where taking the file back cannot reach
+    // recycle bin and macOS's trash leave their record behind, which this does not remove
     const QFileInfo inTrash(pathInTrash);
     QDir trash = inTrash.dir();
     if ((trash.dirName() != QLatin1String("files")) || !trash.cdUp()) {
