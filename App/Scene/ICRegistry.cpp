@@ -236,7 +236,23 @@ void ICRegistry::renameBlob(const QString &oldName, const QString &newName)
         return;
     }
 
-    m_blobs[newName] = m_blobs.take(oldName);
+    // Every rewrite is made into a copy first, and the registry takes the copy only once all of them are made, so a
+    // throw part way through leaves the registry as it was
+    QMap<QString, QByteArray> renamed = m_blobs;
+    renamed[newName] = renamed.take(oldName);
+
+    // Update embedded IC references inside other blobs' metadata so that parent
+    // blobs that contain the renamed blob as a nested dependency stay consistent.
+    for (auto it = renamed.begin(); it != renamed.end(); ++it) {
+        try {
+            renameBlobReference(it.value(), oldName, newName);
+        } catch (const std::exception &e) {
+            // A blob that does not read cannot name the renamed blob in a form to rewrite: it stays as it is. Refusing
+            // it would throw out of a rename the user made on another IC, through the undo stack.
+            qCWarning(zero) << "renameBlob: blob" << it.key() << "left as it is, it does not read:" << e.what();
+        }
+    }
+    m_blobs = std::move(renamed);
 
     // Update all IC instances on the scene referencing the old name
     for (auto *elm : m_scene->elements()) {
@@ -244,12 +260,6 @@ void ICRegistry::renameBlob(const QString &oldName, const QString &newName)
             auto *ic = static_cast<IC *>(elm);
             ic->setBlobName(newName);
         }
-    }
-
-    // Update embedded IC references inside other blobs' metadata so that parent
-    // blobs that contain the renamed blob as a nested dependency stay consistent.
-    for (auto it = m_blobs.begin(); it != m_blobs.end(); ++it) {
-        renameBlobReference(it.value(), oldName, newName);
     }
 
     emit blobRenamed(oldName, newName);

@@ -182,6 +182,7 @@ private slots:
 
     void testRenameBlobSameNameNoOp();
     void testRenameBlobCollisionRejected();
+    void testRenameBlobCompletesNextToAnUnreadableBlob();
     void testRenameBlobNonExistentNoOp();
     void testRemoveBlobNonExistent();
     void testInitEmbeddedICMissingBlob();
