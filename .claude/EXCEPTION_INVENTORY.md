@@ -221,6 +221,7 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/Scene/ICRegistry.cpp:152` | `ICRegistry::onFileChanged()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:155`) | Stays: rethrows to its `guardedSlot()` (WATCH) |
 | `App/Scene/ICRegistry.cpp:341` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:337`) | Stays: rethrows to the IC controller's guarded slots |
 | `App/Scene/ICRegistry.cpp:433` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:424`) | Stays: rolls back for its callers, `:152`, `:335` and the extraction |
+| `App/Scene/SceneDropHandler.cpp:103` | `SceneDropHandler::previewPicture()` | An IC that does not load for the drag's ghost: no ghost, refused for the drag (the drop reports it where it lands) | Stays: a refusal; the drop reports the failure |
 | `App/Scene/Workspace.cpp:772` | `WorkSpace::autosaveOnTimer()` | An autosave that fails: reported the first time of a run, inside `guardedSlot()` (`:778`), logged after (EB.7) | Stays |
 | `App/Scene/Workspace.cpp:885` | `WorkSpace::saveChildICBlob()` | A target that does not reload: rolled back, the blob put back, rethrown (`:888`) | Stays: since EB.6 the child tab's `WorkSpace::save()` calls it directly (`:325`), its callers guarded, instead of through `icBlobSaved` |
 | `App/UI/ICController.cpp:67` | `ICController::runAsOneStep()` | A throw part way through the edits: those applied pushed as one step, rethrown (`:70`) | Stays: rethrows to the IC controller's guarded slots |
@@ -269,9 +270,9 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/Scene/ICRegistry.cpp:104` | `ICRegistry::onFileChanged()` | Stays |
 | `App/Scene/Scene.cpp:97` | `Scene::Scene()`: the Undo action's lambda (EB.5) | Stays |
 | `App/Scene/Scene.cpp:107` | `Scene::Scene()`: the Redo action's lambda (EB.5) | Stays |
-| `App/Scene/Scene.cpp:669` | `Scene::receiveCommand()`: every push of the interface (EB.13) | Stays |
-| `App/Scene/Scene.cpp:1050` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
-| `App/Scene/Scene.cpp:1482` | `Scene::dropEvent()`: the drop's handlers (EB.8) | Stays |
+| `App/Scene/Scene.cpp:680` | `Scene::receiveCommand()`: every push of the interface (EB.13) | Stays |
+| `App/Scene/Scene.cpp:1062` | `Scene::contextMenu()`: the canvas menu's Paste (EB.6) | Stays |
+| `App/Scene/Scene.cpp:1505` | `Scene::dropEvent()`: the drop's handlers (EB.8) | Stays |
 | `App/Scene/Workspace.cpp:778` | `WorkSpace::autosaveOnTimer()`: the first failure of a run (EB.7) | Stays |
 | `App/Simulation/Simulation.cpp:54` | `Simulation::Simulation()` | Stays |
 | `App/UI/ExportController.cpp:114` | `ExportController::exportArduinoDialog()` | Stays |
