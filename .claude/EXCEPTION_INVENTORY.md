@@ -28,7 +28,7 @@ trip only reloads nodes), which each fix narrows by reading.
 
 | Path | Where control enters | Boundary? |
 |---|---|---|
-| CLI | `Main.cpp`'s command-line modes, inside its `try` (`Main.cpp:443`) | Yes |
+| CLI | `Main.cpp`'s command-line modes, inside its `try` (`Main.cpp:445`) | Yes |
 | OPEN-G | Opening a file through a `guardedSlot()`: the Open dialog (`WorkspaceManager::loadPandaFile`'s callers in `WorkspaceManager.cpp:422`), Reload (`:525`), the autosave restore (`loadAutosaveFiles()`, its own catch at `:626`) | Yes |
 | OPEN-Q | Opening a file from a frame Qt owns: the Examples menu's lambda (`MainWindow.cpp:262`), `openRecentFile()` (connected at `:1002`), `SceneUiBinder::loadFileRequested` (`:113`; a `.panda` file dropped on the scene, relayed at `SceneUiBinder.cpp:166` and `:170`), `ElementEditor::openSubcircuitFileRequested` (`:392`) and WebAssembly's file-content callback (`WorkspaceManager.cpp:411`). Since EB.6 each calls `WorkspaceManager::openPandaFile()` (`WorkspaceManager.cpp:327`), which runs `loadPandaFile()` inside `guardedSlot()` | Yes (EB.6) |
 | UNDO | A command's `undo()` or `redo()`: `QUndoStack::push()` runs the first `redo()`, and `QUndoStack::undo()` and `redo()` the others; QtGui is built without unwinding, so a throw ends the process on macOS (P2.16) even under a `guardedSlot()`. Since EB.5 the scene's Undo and Redo actions call `Scene::undo()` and `redo()` inside `guardedSlot()`, which throw what a dropped command kept once the stack has returned; since EB.13 a push through `Scene::receiveCommand()` reports it, and `pushCommand()` throws it; BeWavedDolphin's are connected straight to its stack (`BeWavedDolphin.cpp:112`, `:113`), which is sound: its one command, `SetCellsCommand`, sets cells and runs the sweep again (`BewavedDolphin::run()`, `WaveformSimulator::sweep()`), which saves, steps and restores the simulation's state and reaches no throw site (read 2026-10-30) | **No** |
@@ -208,7 +208,7 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/Core/DragDropPayload.cpp:43` | `readDragDropPayload(const QMimeData *)` | A payload that does not read: no payload, the drag refused (EB.8) | Stays |
 | `App/Element/ICLoader.cpp:544` | `ICLoader::renderPreview()` | A definition that no longer loads: no preview | Stays: a fallback |
 | `App/IO/Serialization.cpp:938` | `Serialization::copyPandaFile()` | A copied file whose preamble does not read: its sub-circuits not followed | Stays: a fallback |
-| `App/Main.cpp:443` | `main()` | Any `std::exception` from the command-line modes: a message box or stderr | Stays: CLI's boundary |
+| `App/Main.cpp:445` | `main()` | Any `std::exception` from the command-line modes: a message box or stderr | Stays: CLI's boundary |
 | `App/Scene/ClipboardManager.cpp:140` | `ClipboardManager::paste()` | A blob registry that does not read: pasted without it | Stays: a fallback; the items' own read refuses the paste when they need a missing blob |
 | `App/Scene/ClipboardManager.cpp:144` | `ClipboardManager::paste()` | The legacy registry, as `:140` | Stays, as `:140` |
 | `App/Scene/Commands.cpp:469` | `AddItemsCommand::redo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |

@@ -89,6 +89,13 @@ public:
      */
     void loadPandaFile(const QString &fileName);
 
+    /**
+     * \brief Opens a .panda file the way the menus and drops do: a file that does not load is reported, and the window
+     *        stays open.
+     * \param fileName Absolute path to the .panda file.
+     */
+    void openPandaFile(const QString &fileName);
+
     /// Opens an embedded IC blob for editing in a new tab.
     void openICInTab(const QString &blobName, int icElementId, const QByteArray &blob);
 

@@ -512,6 +512,25 @@ void TestMainWindowGui::testOpeningAFileThatDoesNotReadFromEachEntryReportsIt()
         file.write("not a circuit");
     }
 
+    // Each entry reports the file once, in a visible message box, while the application is interactive
+    const bool interactive = Application::interactiveMode;
+    Application::interactiveMode = true;
+    const auto reports = [] {
+        QList<QMessageBox *> boxes;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (auto *box = qobject_cast<QMessageBox *>(widget); box && box->isVisible()) {
+                boxes.append(box);
+            }
+        }
+        return boxes;
+    };
+    const auto restore = qScopeGuard([&] {
+        Application::interactiveMode = interactive;
+        for (auto *box : reports()) {
+            box->close();
+        }
+    });
+
     const auto opens = [&](const char *entry, const std::function<void()> &open) {
         try {
             open();
@@ -519,6 +538,10 @@ void TestMainWindowGui::testOpeningAFileThatDoesNotReadFromEachEntryReportsIt()
             QFAIL(qPrintable(QString("opening from %1 threw: %2").arg(entry, e.what())));
         }
         QVERIFY2(tabs->count() == tabCount, entry);
+        QVERIFY2(reports().size() == 1, entry);
+        for (auto *box : reports()) {
+            box->close();
+        }
     };
 
     auto *recent = window->m_ui->menuRecentFiles->actions().constFirst();
@@ -526,6 +549,7 @@ void TestMainWindowGui::testOpeningAFileThatDoesNotReadFromEachEntryReportsIt()
     opens("Recent Files", [recent] { recent->trigger(); });
     opens("a file dropped on the scene", [&] { emit window->m_binder->loadFileRequested(broken); });
     opens("the element editor", [&] { emit window->m_ui->elementEditor->openSubcircuitFileRequested(broken); });
+    opens("the start-up file", [&] { window->openPandaFile(broken); });
     for (auto *example : window->m_ui->menuExamples->actions()) {
         if (!example->data().toString().isEmpty()) {
             example->setData(broken);

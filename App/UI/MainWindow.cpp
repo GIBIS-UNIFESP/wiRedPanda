@@ -1636,3 +1636,8 @@ void MainWindow::clickTarget(const QString &id)
         conn3->updatePath();
     }
 }
+
+void MainWindow::openPandaFile(const QString &fileName)
+{
+    m_workspaceManager->openPandaFile(fileName);
+}
