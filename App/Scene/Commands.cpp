@@ -1599,10 +1599,10 @@ QList<UpdateBlobCommand::ConnectionInfo> UpdateBlobCommand::captureConnections(c
 
 // --- RegisterBlobCommand ---
 
-RegisterBlobCommand::RegisterBlobCommand(const QString &blobName, const QByteArray &data, Scene *scene, QUndoCommand *parent)
+RegisterBlobCommand::RegisterBlobCommand(const QString &blobName, const QByteArray &selfContainedData, Scene *scene, QUndoCommand *parent)
     : QUndoCommand(parent)
     , m_blobName(blobName)
-    , m_data(data)
+    , m_data(selfContainedData)
     , m_scene(scene)
 {
     setText(tr("Register blob \"%1\"").arg(blobName));
@@ -1616,7 +1616,8 @@ RegisterBlobCommand::RegisterBlobCommand(const QString &blobName, const QByteArr
 
 void RegisterBlobCommand::redo()
 {
-    m_scene->icRegistry()->registerBlob(m_blobName, m_data);
+    // The bytes were made self-contained before the command was built, so storing them reads nothing and cannot throw
+    m_scene->icRegistry()->setBlob(m_blobName, m_data);
 }
 
 void RegisterBlobCommand::undo()

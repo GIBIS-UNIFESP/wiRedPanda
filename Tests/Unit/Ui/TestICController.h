@@ -64,6 +64,7 @@ private slots:
     void testAddEmbeddedICFromFileWarnsWhenFileUnreadable();
     void testAddEmbeddedICFromFileSucceeds();
     void testAddEmbeddedICFromFileBlobNameCollisionCancelled();
+    void testAddEmbeddedICFromFileRefusesAFileThatDoesNotRead();
 
     void testRemoveEmbeddedICNoOpWithNoCurrentTab();
     void testRemoveEmbeddedICSucceeds();

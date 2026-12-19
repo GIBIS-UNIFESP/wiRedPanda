@@ -6,16 +6,19 @@
 #include <functional>
 #include <memory>
 
+#include <QApplication>
 #include <QDir>
 #include <QFile>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QUndoStack>
 
+#include "App/Core/Application.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/IC.h"
 #include "App/Scene/ICRegistry.h"
@@ -802,6 +805,48 @@ void TestICController::testAddEmbeddedICFromFileSucceeds()
     controller.addEmbeddedICFromFile();
 
     QVERIFY(f.tab.scene()->icRegistry()->hasBlob(QStringLiteral("newblob")));
+}
+
+void TestICController::testAddEmbeddedICFromFileRefusesAFileThatDoesNotRead()
+{
+    ICControllerFixture f;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    // An empty file is not a .panda stream: it must be refused before a command is pushed, reported, and left out
+    QFile srcFile(dir.filePath("junk.panda"));
+    QVERIFY(srcFile.open(QIODevice::WriteOnly));
+    srcFile.close();
+
+    ICController controller(f.host);
+    ScopedFileDialogStub dialogStub;
+    dialogStub.stub.openResult = dir.filePath("junk.panda");
+
+    const bool interactive = Application::interactiveMode;
+    Application::interactiveMode = true;
+    const auto reports = [] {
+        QList<QMessageBox *> boxes;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (auto *box = qobject_cast<QMessageBox *>(widget); box && box->isVisible()) {
+                boxes.append(box);
+            }
+        }
+        return boxes;
+    };
+    const auto restore = qScopeGuard([&] {
+        Application::interactiveMode = interactive;
+        for (auto *box : reports()) {
+            box->close();
+        }
+    });
+
+    auto *undo = f.tab.scene()->undoStack();
+    const int before = undo->count();
+
+    controller.addEmbeddedICFromFile();
+
+    QCOMPARE(reports().size(), 1);
+    QCOMPARE(undo->count(), before);
+    QVERIFY(!f.tab.scene()->icRegistry()->hasBlob(QStringLiteral("junk")));
 }
 
 void TestICController::testAddEmbeddedICFromFileBlobNameCollisionCancelled()

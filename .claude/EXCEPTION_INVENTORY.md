@@ -168,7 +168,7 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/UI/ICController.cpp:168` | `ICController::removeICFile()`: a file the trash refuses; its one caller is the trash button's lambda inside `guardedSlot()` (`MainWindow.cpp:427`) | boundaries only | E | B: stays |
 | `App/UI/ICController.cpp:278` | `ICController::embedSelectedIC()`: rethrow (catch at `:269`) | boundaries only | — | B: stays |
 | `App/UI/ICController.cpp:337` | `ICController::extractSelectedIC()`: rethrow (catch at `:328`) | boundaries only | — | B: stays |
-| `App/UI/ICController.cpp:484` | `ICController::makeSelfContained()`: rethrow (catch at `:475`) | boundaries only | — | B: stays |
+| `App/UI/ICController.cpp:486` | `ICController::makeSelfContained()`: rethrow (catch at `:477`) | boundaries only | — | B: stays |
 | `App/UI/WorkspaceManager.cpp:310` | `WorkspaceManager::loadPandaFile()`: rethrow (catch at `:304`) | MCP, OPEN-Q | — | Q: OPEN-Q (EB.6) |
 | `App/UI/WorkspaceManager.cpp:358` | `WorkspaceManager::openICInTab()`: rethrow (catch at `:354`), added by EB.6; its callers are guarded (CHILD) | boundaries only | — | B: stays |
 | `App/Wiring/ConnectionSerializer.cpp:40` | `ConnectionSerializer::load()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
@@ -217,8 +217,8 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/Scene/Commands.cpp:690` | `UpdateCommand::redo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/Commands.cpp:1149` | `MorphCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/Commands.cpp:1491` | `ChangePortSizeCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
-| `App/Scene/Commands.cpp:1778` | `UpdateBlobCommand::redo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
-| `App/Scene/Commands.cpp:1800` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
+| `App/Scene/Commands.cpp:1779` | `UpdateBlobCommand::redo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
+| `App/Scene/Commands.cpp:1801` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/ICRegistry.cpp:152` | `ICRegistry::onFileChanged()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:155`) | Stays: rethrows to its `guardedSlot()` (WATCH) |
 | `App/Scene/ICRegistry.cpp:341` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:337`) | Stays: rethrows to the IC controller's guarded slots |
 | `App/Scene/ICRegistry.cpp:433` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:424`) | Stays: rolls back for its callers, `:152`, `:335` and the extraction |
@@ -228,7 +228,7 @@ trip only reloads nodes), which each fix narrows by reading.
 | `App/UI/ICController.cpp:67` | `ICController::runAsOneStep()` | A throw part way through the edits: those applied pushed as one step, rethrown (`:70`) | Stays: rethrows to the IC controller's guarded slots |
 | `App/UI/ICController.cpp:276` | `ICController::embedSelectedIC()` | Anything: the palette refreshed, rethrown (`:271`) | Stays: inside its `guardedSlot()` |
 | `App/UI/ICController.cpp:335` | `ICController::extractSelectedIC()` | Anything: the palette refreshed, rethrown (`:330`) | Stays: inside its `guardedSlot()` |
-| `App/UI/ICController.cpp:482` | `ICController::makeSelfContained()` | Anything: the embedded list refreshed, rethrown (`:477`) | Stays: inside its `guardedSlot()` |
+| `App/UI/ICController.cpp:484` | `ICController::makeSelfContained()` | Anything: the embedded list refreshed, rethrown (`:479`) | Stays: inside its `guardedSlot()` |
 | `App/UI/WorkspaceManager.cpp:304` | `WorkspaceManager::loadPandaFile()` | A load that fails: the half-loaded tab closed, rethrown (`:310`) | Stays: cleans up for its callers, OPEN-Q's guarded since EB.6 |
 | `App/UI/WorkspaceManager.cpp:354` | `WorkspaceManager::openICInTab()` | A blob that does not read: the tab closed, rethrown (`:358`), added by EB.6 | Stays: cleans up for its callers, which are guarded (CHILD) |
 | `App/UI/WorkspaceManager.cpp:626` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
@@ -285,10 +285,10 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/UI/ICController.cpp:228` | `ICController::embedSelectedIC()` | Stays |
 | `App/UI/ICController.cpp:290` | `ICController::extractSelectedIC()` | Stays |
 | `App/UI/ICController.cpp:349` | `ICController::embedICByFile()` | Stays |
-| `App/UI/ICController.cpp:388` | `ICController::extractICByBlobName()` | Stays |
-| `App/UI/ICController.cpp:426` | `ICController::makeSelfContained()` | Stays |
-| `App/UI/ICController.cpp:501` | `ICController::addEmbeddedICFromFile()` | Stays |
-| `App/UI/ICController.cpp:532` | `ICController::removeEmbeddedIC()` | Stays |
+| `App/UI/ICController.cpp:390` | `ICController::extractICByBlobName()` | Stays |
+| `App/UI/ICController.cpp:428` | `ICController::makeSelfContained()` | Stays |
+| `App/UI/ICController.cpp:503` | `ICController::addEmbeddedICFromFile()` | Stays |
+| `App/UI/ICController.cpp:536` | `ICController::removeEmbeddedIC()` | Stays |
 | `App/UI/MainWindow.cpp:111` | `MainWindow::MainWindow()`: the scene's request to open a sub-circuit (EB.6) | Stays |
 | `App/UI/MainWindow.cpp:386` | `MainWindow::setupConnections()`: the element editor's Edit Sub-circuit (EB.6) | Stays |
 | `App/UI/MainWindow.cpp:419` | `MainWindow::setupConnections()`: the palette's add (EB.6) | Stays |

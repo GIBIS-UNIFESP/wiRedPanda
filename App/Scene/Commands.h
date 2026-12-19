@@ -573,13 +573,17 @@ private:
  *
  * \details Used with beginMacro/endMacro to pair blob registration with
  * AddItemsCommand when creating new embedded ICs.
+ *
+ * \details \a data must already be self-contained (ICRegistry::selfContainedBlob()), and the caller makes it so before
+ * the command is built: that is where a file that does not read is refused, before anything is pushed. redo() then
+ * stores the bytes as they are, so it cannot throw, and a later redo never re-reads the disk.
  */
 class RegisterBlobCommand : public QUndoCommand
 {
     Q_DECLARE_TR_FUNCTIONS(RegisterBlobCommand)
 
 public:
-    RegisterBlobCommand(const QString &blobName, const QByteArray &data, Scene *scene, QUndoCommand *parent = nullptr);
+    RegisterBlobCommand(const QString &blobName, const QByteArray &selfContainedData, Scene *scene, QUndoCommand *parent = nullptr);
 
     void redo() override;
     void undo() override;

@@ -212,7 +212,8 @@ void applyRandomCommands(WorkSpace &workspace, FuzzedDataProvider &fdp, const QS
                 break;
             }
             case 7: { // RegisterBlobCommand
-                scene->receiveCommand(new RegisterBlobCommand(registry->uniqueBlobName("fuzz_blob"), g_icBlob, scene));
+                const QString blobName = registry->uniqueBlobName("fuzz_blob");
+                scene->receiveCommand(new RegisterBlobCommand(blobName, registry->selfContainedBlob(blobName, g_icBlob), scene));
                 break;
             }
             case 8: { // RemoveBlobCommand, as the palette removes an embedded IC: with every IC using it, in one macro
