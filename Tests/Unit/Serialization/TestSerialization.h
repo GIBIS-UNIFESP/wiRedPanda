@@ -163,6 +163,7 @@ private slots:
     void testDeserializeTruncatedTypeTagThrows();
     void testDeserializeTruncatedElementTypeThrows();
     void testDeserializeUnknownElementTypeThrows();
+    void testDeserializeWideElementTypeIsRefusedAsStored();
     void testDeserializeTruncatedOldFormatElementLoadThrows();
 
     // loadDolphinFileName()'s pre-3.2 "none" sentinel normalization

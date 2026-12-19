@@ -2539,6 +2539,31 @@ void TestSerialization::testDeserializeUnknownElementTypeThrows()
     QCOMPARE(message, QString("Unknown element type 9999 at position 12"));
 }
 
+void TestSerialization::testDeserializeWideElementTypeIsRefusedAsStored()
+{
+    // A stored type wider than the enum is refused as stored: cast to an ElementType first, 0x1'0000'0005 wraps onto And
+    // (5), which this build creates, and 0xFFFFFFFF onto a value no ElementType holds
+    for (const quint64 stored : {0x1'0000'0005ULL, 0xFFFF'FFFFULL}) {
+        QByteArray data;
+        QDataStream writeStream(&data, QIODevice::WriteOnly);
+        writeStream.setVersion(QDataStream::Qt_5_12);
+        writeStream << static_cast<int>(GraphicElement::Type) << stored;
+
+        QHash<quint64, Port *> portMap;
+        SerializationContext context{portMap, FormatRev::current, SerializationPurpose::PortableFile};
+        QDataStream readStream(data);
+        readStream.setVersion(QDataStream::Qt_5_12);
+
+        QString message;
+        try {
+            Serialization::deserialize(readStream, context);
+        } catch (const Pandaception &e) {
+            message = e.englishMessage();
+        }
+        QCOMPARE(message, QStringLiteral("Unknown element type %1 at position 12").arg(stored));
+    }
+}
+
 void TestSerialization::testDeserializeTruncatedOldFormatElementLoadThrows()
 {
     // Unlike the modern (4.1+) format's readRecord(), which explicitly checks-and-throws
