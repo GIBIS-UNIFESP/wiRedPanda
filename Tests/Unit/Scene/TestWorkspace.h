@@ -48,5 +48,6 @@ private slots:
     void testAutosaveRemovesPreviousFileWhenProjectDirChanges();
     void testAutosaveThrowsWhenFileCannotBeOpened();
     void testAutosaveThrowsWhenCommitFails();
+    void testAFailedAutosaveKeepsThePreviousFileRecorded();
     void testAutosaveTimerReportsAFailureOnceAndTriesAgain();
 };
