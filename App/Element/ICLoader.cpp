@@ -540,7 +540,9 @@ void ICLoader::renderPreview(IC &ic)
         context.blobRegistry = blobRegistry.isEmpty() ? nullptr : &blobRegistry;
         QDataStream elementsStream(&preamble.remainingPayload, QIODevice::ReadOnly);
         elementsStream.setVersion(QDataStream::Qt_5_12);
-        items = Serialization::deserialize(elementsStream, context);
+        // Nested loads fall back on a picture or file that is gone, as a snapshot restore's do, so one deep in the circuit
+        // does not cost the whole preview
+        withCarriedFiles({}, true, [&] { items = Serialization::deserialize(elementsStream, context); });
     } catch (const Pandaception &) {
         // The definition no longer loads (its file changed or went missing): no preview
         return;

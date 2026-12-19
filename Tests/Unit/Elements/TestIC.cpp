@@ -390,6 +390,37 @@ void TestICUnit::testAPreviewShowsTheDefaultForAPictureThatIsGone()
     QVERIFY2(!ic.preview().isNull(), "a picture that is gone left the IC without a preview");
 }
 
+void TestICUnit::testAPreviewShowsTheDefaultForAPictureOneICDeeperThatIsGone()
+{
+    // The same, one sub-circuit down: the previewed circuit holds an IC whose picture is gone. The preview's read of that
+    // nested IC falls back to the default, as a nested load does on a snapshot restore, instead of leaving no preview
+    QTemporaryDir subDir;
+    QVERIFY(subDir.isValid());
+    const QString png = subDir.filePath("custom.png");
+    QImage red(64, 64, QImage::Format_ARGB32);
+    red.fill(Qt::red);
+    QVERIFY(red.save(png));
+
+    WorkSpace innerWorkspace;
+    auto *gate = new And;
+    innerWorkspace.scene()->addItem(gate);
+    gate->setAppearance(false, png);
+    const QString innerPath = subDir.filePath("pictured.panda");
+    QCOMPARE(innerWorkspace.save(innerPath), WorkSpace::SaveOutcome::Saved);
+
+    WorkSpace middleWorkspace;
+    auto *nested = new IC;
+    middleWorkspace.scene()->addItem(nested);
+    nested->loadFile(innerPath, subDir.path());
+    const QString middlePath = subDir.filePath("middle.panda");
+    QCOMPARE(middleWorkspace.save(middlePath), WorkSpace::SaveOutcome::Saved);
+
+    IC ic;
+    ic.loadFile(middlePath, subDir.path());
+    QVERIFY(QFile::remove(png));
+    QVERIFY2(!ic.preview().isNull(), "a picture one IC deeper that is gone left the IC without a preview");
+}
+
 void TestICUnit::testAPreviewRendersOnlyWhenShown()
 {
     // A preview is rendered when the popup first shows it, never by a load: an IC nested in another's circuit is never
