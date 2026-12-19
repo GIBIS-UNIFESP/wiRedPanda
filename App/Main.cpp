@@ -438,7 +438,9 @@ int main(int argc, char *argv[])
         window->show();
 
         if (!inputFile.isEmpty()) {
-            window->loadPandaFile(inputFile);
+            // Opened as the menus open a file: a file that does not load is reported, and the window stays up for the
+            // user, rather than throwing out of main() before the event loop starts
+            window->openPandaFile(inputFile);
         }
     } catch (const std::exception &e) {
         if (Application::interactiveMode) {
