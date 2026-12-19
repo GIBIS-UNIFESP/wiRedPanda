@@ -80,7 +80,9 @@ public:
      * instead). Shows no dialogs and never recurses; a read-only/unwritable target is
      * reported via the return value rather than retried in place, regardless of
      * Application::interactiveMode -- callers decide how to react to that themselves.
-     * Throws PANDACEPTION only on a genuine, non-read-only I/O error.
+     * Throws PANDACEPTION when the file cannot be written, when a sub-circuit does not read to embed, or, for a
+     * sub-circuit tab, when its parent cannot take the blob (its IC is gone, or the blob does not load there). It warns,
+     * without saving, for a newer-version file in interactive mode.
      */
     SaveOutcome save(const QString &fileName);
     /// Saves the current circuit to \a stream.

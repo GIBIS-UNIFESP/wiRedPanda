@@ -268,8 +268,8 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
 
     if (m_isInlineIC) {
         if (!m_parentWorkspace) {
-            qCWarning(zero) << "Inline IC tab: parent workspace was closed. Save is a no-op.";
-            return SaveOutcome::Saved;
+            // The circuit has nowhere to go: the save fails and the tab stays unsaved, rather than reporting success
+            throw PANDACEPTION("Cannot save: the parent circuit of this sub-circuit was closed.");
         }
 
         // Inline-IC tabs serialize to a blob and hand it to the parent tab instead of writing to disk.
@@ -850,12 +850,14 @@ void WorkSpace::saveChildICBlob(int icElementId, const QByteArray &blob)
 {
     auto *item = m_scene.itemById(icElementId);
     if (!item) {
-        return; // Orphaned child tab — IC was deleted or undone
+        // Orphaned child tab — IC was deleted or undone. The blob has no IC to go to, so the save fails rather than
+        // reporting the circuit saved
+        throw PANDACEPTION("Cannot save: the sub-circuit's IC is no longer in its parent circuit.");
     }
 
     auto *elm = dynamic_cast<GraphicElement *>(item);
     if (!elm || !elm->isEmbedded()) {
-        return;
+        throw PANDACEPTION("Cannot save: the sub-circuit's IC is no longer embedded in its parent circuit.");
     }
 
     const QString targetBlobName = elm->blobName();
