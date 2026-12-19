@@ -6,8 +6,8 @@ Status is given per tip. "Live" means the defect is present on that tip.
 
 ## Summary
 
-- 14 open findings, listed in the Dispositions table.
-- Rulings needed from the user: DRAG-2, COMPLETE-1, PLAN-1, TESTS-1.
+- 13 open findings, listed in the Dispositions table.
+- Rulings needed from the user: DRAG-2, TESTS-1.
 - Items that this checkout cannot close (runs on other platforms or workflows) are listed at the end.
 
 ## Dispositions
@@ -27,8 +27,7 @@ Status values: **live** (present on the tip(s) given, fix planned); **needs-run*
 | DRAG-3 | live (both); needs-run (macOS, Qt 6.12) | 1x1 transparent `QDrag` pixmap; the macOS marker check needs a run. |
 | BUILD-1 | live (both); needs-run | Ledger rows for the WebAssembly and release runs; release dry run via `workflow_dispatch`. |
 | PLAN-2 | live (both); needs-run | `fresh-deps.yml` run on `02b` recorded in QC.2a; blocked rows for WebAssembly and release. |
-| COMPLETE-1 | live (both); needs-ruling | User's decision on the macOS floor; `vtool -show-build` on a macOS build to confirm the binary's minimum. |
-| PLAN-1 | live (both); needs-ruling | Choose (a) amend `PLAN_rules.md` §1, or (b) reword ledger lines 12 and 51. |
+| COMPLETE-1 | needs-run | `vtool -show-build` on a macOS build to confirm the binary's minimum (QC.11). |
 | TESTS-1 | live (both); needs-ruling; needs-run | Comment and P2.59 row say what the ratio misses; a deterministic walk check, broken once. |
 
 ### Order of work
@@ -36,7 +35,7 @@ Status values: **live** (present on the tip(s) given, fix planned); **needs-run*
 1. Hash pass over the stack (HIST-1, HIST-2, PLAN-5): map each change-naming citation to its on-branch copy, keep the validation citations, and correct the 2026-12-10 log line.
 2. Log and commit messages: PLAN-8 (the dated 2026-11-02 line); HIST-4 and PLAN-9 (reword `66b440b917`'s message, rebasing `05-semantics` from it).
 3. Runs, each recorded in a ledger row that stays blocked until run: COMPLETE-2, BUILD-1, PLAN-2, DRAG-3. Do not push to `wasm`.
-4. Rulings: DRAG-2, COMPLETE-1, PLAN-1, TESTS-1.
+4. Rulings: DRAG-2, TESTS-1.
 
 ## Findings
 
@@ -128,18 +127,8 @@ Status values: **live** (present on the tip(s) given, fix planned); **needs-run*
 
 ### COMPLETE-1
 
-- **Status:** live on both tips. Needs a ruling and a macOS binary check.
-- **Where:** `.github/workflows/deploy.yml:33` (macos-26, Qt 6.12.1)
-- **Problem:** The macOS release is built on Qt 6.12.1, whose `Qt6ConfigExtras.cmake:61` sets `QT_SUPPORTED_MIN_MACOS_VERSION` to 14.4 (6.9.3 sets 12). Nothing in the project declares a deployment target: there is no `CMAKE_OSX_DEPLOYMENT_TARGET` and no `LSMinimumSystemVersion` in `App/Resources/macOS/Info.plist.in`, and the release build uses a plain `cmake --preset sentry-breakpad` (`deploy.yml:705-708`, with no toolchain file). The Qt default is applied by `QtAutoDetectHelpers.cmake:420-430`, which a plain `find_package(Qt6)` does not load, so the mechanism that would set 14.4 is not established. The binary's real minimum is set by the runner's SDK and needs `vtool -show-build` on the built app to settle. The update checker picks the macOS asset by platform alone (`App/Core/UpdateChecker.cpp:56-58`), so it offers the DMG to any macOS version.
-- **Fix:** A decision for the user (see "Needs a run or a ruling"). Either (a) declare the floor: set `CMAKE_OSX_DEPLOYMENT_TARGET` on Apple before `project()` and `LSMinimumSystemVersion` in `Info.plist.in` from the same value, and state the minimum macOS in the release notes and README; or (b) keep the floor undeclared and document it. Optionally have the update checker skip the offer below the declared minimum.
-
-### PLAN-1
-
-- **Status:** live on both tips. Needs the user's ruling.
-- **Where:** `.claude/LEDGER_02b_qt_ceiling.md:12` and `:51`; `.claude/PLAN_rules.md:37` and `:40-42`
-- **Quote:** ledger line 51: "The ceiling has landed; QC.2b waits on the merge into `master`."
-- **Problem:** The ledger declares the plan landed while QC.2b is `blocked`. `PLAN_rules.md` defines landing as "every row done, dropped, or carried", and `blocked` is none of those. QC.2b waits on the merge of the stack into `master`, which `PLAN_rules.md:37` says is not done ("nothing is merged into `master`").
-- **Fix:** Decide between (a) amending `PLAN_rules.md` §1 so that a row blocked on a repository setting the user changes outside the plans' order does not hold up landing, and citing the amendment in the ledger's "has landed" line; and (b) rewording ledger lines 12 and 51 to say the ceiling's own work landed with QC.2b carried as the user's action at the merge.
+- **Status:** needs-run. The floor is declared on both tips (QC.10).
+- **Fix:** `vtool -show-build` on a macOS release build must report a minimum of 14.4 (QC.11, blocked until a macOS build).
 
 ### PLAN-2
 
@@ -163,5 +152,4 @@ These cannot be closed in this checkout. Each needs a ledger row, left open unti
 - **DRAG-3:** the macOS marker. The mechanism is confirmed on Qt 6.9.3's source only; it needs a macOS run on Qt 6.12.
 - **TESTS-1:** the current growth of a cheap per-item walk, on a relwithdebinfo build.
 - **HIST-1 / QC.6:** the baseline re-measurement at the tip.
-- **COMPLETE-1:** the macOS floor. Needs the user's decision and `vtool -show-build` on a macOS build.
-- **PLAN-1:** the landing rule. Needs the user's ruling.
+- **COMPLETE-1:** the binary's minimum on macOS: `vtool -show-build` on a macOS build (QC.11).
