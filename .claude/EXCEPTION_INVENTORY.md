@@ -3,7 +3,7 @@
 The inventory of `PLAN_02c_exception_boundaries.md` (its §3), item EB.1 of `LEDGER_02c_exception_boundaries.md`.
 
 Taken 2026-10-29 on `02c-exception-boundaries` at the Qt ceiling's tip, with comments and string literals stripped:
-135 `throw` sites (124 `PANDACEPTION`s, 11 bare rethrows, one `std::runtime_error`) in 85 functions, 42 `catch` sites
+135 `throw` sites (123 `PANDACEPTION`s, 11 bare rethrows, one `std::runtime_error`) in 85 functions, 42 `catch` sites
 (21 in `App/`, 21 in `MCP/`) and 82 `guardedSlot()` uses, with its definition 83 sites. Every `PANDACEPTION` is
 thrown where it is built. The fixes since take their sites out of the tables and keep the lines of the rest current:
 EB.5's first slice takes out the commands' ten throws in `Commands.cpp` and its second adds eight catches there; EB.6
@@ -75,8 +75,8 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/CodeGen/ArduinoCodeGen.cpp:788` | `ArduinoCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP, TEST-ONLY | E | B: stays |
 | `App/CodeGen/ArduinoCodeGen.cpp:1017` | `ArduinoCodeGen::emitTruthTable()`: a circuit the generator cannot express | MCP, TEST-ONLY | E | B: stays |
 | `App/CodeGen/ArduinoCodeGen.cpp:1097` | `ArduinoCodeGen::throwPinOverflow()`: more pins than the board has | MCP | E | B: stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:1309` | `ArduinoCodeGen::generateTestbench()`: a testbench file that cannot be opened, or the rethrow at `:1439` | TEST-ONLY | — | B: stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:1444` | `ArduinoCodeGen::generateTestbench()`: a testbench file that cannot be opened, or the rethrow at `:1439` | TEST-ONLY | — | B: stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:1309` | `ArduinoCodeGen::generateTestbench()`: a testbench file that cannot be opened | TEST-ONLY | E | B: stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:1444` | `ArduinoCodeGen::generateTestbench()`: rethrow (catch at `:1441`) | TEST-ONLY | — | B: stays |
 | `App/CodeGen/SystemVerilogCodeGen.cpp:39` | `SystemVerilogCodeGen::SystemVerilogCodeGen()`: a file that cannot be opened | MCP | E | B: stays |
 | `App/CodeGen/SystemVerilogCodeGen.cpp:1216` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | B: stays |
 | `App/CodeGen/SystemVerilogCodeGen.cpp:1274` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | B: stays |
@@ -149,7 +149,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/ICRegistry.cpp:382` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
 | `App/Scene/ICRegistry.cpp:445` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:432`) | boundaries only | — | B: stays |
 | `App/Scene/ICRegistry.cpp:453` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO: not reached, RegisterBlobCommand's redo stores bytes parsed before the push |
-| `App/Scene/Scene.cpp:718` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()` | boundaries only | — | B: stays |
+| `App/Scene/Scene.cpp:718` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()`: UNDO and BUILD via `receiveCommand()`, MCP via `pushCommand()`, CHILD via `saveChildICBlob()` | UNDO, BUILD, MCP, CHILD | — | B: stays |
 | `App/Scene/SceneDropHandler.cpp:62` | `SceneDropHandler::handleNewElementDrop()`: a dropped sub-circuit this circuit does not hold | boundaries only | E | B: stays |
 | `App/Scene/SceneDropHandler.cpp:180` | `SceneDropHandler::addFromMimeData()`: a palette or paste sub-circuit this circuit does not hold | boundaries only | E | B: stays |
 | `App/Scene/Workspace.cpp:272` | `WorkSpace::save()`: a sub-circuit tab whose parent circuit was closed: the save fails, the tab stays unsaved | boundaries only | E | B: stays |
@@ -212,7 +212,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `MCP/Server/Handlers/ICHandler.cpp:288` | `ICHandler::handleListICs()` | A listed file whose header does not read: skipped | Stays: a fallback |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:536` | `BewavedDolphin::exportToPng()` | Anything from `DolphinExporter::exportToPng()`, which throws nothing today: `false` | Stays: a refusal its callers report |
 | `App/CodeGen/ArduinoCodeGen.cpp:194` | `ArduinoCodeGen::generate()` | Anything: the partial file removed, rethrown (`:197`) | Stays: cleans up for the export's boundary (EXPORT) |
-| `App/CodeGen/ArduinoCodeGen.cpp:1441` | `ArduinoCodeGen::generateTestbench()` | Anything: the stream restored, the file closed, rethrown (`:1439`) | Stays, as `:194` |
+| `App/CodeGen/ArduinoCodeGen.cpp:1441` | `ArduinoCodeGen::generateTestbench()` | Anything: the stream restored, the file closed, rethrown (`:1444`) | Stays, as `:194` |
 | `App/Core/Application.cpp:110` | `Application::notify()` | Any `std::exception` from an event's dispatch: reported | Stays: the last-resort reporter (§2); nothing relies on it |
 | `App/Core/Application.h:141` | `Application::guardedSlot()` | Any `std::exception` from the slot's body: reported | Stays: the boundary of every guarded slot |
 | `App/Core/DragDropPayload.cpp:43` | `readDragDropPayload(const QMimeData *)` | A payload that does not read: no payload, the drag refused (EB.8) | Stays |
