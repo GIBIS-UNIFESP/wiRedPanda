@@ -1883,6 +1883,13 @@ void TestCommands::testUndoWithAnICFileThatIsGoneLoadsTheContentItHad()
     QVERIFY(scene->elements().isEmpty());
     scene->undoStack()->undo();
     QCOMPARE(scene->elements().size(), 1);
+
+    // The circuit saves: the files deleted from the disk are written from the bytes the IC holds, so the save does not
+    // fail on an IC the circuit still has
+    QVERIFY(QDir(dir.path()).mkpath("saved"));
+    QCOMPARE(workspace.save(dir.filePath("saved/doc.panda")), WorkSpace::SaveOutcome::Saved);
+    QVERIFY(QFile::exists(dir.filePath("saved/outer.panda")));
+    QVERIFY(QFile::exists(dir.filePath("saved/inner.panda")));
 }
 
 namespace TestCommandsHelpers {

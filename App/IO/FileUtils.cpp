@@ -87,4 +87,24 @@ bool commitWhenWritten(QSaveFile &file)
     return file.commit();
 }
 
+bool writeHeldFiles(const QMap<QString, QByteArray> &held, const QString &file, const QString &destDir)
+{
+    if (!held.contains(file)) {
+        return false;
+    }
+    for (auto it = held.cbegin(); it != held.cend(); ++it) {
+        const QString target = destDir + "/" + QFileInfo(it.key()).fileName();
+        if (QFile::exists(target)) {
+            continue;
+        }
+        QSaveFile out(target);
+        if (!out.open(QIODevice::WriteOnly) || out.write(it.value()) != it.value().size()
+            || !commitWhenWritten(out)) {
+            throw PANDACEPTION_WITH_CONTEXT("FileUtils", QT_TRANSLATE_NOOP("FileUtils", "Error copying file: %1"),
+                                            out.errorString());
+        }
+    }
+    return true;
+}
+
 } // namespace FileUtils

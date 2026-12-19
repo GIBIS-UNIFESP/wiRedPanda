@@ -292,6 +292,7 @@ ExportController	SystemVerilog code successfully generated.
 ExportController	SystemVerilog file
 ExportController	The .panda file is empty.
 FileUtils	Could not copy %1 to %2: %3
+FileUtils	Error copying file: %1
 FlipCommand	Flip %1 elements in axis %2
 GraphicElement	Default
 GraphicElementSerializer	%1 with %2 input ports, above its maximum of %3 — stream may be corrupt

@@ -350,6 +350,11 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
                 // directory, not oldContextDir -- a dependency freshly added from an
                 // arbitrary external location never lived in oldContextDir), in one pass.
                 const QFileInfo srcInfo(file);
+                // An IC whose file is gone (an undo brought it back after the file was deleted) writes the bytes it read
+                const auto *ic = dynamic_cast<const IC *>(elm);
+                if (!srcInfo.exists() && ic && FileUtils::writeHeldFiles(ic->filesRead(), file, newContextDir)) {
+                    continue;
+                }
                 Serialization::copyPandaFile(srcInfo, QFileInfo(newContextDir + "/" + srcInfo.fileName()));
             } else {
                 FileUtils::copyToDir(file, newContextDir);
