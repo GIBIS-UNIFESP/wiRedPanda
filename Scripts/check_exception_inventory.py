@@ -33,14 +33,14 @@ def find_repo_root():
 ROOT = find_repo_root()
 INVENTORY_PATH = ROOT / ".claude" / "EXCEPTION_INVENTORY.md"
 SOURCE_DIRS = ("App", "MCP/Server")
-SOURCE_SUFFIXES = (".cpp", ".h")
+SOURCE_SUFFIXES = (".cpp", ".h", ".hpp", ".cc", ".mm", ".inl")
 
 # Each kind of site, the inventory's table that holds it, and how a line of code shows it
 KINDS = (
     # rethrow_exception() rethrows a stored exception, so it is a throw site though \bthrow\b does not match it
     ("throw", "Throw sites", re.compile(r"\bthrow\b|\bPANDACEPTION(?:_WITH_CONTEXT|_LITERAL)?\s*\(|\brethrow_exception\s*\(")),
     ("catch", "Catch sites", re.compile(r"\bcatch\s*\(")),
-    ("guardedSlot", "`guardedSlot()` uses", re.compile(r"\bguardedSlot\s*\(")),
+    ("guardedSlot", "`guardedSlot()` uses", re.compile(r"\bguardedSlot\s*(?:<[^<>()\n]*>\s*)?\(")),
 )
 DEFINE = re.compile(r"^\s*#\s*define\b")
 ROW = re.compile(r"^\| `([^`]+:\d+)` \|", re.MULTILINE)
@@ -77,7 +77,8 @@ def code_lines(text):
             while j < n and text[j] != c and text[j] != "\n":
                 j += 2 if text[j] == "\\" else 1
             out.append(c + c)
-            i = j + 1
+            # A literal that runs to its line's end leaves that newline for the next pass, so the line count holds
+            i = j if j < n and text[j] == "\n" else j + 1
         else:
             out.append(c)
             i += 1
@@ -92,11 +93,15 @@ def source_sites():
             if path.suffix not in SOURCE_SUFFIXES or not path.is_file():
                 continue
             relative = path.relative_to(ROOT).as_posix()
-            for number, line in enumerate(code_lines(path.read_text(encoding="utf-8")), 1):
-                if DEFINE.match(line):
-                    continue
-                for kind, _, pattern in KINDS:
-                    if pattern.search(line):
+            lines = code_lines(path.read_text(encoding="utf-8"))
+            defines = {number for number, line in enumerate(lines, 1) if DEFINE.match(line)}
+            # Matched over the whole file, so a site split across lines (a catch whose '(' is on the next line) is found,
+            # at the line its keyword is on
+            text = "\n".join(lines)
+            for kind, _, pattern in KINDS:
+                for match in pattern.finditer(text):
+                    number = text.count("\n", 0, match.start()) + 1
+                    if number not in defines:
                         sites[kind].add(f"{relative}:{number}")
     return sites
 
@@ -119,6 +124,18 @@ def site_key(site):
     return path, int(line)
 
 
+def duplicate_rows(inventory):
+    """Return the ``path:line`` rows that one of the inventory's tables lists more than once."""
+    sections = re.split(r"^(?=## )", inventory.read_text(encoding="utf-8"), flags=re.MULTILINE)
+    duplicates = []
+    for _, heading, _ in KINDS:
+        for section in sections:
+            if section.startswith(f"## {heading}\n"):
+                keys = ROW.findall(section)
+                duplicates.extend(sorted({key for key in keys if keys.count(key) > 1}, key=site_key))
+    return duplicates
+
+
 def main():
     """Compare the sources with the inventory and report every difference."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -135,6 +152,9 @@ def main():
         for site in sorted(in_inventory[kind] - in_sources[kind], key=site_key):
             print(f"{site}: in the inventory's '{heading}' table, but no {kind} site is there")
             failed = True
+    for site in duplicate_rows(args.inventory):
+        print(f"{site}: a row the inventory lists more than once")
+        failed = True
     if failed:
         print("Classify each new site in the inventory (below a boundary, an expected condition, a broken invariant),")
         print("and move or remove the row of each site that moved or went.")
