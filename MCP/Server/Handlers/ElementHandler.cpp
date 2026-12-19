@@ -239,7 +239,7 @@ QJsonObject ElementHandler::handleCreateElement(const QJsonObject &params, const
     QString label = params.value("label").toString();
 
     ElementType type = ElementFactory::textToType(typeStr);
-    if (type == ElementType::Unknown) {
+    if (type == ElementType::Unknown || !ElementFactory::hasCreator(type)) {
         return createErrorResponse(QString("Invalid element type: %1").arg(typeStr),
                                    requestId, JsonRpcError::ValidationError);
     }
@@ -250,9 +250,9 @@ QJsonObject ElementHandler::handleCreateElement(const QJsonObject &params, const
     }
 
     GraphicElement *element = nullptr;
-    // Unreachable: ElementFactory::buildElement() only throws for ElementType::Unknown (already
-    // rejected above) or a type with no registered creator -- every real type reaching here has
-    // one (confirmed by reading ElementFactory.cpp's creator map).
+    // buildElement() throws for a type with no registered creator, which the check above refuses. A creator that
+    // fails throws too, and the catch below reports it.
+    // Every real type has a creator (hasCreator()'s creator map).
     try {
         element = ElementFactory::buildElement(type);
     } catch (const std::exception &e) { // LCOV_EXCL_LINE
@@ -974,7 +974,7 @@ QJsonObject ElementHandler::handleMorphElement(const QJsonObject &params, const 
 
     QString typeStr = params.value("target_type").toString();
     ElementType targetType = ElementFactory::textToType(typeStr);
-    if (targetType == ElementType::Unknown) {
+    if (targetType == ElementType::Unknown || !ElementFactory::hasCreator(targetType)) {
         return createErrorResponse(QString("Invalid target element type: %1").arg(typeStr),
                                    requestId, JsonRpcError::ValidationError);
     }
