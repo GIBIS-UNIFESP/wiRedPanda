@@ -59,7 +59,9 @@ void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
     if (payload.isEmbedded && payload.type == ElementType::IC) {
         // A payload naming a sub-circuit this circuit does not hold is reported, not dropped without a word
         if (!m_scene->icRegistry()->initEmbeddedIC(static_cast<IC *>(element.get()), payload.blobName)) {
-            throw PANDACEPTION("Cannot place the sub-circuit \"%1\": it is not in this circuit.", payload.blobName);
+            throw PANDACEPTION_WITH_CONTEXT("SceneDropHandler",
+                QT_TRANSLATE_NOOP("SceneDropHandler", "Cannot place the sub-circuit \"%1\": it is not in this circuit."),
+                payload.blobName);
         }
     } else {
         // loadFromDrop can throw on malformed files; unique_ptr keeps the
@@ -177,7 +179,9 @@ void SceneDropHandler::addFromMimeData(QMimeData *mimeData, std::optional<QPoint
     if (payload.isEmbedded && payload.type == ElementType::IC) {
         // A payload naming a sub-circuit this circuit does not hold is reported, not dropped without a word
         if (!m_scene->icRegistry()->initEmbeddedIC(static_cast<IC *>(element.get()), payload.blobName)) {
-            throw PANDACEPTION("Cannot place the sub-circuit \"%1\": it is not in this circuit.", payload.blobName);
+            throw PANDACEPTION_WITH_CONTEXT("SceneDropHandler",
+                QT_TRANSLATE_NOOP("SceneDropHandler", "Cannot place the sub-circuit \"%1\": it is not in this circuit."),
+                payload.blobName);
         }
     } else {
         element->loadFromDrop(payload.icFileName, m_scene->contextDir());
