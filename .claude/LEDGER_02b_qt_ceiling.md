@@ -26,6 +26,8 @@ every commit of the item. Every status change gets a dated log line.
 | QC.5 | The rendering baseline at the plan's end (`PLAN_01_characterization.md` §4.7, `Scripts/profile_probe.sh baseline`), its row in `.claude/RENDERING_BASELINE.md` | done | `d26b92ebb6` | Measured 2026-10-31 at `97703ffb3`, after plan 1's P1.40 put the baseline in: clocked_2000 21.97 G / 3.46 G, combinational_1000 0.226 G / 0.621 G, ic_heavy 52.51 G / 10.64 G (`run` / `runfit`); two native runs of each phase alike. Within 0.4% of the floor; every row is built with Qt 6.12.0, so the ceiling's move from 6.9.3 does not show here. |
 | QC.8 | CI's `install-qt-action` steps take aqtinstall's commit `076e1659807d` in place of its 3.3.0 release, which cannot read Qt 6.11 and later's Windows x64 repository (QC.D4) | blocked | | Blocked on an aqtinstall release that reads that repository: 3.3.0 (2025-06-02) does not. When one ships, CI goes back to a release (`.github/workflows/build.yml`, the `aqtsource` line). |
 | QC.9 | Qt 6.12.1 in place of 6.12.0 in CI, the releases, the documents and the dev container (the plan's §7 risk row, "6.12.1 is taken when it ships") | done | `2a70b1c4b5` | "build: use Qt 6.12.1" makes the move in all of them; the risk row's condition is met by it. |
+| QC.10 | The macOS floor: `CMAKE_OSX_DEPLOYMENT_TARGET` 14.4 set before `project()`, `LSMinimumSystemVersion` in `Info.plist.in`, the update checker offers no release below it (`macOsMeetsFloor()`), and the README's line names it (COMPLETE-1) | done | `e69973c7bd` | `TestUpdateChecker::testMacOsFloor` passes and fails when the floor is broken; the release notes name it. |
+| QC.11 | `vtool -show-build` on a macOS release build confirms the binary's minimum is 14.4 (COMPLETE-1) | blocked | | Needs a macOS build: the release workflow's macOS runner, or a local build on macOS 14.4 or later. |
 
 ## Log
 
@@ -64,3 +66,4 @@ every commit of the item. Every status change gets a dated log line.
 - 2026-12-19: QC.8 added, `blocked`: the aqtinstall stopgap (QC.D4) stays until an aqtinstall release reads Qt 6.12's Windows x64 repository.
 - 2026-12-19: QC.9 added, `done`: `2a70b1c4b5` moves CI, the releases, the documents and the dev container to 6.12.1.
 - 2026-12-19: rebased onto plan 2's rewritten branch and the Qt floor's; the hashes above re-mapped; no code changed.
+- 2026-12-19: QC.10 done (`e69973c7bd`), QC.11 added, `blocked`: the macOS floor is declared; the binary's minimum waits on a macOS build.
