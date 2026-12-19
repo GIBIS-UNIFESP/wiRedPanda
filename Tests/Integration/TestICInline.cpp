@@ -1354,8 +1354,8 @@ void TestICInline::testWorkspaceInlineTab()
 
 void TestICInline::testWorkspaceInlineSaveOrphanedParent()
 {
-    // When the parent workspace is deleted, saving the inline tab should be
-    // a no-op (no signal emitted, no crash).
+    // When the parent workspace is deleted, saving the inline tab fails: there is no circuit left to take the blob, so
+    // no signal is emitted and the save throws instead of passing as a no-op (no crash).
 
     QByteArray blob = readFile(m_fixtureDir + "/simple_and.panda");
     QVERIFY(!blob.isEmpty());
@@ -1380,7 +1380,7 @@ void TestICInline::testWorkspaceInlineSaveOrphanedParent()
     parent.reset();
 
     QSignalSpy spy(&child, &WorkSpace::icBlobSaved);
-    child.save({});
+    QVERIFY_THROWS_EXCEPTION(Pandaception, child.save({}));
     QCOMPARE(spy.size(), 0);
 }
 
