@@ -196,7 +196,7 @@ void TestTrashButton::testDropEventRejectsOversizedPayload()
     // icFileName length prefix with no real data behind it.
     //
     // A drag from another program: the payload does not read, so the drag is refused while it hovers and its drop
-    // changes nothing, both without a throw, which no frame above the handler catches (EB.8). Called directly, as
+    // changes nothing, both without a throw, which no frame above the handler catches. Called directly, as
     // through Qt's event dispatch notify() would catch and report a throw.
     QByteArray itemData;
     QDataStream stream(&itemData, QIODevice::WriteOnly);
