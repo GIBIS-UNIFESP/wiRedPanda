@@ -9,6 +9,7 @@
 
 #include <optional>
 
+#include <QCoreApplication>
 #include <QPointF>
 
 #include "App/Scene/DragPreview.h"
@@ -29,6 +30,8 @@ class Scene;
  */
 class SceneDropHandler
 {
+    Q_DECLARE_TR_FUNCTIONS(SceneDropHandler)
+
 public:
     explicit SceneDropHandler(Scene *scene);
 

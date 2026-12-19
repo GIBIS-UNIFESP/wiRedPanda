@@ -3549,7 +3549,7 @@ void TestICInline::testSceneDropEmbeddedEmptyBlobName()
 
     auto *mimeData = new QMimeData();
     mimeData->setData("wpanda/x-dnditemdata", itemData);
-    ws.scene()->addItem(mimeData);
+    QVERIFY_THROWS_EXCEPTION(Pandaception, ws.scene()->addItem(mimeData));
 
     QCOMPARE(ws.scene()->elements().size(), countBefore);
 }
