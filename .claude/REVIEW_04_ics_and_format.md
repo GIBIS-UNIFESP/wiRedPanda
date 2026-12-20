@@ -119,17 +119,6 @@ No disposition record exists for this review, so the remaining findings are open
   Row 220's disposition ("rethrows to its guardedSlot() (WATCH)") omits the unguarded open path through reloadChangedFileCopies → WorkSpace::load (Workspace.cpp:665), which EMBED-02 confirms. The rows are identical at 05-semantics.
 - **Corrected fix:** Re-line row 220 to rethrown (`:194`), row 221 to (`:406`), and row 222 to (`:490`) with callers `:191` and `:404` (their catches, as the rows cited originally) and the extraction. Then either add the open path (reloadChangedFileCopies via WorkSpace::load) to row 220's disposition, or fix EMBED-02 and add a row for the new catch.
 
-### FORMAT-07 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_04_ics_and_format.md:24`, commit `66abca3c8`
-- **Quote:** Goldens: 368 saved payloads changed (`TestFiles`, `testSavedPayload`, which includes the backward-compatibility files); every change is a dropped "[...]" suffix (the clock frequency or LED colour), checked by comparing each payload's strings with the old ones: the rest is the length prefix shifting.
-- **Problem:** P4.4's golden attribution, and the commit message of 66abca3c8 ('Saved payloads changed: 368 golden payloads ... Every changed string in them is a dropped " [...]" suffix'), do not match the commit. 410 payloads change, not 368. Most of the changed header labels are not suffix drops: a single-port element's " 1" is dropped, and an unlabelled boundary takes its type name (the F-21/C-10 fallback folded into this commit). The rule 'every golden change is named by its cause' is not met for those changes.
-- **Evidence:** `git diff --name-only 66abca3c8^ 66abca3c8 -- Tests/Integration/SavedPayload | wc -l` = 410. Decoding every payload at 81636b9ba and 66abca3c8 (tools/cmp.py) shows only inputLabels/outputLabels change, with the tail identical in all 410. Classifying each changed label (tools/labels2.py): 125 'drop [..]' (e.g. 'C [1 Hz]'->'C'); 1,384 'drop " 1"' (e.g. 'Q 1 [White]'->'Q'); 961 'empty label -> type name' (e.g. ' [0.5 Hz]'->'Clock', null->'InputSwitch', ''->'InputButton'); 1,008 'empty label + port -> type + port' (e.g. ' G (middle)'->'Display7 G (middle)'); 0 unexplained.
-- **At the tip:** Neither the ledger nor the commit is changed on 05-semantics.
-- **Fix:** Correct the P4.4 row (and the commit message on the next rewrite): 410 payloads, header labels only, with these causes: the suffix dropped, the single-port ' 1' dropped, and the type name for an unlabelled boundary.
-- **Verifier:** `git diff --name-only 66abca3c8^ 66abca3c8 -- Tests/Integration/SavedPayload` lists 410 files, not 368. My own decoder over the 410 shows the tail after the metadata identical in all of them, with only inputLabels (255 payloads) and outputLabels (393) changed. Changed labels: 125 drop only ' [..]' (for example 'C [1 Hz]'->'C'); 1,384 drop ' 1' along with the suffix ('Q 1 [White]'->'Q'); 1,969 take the type name for an empty label (' [0.5 Hz]'->'Clock', ' G (middle)'->'Display7 G (middle)'). My split of the last group (453 + 1,516) differs from the reviewer's (961 + 1,008) only in how it buckets them; the total matches, and nothing is unexplained. The ledger's P4.4 row and the commit message both say 368 payloads, each a dropped '[...]' suffix. The validation section's F-29 cites '368' for a pre-fold commit, which no longer matches this commit.
-- **Corrected fix:** Correct P4.4's goldens note (and the commit message on the next rewrite): 410 payloads, header labels only, with three causes: the clock or LED suffix dropped, a single-port element's ' 1' dropped, and the type name taken by an unlabelled boundary (the F-21/C-10 fallback).
-
 ### FORMAT-08 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `.claude/LEDGER_04_ics_and_format.md:33`, commit `9f1f197a6`
@@ -159,16 +148,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Reword the note to match the code: the origin check refuses a line or a text at a NaN position, whose bounds keep a finite size.
 - **Verifier:** Line 237 of 04-ics-and-format:.claude/RELEASE_NOTES.md reads 'The origin check in the preview guard is defence-in-depth: no element reaches it, since a NaN origin also gives a NaN width, which the size check already catches.' The code contradicts it. 04-ics-and-format:App/Element/ICRenderer.cpp:66-67 reads '// The origin is checked too: a line or a text at a NaN position has a finite size, so a check of the size alone // passes it.' Tests/Unit/Elements/TestIC.cpp:338-347, testGeneratePreviewPixmapWithANaNOriginIsNoOp, builds a Line at a NaN x and relies on the origin check. P4.3's row and the review outcome ('a line or a text at a NaN position renders, so the origin check is tested by a line at a NaN x') agree with the code. `git log -S"no element reaches it"` names 9f4c90c46. The line is unchanged on 05-semantics.
 - **Corrected fix:** Reword the contributor note to match the code: the origin check refuses a line or a text at a NaN position, whose bounds keep a finite size; testGeneratePreviewPixmapWithANaNOriginIsNoOp covers it.
-
-### HIST-3 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_04_ics_and_format.md:33`, commit `9f1f197a6`
-- **Quote:** Goldens: 410 saved payloads changed, 362 of them gaining the `inputOrder` and `outputOrder` keys and 48 changed in value only (ICComponents 30, Examples 7, BackwardCompatibility/v100.0 7, Fixtures 3, Perf 1;
-- **Problem:** The P4.12 row's split, recorded as the F-29 re-measurement, is wrong. Every one of the 410 payloads gains exactly one `inputOrder` and one `outputOrder`, and none held either before. The commit message ("each of the 410 gains the two order keys") is the accurate record; the ledger contradicts it.
-- **Evidence:** A script over `git show 9f1f197a6^:<f>` and `git show 9f1f197a6:<f>` for all 410 payloads gives Counter({(old has inputOrder=False, old has outputOrder=False, new count inputOrder=1, new count outputOrder=1): 410}). A string diff of all 410 finds no changed string other than the two key names and numeric values.
-- **At the tip:** The same text is at 05-semantics:.claude/LEDGER_04_ics_and_format.md:33.
-- **Fix:** Correct the P4.12 row and the F-29 outcome line to: all 410 gain both keys; positions change where an element was off the half grid.
-- **Verifier:** I counted the UTF-16BE 'inputOrder'/'outputOrder' occurrences in all 410 payloads 9f1f197a6 changes, at its parent and at the commit. The result is Counter({(old inputOrder 0, old outputOrder 0, new 1, new 1): 410}): every payload gains both keys exactly once, and none held them before. The P4.12 row (ledger line 33: '362 of them gaining the `inputOrder` and `outputOrder` keys and 48 changed in value only ...') and the outcome line ('F-29 (the counts re-measured: 362 and 48 on the P4.12 commit)') contradict this. The commit message ('each of the 410 gains the two order keys') is right. F-29's own validation entry gives yet another split (341/69). The ledger is unchanged at 05-semantics.
 
 ### HIST-4 (confirmed; low; doc; at the tip: live)
 
@@ -207,15 +186,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **At the tip:** The commit history is unchanged at 05-semantics.
 - **Fix:** Name the `fileCopies` entry, the reloadFile extraction, the TestDanglingPointer change and the removed marks in 81636b9ba's message. Move the P4.2 and P4.3 row edits from the code commits into their record commits, or name them in the code commits' messages.
 - **Verifier:** 81636b9ba's message is three sentences. Its diff adds the `fileCopies` metadata entry (Serialization.cpp: `if (metadata.contains("fileCopies"))` and `metadata["fileCopies"] = copyBytes;`). It extracts `void ICRegistry::reloadFile(const QString &filePath)` and adds `reloadChangedFileCopies`. It rewrites TestDanglingPointer to check `onChanged.contains("reloadFile(")`, a hunk moved here by F-03. It removes two `QEXPECT_FAIL("", "a reopened document brings the file's new definition back", Continue);`. The message names none of these. Separately, 6d41176f7 and 2b1a19761 each change the ledger (P4.2 and P4.3 `todo`->`done`, with mutation notes); their messages do not say so, and their record commits eb82a9827 and 256c90078 only add the hash. The ledger records the F-03 hunk move but not the message gap.
-
-### PINS-07 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_04_ics_and_format.md:33`, commit `9f1f197a6`
-- **Quote:** Goldens: 410 saved payloads changed, 362 of them gaining the `inputOrder` and `outputOrder` keys and 48 changed in value only
-- **Problem:** All 410 payloads gain both keys at 9f1f197a6, and none holds either key at its parent, so no payload 'changed in value only'. The commit message ('each of the 410 gains the two order keys') is right; the ledger row is wrong. So is the validation outcome's 'F-29 (the counts re-measured: 362 and 48 on the P4.12 commit)'.
-- **Evidence:** py/keys.py checks the UTF-16BE byte strings of both keys in every payload: `9f1f197a6^ payloads 410 with both keys 0` and `9f1f197a6 payloads 410 with both keys 410`.
-- **Fix:** State that all 410 payloads gain both keys, and drop the 362/48 split in P4.12 and in the outcome line for F-29.
-- **Verifier:** My own script (py/keys.py) searches every payload 9f1f197a6 changes for the UTF-16BE bytes of 'inputOrder' and 'outputOrder'. At 9f1f197a6^ none of the 410 has either key; at 9f1f197a6 all 410 have both. The payloads are uncompressed: the strings decode directly. So P4.12's '362 of them gaining ... and 48 changed in value only' is wrong, and so is the validation outcome's 'F-29 (the counts re-measured: 362 and 48 on the P4.12 commit)'. That outcome line also contradicts the F-29 table row's own '341 gained both keys; 69 kept their inflated length'. The commit message's 'each of the 410 gains the two order keys' is right. The ledger is unchanged at 05-semantics.
 
 ### PINS-09 (confirmed; low; doc; at the tip: live)
 
