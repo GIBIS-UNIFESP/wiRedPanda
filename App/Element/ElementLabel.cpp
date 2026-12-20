@@ -133,7 +133,7 @@ void ElementLabel::startDrag()
 {
     // The hot spot is the icon's centre so the element appears centred under
     // the cursor when dropped onto the scene.
-    QPoint offset = m_iconLabel.pixmap(Qt::ReturnByValue).rect().center();
+    QPoint offset = m_iconLabel.pixmap().rect().center();
 
     auto *drag = new QDrag(parent());
     drag->setMimeData(mimeData());
@@ -146,7 +146,7 @@ void ElementLabel::startDrag()
 
 QMimeData *ElementLabel::mimeData() const
 {
-    QPoint offset = m_iconLabel.pixmap(Qt::ReturnByValue).rect().center();
+    QPoint offset = m_iconLabel.pixmap().rect().center();
     QByteArray itemData;
     QDataStream stream(&itemData, QIODevice::WriteOnly);
     Serialization::writePandaHeader(stream);
