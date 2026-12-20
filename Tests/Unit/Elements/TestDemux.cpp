@@ -50,6 +50,31 @@ void TestDemux::testDemuxRouting()
     QCOMPARE(demux->outputValue(1), Status::Active);
 }
 
+void TestDemux::testDemuxUnknownSelectWithAgreeingDataReadsTheData()
+{
+    // The select line is unconnected, so it reads Unknown. Each output reads the select both ways: with data Inactive
+    // both readings give Inactive on both outputs, so both are Inactive; with data Active the readings disagree on each
+    // output, so both are Unknown (§2.3). A mutant that forces Unknown on every output passes the data-Inactive row.
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+
+    auto *data = ElementFactory::buildElement(ElementType::InputSwitch);
+    auto *demux = ElementFactory::buildElement(ElementType::Demux);
+    builder.add(data, demux);
+    builder.connect(data, 0, demux, 0);
+
+    auto *simulation = builder.initSimulation();
+    data->setOn(false);
+    simulation->update();
+    QCOMPARE(demux->outputValue(0), Status::Inactive);
+    QCOMPARE(demux->outputValue(1), Status::Inactive);
+
+    data->setOn(true);
+    simulation->update();
+    QCOMPARE(demux->outputValue(0), Status::Unknown);
+    QCOMPARE(demux->outputValue(1), Status::Unknown);
+}
+
 void TestDemux::testDemuxPainting()
 {
     WorkSpace workspace;

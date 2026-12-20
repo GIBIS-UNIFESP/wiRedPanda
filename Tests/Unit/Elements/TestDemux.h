@@ -19,6 +19,7 @@ private slots:
     void testDemuxOutOfRangeSelect();
     void testDemuxSetInputSizeIsNoOp();
     void testDemuxDisconnectedInputsAreUnknown();
+    void testDemuxUnknownSelectWithAgreeingDataReadsTheData();
 
     // Rotation/flip pivot on a "big" Demux (ports extend past the 64x64 body)
     void testDemuxBigPivotsAtBoundingRectCenter();

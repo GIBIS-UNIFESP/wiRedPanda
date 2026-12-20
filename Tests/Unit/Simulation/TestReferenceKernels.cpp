@@ -269,6 +269,10 @@ void TestReferenceKernels::testMemoryOutOfDomainRowsAreUnknown()
     QCOMPARE(rise(ElementType::TFlipFlop, {Status::Active}, bothHigh), unknown);
     QCOMPARE(rise(ElementType::JKFlipFlop, {Status::Active, Status::Active}, bothHigh), unknown);
     QCOMPARE(rise(ElementType::SRFlipFlop, {Status::Active, Status::Active}, ReferenceMemory{}), unknown);
+    // The same row with the stored Q high: S = R = 1 at the edge is out of domain whatever Q holds
+    QCOMPARE(rise(ElementType::SRFlipFlop, {Status::Active, Status::Active},
+                  ReferenceMemory{Status::Active, Status::Inactive}),
+             unknown);
     // In domain: a toggle from Q low, and J alone
     QCOMPARE(rise(ElementType::TFlipFlop, {Status::Active}, ReferenceMemory{}),
              (ReferenceMemory{Status::Active, Status::Inactive}));
