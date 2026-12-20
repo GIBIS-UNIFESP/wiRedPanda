@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <exception>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -168,10 +169,18 @@ std::optional<QList<GraphicElement *>> findElements(Scene *scene, const QList<in
     return items;
 }
 
-void abandon(QUndoCommand *command, const char *what)
+void abandon(QUndoCommand *command, Scene *scene, const char *what)
 {
     qCWarning(zero) << "Undo command" << command->text() << "abandoned:" << what;
-    Q_ASSERT_X(false, "CommandUtils::abandon", what);
+    if (!scene->historyDiverged()) {
+        Q_ASSERT_X(false, "CommandUtils::abandon", what);
+    } else {
+        // Past a drop, the records below may be out of step with the scene: the step changes nothing, and its failure is
+        // thrown where the user acted, as a drop's is
+        scene->keepCommandFailure(std::make_exception_ptr(PANDACEPTION_WITH_CONTEXT(
+            "CommandUtils", QT_TRANSLATE_NOOP("CommandUtils", "The step could not be applied: "
+                                                              "an element it changes is gone."))));
+    }
     command->setObsolete(true);
 }
 
@@ -421,7 +430,7 @@ std::optional<QList<GraphicElement *>> ElementsCommand::elements()
 {
     auto found = CommandUtils::findElements(m_scene, m_ids);
     if (!found) {
-        CommandUtils::abandon(this, "an element it recorded is not on the scene");
+        CommandUtils::abandon(this, m_scene, "an element it recorded is not on the scene");
     }
     return found;
 }
@@ -449,7 +458,7 @@ void AddItemsCommand::undo()
     const auto items = CommandUtils::findItems(m_scene, m_ids);
     const auto others = CommandUtils::findElements(m_scene, m_otherIds);
     if (!items || !others) {
-        CommandUtils::abandon(this, "an item it added, or an element wired to one, is not on the scene");
+        CommandUtils::abandon(this, m_scene, "an item it added, or an element wired to one, is not on the scene");
         return;
     }
     CommandUtils::saveItems(m_itemData, *others, *items);
@@ -463,7 +472,7 @@ void AddItemsCommand::redo()
     SimulationBlocker blocker(m_scene->simulation());
     try {
         if (!CommandUtils::loadItems(m_scene, m_itemData, m_ids, m_otherIds)) {
-            CommandUtils::abandon(this, "an element wired to its items is not on the scene, or its record holds others");
+            CommandUtils::abandon(this, m_scene, "an element wired to its items is not on the scene, or its record holds others");
             return;
         }
     } catch (const std::exception &) {
@@ -487,7 +496,7 @@ void DeleteItemsCommand::undo()
     SimulationBlocker blocker(m_scene->simulation());
     try {
         if (!CommandUtils::loadItems(m_scene, m_itemData, m_ids, m_otherIds)) {
-            CommandUtils::abandon(this, "an element wired to its items is not on the scene, or its record holds others");
+            CommandUtils::abandon(this, m_scene, "an element wired to its items is not on the scene, or its record holds others");
             return;
         }
     } catch (const std::exception &) {
@@ -504,7 +513,7 @@ void DeleteItemsCommand::redo()
     const auto items = CommandUtils::findItems(m_scene, m_ids);
     const auto others = CommandUtils::findElements(m_scene, m_otherIds);
     if (!items || !others) {
-        CommandUtils::abandon(this, "an item it deletes, or an element wired to one, is not on the scene");
+        CommandUtils::abandon(this, m_scene, "an item it deletes, or an element wired to one, is not on the scene");
         return;
     }
     CommandUtils::saveItems(m_itemData, *others, *items);
@@ -977,7 +986,7 @@ SplitCommand::SplitCommand(Connection *conn, QPointF mousePos, Scene *scene, QUn
     if (!startElement || !endElement) {
         delete node; // LCOV_EXCL_LINE — unreachable, as above
         setText(tr("Wire split")); // LCOV_EXCL_LINE
-        CommandUtils::abandon(this, "the wire it splits lacks a port or an element"); // LCOV_EXCL_LINE
+        CommandUtils::abandon(this, m_scene, "the wire it splits lacks a port or an element"); // LCOV_EXCL_LINE
         return; // LCOV_EXCL_LINE
     }
 
@@ -1018,7 +1027,7 @@ void SplitCommand::redo()
     // Checked before anything is built or changed, so an abandoned redo leaves the scene as it was
     auto *endPort = conn1 ? conn1->endPort() : nullptr;
     if (!endPort || !elm1 || !elm2) {
-        CommandUtils::abandon(this, "the wire it splits, its end port or an element it joins is not on the scene");
+        CommandUtils::abandon(this, m_scene, "the wire it splits, its end port or an element it joins is not on the scene");
         return;
     }
 
@@ -1066,7 +1075,7 @@ void SplitCommand::undo()
     auto *elm2 = CommandUtils::findElm(m_scene, m_elm2Id);
 
     if (!conn1 || !conn2 || !elm1 || !elm2 || !node) {
-        CommandUtils::abandon(this, "a wire, the node or an element of the split is not on the scene");
+        CommandUtils::abandon(this, m_scene, "a wire, the node or an element of the split is not on the scene");
         return;
     }
 
@@ -1490,7 +1499,7 @@ void ChangePortSizeCommand::undo()
     const auto &elements = *found;
     const auto serializationOrder = CommandUtils::findElements(m_scene, m_order);
     if (!serializationOrder) {
-        CommandUtils::abandon(this, "an element whose wires it removed is not on the scene");
+        CommandUtils::abandon(this, m_scene, "an element whose wires it removed is not on the scene");
         return;
     }
 
@@ -1556,7 +1565,7 @@ void ToggleTruthTableOutputCommand::redo()
 
     auto *truthtable = qobject_cast<TruthTable *>(CommandUtils::findElm(m_scene, m_id));
     if (!truthtable) {
-        CommandUtils::abandon(this, "the truth table it toggles is not on the scene");
+        CommandUtils::abandon(this, m_scene, "the truth table it toggles is not on the scene");
         return;
     }
 
@@ -1564,7 +1573,7 @@ void ToggleTruthTableOutputCommand::redo()
     // TruthTable.cpp; toggleBit outside it is an out-of-bounds write. Both callers (the editor and the MCP server)
     // bound the position first, and undo() == redo(), so the bound is checked here regardless of caller.
     if (m_pos < 0 || m_pos >= truthtable->key().size()) {
-        CommandUtils::abandon(this, "the position it toggles is outside the truth table's key");
+        CommandUtils::abandon(this, m_scene, "the position it toggles is outside the truth table's key");
         return;
     }
 

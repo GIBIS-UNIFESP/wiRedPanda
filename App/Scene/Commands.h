@@ -30,11 +30,13 @@ namespace CommandUtils {
     std::optional<QList<QGraphicsItem *>> findItems(Scene *scene, const QList<int> &ids);
 
     /**
-     * \brief Gives up \a command, whose record no longer matches the scene: a broken invariant.
-     * \details An assertion; a release build logs \a what, the command changes nothing, and the undo stack drops it
-     * (QUndoCommand::setObsolete()), so the history stays in step with the scene.
+     * \brief Gives up \a command, whose record no longer matches the scene.
+     * \details An assertion, unless \a scene has dropped a command already: a drop leaves its effect on the scene, so the
+     * records of the commands below it can stop matching, and then a missing record is expected. A release build logs
+     * \a what, the command changes nothing, and the undo stack drops it (QUndoCommand::setObsolete()), so the history
+     * stays in step with the scene.
      */
-    void abandon(QUndoCommand *command, const char *what);
+    void abandon(QUndoCommand *command, Scene *scene, const char *what);
 
     /**
      * \brief Drops \a command, whose snapshot did not read, from inside the catch that caught why.

@@ -408,6 +408,8 @@ public:
      * throw it once the stack has returned, and receiveCommand() reports it.
      */
     void keepCommandFailure(std::exception_ptr failure);
+    /// True once a command has been dropped in this scene: the drop's effect stays, so a missing record is expected.
+    [[nodiscard]] bool historyDiverged() const { return m_historyDiverged; }
     /**
      * \brief Runs \a operation, a click or a trigger key that goes to \a elements, and records what it changed.
      * \details The elements whose saved state the operation changed get one UpdateCommand, so the operation can be
@@ -577,6 +579,7 @@ private:
     void throwCommandFailure();
     QUndoStack m_undoStack;
     std::exception_ptr m_commandFailure; ///< What a command the stack dropped kept, until it is thrown.
+    bool m_historyDiverged = false;      ///< A command was dropped: its effect stays on the scene, so records may not match.
     QAction *m_redoAction;
     QAction *m_undoAction;
 

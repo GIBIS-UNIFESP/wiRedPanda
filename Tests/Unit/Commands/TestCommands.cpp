@@ -4,8 +4,10 @@
 #include "Tests/Unit/Commands/TestCommands.h"
 
 #include <algorithm>
+#include <exception>
 #include <functional>
 #include <limits>
+#include <stdexcept>
 #include <tuple>
 #include <utility>
 
@@ -1590,6 +1592,40 @@ void TestCommands::testAddItemsUndoAbandonedWhenItemMissing()
     }
     QCOMPARE(undoStack->count(), count - 1);
     QCOMPARE(scene->elements().size(), 2);
+}
+
+void TestCommands::testAbandonAfterADropIsReported()
+{
+    // A drop earlier in the history can leave the records below it out of step with the scene, so a step that finds its
+    // record gone is given up without an assertion, and the failure is reported where the user acted. The Redo action
+    // follows the stack: the given-up step is gone, so Redo is off
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *undoStack = scene->undoStack();
+
+    auto *andGate = ElementFactory::buildElement(ElementType::And);
+    auto *orGate = ElementFactory::buildElement(ElementType::Or);
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{andGate, orGate}, scene));
+    scene->receiveCommand(new DeleteItemsCommand(QList<QGraphicsItem *>{andGate, orGate}, scene));
+    scene->undoStack()->undo();
+    QVERIFY(undoStack->canRedo());
+    const int count = undoStack->count();
+
+    // The earlier drop: the history is diverged, and its failure is still pending for the next step
+    scene->keepCommandFailure(std::make_exception_ptr(std::runtime_error("an earlier drop")));
+
+    // forgetItemId drops the registry entry, so the redo's lookup of one gate fails: the redo is given up
+    scene->forgetItemId(andGate->id());
+    bool threw = false;
+    try {
+        scene->redo();
+    } catch (const std::exception &e) {
+        threw = dynamic_cast<const Pandaception *>(&e) != nullptr;
+    }
+    QVERIFY2(threw, "A given-up redo after a drop is reported, not left silent");
+    QCOMPARE(undoStack->count(), count - 1);
+    QVERIFY(!undoStack->canRedo());
+    QVERIFY(!scene->redoAction()->isEnabled());
 }
 
 void TestCommands::testLoadItemsRefusesACountMismatch()

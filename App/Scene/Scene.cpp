@@ -712,6 +712,7 @@ void Scene::redo()
 void Scene::keepCommandFailure(std::exception_ptr failure)
 {
     m_commandFailure = std::move(failure);
+    m_historyDiverged = true;
 }
 
 void Scene::throwCommandFailure()

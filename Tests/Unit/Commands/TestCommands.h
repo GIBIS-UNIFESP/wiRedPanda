@@ -113,6 +113,7 @@ private slots:
     // behind the stack's back (mirrors testSplitCommandRedoAbandonedWhenUpstreamMissing's
     // forgetItemId technique).
     void testAddItemsUndoAbandonedWhenItemMissing();
+    void testAbandonAfterADropIsReported();
     void testLoadItemsRefusesACountMismatch();
     void testUpdateRedoAbandonedWhenElementMissing();
     void testLoadListGrowsLinearly();

@@ -95,6 +95,7 @@ Clock	Low
 ClockDialog	Clock
 ClockDialog	Clock Period
 ClockDialog	Clock Period Selection
+CommandUtils	The step could not be applied: an element it changes is gone.
 ConnectionManager	Can't connect an element to itself.
 ConnectionManager	These ports are already connected.
 ConnectionManager	This connection is not allowed.
