@@ -4,6 +4,14 @@
 # explicit cmake_policy(SET) needed.
 cmake_minimum_required(VERSION 3.27...3.31)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.16) # for nlohmann/json
+
+# The oldest macOS release the build supports. Qt 6.12 declares the same floor (Qt6ConfigExtras sets
+# QT_SUPPORTED_MIN_MACOS_VERSION to 14.4), and the update checker offers no release below it
+# (App/Core/UpdateChecker.cpp, macOsMeetsFloor()): keep the two in step. It must be set before project().
+if(CMAKE_HOST_APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "Oldest macOS release the build supports")
+endif()
+
 project(wiredpanda VERSION 5.2.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)

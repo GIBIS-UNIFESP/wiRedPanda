@@ -6,7 +6,7 @@ wiRedPanda is a free software designed to help students learn about logic circui
 
 The main features of the software are:
 
-- Works on Windows, macOS and Linux;
+- Works on Windows, Linux and macOS 14.4 or later;
 - Real time logic simulation;
 - User-friendly interface;
 - It's intuitive and easy to use;
