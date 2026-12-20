@@ -796,8 +796,8 @@ the reference's (P5.7) and plan 7's, listed in §4.4 and §4.10.
 | K20 | The tag rule (P5.36, P5.D32) in the kernel checks | Every kernel's tag equals the rule written out: Error only where every deciding input carries it | §4.5's checks compare values, not tags; no check computes the deciding inputs apart from `readBothWays` | P5.5a |
 | K21 | The memory kinds over every order with a non-level among the patterns | §2.6 applies to an Unknown or Error input as to a level (§2.0) | §4.8 takes the kinds through patterns of switches, levels only, so P5.30e and P5.30f's cases are outside it | P5.11a |
 | K22 | Rules of §2 with no hand-written test in §4.4 | Each rule has a test (§4.4), each broken once | Missing: a clock that goes Unknown then Active may rise (P5.D31); a tag change is no event (P5.D33); a trip never makes memory sample a cone that has not settled (§2.9); a source seeded back to its published level drops its pending publication (§2.12); a new combinational node at a rebuild starts at its result against the published values, and a morphed node starts fresh (§2.14); an unconnected IC input reads its inner element's level, a clock pin Unknown (§2.13, with P5.4c) | P5.6a, P5.7b, P5.8a |
-| K23 | The SystemVerilog export's power-on | The spec's start: gates in loops unseeded (§2.4, §9's plan 8) | `SystemVerilogCodeGen::highLow()` seeds each feedback gate's `reg` with `1'b0` from its port's status, which is Unknown at power-on since P5.40, so the export starts at 0 where the engine starts Unknown; the generate-mode warm-up (P5.42b) hides it | Plan 8 (§9) |
-| K24 | Comments that state the old start | Comments state live constraints | `SystemVerilogCodeGen.cpp:66` and 79 and `ElementSimState.h:59` say `reset()` coerces an Unknown power-on default to Inactive, which P5.40 (`cf0938d5a`) removed | P5.40a |
+| K23 | The SystemVerilog export's power-on | The spec's start: gates in loops unseeded (§2.4, §9's plan 8) | Stale at the tip: `SystemVerilogCodeGen::highLow()` and the feedback gates' seed are gone (`93a5b96029`), so a feedback node starts unseeded. The live case is Mux and Demux, which `SystemVerilogCodeGen.cpp` 726–728 still seed to `1'b0` where the comment there says unseeded (RESTRUCTURE_05 item 45, a decision) | Plan 8 (§9) |
+| K24 | Comments that state the old start | Comments state live constraints | `SystemVerilogCodeGen.cpp:66` and 79 and `ElementSimState.h:59` say `reset()` coerces an Unknown power-on default to Inactive, which P5.40 (`cf0938d5a`) removed. Checked at the tip: no comment in `SystemVerilogCodeGen.cpp` or `ElementSimState.h` says that now | P5.40a |
 
 Checked and agreeing in the second pass: the MCP reports a port's four values by name (`ElementHandler.cpp:486`), its
 boolean `value` reading Unknown and Error as false, as its comment says; the Arduino export is two-state by its target; the truth table's editor and kernel agree on its rows (input 0 the most
@@ -1260,8 +1260,9 @@ the kernels read both ways and the blanket failure path goes (`506c9cda7`); comb
 `TestElementLogicErrors` 16 passed at the fold commit). The trace goldens that moved were regenerated and classified as
 P5.38. The full suite was green at 242 of 242 at `bab15ac4c` and after the sampling commits.
 
-Still open under this step: a mutation check of each audit finding's test, broken once and shown to fail (P5.32a); the
-warnings of §7 (P5.37); the preset and clear release at an edge (P5.30d); the invalid element's display (P5.43).
+Still open under this step: the warnings of §7 (P5.37); the preset and clear release at an edge (P5.30d); the invalid
+element's display (P5.43). The mutation check of each audit finding's test, broken once and shown to fail, was run on
+2026-11-11 (P5.32a).
 
 ## 5. Steps and slices
 

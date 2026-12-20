@@ -790,14 +790,16 @@ ICs support **arbitrary hierarchy** — an IC can contain other ICs inside it. T
 
 ## Four-State Logic
 
-All signals in wiRedPanda use four states, defined in `App/Core/Enums.h`:
+Every signal in wiRedPanda has three values, `Inactive`, `Active` and `Unknown`, and a tag. The `Status` enum in
+`App/Core/Enums.h` has a fourth member, `Error`, which is an `Unknown` carrying the tag for a bus conflict or an
+indeterminate result. Where this section says `Error`, it means that tagged `Unknown`.
 
-| State      | Value | Meaning                      | Visual Color                 |
-|------------|-------|------------------------------|------------------------------|
-| `Unknown`  | -1    | Not yet resolved / floating  | Gray                         |
-| `Inactive` | 0     | Logic LOW                    | Dark green (theme-dependent) |
-| `Active`   | 1     | Logic HIGH                   | Green (theme-dependent)      |
-| `Error`    | 2     | Bus conflict / indeterminate | Red                          |
+| State      | Value | Meaning                                              | Visual Color                 |
+|------------|-------|------------------------------------------------------|------------------------------|
+| `Unknown`  | -1    | Not yet resolved / floating                          | Gray                         |
+| `Inactive` | 0     | Logic LOW                                            | Dark green (theme-dependent) |
+| `Active`   | 1     | Logic HIGH                                           | Green (theme-dependent)      |
+| `Error`    | 2     | `Unknown` with the conflict tag (bus conflict)       | Red                          |
 
 `App/Core/StatusOps.h` provides logic operations that respect these states with **domination rules**:
 

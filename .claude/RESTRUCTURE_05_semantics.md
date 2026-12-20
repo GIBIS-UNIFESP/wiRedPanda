@@ -17,8 +17,6 @@ Branch `05-semantics`: 145 commits above `04-ics-and-format`. The App four-state
 Read in full: `App/Simulation/KernelLogic.cpp` (462 lines), `App/Element/OutputMark.h`.
 
 1. **`readBothWays` costs 2^n per evaluation, twice per memory element.** It enumerates every reading of the Unknown or Error inputs; `runMemory` calls it for Q and ~Q, and the `decides` loop adds a factor of n. The worst case is an all-Unknown 11-input mux: 2,048 readings, plus about 2 × 11 × 2,048 kernel calls per tick. Not measured. Action: measure an all-Unknown mux and truth table per tick, then keep the enumeration or add a closed form for mux and demux.
-3. **`initVectors` returns "whether it kept the outputs"** (`56187241e9`). The name says it initialises, and the caller reads the return as a keep flag. Rename it, or document the return where it is read.
-4. **Duplicate power-on defaults.** `ElementSimState::initVectors` and `Element::resetSimState` set outputs to the port default, or Unknown, with the same expression (`1814d2330b`). Check whether one can call the other.
 
 ## Code: the reference oracle (Tests/Common)
 
@@ -26,44 +24,29 @@ Read in full: `ReferenceKernels.h` (86 lines), `ReferenceKernels.cpp` (322 lines
 
 6. **The oracle and the kernel use different mechanisms for the same rule.** The oracle (`referenceMemoryStep`) takes every order of the inputs that change in one step and merges the outcomes; the kernel (`runMemory`) keeps each input's last sampled level and marks reads Unknown. They agree on every test case. Nothing proves they agree on all cases. Add a probe that changes two inputs in one round, in each combination, and compares oracle and kernel.
 7. **The SR flip-flop's S and R.** The oracle uses the current S and R at the edge; the kernel uses the last sampled ones (`KernelLogic.cpp`, `srFlipFlop`, `r[6]`, `r[7]`). They differ only when S or R changes in the edge's round. Confirm with the probe in item 6.
-11. **The clock half period has no lower bound.** `readCircuit` computes `llround(5.0e8 / frequency)`. `Clock.cpp`'s frequency `accept` requires only a finite, non-zero value whose half period rounds above zero, so a very small frequency overflows `long long` (undefined). `ClockTiming::halfPeriod` has the same issue in microseconds. Add a lower bound to `accept`, and a test at the bound.
-13. **The select-line formulas are copies.** `muxSelectLines`, `demuxSelectLines` and `selectValue` in the oracle repeat `KernelLogic.cpp`, so an error in the app's formula would also be in the oracle and show in no differential. Add a unit test that states the select-line count by hand for mux sizes 2, 3, 4, 5 and 11.
 
 ## Code: the reference simulator and the tests (Tests)
 
 Read in full: `ReferenceSimulator.h` (274 lines), `ReferenceSimulator.cpp` (2,242 lines), `ReferenceNetlist.h` and `.cpp`, `RandomCircuit.h` and `.cpp`, `PandaFile.h` and `.cpp`, `TraceEngine.h` and `.cpp`.
 
-15. **The oracle's random-circuit walk is not run on the reference.** `makeRandomCircuit` and `randomCircuitWalk` are used only by the generator's own tests, and the one walk test (`testWalksRunOnMasterEngine`) drives master. The generator's purpose is differential testing against the reference, so that check does not exist. Add the reference walk, or record it as deferred in the ledger.
-16. **The ripple chain is never asserted by count.** `makeRandomCircuit` adds `kRoundBudget + 1 + below(4)` toggle flip-flops at 2% of circuits. Assert that a circuit with `rippleChains > 0` drives `budgetStops > 0` on the reference simulator.
-18. **Rotaries are not counted.** `randomCircuitWalk` drives `InputRotary` with `setOn(true, index)`, which deselects the others, and `RandomCircuitFeatures` has no rotary counter. Add an `inputRotaries` counter.
-19. **`SeededChoices::below(0)` is undefined** (it takes `% bound`). Every caller passes at least 1 today. Add an assertion so a future empty list fails at its call site.
 20. **`PandaFile`'s reader shares the format revision and the element type descriptor with the app** (`App/Element/ElementTypeDescriptor.h`, `App/Versions.h`), so a revision change, or a descriptor's `key` or `group`, moves both. Add a test that loads a fixture written at the previous format revision.
-21. **Pin order and serial id are copies.** `PandaFile.cpp` repeats `serialId` and `precedes`, each commented "as the app orders pins" (ledger row P5.62). Add a test of `pinOrder` against a positional order.
 25. **Brace style is mixed** in `RandomCircuit.h` and across `Tests/Common` headers. Pick one form for the directory's new headers. Nit.
 
 ## Tests: pending fixes
 
-26. **`testOrderDoesNotChangeTheDrivers`** (`TestReferenceNetlist.cpp`) checks only that the reversed and forward circuits agree, so a shared wrong answer passes. Add a positive expectation for each LED's driver kind.
-27. **`testDuplicatedChannelReadsError`** comments "warned once however many receivers read it", with one receiver. Add a second receiver, or cut the words.
 28. **`testReaderAgreesWithTheLoader`** compares pin counts only. Compare element types and parameter values too.
-29. **`testHugeNestedLengthIsRefused` is not nested.** The two-gigabyte length belongs to a top-level metadata key. Rename it, or build the claimed nesting.
 30. **`testMemoryStoresWhatEveryOrderAgreesOn`** (`TestReferenceSimulator.cpp`, around line 725) checks only `isLevel`, which a wrong level passes. Give each `Case` its expected one-at-a-time level and compare it.
 33. **`testUnlockAtAnEdgeTimeRunsThatEdge`** (line 2237) uses `QEXPECT_FAIL(..., Abort)`, the only code-side record of P5.8b. The ledger row is still `todo`; keep it open until the fix removes the marker.
-34. **The SR flip-flop's S = R = 1 case is tested only with stored Q low.** `testSRFlipFlopNotPermittedIsUnknown` never sets the stored state, and nothing drives S = R = 1 at an edge with Q high. `KernelLogic.cpp` (297–300) returns Unknown either way, so the gap is coverage. Restore the Q-high row, at the reference level and the App level (item 43).
-35. **No unit test drives an Unknown select with agreeing data.** The mux and demux tests use Active and Inactive data, so a mutant that forces Unknown on any non-level select passes every unit test; only the golden F3 fails. This is P5.32c.
-37. **`testReaderSurvivesCorruptFiles`** counts `parsed` and prints it with `qInfo`, and asserts nothing, so a broken framing would still pass. Add `QVERIFY(parsed > 0)` or a measured minimum.
+34. **The SR flip-flop's S = R = 1 case with stored Q high, at the reference level.** The App level is written (`testSRFlipFlopNotPermittedWithQHighIsUnknown`, not run). The reference's `testMemoryOutOfDomainRowsAreUnknown` still drives Q low only (item 43).
+35. **No unit test drives an Unknown select with agreeing data, for the demux.** The mux test (`testMuxUnknownSelectWithAgreeingDataReadsTheData`) is written, not run. The demux analogue is not. This is P5.32c.
 38. **`testSelfContainingIcTerminates`** asserts `errorNets() >= 1`, which accepts any number of errors. Pin the count the loop yields, read from a run.
-39. **The race exemption in `5da6c4b` is wider than its cause.** In `Tests/Integration/TestSystemVerilogExport.cpp`, `race && expected < 0 && s >= race->firstStep` skips every reading the engine has as Unknown from the recorded step, on every output. The record names the RAM cells the old and new address select. Restrict the exemption to the named outputs, and list them in `RaceExplanation`.
-41. **P5.30h is open:** element-level tests of the edge rule exist only for the D flip-flop (`TestElementLogic::testDataChangeAtEdgeReadsUnknown`). `testMemoryStoresWhatEveryOrderAgreesOn` drives the oracle, not the App kernels.
 42. **Test counts disagree.** P5.6 says "43 cases"; the 2026-12-11 log says "TestReferenceSimulator 73 of 73"; the tip has 71 test functions in `TestReferenceSimulator.cpp` and 21 in `TestReferenceNetlist.cpp`, where P5.4a says 19. Take the counts from one `test_wiredpanda` run, and state the command.
-43. **P5.36a's close is incomplete.** The log says P5.36a closes with P5.6a, because the reference test `testMemoryOutOfDomainRowsAreUnknown` exists. That test drives the SR flip-flop with stored state low only. Keep P5.36a open until the stored-Q-high case exists at both levels.
+43. **P5.36a stays open** until the stored-Q-high case exists at both levels. The log's close with P5.6a (2026-12-20 entry added) is superseded; the App level is written, the reference level is item 34.
 
 ## Engine and spec
 
-44. **P5.29a is live.** `tFlipFlop` (`App/Simulation/KernelLogic.cpp`, 262–281) has no out-of-domain branch: a toggle with `r[5]` set from Q = ~Q = 1 computes `00`, and the next rise gives `11` again. `jkFlipFlop` (around line 280) has the branch §2.0 requires, and §2.0 lists the T case too. This is a code gap, not a spec question. Fix: one branch in `tFlipFlop`, plus a unit test that fails with it removed. Check that the P5.29a row names this.
 45. **The SystemVerilog export seeds Mux and Demux outputs to 0**, against its own comment. `App/CodeGen/SystemVerilogCodeGen.cpp` 725–729 says "Unseeded: the simulator starts them Unknown", and the next line is `reg <var> = 1'b0;`. `93a5b96029` removed the same seed from feedback gates and left Mux and Demux alone. Ledger row P5.45 records it. Either drop the seed to match the comment, which is what `93a5b96029` chose for other gates, or fix the comment. Check it under the generate-mode run (`GENERATE_EXPECTED_SYSTEMVERILOG=1`) first, since that is the only run that sees the difference. Set the variable for that command only; a plain run must not export it.
-46. **Plan rows K23 and K24 are stale.** K23 describes `SystemVerilogCodeGen::highLow()`, which `93a5b96029` deleted; the live issue is item 45. K24's comments no longer say `reset()` coerces Unknown to Inactive (`SystemVerilogCodeGen.cpp` 62–82, `ElementSimState.h` 55–62). Update §3.5 when the plan is next revised.
-47. **Plan §5's step table lacks the 19 ledger rows added after it:** P5.44 to P5.62. Give each a slice, then add it to §5 after its parent row, as the earlier 24 were.
+47. **Plan §5's step table lacks the 20 ledger rows added after it:** P5.44 to P5.63. Give each a slice, then add it to §5 after its parent row, as the earlier 24 were.
 
 ## Rulings waiting on you (`REVIEW_05_reference_rounds.md`)
 
@@ -85,7 +68,6 @@ Read in full: `ReferenceSimulator.h` (274 lines), `ReferenceSimulator.cpp` (2,24
 
 68. **Release notes have no plan 5 section.** `.claude/RELEASE_NOTES.md` ends at plan 4. Add one, in plan 4's form, covering: outputs start Unknown; flip-flops and latches store Unknown where data changes in an edge's round; the output mark on LEDs, segments, buzzers and audio boxes; the export's power-on change (item 69). This is D3.
 69. **The export's power-on change is user-visible and unrecorded.** `93a5b96029` removes the seeded `reg` declarations and `highLow()` from the SystemVerilog export, so a feedback node starts `x` where it started at 0. Decide whether the change is intended (D3), and record it.
-70. **The guide's "Four-State Logic" section speaks of four states** where §2.0 has three values and a tag. Ledger row P5.31b, `doing`, holds it. The references to the removed `simUpdateInputsAllowUnknown()` are fixed in `2d21d35d3f`.
 71. **`CROSSCHECK_reviews.md`** was read earlier, but its 05-relevant items are not yet recorded or checked at the tip: DUPES-R18, DUPES-D27/28/29/30/32/33/37, GAPS-1 to GAPS-5, FORWARD-1 to FORWARD-4.
 72. **The 60 earlier-branch docs commits** are classified by file only (their content is not read). Say if you want them read.
 
@@ -114,17 +96,15 @@ These come from the review files on the tip. Each item lists the findings it cov
 ### `REVIEW_05_semantics.md`: 133 findings not named in Verification
 
 83. **Partly fixed:** READERS-2 (`PandaFile.cpp` 470 catches `bad_alloc` around `parsePayload`; the claim that allocations are sized from file bytes outside the guard is not re-checked); OPEN-9 (the 2026-12-10 six-Nand probe answers it; the ruling is open).
-84. **Live in code:** ENGINE-1 (P5.30c); KERNELS-3 (a plain Unknown replaces changed data at `KernelLogic.cpp` 209–216); KERNELS-5 and TODO-A-7 (the reference copies `muxSelectLines` and the Mux and Demux kernels); KERNELS-6 and REF-ROUNDS-5 (the D latch rule is written twice: `referenceDLatch` and `memoryLevels`); KERNELS-9 and HIST-BUILD-12 (the comment at `TestReferenceKernels.cpp` 200–203 says master samples the previous step and the ruling is pending, both false now); ENGINE-8 and TESTS-12 (`TestSequentialLogic.h` 38–39 says the power-on history comes from the descriptor); READERS-1 (`PandaFile.cpp` 60–61, "as the app orders pins"); READERS-3 and TODO-A-1 (`RandomCircuit.cpp` 386–390, two random draws in one `applyPortCounts` call); TODO-A-16 (clock delay drawn from [0, 0.99], wireless labels L0 to L2); TODO-B-11 (`atMostInFlatOrder`, which is the flat order the sweep is meant to check); REF-ROUNDS-2 (the covering-rule comment at `ReferenceSimulator.cpp` 1876); TESTS-11 (the modulo generator's docstring has no Reset input, `create_level5_modulo_counter_4bit.py` 8).
+84. **Live in code:** ENGINE-1 (P5.30c); KERNELS-3 (a plain Unknown replaces changed data at `KernelLogic.cpp` 209–216); KERNELS-5 and TODO-A-7 (the reference copies `muxSelectLines` and the Mux and Demux kernels); KERNELS-6 and REF-ROUNDS-5 (the D latch rule is written twice: `referenceDLatch` and `memoryLevels`); READERS-1 (`PandaFile.cpp` 60–61, "as the app orders pins"); TODO-A-16's wireless labels (L0 to L2 only, `RandomCircuit.cpp` 424); TODO-B-11 (`atMostInFlatOrder`, which is the flat order the sweep is meant to check); REF-ROUNDS-2 (the covering-rule comment at `ReferenceSimulator.cpp` 1876); TESTS-11 (the modulo generator's docstring has no Reset input, `create_level5_modulo_counter_4bit.py` 8).
 85. **Not settled** (the cited code moved, or the claim needs a run): READERS-4 (`ReferenceSimulator.cpp` 1411 is not `observed()`); REF-ROUNDS-1 (the cited line is a `branchOf` lambda, not the `settleLoop` call); REF-ROUNDS-3 (`followOrders` at 921 has a `thenB` branch the finding does not mention); KERNELS-2 (depends on P5.36 and P5.6d); TODO-A-5 (whether the sweep checks the production kernels); KERNELS-4 (the spec's deciding-input wording, guide 930; the XOR case not run).
 86. **History** (commit messages or attribution; a fix needs D2): ENGINE-2, ENGINE-3, TESTS-1, TESTS-3, KERNELS-10, KERNELS-11, HIST-BUILD-10, HIST-BUILD-11, HIST-BUILD-13, HIST-BUILD-18, HIST-BUILD-20, LEDGER-13, LEDGER-21, TESTS-8, HIST-BUILD-14, LEDGER-2, READERS-7 (commits missing from a row's Commits column; not re-checked against each row). Also HIST-BUILD-09 and LEDGER-1 (fixed in the log; their CI result is not in the record).
 87. **Ledger, plan and guide, live:**
     - Open decisions: HIST-BUILD-19, LEDGER-8, OPEN-1, TODO-A-12, TODO-B-14. The open-decisions list (`LEDGER_05_semantics.md` 14–16) names P5.6b only; P5.6e, P5.4f, P5.42d and P5.13a wait on the user and are not on it.
     - Headers and counts: HIST-BUILD-15, LEDGER-6, OPEN-17.
     - Missing rows: OPEN-18, TODO-A-18, LEDGER-3 (item 47).
-    - False claim: OPEN-13, READERS-5, TODO-A-15. No building block holds a truth table; `RandomCircuit.cpp` 185–304 has none, so the P5.4e row's note is wrong.
     - Missing probe patches: OPEN-5 (item 59).
     - Plan §8 and §9 still name the narrow fix: OPEN-7, TODO-B-12, TESTS-6, LEDGER-11 (plan 1603 and 1620).
-    - Plan §4.16 lists P5.32a as open, and the ledger has it done: ENGINE-6, TESTS-10, TODO-B-13.
     - P5.30 says 17 goldens; the commit changes 16: ENGINE-4, TESTS-9, LEDGER-16 (plan §6, P5.D25).
     - P5.43b repeats `b78c7ee63`: LEDGER-5, HIST-BUILD-17, TESTS-7, TODO-B-9 (item 51).
     - P5.6a's status and the P5.36a close: TODO-A-14, OPEN-12, LEDGER-14 (item 43).

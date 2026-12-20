@@ -371,6 +371,7 @@ RandomCircuit makeRandomCircuit(ChoiceSource &choices, const QStringList &blockF
         } else if ((type == ElementType::InputSwitch) || (type == ElementType::InputButton)
                    || (type == ElementType::InputRotary)) {
             circuit.inputs << source;
+            features.inputRotaries += (type == ElementType::InputRotary) ? 1 : 0;
         }
         builder.add(source);
         circuit.elements << source;
