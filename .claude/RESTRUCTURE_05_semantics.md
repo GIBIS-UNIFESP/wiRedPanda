@@ -34,14 +34,9 @@ Read in full: `ReferenceSimulator.h` (274 lines), `ReferenceSimulator.cpp` (2,24
 
 ## Tests: pending fixes
 
-28. **`testReaderAgreesWithTheLoader`** compares pin counts only. Compare element types and parameter values too.
-30. **`testMemoryStoresWhatEveryOrderAgreesOn`** (`TestReferenceSimulator.cpp`, around line 725) checks only `isLevel`, which a wrong level passes. Give each `Case` its expected one-at-a-time level and compare it.
 33. **`testUnlockAtAnEdgeTimeRunsThatEdge`** (line 2237) uses `QEXPECT_FAIL(..., Abort)`, the only code-side record of P5.8b. The ledger row is still `todo`; keep it open until the fix removes the marker.
-34. **The SR flip-flop's S = R = 1 case with stored Q high, at the reference level.** The App level is written (`testSRFlipFlopNotPermittedWithQHighIsUnknown`, not run). The reference's `testMemoryOutOfDomainRowsAreUnknown` still drives Q low only (item 43).
-35. **No unit test drives an Unknown select with agreeing data, for the demux.** The mux test (`testMuxUnknownSelectWithAgreeingDataReadsTheData`) is written, not run. The demux analogue is not. This is P5.32c.
 38. **`testSelfContainingIcTerminates`** asserts `errorNets() >= 1`, which accepts any number of errors. Pin the count the loop yields, read from a run.
 42. **Test counts disagree.** P5.6 says "43 cases"; the 2026-12-11 log says "TestReferenceSimulator 73 of 73"; the tip has 71 test functions in `TestReferenceSimulator.cpp` and 21 in `TestReferenceNetlist.cpp`, where P5.4a says 19. Take the counts from one `test_wiredpanda` run, and state the command.
-43. **P5.36a stays open** until the stored-Q-high case exists at both levels. The log's close with P5.6a (2026-12-20 entry added) is superseded; the App level is written, the reference level is item 34.
 
 ## Engine and spec
 
@@ -119,7 +114,6 @@ Covered by items 53–55.
 89. **`RESTRUCTURE_04_ics_and_format.md`, still live:** item 20 (`TestSceneUndoredo::testPasteAfterUndoDiscardsTheRedo`, `TestSceneUndoredo.cpp:3067`, builds `AddItemsCommand`s and never pastes; the rename is pending); item 16 (`buildPortMetadata`'s doc comment at `IC.h:128` says "scans elements, sorts by Y/X position"; the function takes `inputs` and `outputs` lists, `IC.h:129`); item 24 (a depth-two file-nesting probe; not found, and `TestICRegistry.cpp:422` covers blob nesting); item 25 (a v2.3 off-grid test; `offGridCase` is gone, not found by grep); item 27 (the raw `ICFileCache` pointer, `IC.h:86` and `IC.cpp:338–345`; still open).
 90. **`RESTRUCTURE_03_element_types.md`, still live:** item 15 (`Element::setParam` still asserts on a wrong-kind value, `Element.cpp:204`; the debug run and the caller check are not done).
 91. **`RESTRUCTURE_02c_exception_boundaries.md`:** items 1 (`c52c623b39` and `45e2798af6` do not compile on their own), 5 (`d181476d79`'s split) and 9 (the inventory table at `1920ddce22`) are commit-level and need the fold (D2). Not checked at the tip.
-92. **`REVIEW_02_master_fixes.md`:** FUZZ-1 to FUZZ-7 are fuzz rounds, postponed by you on 2026-12-17. Not a finding.
 93. **`REVIEW_02a_qt_floor.md`:** XPLAN-1 (the palette's drag has no picture on the IC trash buttons and drop zones; `TrashButton.cpp` and `ICDropZone.cpp` accept the palette's drag type; §1.2 says both drags end in the scene), not re-checked against the plan text. USERDOCS-7: the tip's `DEVELOPER_GUIDE.md:154` still reads "Multimedia and SVG", so only BUILD.md's wording is fixed. HASHES-1: a re-map finding; the stale-hash rule says it is not a finding, so withdraw it.
 94. **`REVIEW_04_ics_and_format.md`** (70 of 73 findings open, per the review). None of the App changes it cites is changed by a 04..05 commit, and the ledger text it quotes is unchanged. Every finding below is live at the tip unless stated. None was re-run; the review's run commands are the checks to do.
     - **Copies read on the snapshot path (RELOAD-1, high):** `IC::loadState` reads the disk when the file exists, and only `UpdateBlobCommand` uses the carried bytes. A reload's undo returns the disk's v2 instead of v1 (`IC.cpp:252`, `ICLoader.cpp:128-129`); a reopened document with a kept copy shows the same fault (`Scene.cpp:253-258` never sets `fileCopies`). Fix: restore the snapshot's definition on every InMemorySnapshot restore.

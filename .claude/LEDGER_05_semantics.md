@@ -496,4 +496,5 @@ One row per ledger item, in ledger order. Verdicts: **confirmed** (the claim rep
 - 2026-12-20: P5.4e's note corrected: the random circuits place a truth table among their logic elements (`kLogicTypes`, `RandomCircuit.cpp:72`); no IC building block in them holds one (RESTRUCTURE_05 item 87).
 - 2026-12-20: P5.32a's open-points row and plan §4's sentence now say done (run 2026-11-11, row P5.32a) (RESTRUCTURE_05 item 87).
 - 2026-12-20: P5.36a stays `todo`. The SR Q-high case is now at the App level (`testSRFlipFlopNotPermittedWithQHighIsUnknown`); the reference test `testMemoryOutOfDomainRowsAreUnknown` still drives Q low only (RESTRUCTURE_05 items 34 and 43).
+- 2026-12-20: the reference's SR row with Q high is in `testMemoryOutOfDomainRowsAreUnknown` (`487745d573`), so the stored-Q-high case exists at both levels. Both check Unknown, not the Error tag, which is the row's open question.
 - 2026-12-20: P5.63 added: the reference's random-circuit walk, deferred (RESTRUCTURE_05 item 15). P5.62's note: `testPinOrderFallsBackToPositions` covers the positional-order case for inputs (item 21).
