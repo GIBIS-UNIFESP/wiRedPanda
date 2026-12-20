@@ -456,17 +456,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** The probe-list part is right. `git show 8427d8158 -- Tests/Unit/Elements/TestICRegistry.h` adds 20 slots (the corrupt, emptied and locked file; embed and extract undo; the simulation-running reload; another directory; two files at once; a deleted instance's change; and others). `testTwoReloadsUndoInOrder` already exists at 499d9210c:TestICRegistry.cpp:309, so the message names a probe it does not add and omits most of the probes it does add. The flake sentence is overstated as a defect. It records an observation made when the commit was written. That the test already writes `renamed-saving.panda` at 8427d8158 (line 864, and in the base at 03-element-types:655, from ab73d69a5) shows only that F-19's ASan cause was in a superseded version. It does not prove the observation false: F-02's watcher-timing race is still in these tests. Pointing to F-19/F-02 is enough; dropping the sentence is not required.
 - **Corrected fix:** List the 20 probes 8427d8158 actually adds, and drop 'two reloads undone in turn' (499d9210c). Keep the flake sentence but point it to F-19 (a superseded version's renamed.tmp assertion) and F-02 (watcher timing), or drop it.
 
-### HIST-11 (partly; low; doc; at the tip: live)
-
-- **Where:** `App/Scene/ICRegistry.cpp:185`, commit `81636b9ba`
-- **Quote:** // inside loadFile and Cluster D throws on the next undo lookup.
-- **Problem:** 81636b9ba moves this comment into the new ICRegistry::reloadFile (it shows as an added line in the diff) but keeps a history and ID reference ("Cluster D") that names no live constraint. The text predates the branch (03-element-types:App/Scene/ICRegistry.cpp:146); the commit re-adds it instead of restating the constraint.
-- **Evidence:** In `git show 81636b9ba -- App/Scene/ICRegistry.cpp` this is an added line under `+void ICRegistry::reloadFile`. `git grep -n 'Cluster D'` finds it at 03-element-types:146, at 04-ics-and-format:185 and at 05-semantics:185.
-- **At the tip:** Unchanged at 05-semantics:App/Scene/ICRegistry.cpp:185.
-- **Fix:** Restate the comment as the constraint, for example: "the wires would otherwise be cut by setInputSize/setOutputSize inside loadFile and the undo could not find them", with no cluster ID.
-- **Verifier:** The text 'inside loadFile and Cluster D throws on the next undo lookup.' is at 04-ics-and-format:App/Scene/ICRegistry.cpp:185 and unchanged at 05-semantics. 81636b9ba only re-indents it when extracting reloadFile (diff: -73/+97). It predates the branch (03-element-types:App/Scene/ICRegistry.cpp:146), so it is pre-existing, not authored here. The claim that the comment 'names no live constraint' is wrong. Its surrounding lines state the constraint: the wires are cascade-deleted by setInputSize/setOutputSize inside loadFile, and the undo lookup then throws. Only the 'Cluster D' ID is out of line with the no-IDs-in-comments rule.
-- **Corrected fix:** Replace 'and Cluster D throws on the next undo lookup' with 'and the undo's lookup of those wires throws'. Keep the rest of the comment; no cluster ID.
-
 ### PLAN-15 (partly; low; doc; at the tip: live)
 
 - **Where:** `.claude/LEDGER_04_ics_and_format.md:12`
