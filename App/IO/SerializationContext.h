@@ -31,10 +31,10 @@ class Port;
  *   resource (":/...") value is NOT trusted on load, since the compiled-in resource it
  *   names may have been renamed/moved by a newer app version -- the element's own
  *   current default is left alone instead.
- * - \c InMemorySnapshot — an ephemeral, in-process byte array that never leaves this
- *   run: undo/redo snapshots, clipboard copy/paste, IC-reload rollback. No
- *   cross-version or cross-machine staleness is possible, so every value -- resource
- *   or not -- round-trips losslessly, verbatim, both ways.
+ * - \c InMemorySnapshot — a byte array built in this run for undo/redo, IC-reload rollback, and the clipboard's
+ *   copy and paste. Undo and redo snapshots never leave this run. The clipboard does: other processes and other
+ *   versions read what copy writes, and the IC files a snapshot carries (its \c files entry) are read back by paste
+ *   and clone drops too. Every value -- resource or not -- round-trips verbatim, both ways.
  *
  * There is deliberately no default value anywhere this enum is used: every
  * construction site must say which one it means, so a future caller that forgets
