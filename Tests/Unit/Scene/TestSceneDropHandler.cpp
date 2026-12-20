@@ -254,7 +254,7 @@ void TestSceneDropHandler::testAddFromMimeDataThatDoesNotReadReclaimsTheMimeData
     mimeData->setData(MimeType::DragDrop, QByteArray("not a payload"));
     QPointer<QMimeData> watcher(mimeData);
 
-    QVERIFY_THROWS(std::exception, handler.addFromMimeData(mimeData));
+    QVERIFY_THROWS_EXCEPTION(std::exception, handler.addFromMimeData(mimeData));
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 
     QVERIFY(watcher.isNull());

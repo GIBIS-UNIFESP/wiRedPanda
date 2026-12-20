@@ -86,17 +86,13 @@ TestUtils::AutoDismisser dismisserForMenuAction(const QString &actionText)
 // platform for hasFocus() to reliably reflect setFocus() calls (activateWindow() is a no-op
 // there since there is no window manager; mirrors TestMainWindowGui.cpp's createMW() helper).
 // ElementEditor is normally a child widget (parented to its WorkSpace), so
-// QApplication::setActiveWindow() -- which only operates on top-level widgets -- must target
-// w->window(), not w itself.
+// activation only applies to top-level widgets, so it must target w->window(), not w itself.
 void showAndActivate(QWidget *w)
 {
     QWidget *top = w->window();
     top->show();
     w->show();
-QT_WARNING_PUSH
-QT_WARNING_DISABLE_DEPRECATED
-    QApplication::setActiveWindow(top);
-QT_WARNING_POP
+    top->activateWindow();
     // Under parallel ctest execution (real CPU contention across processes), activation isn't
     // always synchronous even on the offscreen platform -- wait for it to actually land before
     // any caller relies on hasFocus() working (confirmed empirically: a fixed single

@@ -587,7 +587,7 @@ void TestSerialization::testCompressedPayloadMustFillItsDeclaredSize()
     failOnAnyWarning();
 
     QDataStream stream(compressed);
-    QVERIFY_THROWS(Pandaception, Serialization::readPayload(stream, Versions::Rev100));
+    QVERIFY_THROWS_EXCEPTION(Pandaception, Serialization::readPayload(stream, Versions::Rev100));
 }
 
 void TestSerialization::testCompressedPayloadRoundTrips()
@@ -835,7 +835,7 @@ void TestSerialization::testCorruptedStream()
     failOnAnyWarning();
     QDataStream stream(data);
     const QVersionNumber version = Serialization::readPandaHeader(stream);
-    QVERIFY_THROWS(Pandaception, workspace2.load(stream, version, {}));
+    QVERIFY_THROWS_EXCEPTION(Pandaception, workspace2.load(stream, version, {}));
     QVERIFY(workspace2.scene()->elements().isEmpty());
 }
 
@@ -1298,7 +1298,7 @@ void TestSerialization::testTruncatedFileRecovery()
     // The compressed payload ends before its stream does, so the load throws and adds nothing
     WorkSpace workspace2;
     failOnAnyWarning();
-    QVERIFY_THROWS(Pandaception, loadFromMemory(workspace2, truncatedData));
+    QVERIFY_THROWS_EXCEPTION(Pandaception, loadFromMemory(workspace2, truncatedData));
     QVERIFY(workspace2.scene()->elements().isEmpty());
 }
 
@@ -2383,7 +2383,7 @@ void TestSerialization::testReadPayloadRejectsTooShortCompressedPayload()
 void TestSerialization::testReadPandaHeaderNoDeviceThrows()
 {
     QDataStream stream; // default-constructed: no I/O device attached
-    QVERIFY_THROWS(std::exception, Serialization::readPandaHeader(stream));
+    QVERIFY_THROWS_EXCEPTION(std::exception, Serialization::readPandaHeader(stream));
 }
 
 void TestSerialization::testReadPandaHeaderLegacyHeaderMissingVersionPartThrows()
@@ -2410,7 +2410,7 @@ void TestSerialization::testReadPandaHeaderLegacyHeaderMissingVersionPartThrows(
 void TestSerialization::testReadDolphinHeaderNoDeviceThrows()
 {
     QDataStream stream;
-    QVERIFY_THROWS(std::exception, Serialization::readDolphinHeader(stream));
+    QVERIFY_THROWS_EXCEPTION(std::exception, Serialization::readDolphinHeader(stream));
 }
 
 void TestSerialization::testReadDolphinHeaderTruncatedLegacyHeaderThrows()
@@ -2657,7 +2657,7 @@ void TestSerialization::testCopyPandaFileCopyFailureThrows()
 
     const QString destPath = dir.path() + "/no/such/subdir/dest.panda";
 
-    QVERIFY_THROWS(std::exception,
+    QVERIFY_THROWS_EXCEPTION(std::exception,
         Serialization::copyPandaFile(QFileInfo(srcPath), QFileInfo(destPath)));
 }
 
