@@ -167,6 +167,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/Workspace.cpp:750` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
 | `App/Scene/Workspace.cpp:781` | `WorkSpace::autosaveOnTimer()`: the first failure of a run, rethrown inside `guardedSlot()` (`std::rethrow_exception`) | TIMER | — | Q: TIMER (EB.7) |
 | `App/Scene/Workspace.cpp:893` | `WorkSpace::saveChildICBlob()`: rethrow (catch at `:890`); called from `WorkSpace::save()`, whose callers are boundaries (EB.6) | boundaries only | — | B: stays |
+| `App/Scene/Workspace.cpp:905` | `WorkSpace::saveChildICBlob()`: rethrow (catch at `:902`); called from `WorkSpace::save()`, whose callers are boundaries (EB.6) | boundaries only | — | B: stays |
 | `App/UI/CircuitExporter.cpp:39` | `renderToPdf()`: an export that cannot be written | boundaries only | E | B: stays |
 | `App/UI/CircuitExporter.cpp:77` | `renderScaledImage()`: an image too large to render | boundaries only | E | B: stays |
 | `App/UI/CircuitExporter.cpp:94` | `renderToImage()`: an image that cannot be written | boundaries only | E | B: stays |
@@ -239,6 +240,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/SceneDropHandler.cpp:106` | `SceneDropHandler::previewPicture()` | An IC that does not load for the drag's ghost: no ghost, refused for the drag (the drop reports it where it lands) | Stays: a refusal; the drop reports the failure |
 | `App/Scene/Workspace.cpp:775` | `WorkSpace::autosaveOnTimer()` | An autosave that fails: reported the first time of a run, inside `guardedSlot()` (`:781`), logged after (EB.7) | Stays |
 | `App/Scene/Workspace.cpp:890` | `WorkSpace::saveChildICBlob()` | A target that does not reload: rolled back, the blob put back, rethrown (`:893`) | Stays: since EB.6 the child tab's `WorkSpace::save()` calls it directly (`:325`), its callers guarded, instead of through `icBlobSaved` |
+| `App/Scene/Workspace.cpp:902` | `WorkSpace::saveChildICBlob()` | A command that drops fails the save: rolled back, the blob put back, rethrown (`:905`) | Stays: as the row above, its callers are guarded |
 | `App/UI/ICController.cpp:67` | `ICController::runAsOneStep()` | A throw part way through the edits: those applied pushed as one step, rethrown (`:70`) | Stays: rethrows to the IC controller's guarded slots |
 | `App/UI/ICController.cpp:283` | `ICController::embedSelectedIC()` | Anything: the palette refreshed, rethrown (`:285`) | Stays: inside its `guardedSlot()` |
 | `App/UI/ICController.cpp:342` | `ICController::extractSelectedIC()` | Anything: the palette refreshed, rethrown (`:344`) | Stays: inside its `guardedSlot()` |

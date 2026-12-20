@@ -895,8 +895,15 @@ void WorkSpace::saveChildICBlob(int icElementId, const QByteArray &blob)
 
     auto *cmd = new UpdateBlobCommand(targets, oldData, connections, &m_scene);
     cmd->setOldBlob(oldBlob);
-    // A command that drops fails the save that handed the blob over
-    m_scene.pushCommand(cmd);
+    // A command that drops fails the save that handed the blob over: the push throws, and the targets and the blob go
+    // back to what they were before the save
+    try {
+        m_scene.pushCommand(cmd);
+    } catch (...) {
+        ICRegistry::rollbackElements(targets, oldData, &m_scene);
+        m_scene.icRegistry()->setBlob(targetBlobName, oldBlob);
+        throw;
+    }
 }
 
 void WorkSpace::removeEmbeddedIC(const QString &blobName)
