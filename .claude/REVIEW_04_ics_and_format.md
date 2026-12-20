@@ -85,7 +85,7 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** RELEASE_NOTES.md:237-238 at 04 says the origin check is defence-in-depth that no element reaches. ICRenderer.cpp:66-67 says "a line or a text at a NaN position has a finite size, so a check of the size alone passes it." The P4.3 row (LEDGER_04:23) says testGeneratePreviewPixmapWithANaNOriginIsNoOp uses a line at a NaN x that only the origin check refuses, and that removing the check fails it (F-17). The outcome (:268) says the same. The note repeats the superseded F-18 reading (:234, "For Elements the size check returns first"), which the later fix reversed. Unchanged at 05-semantics (RELEASE_NOTES.md:237).
 - **Corrected fix:** Replace the sentence: the preview guard also checks the origin, since a line or a text at a NaN position keeps a finite size, and a test covers it (testGeneratePreviewPixmapWithANaNOriginIsNoOp).
 
-### SHARED-2 (partly; medium; bug; at the tip: live)
+### SHARED-2 (partly; medium; doc; the code is fixed in 93a9865343, plan §2.3 is not)
 
 - **Where:** `App/Element/ICPreviewCache.cpp:58`, commit `2b1a19761`
 - **Quote:** if (found->definition.lock() == definition && found->contextDir == contextDir) {
@@ -165,27 +165,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Name the callers as reloadFile/embedICsByFile/extractToFile.
 - **Verifier:** ICRegistry.cpp:469 at 04 reads `elm->load(stream, ctx); // LCOV_EXCL_LINE — reloadTargetsAtomically()'s three current callers (onFileChanged/embedICsByFile/extractToFile) ...` (quote exact). The call sites of reloadTargetsAtomically at 04 are :190 (inside reloadFile), :396 (embedICsByFile) and :447 (extractToFile). onFileChanged (:95-123) calls only filesToReload/reloadFile, and reloadFile is also reached from reloadChangedFileCopies (:233) on open. Ledger F-03 records that the move of the call from onFileChanged into reloadFile happened at 81636b9ba, which made the comment stale. The count 'three' is still right and the reasoning (same bytes for every target in a batch) still holds for reloadFile. Only the first name is wrong. ICRegistry.cpp is unchanged between 04-ics-and-format and 05-semantics (git diff --stat empty).
 - **Corrected fix:** Name the callers reloadFile/embedICsByFile/extractToFile. Optionally note that reloadFile is reached from both the watch and the open.
-
-### EMBED-08 (confirmed; low; bug; at the tip: live)
-
-- **Where:** `App/Element/ICLoader.cpp:517`, commit `52f4cf000`
-- **Quote:** SerializationContext context = {.portMap = portMap, .version = definition.version(), .purpose = SerializationPurpose::PortableFile, .contextDir = contextDir, .fallBackOnFailedFiles = true};
-- **Problem:** The hover preview re-reads the definition's records with no `fileCopies`. For an IC loaded from a document copy, the preview's nested ICs are read from disk, not from the copies the circuit was built from:
-  - With a nested file gone, the preview throws and shows nothing ("The circuit no longer loads ... no preview").
-  - After undoing the open's reload, the preview shows the disk's nested definition (its pin count), not the copy's.
-
-  The preview cache key (definition, directory; IC.cpp:369 `ICPreviewCache::preview(m_definition, m_previewContextDir)`) omits which nested bytes the instance uses.
-- **Evidence:** ICLoader.cpp:493-529 at 04: the context has no fileCopies, and Pandaception returns `{}`. IC.cpp:369. fileCopies reaches deserializeAndLoad and loadFileDirectly only (:247, :422).
-
-  Settling run: in testNestedFileGoneKeepsItsCopy, add `QVERIFY(!reopenedIC->preview().isNull())`. Read: null.
-- **At the tip:** Unchanged at 05-semantics.
-- **Fix:** Give the preview the bytes the instance actually read: for example, carry the instance's m_filesRead as carried files, or the document's copies, into renderPreview's context, and add them to the preview cache key.
-- **Verifier:** At 04-ics-and-format, renderPreview (ICLoader.cpp:493-529) builds its context with no fileCopies and no carried files. Its catch returns {} on any Pandaception. fallBackOnFailedFiles covers only pictures and sounds (Serialization.cpp:678). So for an IC built from a document copy whose nested file is gone, the preview is null, and after an undone open-reload it shows the disk's nested definition.
-
-  The cache key in ICPreviewCache::preview (ICPreviewCache.cpp:50-66) is the definition's identity plus the directory. ICDefinition::acquire (ICDefinition.cpp:96-117) returns the same live definition for the same path and bytes. The staleness is therefore wider than the reviewer says: in a session, after a nested file changes and the outer reloads, the outer's bytes are unchanged, so the same definition object comes back, and the cached preview keeps the old nested pins even after the reload.
-
-  Not in the ledger. P4.2a notes the outer definition's staleness until reload, but not that the preview stays stale after it. Unchanged at 05-semantics.
-- **Corrected fix:** Render the preview from the bytes the instance read: run renderPreview inside ICLoader::withCarriedFiles(instance's m_filesRead, ...) so that its nested loads take those bytes, and make the nested files' bytes (or a hash of them) part of the preview cache key. A nested change then misses the cache, as does a copy-based instance. Add probes for a nested file gone and for a nested change in session, checking the preview's pin count.
 
 ### EMBED-10 (confirmed; low; doc; at the tip: live)
 
