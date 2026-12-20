@@ -268,11 +268,6 @@ bool ICRegistry::reloadFile(const QString &filePath)
     }
     m_scene->setCircuitUpdateRequired();
 
-    // The hover preview reads the nested files from disk, so each instance draws it again after the reload
-    for (auto *elm : targets) {
-        static_cast<IC *>(elm)->forgetPreview();
-    }
-
     auto *cmd = new UpdateBlobCommand(targets, oldData, connections, m_scene);
     m_scene->receiveCommand(cmd);
 

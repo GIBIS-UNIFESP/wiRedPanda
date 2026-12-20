@@ -15,10 +15,12 @@
 
 namespace {
 
-/// One preview kept: the definition it was rendered from (through a weak reference), the directory, and the picture.
+/// One preview kept: the definition it was rendered from (through a weak reference), the directory, the nested files it
+/// was rendered with, and the picture.
 struct PreviewEntry {
     std::weak_ptr<const ICDefinition> definition;
     QString contextDir;
+    QMap<QString, QByteArray> files;
     QPixmap pixmap;
 };
 
@@ -47,7 +49,8 @@ void dropOnThemeChange()
 
 } // namespace
 
-QPixmap ICPreviewCache::preview(const std::shared_ptr<const ICDefinition> &definition, const QString &contextDir)
+QPixmap ICPreviewCache::preview(const std::shared_ptr<const ICDefinition> &definition, const QString &contextDir,
+                                const QMap<QString, QByteArray> &files)
 {
     Q_ASSERT(QCoreApplication::instance()->thread() == QThread::currentThread());
     auto &c = previewCache();
@@ -56,29 +59,20 @@ QPixmap ICPreviewCache::preview(const std::shared_ptr<const ICDefinition> &defin
     c.entries.remove_if([](const PreviewEntry &entry) { return entry.definition.expired(); });
 
     for (auto found = c.entries.begin(); found != c.entries.end(); ++found) {
-        if (found->definition.lock() == definition && found->contextDir == contextDir) {
+        if (found->definition.lock() == definition && found->contextDir == contextDir && found->files == files) {
             c.entries.splice(c.entries.begin(), c.entries, found);
             return c.entries.front().pixmap;
         }
     }
 
     ++c.renders;
-    c.entries.push_front(PreviewEntry{definition, contextDir, ICLoader::renderPreview(*definition, contextDir)});
+    c.entries.push_front(
+        PreviewEntry{definition, contextDir, files, ICLoader::renderPreview(*definition, contextDir, files)});
     if (c.entries.size() > kCapacity) {
         c.entries.pop_back();
     }
     dropOnThemeChange();
     return c.entries.front().pixmap;
-}
-
-void ICPreviewCache::forget(const std::shared_ptr<const ICDefinition> &definition)
-{
-    if (!definition) {
-        return;
-    }
-    previewCache().entries.remove_if([&definition](const PreviewEntry &entry) {
-        return entry.definition.lock() == definition;
-    });
 }
 
 void ICPreviewCache::clear()

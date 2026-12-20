@@ -100,9 +100,10 @@ public:
     /// all three.
     static void withCarriedFiles(const Files &files, bool restoring, bool captured, const std::function<void()> &load);
 
-    /// Renders the hover preview of \a definition, read from \a contextDir as a load reads it. A definition that no
-    /// longer loads renders a null preview.
-    static QPixmap renderPreview(const ICDefinition &definition, const QString &contextDir);
+    /// Renders the hover preview of \a definition, read from \a contextDir as a load reads it, with its nested files as
+    /// \a files hold them: the bytes an instance read, not the files on disk. A definition that no longer loads renders
+    /// a null preview.
+    static QPixmap renderPreview(const ICDefinition &definition, const QString &contextDir, const Files &files);
 
 private:
     static void loadFileDirectly(IC &ic, const QFileInfo &fileInfo, const QMap<QString, QByteArray> *fileCopies);

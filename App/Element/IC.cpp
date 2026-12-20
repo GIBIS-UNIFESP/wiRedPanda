@@ -381,12 +381,7 @@ QPixmap IC::preview()
     if (!m_loaded || !m_definition || !drawn) {
         return {};
     }
-    return ICPreviewCache::preview(m_definition, m_previewContextDir);
-}
-
-void IC::forgetPreview()
-{
-    ICPreviewCache::forget(m_definition);
+    return ICPreviewCache::preview(m_definition, m_previewContextDir, m_filesRead);
 }
 
 void IC::loadFromDrop(const QString &fileName, const QString &contextDir)

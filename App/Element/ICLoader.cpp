@@ -491,7 +491,7 @@ void ICLoader::withCarriedFiles(const Files &files, const bool restoring, const 
     load();
 }
 
-QPixmap ICLoader::renderPreview(const ICDefinition &definition, const QString &contextDir)
+QPixmap ICLoader::renderPreview(const ICDefinition &definition, const QString &contextDir, const Files &files)
 {
     // Read as a load reads it, bounded by the same nesting limit: the original Input/Output elements, which the
     // load replaced with proxy Nodes, are drawn as placed
@@ -520,9 +520,9 @@ QPixmap ICLoader::renderPreview(const ICDefinition &definition, const QString &c
         QByteArray records = definition.records();
         QDataStream elementsStream(&records, QIODevice::ReadOnly);
         elementsStream.setVersion(QDataStream::Qt_5_12);
-        // Nested loads fall back on a picture or file that is gone, as a snapshot restore's do, so one deep in the circuit
-        // does not cost the whole preview
-        withCarriedFiles({}, true, false, [&] { items = Serialization::deserialize(elementsStream, context); });
+        // Nested loads read the files the instance read, as a snapshot restore does, and fall back on a picture or file
+        // that is gone, so one deep in the circuit does not cost the whole preview
+        withCarriedFiles(files, true, true, [&] { items = Serialization::deserialize(elementsStream, context); });
         Element::snapLoaded(items);
     } catch (const Pandaception &) {
         // The circuit no longer loads (a file it names is gone or broken): no preview

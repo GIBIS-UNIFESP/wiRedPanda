@@ -20,7 +20,8 @@ private slots:
     void testBlobInstancesShareOnePreviewPerDirectory();
     void testReloadAsksForItsOwn();
     void testNullPreviewIsKept();
-    void testCircuitThatNoLongerBuildsHasANullPreviewKept();
+    void testCircuitWhoseNestedFileIsGoneDrawsTheBytesItLoaded();
+    void testPreviewDrawsTheNestedFileTheInstanceRead();
     void testLeastRecentlyUsedPreviewGoes();
     void testThemeChangeDropsEveryPreview();
 };

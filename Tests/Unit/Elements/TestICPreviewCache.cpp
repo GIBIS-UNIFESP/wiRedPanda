@@ -161,9 +161,10 @@ void TestICPreviewCache::testNullPreviewIsKept()
     QCOMPARE(ICPreviewCache::renderCount() - before, 0);
 }
 
-void TestICPreviewCache::testCircuitThatNoLongerBuildsHasANullPreviewKept()
+void TestICPreviewCache::testCircuitWhoseNestedFileIsGoneDrawsTheBytesItLoaded()
 {
-    // A circuit holding an IC from a file that is gone since the load no longer builds: its preview is null, kept
+    // A circuit holding an IC from a file that is gone since the load is drawn from the bytes the load read: its
+    // preview is rendered once and kept
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString innerPath = dir.filePath("inner.panda");
@@ -186,11 +187,42 @@ void TestICPreviewCache::testCircuitThatNoLongerBuildsHasANullPreviewKept()
     QVERIFY(QFile::remove(innerPath));
 
     const int before = ICPreviewCache::renderCount();
-    QVERIFY2(outer.preview().isNull(), "a circuit whose IC file is gone renders no preview");
+    QVERIFY2(!outer.preview().isNull(), "a nested file gone since the load is drawn from the bytes the load read");
     QCOMPARE(ICPreviewCache::renderCount() - before, 1);
 
-    QVERIFY(outer.preview().isNull());
+    QVERIFY(!outer.preview().isNull());
     QCOMPARE(ICPreviewCache::renderCount() - before, 1);
+}
+
+void TestICPreviewCache::testPreviewDrawsTheNestedFileTheInstanceRead()
+{
+    // A nested file changed on disk, and no reload reaches the instance: a preview drawn afresh is the one the
+    // instance's own load read, not the file on disk
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString innerPath = dir.filePath("inner_read.panda");
+    saveCircuit(innerPath, 2);
+
+    WorkSpace outerWorkspace;
+    CircuitBuilder outerBuilder(outerWorkspace.scene());
+    auto *outerSw = ElementFactory::buildElement(ElementType::InputSwitch);
+    auto *innerIc = new IC;
+    innerIc->loadFile(innerPath, dir.path());
+    auto *outerLed = ElementFactory::buildElement(ElementType::Led);
+    outerBuilder.add(outerSw, innerIc, outerLed);
+    outerBuilder.connect(outerSw, 0, innerIc, 0);
+    outerBuilder.connect(innerIc, 0, outerLed, 0);
+    const QString outerPath = dir.filePath("outer_read.panda");
+    QCOMPARE(outerWorkspace.save(outerPath), WorkSpace::SaveOutcome::Saved);
+
+    IC outer;
+    outer.loadFile(outerPath, dir.path());
+    const QSize loaded = outer.preview().size();
+    QVERIFY(!loaded.isEmpty());
+
+    saveCircuit(innerPath, 4);
+    ICPreviewCache::clear();
+    QCOMPARE(outer.preview().size(), loaded);
 }
 
 void TestICPreviewCache::testLeastRecentlyUsedPreviewGoes()

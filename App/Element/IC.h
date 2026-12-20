@@ -121,10 +121,6 @@ public:
     /// when the IC holds no circuit, the circuit is empty or too large, or it no longer loads.
     QPixmap preview();
 
-    /// Drops this definition's hover preview, so the next preview() draws it again. A reload of a file the circuit
-    /// nests calls it: the preview reads those files from disk, and the definition can stay the same across that reload.
-    void forgetPreview();
-
     // --- Port metadata ---
 
     /// Port count and label metadata extracted from Input/Output elements.

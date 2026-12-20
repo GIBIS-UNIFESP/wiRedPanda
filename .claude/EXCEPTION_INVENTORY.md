@@ -149,11 +149,11 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/Commands.cpp:1962` | `RemoveICFileCommand::reportTrashFailure()`: a trash move that names no place (undo cannot bring the file back) | UI, UNDO | E | B: stays |
 | `App/Scene/Commands.cpp:1968` | `RemoveICFileCommand::undo()`: an IC file that could not come back out of the trash (another file took its place): the report is kept for `Scene::undo()` to throw | UNDO | E | Stays: the scene's kept failure (EB.5) |
 | `App/Scene/ICRegistry.cpp:267` | `ICRegistry::reloadFile()`: rethrow (catch at `:264`) | boundaries only | — | B: stays |
-| `App/Scene/ICRegistry.cpp:515` | `ICRegistry::embedICsByFile()`: rethrow (catch at `:513`) | boundaries only | — | B: stays |
-| `App/Scene/ICRegistry.cpp:537` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
-| `App/Scene/ICRegistry.cpp:544` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
-| `App/Scene/ICRegistry.cpp:608` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:606`) | boundaries only | — | B: stays |
-| `App/Scene/ICRegistry.cpp:616` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE, UNDO | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO (EB.5) |
+| `App/Scene/ICRegistry.cpp:510` | `ICRegistry::embedICsByFile()`: rethrow (catch at `:508`) | boundaries only | — | B: stays |
+| `App/Scene/ICRegistry.cpp:532` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
+| `App/Scene/ICRegistry.cpp:539` | `ICRegistry::extractToFile()`: a file that cannot be written | boundaries only | E | B: stays |
+| `App/Scene/ICRegistry.cpp:603` | `ICRegistry::reloadTargetsAtomically()`: rethrow (catch at `:601`) | boundaries only | — | B: stays |
+| `App/Scene/ICRegistry.cpp:611` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN-Q, PASTE, UNDO | E | Q: OPEN-Q (EB.6); PASTE (EB.6); UNDO (EB.5) |
 | `App/Scene/Scene.cpp:751` | `Scene::throwCommandFailure()`: the failure a dropped command kept, rethrown to the caller of `undo()`, `redo()` or `pushCommand()`: UNDO and BUILD via `receiveCommand()`, MCP via `pushCommand()`, CHILD via `saveChildICBlob()` | UNDO, BUILD, MCP, CHILD | — | B: stays |
 | `App/Scene/SceneDropHandler.cpp:62` | `SceneDropHandler::handleNewElementDrop()`: a dropped sub-circuit this circuit does not hold | boundaries only | E | B: stays |
 | `App/Scene/SceneDropHandler.cpp:182` | `SceneDropHandler::addFromMimeData()`: a palette or paste sub-circuit this circuit does not hold | boundaries only | E | B: stays |
@@ -214,10 +214,10 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/Commands.cpp:1846` | `UpdateBlobCommand::redo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/Commands.cpp:1869` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: EB.5 |
 | `App/Scene/ICRegistry.cpp:264` | `ICRegistry::reloadFile()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:267`) | Stays: rethrows to its `guardedSlot()` (WATCH); on a document's open (`WorkSpace::load()`, from OPEN-Q and MCP) it rethrows into `reloadChangedFileCopies()`'s catch (the row below) |
-| `App/Scene/ICRegistry.cpp:321` | `ICRegistry::reloadChangedFileCopies()` | A changed file that does not read when the document opens: its copy kept and logged; the reload's `reloadFile()` rethrows into this catch | Stays: logged; how the failure reaches the user is BUILD-03 (open) |
-| `App/Scene/ICRegistry.cpp:411` | `ICRegistry::renameBlob()` | A blob that does not read, while another IC is renamed: left as it is, logged (its rewrite is skipped) | Stays: logged, the rename goes on |
-| `App/Scene/ICRegistry.cpp:513` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:515`) | Stays: rethrows to the IC controller's guarded slots |
-| `App/Scene/ICRegistry.cpp:606` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:608`) | Stays: rolls back for its callers, `:264`, `:513` and the extraction |
+| `App/Scene/ICRegistry.cpp:316` | `ICRegistry::reloadChangedFileCopies()` | A changed file that does not read when the document opens: its copy kept and logged; the reload's `reloadFile()` rethrows into this catch | Stays: logged; how the failure reaches the user is BUILD-03 (open) |
+| `App/Scene/ICRegistry.cpp:406` | `ICRegistry::renameBlob()` | A blob that does not read, while another IC is renamed: left as it is, logged (its rewrite is skipped) | Stays: logged, the rename goes on |
+| `App/Scene/ICRegistry.cpp:508` | `ICRegistry::embedICsByFile()` | A reload that fails: the new blob removed, rethrown (`:510`) | Stays: rethrows to the IC controller's guarded slots |
+| `App/Scene/ICRegistry.cpp:601` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown (`:603`) | Stays: rolls back for its callers, `:264`, `:508` and the extraction |
 | `App/Scene/SceneDropHandler.cpp:106` | `SceneDropHandler::previewPicture()` | An IC that does not load for the drag's ghost: no ghost, refused for the drag (the drop reports it where it lands) | Stays: a refusal; the drop reports the failure |
 | `App/Scene/Workspace.cpp:829` | `WorkSpace::autosaveOnTimer()` | An autosave that fails: reported the first time of a run, inside `guardedSlot()` (`:835`), logged after (EB.7) | Stays |
 | `App/Scene/Workspace.cpp:950` | `WorkSpace::saveChildICBlob()` | A target that does not reload: rolled back, the blob put back, rethrown (`:953`) | Stays: since EB.6 the child tab's `WorkSpace::save()` calls it directly (`:372`), its callers guarded, instead of through `icBlobSaved` |
