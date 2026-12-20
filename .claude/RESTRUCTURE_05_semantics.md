@@ -100,13 +100,10 @@ These come from the review files on the tip. Each item lists the findings it cov
 85. **Not settled** (the cited code moved, or the claim needs a run): READERS-4 (`ReferenceSimulator.cpp` 1411 is not `observed()`); REF-ROUNDS-1 (the cited line is a `branchOf` lambda, not the `settleLoop` call); REF-ROUNDS-3 (`followOrders` at 921 has a `thenB` branch the finding does not mention); KERNELS-2 (depends on P5.36 and P5.6d); TODO-A-5 (whether the sweep checks the production kernels); KERNELS-4 (the spec's deciding-input wording, guide 930; the XOR case not run).
 86. **History** (commit messages or attribution; a fix needs D2): ENGINE-2, ENGINE-3, TESTS-1, TESTS-3, KERNELS-10, KERNELS-11, HIST-BUILD-10, HIST-BUILD-11, HIST-BUILD-13, HIST-BUILD-18, HIST-BUILD-20, LEDGER-13, LEDGER-21, TESTS-8, HIST-BUILD-14, LEDGER-2, READERS-7 (commits missing from a row's Commits column; not re-checked against each row). Also HIST-BUILD-09 and LEDGER-1 (fixed in the log; their CI result is not in the record).
 87. **Ledger, plan and guide, live:**
-    - Open decisions: HIST-BUILD-19, LEDGER-8, OPEN-1, TODO-A-12, TODO-B-14. The open-decisions list (`LEDGER_05_semantics.md` 14–16) names P5.6b only; P5.6e, P5.4f, P5.42d and P5.13a wait on the user and are not on it.
+    - Open decisions: HIST-BUILD-19, LEDGER-8, OPEN-1, TODO-A-12, TODO-B-14.
     - Headers and counts: HIST-BUILD-15, LEDGER-6, OPEN-17.
     - Missing rows: OPEN-18, TODO-A-18, LEDGER-3 (item 47).
     - Missing probe patches: OPEN-5 (item 59).
-    - Plan §8 and §9 still name the narrow fix: OPEN-7, TODO-B-12, TESTS-6, LEDGER-11 (plan 1603 and 1620).
-    - P5.30 says 17 goldens; the commit changes 16: ENGINE-4, TESTS-9, LEDGER-16 (plan §6, P5.D25).
-    - P5.43b repeats `b78c7ee63`: LEDGER-5, HIST-BUILD-17, TESTS-7, TODO-B-9 (item 51).
     - P5.6a's status and the P5.36a close: TODO-A-14, OPEN-12, LEDGER-14 (item 43).
     - Blocking chain for P5.30b6 and the deadlock: OPEN-3, TODO-B-1, ENGINE-5, TODO-B-2, LEDGER-12, OPEN-11.
     - Plan's P5.30f fix design: KERNELS-1 (plan 764–767 would class Error held steady as a change).
