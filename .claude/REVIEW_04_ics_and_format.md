@@ -208,29 +208,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Name the `fileCopies` entry, the reloadFile extraction, the TestDanglingPointer change and the removed marks in 81636b9ba's message. Move the P4.2 and P4.3 row edits from the code commits into their record commits, or name them in the code commits' messages.
 - **Verifier:** 81636b9ba's message is three sentences. Its diff adds the `fileCopies` metadata entry (Serialization.cpp: `if (metadata.contains("fileCopies"))` and `metadata["fileCopies"] = copyBytes;`). It extracts `void ICRegistry::reloadFile(const QString &filePath)` and adds `reloadChangedFileCopies`. It rewrites TestDanglingPointer to check `onChanged.contains("reloadFile(")`, a hunk moved here by F-03. It removes two `QEXPECT_FAIL("", "a reopened document brings the file's new definition back", Continue);`. The message names none of these. Separately, 6d41176f7 and 2b1a19761 each change the ledger (P4.2 and P4.3 `todo`->`done`, with mutation notes); their messages do not say so, and their record commits eb82a9827 and 256c90078 only add the hash. The ledger records the F-03 hunk move but not the message gap.
 
-### HIST-8 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_04_ics_and_format.md:10`
-- **Quote:** **Branch:** `04-ics-and-format`, from `03-element-types` at `5aaa2e0dc` (the creation point; the merge-base with `03-element-types` is `d8f9e8765`)
-- **Problem:** The ledger's hash citations do not match the history:
-  - d8f9e8765 is not an ancestor of 04-ics-and-format. It is an earlier copy of 0cc247005 (same subject), and the real merge-base is 590ac9737.
-  - The 2026-12-10 re-map collapsed distinct hashes into one, which makes some statements self-contradictory. Line 207 (F-19): "The `renamed.tmp` text is in `ab73d69a5` (a pre-fold plan 3 version; not an ancestor of the tip...)", yet ab73d69a5 is an ancestor, and the line ends "Name `ab73d69a5` as where the defect text lived; `ab73d69a5` is where the fix landed."
-  - Line 261 reads "Code difference `ae9d94050` to `ae9d94050`".
-- **Evidence:** `git merge-base 03-element-types 04-ics-and-format` gives 590ac9737. `git merge-base --is-ancestor d8f9e8765 04-ics-and-format` fails (NOT). `git log -1 --format=%s d8f9e8765` and the same for 0cc247005 give the identical subject "docs: re-line the exception inventory's BeWavedDolphin and Commands rows after the restack...". `git merge-base --is-ancestor ab73d69a5 04-ics-and-format` succeeds (anc). Ledger lines 207 and 261 read as quoted.
-- **At the tip:** Lines 10, 207 and 261 are unchanged at 05-semantics.
-- **Fix:** Cite the merge-base as 590ac9737. Restore distinct citations in F-19 and on line 261, or reword them to the commits that now exist (for example, say the renamed.tmp text lived in a commit no longer on any branch).
-- **Verifier:** `git merge-base 03-element-types 04-ics-and-format` gives 590ac9737 (the tip of 03-element-types). `git merge-base --is-ancestor d8f9e8765 04-ics-and-format` fails. d8f9e8765 and 0cc247005 have the same subject, and 0cc247005 is an ancestor, so d8f9e8765 is an earlier copy cited as the current merge-base. Ledger line 207 says ab73d69a5 is 'not an ancestor of the tip', but `git merge-base --is-ancestor ab73d69a5 04-ics-and-format` succeeds. The same line ends by naming ab73d69a5 both as where the defect text lived and as where the fix landed. Line 261 reads 'Code difference `ae9d94050` to `ae9d94050`'. The ledger is byte-identical at 05-semantics.
-
-### HIST-9 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_04_ics_and_format.md:22`, commit `a0b27c6b9`
-- **Quote:** at its `definitionChangedSpy.count() == 1` check (0 instead of 1, line 1578 at this commit and 1579 on the tip); the reload's undo cleared right after it fails the same test at its `canUndo()` check (line 1579 at this commit and 1580 on the tip)
-- **Problem:** The P4.2a row's line citations are stale. The checks are at 1642/1643 at a0b27c6b9 and at 1700/1701 at 04-ics-and-format.
-- **Evidence:** `git show a0b27c6b9:Tests/Unit/Elements/TestICRegistry.cpp | grep -n` gives `1642: QCOMPARE(definitionChangedSpy.count(), 1);` and `1643: QVERIFY(scene->undoStack()->canUndo());`. At 04-ics-and-format the same pair is at 1700/1701.
-- **At the tip:** The row is unchanged at 05-semantics.
-- **Fix:** Re-line the citations (1642/1643 at a0b27c6b9; 1700/1701 at the tip), or cite the test function without line numbers.
-- **Verifier:** `git show a0b27c6b9:Tests/Unit/Elements/TestICRegistry.cpp` has `testNestedFileChangeReachesTheOuterInstance()` at 1608, `QCOMPARE(definitionChangedSpy.count(), 1);` at 1642 and `QVERIFY(scene->undoStack()->canUndo());` at 1643. At 04-ics-and-format the same pair is at 1700/1701 (the function at 1666). The P4.2a row's '1578 ... 1579' and '1579 ... 1580' match neither. The row is unchanged at 05-semantics.
-
 ### PINS-07 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `.claude/LEDGER_04_ics_and_format.md:33`, commit `9f1f197a6`
@@ -280,28 +257,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** The rethrows at 04 are ICRegistry.cpp:194, :406 and :490. The reloadTargetsAtomically callers are :190, :396 and :447. Workspace.cpp has guardedSlot at :837, the rethrow at :953, and `m_parentWorkspace->saveChildICBlob` at :366. Inventory rows 220-224 still say :163, :362, :446 (callers :160/:360), :809, :922, and also ":326" in row 224, which the reviewer missed. At 03-element-types every note matched its source (:155/:337/:421, :778, :888, :325). `git log -S'rethrown (`:163`)'` names 81636b9ba. The reviewer missed other references plan 4 left stale. Row 35 (TIMER) cites `Workspace.cpp:80` and autosaveOnTimer `:767`, which are now :121 and :826. Row 41 (CHILD) cites saveChildICBlob `:849`, rethrow `:888` and the save call `:325`, which are now :911, :953 and :366. The checker reads only the first column, so CI passes. These lines are unchanged at 05-semantics.
 - **Corrected fix:** Re-line every in-note line reference to ICRegistry.cpp and Workspace.cpp: rows 35, 41 and 220-224, not only the five catch rows. Fold each correction into the commit that last moved the line. Consider having check_exception_inventory.py verify backticked `:N` references in the same file's notes.
 
-### PLAN-08 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_04_ics_and_format.md:261`
-- **Quote:** - Code difference `ae9d94050` to `ae9d94050`: `Tests/Unit/Elements/TestICRegistry.cpp:854` plus seven `.claude/` ledger and doc files.
-- **Problem:** The restack's hash re-map collapsed distinct commits, a case of the "replacements are unverified" the Branch line admits. The record originally read "`0eb46b493` to `1352fb1bd`" and now compares a commit with itself. F-19 (line 207) now reads "The `renamed.tmp` text is in `ab73d69a5` (a pre-fold plan 3 version; not an ancestor of the tip ...)" and "Name `ab73d69a5` as where the defect text lived; `ab73d69a5` is where the fix landed". In the original the two hashes were 470f44301 and 1dbbde833. ab73d69a5 is a plan 2 commit, an ancestor of the tip, and holds renamed-saving.panda, not renamed.tmp.
-- **Evidence:** `git show c162d8ffa:.claude/VALIDATION_04_ics_and_format.md | grep 'Code difference'` gives "`0eb46b493` to `1352fb1bd`", and its F-19 row names `470f44301` and `1dbbde833`. `git merge-base --is-ancestor ab73d69a5 04-ics-and-format` succeeds, and `git branch --contains ab73d69a5` lists 02-master-fixes. `git grep -n 'renamed.tmp\|renamed-saving' ab73d69a5 -- Tests` gives only TestICRegistry.cpp:656 renamed-saving.panda.
-- **At the tip:** Unchanged at 05-semantics.
-- **Fix:** Restore the original pair at line 261. In F-19, keep 470f44301 as an off-branch earlier copy and map only the fix to ab73d69a5 (dropping "not an ancestor").
-- **Verifier:** LEDGER_04:261 at 04 reads "Code difference `ae9d94050` to `ae9d94050`". The original, at c162d8ffa:.claude/VALIDATION_04_ics_and_format.md:80, reads "`0eb46b493` to `1352fb1bd`", and both hashes still resolve as commits. Lines 257-260 kept 0eb46b493/1352fb1bd, so only :261 was collapsed. In F-19 (:207), the original names 470f44301 (which `git grep` shows holds `renamed.tmp` at TestICRegistry.cpp:656) and 1dbbde833. Both became ab73d69a5. ab73d69a5 is an ancestor of 04-ics-and-format ("fix(ic): a report of unchanged bytes pushes no undo step...") and holds only `renamed-saving.panda` (:656), so "not an ancestor of the tip" and "where the defect text lived" are both false for it.
-- **Corrected fix:** Restore "`0eb46b493` to `1352fb1bd`" at :261. Both are off-branch CI-run citations, which may name commits off the branch. In F-19, keep 470f44301 as the off-branch earlier copy holding renamed.tmp, and map only the fix to ab73d69a5.
-
-### PLAN-09 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_04_ics_and_format.md:10`
-- **Quote:** **Branch:** `04-ics-and-format`, from `03-element-types` at `5aaa2e0dc` (the creation point; the merge-base with `03-element-types` is `d8f9e8765`)
-- **Problem:** d8f9e8765 is not an ancestor of 04-ics-and-format and is on no branch. After the 2026-12-10 restack, the merge-base with 03-element-types is that branch's tip, 590ac9737.
-- **Evidence:** `git merge-base 03-element-types 04-ics-and-format` gives 590ac9737. `git merge-base --is-ancestor d8f9e8765 04-ics-and-format` fails. `git branch -a --contains d8f9e8765` prints nothing.
-- **At the tip:** Unchanged at 05-semantics.
-- **Fix:** State the current merge-base, 590ac9737 (03-element-types' tip after the restack).
-- **Verifier:** `git merge-base 03-element-types 04-ics-and-format` gives 590ac9737, which is 03-element-types' tip. `git merge-base --is-ancestor d8f9e8765 04-ics-and-format` fails, and `git branch -a --contains d8f9e8765` prints nothing. The ledger line says, in the present tense, "the merge-base with `03-element-types` is `d8f9e8765`". (5aaa2e0dc, the creation point, is still an ancestor.)
-- **Corrected fix:** State the merge-base as 590ac9737 (03-element-types' tip after the 2026-12-10 restack). Alternatively, mark d8f9e8765 as the pre-restack value.
-
 ### PLAN-11 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `.claude/PLAN_04_ics_and_format.md:179`
@@ -312,31 +267,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Revise §2.4 and P4.D3 to the pins' (saved) order with its basis, or add the undo-made test and the file-order header.
 - **Verifier:** PLAN_04:179-181 (§2.4) and P4.D3 say the header lists pins "in the order the file holds the elements", and that "Its test makes such a scene by an undo". At 04, Workspace.cpp:482-487 builds inputLabels/outputLabels from `IC::buildPortMetadata(inputs, outputs)`, which follows the pins' order (PinOrder, positions or the saved inputOrder/outputOrder). The ledger notes this only in passing (:24, "The header order is the pins' order"), and neither §2.4 nor P4.D3 was revised. Every test that reads inputLabels/outputLabels/inputOrder/outputOrder (TestIC.cpp, TestDolphinModelBuilder.cpp, Fuzz/panda.dict) has zero undo calls, and no test mentions co-located or stacking order.
 - **Corrected fix:** Revise §2.4 and P4.D3 to the pins' saved order (the header names the pins as the loaded IC orders them), with the basis that header and pins can no longer disagree. Alternatively, add the undo-built co-located-inputs test the plan names, run against the pins' order.
-
-### PLAN-12 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_04_ics_and_format.md:29`
-- **Quote:** §1.2 and §2.5 still describe a defect that the tip does not have for those cases, so their wording is revised in P4.5 to name the growing and repeated cases; the reopen case stands
-- **Problem:** P4.8 is done on a promise P4.5 never kept. Across the branch the plan file changes in one line only (§2.9), so §1.2 still says the undo "restores nothing" with "one input after the reload, still one after its undo" for every case. The ledger names no commit for the revision.
-- **Evidence:** `git diff 03-element-types 04-ics-and-format -- .claude/PLAN_04_ics_and_format.md` shows one hunk, at line 250. PLAN_04:49-53 is unchanged.
-- **At the tip:** Unchanged at 05-semantics.
-- **Fix:** Revise §1.2 and §2.5 as P4.8 says, or reword P4.8's note to drop the promise.
-- **Verifier:** LEDGER_04:29 (P4.8, done) says §1.2 and §2.5 "are revised in P4.5". `git diff 03-element-types 04-ics-and-format -- .claude/PLAN_04_ics_and_format.md` has one hunk, at :250 (§2.9). §1.2 (PLAN_04:49-56) still says "one input after the reload, still one after its undo" for all cases. Neither P4.5's row nor its log line names a plan revision.
-- **Corrected fix:** Revise §1.2 (and §2.5 if it is meant) to name the cases plan 2 left: the growing reload, the repeated reload and the reopen. Otherwise, reword P4.8's note to drop the promise.
-
-### PLAN-13 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/LEDGER_04_ics_and_format.md:22`
-- **Quote:** (`ICRegistry.cpp` and this test's body are unchanged since this commit): the nested reload removed from `ICRegistry::onFileChanged` fails `TestICRegistry::testNestedFileChangeReachesTheOuterInstance` at its `definitionChangedSpy.count() == 1` check (0 instead of 1, line 1578 at this commit and 1579 on the tip)
-- **Problem:** P4.2a's row bases its mutation's validity on claims that are false.
-  - ICRegistry.cpp changed after a0b27c6b9, in 6d41176f7 and 52f4cf000.
-  - The cited line numbers are wrong: the check is at 1642 at the commit and 1700 at the tip, not 1578/1579. The canUndo line is likewise 1643 and 1701, not 1579/1580.
-  - The mutation "removed from `ICRegistry::onFileChanged`" no longer maps directly, because the reload moved into reloadFile/filesToReload.
-- **Evidence:** `git log --format=%h 03-element-types..04-ics-and-format -- App/Scene/ICRegistry.cpp` gives 52f4cf000 6d41176f7 a0b27c6b9 81636b9ba. `git diff --stat a0b27c6b9 04-ics-and-format -- App/Scene/ICRegistry.cpp`: 22 insertions, 8 deletions. a0b27c6b9:TestICRegistry.cpp:1642 is `QCOMPARE(definitionChangedSpy.count(), 1);`. At the tip the test starts at :1666, with the check at :1700 and canUndo at :1701.
-- **At the tip:** Unchanged at 05-semantics.
-- **Fix:** Re-run the mutation on the tip's ICRegistry.cpp and cite the tip's lines, or drop the "unchanged since" claim.
-- **Verifier:** `git log 03-element-types..04-ics-and-format -- App/Scene/ICRegistry.cpp` shows 6d41176f7 and 52f4cf000 after a0b27c6b9. `git diff a0b27c6b9 04-ics-and-format -- App/Scene/ICRegistry.cpp` moves the nested reload out of onFileChanged into filesToReload() and also uses it in reloadChangedFileCopies. TestICRegistry.cpp itself changed after a0b27c6b9 (6d41176f7, aa5622da1, 52f4cf000). The cited checks are at a0b27c6b9:1642/1643 and 04:1700/1701, not 1578/1579 or 1579/1580. So the claim "`ICRegistry.cpp` ... unchanged since this commit" is false, and so are both line pairs.
-- **Corrected fix:** Re-run both mutations on the tip's ICRegistry.cpp: drop the nesting files from filesToReload, and clear the undo after the reload. Cite the tip's lines (:1700, :1701) and drop the "unchanged since" claim.
 
 ### PLAN-16 (confirmed; low; doc; at the tip: live)
 
