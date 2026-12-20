@@ -64,7 +64,6 @@ Read in full: `ReferenceSimulator.h` (274 lines), `ReferenceSimulator.cpp` (2,24
 45. **The SystemVerilog export seeds Mux and Demux outputs to 0**, against its own comment. `App/CodeGen/SystemVerilogCodeGen.cpp` 725–729 says "Unseeded: the simulator starts them Unknown", and the next line is `reg <var> = 1'b0;`. `93a5b96029` removed the same seed from feedback gates and left Mux and Demux alone. Ledger row P5.45 records it. Either drop the seed to match the comment, which is what `93a5b96029` chose for other gates, or fix the comment. Check it under the generate-mode run (`GENERATE_EXPECTED_SYSTEMVERILOG=1`) first, since that is the only run that sees the difference. Set the variable for that command only; a plain run must not export it.
 46. **Plan rows K23 and K24 are stale.** K23 describes `SystemVerilogCodeGen::highLow()`, which `93a5b96029` deleted; the live issue is item 45. K24's comments no longer say `reset()` coerces Unknown to Inactive (`SystemVerilogCodeGen.cpp` 62–82, `ElementSimState.h` 55–62). Update §3.5 when the plan is next revised.
 47. **Plan §5's step tables miss 24 ledger rows:** P5.2a, P5.3f, P5.3g, P5.4f, P5.4g, P5.4h, P5.4i, P5.4j, P5.5b, P5.6e, P5.6f, P5.6g, P5.7e, P5.7f, P5.8c, P5.10a, P5.13a, P5.19a, P5.30i, P5.38a, P5.42c, P5.42d, P5.43b, P5.43c. The table has 92 rows; the ledger has 116 by row ID. Add them to §5, or record that the table covers the original rows only.
-51. **Four ledger rows say `todo` for work the tip has.** P5.21's guard is built (`ReferenceSimulator.cpp` 973–976). P5.25a's covering rule is in the reference (538, 1030, 1285–1307). P5.43b's "Left" list repeats `b78c7ee63`, which is P5.43a and done. P5.22 is partly built. Set each row's status and commits from the code.
 
 ## Rulings waiting on you (`REVIEW_05_reference_rounds.md`)
 
@@ -80,7 +79,6 @@ Read in full: `ReferenceSimulator.h` (274 lines), `ReferenceSimulator.cpp` (2,24
 
 ## Ledger, log and validation
 
-60. **Suite counts have no tree label.** The ledger says "242 of 242" seven times, "241 classes" once, and "243 of 243" twice; the "243" counts are on a subagent's tree, not HEAD. Give each count the tree it ran on.
 65. **P5.8b's row** stays `todo` until the QEXPECT_FAIL marker (item 33) is removed.
 
 ## Docs and release
