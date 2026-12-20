@@ -1269,45 +1269,63 @@ warnings of §7 (P5.37); the preset and clear release at an edge (P5.30d); the i
 |---|---|---|
 | P5.1 | The trace walks in the test library behind an engine; plan 1's goldens unchanged (§4.1) | 1 |
 | P5.2 | The spec, in the developer guide (§4.2) | 1 |
+| P5.2a | The spec's input limits ("at most 11 inputs", "at most 5") checked against the generator's cap, the wiring and the editor; an 8-data Mux's editor limit (§4.2) | 1 |
 | P5.3 | The random circuits and their walks (§4.3) | 2 |
 | P5.3a | The random circuits: wireless nodes on three labels, Tx and Rx by mode (§4.3) | 2 |
 | P5.3b | The random circuits: the eight building-block ICs (§4.3) | 2 |
 | P5.3c | The random circuits: memory clocks from their own outputs and from inputs (§4.3) | 2 |
 | P5.3d | The random circuits: ripple chains past the round budget (§4.3) | 2 |
 | P5.3e | The temporal and edit walks, the failure report (§4.3) | 2 |
+| P5.3f | The random circuits' three checks whose mutants were never re-run: wireless receivers, memory clocks' own outputs, ripple chains (§4.3) | 2 |
+| P5.3g | P5.3e's history sentence about the 25 µs grid, which has no evidence (§4.3) | 2 |
 | P5.4 | The reference: reading the circuit, flattening, aliases, wireless, two drivers, IC boundaries (§4.4) | 2 |
 | P5.4a | The reference: flattening ICs from their definitions, pins from its own reader (§4.4) | 2 |
 | P5.4b | The reference: an empty wireless label is no channel (§2.2; §3.5, K15; P5.D34) | 2 |
 | P5.4c | The reference: an unconnected IC input read from its inner input element, without the loader (§2.13; §3.5, K16) | 2 |
 | P5.4d | The reference netlist: a nested IC built with its ports (§4.4) | 2 |
 | P5.4e | The reference's IC definitions keep their elements' keyed parameters, a truth table's included (§4.4) | 2 |
+| P5.4f | An embedded IC, its definition stored in the `.panda` file, flattened by the reference rather than read as an error (§4.4) | 2 |
+| P5.4g | The second `.panda` reader: the format it covers, its independence from the loader, the IC and wireless cases (§4.4) | 2 |
+| P5.4h | Which bytes define an IC: the bytes each instance was built from, or the bytes the document holds now (§4.4) | 2 |
+| P5.4i | The reference's error set: reader limits and driver conflicts through one `recordError`, and the warning numbers (§4.4) | 2 |
+| P5.4j | App defects found by reading P5.4f's analysis, none run: blob renames, shared base names, copies beneath a blob (§4.4) | 2 |
 | P5.5 | The kernels checked three ways (§4.5) | 2 |
 | P5.5a | The tag rule in the kernel checks, computed apart from `readBothWays` (§4.5; §3.5, K20) | 2 |
+| P5.5b | The kernels not yet checked against `master` or the sweep: the sequential kernels on memory, the mux, demux and truth tables (§4.5) | 2 |
 | P5.6 | The reference: rounds by cause, memory, loops, pulses and divergent Unknowns, trips, the budget (§4.4) | 2 |
 | P5.6a | Hand-written tests §4.4 lacks: the possible rise, a tag change, a trip and an unsettled cone, an unconnected IC input (§3.5, K22) | 2 |
 | P5.6b | A zero-delay loop's event: its inputs Unknown in A, or together (§2.7; §3.8, K25) | 2 |
 | P5.6c | The rules P5.6 left untested: pulses due at a trip, the state's pulses, a loop branching on a divergent input (§2.8, §2.9) | 2 |
 | P5.6d | How an Unknown on a way counts toward a pulse (§2.8) | 2 |
+| P5.6e | A D flip-flop element and the gate-built one disagree when one cause moves their data and raises their clock (§2.6, §4.4) | 2 |
+| P5.6f | How each kind of Unknown is read, and what judges it: standing, value, or mark (§2.3, §2.8, §4.6, §4.10) | 2 |
+| P5.6g | Holes where an Unknown that stands for a level gives a different level downstream than its completion (§2.3, §4.4) | 2 |
 | P5.7 | The reference: clocks, ticks, delays and ties, settles, copies (§4.4) | 2 |
 | P5.7a | A clock's delay as a phase, in the reference's clock (§2.11; §3.5, K18; §3.7, R8; P5.D36) | 2 |
 | P5.7b | A hand-written test for §2.12: a source seeded back to its published level drops its pending publication (§3.5, K22) | 2 |
 | P5.7c | Whether a tie merge from an old Unknown needs its pulse (§2.10) | 2 |
 | P5.7d | The questions P5.7 and P5.8 raised, ruled and stated in §2 (§2.10 to §2.14) | 2 |
+| P5.7e | P5.7's "no covering rule fails its test", which reads as a surviving covering-rule mutant that the row does not name (§2.10) | 2 |
+| P5.7f | The clock's phase rule (P5.7a) in the engine and the editor: `ClockTiming::reset`, the display, `TestClock::testResetClock` (§2.11) | 2 |
 | P5.8 | The reference: rebuilds, an IC's state, the mode switch (§4.4) | 2 |
 | P5.8a | Hand-written tests for §2.14: a new combinational node at a rebuild, a morphed node (§3.5, K22) | 2 |
 | P5.8b | The reference: an unlock's flip reaches its readers before an edge due at its time (§2.11) | 2 |
+| P5.8c | The five items that change `keyOf` and §2.14's survival rule, each separately (§2.14) | 2 |
 | P5.9 | The exact rounds, on random feedback circuits with ICs, on every run (§4.6) | 3 |
 | P5.10 | The every-order oracles, four draws, and the detector (§4.7) | 3 |
+| P5.10a | The delayed every-order draw's pass criterion for its nine unsound outputs in three circuits (§4.7) | 3 |
 | P5.11 | Memory over every order (§4.8) | 3 |
 | P5.11a | Memory over every order with non-levels among the patterns (§4.8; §3.5, K21) | 3 |
 | P5.12 | The levels an Unknown stands for, at the loop settles that start from or read one (§4.9) | 3 |
 | P5.13 | The exact oracle with delays (§4.10) | 4 |
+| P5.13a | P5.13's probe citation, `b28bb61ad`, is not on this branch, and the probe is gone (§4.10) | 4 |
 | P5.14 | The spec's traces, pinned; the causes file; the examples walked (§4.11) | 4 |
 | P5.15 | The list of differences from `master`'s engine (§4.15) | 4 |
 | P5.16 | Every step of every shipped walk against every order, each loop settle checked, in CI (§4.12) | 5 |
 | P5.17 | The five values at step 87 of the 8-bit stack pointer's walk, decoded (§4.13) | 5 |
 | P5.18 | Larger and more numerous loops at the work limit (§4.14) | 5 |
 | P5.19 | The developer guide's section on the oracles and how to run them; the tests' README | 5 |
+| P5.19a | The 2026-11-04 validation table's verdicts for P5.6 to P5.24, which say "reference not built" and are stale (§7) | 5 |
 | P5.20 | Algorithm B's termination with Error values: proven in the spec, asserted in the reference (§7) | 5 |
 | P5.21 | No subset mask wider than its type (§7) | 5 |
 | P5.22 | Each cap at its exact value (§7) | 5 |
@@ -1344,6 +1362,7 @@ rulings are not a stretch of their own, since each landed with its own commit an
 | P5.30f | Ruling 3 with data going from a level to Unknown (§3.5, K4 to K6) | A |
 | P5.30g | An SR latch released from S = R = 1 in one update reads Unknown (§3.5, K9) | A |
 | P5.30h | Per-kind tests of the edge rule: T, JK, SR (§3.5, K17) | A |
+| P5.30i | Ruling 3's stimulus-level check for the latch, L5, which P5.30a's test list lacks (§2.6) | A |
 | P5.31 | The spec amended for the algebra: §2.0 as the rules, §2.1 and §2.3 for the tag, §2.2's open-input clause (§2.0, §6) | A |
 | P5.31a | The spec amended for the rulings of 2026-11-09 (§3.6, P5.D30 to P5.D34) and of 2026-11-11: the clock's phase and what the outputs show (§3.7, P5.D36, P5.D37) | A |
 | P5.31b | The guide's "Four-State Logic" section and `CLAUDE.md`'s code evidence describe the strict input path P5.32 removed | A |
@@ -1358,6 +1377,7 @@ rulings are not a stretch of their own, since each landed with its own commit an
 | P5.36a | The tag of a result where some reading is out of domain (§3.5, K10) | A |
 | P5.37 | Warnings W1 (a hidden conflict), W2 (an unconnected required input) and W3 (a receiver with no transmitter in its scope), in the spec and the reference (§7, P5.D28, P5.D34) | A |
 | P5.38 | Golden movement from the kernels' rules: the trace and pixel goldens, classified (§4.16) | A |
+| P5.38a | P5.38's other trace goldens, traced one by one rather than attributed to one mechanism (§4.16) | A |
 | P5.39 | Check: is the ring counter's tick-5 Unknown an oscillating loop or a defect (§7) | A |
 | P5.40 | Ruling, decided: keep Unknown at power-on, §2.4 (§6 P5.D5, §3.4) | A |
 | P5.40a | Comments that still state the start P5.40 removed (§3.5, K24) | A |
@@ -1365,8 +1385,12 @@ rulings are not a stretch of their own, since each landed with its own commit an
 | P5.42 | The counters get a reset input (§6 P5.D27) | A |
 | P5.42a | Mutation check for the counters' power-on tests (§4.16) | A |
 | P5.42b | Generate mode's six non-counter classes: differential vectors warm up (§4.16) | A |
+| P5.42c | P5.42a's mutants, rebuilt and shown to fail (§4.16) | A |
+| P5.42d | Generate mode for the SV tests and P5.42b's warm-up fix, checked in a workflow and not only a developer's run (§4.16) | A |
 | P5.43 | The invalid element's display: `Element::isValid` colours its downstream wires Error; the spec does not say what it outputs (§3.4) | A |
 | P5.43a | An output shows Unknown and Error apart from 0 and 1, by a mark over its picture (§2.16; §3.5, K19; §3.7, R9; P5.D37) | A |
+| P5.43b | The marks P5.43a left: the LED, the segment display and the sound outputs at Unknown and Error (§2.16) | A |
+| P5.43c | The Debian i386 job's atlases for the antialiased mark rows, and a custom picture on slot 18 at Unknown, under the mark (§2.16) | A |
 
 ## 6. Decisions
 
