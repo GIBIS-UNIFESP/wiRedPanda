@@ -2,7 +2,7 @@
 
 ## No Windows
 
-Instale o Qt 6.9.3 com o [instalador online do Qt](https://www.qt.io/download), selecionando estes componentes:
+Instale o Qt 6.12.1 com o [instalador online do Qt](https://www.qt.io/download), selecionando estes componentes:
 ![qt6](https://github.com/user-attachments/assets/aedc8749-8b5c-4f4d-9c65-651b703dccea)
 
 Em seguida, abra o CMakeLists.txt no Qt Creator e pressione Ctrl+R para compilar e executar.
@@ -12,9 +12,10 @@ Em seguida, abra o CMakeLists.txt no Qt Creator e pressione Ctrl+R para compilar
 ### Dependências
 
 O Qt 6.8.0+ com os módulos Multimedia e Svg, e o CMake 3.27 ou posterior, são necessários para compilar. O Qt recomendado
-é o 6.9.3, a versão que a CI testa e que as versões publicadas incluem, instalado com o
-[aqtinstall](https://github.com/miurahr/aqtinstall), que dá o mesmo Qt qualquer que seja a versão do seu sistema
-operacional. As receitas abaixo instalam o CMake 3.27 ou posterior no mesmo ambiente virtual, então o CMake do sistema
+é o 6.12.1, a versão que a CI testa e que as versões publicadas incluem, instalado com o
+[aqtinstall](https://github.com/miurahr/aqtinstall), que precisa de glibc 2.34 ou posterior. Num sistema mais antigo, como
+Debian 11 ou Ubuntu 20.04 (glibc 2.31) ou RHEL 8 (glibc 2.28), use as receitas abaixo com o Qt 6.9.3 no lugar do 6.12.1:
+suas bibliotecas precisam de glibc 2.28. As receitas abaixo instalam o CMake 3.27 ou posterior no mesmo ambiente virtual, então o CMake do sistema
 não precisa ser tão novo.
 
 * Debian e Ubuntu
@@ -26,8 +27,8 @@ sudo apt-get install build-essential zlib1g-dev libgl1-mesa-dev libpulse-dev git
     libxrandr2 libwayland-cursor0 libwayland-egl1 -y
 python3 -m venv ~/venv
 ~/venv/bin/pip install "cmake>=3.27" "aqtinstall==3.*"
-~/venv/bin/aqt install-qt linux desktop 6.9.3 -m qtmultimedia qtimageformats --outputdir ~/Qt
-PATH=~/venv/bin:~/Qt/6.9.3/gcc_64/bin:$PATH
+~/venv/bin/aqt install-qt linux desktop 6.12.1 -m qtmultimedia qtimageformats --outputdir ~/Qt
+PATH=~/venv/bin:~/Qt/6.12.1/gcc_64/bin:$PATH
 export PATH
 ```
 
@@ -40,8 +41,8 @@ outras distribuições, instale os equivalentes com o seu gerenciador de pacotes
 ```bash
 python3 -m venv ~/venv
 ~/venv/bin/pip install "cmake>=3.27" "aqtinstall==3.*"
-~/venv/bin/aqt install-qt mac desktop 6.9.3 -m qtmultimedia qtimageformats --outputdir ~/Qt
-PATH=~/venv/bin:~/Qt/6.9.3/macos/bin:$PATH
+~/venv/bin/aqt install-qt mac desktop 6.12.1 -m qtmultimedia qtimageformats --outputdir ~/Qt
+PATH=~/venv/bin:~/Qt/6.12.1/macos/bin:$PATH
 export PATH
 ```
 
