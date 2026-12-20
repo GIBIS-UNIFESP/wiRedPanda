@@ -120,7 +120,7 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** RELEASE_NOTES.md:237-238 at 04 says the origin check is defence-in-depth that no element reaches. ICRenderer.cpp:66-67 says "a line or a text at a NaN position has a finite size, so a check of the size alone passes it." The P4.3 row (LEDGER_04:23) says testGeneratePreviewPixmapWithANaNOriginIsNoOp uses a line at a NaN x that only the origin check refuses, and that removing the check fails it (F-17). The outcome (:268) says the same. The note repeats the superseded F-18 reading (:234, "For Elements the size check returns first"), which the later fix reversed. Unchanged at 05-semantics (RELEASE_NOTES.md:237).
 - **Corrected fix:** Replace the sentence: the preview guard also checks the origin, since a line or a text at a NaN position keeps a finite size, and a test covers it (testGeneratePreviewPixmapWithANaNOriginIsNoOp).
 
-### SHARED-2 (confirmed; medium; bug; at the tip: live)
+### SHARED-2 (partly; medium; bug; at the tip: live)
 
 - **Where:** `App/Element/ICPreviewCache.cpp:58`, commit `2b1a19761`
 - **Quote:** if (found->definition.lock() == definition && found->contextDir == contextDir) {
