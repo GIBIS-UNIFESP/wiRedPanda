@@ -315,8 +315,8 @@ Status referenceDFlipFlopChangingData(const Status oldData, const Status newData
 
 Status referenceDLatch(const QVector<Status> &inputs)
 {
-    // Order: enable, data, stored output. Level-sensitive: transparent while enabled, holding otherwise
+    // Order: enable, data, stored output. The rule is memoryLevels' DLatch case, which takes data, enable, Q, ~Q
     return readBothWays(inputs, [](const QVector<bool> &bits) {
-        return ReferenceKernelsDetail::levelStatus(bits[0] ? bits[1] : bits[2]);
+        return ReferenceKernelsDetail::memoryLevels(ElementType::DLatch, {bits[1], bits[0], bits[2], !bits[2]}).first;
     });
 }
