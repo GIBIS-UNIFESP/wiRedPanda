@@ -677,25 +677,32 @@ void TestReferenceSimulator::testMemoryStoresWhatEveryOrderAgreesOn()
         QVector<bool> start;  ///< Each input's switch at power-on, in port order.
         QVector<int> changed; ///< The inputs whose switches toggle together.
         QVector<Status> expected;
+        QVector<Status> oneAtATime; ///< The same changes one per instant in port order, from the power-on Q low.
     };
+    // Ports: a D flip-flop is data, clock, ~Preset, ~Clear; a T flip-flop is T, clock, ~Preset, ~Clear; a JK is J,
+    // clock, K, ~Preset, ~Clear; an SR flip-flop is S, clock, R, ~Preset, ~Clear; a D latch is data, enable
     const QVector<Case> cases = {
-        // Data and clock rise together: the edge samples the old data or the new one
-        {"D, data at the edge", ElementType::DFlipFlop, {false, false, true, true}, {0, 1}, kUnknown},
-        {"D, data steady at the edge", ElementType::DFlipFlop, {true, false, true, true}, {1}, kHigh},
-        {"T, toggle at the edge", ElementType::TFlipFlop, {false, false, true, true}, {0, 1}, kUnknown},
-        {"JK, J at the edge", ElementType::JKFlipFlop, {false, false, false, true, true}, {0, 1}, kUnknown},
-        {"SR, S at the edge", ElementType::SRFlipFlop, {false, false, false, true, true}, {0, 1}, kUnknown},
-        // The latch closes as its data falls: it holds the old data or the new
-        {"D latch closing as its data changes", ElementType::DLatch, {true, true}, {0, 1}, kUnknown},
-        // ~Preset and ~Clear released together: preset first leaves the clear's state, clear first the preset's
-        {"D, both overrides released", ElementType::DFlipFlop, {false, false, false, false}, {2, 3}, kUnknown},
-        {"T, both overrides released", ElementType::TFlipFlop, {false, false, false, false}, {2, 3}, kUnknown},
-        // S = R = 1 released on both sides at once: S first leaves R's state, R first S's
-        {"SR latch released from both sides", ElementType::SRLatch, {true, true}, {0, 1}, kUnknown},
-        // A preset released at an edge with data 0: released first, the edge loads 0; the edge first, Q stays 1
-        {"D, preset released at an edge", ElementType::DFlipFlop, {false, false, false, true}, {1, 2}, kUnknown},
+        // Data and clock rise together: the edge samples the old data or the new one. One at a time, the data rises
+        // first with no edge, and the clock then samples it
+        {"D, data at the edge", ElementType::DFlipFlop, {false, false, true, true}, {0, 1}, kUnknown, kHigh},
+        {"D, data steady at the edge", ElementType::DFlipFlop, {true, false, true, true}, {1}, kHigh, kHigh},
+        {"T, toggle at the edge", ElementType::TFlipFlop, {false, false, true, true}, {0, 1}, kUnknown, kHigh},
+        {"JK, J at the edge", ElementType::JKFlipFlop, {false, false, false, true, true}, {0, 1}, kUnknown, kHigh},
+        {"SR, S at the edge", ElementType::SRFlipFlop, {false, false, false, true, true}, {0, 1}, kUnknown, kHigh},
+        // The latch closes as its data falls: it holds the old data or the new. One at a time, the data falls while the
+        // latch is open, so the latch holds the new data
+        {"D latch closing as its data changes", ElementType::DLatch, {true, true}, {0, 1}, kUnknown, kLow},
+        // ~Preset and ~Clear released together: preset first leaves the clear's state, clear first the preset's. The
+        // clear stays asserted when the preset is released first, so Q is low
+        {"D, both overrides released", ElementType::DFlipFlop, {false, false, false, false}, {2, 3}, kUnknown, kLow},
+        {"T, both overrides released", ElementType::TFlipFlop, {false, false, false, false}, {2, 3}, kUnknown, kLow},
+        // S = R = 1 released on both sides at once: S first leaves R's state, R first S's. S first leaves R's reset
+        {"SR latch released from both sides", ElementType::SRLatch, {true, true}, {0, 1}, kUnknown, kLow},
+        // A preset released at an edge with data 0: released first, the edge loads 0; the edge first, Q stays 1. The
+        // clock comes first in port order, so the preset still holds Q high
+        {"D, preset released at an edge", ElementType::DFlipFlop, {false, false, false, true}, {1, 2}, kUnknown, kHigh},
         // A clear released at an edge with data 0 leaves Q low in every order
-        {"D, clear released at an edge", ElementType::DFlipFlop, {false, false, true, false}, {1, 3}, kLow},
+        {"D, clear released at an edge", ElementType::DFlipFlop, {false, false, true, false}, {1, 3}, kLow, kLow},
     };
     QStringList failures;
     for (const Case &testCase : cases) {
@@ -721,8 +728,7 @@ void TestReferenceSimulator::testMemoryStoresWhatEveryOrderAgreesOn()
             oneAtATime.set(switches.at(port), !testCase.start.at(port));
             oneAtATime.runInstant();
         }
-        const QVector<Status> sequential = pair(oneAtATime, memory);
-        if (!isLevel(sequential.at(0)) || !isLevel(sequential.at(1))) {
+        if (pair(oneAtATime, memory) != testCase.oneAtATime) {
             failures << QStringLiteral("%1, one at a time").arg(QString::fromLatin1(testCase.name));
         }
     }

@@ -448,6 +448,22 @@ void TestReferenceNetlist::testReaderAgreesWithTheLoader()
         ic->loadFile(file, dir.path());
         QCOMPARE(read->pinOrder(true).size(), static_cast<qsizetype>(ic->inputSize()));
         QCOMPARE(read->pinOrder(false).size(), static_cast<qsizetype>(ic->outputSize()));
+
+        // Each input pin is named by its boundary element's label, in the file's pin order. The loader keeps only a
+        // proxy node for that element, so its type and parameters are not visible here; the label is
+        const QVector<quint64> order = read->pinOrder(true);
+        for (qsizetype i = 0; i < order.size(); ++i) {
+            const PandaElement *owner = nullptr;
+            for (const PandaElement &element : read->elements) {
+                if (element.outputKeys.contains(order.at(i))) {
+                    owner = &element;
+                }
+            }
+            QVERIFY2(owner, qPrintable(file));
+            if (!owner->label.isEmpty()) {
+                QVERIFY2(ic->inputPort(static_cast<int>(i))->sourceName().startsWith(owner->label), qPrintable(file));
+            }
+        }
     }
 }
 
