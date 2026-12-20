@@ -331,3 +331,40 @@ item names the ledger row it comes from. Changes that nothing outside can see ar
   keeps it, so a derived name stays derived across the IC boundary. `genericProperties()` is removed.
 - **Undo and redo are probed item by item** (P4.13), and a failed IC save rolls back its earlier targets (P4.14), with
   the seam `WorkSpace::saveChildICBlob` for a test to fail a later one.
+
+## Plan 5, simulation semantics
+
+Draft of what plan 5 changes that a user or a file can see, for the release notes of the version that ships it. Each
+item names the ledger row it comes from. Changes that nothing outside can see are under "For contributors" at the end.
+
+### Power-on and memory
+
+- **Combinational outputs power on Unknown** (P5.40). A gate's output is Unknown until its inputs settle it, so a
+  circuit that relied on a 0 at power-on shows Unknown first. The two counters gain a reset input (P5.42).
+- **Flip-flops store Unknown where data changes in a clock's edge round** (P5.30). A flip-flop's data that changes in the
+  same instant as its clock's edge reads Unknown, as a setup violation would.
+
+### Outputs
+
+- **An output shows Unknown and Error apart from 0 and 1** (P5.43a, P5.43b). An LED, a segment display, a buzzer and an
+  audio box show a mark over their picture at Unknown and at Error, so they no longer look like 0.
+
+### Clocks
+
+- **A clock's delay is a phase** (P5.7a, P5.D36). A delay is reduced modulo the period, and the clock powers on at the
+  level its shifted waveform has at time 0. The editor shows the reduced value.
+- **A clock frequency below 1 µHz is refused** (no ledger row yet). A frequency below the minimum, or one whose half
+  period is not positive, is not accepted.
+
+### Export
+
+- **The SystemVerilog export starts a feedback node at `x`** (P5.44). The export no longer seeds its `reg` declarations,
+  so a feedback node that started at 0 in the simulator starts `x` in the exported design. This waits on a decision; if
+  the change is not kept, drop this item.
+
+### For contributors
+
+- **The four-state algebra is written down** (P5.31, P5.31a). The spec in the developer guide states the rules, the tag,
+  and the rulings of 2026-11-09 and 2026-11-11.
+- **The reference oracle** (`Tests/Common`) runs the rules on its own, and the tests compare it with the engine. It has
+  its own random-circuit walk, to be extended (P5.63).

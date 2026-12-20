@@ -41,7 +41,6 @@ Read in full: `ReferenceSimulator.h` (274 lines), `ReferenceSimulator.cpp` (2,24
 ## Engine and spec
 
 45. **The SystemVerilog export seeds Mux and Demux outputs to 0**, against its own comment. `App/CodeGen/SystemVerilogCodeGen.cpp` 725–729 says "Unseeded: the simulator starts them Unknown", and the next line is `reg <var> = 1'b0;`. `93a5b96029` removed the same seed from feedback gates and left Mux and Demux alone. Ledger row P5.45 records it. Either drop the seed to match the comment, which is what `93a5b96029` chose for other gates, or fix the comment. Check it under the generate-mode run (`GENERATE_EXPECTED_SYSTEMVERILOG=1`) first, since that is the only run that sees the difference. Set the variable for that command only; a plain run must not export it.
-47. **Plan §5's step table lacks the 20 ledger rows added after it:** P5.44 to P5.63. Give each a slice, then add it to §5 after its parent row, as the earlier 24 were.
 
 ## Rulings waiting on you (`REVIEW_05_reference_rounds.md`)
 
@@ -61,8 +60,7 @@ Read in full: `ReferenceSimulator.h` (274 lines), `ReferenceSimulator.cpp` (2,24
 
 ## Docs and release
 
-68. **Release notes have no plan 5 section.** `.claude/RELEASE_NOTES.md` ends at plan 4. Add one, in plan 4's form, covering: outputs start Unknown; flip-flops and latches store Unknown where data changes in an edge's round; the output mark on LEDs, segments, buzzers and audio boxes; the export's power-on change (item 69). This is D3.
-69. **The export's power-on change is user-visible and unrecorded.** `93a5b96029` removes the seeded `reg` declarations and `highLow()` from the SystemVerilog export, so a feedback node starts `x` where it started at 0. Decide whether the change is intended (D3), and record it.
+69. **The export's power-on change is user-visible and unrecorded** (the plan 5 release notes draft records it as P5.44, pending this decision). `93a5b96029` removes the seeded `reg` declarations and `highLow()` from the SystemVerilog export, so a feedback node starts `x` where it started at 0. Decide whether the change is intended (D3), and record it.
 71. **`CROSSCHECK_reviews.md`** was read earlier, but its 05-relevant items are not yet recorded or checked at the tip: DUPES-R18, DUPES-D27/28/29/30/32/33/37, GAPS-1 to GAPS-5, FORWARD-1 to FORWARD-4.
 72. **The 60 earlier-branch docs commits** are classified by file only (their content is not read). Say if you want them read.
 
