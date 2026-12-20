@@ -81,6 +81,8 @@ public:
 
     /// Returns the blob name for embedded ICs, empty if file-backed.
     const QString &blobName() const override { return m_blobName; }
+    /// The bytes last loaded via loadFromBlob(), empty if none was loaded.
+    const QByteArray &loadedBlob() const { return m_loadedBlobSnapshot; }
     /// Names the blob the IC's definition is embedded as, empty for a file-backed IC; reports a change of a parameter.
     void setBlobName(const QString &name);
     bool isEmbedded() const override { return !m_blobName.isEmpty(); }

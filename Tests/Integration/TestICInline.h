@@ -91,6 +91,7 @@ private slots:
     void testSaveChildICBlobNonEmbeddedTarget();
     void testSaveChildICBlobCorruptBlob();
     void testSaveChildICBlobCorruptBlobMultiTarget();
+    void testSaveChildICBlobFailureAtALaterTargetRollsBackTheEarlierOnes();
     void testSaveChildICBlobPortCountWithConnections();
     void testSaveChildICBlobBlobNameMismatch();
     void testSaveChildICBlobAllOrNothing();
@@ -225,7 +226,7 @@ private slots:
     // --- Edge cases: rollback, rename, and missing deps ---
 
     void testChildBlobSaveFailsWhenItsICIsGone();
-    void testChildBlobSavedPartialFailureRollback();
+    void testChildBlobSavedCorruptBlobTouchesNoTarget();
     void testRenameBlobUpdatesNestedMetadata();
     void testRegisterBlobMissingFileDepWarns();
 

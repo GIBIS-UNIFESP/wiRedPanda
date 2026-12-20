@@ -4,6 +4,7 @@
 #include "Tests/Integration/TestICInline.h"
 
 #include <memory>
+#include <stdexcept>
 
 #include <QApplication>
 #include <QDataStream>
@@ -1991,6 +1992,71 @@ void TestICInline::testSaveChildICBlobCorruptBlob()
     QVERIFY(restored);
     QCOMPARE(restored->inputSize(), origInputs);
     QCOMPARE(restored->blobName(), QString("my_ic"));
+}
+
+void TestICInline::testSaveChildICBlobFailureAtALaterTargetRollsBackTheEarlierOnes()
+{
+    // saveChildICBlob() loads its targets one after another, so a failure at the second leaves the first already
+    // reloaded. The seam throws before the second target loads: the first must come back to the old definition, with
+    // the registry's blob and no undo step. Every target is checked; the first alone would miss a rollback of the rest.
+    const QByteArray andBlob = readFile(m_fixtureDir + "/simple_and.panda");
+    const QByteArray newBlob = readFile(m_fixtureDir + "/chain_c.panda");
+    QVERIFY(!andBlob.isEmpty());
+    QVERIFY(!newBlob.isEmpty());
+
+    // The two blobs must give different port counts, or a rollback that kept the new blob would pass unseen
+    const auto portsOf = [this](const QByteArray &blob) {
+        auto probe = std::make_unique<IC>();
+        probe->loadFromBlob(blob, m_fixtureDir);
+        return std::pair(probe->inputSize(), probe->outputSize());
+    };
+    const auto origPorts = portsOf(andBlob);
+    QVERIFY2(origPorts != portsOf(newBlob), "the two fixtures must differ in their port counts");
+
+    WorkSpace ws;
+    ws.scene()->setContextDir(m_fixtureDir);
+    auto *reg = ws.scene()->icRegistry();
+    reg->setBlob("target_ic", andBlob);
+
+    QList<int> ids;
+    for (int i = 0; i < 3; ++i) {
+        auto *ic = new IC();
+        ic->setBlobName("target_ic");
+        ic->loadFromBlob(andBlob, m_fixtureDir);
+        ic->setPos(i * 100, 100);
+        ic->setLabel(QString("IC_%1").arg(i));
+        ws.scene()->addItem(ic);
+        ids.append(ic->id());
+    }
+    const int stackIndex = ws.scene()->undoStack()->index();
+
+    // The second load fails; by then the first target has been reloaded
+    int loads = 0;
+    ws.setTargetLoadFaultForTesting([&loads](const Element &) {
+        if (++loads == 2) {
+            throw std::runtime_error("the second target does not load");
+        }
+    });
+    bool threw = false;
+    try {
+        ws.saveChildICBlob(ids.at(0), newBlob);
+    } catch (const std::runtime_error &) {
+        threw = true;
+    }
+    QVERIFY2(threw, "a failing target must re-throw");
+    QCOMPARE(loads, 2);
+    QCOMPARE(ws.scene()->undoStack()->index(), stackIndex);
+    QCOMPARE(reg->blob("target_ic"), andBlob);
+    for (const int id : std::as_const(ids)) {
+        auto *ic = dynamic_cast<IC *>(ws.scene()->itemById(id));
+        QVERIFY2(ic, "a target was lost");
+        QCOMPARE(ic->inputSize(), origPorts.first);
+        QCOMPARE(ic->outputSize(), origPorts.second);
+        QCOMPARE(ic->blobName(), QString("target_ic"));
+        // The ports alone pass when the rollback keeps the new circuit under the old ports: the definition itself is
+        // the old blob
+        QCOMPARE(ic->loadedBlob(), andBlob);
+    }
 }
 
 void TestICInline::testSaveChildICBlobCorruptBlobMultiTarget()
@@ -5489,11 +5555,11 @@ void TestICInline::testChildBlobSaveFailsWhenItsICIsGone()
     QCOMPARE(reg->blob("gone_test"), andBlob);
 }
 
-void TestICInline::testChildBlobSavedPartialFailureRollback()
+void TestICInline::testChildBlobSavedCorruptBlobTouchesNoTarget()
 {
-    // saveChildICBlob with a blob that fails partway through multiple targets
-    // must roll back all already-updated ICs and restore the original blob in the
-    // registry, leaving the scene in a consistent state.
+    // A corrupt blob fails on the first target, so no IC is updated and there is nothing to roll back: every IC and
+    // the registry keep what they held. A failure partway through several targets (the rollback of the ones already
+    // updated) is not reached here, since every target loads the same bytes and fails at the first.
 
     QByteArray andBlob = readFile(m_fixtureDir + "/simple_and.panda");
     QVERIFY(!andBlob.isEmpty());
