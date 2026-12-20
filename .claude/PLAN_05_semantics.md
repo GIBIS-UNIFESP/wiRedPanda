@@ -1625,7 +1625,7 @@ user's choice between workable options).
 | Gate-built latches change for users: a simultaneous release reads Unknown, gates power on Unknown | Certain; the two counters got a reset input (P5.42); the examples get a reset source or an enable (plan 6); the release notes |
 | Unknown where independent changes race: a waveform column changing a clock and its data, an MCP batch, a function hazard into a latch | Certain; the release notes and the developer guide (plans 6 and 7) |
 | Reading by cause costs more where independent changes meet | Bounded per node (2^11 readings) and per loop (the work limit); timed on plan 6's core |
-| The stack's generate-mode test fails until the loop timing lands | Recorded as failing (§3.3, §7), not hidden; the narrow fix (P5.D29) is chosen and gated by N7 |
+| The stack's generate-mode test fails until the loop timing lands | Recorded as failing (§3.3, §7), not hidden; the narrow fix (P5.D29) was refuted by N7, and P5.D30 (the reference first) replaces it |
 | Algorithm B does not terminate with Error values, or a subset mask overflows | The proof and its assertion (P5.20); the tier before any mask (P5.21) |
 | A cap is off by one | Each cap tested at its exact value (P5.22) |
 | A zero-delay ring of more than about 500 memory nodes spends the round budget every instant | The budget bounds each instant; a deadline between instants bounds a tick in both modes (plan 6), which times the worst single instants |
@@ -1642,8 +1642,9 @@ user's choice between workable options).
   its switch matches and its release notes take; the random circuits, for its lockstep and its fuzzer; the hand-written
   cases, run in lockstep; the reset source in the reference (P5.27); each logic type's delay for the reference to
   read; the timing that sets the work limit (P5.24). The two counters' reset input is done on this branch (P5.42), so
-  plan 6 does not take it. The round barrier and the ternary loop settle are plan 6's core work too, and the narrow fix
-  (P5.D29) takes part of it onto this branch; plan 6's P6.5 and P6.14 overlap it. The clock's phase (P5.D36), which
+  plan 6 does not take it. The round barrier and the ternary loop settle are plan 6's core work too. The narrow fix
+  (P5.D29) was chosen on 2026-11-04 and refuted by N7 before it was built; P5.D30 replaces it, and this branch builds
+  the reference's rounds first. Plan 6's P6.5 and P6.14 overlap the loop timing. The clock's phase (P5.D36), which
   its clock follows, with `TestClock::testResetClock` and the editor's display of a delay beyond ±0.5.
 - **Plan 7:** the exact oracle with delays, which agrees with the reference before temporal mode is offered; the
   examples' lessons: a free-running ring needs an enable (its ring oscillator is saved with the enable off), and the
