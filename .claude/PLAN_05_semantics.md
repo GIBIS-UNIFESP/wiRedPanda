@@ -1279,6 +1279,7 @@ element's display (P5.43). The mutation check of each audit finding's test, brok
 | P5.3e | The temporal and edit walks, the failure report (§4.3) | 2 |
 | P5.3f | The random circuits' three checks whose mutants were never re-run: wireless receivers, memory clocks' own outputs, ripple chains (§4.3) | 2 |
 | P5.3g | P5.3e's history sentence about the 25 µs grid, which has no evidence (§4.3) | 2 |
+| P5.63 | The oracle's random-circuit walk on the reference: `makeRandomCircuit` and `randomCircuitWalk` drive master only, so the walk runs on the reference too (§4.3) | 2 |
 | P5.4 | The reference: reading the circuit, flattening, aliases, wireless, two drivers, IC boundaries (§4.4) | 2 |
 | P5.4a | The reference: flattening ICs from their definitions, pins from its own reader (§4.4) | 2 |
 | P5.4b | The reference: an empty wireless label is no channel (§2.2; §3.5, K15; P5.D34) | 2 |
@@ -1287,6 +1288,7 @@ element's display (P5.43). The mutation check of each audit finding's test, brok
 | P5.4e | The reference's IC definitions keep their elements' keyed parameters, a truth table's included (§4.4) | 2 |
 | P5.4f | An embedded IC, its definition stored in the `.panda` file, flattened by the reference rather than read as an error (§4.4) | 2 |
 | P5.4g | The second `.panda` reader: the format it covers, its independence from the loader, the IC and wireless cases (§4.4) | 2 |
+| P5.62 | `PandaFile.cpp` repeats the app's pin order (`serialId`, `precedes`), each commented "as the app orders pins": the reader's order is checked against the app's (§4.4) | 2 |
 | P5.4h | Which bytes define an IC: the bytes each instance was built from, or the bytes the document holds now (§4.4) | 2 |
 | P5.4i | The reference's error set: reader limits and driver conflicts through one `recordError`, and the warning numbers (§4.4) | 2 |
 | P5.4j | App defects found by reading P5.4f's analysis, none run: blob renames, shared base names, copies beneath a blob (§4.4) | 2 |
@@ -1301,6 +1303,20 @@ element's display (P5.43). The mutation check of each audit finding's test, brok
 | P5.6e | A D flip-flop element and the gate-built one disagree when one cause moves their data and raises their clock (§2.6, §4.4) | 2 |
 | P5.6f | How each kind of Unknown is read, and what judges it: standing, value, or mark (§2.3, §2.8, §4.6, §4.10) | 2 |
 | P5.6g | Holes where an Unknown that stands for a level gives a different level downstream than its completion (§2.3, §4.4) | 2 |
+| P5.48 | Reading: a node inside an IC has no delay, since the caller names only the top level's delays (§4.4) | A |
+| P5.49 | Reading: with A alone, a loop's end is one in every order, and it is the fallback's end (§2.7, §2.8) | A |
+| P5.50 | Reading: an untimed change is seeded at the time the last tick reached (§2.12) | A |
+| P5.51 | Reading: a publication pending at a mode switch is kept and lands at its time, in both modes (§2.14) | A |
+| P5.52 | Reading: a clock a rebuild adds starts at its waveform's level at the current time (§2.11) | A |
+| P5.53 | Reading: a memory node whose input count changes keeps its id and output count (§2.14) | A |
+| P5.54 | Reading: a new node in a zero-delay loop starts at what the passes give it (§2.14) | A |
+| P5.55 | Reading: the round budget stops the instant; its due publications land at the next instant's start (§2.9) | A |
+| P5.56 | Reading: "warned once" is once per run, at its first trip | A |
+| P5.57 | Reading: a trip's Unknown is read as plain, not divergent | A |
+| P5.58 | Reading: a divergent input that did not change takes its levels only where the node has an event or a pulse (§2.5) | A |
+| P5.59 | Reading: a covering mark crosses delays and gates and stays while the slot keeps its Unknown (§2.8) | A |
+| P5.60 | `testLevel1JkComponentResetsAndHoldsAndRacesToSet`: the set reads Unknown under the literal §2.7 (§4.4) | A |
+| P5.61 | `testGateBuiltCounterRacesAtItsFirstEdge`: the gate-built counter reads Unknown on clean pulses (§4.4) | A |
 | P5.7 | The reference: clocks, ticks, delays and ties, settles, copies (§4.4) | 2 |
 | P5.7a | A clock's delay as a phase, in the reference's clock (§2.11; §3.5, K18; §3.7, R8; P5.D36) | 2 |
 | P5.7b | A hand-written test for §2.12: a source seeded back to its published level drops its pending publication (§3.5, K22) | 2 |
@@ -1309,6 +1325,8 @@ element's display (P5.43). The mutation check of each audit finding's test, brok
 | P5.7e | P5.7's "no covering rule fails its test", which reads as a surviving covering-rule mutant that the row does not name (§2.10) | 2 |
 | P5.7f | The clock's phase rule (P5.7a) in the engine and the editor: `ClockTiming::reset`, the display, `TestClock::testResetClock` (§2.11) | 2 |
 | P5.8 | The reference: rebuilds, an IC's state, the mode switch (§4.4) | 2 |
+| P5.46 | A clock's next edge is `reference + node.half`, so a rebuild that changes the frequency keeps the old reference (`Tests/Common/ReferenceSimulator.cpp`) | 2 |
+| P5.47 | `atMostInFlatOrder` makes Error incomparable with Unknown, which the spec's rule that a tag changes no order rules out (`Tests/Common/ReferenceKernels.cpp`) | 2 |
 | P5.8a | Hand-written tests for §2.14: a new combinational node at a rebuild, a morphed node (§3.5, K22) | 2 |
 | P5.8b | The reference: an unlock's flip reaches its readers before an edge due at its time (§2.11) | 2 |
 | P5.8c | The five items that change `keyOf` and §2.14's survival rule, each separately (§2.14) | 2 |
@@ -1388,6 +1406,8 @@ rulings are not a stretch of their own, since each landed with its own commit an
 | P5.42b | Generate mode's six non-counter classes: differential vectors warm up (§4.16) | A |
 | P5.42c | P5.42a's mutants, rebuilt and shown to fail (§4.16) | A |
 | P5.42d | Generate mode for the SV tests and P5.42b's warm-up fix, checked in a workflow and not only a developer's run (§4.16) | A |
+| P5.44 | The SystemVerilog export starts a feedback gate at 0, where the engine starts it Unknown (K23) | A |
+| P5.45 | The SystemVerilog export seeds Mux and Demux outputs to 0, against its own comment | A |
 | P5.43 | The invalid element's display: `Element::isValid` colours its downstream wires Error; the spec does not say what it outputs (§3.4) | A |
 | P5.43a | An output shows Unknown and Error apart from 0 and 1, by a mark over its picture (§2.16; §3.5, K19; §3.7, R9; P5.D37) | A |
 | P5.43b | The marks P5.43a left: the LED, the segment display and the sound outputs at Unknown and Error (§2.16) | A |
