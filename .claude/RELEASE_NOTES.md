@@ -204,3 +204,19 @@ ships it (QC.2). Each item names the ledger row it comes from.
 
 - **The project builds, tests and ships with Qt 6.12**: CI, the releases, the documents' recipes and the dev container,
   whose Qt 6.12.1 takes Image Formats as CI does (QC.2). The floor stays at Qt 6.8, from plan 2a.
+
+## Plan 2c, exception boundaries
+
+Draft of what the boundaries change that a user, a file or an MCP client can see, for the release notes of the version
+that ships it (EB.D2, EB.3). Each item names the ledger row it comes from.
+
+### For users
+
+- **An error that used to escape into Qt's own code is caught and reported where it happens.** On macOS such an error
+  ended the application; it no longer does (§2 of the plan).
+- **An AudioBox restored with its sound gone plays its default sound**, keeping the sound's path (EB.3, EB.D3).
+
+### For contributors
+
+- **Every throw, catch and guarded slot has a row in the exception inventory**, and CI checks the rows against the
+  sources with `Scripts/check_exception_inventory.py`. A new site is classified there before it lands (EB.D2).

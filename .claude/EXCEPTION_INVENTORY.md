@@ -10,7 +10,8 @@ EB.5's first slice takes out the commands' ten throws in `Commands.cpp` and its 
 adds a catch and its rethrow in `openICInTab()`, EB.7 and EB.8 a catch each; EB.9 takes out three throws and adds the
 reader's refusal of a type it cannot build; EB.5 to EB.13 add eleven `guardedSlot()` uses. Recounted 2026-10-30 by
 `Scripts/check_exception_inventory.py` (EB.2), which CI runs: 124 throw sites, 53 catches, and 93 `guardedSlot()` uses
-with its definition, 94 sites; the base's counts above are the same script's, run on `141c90949`.
+with its definition, 94 sites; the base's counts above are the same script's, run on `141c90949`. Recounted 2026-12-20 at
+the tip by the same script: 136 throw sites, 55 catches and 94 `guardedSlot()` sites.
 
 Classes (that plan's §2): **B**, below a boundary, caught there; **E**, an expected condition, which needs a fallback, a
 refusal before anything changes, or a report where the user acted; **I**, a broken invariant, to be an assertion; **Q**,
@@ -126,8 +127,8 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/IO/Serialization.cpp:382` | `Serialization::inflatePayload()`: an empty stream that does not read:
 | `App/IO/Serialization.cpp:404` | `Serialization::inflatePayload()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (EB.5) |
 | `App/IO/Serialization.cpp:417` | `Serialization::readPandaHeader()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (RegisterBlobCommand parses before its push) |
-| `App/IO/Serialization.cpp:453` | `Serialization::readPandaHeader()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (RegisterBlobCommand parses before its push) |
 | `App/IO/Serialization.cpp:464` | `Serialization::readPandaHeader()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (RegisterBlobCommand parses before its push) |
+| `App/IO/Serialization.cpp:453` | `Serialization::readPandaHeader()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (RegisterBlobCommand parses before its push) |
 | `App/IO/Serialization.cpp:471` | `Serialization::readPandaHeader()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (RegisterBlobCommand parses before its push) |
 | `App/IO/Serialization.cpp:492` | `Serialization::readDolphinHeader()`: a waveform file or clipboard that does not read | boundaries only | E | B: stays |
 | `App/IO/Serialization.cpp:512` | `Serialization::readDolphinHeader()`: a waveform file or clipboard that does not read | boundaries only | E | B: stays |
@@ -143,7 +144,6 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/IO/Serialization.cpp:813` | `Serialization::readPreamble()`: a stream that does not read: a file, the clipboard, a drag, an IC's file; from UNDO and BUILD, the snapshot is the application's own | BUILD, CHILD, DROP, MCP, OPEN-Q, PALETTE, PASTE, UI, UNDO | E; I from UNDO and BUILD | Q: BUILD (EB.5); CHILD (EB.6); DROP (EB.8); OPEN-Q (EB.6); PALETTE (EB.6); PASTE (EB.6); UI (EB.6); UNDO (RegisterBlobCommand parses before its push) |
 | `App/IO/Serialization.cpp:877` | `Serialization::copyPandaFile()`: a file that cannot be copied | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/IO/Serialization.cpp:896` | `Serialization::copyPandaFile()`: a file that cannot be copied | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
-| `App/Scene/Commands.cpp:1713` | `RemoveICFileCommand::undo()`: an IC file that could not come back out of the trash (another file took its place): the report is kept for `Scene::undo()` to throw | UNDO | E | Stays: the scene's kept failure (EB.5) |
 | `App/Scene/Commands.cpp:1918` | `RemoveICFileCommand::reportTrashFailure()`: a trash move the system refuses (the file stays on disk) | UI, UNDO | E | B: stays |
 | `App/Scene/Commands.cpp:1924` | `RemoveICFileCommand::reportTrashFailure()`: a trash move that names no place (undo cannot bring the file back) | UI, UNDO | E | B: stays |
 | `App/Scene/ICRegistry.cpp:155` | `ICRegistry::onFileChanged()`: rethrow (catch at `:152`) | boundaries only | — | B: stays |
@@ -157,6 +157,8 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/SceneDropHandler.cpp:182` | `SceneDropHandler::addFromMimeData()`: a palette or paste sub-circuit this circuit does not hold | boundaries only | E | B: stays |
 | `App/Scene/Workspace.cpp:272` | `WorkSpace::save()`: a sub-circuit tab whose parent circuit was closed: the save fails, the tab stays unsaved | boundaries only | E | B: stays |
 | `App/Scene/Workspace.cpp:294` | `WorkSpace::save()`: a sub-circuit that does not read to embed, in a sub-circuit tab's save (`m_isInlineIC`) | CHILD, MCP | E | B: stays |
+| `App/Scene/Workspace.cpp:858` | `WorkSpace::saveChildICBlob()`: a sub-circuit whose IC is no longer in the parent circuit: the save fails, the blob has no IC to go to | boundaries only | E | B: stays |
+| `App/Scene/Workspace.cpp:863` | `WorkSpace::saveChildICBlob()`: the IC is no longer embedded: the save fails | boundaries only | E | B: stays |
 | `App/Scene/Workspace.cpp:383` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/Scene/Workspace.cpp:407` | `WorkSpace::save()`: a file that cannot be written, or a sub-circuit that does not read to embed | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
 | `App/Scene/Workspace.cpp:490` | `WorkSpace::load()`: a file that is gone or does not open | MCP, OPEN-Q | E | Q: OPEN-Q (EB.6) |
@@ -164,8 +166,6 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/Scene/Workspace.cpp:739` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
 | `App/Scene/Workspace.cpp:750` | `WorkSpace::autosave()`: an autosave file that cannot be written | TIMER | E | Q: TIMER (EB.7) |
 | `App/Scene/Workspace.cpp:781` | `WorkSpace::autosaveOnTimer()`: the first failure of a run, rethrown inside `guardedSlot()` (`std::rethrow_exception`) | TIMER | — | Q: TIMER (EB.7) |
-| `App/Scene/Workspace.cpp:858` | `WorkSpace::saveChildICBlob()`: a sub-circuit whose IC is no longer in the parent circuit: the save fails, the blob has no IC to go to | boundaries only | E | B: stays |
-| `App/Scene/Workspace.cpp:863` | `WorkSpace::saveChildICBlob()`: the IC is no longer embedded: the save fails | boundaries only | E | B: stays |
 | `App/Scene/Workspace.cpp:893` | `WorkSpace::saveChildICBlob()`: rethrow (catch at `:890`); called from `WorkSpace::save()`, whose callers are boundaries (EB.6) | boundaries only | — | B: stays |
 | `App/UI/CircuitExporter.cpp:39` | `renderToPdf()`: an export that cannot be written | boundaries only | E | B: stays |
 | `App/UI/CircuitExporter.cpp:77` | `renderScaledImage()`: an image too large to render | boundaries only | E | B: stays |
@@ -176,6 +176,7 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/UI/ExportController.cpp:76` | `ExportController::exportToSystemVerilog()`: an export that cannot be written | MCP | E | B: stays |
 | `App/UI/ExportController.cpp:95` | `ExportController::exportToWaveFormFile()`: an export that cannot be written | boundaries only | E | B: stays |
 | `App/UI/ICController.cpp:70` | `ICController::runAsOneStep()`: rethrow (catch at `:67`) | boundaries only | — | B: stays |
+| `App/Scene/Commands.cpp:1713` | `RemoveICFileCommand::undo()`: an IC file that could not come back out of the trash (another file took its place): the report is kept for `Scene::undo()` to throw | UNDO | E | Stays: the scene's kept failure (EB.5) |
 | `App/UI/ICController.cpp:169` | `ICController::removeICFile()`: a file the trash refuses; its one caller is the trash button's lambda inside `guardedSlot()` (`MainWindow.cpp:427`) | boundaries only | E | B: stays |
 | `App/UI/ICController.cpp:177` | `ICController::removeICFile()`: a file the trash named no place for: the report is kept, and `pushCommand()` throws it once the removal is pushed | boundaries only | E | B: stays |
 | `App/UI/ICController.cpp:285` | `ICController::embedSelectedIC()`: rethrow (catch at `:283`) | boundaries only | — | B: stays |
@@ -191,6 +192,27 @@ trip reloads every element of a selection that holds a node, and its constructor
 
 | Site | In | Catches | Disposition |
 |---|---|---|---|
+| `MCP/Server/Core/MCPProcessor.cpp:398` | `MCPProcessor::processCommand()` | Any `std::exception` from a request's handler: an error response | Stays: MCP's boundary |
+| `MCP/Server/Core/MCPProcessor.cpp:401` | `MCPProcessor::processCommand()` | Anything else: an error response | Stays: MCP's boundary |
+| `MCP/Server/Core/MCPValidator.cpp:58` | `MCPValidator::loadSchema()` | The schema's JSON parse error: `false` | Stays: a fallback |
+| `MCP/Server/Core/MCPValidator.cpp:60` | `MCPValidator::loadSchema()` | nlohmann's other errors: `false` | Stays: a fallback |
+| `MCP/Server/Core/MCPValidator.cpp:69` | `MCPValidator::loadSchema()` | The schema validator's errors: `false` | Stays: a fallback |
+| `MCP/Server/Core/MCPValidator.cpp:88` | `MCPValidator::validateCommand()` | A malformed command: an invalid result | Stays: a refusal |
+| `MCP/Server/Core/MCPValidator.cpp:123` | `MCPValidator::validateResponse()` | A malformed response: an invalid result | Stays: a refusal |
+| `MCP/Server/Core/MCPValidator.cpp:208` | `MCPValidator::validateAgainstSchema()` | The validator's error: an invalid result with its message | Stays: a refusal |
+| `MCP/Server/Core/MCPValidator.cpp:290` | `MCPValidator::qjsonToNlohmann()` | nlohmann's parse error, rethrown as `std::runtime_error` (`:291`) | Stays: translates for its callers, `:88` and `:123` |
+| `MCP/Server/Handlers/BaseHandler.h:59` | `BaseHandler::tryCommand()` | Any `std::exception` from a handler's body: an error response | Stays: MCP's boundary; it cannot catch a command's first `redo()` on macOS (the MCP path) |
+| `MCP/Server/Handlers/BaseHandler.h:62` | `BaseHandler::tryCommand()` | Anything else: an error response | Stays, as `:59` |
+| `MCP/Server/Handlers/ConnectionHandler.cpp:109` | `ConnectionHandler::handleConnectElements()` | A throw from pushing the wire's `AddItemsCommand`: an error response | Stays, as `BaseHandler.h:59`: its body is a command's first `redo()`, which must not throw (EB.5) |
+| `MCP/Server/Handlers/ConnectionHandler.cpp:112` | `ConnectionHandler::handleConnectElements()` | Anything else, as `:109` | Stays, as `:109` |
+| `MCP/Server/Handlers/ElementHandler.cpp:258` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
+| `MCP/Server/Handlers/ElementHandler.cpp:261` | `ElementHandler::handleCreateElement()` | Anything else, as `:258` | Stays |
+| `MCP/Server/Handlers/ElementHandler.cpp:291` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays, as `ConnectionHandler.cpp:109` |
+| `MCP/Server/Handlers/ElementHandler.cpp:295` | `ElementHandler::handleCreateElement()` | Anything else, as `:291` | Stays, as `:291` |
+| `MCP/Server/Handlers/ElementHandler.cpp:431` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays, as `ConnectionHandler.cpp:109` |
+| `MCP/Server/Handlers/ElementHandler.cpp:435` | `ElementHandler::handleMoveElement()` | Anything else, as `:431` | Stays, as `:431` |
+| `MCP/Server/Handlers/ICHandler.cpp:277` | `ICHandler::handleListICs()` | A listed IC file that does not load (`IC::loadFile()`): listed as without a valid definition | Stays: a fallback |
+| `MCP/Server/Handlers/ICHandler.cpp:288` | `ICHandler::handleListICs()` | A listed file whose header does not read: skipped | Stays: a fallback |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:536` | `BewavedDolphin::exportToPng()` | Anything from `DolphinExporter::exportToPng()`, which throws nothing today: `false` | Stays: a refusal its callers report |
 | `App/CodeGen/ArduinoCodeGen.cpp:194` | `ArduinoCodeGen::generate()` | Anything: the partial file removed, rethrown (`:197`) | Stays: cleans up for the export's boundary (EXPORT) |
 | `App/CodeGen/ArduinoCodeGen.cpp:1441` | `ArduinoCodeGen::generateTestbench()` | Anything: the stream restored, the file closed, rethrown (`:1444`) | Stays, as `:194` |
@@ -225,27 +247,6 @@ trip reloads every element of a selection that holds a node, and its constructor
 | `App/UI/WorkspaceManager.cpp:361` | `WorkspaceManager::openICInTab()` | A blob that does not read: the tab closed, the parent shown again, rethrown (`:369`), added by EB.6 | Stays: cleans up for its callers, which are guarded (CHILD) |
 | `App/UI/WorkspaceManager.cpp:652` | `WorkspaceManager::loadAutosaveFiles()` | An autosave that does not load: reported, dropped from the list | Stays: OPEN-G's boundary for autosaves |
 | `App/UI/WorkspaceManager.cpp:750` | `WorkspaceManager::closeTab()` | A save on close that fails: reported, then asked whether to close anyway | Stays: a boundary where the user acted |
-| `MCP/Server/Core/MCPProcessor.cpp:398` | `MCPProcessor::processCommand()` | Any `std::exception` from a request's handler: an error response | Stays: MCP's boundary |
-| `MCP/Server/Core/MCPProcessor.cpp:401` | `MCPProcessor::processCommand()` | Anything else: an error response | Stays: MCP's boundary |
-| `MCP/Server/Core/MCPValidator.cpp:58` | `MCPValidator::loadSchema()` | The schema's JSON parse error: `false` | Stays: a fallback |
-| `MCP/Server/Core/MCPValidator.cpp:60` | `MCPValidator::loadSchema()` | nlohmann's other errors: `false` | Stays: a fallback |
-| `MCP/Server/Core/MCPValidator.cpp:69` | `MCPValidator::loadSchema()` | The schema validator's errors: `false` | Stays: a fallback |
-| `MCP/Server/Core/MCPValidator.cpp:88` | `MCPValidator::validateCommand()` | A malformed command: an invalid result | Stays: a refusal |
-| `MCP/Server/Core/MCPValidator.cpp:123` | `MCPValidator::validateResponse()` | A malformed response: an invalid result | Stays: a refusal |
-| `MCP/Server/Core/MCPValidator.cpp:208` | `MCPValidator::validateAgainstSchema()` | The validator's error: an invalid result with its message | Stays: a refusal |
-| `MCP/Server/Core/MCPValidator.cpp:290` | `MCPValidator::qjsonToNlohmann()` | nlohmann's parse error, rethrown as `std::runtime_error` (`:291`) | Stays: translates for its callers, `:88` and `:123` |
-| `MCP/Server/Handlers/BaseHandler.h:59` | `BaseHandler::tryCommand()` | Any `std::exception` from a handler's body: an error response | Stays: MCP's boundary; it cannot catch a command's first `redo()` on macOS (the MCP path) |
-| `MCP/Server/Handlers/BaseHandler.h:62` | `BaseHandler::tryCommand()` | Anything else: an error response | Stays, as `:59` |
-| `MCP/Server/Handlers/ConnectionHandler.cpp:109` | `ConnectionHandler::handleConnectElements()` | A throw from pushing the wire's `AddItemsCommand`: an error response | Stays, as `BaseHandler.h:59`: its body is a command's first `redo()`, which must not throw (EB.5) |
-| `MCP/Server/Handlers/ConnectionHandler.cpp:112` | `ConnectionHandler::handleConnectElements()` | Anything else, as `:109` | Stays, as `:109` |
-| `MCP/Server/Handlers/ElementHandler.cpp:258` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
-| `MCP/Server/Handlers/ElementHandler.cpp:261` | `ElementHandler::handleCreateElement()` | Anything else, as `:258` | Stays |
-| `MCP/Server/Handlers/ElementHandler.cpp:291` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays, as `ConnectionHandler.cpp:109` |
-| `MCP/Server/Handlers/ElementHandler.cpp:295` | `ElementHandler::handleCreateElement()` | Anything else, as `:291` | Stays, as `:291` |
-| `MCP/Server/Handlers/ElementHandler.cpp:431` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays, as `ConnectionHandler.cpp:109` |
-| `MCP/Server/Handlers/ElementHandler.cpp:435` | `ElementHandler::handleMoveElement()` | Anything else, as `:431` | Stays, as `:431` |
-| `MCP/Server/Handlers/ICHandler.cpp:277` | `ICHandler::handleListICs()` | A listed IC file that does not load (`IC::loadFile()`): listed as without a valid definition | Stays: a fallback |
-| `MCP/Server/Handlers/ICHandler.cpp:288` | `ICHandler::handleListICs()` | A listed file whose header does not read: skipped | Stays: a fallback |
 
 ## `guardedSlot()` uses
 
@@ -265,10 +266,10 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:742` | `BewavedDolphin::on_actionZoomOut_triggered()` | Stays |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:751` | `BewavedDolphin::on_actionZoomIn_triggered()` | Stays |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:760` | `BewavedDolphin::on_actionResetZoom_triggered()` | Stays |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:775` | `BewavedDolphin::on_actionAutoCrop_triggered()` | Stays |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:784` | `BewavedDolphin::on_actionCopy_triggered()` | Stays |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:800` | `BewavedDolphin::on_actionFitScreen_triggered()` | Stays |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:809` | `BewavedDolphin::on_actionClear_triggered()` | Stays |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:775` | `BewavedDolphin::on_actionAutoCrop_triggered()` | Stays |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:784` | `BewavedDolphin::on_actionCopy_triggered()` | Stays |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:824` | `BewavedDolphin::on_actionCut_triggered()` | Stays |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:842` | `BewavedDolphin::on_actionPaste_triggered()` | Stays |
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:859` | `BewavedDolphin::on_actionSave_triggered()` | Stays |
