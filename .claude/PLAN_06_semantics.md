@@ -844,8 +844,9 @@ same case (one stage per tick, against §2.5's one stage per round).
 The user took the most proper option for both open decisions of the corner-case review's second pass on 2026-11-11 and
 asked for each to be validated adversarially. Each ruling was challenged, and the cases that would refute it were run
 as probes at `6e4e71c48` (the code tree of `9f168bd01`, which HEAD's code is) in the scratch worktree (debug build),
-saved as `/var/tmp/wiredpanda-scratch/rulings-2026-11-11-probes.patch` and reverted; the scratch folder ages its files
-at 30 days, and where the patch is kept is the user's ruling (P6.66).
+saved as `/var/tmp/wiredpanda-scratch/rulings-2026-11-11-probes.patch` and reverted. The probes only printed, so the
+patch is let go to the scratch folder's ageing (the user's ruling of 2026-12-21, P6.66): this section records what they
+ran, and the clock probe's comparison becomes P6.7f's asserted test over the same 13 delays.
 
 **R8, P6.7a (P6.D36): a clock's delay is a phase.** The clock is HIGH at time t when `(t - d · P) mod P < P / 2`, it
 powers on at that level at time 0, and its edges are the waveform's changes after time 0 (§2.11).
@@ -1330,7 +1331,7 @@ element's display (P6.43). The mutation check of each audit finding's test, brok
 | P6.7c | Whether a tie merge from an old Unknown needs its pulse (§2.10) | 2 |
 | P6.7d | The questions P6.7 and P6.8 raised, ruled and stated in §2 (§2.10 to §2.14) | 2 |
 | P6.7e | P6.7's "no covering rule fails its test", which reads as a surviving covering-rule mutant that the row does not name (§2.10) | 2 |
-| P6.7f | The clock's phase rule (P6.7a) in the engine and the editor: `ClockTiming::reset`, the display, `TestClock::testResetClock` (§2.11) | 2 |
+| P6.7f | The clock's phase rule (P6.7a) in the engine and the editor: `ClockTiming::reset`, the display, `TestClock::testResetClock`; its test asserts §3.7's 13 delays (§2.11) | 2 |
 | P6.8 | The reference: rebuilds, an IC's state, the mode switch (§4.4) | 2 |
 | P6.46 | A clock's next edge is `reference + node.half`, so a rebuild that changes the frequency keeps the old reference (`Tests/Common/ReferenceSimulator.cpp`) | 2 |
 | P6.47 | `atMostInFlatOrder` makes Error incomparable with Unknown, which the spec's rule that a tag changes no order rules out (`Tests/Common/ReferenceKernels.cpp`) | 2 |
@@ -1363,7 +1364,7 @@ element's display (P6.43). The mutation check of each audit finding's test, brok
 | P6.27 | The reset source in the reference, its draws and its tests, with plan 7's element type (§7) | 6 (carried) |
 | P6.64 | The rendering baseline and the memory probe at the plan's end (plan 1's §4.7 and §4.8) | last |
 | P6.65 | The restack: `05-semantics` renamed `06-semantics` and replayed over plan 5's new steps (the rules' §5) | last |
-| P6.66 | Where the probes behind the rulings of 2026-11-11 are kept (§3.7): the user's ruling | last |
+| P6.66 | The probes behind the rulings of 2026-11-11 let go, their record §3.7 and their comparison P6.7f's test (§3.7) | last |
 | A | The four-state rulings and their code, on this branch (§3.4, §4.16, §6): P6.28 to P6.32, P6.36 to P6.43 | A |
 
 Slice A is the rulings' rows. They ran on this branch between the rows of slices 2 and 3, in the order the ledger's log
