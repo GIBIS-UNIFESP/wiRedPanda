@@ -62,46 +62,6 @@ No disposition record exists for this review, so the remaining findings are open
 
   A lighter fix is ICPreviewCache::forget(definition), called from ICRegistry::reloadFile; that alone still reads the disk on hover. Either way, correct ICPreviewCache.h:24 and plan §2.3. Add probes: a nested change after a hover renders again; a nested file that returns after a null preview, once the outer instance reloads, renders a non-null preview.
 
-### EMBED-10 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/PLAN_04_ics_and_format.md:203`, commit `81636b9ba`
-- **Quote:** The document keeps a copy of each file-backed IC's definition, with a hash of the file as last read, in the store
-- **Problem:** Plan §2.6 (lines 203-204, "in the store embedded ICs use") and decision P4.D2 (lines 292-293) still say the copies go into the embedded-IC (blob) store. The code writes them under a separate `fileCopies` metadata entry (Serialization.cpp:851-860, Workspace.cpp:495), and a test requires that they stay out of the blob registry (testFileCopyIsSavedInItsOwnEntry).
-
-  The ledger's P4.6 row records the change as "not the blob registry (B3)". No row or finding with the ID B3 exists in the ledger or the plan.
-- **Evidence:** `grep -n "B3"` over the ledger and plan at 04-ics-and-format: only ledger line 26 cites "(B3)". The plan's §2.6 and P4.D2 text is unchanged at 05-semantics (`git show 05-semantics:.claude/PLAN_04_ics_and_format.md | sed -n 200,206p`).
-- **At the tip:** The plan is unchanged at 05-semantics.
-- **Fix:** Update §2.6 and P4.D2 to name the `fileCopies` entry and why it is separate (an earlier release lists no embedded IC for it). Replace "(B3)" with the ID of the row or finding that made the decision, or remove it.
-- **Verifier:** `git show 04-ics-and-format:.claude/PLAN_04_ics_and_format.md`: §2.6 ("in the store embedded ICs use", lines 203-204) and P4.D2 ("in the store embedded ICs use") still place the copies in the embedded-IC store. The code writes them to a separate `fileCopies` metadata entry (Workspace.cpp:492-495, Serialization.cpp:842-858), and the ledger's P4.6 row says so.
-
-  `git grep -n "\bB3\b" 04-ics-and-format -- .claude/` finds only the ledger's line 26; no row, finding or decision is named B3. The ledger's validation summary (line 267) credits the decision to F-30 ("the copies sit in their own metadata entry, not the blob registry"), though F-30 has no row in that validation table either. The same "(B3)" text and plan text are present at 05-semantics.
-- **Corrected fix:** Update §2.6 and P4.D2 to name the `fileCopies` metadata entry and why it is separate (an earlier release lists no embedded IC for it), and replace "(B3)" with F-30, the validation finding the ledger's summary credits.
-
-### EMBED-11 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/EXCEPTION_INVENTORY.md:220`, commit `52f4cf000`
-- **Quote:** | `App/Scene/ICRegistry.cpp:191` | `ICRegistry::reloadFile()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:163`) | Stays: rethrows to its `guardedSlot()` (WATCH) |
-- **Problem:** The catch rows for ICRegistry.cpp have stale line references in their text. The first column, which the checker reads, is current.
-  - Row 220 says rethrown at `:163`; the rethrow is at `:194`.
-  - Row 221 says `:362`; it is at `:406`.
-  - Row 222 says `:446`, with callers `:160` and `:360`; the lines are `:490`, `:190` and `:403`.
-
-  81636b9ba had them right. a0b27c6b9 and 52f4cf000 re-lined only the first column.
-
-  Row 220 also says the rethrow goes only to its guardedSlot() (WATCH). Since 81636b9ba it also leaves WorkSpace::load through reloadChangedFileCopies (Workspace.cpp:665), which the open paths reach (see EMBED-02).
-- **Evidence:** `git show <c>:.claude/EXCEPTION_INVENTORY.md` rows 220-222 with `grep -n "        throw;$"` on ICRegistry.cpp:
-  - At 81636b9ba: rethrown (`:163`), with the throw at 163; (`:362`) at 362; (`:446`) at 446.
-  - At 52f4cf000 and 04-ics-and-format: still (`:163`)/(`:362`)/(`:446`), but the throws are at 194, 406 and 490.
-  The rows are the same at 05-semantics. `Scripts/check_exception_inventory.py` checks only the site column, so CI passes.
-- **At the tip:** Rows 220-222 are unchanged at 05-semantics (the inventory diff there touches other files only).
-- **Fix:** Re-line the parenthetical references in rows 220-222 (`:194`, `:406`, `:490`, callers `:190`, `:403`). Add the open path (WorkSpace::load via reloadChangedFileCopies) to row 220's disposition, or change the code as in EMBED-02 and record the new catch.
-- **Verifier:** At 04-ics-and-format, the throw;/catch lines of ICRegistry.cpp are: catch :191 / rethrow :194, catch :404 / rethrow :406, catch :488 / rethrow :490. The inventory's rows 220-222 still say rethrown (`:163`), (`:362`) and (`:446`), with callers `:160` and `:360`. At 81636b9ba those were exactly the rethrow and catch lines (163/362/446, catches 160/360). So the parenthetical references went stale in the later commits, while the site column and rows 143-147 were re-lined. The checker reads only the site column, so CI passes.
-
-  The caller references in row 222 are partly mis-corrected by the reviewer. At 81636b9ba `:160` and `:360` were the callers' catch lines, so today's equivalents are `:191` and `:404`. The calls themselves are at `:190` and `:396`. The reviewer's `:403` matches neither.
-
-  Row 220's disposition ("rethrows to its guardedSlot() (WATCH)") omits the unguarded open path through reloadChangedFileCopies → WorkSpace::load (Workspace.cpp:665), which EMBED-02 confirms. The rows are identical at 05-semantics.
-- **Corrected fix:** Re-line row 220 to rethrown (`:194`), row 221 to (`:406`), and row 222 to (`:490`) with callers `:191` and `:404` (their catches, as the rows cited originally) and the extraction. Then either add the open path (reloadChangedFileCopies via WorkSpace::load) to row 220's disposition, or fix EMBED-02 and add a row for the new catch.
-
 ### HIST-7 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `App/Scene/ICRegistry.cpp:125`, commit `81636b9ba`
