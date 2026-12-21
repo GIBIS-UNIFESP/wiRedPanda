@@ -1,6 +1,6 @@
 # Ledger: plan 9, temporal mode in the application
 
-Tracks the items of `.claude/PLAN_07_temporal_mode.md`. The plan says what and why; this file says where each item
+Tracks the items of `.claude/PLAN_09_temporal_mode.md`. The plan says what and why; this file says where each item
 stands.
 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
@@ -8,7 +8,7 @@ sub-ID of the item it belongs to (`P9.5a`, `P9.5b`, ...) and a line in the log. 
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
 every commit of the item. Every status change gets a dated line in the log.
 
-**Branch:** `07-temporal-mode`, from `06-core` once plan 7 has landed; not created yet.
+**Branch:** `09-temporal-mode`, from `08-export` once plan 8 has landed; not created yet.
 
 **Open decisions:** none yet; P9.15 needs the user once the selectors and BeWavedDolphin's controls are drawn.
 
@@ -21,7 +21,9 @@ fail.
 | P9.2 | The delay in the property editor (§2.3) | todo | | Shown to fail: the field missing on a gate (as on the branch); an edited delay that never reaches the core (as on the branch); one undo entry per keystroke |
 | P9.3 | MCP's delay property and the Python client's models (§2.6) | todo | | Shown to fail: a delay accepted on a delay-free type; a write applied before another value fails validation |
 | P9.4 | The gate: plan 6's exact oracle with delays agrees (P6.13), its covering rule is in the spec and the reference (P6.25a), and P9.17 has closed (§2.1) | todo | | Closes when plan 6's P6.13 and P6.25a have, and P9.17; the selectors wait on it |
-| P9.17 | The corner-case review of the temporal rules (§2.10 to §2.12's temporal parts), as plan 6's §3.5 did the functional ones (§2.1, §6) | todo | | Each case a test or a spec amendment; the review's list in the log |
+| P9.17 | The corner-case review of the temporal rules (plan 6's §2.10 to §2.12, their temporal parts), as plan 6's §3.5 did the functional ones (§2.1, §6) | todo | | Each case a test or a spec amendment; the review's list in the log |
+| P9.18 | SystemVerilog in temporal mode (§2.10) | todo | | Functional goldens byte for byte; shown to fail: `<= #d` on a memory node glitches for 4 units under a double sample; a temporal reset source of non-default width released at 1 ns, against the core's width |
+| P9.19 | The Arduino export's note on dropped delays, among plan 8's exporter notes (§2.11) | todo | | Was part of plan 8's P8.7. Shown to fail: a delay note in functional mode; a delay note naming an element at its type's default |
 | P9.5 | The mode and speed selectors and the readout (§2.4) | todo | | Shown to fail: a mode switch that seeds or resets (as on the branch); a tab switch that keeps the other tab's mode; the readout's timer running in functional mode (as on the branch); a speed that changes what a circuit does |
 | P9.6 | MCP's mode, speed and simulated time (§2.6) | todo | | Declared in the schema and the client; shown to fail by a mode set on another tab than the current one |
 | P9.7 | `set_input_value` through the settle, its response declared (§2.6) | todo | | Shown to fail: a ring oscillator in temporal mode reaching the instant budget, answered as not settled; one tick in temporal mode reads the value before it settles (as on the branch); a running clock answers instead of looping |
@@ -40,3 +42,10 @@ fail.
 - 2026-10-21: the plan file and this ledger written on `gpu-canvas`, every row `todo`.
 - 2026-10-21: P9.16's question decided by the user ("go ahead"): two speed presets slower than `temporal-engine`'s,
   1 ns per 10 ms and per 100 ms (P9.D5); the row keeps the watch by hand.
+- 2026-12-21: the stack split by concern, at the user's approval: this plan, plan 7 before, becomes plan 9, from
+  `08-export`, after the exports. It takes the temporal SystemVerilog export (P9.18, plan 8's P8.12) and the Arduino
+  export's note on dropped delays (P9.19, from plan 8's P8.7), with their decisions (P9.D6, P9.D7), as §2.10 and
+  §2.11; plan 5's decoded definition reads the delay key. Every ID in this file renumbered by the rules' §5.
+  Documentation only.
+- 2026-12-21: the stack's validation. §2.6 states the settle's rule once: an oscillating loop never settles, a running
+  clock does (the plan had kept the withdrawn rule beside its correction). Documentation only.

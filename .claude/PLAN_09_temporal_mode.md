@@ -3,25 +3,27 @@
 Plan 7's core and runner run temporal mode; this plan offers it. It adds the main window's mode and speed selectors
 for the current tab with a simulated-time readout; the propagation delay as a parameter of each element, with its file
 key, its editor field and its MCP property; BeWavedDolphin's temporal sweeps, in nanoseconds per column; MCP's mode,
-speed, waveform resolution and input changes that settle; and the temporal examples with their generators. The
-Arduino export's note on the delays it drops in temporal mode is plan 8's, among its exporter notes, since plan 8
-lands after this plan. Temporal mode is offered only once plan 6's exact oracle with delays agrees with the reference.
+speed, waveform resolution and input changes that settle; the temporal examples with their generators; and the
+exports' temporal side, on plan 8's exporters: the SystemVerilog export in temporal mode, and the Arduino export's
+note on the delays it drops. Temporal mode is offered only once plan 6's exact oracle with delays agrees with the
+reference.
 
-- **Depends on:** plans 1 to 6, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
-  plans run one at a time, in their order (the plans' rules, §1): plan 7 (the core's temporal mode; the runner's mode,
-  speed and simulated time per tab; the settle; the sweep guard; each logic type's delay in its descriptor); plan 6 (its
-  exact oracle with delays, P6.13, agreeing with the reference, and the covering rule in the spec and the reference,
-  P6.25a); plan 3 (the parameter schema and store, the property command on the schema, the editor's fields from the
-  schema); plan 2's fixes this plan's code builds on (one undo entry per edit, a morph's lossless undo, MCP validating
+- **Depends on:** plans 1 to 8, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
+  plans run one at a time, in their order (the plans' rules, §1): plan 8 (both exporters on the builder, their notes
+  as data, the differential and iverilog in CI, which the temporal export joins); plan 7 (the core's temporal mode;
+  the runner's mode, speed and simulated time per tab; the settle; the sweep guard; each logic type's delay in its
+  descriptor); plan 6 (its exact oracle with delays, P6.13, agreeing with the reference, and the covering rule in the
+  spec and the reference, P6.25a); plan 5 (the decoded definition, which reads the delay key with each element's
+  other parameters); plan 3 (the parameter schema and store, the property command on the schema, the editor's fields
+  from the schema); plan 2's fixes this plan's code builds on (one undo entry per edit, a morph's lossless undo, MCP validating
   every value before changing anything, the Python client's clock delay bounds, BeWavedDolphin's text export with its
   rows by port, and the combinational fill's undo, which restores both the columns it adds and the ones a shrink drops
   (§2.33)).
-- **Lands before:** plan 8, whose temporal SystemVerilog export reads each element's delay from the netlist, and whose
-  exporter notes include the Arduino export's note on the delays it drops in a temporal tab. No release comes between
-  plan 7's switch and plan 8's landing (plan 7's P7.32), so none offers temporal mode without that note.
-- **Branch and ledger:** `07-temporal-mode`, from `06-core` once plan 7 has landed, in slices (the plans' rules, §1
+- **Lands before:** plan 10. The temporal export and the Arduino note land in this plan with the delays they read, so
+  no release offers temporal mode without them.
+- **Branch and ledger:** `09-temporal-mode`, from `08-export` once plan 8 has landed, in slices (the plans' rules, §1
   and §3).
-  `LEDGER_07_temporal_mode.md` has a row for every step, check and open question below.
+  `LEDGER_09_temporal_mode.md` has a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing", the
   format's among them: the document format is extended, never broken. This file states plan 9's own: temporal mode
   follows plan 6's spec, which this plan never changes; every control that sets the delay, the mode, the speed or a
@@ -103,7 +105,8 @@ map, and checks each byte. A
 key on a delay-free type is ignored and not saved again; a file's out-of-range integer saturates instead of wrapping;
 a morph carries a delay set off its default, while one at its default takes the new type's, and its undo restores it.
 The schema's setter is the only writer, which the editor, MCP, files and morphs all go through; the netlist reads each
-node's delay from its element, and a delay change, which plan 3's change funnel reports as a parameter change, leaves
+node's delay from its element, and inside an IC from plan 5's decoded definition, which reads the key with each
+element's other parameters at parse (a test: an IC whose inner gate has a delay off its default runs that delay), and a delay change, which plan 3's change funnel reports as a parameter change, leaves
 the netlist to be rebuilt at the next update, keeping state by plan 7's rebuild rule. The reference simulator and the lockstep read each element's delay from the same
 place, and a lockstep run of a circuit with delays off their defaults (a static hazard) checks it. On
 `gpu-canvas` this parameter was built and tested, not offered (`3d7d5a621`: files and snapshots at the default kept
@@ -162,12 +165,11 @@ flight survives); a value off the presets shows as itself; the text export follo
 - **Mode and speed:** MCP reads the current tab's mode, speed and simulated time and sets the mode and the speed,
   declared in the schema with the Python client's models.
 - **Input changes settle:** `set_input_value` changes the input and runs the core's settle, then reports whether the
-  circuit settled and the instants it ran, both declared in its response schema; a free-running clock never settles,
-  so the answer says so instead of looping. Correction: a loop that oscillates in temporal mode (the ring oscillator)
-never settles; the settle stops at its budget and the answer says it did not settle. A running clock settles, since the
-settle holds it. Measured on `temporal-engine`: one tick in temporal mode answered
-  `{"status":"low","value":false}` where the settled value was 1. `simulation_control`'s `update` stays one tick: a
-  client that asks for a tick gets one.
+  circuit settled and the instants it ran, both declared in its response schema. A loop that oscillates in temporal
+  mode (the ring oscillator) never settles: the settle stops at its budget and the answer says it did not settle,
+  instead of looping. A running clock settles, since the settle holds it. Measured on `temporal-engine`: one tick in
+  temporal mode answered `{"status":"low","value":false}` where the settled value was 1. `simulation_control`'s
+  `update` stays one tick: a client that asks for a tick gets one.
 - **Waveforms:** the waveform commands take `temporal` and `ns_per_column`; `ns_per_column` without `temporal` is
   refused, not ignored; its bound and default come from §2.5's one place.
 - **The delay:** offered through the schema as an element property, its name apart from the clock's phase `delay`,
@@ -210,7 +212,34 @@ release notes name what users see: the selectors, the delay, BeWavedDolphin's te
 
 Before its last slice is finished, a pass by hand over what this plan changes: simulation in both modes at several
 speeds and per tab, a mode switch in the middle of a run, a temporal sweep during a live temporal run, the delay field
-on a selection, the three examples, and the readout across tabs.
+on a selection, the three examples, the readout across tabs, and a temporal export of each example.
+
+### 2.10 SystemVerilog in temporal mode
+
+The export takes the exporting tab's mode (P9.D6); functional output stays byte for byte as plan 8 left it. In
+temporal mode:
+
+- a combinational node is `assign #d`, `d` its element's delay, whose inertial behaviour matches the core's: checked
+  with iverilog 12.0, `assign #5` suppresses a 2-unit pulse, passes an 8-unit one, and restarts a replaced change;
+- a memory node is a pending slot guarded by a token, not `q <= #d d`, which is transport-style (sampled twice 4 units
+  apart it glitches for 4 units, which the core does not): a changed staged value increments the token and schedules an
+  apply at t + d, which runs only if its token is still current; a staged value equal to the published one increments
+  the token without scheduling; one equal to the current staged value changes nothing. Memory elements carry 15 to
+  20 ns by default, so default circuits need the token;
+- clocks follow P6.D36's phase: the level is HIGH when (t − d·P) mod P < P/2, so a clock powers on at that level; its
+  edges are the waveform's changes after time 0; values beyond ±0.5 are reduced, not clamped. A clock with a delay of
+  0.25 powers on LOW, and a temporal differential case checks it;
+- the reset source is released at its width, read from the netlist (1,000 ns by default; P6.D18, plan 7 §2.10), and a
+  temporal differential case uses a reset source of non-default width.
+
+Plan 8's differential compares temporal runs at the core's instants.
+
+### 2.11 The Arduino export's note on dropped delays
+
+No temporal Arduino mode (P9.D7): the sketch stays functional, as plan 8 left it. When the exporting tab runs in
+temporal mode, a note among plan 8's exporter notes says that the sketch runs without propagation delays, naming each
+element whose delay differs from its type's default, read from the netlist. There is no such note in functional mode,
+and naming every element with a delay would fire on nearly every circuit, since most logic types default to 5 to 20 ns.
 
 ## 3. Pitfalls
 
@@ -241,9 +270,12 @@ on a selection, the three examples, and the readout across tabs.
 | P9.11 | Every example run in temporal mode, nothing tripping or oscillating unless meant to (§2.7) | 4 |
 | P9.12 | The developer guide, `CLAUDE.md` (the sentence P7.27 leaves, and the zero-delay statements of §2.8), the READMEs and the MCP text (§2.6, §2.8) | 5 |
 | P9.13 | The manual pass (§2.9) | 5 |
-| P9.17 | The corner-case review of the temporal rules (§2.10 to §2.12's temporal parts), as plan 6's §3.5 did the functional ones, each case a test or a spec amendment (§2.1, §6) | 2 |
+| P9.17 | The corner-case review of the temporal rules (plan 6's §2.10 to §2.12, their temporal parts), as plan 6's §3.5 did the functional ones, each case a test or a spec amendment (§2.1, §6) | 2 |
+| P9.18 | SystemVerilog in temporal mode (§2.10) | 4 |
+| P9.19 | The Arduino export's note on dropped delays (§2.11) | 4 |
 
-The checks and open questions of §6 are rows too (P9.14 to P9.16).
+The checks and open questions of §6 are rows too (P9.14 to P9.16). P9.18 and P9.19 were plan 8's (its P8.12 and part
+of P8.7), moved by the stack's split by concern (the rules' §5).
 
 ## 5. Decisions
 
@@ -268,6 +300,15 @@ user's choice between workable options).
   within one or two frames and no single gate is seen switching. At 1 ns per 10 ms a Not's delay spans three frames and a flip-flop's
   twelve, so a chain visibly steps; at 1 ns per 100 ms a Not spans thirty, slow enough to follow one gate at a time.
   Basis: read (the arithmetic, from the delays of plan 7's §2.2 and the display rate); the user's ruling of 2026-10-21.
+- **P9.D6. The SystemVerilog export takes the simulation mode:** in temporal mode `assign #d` and a token-guarded
+  pending slot; clocks on the core's schedule; functional output byte for byte as before. Basis: measured with
+  iverilog 12.0 on 2026-10-19 (§2.10); the user's ruling of 2026-10-19; their approval of the stack split by concern,
+  2026-12-21, which moved it here from plan 8 to land with the delays it reads.
+- **P9.D7. The Arduino export stays functional,** its clocks on `elapsedMillis`; in a temporal tab it notes the delays
+  it drops, naming each element whose delay differs from its type's default (§2.11). Basis: read on 2026-10-19 (most
+  logic types carry 5 to 20 ns by default, so a sketch could not honour them, and a note naming every delayed element
+  would fire on nearly every circuit); the user's rulings of 2026-10-19 and of 2026-10-20 for the note's condition;
+  their approval of the stack split, 2026-12-21, which put the note here, with the delays it names.
 
 ## 6. Claims to check and open questions
 
@@ -294,12 +335,10 @@ user's choice between workable options).
 
 ## 8. What other plans take from plan 9
 
-- **Plan 8:** each element's delay, through the netlist, for the temporal SystemVerilog export and for the Arduino
-  export's note on the delays it drops, which plan 8 writes among its exporter notes.
-- **Plan 9:** the selectors and the readout, in the application's layer, and BeWavedDolphin's controls, which its
-  editor split leaves where they are.
 - **Plan 6:** its exact oracle with delays, whose agreement this plan waits on; and each element's own delay, which the
   reference reads for its lockstep (plan 9's P9.1).
+- **Plan 10:** the selectors and the readout, which its layers place in the application's layer.
+- **Plan 11:** BeWavedDolphin's controls, which its controller leaves where they are.
 
 ## 9. The branches' work, as evidence
 
