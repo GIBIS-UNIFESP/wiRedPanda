@@ -216,3 +216,39 @@ CPU is 6,842 elements. Two designs:
 2. Whether Tier 2 (2a or 2b) gets a plan of its own, and which design you prefer.
 3. These numbers are from a debug build, heap in use via `mallinfo2`, and one instance. Re-measure on relwithdebinfo before
    deciding.
+
+## Verification of the per-instance claims
+
+Measured on the relwithdebinfo preset (the heap matches the debug build: 85.4 MB either way). Probes and experiments
+were reverted afterwards; the tree is clean.
+
+| Claim (previous section) | Result |
+|---|---|
+| One CPU instance expands to 6,842 elements, 338 nested ICs, depth 6 | Verified: 114 top-level, 6,842 elements, 338 nested, depth 6, 24,120 ports, 12,086 wires, 3,648 labelled |
+| Undo stack has no limit | Verified: 300 pushes leave 300 entries |
+| A select-all delete's undo entry keeps about the file bytes per copy | Measured: 1.05 MB for 10 copies, 4.2 MB for 50 (about 84 to 105 KB per copy). It holds serialized data, not live elements: the 83 MB per copy is freed by the delete |
+| The editor and preview read internal elements | Corrected: no editor or preview path reads them. The preview uses a count (`m_previewElementCount`). Readers are the simulator, the two code generators, and tests |
+| Internal elements are drawn | Corrected: they are never added to a scene and never parented to their IC (no `addItem` or `setParentItem` for them in `IC.cpp` or `ICLoader.cpp`). They are held only for simulation and code generation |
+| Per-unit costs behind the massif rows | Measured per item: label item 755 B, connection set 611 B, `QBrush` 119 B, `QPen` 216 B |
+
+### Tier 1, measured (each experiment applied alone, then together)
+
+| Change | Tree heap | Saving |
+|---|---|---|
+| Baseline | 85,378,176 B | |
+| A: drop `Port::m_connectionSet`, use the wire list (linear search, same result) | 74,141,664 B | 11.2 MB (13%) |
+| B: theme port members as `QBrush`/`QPen` (converted once per theme, not per port) on top of A | 65,443,792 B | 8.7 MB more (A+B: 19.9 MB, 23%) |
+| C: lazy label item for label-less types | not applied | at most 3,194 × 755 B = 2.4 MB (the earlier 3.4 MB was too high) |
+
+Tests with A and B applied: `TestThemeManager` 23 passed, `TestCommands` 113 passed. B changes the port members' types, so
+`TestThemeManager` checks `.color().isValid()` for them. Neither experiment is committed.
+
+Corrected estimates: A was estimated at 7 MB and measured 11.2 MB; B at 8.6 MB and measured 8.7 MB; C at 3.4 MB and
+at most 2.4 MB.
+
+### What this changes for Tier 2
+
+Internal elements are never drawn, so the `QGraphicsObject` base and the port graphics items exist only so the
+simulator and code generators can use the element objects. Option 2b (lazy graphics) therefore saves little: the
+objects that remain are still graphics objects. The saving that matters is 2a, a graphics-free element type for
+internal use, which is a change to the element hierarchy and needs its own plan.
