@@ -1,25 +1,27 @@
-# Plan 3: element types as data
+# Plan 3: the element model
 
-One element class, `Element`, with a descriptor per element type in place of 31 subclasses: each type's ports,
-parameter schema, operations, strings, help text and serialization as data; typed parameters checked against the
-schema; presenters per type that measure and paint a body, so painting leaves the element; audio in an application
-service; appearance slots saved by key. Every saved file stays byte-identical except where a change names its cause.
-It comes early because the simulation core, the exporters, MCP and the editor all read element types, so none of them
-is written twice. It is data-driven design, not data-oriented: the data-oriented layout is plan 7's.
+What an element is, as data: a descriptor per element type, each type's ports, parameter schema, operations, strings,
+help text, serialization and simulation kernel; typed parameters checked against the schema; one change funnel; audio
+in an application service; appearance slots saved by key; commands and MCP on the schema. Every saved file stays
+byte-identical except where a change names its cause. How an element looks (presenters, the picture library, the
+picture key) is plan 4's, which then deletes the 31 subclasses this plan empties. It comes early because the
+simulation core, the exporters, MCP and the editor all read element types, so none of them is written twice. It is
+data-driven design, not data-oriented: the data-oriented layout is plan 7's.
 
 - **Depends on:** plans 1 and 2, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
-  plans run one at a time, in their order (the plans' rules, §1): plan 1's goldens; plan 2's fixes in this code (its §3,
-  and its §2.19, a trigger loaded as the key sequence saved), which plan 3 keeps, each test green; the Qt 6.8 floor, on
-  which every supported Qt renders the pictures' blur filters alike; and the exception boundaries' rule, so nothing Qt
-  calls back into throws, and their fixes in this code.
-- **Lands before:** plan 5, which follows it and builds on the one element class; plan 6, whose spec and reference
-  read the descriptors; plan 7, whose kernels each descriptor names; and plan 9, which takes the one element class
-  and its presenters.
-- **Branch and ledger:** `03-element-types`, from `02c-exception-boundaries` once the exception boundaries' plan has
-  landed, in slices (the plans' rules, §1 and §3). `LEDGER_03_element_types.md` has a row for every step, check and open
+  plans run one at a time, in their order (the plans' rules, §1): plan 1's goldens, the body goldens among them
+  (P1.50); plan 2's fixes in this code (its §3, and its §2.19, a trigger loaded as the key sequence saved), which this
+  plan keeps, each test green; and the exception boundaries' rule, so nothing Qt calls back into throws, and their
+  fixes in this code.
+- **Lands before:** plan 4, which follows it, draws each type from its descriptor and deletes the subclasses; plan 5,
+  whose definitions read the descriptors and the schema; plan 6, whose spec and reference read the descriptors; plan 7,
+  whose kernels each descriptor names.
+- **Branch and ledger:** `03-element-model`, from `02c-exception-boundaries` once the exception boundaries' plan has
+  landed, in slices (the plans' rules, §1 and §3). `LEDGER_03_element_model.md` has a row for every step, check and open
   question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing"; this
-  file states plan 3's own. Its decisions are numbered P3.D1 on.
+  file states plan 3's own. Its decisions are numbered P3.D1 on; the plan was first written with element presentation
+  in it, and the sections and decisions that went to plan 4 leave their numbers unused here (the rules' §5).
 
 ## 1. Where `master` stands
 
@@ -82,7 +84,7 @@ P3.1 checks the catalogue against the code again before anything moves.
 ### 2.1 Common serialization
 
 The scene writes each item's `QGraphicsItem` type number as its tag (an element is `UserType + 3`, 65539; a wire
-`UserType + 2`), so the format depends on Qt's item types; plan 9 gives the tags names of the same values. An
+`UserType + 2`), so the format depends on Qt's item types; plan 10 gives the tags names of the same values. An
 element's stream, after the tag and the `ElementType` number, holds four values and then the type's own map:
 
 1. a common map (`QMap<QString, QVariant>`, which streams in key order): `pos` always; `id` in portable files only
@@ -239,8 +241,11 @@ recurses into its internal elements; every other type: its outputs.
 **The IC instance** holds its definition's reference (`m_file`, `m_blobName`); the blob bytes last loaded, which skip a
 rebuild when unchanged; its own copies of the internal elements, wires and boundary ports, built per instance, with
 their sorted order, boundary inputs and a feedback flag for its own simulation; a preview picture rendered at load; and
-port counts set by the loader to the definition's. After plans 3, 4, 6 and 8 (whose last step, P8.15, deletes the internal elements), every one of these is the reference,
-derived from the shared definition, or simulation state in the core, so the IC needs no subclass then.
+port counts set by the loader to the definition's. Plan 5 makes the reference a parameter, its definition decoded and
+shared, and its preview one per definition; plan 7 moves its simulation into the core; plan 8's last step (P8.15)
+deletes the internal elements with their last reader, the exporters. Then every one of these is the reference, derived
+from the shared definition, or simulation state in the core, so the IC needs no subclass, and plan 8 folds it into the
+one element class.
 
 **Dead or unused:** `hasAudio` (MCP's audio branch, the `Audio` property type and the editor's tone box with its eight
 note names have no user); Text's second default slot; Display7 null-checks its ports in `paint()` and the 14- and
@@ -250,31 +255,9 @@ note names have no user); Text's second default slot; Display7 null-checks its p
 
 In build order; each step's pitfalls from the branch follow it.
 
-### 3.1 Body goldens, first
+### 3.1 Body goldens
 
-Before any presenter replaces painting, goldens pin every type in all sixteen orientations and every picture state:
-gates at 2 and 8 inputs, on and off, every LED colour and code, display colours and segment patterns, every rotary
-count, Mux, Demux and truth-table counts, node modes and signal colours, audio playing, a custom PNG and SVG, an IC from
-a file and embedded. A text golden holds the bounds, pivot, whole item transform (rotation and flips), picture and
-drawing children; one PNG atlas per type holds unselected and selected rows; memory types in both themes; about 4.5 MB
-in all. Rows plan 1's port-layout golden already pins (gate counts 3 to 7) stay out of the atlases, and so do the ports
-and the label, which plan 1's port-layout and label goldens pin: on `master` both are child items of the element.
-
-- The memory pictures' letters are outlines since plan 2 (P2.92), alike on every platform, so they are compared like
-  every other pixel; the branch masked each `<text>` by its own glyph ink. A Text's cell is its picture, and all of it
-  but the picture's inside, inset by the selection's corner radius and 2 px, is masked: its bounds hold its hint and
-  its label, so the selection outline over them falls where the font puts it, on any side of the picture. Checked by
-  tripling the hint's and the labels' font with the hint painted, against goldens made at the normal size.
-- Debian's 32-bit x86 Qt rasterises with x87 floating point, which rounds one antialiased pixel per Mux and Demux cell
-  (their round-joined corner) apart from every 64-bit build, the same Qt 6.8.2 on amd64 included. Those atlases have
-  their own goldens in `BodySnapshot/i386/`, read only there and compared as exactly; a check keeps each one a case's
-  atlas that still differs from the shared one. Shared goldens are regenerated on a 64-bit platform.
-- Pictures with a blur filter (`feGaussianBlur`: the clock, LED, switch, constant 1 and buzzer cases on the branch)
-  render alike from Qt 6.8 on, so every pixel of them is compared. Before 6.8 they differ by up to 12 per channel, and
-  the branch, whose CI ran 6.7.3, masked them there; the 6.8 floor leaves no Qt that needs the masks.
-- Setting input statuses directly and then orienting re-lays the ports and resets unwired inputs to their defaults, so
-  the displays were first pinned unlit; the goldens wire a VCC or GND to each input instead.
-- Audio is pinned playing with its input wired, or `refresh()` stops it.
+Plan 1's (its §3.15, P1.50), since they pin `master`'s bodies, which plan 4's presenters must reproduce.
 
 ### 3.2 The rename
 
@@ -320,10 +303,11 @@ with `setPortName()` and the main window's per-element retranslation pass. Help 
 2's IC tooltip fix, kept). Readers of `objectName()` move to `translatedName()`, the same string: serializer logs and
 load errors, the Demux's load error, the morph's undo text, the code generators' errors, MCP's missing-port messages,
 test helpers. An empty Text's hint is translated text in its body, so the scene's retranslation has each element
-measure it again (`languageChanged()`), the hook §3.11 uses for every body. A port carries no tooltip: over a port the
-help event shows hover labels, which read its name when shown. Tests: a name and help text, a translator installed
-after construction, an IC from a file, a blob and unloaded in two languages, a help event over an element, under a
-tooltip item and over empty space, a segment port's hover label under a translator installed after construction.
+measure it again (`languageChanged()`), the hook plan 4's §2.3 uses for every body. A port carries no tooltip: over a
+port the help event shows hover labels, which read its name when shown. Tests: a name and help text, a translator
+installed after construction, an IC from a file, a blob and unloaded in two languages, a help event over an element,
+under a tooltip item and over empty space, a segment port's hover label under a translator installed after
+construction.
 
 ### 3.5 Descriptors and typed parameters
 
@@ -397,74 +381,9 @@ or rotary's level is a Parameter change; the truth table has a const `key()` and
 change every type offers and asserts the flags, bounds equal to the measured ones, one report per change, Body when
 the bounds move, nothing for a picture alone, and a report from a change that throws.
 
-### 3.9 Presenters
+### 3.9 to 3.11 Presenters, the picture identity key, and pictures that change or fail
 
-- The model declares `BodyShape`, `BodyMeasure` and `BodyPainter`; presentation installs an `ElementPresenter` per type
-  into a registry through one explicit call, `installPresenters()`, made by the application and the test runner as
-  they start, before any element exists (P4.D4). A test that links the model alone installs a stub or nothing. The
-  branch installed them from a static initializer, which a static library drops when nothing references its object
-  file, and which held only because the same file defined the lookup every caller used. The element keeps its
-  body, measured at every flush of changes and every picture change (which sets the pivot); measuring the bounds is
-  not virtual, and `paint()` is final. A test compares the stored body with a fresh measure after every operation of
-  every type.
-- The model declares a `PictureLibrary`, which presentation implements: one entry per file version (path, modification
-  time, size), SVG variants built from the source read at load, per picture. A presenter gives the picture slot shown
-  (0 by default); an element reports a replaced picture on a state change; the LED's slot is the one at its last
-  refresh.
-- Picture presenters: picture, on/off, LED, audio, rotary (marks and arrow), one segment-display presenter with a
-  per-input segment table for 7, 14 and 16 segments (the null check only Display7 made goes), and Text. Footprint
-  presenters: Mux, Demux and the truth table (pivot at the centre), and the IC, which draws its DIP package coloured
-  by whether it is embedded; `ICRenderer`'s body moves here, and its preview is plan 9's. The sizing pictures go. An
-  unloaded IC turns about its footprint's centre, which keeps plan 2's fix for a flipped IC reopened from a file.
-- The node's indicator and Text's hint become the body's decoration, drawn beyond the body and neither selected, hit
-  nor aligned; no child items are left. The outline is the body with its ports, and the shape is the outline when
-  decorated, which align, distribute, the clone drag, the label editor and zoom to fit use.
-- **Themes.** Memory types name their Light picture, and the pictures map a Light-folder resource to its Dark sibling;
-  one type-picture lookup (palette, memory tab, menus) replaces the factory's pixmap; themed pictures are measured on
-  the Light picture (the two sizes are equal, which a test checks); a presenter draws in the theme it is handed, never
-  the current one (picking the current theme was a defect the branch made and fixed), and the theme attributes record
-  which theme they are. Plan 2's theme fix for these pictures stays green.
-- **Labels.** The model measures the label (anchor, turn, box) before the body at each flush; a presenter's default
-  anchor is (0, 64), the node's (0, 32), the audio types' (64, 34), the truth table's and the IC's below the
-  footprint, and the IC's label turns 90°. A label change is told once at the batch's end, and a port re-layout
-  reports Label only when the label moved. The box is the text as the label's child item lays it out (P4.D5),
-  measured in presentation with the layout `QGraphicsSimpleTextItem` uses, line by line; Text's bounds take the label's
-  box. The metric the label layer draws by comes with that layer in plan 9 (§2.5 there, P10.7).
-- **The element painter** draws the selection, then the body, wholly in the theme it is handed: one place for the
-  selection rectangle the five painters repeat today. An element's own `paint()` equals the painter's in the current
-  theme, which a test checks.
-
-Each family moves with its `measure()` and `paintBody` shown equal to the old code before the old code goes, and the
-body goldens and plan 1's goldens unchanged.
-
-### 3.10 The picture identity key
-
-A struct compared exactly, not a hash, so no collision can hand out another element's picture: the picture variant
-shown in the Light theme (one variant for every orientation of a picture without baked-in text); the type only where it
-draws more than its picture; packed state (dial positions, lit segments and colour, node mode and status); an empty
-Text's hint; a footprint's rectangle; and the orientation the truth table and the IC counter-orient their icon for. It
-leaves out the selection and the position (P4.D1). Its test runs every body state by orientation by theme: bodies within
-bounds, the same state the same key, selection and position not in it, one key one drawing, one drawing one key per
-orientation (equivalent orientations may differ in key). On the branch it found the display defect plan 2 fixes and the
-unlit display goldens. Plan 9's sprites are keyed by it.
-
-### 3.11 Pictures that change or fail
-
-- A custom picture that no longer loads shows its slot's default and the restore goes on, in a state change and in a
-  snapshot's restore alike; opening a file still reports it (P4.D2). Plan 2 brings it to `master` (its §3.17), and
-  plan 3 keeps it. On the branch a slot whose file failed showed the other state's default, nothing reported it, and
-  undoing a morph whose picture was gone threw and leaked.
-- A new or failed version of a picture file is the picture of every element showing that path, so each of them
-  measures it again and its bounds follow the picture it draws; on the branch only the element that loaded it was
-  measured. A slot with no default of its own shows the type's first default.
-- A body can hold translated text (an empty Text's hint), so every element measures its body again on a language
-  change, from the scene's retranslation. The branch first fixed the hint's place at one line high so the body would
-  not follow the language, which let a longer translation draw past the body, then reversed that. The test installs a
-  translator that tags every string (a wider hint), retranslates, checks the body grew to hold the tagged hint, then
-  removes the translator and checks the body is back to its first bounds. Plan 2's fix for the hint's text stays
-  green.
-
-Each of the three was a separate fix on the branch, found after its picture library landed.
+Plan 4's (its §2.1 to §2.3).
 
 ### 3.12 Commands and MCP on the schema
 
@@ -490,8 +409,8 @@ Each of the three was a separate fix on the branch, found after its picture libr
 
 An `ElementOperation` per descriptor: a press operation and a release operation (the switch toggles, the button presses
 and releases, the rotary steps). `Element::operate()` sets parameters and ignores the lock (the caller checks it); a
-presenter's `activationAt()` decides which operation a click at a point triggers, the press operation anywhere by
-default. The scene dispatches as Qt did: a left press to the unlocked pressed element (a double-click that Qt delivers
+click anywhere on the body triggers the press operation, and where on a body a click acts, which a type's picture
+decides, is plan 4's (§2.4 there). The scene dispatches as Qt did: a left press to the unlocked pressed element (a double-click that Qt delivers
 as a press too), a left release to the element holding the mouse, and trigger keys, each inside plan 2's operation
 recorder. The scene records which element last held the mouse after each press: a double-click on another element is a
 press that operates it, and on the element that held the mouse it edits the label. No input includes the scene. Scene
@@ -513,27 +432,25 @@ frequencies and volumes, an audio box with its file, mute per tab.
 - The element's signals (the label edit, the IC's, the truth table's) are emitted by the scene's interaction code,
   which also tracks hovering over an IC's body (Qt's hover dispatch today).
 - The remaining casts of elements to their subclasses become type checks or descriptor flags. Pointers to elements
-  become ids in plan 9, which takes `QObject` away.
-- The subclasses are deleted family by family, each with its tests moved onto the factory, parameters and operations;
-  the base's parameter accessors go last. Shared helpers in `Tests/Common` move first, and every deletion is checked by
-  the compiler, never a silent no-op.
-- The IC keeps its subclass through this plan: its internal elements and its own serialization go with plans 5, 7 and
-  8 (§9).
+  become ids in plan 12, which takes `QObject` away.
+- When this plan lands no subclass holds anything a descriptor cannot but its painting, which plan 4 moves to
+  presenters before it deletes the subclasses (its §2.5).
+- The IC keeps its subclass past plan 4: plan 5 makes its reference a parameter and its serialization the schema's,
+  and plan 8 deletes its internal elements with their last reader and folds it into the one element class (§9).
 
 ### 3.16 The model never includes presentation
 
-Plan 9 makes every layer a build target with an include check. Presentation first exists in this plan, so from the
-change that adds it an include check fails when a file the model owns includes a presentation header (P3.D3); plan 9
-extends the check to all six layers. A split into targets alone rejects nothing, since the source root is a global
-include directory and one precompiled header holds every module, so the check is what enforces the direction. It is
-shown to fail by a model file given a presentation include.
+Plan 10 makes every layer a build target with an include check. Presentation first exists in plan 4, so this plan
+adds the check before it: an include check fails when a file the model owns includes a presentation header (P3.D3),
+and plan 4's first file meets it; plan 10 extends the check to all six layers. A split into targets alone rejects
+nothing, since the source root is a global include directory and one precompiled header holds every module, so the
+check is what enforces the direction. It is shown to fail by a model file given a presentation include.
 
 ## 4. Steps and slices
 
 | Row | Step | Slice |
 |---|---|---|
 | P3.1 | The type catalogue (§2) checked against `master`'s code again, each difference corrected before anything moves | 1 |
-| P1.50 | Body goldens (§3.1) | 1 |
 | P3.3 | The rename (§3.2) | 1 |
 | P3.4 | Port attributes in place of the overrides; unset fields kept (§3.3) | 2 |
 | P3.5 | Untranslated source names for ports (§3.3) | 2 |
@@ -543,22 +460,18 @@ shown to fail by a model file given a presentation include.
 | P3.9 | The parameter schema and store; one rule per parameter; the tone property removed (§3.5) | 3 |
 | P3.10 | Serialization by schema (§3.6) | 3 |
 | P3.11 | The change funnel (§3.8) | 4 |
-| P4.1 | The presenter registry, the body's measure and shape, and the picture library (§3.9) | 4 |
-| P4.2 | Picture presenters, footprint presenters, the IC's body, decorations and the outline (§3.9) | 4 |
-| P4.3 | Themes and labels out of the element; the element painter (§3.9) | 5 |
-| P4.4 | The picture identity key (§3.10) | 5 |
-| P4.5 | Pictures that change or fail; bodies measured again on a language change (§3.11) | 5 |
-| P3.17 | Appearance slots saved by key (§3.7) | 6 |
-| P3.18 | The property command on the schema; the editor's property descriptors gone (§3.12) | 6 |
-| P3.19 | MCP through the schema; its schema file checked against the descriptors; the Python client's models (§3.12) | 6 |
-| P3.20 | Operations (§3.13) | 7 |
-| P3.21 | The audio service (§3.14) | 7 |
-| P3.22 | The element's signals to the scene's interaction code; casts to type checks (§3.15) | 7 |
-| P4.7 | The subclasses deleted family by family, tests moved to the factory; the base's accessors last (§3.15) | 8 onward |
+| P3.17 | Appearance slots saved by key (§3.7) | 5 |
+| P3.18 | The property command on the schema; the editor's property descriptors gone (§3.12) | 5 |
+| P3.19 | MCP through the schema; its schema file checked against the descriptors; the Python client's models (§3.12) | 5 |
+| P3.20 | Operations, a click acting anywhere on the body (§3.13) | 6 |
+| P3.21 | The audio service (§3.14) | 6 |
+| P3.22 | The element's signals to the scene's interaction code; casts to type checks (§3.15) | 6 |
 | P3.24 | The manual pass: the property editor on every type, and every audio element (§3.14) | last |
 | P3.25 | The developer guide's element model and the release notes' list of changes (ranges, keyed slots) | last |
 
-The hand-over to plan 8 in §9 is a row too (P3.26).
+Rows P3.2, P3.12 to P3.16, P3.23, P3.27 and P3.28 went to plans 1 and 4 (the rules' §5). The hand-over to plan 8 in §9
+is a row too (P3.26), and so are the volume's rule (P3.29) and the rendering and memory baseline at the plan's end
+(P3.30).
 
 ## 5. Tests and pitfalls
 
@@ -590,18 +503,11 @@ user's choice between workable options).
   keeping the translation contexts and the `GraphicElements/` directory. Basis: tested by the compiler on the
   branch; the user's ruling, 2026-10-03/04.
 - **P3.D3. The model declares what it needs from presentation and never links it** (measuring, shaping and painting a
-  body; the picture library), and an include check enforces the direction from the change that adds presentation,
-  which plan 9 extends to every layer. Basis: the user's ruling, 2026-10-03/04, and the principle that layering is
-  enforced by build targets, not described; the check's timing is this file's, since presentation first exists here.
-- **P4.D1. A picture's identity leaves out the selection; the renderers draw the selection.** One drawing serves a
-  selected and an unselected element; plans 9 and 10 draw the selection in each backend. Basis: tested on the branch
-  (one key per drawing and one drawing per key over every state, orientation and theme); the user's ruling,
-  2026-10-03/04.
+  body; the picture library), and an include check enforces the direction from before plan 4 adds presentation, which
+  plan 10 extends to every layer. Basis: the user's ruling, 2026-10-03/04, and the principle that layering is enforced
+  by build targets, not described; the check's timing is this file's, since presentation first exists in plan 4.
 - **P3.D5. Audio in an application service,** driven by the simulation's change notifications, the tone generator and
   the mute per document as today. Basis: the user's ruling, 2026-10-03/04.
-- **P4.D2. A custom picture that no longer loads shows its slot's default,** in a state change and a snapshot's
-  restore alike, and the restore goes on; opening a file still reports it. Basis: tested on the branch; the user's
-  ruling, 2026-10-17.
 - **P3.D7. One rule per parameter, in its spec.** The accept rule is the old setter's, which files read (byte
   compatible), and says what a file outside it loads as; MCP takes the spec's range; the editor offers it or a named
   subset. Basis: read on `master` (the three entry points disagree, §2.4); accepted with the restart's write-up,
@@ -615,21 +521,6 @@ user's choice between workable options).
   rotary has no `appearanceStates()` of its own, so the editor and MCP's `appearance_index` reach slot 0 alone; only a
   hand-edited file could hold a custom arrow. Basis: read on the branch at P3.17 (the second session's review); the
   user's ruling, 2026-11-01.
-- **P4.D3. The inventory of what constructs the element subclasses is taken where it is used,** on `master`, before
-  the subclasses go: about 2,360 constructions in 165 test files, plus 219 `new IC(`; the tests move to the factory
-  first, each deletion checked by the compiler. Basis: measured on `master` for the restart, and again on the branch at
-  P3.1; the user's ruling, 2026-10-04.
-- **P4.D4. The presenters are installed by one explicit call,** `installPresenters()`, which the application and the
-  test runner make as they start, not by a static initializer: the dependency is visible where the program starts,
-  holds under any linker and any initialization order, and a test that links the model alone can install a stub.
-  Basis: read on the branch (its static initializer held only because the file that defined it also defined the
-  presenter lookup every caller used); the user's approval, 2026-10-21.
-- **P4.D5. The label box is the text as its child item lays it out,** measured in presentation with the layout
-  `QGraphicsSimpleTextItem` uses, while that item still draws the label; §3.9's metric (advances summed per line, a
-  line height rounded up, the drawn area padded, the dotted circle of a broken syllable) is the label layer's, which
-  draws the text itself, and comes with it in plan 9 (P10.7). A box measured otherwise would not be the text drawn, and
-  would move the bounds, the label editor and the label goldens. Basis: read on the branch (its metric was its label
-  layer's); P4.3b, 2026-10-31.
 - **P3.D12. The volume is a double end to end:** the float accessors go and a writer's double is kept as it is, but a
   value that is exactly a float, as every earlier version kept the volume and its files hold it widened (the default
   0.35 as 0.3499999940395355), is taken as that float's shortest decimal (0.35), the value the user set. The rule is
@@ -651,34 +542,30 @@ user's choice between workable options).
 | Risk | Mitigation |
 |---|---|
 | Schema-driven serialization changes a type's bytes or its reading of older versions | Field order from the catalogue (§2); byte-identical round trips in plan 1's payload goldens and the backward-compatibility files |
-| Presenter extraction changes a picture or bounds (custom painters, rotation and flip, SVG counter-rotation, labels) | Measure and paint shown equal per family before the old code goes; the body goldens |
 | A moved or renamed class takes its strings into a new translation context | Contexts kept on purpose; the strings golden |
 | A pixel-changing change that does not notify | One change funnel; a test over every change of every type |
-| Tests construct and drive the subclasses that go (about 2,360 constructions in 165 files) | Shared helpers in `Tests/Common` move first; every deletion compiler-checked, never a silent no-op |
 | Audio changes when playback leaves the elements | The same sink and player code in the service; a manual pass over every audio element |
-| An element is measured before the presenters are installed, or a program never installs them | One explicit installation call at the start of the application and the test runner (P4.D4); a test that every type has a presenter; a debug assertion when an element is measured with none installed |
 
 ## 8. Claims to check and open questions
 
-None. The glows' redrawing without blur filters is plan 9's question, with its sprites; plan 3 keeps every picture
-as it is.
+None.
 
 ## 9. What other plans take from plan 3
 
-- **Plan 5:** the IC's footprint presenter and its turning centre; the descriptors and the schema its definitions read;
-  the ports' source and derived names, from which it derives an IC's pin names; the IC's own serialization until its
-  definition owns it.
+- **Plan 4:** the descriptors, whose picture slots and themed paths its presenters draw; the change funnel, which
+  re-measures a body; the model's include check, which its first presentation file meets; the operations, whose place
+  on a body it decides; subclasses that hold nothing but their painting, which it deletes.
+- **Plan 5:** the descriptors and the schema its definitions read, the IC's reference among the parameters it makes;
+  the ports' source and derived names, from which it derives an IC's pin names.
 - **Plan 6:** the descriptors' kernel names and parameters, which its spec and reference read.
 - **Plan 7:** each descriptor's kernel and source level; it adds each logic type's propagation delay to the
   descriptor, and its runner's change notifications drive the audio service.
-- **Plan 9:** the schema, where the delay becomes a parameter with its file key, editor and MCP field.
 - **Plan 8:** untranslated source names for every port, held by the descriptors in place of plan 2's; and the IC's
-  subclass, which outlives this plan, since its internal elements and its own serialization go later: plan 8's last
-  step, which deletes the internal elements, folds it into the one element class (P8.15), closing P3.26.
-- **Plan 9:** one element class, the presenters, the appearance key for its sprites, the element painter, the outline
-  and decorations, the include check it extends to six layers; pointers to elements become ids there. The label's box
-  as its child item lays it out (P4.D5), which its label layer replaces with the metric it draws by (§2.5 there).
-- **Plan 14:** the appearance key and the presenters, which its GPU sprites draw from.
+  subclass, which outlives this plan and plan 4, since its internal elements go with their last reader: plan 8's last
+  step deletes them and folds the IC into the one element class (P8.15), closing P3.26.
+- **Plan 9:** the schema, where the delay becomes a parameter with its file key, editor and MCP field.
+- **Plan 10:** the change funnel, which it extends to wires, ports, labels and the theme; the include check, which it
+  extends to six layers.
 
 ## 10. The branch's work, as evidence
 
@@ -688,7 +575,6 @@ writes its own on `master`. A hash is the branch's, kept read-only.
 | Step | Commits on the branch |
 |---|---|
 | The type catalogue | `.claude/TYPES_gpu_canvas.md` on the branch |
-| Body goldens | `dee119607`, on the comparison helper that `c35e219b1` moved into `TestUtils` |
 | The rename | `300df2b6e` |
 | Port attributes | `b2a3f77f1`, `a1adb7eeb`, `d5c3cb6b0`, `e809bd4a5`, `605f54098`, `c02bd0be3`, `33dfd89fb`, `19a4307e2` |
 | Source names | `06faed468`, `868758dc4`, `83f127181`, `e187dad16` |
@@ -696,13 +582,9 @@ writes its own on `master`. A hash is the branch's, kept read-only.
 | The descriptor | `2e107c117` |
 | Parameters and the schema; the tone property | `eaafef3f4`, `df128e8e1` |
 | Serialization by schema | `eea660c18` |
-| Presenters, pictures, footprints, decorations | `4e6ce0c4f`, `63b108b56`, `7308ac519`, `473ea1afe`, `aee21af47`, `992b36c30` |
-| Themes and labels; the element painter | `66cdeaa19`, `2bbf319cb`, `25029647d`, `360445c7f` |
-| The picture identity key | `07358be36` (the display fix `871390d61` and the unlit goldens' `834051236` before it) |
-| Pictures that change or fail; the hint's measure | `1ba794d7e`, `92ff60bc4`, `848e92ef8`, `eb5ddd9f2`, `0848a90c3` |
 | Commands, the editor and MCP on the schema | `aabb6d806`, `dd0ed8fe0`, `90a651f46`, `22e6f99ce`, `0a5c5c1c7`, `18dec210c`, `afa255b54`, `4242fcacc` |
 | Operations | `099425e53` |
 | The layer targets and their include check | the branch's `CMakeLists.txt` (`add_wiredpanda_layer`) and `cmake/CheckIncludes.cmake` |
 
-The branch never built the audio service, the move of the element's signals, the casts, the subclasses' deletion or
-the keyed slots; the earlier `perf/load-hotspots` prototype holds the audio service's intent.
+The branch never built the audio service, the move of the element's signals, the casts or the keyed slots; the
+earlier `perf/load-hotspots` prototype holds the audio service's intent.
