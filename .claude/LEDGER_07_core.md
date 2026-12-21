@@ -1,16 +1,17 @@
 # Ledger: plan 7, the simulation core
 
-Tracks the items of `.claude/PLAN_06_core.md`. The plan says what and why; this file says where each item stands.
+Tracks the items of `.claude/PLAN_07_core.md`. The plan says what and why; this file says where each item stands.
 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`P7.6a`, `P7.6b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
 every commit of the item. Every status change gets a dated line in the log.
 
-**Branch:** `06-core`, from `05-semantics` once plan 6 has landed; not created yet.
+**Branch:** `07-core`, from `06-semantics` once plan 6 has landed; not created yet.
 
-**Open decisions:** none yet; P7.31 needs the user once its pictures are drawn, and P7.30 if a single instant needs a
-lower round budget.
+**Open decisions:** P7.38, whether the internal elements are built lazily until plan 8 (the user's "evaluate: yes",
+2026-12-21); P7.31 needs the user once its pictures are drawn, and P7.30 if a single instant needs a lower round
+budget.
 
 Each row's notes say how its check is shown to fail; "as on the branch" marks a break `gpu-canvas` ran and saw fail.
 
@@ -47,12 +48,13 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P7.29 | Whether an IC's first reload in a scene always brings another definition (§6) | todo | | With plan 5's P5.9: what the core's node ranges do across it |
 | P7.30 | A tick's bound: one deadline for both modes (P7.D11); the worst single instants timed (§6) | todo | | Shown to fail: a functional tick on the ring of latches with pulsing inputs that runs past its deadline; a running time that runs ahead of a core behind it (the backlog grows); a lower round budget, if one instant stalls, goes into the spec first, and to the user |
 | P7.31 | What the user sees new: the reset source's picture and icon, a display's and an LED's non-level (§6) | todo | | Shown to the user before their slices are finished |
-| P7.32 | No release between this plan's switch and plan 8's landing, plan 9 landing in between (§6) | carried (to plan 8's landing) | | Closed when plan 8 lands |
+| P7.32 | No release between this plan's switch and plan 8's landing, which follows it directly (§6) | carried (to plan 8's landing) | | Closed when plan 8 lands |
 | P7.33 | The stamp of a user change: its resolution, set by the runner, measured against P6.33 (§6) | todo | | Set before the runner's functional tick is timed; a rule goes into plan 6's spec first |
 | P7.34 | The Error tag's encoding in the status byte, with the size test and plan 1's payload goldens unchanged (§6, P6.28) | todo | | Chosen with §2.1's layout; checked by the size test and the goldens |
 | P7.35 | The open-input flag removed from the netlist (§2.3) and the kernels (§2.4): an open input reads its default's constant, checked against the reference's kernels on open Unknown defaults | todo | | Changed with plan 6's P6.32; the scene goldens with an open input beside a dominating level change and are named |
 | P7.36 | The cost of the tag rule and warning W1: a per-instant pass over the uncertain inputs, on the worst cases with delays on and off, against the timings before it (§6) | todo | | Measured on a release build, interleaved pairs (CLAUDE.md, profiling); a static fallback only with a spec change first |
 | P7.37 | Warning W2 in the builder: a gate's required input with no wire, once per build, optional inputs silent (§2.3) | todo | | Shown to fail: a mutant that warns for an optional input; the warning sorted with the others |
+| P7.38 | Lazy internal elements: whether an IC instance builds them only when an exporter asks, between the switch and plan 8's landing (§2.15, §6) | todo | | The user's "evaluate: yes" of 2026-12-21. Measured with plan 1's memory probe (P1.51) at the switch, then the user's to decide; plan 8 deletes the path either way |
 
 ## Log
 
@@ -61,3 +63,8 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   timing of the worst single instants.
 - 2026-11-03: Plan 7 amended for the single algebra: the open-input flag is dropped from the netlist and kernels (P7.35); the stamp of a user change (P7.33) and the Error tag's encoding (P7.34) are open rows. Plan 7 difference table gains the flag's row. Documentation only.
 - 2026-11-03: Plan 7 amended for the rulings: the builder warns W2 (P7.37); the core computes the tag rule and raises W1 once per node per build (§2.5), its cost measured (P7.36). Documentation only.
+- 2026-12-21: the stack split by concern, at the user's approval: this plan, plan 6 before, becomes plan 7, from
+  `06-semantics`, with plan 8 (exports) directly after it, so no plan lands between the switch and the exporters' move
+  (P7.32); the builder compiles plan 5's decoded definitions; the IC's serialization and registry move are plan 5's
+  (§2.15, P7.D9); P7.38 added (lazy internal elements, for the user). Every ID in this file renumbered by the rules'
+  §5. Documentation only.

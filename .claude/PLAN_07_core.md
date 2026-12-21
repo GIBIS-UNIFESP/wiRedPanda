@@ -11,14 +11,14 @@ core and the runner, and the application offers it with plan 9.
   plans run one at a time, in their order (the plans' rules, §1): plan 6 (the spec, the reference simulator, the
   oracles, the random circuits, the spec's traces and the list of differences from `master`); plan 3 (each descriptor's
   kernel and an input type's source level, and the include check of the model's direction, which this plan extends to
-  the runner); plan 5 (one shared definition per IC file or blob, which the builder compiles once); plan 1's goldens;
-  plan 2's fixes to `master`'s engine, which the core keeps.
-- **Lands before:** plan 9, which offers temporal mode in the application; then plan 8, whose exporters move onto this
-  plan's netlist builder and compare with its core, and which lands before any release that follows this plan's
-  switch; then plan 9, which starts from `08-export`, a branch that holds the core.
-- **Branch and ledger:** `06-core`, from `05-semantics` once plan 6 has landed, in slices (the plans' rules, §1 and
+  the runner); plan 5 (one shared definition per IC file or blob, decoded at parse, which the builder compiles once
+  and which gives an instance its ports); plan 1's goldens; plan 2's fixes to `master`'s engine, which the core keeps.
+- **Lands before:** plan 8, directly, whose exporters move onto this plan's netlist builder and compare with its core,
+  and which lands before any release that follows this plan's switch; then plan 9, which offers temporal mode in the
+  application.
+- **Branch and ledger:** `07-core`, from `06-semantics` once plan 6 has landed, in slices (the plans' rules, §1 and
   §3).
-  `LEDGER_06_core.md` has a row for every step, check and open question below.
+  `LEDGER_07_core.md` has a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing". This
   file states plan 7's own: the core implements plan 6's spec and nothing else, so a question about a rule goes to the
   spec first; every part of the core runs in lockstep with the reference from its first commit; and the switch names
@@ -137,8 +137,9 @@ From the registry's elements in ascending id, or from a given list in its order,
   resolved once per scope (the top level and each IC instance), after the boundaries are mapped; an empty label joins no channel, and an Rx with no Tx in its scope reads its input's default and raises W3 once per build, sorted with the others (P6.D34);
 - an unconnected IC input reads the level of the input element it stands for, which the definition holds, and a clock
   pin reads Unknown: the builder reads the level, so the loader no longer copies a live status into the pin (§2.13);
-- each IC definition compiled once, from plan 5's shared definition, into a node range each instance fills, its pins
-  reading the instance's input ports; compiled definitions cached by the definition and every nested one, depth first,
+- each IC definition compiled once, from plan 5's decoded definition (its elements' kinds, ports, parameters and
+  levels, never an instance's internal elements), into a node range each instance fills, its pins reading the
+  instance's input ports; compiled definitions cached by the definition and every nested one, depth first,
   kept only while a build uses them, so a changed nested file recompiles its users; nesting deeper than 16 refused (the
   limit a constructor parameter, for tests);
 - one iterative Tarjan pass that numbers the components in topological order, the members in compressed rows, checked
@@ -320,7 +321,7 @@ the reset source has a row in every element golden.
   simulated time elapsed. Plan 9 adds the selectors.
 - **Publication:** the output slots that changed since the last publication, at the display rate (60 Hz until the
   display's rate is known), or at every update when the visual throttle is off; ports take the new values, the output
-  elements refresh, and a signal carries the changed slots, which plan 3's audio service and plan 9's renderers read.
+  elements refresh, and a signal carries the changed slots, which plan 3's audio service and plan 12's renderers read.
   A test's `update()` runs the core up to the present and publishes at once.
 - **Warnings:** a circuit that does not build stops the runner with its error; each warning the core raises shows once
   per build.
@@ -343,11 +344,12 @@ stops; the timer wakes at the next due edge, at once on a user change, and not a
 The core's owner in the model keeps a suspend count, which a blocker holds: the commands, the IC registry, the
 clipboard, the wire routing, the workspace, the export controller and BeWavedDolphin hold it as they held
 `SimulationBlocker`, and the runner, in the application, reads it. So no model code includes the runner (P7.D2), which
-plan 3's include check enforces once this plan adds the runner's header to what a model file may not include; plan 9,
-after this plan, extends the check to every layer. On the branch the blocker stayed in the simulation directory
-while including the runner's header from the interface, the one layering defect the switch left. Until plan 9 splits
-the scene into a document and an editing session, the scene owns the core and the count as it owns `master`'s engine,
-and creates its tab's runner; plan 9 moves them. No model code restarts the simulation either: an IC reload, like any
+plan 3's include check enforces once this plan adds the runner's header to what a model file may not include; plans
+10 to 12, after this plan, extend the check to every layer. On the branch the blocker stayed in the simulation
+directory while including the runner's header from the interface, the one layering defect the switch left. Until plan
+10 splits the scene into a document and an editing session, the scene owns the core and the count as it owns
+`master`'s engine, and creates its tab's runner; plan 10 moves them (its §2.9: the document takes the core and the
+count, and the tab creates its runner). No model code restarts the simulation either: an IC reload, like any
 structural edit, leaves the netlist to be rebuilt at the next update, keeping state by §2.7 (on `temporal-engine` an IC
 reached into the scene's simulation to restart it).
 
@@ -360,7 +362,7 @@ One change moves the application onto the core, the old engine running until the
   The blockers hold the suspend count. BeWavedDolphin's sweep runs through the runner and the sweep guard instead of
   each element's reset, restore and waveform hooks. Output ports show what the runner publishes, an element's output
   value reads its port, and plan 3's audio service plays from the runner's notifications instead of the visual push.
-- **Deleted:** `Simulation`, `SimulationHost`, `updateLogic()`, `ElementSimState`, `ICSimulation`, `KernelLogic.{h,cpp}` (handed on by plan 3's P4.7b)
+- **Deleted:** `Simulation`, `SimulationHost`, `updateLogic()`, `ElementSimState`, `ICSimulation`, `KernelLogic.{h,cpp}` (handed on by plan 4's P4.7b)
   and `ClockTiming.{h,cpp}` (with `ElementSimState`'s kernel state and clock phase; §2.4's kernels are that logic ported
   onto the netlist), the iterative
   settle, the visual push, the tag-rule status folds (`statusAnd`, `statusOr`, `statusXor` and their three `*All` forms, the closed
@@ -410,7 +412,7 @@ One change moves the application onto the core, the old engine running until the
 - **Goldens:** plan 6's spec traces become the traces, `master`'s frozen ones and the causes file going with the old
   engine's trace test; every other golden that changes (the scene goldens that record a connected IC clock pin's
   default, now Unknown, ten on the branch; the counters' files and previews, §2.14) is named by plan 6's list.
-- **The exporters until plan 8,** which lands after plan 9: the switch keeps what they read, the priority walk behind
+- **The exporters until plan 8,** which lands directly after this plan: the switch keeps what they read, the priority walk behind
   `Scene::sortByTopology` and `Scene::elements()`, `Scene::wirelessTxInputPorts`, and the Arduino sketch's settle
   bound, which becomes the exporter's own constant of 10, so the generated text is unchanged; plan 8 removes them.
 - **The lock's tooltip** gains the sentence on unlocking: a locked clock, unlocked, shows the level its schedule gives
@@ -429,12 +431,16 @@ One change moves the application onto the core, the old engine running until the
 
 ### 2.15 The IC instances' internal elements
 
-The switch removes the simulation's use of them, but they stay (P7.D9): the exporters walk them until plan 8 moves
-them onto the builder, and plan 8 lands after plan 9. Plan 8's last step deletes them (its P8.15): the IC's
-definition reference becomes a parameter read through the registry, the IC's own `save()` and `loadState()` go, the
-definitions move into the document's registry, and the IC folds into the one element class (plan 3's P3.26, plan 5's
-P5.11). The core and the switch's tests read nothing through them: the builder compiles plan 5's definitions, and the
-tests move onto the core or the IC's definition (§2.13).
+Plan 5 made an instance its reference: its ports come from the decoded definition, the reference is a parameter, and
+the internal elements are built only as the reference's reaction (plan 5's §2.7). The switch removes the simulation's
+use of them, but they stay (P7.D9): the exporters walk them until plan 8, which lands directly after this plan, moves
+them onto the builder. Plan 8's last step deletes them and their build (its P8.15), and the IC folds into the one
+element class. The core and the switch's tests read nothing through them: the builder compiles plan 5's decoded
+definitions, and the tests move onto the core or the IC's definition (§2.13).
+
+Whether the internal elements could be built only when the exporters ask, so that between this plan's switch and plan
+8's landing no instance holds them, is an open question for the user (P7.38): it saves their memory for one plan's
+span, against a build path that plan 8 deletes.
 
 ### 2.16 Measured after it lands
 
@@ -491,7 +497,7 @@ large fixtures is answered by patching node ranges, if the measurement shows it.
 | P7.27 | `CLAUDE.md` and the developer guide on the core and the runner, with temporal mode reachable only from tests until plan 9 (§2.14) | 7 |
 | P7.28 | The measurement after the plan (§2.16) | after |
 
-The checks and open questions of §6 are rows too (P7.29 to P7.32). New test classes are registered in the four places
+The checks and open questions of §6 are rows too (P7.29 to P7.34, P7.36, P7.38). New test classes are registered in the four places
 `CLAUDE.md`'s "Building and testing" lists, and the fuzzer where it says.
 
 ## 5. Decisions
@@ -508,7 +514,7 @@ user's choice between workable options).
   2026-10-20 that the renderers read the arrays through an interface this plan defines.
 - **P7.D2. The core in the model, the runner in the application, the state owned with the netlist; the suspend count
   in the model,** so no model code includes the runner. Basis: the user's ruling of 2026-10-03/04 for the split; read
-  for the count: the commands and the IC registry, which hold the blocker, are model code in plan 9's layers and the
+  for the count: the commands and the IC registry, which hold the blocker, are model code in plan 10's layers and the
   runner is the application's, so a blocker that reaches the runner crosses the layers, as it did on the branch.
 - **P7.D3. The netlist builder, from the prototype's intent, is this plan's first landing:** each IC definition
   compiled once into node ranges, one wireless resolution per scope, one Tarjan pass; plan 8's exporters use it. The
@@ -534,9 +540,10 @@ user's choice between workable options).
   (retargeting the timer to the next deadline, stopping it when idle, scheduling the next event), which compose into
   this one design.
 - **P7.D9. The IC instances' internal elements stay through the switch, for the exporters,** and go as plan 8's last
-  step, with the IC's own serialization, the definitions' move into the document's registry and the IC's fold into the
-  one element class. Basis: the core stops reading them at the switch and the exporters when plan 8 lands; the user's
-  rulings of 2026-10-21 (their removal once neither reads them, and the plans' order, which puts plan 8 after plan 9).
+  step, with their build and the IC's fold into the one element class; the IC's own serialization and the definitions'
+  move into the document's registry are plan 5's. Basis: the core stops reading them at the switch and the exporters
+  when plan 8 lands; the user's rulings of 2026-10-21 (their removal once neither reads them) and their approval of the
+  stack split by concern, 2026-12-21, which puts plan 8 directly after this plan.
 - **P7.D10. Every place a status is read as a level is decided at the switch, all at once,** each told what it does
   with Unknown and Error. Basis: read on `master` (74 reads in 19 files, §1.3); measured on an earlier branch (six
   boundaries, six wrong answers); the user's acceptance of the risk and its mitigation with the restart's write-up,
@@ -560,7 +567,7 @@ user's choice between workable options).
   goes into the spec first.
 - **What the user sees new** (P7.31): the reset source's picture and icon, and how a display or an LED draws a
   non-level, shown to the user before their slices are finished.
-- **No release between this plan's switch and plan 8's landing** (P7.32), plan 9 landing in between: until plan 8
+- **No release between this plan's switch and plan 8's landing** (P7.32), with no plan between them: until plan 8
   lands, the exporters follow the Tx and read `master`'s order and Unknown, where the simulator reads Error and its own
   rules; a release in between would ship that disagreement. Closed when plan 8 lands.
 - **The stamp of a user change** (P7.33): plan 6 §2.12 says the runner stamps each user change with the time it was
@@ -573,6 +580,9 @@ user's choice between workable options).
 - **The Error tag's encoding in the status byte** (P7.34): the tag of plan 6's P6.28 (Unknown with a cause) needs a
   bit or a second value in the one byte of §2.1. The choice keeps the size test and plan 1's payload goldens unchanged,
   and the exporters read it when plan 8 lands.
+- **Lazy internal elements** (P7.38): whether an IC instance builds its internal elements only when an exporter asks,
+  between this plan's switch and plan 8's landing. Measured with plan 1's memory probe at the switch; the user's to
+  decide, since plan 8 deletes the path either way.
 
 ## 7. Risks
 
@@ -593,16 +603,18 @@ user's choice between workable options).
 
 - **Plan 6:** the core joins its oracles and walks; its work limit is set from P7.14's timing; its reference reads each
   type's delay and the reset source from here.
-- **Plan 9:** the core's temporal mode and the runner's mode, speed and simulated time per tab, for its selectors and
-  readout; the settle, which MCP's input changes go through; the sweep guard, through which BeWavedDolphin's temporal
-  sweeps run; each type's delay, which it makes a parameter of each element.
 - **Plan 8:** the netlist builder (slice 1), its wireless resolution, its order and its compiled definitions, which the
   exporters read instead of walking IC instances; the reset source, which the exporters treat as a register released
   at time 1 (SystemVerilog) and a flag held through the first settle (Arduino); the core, which its differential
   compares with; the internal elements, which the switch leaves for the exporters and plan 8's last step deletes
   (§2.15).
-- **Plan 9:** the core and its suspend count, which its document takes, and the runner, which its application layer
-  takes; the changed slots its renderers read.
+- **Plan 9:** the core's temporal mode and the runner's mode, speed and simulated time per tab, for its selectors and
+  readout; the settle, which MCP's input changes go through; the sweep guard, through which BeWavedDolphin's temporal
+  sweeps run; each type's delay, which it makes a parameter of each element.
+- **Plan 10:** the core and its suspend count, which its document takes, and the runner, which its application layer
+  takes (the tab creates it).
+- **Plan 11:** the suspend count, which its controller's clipboard and routing hold.
+- **Plan 12:** the changed slots its renderers read.
 - **Plan 14:** the status arrays its GPU renderer reads, through the interface of P7.D1.
 
 ## 9. The branch's work, as evidence
