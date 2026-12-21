@@ -12,10 +12,10 @@ after which the element is a plain class. It draws what `master` draws, and plan
 - **Depends on:** plans 1 to 8, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
   plans run one at a time, in their order (the plans' rules, §1): plan 3 (one element class with its descriptors, the
   presenters, the appearance key, the element painter, the outline and decorations, and the include check of the model's
-  direction, which this plan extends to six layers); plan 6 (the core, with its suspend count in the model, which the
+  direction, which this plan extends to six layers); plan 7 (the core, with its suspend count in the model, which the
   document takes, and the runner with its changed slots, which the application layer and the renderers take); plan 8
   (exporters on the netlist builder, which no longer include the scene, and the IC as one element class with no internal
-  elements); plan 4 (the IC preview cache, whose renderer moves to the application here, and the IC registry's file
+  elements); plan 5 (the IC preview cache, whose renderer moves to the application here, and the IC registry's file
   cache); plan 1 (the pointer, wire-geometry, stacking, view and wire-pixel goldens, run on the old and the new view;
   the probe that times a load and its first frames); plan 2's fixes this plan keeps (the wheel zoom that keeps the point
   under the cursor, the hit test that answers the topmost item, MCP's empty-scene error, the circuit's bounds without
@@ -24,7 +24,7 @@ after which the element is a plain class. It draws what `master` draws, and plan
   that reads everything before its macro opens, no move walking every port, commands deduplicating in linear time,
   snapping and rendering past `int`'s range computed in floating point, a port's wires attached and detached in time
   linear in its fan-out).
-- **Lands before:** the model-cost round, which works on the new model; then plan 10, whose GPU renderer is a second
+- **Lands before:** the model-cost round, which works on the new model; then plan 14, whose GPU renderer is a second
   backend behind this plan's render interface, set as the view's viewport, on the model as the round leaves it.
 - **Branch and ledger:** `09-editor`, from `08-export` once plan 8 has landed, in slices (the plans' rules, §1 and
   §3). `LEDGER_09_editor.md` has a row for every step, check and open question below.
@@ -39,7 +39,7 @@ after which the element is a plain class. It draws what `master` draws, and plan
 
 `GraphicElement` is a `QGraphicsObject` and an `ItemWithId`; `Port` is a `QGraphicsPathItem`; `Connection` is a
 `QGraphicsPathItem` and an `ItemWithId`; a label is a child text item of its element; a wire's status sets its pen.
-`Scene` (a `QGraphicsScene`, the simulation's `SimulationHost`, which plan 6 deletes, and a `ContextDirProvider`) is
+`Scene` (a `QGraphicsScene`, the simulation's `SimulationHost`, which plan 7 deletes, and a `ContextDirProvider`) is
 1,386 + 553 lines, with collaborators on the session side (`SceneInteraction`, `ConnectionManager`, `ClipboardManager`,
 `PropertyShortcutHandler`, `VisibilityManager`, `SceneDropHandler`, `InlineLabelEditor`, `PortHoverLabel`) and on the
 document side (`ICRegistry`, `Simulation`, the undo stack, the item registry, the context directory, autosave). In the
@@ -68,7 +68,7 @@ four IC-preview signals and `openTruthTableRequested` to the session or the cont
   redo put an element where it was, off the grid included; every edit that decides a place snaps through
   `GraphicElement::snapToGrid()` (8 px, rounded in floating point): the drag, the nudge, align and distribute, the
   rotate's redo, the flip, the palette and clone drops, the add without a drag, paste and duplicate, the split's node,
-  and MCP's `create_element`, `move_element` and `instantiate_ic`. A load keeps a file's positions until plan 4 snaps
+  and MCP's `create_element`, `move_element` and `instantiate_ic`. A load keeps a file's positions until plan 5 snaps
   on load (its P5.12).
 - **Click selection and drag live in three places.** Qt's default item handlers carry the plain selection: the scene's
   interaction declines element clicks, so `QGraphicsScene` reaches the element; a press on an unselected item selects it
@@ -106,8 +106,8 @@ five `*UI.cpp` files: a split into targets alone would reject nothing.
 
 The plans before this one remove several of these crossings before it starts. Plan 2 has the scene record an input
 operation as one command, so no input element includes the scene or the commands (its P2.14); plan 3's presenters draw
-in the theme they are handed, and the IC renderer's body moves into the IC's footprint presenter; plan 4's file cache
-ends the loader's reach into `Scene`; plan 6 deletes `Simulation`, `SimulationHost` and `SimulationBlocker`, the
+in the theme they are handed, and the IC renderer's body moves into the IC's footprint presenter; plan 5's file cache
+ends the loader's reach into `Scene`; plan 7 deletes `Simulation`, `SimulationHost` and `SimulationBlocker`, the
 commands, the clipboard, the wire routing and the IC registry holding the model's suspend count instead, and
 BeWavedDolphin sweeps through the runner instead of each element's hooks; plan 8's exporters read the netlist builder,
 so neither code generator reaches `Scene`, walks an IC's internal elements or reads the old engine's settle bound. The
@@ -151,7 +151,7 @@ pixel off); any transform that is not a scale or a quarter turn re-renders it on
 | canvas | `CanvasView`, the inline editor widget, cursors | editor, render, QtWidgets |
 | app | widgets, `ThemeManager`, `SimulationRunner`, `AudioService`, MCP, BeWavedDolphin | everything, QtMultimedia |
 
-Plan 10 adds `render_gpu` between render and canvas; a target with no sources cannot exist, so it comes with its code.
+Plan 14 adds `render_gpu` between render and canvas; a target with no sources cannot exist, so it comes with its code.
 A CMake function creates each layer as an `OBJECT` library depending on the layers below it (every Qt library until the
 module rules narrow them), which `wiredpanda_lib` links publicly (archiving the objects and passing usage
 requirements; whole-archive unchanged). Files move only where a move adds value; the targets carry the layering. On the
@@ -169,7 +169,7 @@ CMake script (the build must not require Python) run as a custom command before 
 configuration under `build/IncludeCheck/`: owners from the per-target source lists, every `App/` file owned but
 `Main.cpp`; Qt module headers located through each Qt target's `INTERFACE_INCLUDE_DIRECTORIES`, so a bare
 `<QGraphicsItem>` is placed as surely as `<QtWidgets/QGraphicsItem>`; each layer's precompiled header held to its
-modules. It extends plan 3's check, which already keeps presentation out of the model, and plan 6's, which keeps the
+modules. It extends plan 3's check, which already keeps presentation out of the model, and plan 7's, which keeps the
 runner out of it. A CTest entry runs the check with `cmake -P` on a generated tree with a lower and an upper target
 (twelve cases; plan 3's `cmake/CheckModelIncludes.cmake` and `TestModelIncludeCheck`, fourteen cases with include chains
   through unlisted files, are extended, and plan 3 has done the CTest entry and the `.gitignore` exception); a break check per rule: including `Scene.h` from a painter, or `MainWindow.h` from the theme, fails
@@ -191,7 +191,7 @@ setting, off by default and turned on by `main()`, so batch exports migrate as b
 `themeChanged()`), while `ThemeManager` keeps the setting, the system scheme, palettes and the style sheet, and
 `main()` and the test runner apply the saved theme up front; `RecentFiles` and `ElementLabel` move to the application
 with their translation contexts unchanged; the preview's rendering, which `ICRenderer` keeps once plan 3 has moved the
-body into the IC's footprint presenter, moves to plan 4's preview cache in the application with the popup's size
+body into the IC's footprint presenter, moves to plan 5's preview cache in the application with the popup's size
 limits; `App/Core` keeps model utilities, the theme and the Sentry helpers, while `ThemeManager`, `UpdateChecker`, the
 install-relative paths, the exercise and tour resources, `Settings` and `Application` move to the application; the
 unused includes go. The IC registry's guarded slot is installed by the application, and the workspace's reads of
@@ -290,10 +290,10 @@ document's circuit and truth-table changes; the session's selection and status m
 IC open, file drop, IC preview and truth-table edit requests; the audio service's mute). A coverage test drives every
 kind of change and checks it was reported, and each bulk scope asserts one begin and end pair (on the branch five of
 the eight, paste among them, were in no test). The IC reload's test checks the bulk change only: what the reload's
-undo restores is plan 4's, tested there (its P5.5 and P5.6).
+undo restores is plan 5's, tested there (its P5.5 and P5.6).
 The elements showing one picture file take a new version of it together and report their changes in no fixed order
 (plan 3's P4.5b keeps them as a set per file): a listener must not depend on the order in which they report.
-Plan 10's renderer and a pixel-changing change that does not notify are why: one funnel and the coverage test are its
+Plan 14's renderer and a pixel-changing change that does not notify are why: one funnel and the coverage test are its
 mitigation.
 
 ### 2.8 The editing session
@@ -309,7 +309,7 @@ which the session applies when the undo stack's index changes; a load or a bulk 
 
 ### 2.9 The document, and `Scene`'s callers by group
 
-`Document` holds the item registry (iterated in ascending id), `ICRegistry`, plan 6's simulation core and its suspend
+`Document` holds the item registry (iterated in ascending id), `ICRegistry`, plan 7's simulation core and its suspend
 count (which the scene holds until this step), the undo stack, the context directory, the serialization contexts, the
 modified and autosave flags, the bounds and the spatial indices (a curve grid for wires, a point grid for ports, a
 cell grid for elements; the label index belongs to the renderers, since label bounds depend on fonts), each covering
@@ -368,7 +368,7 @@ with the stroker's default caps and joins. `PortPainter` draws an input circle o
 brush or the hover highlight, glyphs within the hit square. `LabelPainter` draws in the label font and the theme's
 label colour at the label's scene transform, with the label index. `ElementPainter` draws the selection while selected,
 then the body or its sprite (P12.D5), in the theme handed; the background and the grid; dirty rectangles from the
-listener and from the runner's changed slots (plan 6), which name the ports and wires whose status changed,
+listener and from the runner's changed slots (plan 7), which name the ports and wires whose status changed,
 scrolling by blit, culling by the view rectangle. Two modes:
 interactive, with sprites, and export, vectors only, for PDF through `QPrinter`, images, the clipboard image, MCP
 screenshots, the IC preview and the minimap. Qt's device-coordinate cache goes. The CPU backend is the fallback and
@@ -422,8 +422,8 @@ installs it in every program that has elements (`installPresenters()`, `App/Main
 this plan only checks that the document path still installs it. A `Port` holds its kind, index, name (derived when
 asked), default status, required and visible flags, connections, owner, local placement and its slot in the core's
 state; a `Connection` its two ports, its curve, visibility and id, and exists only when both ends are attached.
-`status()` keeps its name on both and reads plan 6's core through the port's slot, the arrays the renderers read
-(P7.D1); the statuses plan 6's runner publishes into the old ports and wires go with them.
+`status()` keeps its name on both and reads plan 7's core through the port's slot, the arrays the renderers read
+(P7.D1); the statuses plan 7's runner publishes into the old ports and wires go with them.
 
 ### 2.15 Documentation, measurement and the manual pass
 
@@ -541,7 +541,7 @@ user's choice between workable options).
 - **P12.D5. The renderers draw the selection;** a picture's key leaves it out, so one drawing serves a selected and an
   unselected element. Basis: tested on the branch (every body state by orientation by theme: one key per drawing and one
   drawing per key); the user's ruling of 2026-10-03/04.
-- **P12.D6. The CPU backend keeps `master`'s adaptive wire antialiasing;** the GPU's 4× multisampling is plan 10's.
+- **P12.D6. The CPU backend keeps `master`'s adaptive wire antialiasing;** the GPU's 4× multisampling is plan 14's.
   Basis: read on `master` (§1.4); the user's acceptance of 2026-10-03/04.
 
 ## 6. Claims to check and open questions
@@ -550,8 +550,8 @@ user's choice between workable options).
   plan 1's probe answers it, and the plain-object layers and the deleted scene are measured against it (P12.10).
 - **What the user sees new** (P10.16): ports and labels above every element where elements overlap, and the redrawn
   glows if the probe leads to them, shown to the user before their slices are finished.
-- **The model's notification path for plan 10** (P10.17): whether the listener's events (element, wire, port, label,
-  theme, bulk scopes) are enough for a GPU mirror with stable slots and dirty ranges, checked against plan 10's mirror
+- **The model's notification path for plan 14** (P10.17): whether the listener's events (element, wire, port, label,
+  theme, bulk scopes) are enough for a GPU mirror with stable slots and dirty ranges, checked against plan 14's mirror
   before this plan's listener is final.
 
 ## 7. Risks
@@ -564,7 +564,7 @@ user's choice between workable options).
 | Tests construct and drive what goes: Qt's selection API (about 315 calls) | Shared helpers in `Tests/Common` move first; every deletion compiler-checked, never a silent no-op |
 | A pixel-changing change that does not notify | One change funnel; a coverage test over every change |
 | A moved or renamed class takes its strings into a new translation context | Contexts kept on purpose; the translatable-strings golden |
-| Load and paint stay as slow as `master`'s until the model-cost round | The round, right after this plan, measures load and the CPU backend's painting on this plan's model and cuts what the measurement shows; plan 10's GPU removes the paint cost |
+| Load and paint stay as slow as `master`'s until the model-cost round | The round, right after this plan, measures load and the CPU backend's painting on this plan's model and cuts what the measurement shows; plan 14's GPU removes the paint cost |
 | The CPU backend is slower than today | Measured after the plan (P12.10) |
 | The sprite rule rests on an unchecked premise | The probe first; period keys until it settles (§2.13) |
 
@@ -573,7 +573,7 @@ user's choice between workable options).
 - **The model-cost round,** which follows this plan: the new model (the document with its spatial indices and
   stacking sequence, the change funnel and the listener, the editing session's selection), on which it measures and
   optimises selection, move and load.
-- **Plan 10:** the render target and the `RenderBackend` interface; the view whose viewport is the backend's widget, and
+- **Plan 14:** the render target and the `RenderBackend` interface; the view whose viewport is the backend's widget, and
   its `viewportReplaced`; the overlay state as data; the document listener; the sprite key and cache; the CPU backend as
   the fallback and the parity reference.
 

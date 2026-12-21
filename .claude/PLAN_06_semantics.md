@@ -1,31 +1,31 @@
-# Plan 5: simulation semantics and its oracles
+# Plan 6: simulation semantics and its oracles
 
 One spec of the simulation's rules, for both modes; oracles that check those rules exactly without sharing them, the
 temporal one new; a test-only reference simulator that implements the spec by definition and agrees with the oracles
 on random circuits, ICs included, and on every step of every shipped walk; and the spec's traces of plan 1's walks,
-each difference from `master`'s engine named by its cause, for plan 6's switch to match. The branch changes the engine
+each difference from `master`'s engine named by its cause, for plan 7's switch to match. The branch changes the engine
 where a ruling or an audit finding needs it (the user's ruling, 2026-11-03: the kernels that read both ways, commit
 `506c9cda7`, stay on this branch); the rest of the engine change, and the switch to the spec as the shipped engine, is
-plan 6. Where the four-state rulings and the audit's findings land is in §3.4 and §4.16; the one open engine question
+plan 7. Where the four-state rulings and the audit's findings land is in §3.4 and §4.16; the one open engine question
 the branch has not closed, the loop timing behind the stack memory's generate-mode failure, is in §3.3.
 
 - **Depends on:** plans 1 to 4, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
   plans run one at a time, in their order (the plans' rules, §1): plan 1's simulation traces (every logic type, the six
   fixtures, the 73 IC components and the two perf circuits) and its test readers, which return a port's `Status`, so a
   test tells a non-level from 0; plan 2's fixes, which `master`'s traces hold before this plan starts; plan 3's one
-  element class, whose descriptors, ports and typed parameters the reference reads in one place; and plan 4's shared IC
+  element class, whose descriptors, ports and typed parameters the reference reads in one place; and plan 5's shared IC
   definitions, which the reference flattens, so it never reads an instance's internal elements, which plan 8's last step
   deletes.
-- **Lands before:** plan 6, whose core implements the spec and is checked against the reference and the oracles; then
-  plan 7, which offers temporal mode once the exact oracle with delays agrees with the reference; and plan 8, whose
-  differential compares the exports with plan 6's core, which runs in lockstep with the reference.
-- **Branch and ledger:** `05-semantics`, from `04-ics-and-format` at `36433e9da` (plan 4's final record; the branch was
-  first cut from `85c69ada8` and rebased when plan 4 was rewritten), in slices (the plans' rules, §1 and §3).
+- **Lands before:** plan 7, whose core implements the spec and is checked against the reference and the oracles; then
+  plan 9, which offers temporal mode once the exact oracle with delays agrees with the reference; and plan 8, whose
+  differential compares the exports with plan 7's core, which runs in lockstep with the reference.
+- **Branch and ledger:** `05-semantics`, from `04-ics-and-format` at `36433e9da` (plan 5's final record; the branch was
+  first cut from `85c69ada8` and rebased when plan 5 was rewritten), in slices (the plans' rules, §1 and §3).
   `LEDGER_05_semantics.md` has a row for every step, check and open question below. Status lives there; this file says
   what and why.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing"; their
-  first principle, ground truth first, is this plan's subject. This file states plan 5's own: the spec comes before the
-  code that implements it; a rule changes in the spec first, then in the oracles and the reference (and, from plan 6,
+  first principle, ground truth first, is this plan's subject. This file states plan 6's own: the spec comes before the
+  code that implements it; a rule changes in the spec first, then in the oracles and the reference (and, from plan 7,
   the core); and every trace a change moves is named by its cause. Its decisions are numbered P6.D1 on.
 
 ## 1. Where `master` stands
@@ -80,7 +80,7 @@ stays Error. So the engine contradicts itself: an SR flip-flop with S
 
 ## 2. The rules, as they stand
 
-The rules the branch arrived at after two corrections and the four-state rulings of 2026-11-03, stated here as plan 5
+The rules the branch arrived at after two corrections and the four-state rulings of 2026-11-03, stated here as plan 6
 states them; it re-examines each against its oracles (§4) before the spec states it. They hold in both modes: functional
 mode is the same rules with every delay zero and the clocks on wall time.
 
@@ -123,7 +123,7 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
   valid row, one input changing at a time, by the reference; a construction is not required to agree on a forbidden
   row, and a student's build may differ there. Ruling 2 (P6.29) settled this way on 2026-11-03. The comparison is of
   settled values: after each instant, not the timing of a publication (a construction's delay differs from its
-  primitive's, plan 6 §2.2) and not a transient a construction shows during a valid change.
+  primitive's, plan 7 §2.2) and not a transient a construction shows during a valid change.
 - **No blanket overrides.** No node fails as a whole because an input is Unknown or Error. The failed-input path of
   `shouldFail` and the memory freeze on Unknown have gone (P6.32, `506c9cda7`): a memory node reads its inputs as every
   other node does.
@@ -150,7 +150,7 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
   Rx reads its scope's Tx's driver. A Tx or an Rx with an empty label is on no channel; an Rx with no Tx in its scope
   reads Unknown and warns (W3, P6.4b, decided 2026-11-09).
 - A node with outputs has at most 11 inputs (a Mux's 8 data and 3 select lines) and a memory node at most 5, which
-  bounds a node's readings at 2^11; plan 6's builder asserts both.
+  bounds a node's readings at 2^11; plan 7's builder asserts both.
 
 ### 2.3 What each node computes
 
@@ -312,7 +312,7 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 - A reset source is Active through the power-on instant in functional mode, released at time 1 (the second tick, or a
   settle that runs the power-on instant), and for its width in temporal mode (1,000 ns by default), its release an
   instant of its own. A reset that survives a rebuild keeps its state; one a rebuild adds reads Inactive at once. Plan
-  6 lands its element type, and with it the reference's reading of it (P6.27).
+  7 lands its element type, and with it the reference's reading of it (P6.27).
 
 ### 2.14 Rebuilds, mode switches and snapshots
 
@@ -458,14 +458,14 @@ if every order had made it. Checks written apart from both found them:
   missing from the repeated-state key; a rebuild dropped the staged pulse marks of surviving nodes; and a re-staged node
   could keep a stale pulse mark.
 
-What these checks did not reach is plan 5's to build (P6.D20): loop settles that start from or read an Unknown (no
+What these checks did not reach is plan 6's to build (P6.D20): loop settles that start from or read an Unknown (no
 exhaustive check over the levels an Unknown stands for: 38,338 one-event settles in the walks start from or read one,
 against 42,993 checked exact, and 254 more were too big to check); temporal mode (no exact oracle with delays existed,
 and the delayed every-order oracle's last three unsound circuits were explained on paper only); steps where more than
 seven inputs change (only sampled); random circuits with ICs; the five Unknowns the corrected rules add at one step of
 the 8-bit stack pointer's walk, classed with a known group rather than each traced to its cause; and loops larger or
 more numerous than the shipped ones, timed at the work limit. The every-step sweep and the per-event loop check ran on
-a build with each rule behind a flag, which equals the committed code on the shipped walks only; plan 5's oracles run
+a build with each rule behind a flag, which equals the committed code on the shipped walks only; plan 6's oracles run
 on the reference itself.
 
 ### 3.3 Ruling 3 and the stack memory's generate-mode failure (P6.30b)
@@ -579,7 +579,7 @@ but the family as prototyped does not remove it (X5). The partial prototype is n
 memory-driven changes in the post-edge settle, the loops' per-order enumeration of §2.7 is absent, the memory sample is
 not once per round (§2.5), and the cause of the rise's remaining Unknowns is not identified. The spec's round structure
 is still the most proper target, but its values on multi-event ticks cannot be decided without the reference (P6.6),
-so the fix is not validated in plan 5.
+so the fix is not validated in plan 6.
 
 P6.30c, the sample refresh (2026-11-04), proposed as every edge-triggered memory kind taking its settled data as its
 data history at the instant's end, its clock history left to its own evaluations:
@@ -787,7 +787,7 @@ addresses no output makes every demux output Unknown, as §2.0 says.
 indexing, parameter edits against the fixed-point skip, snapshots and BeWavedDolphin, and a check of every rule of §2
 against the tests §4.4 and §4.5 list, then the exporters and the MCP. This pass read them (no probe needed beyond the
 first pass's). The temporal rules (§2.10 to §2.12's temporal parts) have no code on this branch: their corner cases are
-the reference's (P6.7) and plan 7's, listed in §4.4 and §4.10.
+the reference's (P6.7) and plan 9's, listed in §4.4 and §4.10.
 
 | # | Corner case | Spec | HEAD | Row |
 |---|---|---|---|---|
@@ -870,7 +870,7 @@ The probe (H5) ran `ClockTiming::reset()` and then `update()` once a millisecond
 | Reduce the stored value instead, so each waveform has one value | A file and the MCP would read back a value they did not write (0.75 as -0.25), and ±0.5, one waveform, would still be two slider ends. Keeping the value and reducing it where it is used changes nothing anyone stores. The editor now shows a stored 0.75 as 0.5 (`ElementEditor.cpp:401`, `static_cast<int>(d * 8)` clamped by the slider), which is false, so it shows the reduction (-0.25) | Holds as ruled |
 | A change at exactly time 0 (d = ±0.5) | The clock starts at the level after the change, LOW, with no edge. This agrees with d and d ± 1 being one waveform (0.5 and -0.5 both start LOW) and with power-on fabricating no edge | Holds |
 | The lock rule, the pause and the grid (§2.11) | A phase's grid `d · P + k · half period` is the same set of times for d and d ± 1, so counting the grid edges at an unlock and shifting the reference by a pause are unchanged | Holds |
-| Who meets it | The random circuits draw delays from 0 to 0.99 (`RandomCircuit.cpp:364`), so the reference's walks meet every case, and the reference takes the rule from the start (P6.7). `TestClock::testResetClock` pins HEAD's HIGH start at 0.5 and changes with plan 6's clock. `testADelayShiftsTheFirstToggle`'s four points agree with the ruling | Noted (P6.7a) |
+| Who meets it | The random circuits draw delays from 0 to 0.99 (`RandomCircuit.cpp:364`), so the reference's walks meet every case, and the reference takes the rule from the start (P6.7). `TestClock::testResetClock` pins HEAD's HIGH start at 0.5 and changes with plan 7's clock. `testADelayShiftsTheFirstToggle`'s four points agree with the ruling | Noted (P6.7a) |
 
 **R9, P6.43a (P6.D37): an output shows Unknown and Error apart from 0 and 1** (§2.16).
 
@@ -958,14 +958,14 @@ committed). They differ where the spec says they will, and nowhere else:
 - The JK component and the counter follow their textbooks on `master`.
 - The hold-Mux register agrees.
 
-## 4. What plan 5 builds
+## 4. What plan 6 builds
 
 ### 4.1 The traces behind an engine
 
 Plan 1's trace walks move into the test library behind an engine: start a wired circuit, have an input's new levels
 take effect, run one step, stop, and read what an element drives, or what it receives when it drives nothing.
 `master`'s tick engine is the first engine, its goldens unchanged by the move; the reference is the second (§4.11), and
-plan 6 adds the core. The branch made this move in one commit that changed no golden.
+plan 7 adds the core. The branch made this move in one commit that changed no golden.
 
 ### 4.2 The spec
 
@@ -978,8 +978,8 @@ changes, with the user's ruling where the change alters what a circuit shows.
 
 ### 4.3 The random circuits
 
-One generator, driven by a source of choices (a seeded generator, or a fuzzer's bytes in plan 6), builds the circuits
-the oracles and plan 6's lockstep run: switches, buttons, rotaries, VCC, GND, clocks (random frequency, phase and
+One generator, driven by a source of choices (a seeded generator, or a fuzzer's bytes in plan 7), builds the circuits
+the oracles and plan 7's lockstep run: switches, buttons, rotaries, VCC, GND, clocks (random frequency, phase and
 lock), every logic and memory type at random port counts, truth tables with random bits, wireless nodes on three
 labels, eight building-block ICs (one a nested counter, one with an internal wireless channel), LEDs, feedback, 8% of
 inputs open and 4% doubly driven, and in temporal mode delays of 0 or 1 to 30 ns. A memory clock is its own output 15%
@@ -991,8 +991,8 @@ lands exactly on a toggle; temporal: windows of 1 to 5, 1 to 100 or 1 to 1,000 n
 switches mode, or edits (adds or removes an element or a wire, changes a delay, a clock, a gate's input count or a
 wireless label) and rebuilds. A failure names the step, the last ten operations and what differed. Seeds are FNV-1a of
 a name, and two draws in one expression are sequenced explicitly (`CLAUDE.md`, "Building and testing"). The reset
-source joins the draws with plan 6 (P6.27), and the sweeps inside a guard, which need the core's snapshots, are plan
-6's.
+source joins the draws with plan 7 (P6.27), and the sweeps inside a guard, which need the core's snapshots, are plan
+7's.
 
 A strict-clock mutant (an edge at exactly a half period) is the case the grid is meant to catch. The probe that reported
 it survived the walks is not in the branch's history and the grid is not in the tree yet (P6.3e), so this is the design's
@@ -1003,20 +1003,20 @@ reason, not a measured result.
 Test code in `Tests/Common` that implements the spec by definition, written to be read, not to be fast:
 
 - It reads the elements (plan 3's one element class, its descriptors and typed parameters), ports and wires directly,
-  in one place, flattening ICs from the definitions plan 4 shares and mapping their pins itself, so an error of plan
-  6's netlist builder cannot be shared. It finds the zero-delay loops with Kosaraju's
-  algorithm (plan 6's core uses Tarjan's) and has its own cycle finder for the rounds' repeated states.
+  in one place, flattening ICs from the definitions plan 5 shares and mapping their pins itself, so an error of plan
+  7's netlist builder cannot be shared. It finds the zero-delay loops with Kosaraju's
+  algorithm (plan 7's core uses Tarjan's) and has its own cycle finder for the rounds' repeated states.
 - In every round it visits every unit, not only those whose inputs changed; a node has at most one pending
   publication, which a newer result supersedes (the inertial delay), so it needs no event queue, and no priorities
   order anything.
 - It is a value type: a copy is a snapshot that resumes exactly, its publications in flight included.
 - It keeps an IC instance's internal state keyed by the top-level element and the index path through the ICs nested in
   it, and keeps that state across a rebuild only when the IC keeps the definitions it had: a reload of a file-backed IC
-  that brings the same definition keeps it, as plan 6's core will.
+  that brings the same definition keeps it, as plan 7's core will.
 - Wireless per scope: an Rx reads its scope's Tx's driver; a label on several Txs, or an Rx a wire also reaches, reads
   Error, warned once per net.
-- In temporal mode it takes each element's delay from its caller, since `master`'s elements carry none; plan 6 gives
-  each logic type its delay, and plan 7 each element its own, which the reference then reads.
+- In temporal mode it takes each element's delay from its caller, since `master`'s elements carry none; plan 7 gives
+  each logic type its delay, and plan 9 each element its own, which the reference then reads.
 - `master`'s five-second resynchronisation of a lagging clock is not in the spec, and not in the reference.
 - Its rounds' cycle search is quadratic in rounds, which the random circuits' ripple chains past the budget make
   costly.
@@ -1025,7 +1025,7 @@ The reference's own `.panda` reader (`PandaFile`, P6.4a) reads IC definitions an
 loader or serialization. It covers the current writer's format only, and an embedded IC (one with no file) is not
 flattened: it reads Unknown and is counted as an error.
 
-Its hand-written tests, each derived from the spec by hand and each run on plan 6's core too:
+Its hand-written tests, each derived from the spec by hand and each run on plan 7's core too:
 
 - **Wiring:** an IC flattened behind its pins; an alias loop reads Unknown; two wires into an input read Error; an Rx
   reads its Tx's driver; a duplicated channel reads Error; the result does not depend on the order of the elements.
@@ -1099,7 +1099,7 @@ state before a tick, each toggled input is a cause of its own:
 
 Each output's set of final values is compared with the reference: a single value must be matched or read Unknown;
 several must read Unknown. With the reference it shares only the kernels, which §4.5 checks, and the flattening, which
-plan 6's builder is checked against; it takes the circuit and the state as plain data, which plan 6's core gives too,
+plan 7's builder is checked against; it takes the circuit and the state as plain data, which plan 7's core gives too,
 so it checks both. It runs on 1,500 random feedback circuits on every run: NOR and NAND latches, a Mux holding its own
 output, memory feeding logic and, through inputs wired last, itself, a driven Unknown and an Error at times, and, new,
 the building-block ICs of §4.3. On the branch, written against the core, it ran in 5.5 s for 1,500 circuits.
@@ -1125,7 +1125,7 @@ The orders let one toggle's response through memory or a loop come before anothe
 other memory. A detector in the reference marks each slot change with the causes it descends from; a memory node or
 loop that reads, within one instant, changes in more than one round with two or more causes among them is exposed, and
 an unsound output counts only where neither it nor anything upstream of it was exposed. On the branch these oracles and
-the detector were probes on the flagged build, never committed; plan 5 builds them as tests. After the correction
+the detector were probes on the flagged build, never committed; plan 6 builds them as tests. After the correction
 there, the acyclic draw had no unsound output; the feedback and temporal draws had none unexposed (179 and 106 exposed:
 the barrier); and the delayed draw kept 9 unsound outputs in three circuits, explained on paper only as the barrier at
 a delayed node's pending publication and as an Unknown that is a value from one instant to the next (§2.8). That count
@@ -1151,7 +1151,7 @@ exceeded the search's caps; the check runs on the walks (§4.12) and on the rand
 The exact rounds of §4.6 extended to temporal mode: each delayed node's publication falls due at its time, a newer
 result superseding it in every order of the round's causes, and the ties at a time (a publication falling due as an
 input changes from another cause) run in every order; each instant starts from four-state values, as §2.8 says. It
-runs on the temporal and delayed draws of §4.7 and agrees with the reference before plan 7 offers temporal mode.
+runs on the temporal and delayed draws of §4.7 and agrees with the reference before plan 9 offers temporal mode.
 
 On the branch it ran as a probe (2026-10-21, on `gpu-canvas` at `58636e047`, its findings in `b28bb61ad`), sharing only
 the kernels with the core and the reference: from the quiescent state after power-on, 2 to 5 switches toggle at one time;
@@ -1176,10 +1176,10 @@ measure of the semantics' precision that P6.13 reports.
 
 - The reference runs plan 1's walks: every element run, and the 81 circuits from power-on through plan 1's steps (120, and 24 for the IC-heavy circuit), one tick
   per step at wall time 0, so a clock keeps the level its schedule gives at power-on. Its traces are pinned in goldens
-  of their own, the spec's traces, which plan 6's core must match exactly.
+  of their own, the spec's traces, which plan 7's core must match exactly.
 - One causes file lists every trace in which they differ from `master`'s goldens, with its causes and nothing else:
   `power-on` (storage starts at its power-on state, where `master` starts it at its port's default, and a
-  combinational output starts Unknown; plan 6 adds a reset source asserted at power-on) and `race` (a latch, flip-flop
+  combinational output starts Unknown; plan 7 adds a reset source asserted at power-on) and `race` (a latch, flip-flop
   or gate-built storage whose inputs change in one round reads Unknown where the orders of those changes disagree,
   where `master` settles that instant in one evaluation order). Two rules are checked, one-sided: a difference at the
   first step lists power-on, and an Unknown after the first step lists race. A difference not listed, a listed trace
@@ -1188,10 +1188,10 @@ measure of the semantics' precision that P6.13 reports.
 - On the branch, against the core, 11 element runs and 37 circuits differed, each by power-on, race or both. The setup
   cause it first had (with zero setup time `master`'s elements sample the previous tick's data) folded into race once
   rounds read by cause. The modulo and up/down counters stay Unknown for good after an all-off power-on, having no
-  reset input under any power-on rule; plan 6 gives them one (done on this branch for the two counters, P6.42).
+  reset input under any power-on rule; plan 7 gives them one (done on this branch for the two counters, P6.42).
 - The 21 examples are walked too, without goldens: no fixture, example or component trips or reaches the round budget
   unless it is meant to, and no example takes a loop's work-limit fallback.
-- The causes file lists differences from the trace goldens of the branch plan 5 starts from, which plan 2's fixes
+- The causes file lists differences from the trace goldens of the branch plan 6 starts from, which plan 2's fixes
   regenerated, so it names none of them. A later fix on an earlier plan's branch, or on the plan in progress, that
   changes a trace golden updates the causes file in the same commit, since the check fails otherwise.
 
@@ -1222,14 +1222,14 @@ pinned as a test: on the branch they were classed with the units that read anoth
 Circuits with zero-delay loops larger or more numerous than the shipped ones (whose settles have two to five events, but
 the Johnson, ring and modulo counters, whose settles run past five events and exceed the limit under A then B per event;
 the second tier answers them, and P6.18's cases and P6.22's cap tests include those settles):
-which tier answers each settle, checked by the exact search where it can run, with the fallbacks counted. Plan 6 times
+which tier answers each settle, checked by the exact search where it can run, with the fallbacks counted. Plan 7 times
 them on its core and sets the work limit's value from that (P6.24). The branch's worst cases, on its core, 50
 functional ticks each: a Mux with all 11 inputs on switches (2^11 sets of events) 0.57 to 0.76 ms per tick; a ring of
 six NOR latches, one 18-member loop with 8 events, 4.0 to 4.3 ms; the ring with four pulsing set inputs 4.2 to 4.4 ms.
 
 ### 4.15 The differences from `master`'s engine
 
-A list kept beside the causes file, each difference with its cause, for plan 6's switch to match and its release notes
+A list kept beside the causes file, each difference with its cause, for plan 7's switch to match and its release notes
 to state:
 
 - combinational outputs Unknown at power-on until their inputs decide them, and memory at its power-on state;
@@ -1253,7 +1253,7 @@ walk) are on the branch this plan starts from, before it starts, so they are not
 
 ### 4.16 The four-state code (P6.32, on this branch)
 
-The rulings of §3.4 and §6 change the code on this branch, not plan 6: the status folds take the tag rule (`22b799047`);
+The rulings of §3.4 and §6 change the code on this branch, not plan 7: the status folds take the tag rule (`22b799047`);
 the kernels read both ways and the blanket failure path goes (`506c9cda7`); combinational outputs start Unknown
 (`cf0938d5a`). The tests that pinned the old rules were changed with them (`testTFlipFlopUnknownInput`,
 `testUnknownDataHoldsWithoutEdge`, `testNullPredecessor`; `TestStatusOps` checks 84 passed; `TestElementLogic` 362 and
@@ -1353,7 +1353,7 @@ element's display (P6.43). The mutation check of each audit finding's test, brok
 | P6.25 | Whether the spec needs the covering rule (§7): decided, needed | done |
 | P6.25a | The covering rule in the spec and the reference (§2.10) | 4 |
 | P6.26 | The every-order walks' run time on a release build (§7) | 5 |
-| P6.27 | The reset source in the reference, its draws and its tests, with plan 6's element type (§7) | 6 (carried) |
+| P6.27 | The reset source in the reference, its draws and its tests, with plan 7's element type (§7) | 6 (carried) |
 | A | The four-state rulings and their code, on this branch (§3.4, §4.16, §6): P6.28 to P6.32, P6.36 to P6.43 | A |
 
 Slice A is the rulings' rows. They ran on this branch between the rows of slices 2 and 3, in the order the ledger's log
@@ -1419,7 +1419,7 @@ Each ends with its basis: measured or tested (a run backs it), read (the code, w
 user's choice between workable options).
 
 - **P6.D1. One spec for both modes, and the simulation split by layer:** the semantics and their oracles (this plan),
-  the core (plan 6), temporal mode in the application (plan 7). Functional mode is the spec with every delay zero and
+  the core (plan 7), temporal mode in the application (plan 9). Functional mode is the spec with every delay zero and
   the clocks on wall time. The spec starts from the rules of `temporal-engine` with its review's corrections and the
   amendments since, each re-examined here, and the core is written once, data-oriented, with no object engine first.
   Basis: the user's rulings of 2026-10-04 (the corrected rules, written once) and 2026-10-21 (the split by layer, with
@@ -1492,7 +1492,7 @@ user's choice between workable options).
   temporal mode, not asserted again by a rebuild. Basis: measured on the branch (two shipped counters stayed Unknown
   for good after an all-off power-on) and read (Logisim and Digital break a latch's symmetry at random or by their
   settle order; Digital adds a reset gate); defining every power-on state instead was rejected (§3.1); the user's
-  ruling of 2026-10-16. Plan 6 lands the element whole.
+  ruling of 2026-10-16. Plan 7 lands the element whole.
 - **P6.D19. Rebuilds and power-on fabricate no edge:** survivors keep their outputs and state, a new combinational
   node takes its result, a fresh memory node samples without an edge. Basis: tested on the branch (the review's shrunk
   gate fabricated an edge in temporal mode; its test, turned round, passes on the branch's core and reference); among
@@ -1585,10 +1585,10 @@ user's choice between workable options).
   is formed, asserted.
 - **Each cap at its exact value** (P6.22): the round budget, the loop's work limit and its tier's own limit, the four
   inputs that move at will, and the exact oracle's 64 rounds and 2^17 states, each tested one below, at and one above.
-  Random transients rarely meet a cap exactly, and plan 6's lockstep does not compare work counters.
+  Random transients rarely meet a cap exactly, and plan 7's lockstep does not compare work counters.
 - **The search over subsets against every order past seven events** (P6.23): checked at six and seven events only, on
   the branch, since the reference's permutations stop there; past seven, sampled orders.
-- **The work limit's value** (P6.24): 2^18 member evaluations is provisional; the Johnson, ring and modulo counters' settles exceed it under A then B per event, and the second tier answers them. Plan 6 times
+- **The work limit's value** (P6.24): 2^18 member evaluations is provisional; the Johnson, ring and modulo counters' settles exceed it under A then B per event, and the second tier answers them. Plan 7 times
   the loops of §4.14 on its core; if the limit moves, it moves in the spec first.
 - **A covering rule for a delayed node's pending level under a divergent change** (P6.25): decided, the rules need
   it; the exact oracle with delays found it missing on the branch (§4.10), and the spec takes the rule of §2.10. The
@@ -1597,7 +1597,7 @@ user's choice between workable options).
   they run on every push or in a workflow started by hand; if the reference is too slow even for that, a reference that visits
   only the units that read a change is measured against the current one, slot by slot, before it replaces it.
 - **The reset source in the reference** (P6.27): its reading, its draws in the random circuits and its tests land with
-  plan 6's element type; the spec states its rule now.
+  plan 7's element type; the spec states its rule now.
 - **Ruling 1 (P6.28): decided, Error is a tag on Unknown** (§2.0): the user's choice B on 2026-11-03. Its two-cause
   rule is P6.36. The code is P6.32.
 - **Ruling 2 (P6.29): decided, the table declares its forbidden rows** (§2.0): the user's "yes" on 2026-11-03. Open:
@@ -1641,42 +1641,42 @@ user's choice between workable options).
 
 | Risk | Mitigation |
 |---|---|
-| The reference and plan 6's core share a misreading of the spec | The oracles, written apart from both and exhaustive where they can be; the traces with every difference named; the `temporal-engine` review's measured cases as tests |
-| Gate-built latches change for users: a simultaneous release reads Unknown, gates power on Unknown | Certain; the two counters got a reset input (P6.42); the examples get a reset source or an enable (plan 6); the release notes |
-| Unknown where independent changes race: a waveform column changing a clock and its data, an MCP batch, a function hazard into a latch | Certain; the release notes and the developer guide (plans 6 and 7) |
-| Reading by cause costs more where independent changes meet | Bounded per node (2^11 readings) and per loop (the work limit); timed on plan 6's core |
+| The reference and plan 7's core share a misreading of the spec | The oracles, written apart from both and exhaustive where they can be; the traces with every difference named; the `temporal-engine` review's measured cases as tests |
+| Gate-built latches change for users: a simultaneous release reads Unknown, gates power on Unknown | Certain; the two counters got a reset input (P6.42); the examples get a reset source or an enable (plan 7); the release notes |
+| Unknown where independent changes race: a waveform column changing a clock and its data, an MCP batch, a function hazard into a latch | Certain; the release notes and the developer guide (plans 7 and 9) |
+| Reading by cause costs more where independent changes meet | Bounded per node (2^11 readings) and per loop (the work limit); timed on plan 7's core |
 | The stack's generate-mode test fails until the loop timing lands | Recorded as failing (§3.3, §7), not hidden; the narrow fix (P6.D29) was refuted by N7, and P6.D30 (the reference first) replaces it |
 | Algorithm B does not terminate with Error values, or a subset mask overflows | The proof and its assertion (P6.20); the tier before any mask (P6.21) |
 | A cap is off by one | Each cap tested at its exact value (P6.22) |
-| A zero-delay ring of more than about 500 memory nodes spends the round budget every instant | The budget bounds each instant; a deadline between instants bounds a tick in both modes (plan 6), which times the worst single instants |
+| A zero-delay ring of more than about 500 memory nodes spends the round budget every instant | The budget bounds each instant; a deadline between instants bounds a tick in both modes (plan 7), which times the worst single instants |
 | The reference is too slow for the every-order walks | The workflow started by hand; a faster reference only once it equals the current one slot by slot (P6.26) |
 | A test of a loop or an oscillator hangs on a mutant | Every such test has a timeout |
 | A later fix on an earlier plan's branch, or on the plan in progress, moves a trace golden | The causes check fails until the fix's commit updates the file (§4.11) |
 | A ruling's test passes without pinning its rule | Each audit finding's test broken once (P6.32a); the preset and clear case (P6.30d) before the change is claimed |
 
-## 9. What other plans take from plan 5
+## 9. What other plans take from plan 6
 
-- **Plan 6:** the spec its core implements; the reference and the oracles its core is checked against (the lockstep
+- **Plan 7:** the spec its core implements; the reference and the oracles its core is checked against (the lockstep
   on the random circuits, the exact rounds from the core's state, the kernel checks on its own kernels, the every-order
   walks); the spec's trace goldens, which the core must match, and the causes file and the list of differences, which
   its switch matches and its release notes take; the random circuits, for its lockstep and its fuzzer; the hand-written
   cases, run in lockstep; the reset source in the reference (P6.27); each logic type's delay for the reference to
   read; the timing that sets the work limit (P6.24). The two counters' reset input is done on this branch (P6.42), so
-  plan 6 does not take it. The round barrier and the ternary loop settle are plan 6's core work too. The narrow fix
+  plan 7 does not take it. The round barrier and the ternary loop settle are plan 7's core work too. The narrow fix
   (P6.D29) was chosen on 2026-11-04 and refuted by N7 before it was built; P6.D30 replaces it, and this branch builds
-  the reference's rounds first. Plan 6's P7.5 and P7.14 overlap the loop timing. The clock's phase (P6.D36), which
+  the reference's rounds first. Plan 7's P7.5 and P7.14 overlap the loop timing. The clock's phase (P6.D36), which
   its clock follows, with `TestClock::testResetClock` and the editor's display of a delay beyond ±0.5.
-- **Plan 7:** the exact oracle with delays, which agrees with the reference before temporal mode is offered; the
+- **Plan 9:** the exact oracle with delays, which agrees with the reference before temporal mode is offered; the
   examples' lessons: a free-running ring needs an enable (its ring oscillator is saved with the enable off), and the
   first JK's inner flip-flop oscillated under a 5 ns delay from a Not's start value.
 - **Plan 8:** the spec's start, which the SystemVerilog export follows (gates in loops unseeded), and the two drivers
-  that read Error, which the exporters refuse; its differential compares with plan 6's core, which runs in lockstep
+  that read Error, which the exporters refuse; its differential compares with plan 7's core, which runs in lockstep
   with the reference. The generate-mode differential vectors come from the engine's own outputs (§3.3, F1), so plan 8
   needs an independent expectation before it can judge a loop-driven circuit.
 
 ## 10. The branch's work, as evidence
 
-Each step was built on `gpu-canvas`, where its commits show the change and its tests; plan 5 writes its own on
+Each step was built on `gpu-canvas`, where its commits show the change and its tests; plan 6 writes its own on
 `master`, as test code, with no core beside it. A hash is the branch's, kept read-only.
 
 | Step | Commits on the branch |

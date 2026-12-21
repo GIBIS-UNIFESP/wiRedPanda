@@ -3,8 +3,8 @@
 Every defect the branch found that exists on `master`, each fixed in a small commit of its own on plan 2's branch,
 with a test that fails on `master`'s code first and every line of plan 1's goldens it changes named by this cause. A
 plan that later rewrites the fixed code keeps the fix, pinned by its test, so the rewrite preserves behaviour. A
-defect whose fix is itself another plan's decision is that plan's: a change to the document format (plan 4) or the new
-simulation semantics (plan 6's switch); §8 lists them.
+defect whose fix is itself another plan's decision is that plan's: a change to the document format (plan 5) or the new
+simulation semantics (plan 7's switch); §8 lists them.
 
 - **Depends on:** plan 1, landed. The plans run one at a time, in their order (the plans' rules, §1), so every fix
   has all of plan 1's goldens and helpers; §9 names the rows each rests on.
@@ -385,7 +385,7 @@ probes in `TestICRegistry` hold it: three report the same bytes and expect no st
 one expects the returned file to reach the instance with one step. Shown to fail: with the comparison disabled, three
 fail; with the directory watch disabled, the fourth fails. An existing probe, `TestICInline`'s C5, called the handler on
 an unchanged file and expected a step; it now changes the file first. Placed here as the watcher's own fault; the undo
-of a reload (P5.5) and its reopen (P5.6) stay in plan 4.
+of a reload (P5.5) and its reopen (P5.6) stay in plan 5.
 
 ### 2.33 The combinational fill's undo keeps the columns it added
 
@@ -605,7 +605,7 @@ rule in the model for every writer (P2.D4): it takes the label and mode each edi
 edited node with the others as the edits leave them; a refused edit pushes nothing and says why, the inline editor in
 the status bar, the property editor in its dialog as on `master`. Duplicates that come from a file or a paste refuse no
 other edit and the load or paste goes on, but each is reported where it arrives, naming its channel (P2.88): nothing
-on `master` warns of them, and a net plan 5 will read as Error should not come silently. Plan 6's netlist builder
+on `master` warns of them, and a net plan 6 will read as Error should not come silently. Plan 7's netlist builder
 reports them too (on the branch it listed each duplicated label once). Tests: the rule's cases, refused and allowed;
 the inline editor's refusal; the property editor's, a node selected with non-nodes included.
 
@@ -720,7 +720,7 @@ A morph's shortcut selected the morphed element by its position, not by its id. 
 The MCP tool `set_input_value` was not one undo step, while a click on the switch is. Every input operation is one undo step by the branch's own rule (§3.6); the MCP path was the one site the rule
 missed. The removed `setOn` line predates the branch. Standalone commit `b2916fac8`. Open until built and tested.
 
-## 4. In code plan 4 rewrites
+## 4. In code plan 5 rewrites
 
 ### 4.1 An IC's tooltip comes back after a language change
 
@@ -729,7 +729,7 @@ Loading an IC clears its tooltip, since the hover preview names it (`ICLoader::l
 both show. Fix: `retranslate()` is virtual and an IC's keeps a loaded IC's tooltip clear; the loader sites that cleared
 it give way to the one place every load ends at, which clears it once and marks the IC loaded. An IC with nothing
 loaded keeps its translated type name. Test: an IC loaded from a file and one from a blob keep no tooltip after a
-retranslation; an unloaded one keeps its type name. The other three defects in this code are plan 4's (§8).
+retranslation; an unloaded one keeps its type name. The other three defects in this code are plan 5's (§8).
 
 ### 4.2 Embed and extract act on whichever element comes first
 
@@ -756,7 +756,7 @@ to that file never reached the instances. The fix watches the file. The missing 
 `extractToFile` never calls `watchFile`). Standalone commit `496a23ce4`. Open until built and tested on the rebuilt
 branch.
 
-## 5. In code plan 6 rewrites
+## 5. In code plan 7 rewrites
 
 ### 5.1 Every rebuild of the simulation gives every flip-flop a rising edge
 
@@ -775,7 +775,7 @@ fail with its fast path removed. Plan 1's traces freeze clocks without the timer
 Found while fixing it (P2.25a): with the clocks kept, the flip-flop still loses its Q, since a rebuild re-creates every
 element's simulation vectors (`ElementSimState::initVectors()`), setting each output to its port's default, inside an
 IC too. So any structural edit clears every flip-flop, latch and counter, edge or not. Fix: a rebuild keeps the
-outputs of an element whose output count is unchanged, as plan 5's rebuild rule (its §2.14) has it and as plan 5
+outputs of an element whose output count is unchanged, as plan 6's rebuild rule (its §2.14) has it and as plan 6
 expects plan 2 to have done; a new element, one whose output count changed, and every element on a restart start from
 the defaults. Test: a flip-flop holding Q through a structural edit, at the scene and inside an IC.
 
@@ -804,7 +804,7 @@ walk against every golden whose order comes from `Scene::elements()` (through `s
 every example, fixture and IC component, the generated code (P1.16), the saved payloads' IC file list (P1.8), and the
 MCP responses (P1.15). With no golden changed, the fix lands with a
 test of the walk; with traces changed, the user decides between the fix with each change named and leaving the walk
-to plan 6's switch, which replaces it (P2.36).
+to plan 7's switch, which replaces it (P2.36).
 
 ### 5.4 Each source's successors are listed in time linear in its wires
 
@@ -836,7 +836,7 @@ key, would rename every element); a port holds a name in the source language bes
 three segment displays set from their untranslated text and which is the name itself for every other port; an IC's
 pin takes a source name built as its displayed one is, from the source names of the ports it stands for; and the
 generators name signals from source names, so the English output is unchanged. The file header's pin names stay as
-they are, since changing them changes the format (plan 4's, §8). Test: one circuit, with each segment display and an
+they are, since changing them changes the format (plan 5's, §8). Test: one circuit, with each segment display and an
 IC holding a 7-segment display, exported under two interface languages gives the same text from each exporter.
 Golden: plan 1's generated-code goldens under the tagging translator become equal to the English output. Plan 3 moves
 the source names into its port descriptors, and the displayed names follow the language there.
@@ -853,7 +853,7 @@ input has no connection, so they export the wire's driver. Measured on the base 
 branch, with the wireless source high and the wired one low: the simulation's LED 1, the SystemVerilog `assign
 led5_1 = input_switch1_phys`, the sketch `aux_node_2 = input_switch1_phys_val`. Fix: both exporters resolve an Rx from
 its Tx whether or not a wire also reaches it, as the simulation does (P2.D5). Test: an Rx reached both ways exports
-its Tx's driver from each exporter. Under plan 5's rules the net has two drivers and reads Error, and plan 8 makes
+its Tx's driver from each exporter. Under plan 6's rules the net has two drivers and reads Error, and plan 8 makes
 both exporters refuse it.
 
 ### 6.4 The generators take a channel's Tx by the simulation's position order
@@ -931,7 +931,7 @@ other. Tests: an off-grid file from an older release through move, rotate, flip 
 restored exactly; `setPos()` does not snap. Goldens: plan 1's snapping-path rows (P1.12) of the undos from off-grid
 starts, and of align, distribute, the rotate's redo and the MCP's `create_element`, which now snap where they did not;
 the regenerated components' saved payloads and scene snapshots, and the 8-to-1 mux's preview. Snapping on load is plan
-4's (§8), since it can reorder an IC's pins.
+5's (§8), since it can reorder an IC's pins.
 
 ### 7.6 An undo puts a restored element on top
 
@@ -1003,14 +1003,14 @@ Each of these exists on `master`, and its fix is another plan's decision:
 
 - **Undoing an IC's reload after its file changed restores nothing** (the undo reloads the file), **IC pin names are
   saved in the interface language**, and **an IC's pin names and its file header's are built by two rules**: each fix
-  changes the format, so each is plan 4's.
-- **An element loaded off the grid stays off it.** Snapping on load is plan 4's, together with the order of an IC's
+  changes the format, so each is plan 5's.
+- **An element loaded off the grid stays off it.** Snapping on load is plan 5's, together with the order of an IC's
   pins saved in the format: today the pins are ordered by their inner elements' positions, and snapping collapses two
   close rows into one, which can swap two pins (measured: 0 of the 85 off-grid files reorder, while a control that
   collapses every row reorders 82 of 82). §7.5 keeps every loaded position exact until then.
 - **A clock above 500 Hz runs slow**, and **the tick engine contradicts itself on invalid inputs**: the new semantics',
-  with plan 6's switch; plan 5 lists both among its differences from `master`.
-- **Two drivers on one net**: under plan 5's rules they read Error, and plan 8's exporters refuse such a net; until
+  with plan 7's switch; plan 6 lists both among its differences from `master`.
+- **Two drivers on one net**: under plan 6's rules they read Error, and plan 8's exporters refuse such a net; until
   then §6.3's exporters follow the Tx.
 
 ## 9. The fixes and the goldens each touches
@@ -1144,7 +1144,7 @@ user's choice between workable options).
   reported where they arrive, naming each channel (P2.88). Plan 3's schema keeps the rule. Basis: a defect verified
   on `master`; the user's rulings of 2026-10-16 and of 2026-10-28 (the report of duplicates from a file or a paste,
   which the wording of P2.18 had dropped).
-- **P2.D5. The exporters follow the Tx**, as the simulation does, until plan 5's rules make two drivers read Error and
+- **P2.D5. The exporters follow the Tx**, as the simulation does, until plan 6's rules make two drivers read Error and
   plan 8 makes the exporters refuse them. Basis: measured on the base of `temporal-engine`; accepted with the
   write-up, 2026-10-21.
 - **P2.D6. MCP takes only what the editor offers**: a colour among the five the editor lists (White, Red, Green, Blue,
@@ -1152,7 +1152,7 @@ user's choice between workable options).
   fix took any single key without modifiers, wider than the editor; one rule for both writers is the editor's, until
   plan 3's schema holds it. Basis: read on `master` (`Led::setColor()` keeps any string; the editor's validator).
 - **P2.D7. The lock's tooltip says what a lock does**: neither a click nor the trigger key operates a locked element
-  during simulation, and a locked clock stops; plan 6's switch adds only the sentence on what an unlocked clock shows.
+  during simulation, and a locked clock stops; plan 7's switch adds only the sentence on what an unlocked clock shows.
   Basis: read on `master`; the user's ruling of 2026-10-21.
 - **P2.D8. Exported names do not depend on the interface language**: elements by the factory's untranslated name,
   ports and an IC's pins by a source name each port holds beside its displayed one, which plan 3's descriptors then
@@ -1170,7 +1170,7 @@ user's choice between workable options).
   `llvm-cov`: the code the harness is meant to reach and does not is listed by file and function, the harness, its
   seeds or the dictionary are changed to reach it, and the next round runs; rounds stop when one adds no coverage of
   the harness's targets. A slice that adds or changes a harness (this plan's §2.1 and §2.2, plan 3's round trip, plan
-  4's IC files, plan 6's lockstep fuzzer) is finished after its rounds, their coverage before and after recorded in
+  5's IC files, plan 7's lockstep fuzzer) is finished after its rounds, their coverage before and after recorded in
   its row; a long unattended run (`Tests/Fuzz/run-unattended.sh`) stays available for depth and gates nothing. A
   crash becomes a row of the plan whose code it reaches, its input kept under `Tests/Fuzz/regressions/`. CI's
   workflows keep ignoring `Tests/Fuzz/`. Basis: the user's rulings of 2026-10-21 ("i dont think its necessary/useful
@@ -1180,7 +1180,7 @@ user's choice between workable options).
   order (§7.4). Basis: measured on `01-characterization` (the paste's ids differ between runs); the user's ruling of
   2026-10-22 ("for pasted ids we need to make that deterministic").
 - **P2.D12. Setting a position is exact; an edit snaps where it decides a place** (§7.5). An undo then restores, and
-  every edit snaps, wherever it sets the position. Snapping on load waits for plan 4's saved pin order: making only
+  every edit snaps, wherever it sets the position. Snapping on load waits for plan 5's saved pin order: making only
   files of the current version snap was rejected, since a file from an older release is saved in the current version
   on its first save and would snap on the next load. Basis: read on `master` and measured (the off-grid elements, the
   pin orders); the user's rulings of 2026-10-22 ("it makes no sense to have part of elements operations be
@@ -1241,17 +1241,17 @@ user's choice between workable options).
   does not hold (§2.29), which the descriptors' load keeps. Its editor and display fixes from the review of this branch are kept too (§3.18 to
   §3.23): the lock box's tristate, the editor's undo and redo refill, the dial's bounds, the placeholders' language, the
   morph's shortcut by id, and `set_input_value`'s one undo step.
-- **Plan 4** keeps the IC's tooltip and the embed and extract on every selected IC, fixes the three defects of §8
+- **Plan 5** keeps the IC's tooltip and the embed and extract on every selected IC, fixes the three defects of §8
   that change the format, and adds the saved pin order with snapping on load. In the loader, registry and preview it
   rewrites, it keeps §2's fixes there: an IC's preview scaled before it is rounded (§2.20), rendered only when shown
   (§2.21, §2.24), an IC's load taking its ports' keys from the record the load keeps (§2.22), and an embedded IC that
   fails to load leaving no undo macro open (§2.23); the IC file watch's unchanged bytes and file made again (§2.32),
   which keep the reload's undo; and a registration over a name in use keeping that name's blob on undo (§2.34). Its embed and extract fixes from the
   review are kept as well: an extraction reloads from the bytes it wrote (§4.3), and the file it writes is watched (§4.4).
-- **Plan 5** lists `master`'s Rx override, the slow clock and the tick engine's contradiction among its differences
+- **Plan 6** lists `master`'s Rx override, the slow clock and the tick engine's contradiction among its differences
   from `master`.
-- **Plan 6** keeps the clocks across a rebuild and a connected input on its wire; its condensation replaces the walk. It keeps the successor lists linear in each source's wires (§5.4).
-- **Plan 7** keeps the combinational fill's undo restoring both the columns it adds and the ones a shrink drops (§2.33),
+- **Plan 7** keeps the clocks across a rebuild and a connected input on its wire; its condensation replaces the walk. It keeps the successor lists linear in each source's wires (§5.4).
+- **Plan 9** keeps the combinational fill's undo restoring both the columns it adds and the ones a shrink drops (§2.33),
   since BeWavedDolphin's temporal sweeps build on that fill.
 - **Plan 8** keeps the truth tables' regs, the untranslated names, the Tx resolution and a variable for every gate,
   the module linear in the circuit's depth (§2.25), then refuses two drivers. It keeps the generators' Tx taken by the simulation's position order (§6.4).

@@ -1,4 +1,4 @@
-# Plan 10: GPU canvas
+# Plan 14: GPU canvas
 
 On `master` the canvas is a `QGraphicsView` painted by Qt's raster engine on the CPU, and plan 9 replaces it with a view
 whose viewport is a rendering backend's widget and a CPU backend that draws what `master` draws. This plan adds the
@@ -18,7 +18,7 @@ with the CPU backend on Mesa and on Metal.
   state as data, the document listener, the sprite key and cache with the rule for fractional pixel ratios, the ports
   holding their slots in the core, and the CPU backend as the fallback and the parity reference); the model-cost round
   (the model as it leaves it, with the listener's events settled for the mirror, MC.11, and the probe's selection and
-  move phases); plan 6 (the interface through which the renderers read the core's status arrays, P7.D1, and the runner's
+  move phases); plan 7 (the interface through which the renderers read the core's status arrays, P7.D1, and the runner's
   changed slots); the Qt floor's plan, since `QRhiWidget` first appeared in Qt 6.7; plan 3 (the appearance key and the
   presenters its sprites draw from); plan 1 (the wire-pixel goldens, the CPU reference its parity renders build on, and
   the probe that times a load and its first frames).
@@ -26,7 +26,7 @@ with the CPU backend on Mesa and on Metal.
 - **Branch and ledger:** `10-gpu-canvas`, from `09a-model-cost` once the model-cost round has landed, in slices (the
   plans' rules, §1 and §3). `LEDGER_10_gpu_canvas.md` has a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing". This
-  file states plan 10's own: all `QRhi` use stays in the GPU target, so a source change in a later Qt minor release is
+  file states plan 14's own: all `QRhi` use stays in the GPU target, so a source change in a later Qt minor release is
   fixed in one place; the mirror changes only from the model's change notifications, and no per-frame pass walks every
   element, port or wire; a cache is correct only while its key names everything the cached value depends on; CPU per
   frame is measured on a settled, attached capture, blocking on the presented frame, never by frame rate; nothing CI
@@ -160,7 +160,7 @@ widget and paths cached on the GPU, which would fit wires whose geometry rarely 
 in July 2026 (not checked since), it needs a Qt 6.11 floor, has no API or ABI stability yet, and lacks dashed strokes,
 clipping to shapes other than rectangles, and filter effects. It was noted and never measured.
 
-## 2. What plan 10 builds
+## 2. What plan 14 builds
 
 ### 2.1 The renderer and its host
 
@@ -199,7 +199,7 @@ The wire being routed is drawn among the wires, from plan 9's overlay state. Mov
 
 One status byte per wire and per port, gathered into a per-instance attribute (about 15 KB for wires and 44 KB for
 ports on the 8,000-element circuit); colours come from a style table in a uniform buffer indexed by status and flags,
-rebuilt on a theme change. The gather reads the core's status arrays through plan 6's interface, at the slots plan 9's
+rebuilt on a theme change. The gather reads the core's status arrays through plan 7's interface, at the slots plan 9's
 ports hold, taking the changed slots of each of the runner's publications, which name the ports and wires whose status
 changed (P14.D9).
 
@@ -378,9 +378,9 @@ user's choice between workable options).
   ships in Debian 13, Ubuntu 25.04 and later, Fedora, Alpine and Arch; Ubuntu 22.04 and 24.04 and Debian 12 ship
   6.4.2 or older; no maintained distribution ships 6.7, whose support Qt ended in March 2025); the user's rulings of
   2026-10-14 (one floor for the whole project rather than for GPU builds only) and 2026-10-21 (6.8, not 6.7).
-- **P14.D9. The renderers read the core's status arrays through an interface plan 6 defines,** at the slots plan 9's
+- **P14.D9. The renderers read the core's status arrays through an interface plan 7 defines,** at the slots plan 9's
   ports hold, taking the changed slots the runner publishes. Basis: the user's agreement of 2026-10-20 for the
-  interface; read for the rest (plan 6's core and runner and plan 9's ports land before this plan starts, since the
+  interface; read for the rest (plan 7's core and runner and plan 9's ports land before this plan starts, since the
   plans run one at a time, in their order, by the user's ruling of 2026-10-21).
 
 ## 6. Claims to check and open questions
@@ -418,7 +418,7 @@ user's choice between workable options).
 | Load stays as slow as `master`'s once paint is fixed | The model-cost round, which lands before this plan, measures load on plan 9's model and cuts what the measurement shows |
 | A missing shader module ships a CPU-only release | CI, the release and the translation workflow pass the option explicitly |
 
-## 8. What other plans take from plan 10
+## 8. What other plans take from plan 14
 
 Nothing: it is the last plan in the order. The model-cost round, which takes the model's own costs (§1.2), comes
 before it.

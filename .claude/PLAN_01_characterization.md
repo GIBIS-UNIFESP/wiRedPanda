@@ -143,7 +143,7 @@ all 73 IC components, the four-gate perf IC and the IC-heavy circuit (24 steps o
   paint from: the branch first traced it through its simulation inputs, and since the 7-, 14- and 16-segment displays
   have no logic of their own, nothing refreshed those, and their traces were all zeros whatever the switches did.
 
-Plan 5 names every difference from these traces by its cause.
+Plan 6 names every difference from these traces by its cause.
 
 ### 3.6 Labels
 
@@ -196,7 +196,7 @@ mouse is over the view and is not part of the defect.
 
 Every component's port counts and whether its preview has ink (73 rows; two components have no preview, null at 0×0),
 each component's pins in order (the inner element's id, its port index and its label), which plan 2's regeneration of
-the components on the grid and plan 4's saved pin order must leave unchanged, and one preview's pixels:
+the components on the grid and plan 5's saved pin order must leave unchanged, and one preview's pixels:
 `level2_mux_8to1`, one of the three components whose labels stay inside the preview's bounds, with wires drawn and
 labels masked, within the pixel tolerance. Three traps:
 
@@ -251,7 +251,7 @@ The uncompressed payload `master` saves after loading each example, fixture, IC 
 backward-compatibility file, with the header checked apart, since compressed bytes depend on the zlib Qt was built with.
 The payload golden is where a serialization change shows first: on the branch, the 83 rows of the fixtures, components
 and perf fixtures all changed with a fix that made the file header name an IC's pins as the loaded IC does, and 54
-changed back with the next fix, which keeps the names the sub-circuit gives the pins across a reload (plan 4).
+changed back with the next fix, which keeps the names the sub-circuit gives the pins across a reload (plan 5).
 
 ## 4. The tools
 
@@ -320,7 +320,7 @@ return the port's `Status` instead, and the multi-bit reader a value that carrie
 only when every bit is a level and printed as bits (`01U1`) when a comparison fails (P1.D5). On `master`, 99 test files
 call them: about 590 lines with `inputStatus`, 5 with `outputStatus` and 90 with `readMultiBitOutput`. A test whose
 expectation changes is named with the cause: `master` outputs a non-level where the test expected 0 (a defect for plan
-2, or a reading plan 5 changes), or the test was wrong.
+2, or a reading plan 6 changes), or the test was wrong.
 
 ### 4.5 Two fast-path tests that could not fail
 
@@ -506,16 +506,16 @@ user's choice between workable options).
   wrong.
 - **Plan 3:** the scene snapshot, port layout, labels, editor and MCP goldens through the rebuild of the element types;
   the payload goldens for byte-identical files. Plan 3's own body goldens are its own.
-- **Plan 4:** the payload goldens, where a format change shows first; the IC previews.
-- **Plan 5:** the traces, each difference from them named by its cause; the test readers.
-- **Plan 6:** the traces at the switch; the probe for the performance measured after it lands.
+- **Plan 5:** the payload goldens, where a format change shows first; the IC previews.
+- **Plan 6:** the traces, each difference from them named by its cause; the test readers.
+- **Plan 7:** the traces at the switch; the probe for the performance measured after it lands.
 - **Plan 8:** the generated-code goldens.
 - **Plan 9:** the pointer, wire-geometry, stacking, view and wire-pixel goldens, run on the old and the new view; the
   dumps read a port's `pos()`, `scenePos()` and `transform()` and a wire's `path()`, which plan 9 keeps with those meanings when ports
   and wires leave the item tree.
-- **Plan 9a (the model-cost round):** the perf fixtures and the probe harness, to which it adds its selection, move,
+- **Plan 13 (the model-cost round):** the perf fixtures and the probe harness, to which it adds its selection, move,
   clock and wire-drag phases; the payload, pointer, wire-geometry and wire-pixel goldens its optimisations keep.
-- **Plan 10:** the wire-pixel goldens as the CPU reference its parity renders compare with.
+- **Plan 14:** the wire-pixel goldens as the CPU reference its parity renders compare with.
 
 ## 10. The branch's goldens, as evidence
 

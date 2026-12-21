@@ -7,7 +7,7 @@ sub-ID of the item it belongs to (`P8.4a`, `P8.4b`, ...) and a line in the log. 
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
 every commit of the item. Every status change gets a dated line in the log.
 
-**Branch:** `08-export`, from `07-temporal-mode` once plan 7 has landed; not created yet.
+**Branch:** `08-export`, from `07-temporal-mode` once plan 9 has landed; not created yet.
 
 **Open decisions:** none yet; P8.16 (yosys and verilator in CI) is settled here once P8.17 has measured the run time.
 
@@ -25,13 +25,13 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P8.8 | One testbench runner, one `g++` harness with one copy of its stubs (§2.7) | todo | | |
 | P8.9 | The oracle: values with no level, x as x, a floor per output, steps out of domain by cause with the race counter, explanations both ways, serialised stimuli (§2.7) | todo | | Shown to fail: a testbench with no readings, which passed as `PASS: 0 steps` (read on the branch); a non-level recorded as 0 (six circuits, as on the branch); an explanation that no longer occurs |
 | P8.10 | Comments and test text written for the new exporters (§2.7) | todo | | |
-| P8.11 | iverilog, arduino-cli and simavr in CI; the tests fail instead of skipping; the differential on every run (§2.8) | todo | | Shown to fail: CI without iverilog fails the job instead of skipping. Note: plan 5's P6.42d may take this forward (see P8.9) |
+| P8.11 | iverilog, arduino-cli and simavr in CI; the tests fail instead of skipping; the differential on every run (§2.8) | todo | | Shown to fail: CI without iverilog fails the job instead of skipping. Note: plan 6's P6.42d may take this forward (see P8.9) |
 | P8.13a | The six generators behind P8.D11's second rule, each decided: narrowed out, or moved to the native flip-flop or a data-side enable, embedders regenerated (§2.9) | todo | | Shown to fail: a counter that keeps the gate-built flip-flop behind its own hold passes rule 2 after the narrowing. Each change: its own sub-row and a differential run |
 | P8.20 | Open: whether P6.42d takes P8.9 and P8.11 forward (P8.11 is P8.D6, ruled 2026-10-19; the sequencing is open); whether P8.D1's unseeding moves forward, which needs a separate ruling | todo | | See P6.42d |
 | P9.18 | SystemVerilog in temporal mode (§2.4) | todo | | Functional goldens byte for byte; shown to fail: `<= #d` on a memory node glitches for 4 units under a double sample; a temporal reset source of non-default width released at 1 ns, against the core's width |
 | P8.13 | The IC generators' two rules in their notes (§2.9) | todo | | |
 | P8.14 | The external corpora through the differential, for development (§2.10) | todo | | Outside the repository, at pinned versions; the counters per corpus in the log |
-| P8.15 | The IC instances' internal elements deleted, the IC folded into the one element class (§2.11) | todo | | This plan's last step; closes plan 3's P3.26 and plan 4's P5.11. Shown to fail: a parameter that writes another key fails the payload golden; a loaded IC that re-saves other bytes fails the BackwardCompatibility golden |
+| P8.15 | The IC instances' internal elements deleted, the IC folded into the one element class (§2.11) | todo | | This plan's last step; closes plan 3's P3.26 and plan 5's P5.11. Shown to fail: a parameter that writes another key fails the payload golden; a loaded IC that re-saves other bytes fails the BackwardCompatibility golden |
 | P8.16 | Whether CI installs yosys and verilator too (§6) | todo | | After P8.17 |
 | P8.17 | The run time of all validation on every run (§6) | todo | | Measured on CI |
 | P8.18 | The share of out-of-domain settles per circuit (§6) | todo | | On the suite and the corpora |

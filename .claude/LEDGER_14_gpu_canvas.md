@@ -1,4 +1,4 @@
-# Ledger: plan 10, GPU canvas
+# Ledger: plan 14, GPU canvas
 
 Tracks the items of `.claude/PLAN_10_gpu_canvas.md`. The plan says what and why; this file says where each item
 stands.

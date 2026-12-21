@@ -5,15 +5,15 @@ parameter schema, operations, strings, help text and serialization as data; type
 schema; presenters per type that measure and paint a body, so painting leaves the element; audio in an application
 service; appearance slots saved by key. Every saved file stays byte-identical except where a change names its cause.
 It comes early because the simulation core, the exporters, MCP and the editor all read element types, so none of them
-is written twice. It is data-driven design, not data-oriented: the data-oriented layout is plan 6's.
+is written twice. It is data-driven design, not data-oriented: the data-oriented layout is plan 7's.
 
 - **Depends on:** plans 1 and 2, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
   plans run one at a time, in their order (the plans' rules, §1): plan 1's goldens; plan 2's fixes in this code (its §3,
   and its §2.19, a trigger loaded as the key sequence saved), which plan 3 keeps, each test green; the Qt 6.8 floor, on
   which every supported Qt renders the pictures' blur filters alike; and the exception boundaries' rule, so nothing Qt
   calls back into throws, and their fixes in this code.
-- **Lands before:** plan 4, which follows it and builds on the one element class; plan 5, whose spec and reference
-  read the descriptors; plan 6, whose kernels each descriptor names; and plan 9, which takes the one element class
+- **Lands before:** plan 5, which follows it and builds on the one element class; plan 6, whose spec and reference
+  read the descriptors; plan 7, whose kernels each descriptor names; and plan 9, which takes the one element class
   and its presenters.
 - **Branch and ledger:** `03-element-types`, from `02c-exception-boundaries` once the exception boundaries' plan has
   landed, in slices (the plans' rules, §1 and §3). `LEDGER_03_element_types.md` has a row for every step, check and open
@@ -52,7 +52,7 @@ types override `updatePortsProperties()`), what each subclass holds:
 
 The base's own double-click asks for the inline label editor, and every double-click reaches an element through Qt's
 item dispatch once the scene's interaction code declines it. Once painting goes to presenters, parameters and
-operations to descriptors, logic to kernels (plan 6) and playback to the audio service, no subclass holds anything a
+operations to descriptors, logic to kernels (plan 7) and playback to the audio service, no subclass holds anything a
 descriptor cannot.
 
 How tied the class is to Graphics View: switching its base to `QObject` in an experiment gave 481 errors on a first
@@ -307,7 +307,7 @@ not change.
   the 40 segment names and no source. A port's tooltip follows its name on demand with P3.6. The exporters take
   identifiers from these source names (plan 8), in place of the source names plan 2's ports hold beside their
   displayed ones.
-- An IC's pins are plan 4's: it derives their names from the circuit, for the pins and the file header alike, which
+- An IC's pins are plan 5's: it derives their names from the circuit, for the pins and the file header alike, which
   changes the format. Until then a pin standing for a display's port keeps the source name plan 2 gives it.
 - Plan 1's port-layout golden pins every port's name, position, requirement and default for every type at every legal
   count and orientation, and is unchanged by this step.
@@ -330,8 +330,8 @@ tooltip item and over empty space, a segment port's hover label under a translat
 - `ElementMetadata` becomes `ElementTypeDescriptor` (compiler-checked), with a static `of()`, `add()` and `has()`,
   filled by each type's `ElementInfo<T>::describe()`. It holds the type's group, port rules, parameter schema,
   translation context and strings, help text, rotatable and label flags, operations and serialization, and names the
-  simulation kernel with the parameters it reads, and an input type's source level, for plan 6. `master` has no
-  propagation delay, so plan 3 adds none: plan 6 gives each logic type its delay and plan 7 makes it a parameter.
+  simulation kernel with the parameters it reads, and an input type's source level, for plan 7. `master` has no
+  propagation delay, so plan 3 adds none: plan 7 gives each logic type its delay and plan 9 makes it a parameter.
 - A `ParamSpec` per parameter: an id, the default, the file key (none for a transient parameter), an accept rule (the
   old setter's), whether it is offered, and a range. A `Parameters` store with `param<T>()` and `setParam()`, which
   reports a saved parameter's change as one Parameter change and a transient one's as none; a type reacts in
@@ -504,7 +504,7 @@ One service owns playback, driven by the simulation's change notifications, with
 document as today (P3.D5). On `master` the simulation's visual push calls each output element's `refresh()`, and
 `AudioOutputElement::refresh()` plays while its input is Active and stops otherwise; the mute is set through the
 simulation's host (`Simulation::setUserMuted()`). The service takes play and stop from that push, as a notification
-of the audio elements whose input changed, and plan 6's runner sends the same notification. It keeps plan 2's
+of the audio elements whose input changed, and plan 7's runner sends the same notification. It keeps plan 2's
 teardown order (the sink before the generator). A manual pass plays every audio element: a buzzer at several
 frequencies and volumes, an audio box with its file, mute per tab.
 
@@ -517,7 +517,7 @@ frequencies and volumes, an audio box with its file, mute per tab.
 - The subclasses are deleted family by family, each with its tests moved onto the factory, parameters and operations;
   the base's parameter accessors go last. Shared helpers in `Tests/Common` move first, and every deletion is checked by
   the compiler, never a silent no-op.
-- The IC keeps its subclass through this plan: its internal elements and its own serialization go with plans 4, 6 and
+- The IC keeps its subclass through this plan: its internal elements and its own serialization go with plans 5, 7 and
   8 (§9).
 
 ### 3.16 The model never includes presentation
@@ -665,20 +665,20 @@ as it is.
 
 ## 9. What other plans take from plan 3
 
-- **Plan 4:** the IC's footprint presenter and its turning centre; the descriptors and the schema its definitions read;
+- **Plan 5:** the IC's footprint presenter and its turning centre; the descriptors and the schema its definitions read;
   the ports' source and derived names, from which it derives an IC's pin names; the IC's own serialization until its
   definition owns it.
-- **Plan 5:** the descriptors' kernel names and parameters, which its spec and reference read.
-- **Plan 6:** each descriptor's kernel and source level; it adds each logic type's propagation delay to the
+- **Plan 6:** the descriptors' kernel names and parameters, which its spec and reference read.
+- **Plan 7:** each descriptor's kernel and source level; it adds each logic type's propagation delay to the
   descriptor, and its runner's change notifications drive the audio service.
-- **Plan 7:** the schema, where the delay becomes a parameter with its file key, editor and MCP field.
+- **Plan 9:** the schema, where the delay becomes a parameter with its file key, editor and MCP field.
 - **Plan 8:** untranslated source names for every port, held by the descriptors in place of plan 2's; and the IC's
   subclass, which outlives this plan, since its internal elements and its own serialization go later: plan 8's last
   step, which deletes the internal elements, folds it into the one element class (P8.15), closing P3.26.
 - **Plan 9:** one element class, the presenters, the appearance key for its sprites, the element painter, the outline
   and decorations, the include check it extends to six layers; pointers to elements become ids there. The label's box
   as its child item lays it out (P4.D5), which its label layer replaces with the metric it draws by (§2.5 there).
-- **Plan 10:** the appearance key and the presenters, which its GPU sprites draw from.
+- **Plan 14:** the appearance key and the presenters, which its GPU sprites draw from.
 
 ## 10. The branch's work, as evidence
 

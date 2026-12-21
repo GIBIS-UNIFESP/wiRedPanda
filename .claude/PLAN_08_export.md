@@ -1,25 +1,25 @@
 # Plan 8: export fidelity
 
 The SystemVerilog export is synthesizable (the tests run it through yosys); the Arduino export is a sketch that runs in
-real time. This plan puts both exporters on plan 6's netlist builder, so they read the circuit the simulator reads;
+real time. This plan puts both exporters on plan 7's netlist builder, so they read the circuit the simulator reads;
 makes the SystemVerilog export start and compute as the simulator does, in both modes; keeps the Arduino export
 functional and has each exporter say where its output differs from what the application shows; and checks the exports
 against the simulator on every run, in CI, with a differential whose oracle cannot pass by checking nothing. External
 corpora run through the same differential for development.
 
 - **Depends on:** plans 1 to 7, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
-  plans run one at a time, in their order (the plans' rules, §1): plan 6 (the netlist builder, with its order, its
-  wireless resolution, its compiled definitions and the open-input query P8.7 builds on them (plan 6 keeps no list of
+  plans run one at a time, in their order (the plans' rules, §1): plan 7 (the netlist builder, with its order, its
+  wireless resolution, its compiled definitions and the open-input query P8.7 builds on them (plan 7 keeps no list of
   undriven inputs: an open input reads its default, P6.D22); and the core, which the differential compares with, in
-  lockstep with plan 5's reference); plan 7 (each element's delay, which the temporal SystemVerilog export reads and the
-  Arduino export's note names); plan 5 (the spec's start, which the export follows); plan 4 (one shared definition per IC,
+  lockstep with plan 6's reference); plan 9 (each element's delay, which the temporal SystemVerilog export reads and the
+  Arduino export's note names); plan 6 (the spec's start, which the export follows); plan 5 (one shared definition per IC,
   from which the exporters read an instance's circuit); plan 3 (each port's untranslated source name); plan 2's exporter
   fixes, which this plan keeps (truth tables that compile in SystemVerilog, identifiers from untranslated names, both
   exporters following the Tx into an Rx, every gate a declared variable so a module grows linearly with its circuit's
   depth); plan 1's text goldens and translation tests.
-- **Lands before:** plan 9, and any release that follows plan 6's switch: from the switch until this plan lands, the
+- **Lands before:** plan 9, and any release that follows plan 7's switch: from the switch until this plan lands, the
   exports and the simulation follow different rules. The IC instances' internal elements go as its last step (§2.11).
-- **Branch and ledger:** `08-export`, from `07-temporal-mode` once plan 7 has landed, in slices (the plans' rules, §1
+- **Branch and ledger:** `08-export`, from `07-temporal-mode` once plan 9 has landed, in slices (the plans' rules, §1
   and §3). `LEDGER_08_export.md` has a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing". This
   file states plan 8's own: an export reads the circuit only through the builder; a divergence between an export and
@@ -83,7 +83,7 @@ two, each now a rule for the generators (P8.D11):
 ### 2.1 Identifiers
 
 Plan 2's fix is kept: element names from the factory's untranslated name; port names from source names, which plan
-3's descriptors hold; the file header's pin names from source names, so the output does not depend on the interface language, are plan 4's
+3's descriptors hold; the file header's pin names from source names, so the output does not depend on the interface language, are plan 5's
 rule (P5.4), which derives an IC's pins through the boundary element they stand for. Plan 1's golden under a tagging
 translator pins both generators, with the three displays (7, 14 and 16 segments, the 16-segment sketch taking the
 Mega), whose port names are the case a translated name would reach first.
@@ -93,7 +93,7 @@ Mega), whose port names are the case a translated name would reach first.
 - The builder's dependency order and its map of wireless transmitters replace `Scene::sortByTopology` and
   `Scene::wirelessTxInputPorts`, which go with their tests, and `Scene::elements()` takes the builder's order (on the
   branch 22 payload goldens then listed file-backed ICs in that order, named by this cause); the priority walk
-  (`Priorities.h`), which plan 6's switch kept for the exporters, goes with them.
+  (`Priorities.h`), which plan 7's switch kept for the exporters, goes with them.
 - An IC instance's circuit is read from its definition, through the builder's compiled definitions, never from the
   instance's internal elements; no exporter includes the scene or the simulation.
 - Both exporters refuse a net with more than one driver (P8.D8), which the simulator reads as Error; plan 2's
@@ -114,7 +114,7 @@ Mega), whose port names are the case a translated name would reach first.
   name: plan 2 gave every gate a declared variable (P2.79), which removed the wrapping ~Preset and ~Clear had
   (`ensureSimpleSignal()`). The builder's signals keep that rule.
 - The reset source is a register asserted at time 0 and released at time 1. In temporal mode it is released at its
-  width, read from the netlist (1,000 ns by default; P6.D18, plan 6 §2.10), and a temporal differential case uses a reset
+  width, read from the netlist (1,000 ns by default; P6.D18, plan 7 §2.10), and a temporal differential case uses a reset
   source of non-default width (P9.18).
 - `` `timescale 1ns/1ps `` heads every file; the commit that adds it regenerates every golden it changes (on the branch
   the line left six goldens stale).
@@ -155,7 +155,7 @@ inputs nothing drives whose default is Unknown, which the sketch reads as LOW, f
 undriven inputs, so an IC's internal inputs count too (`temporal-engine`'s disclosure scanned the top level only); a
 zero-delay loop that does not settle, Unknown in the application and the last of its passes in the sketch; and, when
 the exporting tab runs in temporal mode, that the sketch runs without propagation delays, naming each element whose
-delay differs from its type's default, read from the netlist (plan 7 makes the delay each element's parameter). There
+delay differs from its type's default, read from the netlist (plan 9 makes the delay each element's parameter). There
 is no such note in functional mode, and naming every element with a delay would fire on nearly every circuit, since
 most logic types default to 5 to 20 ns (P9.D7).
 
@@ -166,11 +166,11 @@ most logic types default to 5 to 20 ns (P9.D7).
   test each had their own). The simavr testbenches (`testArduinoExportHelper`'s truth-table sketch,
   `testSimavrFunctionalSimulation`, `testArduinoSequentialMultiCycleCpu8Bit`) stay where they are and keep running under
   simavr; CI installs arduino-cli and simavr with iverilog (P8.11), decided here by name, not left to the step.
-- **Expected values** come from plan 6's core through the lockstep harness, the reference agreeing in-domain. Plan 5's
+- **Expected values** come from plan 7's core through the lockstep harness, the reference agreeing in-domain. Plan 6's
   warm-up (P6.42b: `kWarmupSteps` = 64 in `Tests/Common/TestUtils.cpp`, up to 64 unrecorded steps until every output is a
   level) and the `highLow` comment that cites it are removed with this plan: under x as x the six circuits must print x
   where the export does, and a check shows it (P8.9). P6.42d's package C, chosen by the user, moves the check's oracle
-  (P8.9), the CI step (P8.11) and P8.D1's unseeding into plan 5, so the check and this removal land with plan 5 when
+  (P8.9), the CI step (P8.11) and P8.D1's unseeding into plan 6, so the check and this removal land with plan 6 when
   that package does. Each holds 1, 0 or no level for each output:
   recording a reading of Unknown or Error as 0 made six sequential circuits fail (the PISO and SIPO shift registers,
   the loadable counter, the stack pointer, the stack memory interface and the flag register) where the export
@@ -179,8 +179,8 @@ most logic types default to 5 to 20 ns (P9.D7).
   (orders disagreeing, with two or more causes, at a loop or memory node), an approximation (a loop past its work
   limit) or a trip; the race needs a counter in the core and the reference, beside the loop's work-limit exits, which
   this plan adds with a test that a raced latch counts one and an unraced one none. P8.9 extends the lockstep harness to
-  compare it (plans 5 and 6 compare no work counter), with its own ledger sub-row. In-domain steps compare 1, 0 or x per output, x as x (the combinational vectors expected 0 for a
-  non-level); out-of-domain steps go to a per-circuit oracle file with their cause, checked both ways as plan 5's
+  compare it (plans 6 and 7 compare no work counter), with its own ledger sub-row. In-domain steps compare 1, 0 or x per output, x as x (the combinational vectors expected 0 for a
+  non-level); out-of-domain steps go to a per-circuit oracle file with their cause, checked both ways as plan 6's
   causes file is: every difference is explained, and an explanation that no longer occurs fails. An Error reading
   failing the test was considered and withdrawn: Error exports as x, as Unknown does.
 - **A floor** of in-domain readings per output, recorded and compared exactly: a testbench that checked nothing passed
@@ -220,10 +220,10 @@ simulator's Unknowns that no race causes, from zero-delay loops (P8.19).
 
 ### 2.11 The IC instances' internal elements
 
-Plan 6's switch left them for the exporters; once the exporters read the builder, nothing reads them, and this plan's
+Plan 7's switch left them for the exporters; once the exporters read the builder, nothing reads them, and this plan's
 last step deletes them (P8.D10): the IC's definition reference becomes a parameter read through the registry, the
 IC's own `save()` and `loadState()` go, the definitions move into the document's registry and the IC folds into the
-one element class (plan 3's P3.26, plan 4's P5.11). The IC's file and snapshot bytes are unchanged: the parameter writes
+one element class (plan 3's P3.26, plan 5's P5.11). The IC's file and snapshot bytes are unchanged: the parameter writes
 the same `name` key, and snapshots keep `files`, pinned by plan 1's saved-payload and BackwardCompatibility goldens; a
 parameter that wrote another key fails the payload golden (P8.15's shown-to-fail check); tests that edit an instance's internals (a label or blob reload
 inside an inline IC, moving an internal element) are rewritten, and IC tests read the designed circuit from the
@@ -287,7 +287,7 @@ user's choice between workable options).
   it drops, naming each element whose delay differs from its type's default. Basis: read on 2026-10-19 (most logic
   types carry 5 to 20 ns by default, so a sketch could not honour them, and a note naming every delayed element would
   fire on nearly every circuit); the user's rulings of 2026-10-19, of 2026-10-20 for the note's condition, and of
-  2026-10-21 for the plans' order, which puts the note here, after plan 7.
+  2026-10-21 for the plans' order, which puts the note here, after plan 9.
 - **P8.D5. Exporter notes as data,** in the file's header and shown to the user when there are any, the note on
   dropped delays among them. Basis: read on `master` (an export shows a status message for 4 seconds; the Arduino
   exporter's only WARNING is unreachable; the disclosure of dropped inputs exists on `temporal-engine` and gpu-canvas
@@ -299,12 +299,12 @@ user's choice between workable options).
   Basis: read on 2026-10-19 and 2026-10-21 (the ITC'99 files from the I99T release, a mirror's differing); the user's
   rulings of 2026-10-19, and of 2026-10-21 for development only, which makes the licences moot.
 - **P8.D8. A net with two drivers is an export error.** Basis: the user's ruling of 2026-10-16; the simulator reads
-  it as Error (plan 5), where plan 2's exporters follow the Tx.
-- **P8.D9. This plan starts once plan 7 has landed,** compares with plan 6's core, and lands before any release that
-  follows plan 6's switch. Basis: the user's rulings of 2026-10-21 (no release in between, and the plans' order, one
+  it as Error (plan 6), where plan 2's exporters follow the Tx.
+- **P8.D9. This plan starts once plan 9 has landed,** compares with plan 7's core, and lands before any release that
+  follows plan 7's switch. Basis: the user's rulings of 2026-10-21 (no release in between, and the plans' order, one
   at a time); until it lands the exports and the simulation follow different rules.
 - **P8.D10. The IC instances' internal elements go as this plan's last step.** Basis: the user's rulings of
-  2026-10-21 (their removal once neither the core nor the exporters read them, and the plans' order); plan 6's switch
+  2026-10-21 (their removal once neither the core nor the exporters read them, and the plans' order); plan 7's switch
   removes the simulation's use of them, and the exporters walk them until this plan.
 - **P8.D11. Two rules for the IC generators:** every memory element clocked from the main clock, with enables on the
   data side; no gate-built flip-flop behind a hold on its own bit. The second is not yet true of master: a search found
@@ -329,7 +329,7 @@ user's choice between workable options).
 |---|---|
 | An export diverges from the simulator only once a data path moves, so constant outputs hide it | The differential on every run; a floor of in-domain readings per output; stimuli that move the data path |
 | Unknown, now common at power-on, reaches the exporters' level reads | Those reads take the builder's values: x in SystemVerilog, LOW with a note in the sketch (§2.2) |
-| A release ships exports and a simulation that follow different rules | No release between plan 6's switch and this plan's landing (P8.D9) |
+| A release ships exports and a simulation that follow different rules | No release between plan 7's switch and this plan's landing (P8.D9) |
 | A change to one component's emission breaks its embedders | The differential on every run, after any generator change; embedders found in the generators |
 | A testbench passes having checked nothing | The floor per output |
 | Validation's run time grows past what CI affords | Measured (P8.17); the corpora stay out of CI unless cheap |
@@ -338,7 +338,7 @@ user's choice between workable options).
 
 - **Plan 9:** exporters that no longer include the scene, so its layers place them in the model; the IC as one
   element class, with no internal elements, so its document's elements are the circuit's own; the priority walk,
-  `Scene::sortByTopology`, `Scene::wirelessTxInputPorts` and the old engine's settle bound gone, which plan 6's switch
+  `Scene::sortByTopology`, `Scene::wirelessTxInputPorts` and the old engine's settle bound gone, which plan 7's switch
   kept for the exporters.
 
 ## 9. The branch's work, as evidence

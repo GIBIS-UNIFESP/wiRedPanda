@@ -6,15 +6,15 @@ model's own work. This round measures selection, move and load on that model, on
 optimises what the measurement shows. Its starting list is the `perf/load-hotspots` prototype's 37 load and paint
 optimisations, each re-derived on the new model from its intent where the new model still pays its cost, never
 cherry-picked, and each measured first, since plans 2, 3, 4, 6 and 9 may already have removed it. It comes right after
-plan 9 and before plan 10, so plan 10's GPU mirror is built on the model as the round leaves it.
+plan 9 and before plan 14, so plan 14's GPU mirror is built on the model as the round leaves it.
 
 - **Depends on:** plans 1 to 9, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
   plans run one at a time, in their order (the plans' rules, §1): plan 9's model (the document with its spatial indices
   and stacking sequence, the change funnel and the listener, the editing session's selection, ports, wires and labels as
   plain objects, and the CPU backend with its sprite cache), and its measurement of the CPU backend against `master`
-  (P12.10); plan 1's perf fixtures and probe harness (its §4.2 and §4.3); plan 6's core, whose netlist a load builds;
-  plan 4's shared IC definitions; plan 3's descriptors and presenters.
-- **Lands before:** plan 10, whose mirror follows the listener's events.
+  (P12.10); plan 1's perf fixtures and probe harness (its §4.2 and §4.3); plan 7's core, whose netlist a load builds;
+  plan 5's shared IC definitions; plan 3's descriptors and presenters.
+- **Lands before:** plan 14, whose mirror follows the listener's events.
 - **Branch and ledger:** `09a-model-cost`, from `09-editor` once plan 9 has landed, in slices (the plans' rules, §1
   and §3). `LEDGER_09a_model_cost.md` has a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing", its
@@ -45,8 +45,8 @@ is measured again on the new model before anything is changed (MC.3, MC.10).
 
 `perf/load-hotspots` holds 93 commits on `master` as of 2026-08-30: 59 `perf`, 14 `docs`, 11 `test`, 5 `fix`, 3
 `refactor` and 1 `build`, so 79 that change code. Its characterization tests and tools went to plan 1, the element
-geometry and the plain ports, wires and labels to plan 9, the IC definitions to plan 4 and the dense graph's intents to
-plan 6's builder; its new file format (Rev102) is not adopted (MC.D3). What it leaves for this round is its load and
+geometry and the plain ports, wires and labels to plan 9, the IC definitions to plan 5 and the dense graph's intents to
+plan 7's builder; its new file format (Rev102) is not adopted (MC.D3). What it leaves for this round is its load and
 paint work: 36 `perf` commits and the `build` one, below.
 
 ### 1.3 The 37, by kind
@@ -96,9 +96,9 @@ the cost is there. A hash is the prototype's, on `perf/load-hotspots`, kept read
 
 The last is not re-derived (MC.D4). Three are done on `master` by plan 2, each with a test of its growth that the plans
 rewriting the code keep (P2.38 and P2.51, P2.66, P2.73), so the round re-derives none of them. Several others name code
-the plans before this one replace: the simulation's items are plan 6's netlist, the scene's accessors and the label
+the plans before this one replace: the simulation's items are plan 7's netlist, the scene's accessors and the label
 items are plan 9's document and label layer, a port's glyphs are plan 9's port painter, an IC's ports and files are plan
-4's definitions. For those the round asks whether the replacement pays the same cost, not whether the old code is still
+5's definitions. For those the round asks whether the replacement pays the same cost, not whether the old code is still
 there.
 
 ### 1.4 The prototype's other `perf` commits
@@ -109,10 +109,10 @@ They carry intents other plans hold, or the format the restart does not adopt, a
   listed in the grid cells its curve touches (`2a9244971`), the element owning its ports' orientation (`83a8fa634`),
   items kept in id order (`793e93239`), the circuit's bounds from the registry (`4b15787a5`), and pens and brushes from
   the theme (`9c80d4b47`, `fe05c3fdb`, `d8f582ee6`), which plan 9's painters take from the theme they are handed.
-- **Plan 6:** the dense dependency graph (`78c7e02e6`), the IC netlist compiled once per definition (`c58d195f8`), the
+- **Plan 7:** the dense dependency graph (`78c7e02e6`), the IC netlist compiled once per definition (`c58d195f8`), the
   simulation handed elements instead of every item (`ebd4b54ce`), and the one-byte status (part of `e3455886e`, whose
   inline wire lists and reserved port lists are plan 9's ports).
-- **Plan 4:** an IC's file or blob opened once per definition (`4765a2f81`) and its preview once per definition
+- **Plan 5:** an IC's file or blob opened once per definition (`4765a2f81`) and its preview once per definition
   (`d1706d323`).
 - **Plan 3:** names and tooltips on demand (`9445ff4d4`, `9c1690beb`), a footprint size instead of a sizing picture
   (`d6b9ce650`), and the mute state in the audio service (`1939ad679`).
@@ -219,14 +219,14 @@ user's choice between workable options).
   model from its intent, each optimisation measured first. Basis: measured in the spikes (a rubber band 158 ms and
   moving the clock about 70 ms in the model, whatever the renderer); the user's rulings of 2026-10-03/04 (the round)
   and 2026-10-04 (the prototype's work re-derived, not merged).
-- **MC.D2. Right after plan 9, before plan 10,** with a plan file and a ledger of its own: plan 10's mirror follows the
+- **MC.D2. Right after plan 9, before plan 14,** with a plan file and a ledger of its own: plan 14's mirror follows the
   model's events, so it is built on the model as the round leaves it. Basis: the user's choice of 2026-10-21, once the
   plans were set to run one at a time.
 - **MC.D3. No new file format:** the prototype's Rev102 records, and what works only on their keys, are not adopted;
   every file reads and saves as before. Basis: the user's ruling of 2026-10-20 that each addition to a document extends
   the current format, never replaces it.
 - **MC.D4. Wires keep their antialiasing on the CPU backend:** the prototype's wires without antialiasing are not
-  re-derived. Basis: plan 9 keeps `master`'s adaptive antialiasing on the CPU backend (P12.D6), and plan 10's GPU draws
+  re-derived. Basis: plan 9 keeps `master`'s adaptive antialiasing on the CPU backend (P12.D6), and plan 14's GPU draws
   wires with 4× multisampling (P14.D4), so the prototype's reason, the cost of antialiased wires on a large circuit, is
   answered by the GPU, not by a cruder picture.
 
@@ -236,8 +236,8 @@ user's choice between workable options).
   `master`'s `Scene`; plan 9's selection over grids and its listener may have removed them. The baseline answers
   before anything is optimised; a cost that is gone closes its step with the measurement.
 - **Whether an optimisation changes what the listener reports** (MC.11): coalescing a move's changes, for one, changes
-  the events plan 10's mirror reads, which plan 10's P14.19 asks about; any such change is settled with that question
-  before plan 10 starts, and the listener's coverage test stays green.
+  the events plan 14's mirror reads, which plan 14's P14.19 asks about; any such change is settled with that question
+  before plan 14 starts, and the listener's coverage test stays green.
 
 ## 7. Risks
 
@@ -247,11 +247,11 @@ user's choice between workable options).
 | A cache or a reduced drawing shows stale or different pixels | Keys that name everything they depend on; plan 1's wire-pixel goldens and the parity renders; pixel changes shown to the user |
 | A load optimisation changes a file's bytes | Plan 1's payload goldens; no format change (MC.D3) |
 | Measurements that do not compare | Instruction counts in the scoped modes with an isolated configuration (MC.1); settled, attached CPU profiles |
-| A change to the listener's events breaks plan 10's mirror before it exists | Settled with plan 10's P14.19 (MC.11) |
+| A change to the listener's events breaks plan 14's mirror before it exists | Settled with plan 14's P14.19 (MC.11) |
 
 ## 8. What other plans take from it
 
-- **Plan 10:** the model as the round leaves it, with the listener's events settled for its mirror (MC.11), and the
+- **Plan 14:** the model as the round leaves it, with the listener's events settled for its mirror (MC.11), and the
   probe's selection and move phases, which time the GPU canvas's edits too.
 
 ## 9. Evidence

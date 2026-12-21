@@ -1,4 +1,4 @@
-# Plan 4: ICs and the document format
+# Plan 5: ICs and the document format
 
 One definition per IC file or embedded blob, parsed once and shared by its instances through an interface the model
 declares; the IC preview rendered once per definition, on first hover; pin names derived from the circuit, in the
@@ -14,14 +14,14 @@ additions to what a document holds extend the current format; nothing replaces i
   selected IC as one step; its §2.20 to §2.24: a preview scaled before it is rounded and rendered only when shown, an
   IC's load taking its ports' keys from the load's record, an embedded IC that fails to load leaving no undo macro
   open).
-- **Lands before:** plan 5, whose reference simulator reads its definitions, then plan 6, whose netlist builder
+- **Lands before:** plan 6, whose reference simulator reads its definitions, then plan 7, whose netlist builder
   compiles each IC definition once.
 - **Branch and ledger:** `04-ics-and-format`, from `03-element-types` once plan 3 has landed, in slices (the plans'
   rules, §1 and §3).
   `LEDGER_04_ics_and_format.md` has a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing"; the
   format rule is the plans' rules' §2: older files read as before, a file the application writes reads back and saves
-  again byte for byte, and each extension is tested by reading files written before it. This file states plan 4's own
+  again byte for byte, and each extension is tested by reading files written before it. This file states plan 5's own
   rules. Its decisions are numbered P5.D1 on.
 
 ## 1. Where `master` stands
@@ -90,7 +90,7 @@ teaches a change to a component's ports or its reading:
   helper asserts, and regenerate every golden (about 40 SystemVerilog files change, up to level 9).
 - **An optional input whose default is its no-op state avoids the cascade:** an unconnected IC input reads that default
   in the simulation and in both exporters, so only the generator and the component's own test change; the embedders'
-  files still gain the unconnected port, so their goldens regenerate. Plan 5's rule that an unconnected IC input reads
+  files still gain the unconnected port, so their goldens regenerate. Plan 6's rule that an unconnected IC input reads
   the level of the input element it stands for keeps this working: the generator sets that element's level.
 - **The level-1 JK component is a master-slave 7476 on purpose:** its master is transparent while the clock is high and
   the slave takes the value on the falling edge, so Q changes at the end of the pulse. The D component is a 7474
@@ -100,7 +100,7 @@ teaches a change to a component's ports or its reading:
   (`always @(posedge clk or negedge prst or negedge clr)`); an active-high variant was tried on an earlier branch and
   abandoned.
 
-## 2. What plan 4 builds
+## 2. What plan 5 builds
 
 ### 2.1 The reload's undo, failing first
 
@@ -228,12 +228,12 @@ before, with the payload goldens of documents holding file-backed ICs changed by
 
 ### 2.7 When the instances lose their internal elements
 
-The instances' internal elements go when nothing reads them: plan 6's switch removes the simulation's use, and the
-exporters walk them until plan 8 moves the exporters to plan 6's netlist builder, so deleting them is plan 8's last
-step, plan 8 landing after plan 6. With them go the IC's own `save()` and `loadState()`: the definition reference
+The instances' internal elements go when nothing reads them: plan 7's switch removes the simulation's use, and the
+exporters walk them until plan 8 moves the exporters to plan 7's netlist builder, so deleting them is plan 8's last
+step, plan 8 landing after plan 7. With them go the IC's own `save()` and `loadState()`: the definition reference
 becomes a parameter read through the registry, and the definitions move into the document's registry. Tests that edit
 an instance's internals (a label or blob reload inside an inline IC, moving an internal element) are rewritten then,
-and IC tests read the designed circuit from the definition. Plan 4 leaves the reference and the IC's serialization as
+and IC tests read the designed circuit from the definition. Plan 5 leaves the reference and the IC's serialization as
 they are and states this hand-over in its ledger (P5.11).
 
 Most of an IC-heavy circuit's load is these elements: on the IC-heavy fixture, building each instance's own about 1.2 G
@@ -245,9 +245,9 @@ plan 9's, which lands after this plan.
 
 ### 2.8 How an IC's boundary reads
 
-Plan 5 decides it: an unconnected IC input reads the level of the input element it stands for, and a clock pin, which
+Plan 6 decides it: an unconnected IC input reads the level of the input element it stands for, and a clock pin, which
 is required, reads Unknown. On the branch that removed the loader's copies of the live status and changed ten scene
-goldens (a connected clock pin's default from Error to Unknown). Plan 4's definitions keep the input elements' levels
+goldens (a connected clock pin's default from Error to Unknown). Plan 5's definitions keep the input elements' levels
 that rule reads.
 
 ### 2.9 An IC's pin order saved, and every element snapped on load
@@ -300,8 +300,8 @@ user's choice between workable options).
   2026-10-04 (the shared definition) and 2026-10-21 (the key by bytes, over the branch's path, time and size, whose
   blind spots it removes; its cost measured first, P5.10) and of 2026-10-31 (the cache bounded by use and memory: "why
   have the process-wide cache be sized at 64? ... shouldnt we use some other metric to determine its size?") and
-  of 2026-10-31 again (it stays in plan 4, not plan 3's P3.9j, once measured to save about 4% as designed: "given the
-  work is much larger should we leave all of that to plan 4?").
+  of 2026-10-31 again (it stays in plan 5, not plan 3's P3.9j, once measured to save about 4% as designed: "given the
+  work is much larger should we leave all of that to plan 5?").
 - **P5.D2. The undo of a file change's reload restores the old definition, and the document keeps a copy,** with the
   file's hash, in its own metadata entry outside the blob registry, with the files its definitions nest, the IC keeping its link; the four cases on open of §2.6. It extends the
   current format. Basis: probed once on the branch and read on `master`, not run there, so P5.1 reproduces it on
@@ -309,7 +309,7 @@ user's choice between workable options).
 - **P5.D3. Pin names in one rule, the pins' form**, for the pins and the file header, in file order; no pin name saved
   in the interface language. Basis: tested on the branch; the user chose the pins' form there, and accepted the fix as
   this plan's with the restart's write-up, 2026-10-21.
-- **P5.D4. ICs and the document format are a plan of their own, landing before plan 6**, every addition an extension
+- **P5.D4. ICs and the document format are a plan of their own, landing before plan 7**, every addition an extension
   of the current format, never a new one (the earlier prototype's new format is not adopted). Basis: the user's
   rulings of 2026-10-20 (each addition to a document an extension) and 2026-10-21 (this plan, and the format rule
   stated once for every plan).
@@ -323,8 +323,8 @@ user's choice between workable options).
 - **The reload's undo on `master`** (P5.8): probed once on the branch, read on `master`; P5.1 runs it there, and the
   plan's design rests on what it shows.
 - **Whether an IC's first reload in a scene always brings another definition** (P5.9), as a test comment on the
-  branch assumed; that test's assertions did not rest on it. Checked where plans 4 and 6 meet: here by counting
-  definitions across a first reload, and in plan 6 for its node ranges.
+  branch assumed; that test's assertions did not rest on it. Checked where plans 5 and 7 meet: here by counting
+  definitions across a first reload, and in plan 7 for its node ranges.
 - **The cost of keying a file's definition by its bytes** (P5.10): a compare per instance inside a scene, and a read
   per instance outside one, measured on the IC-heavy fixture's load before the key lands (§2.2).
 
@@ -338,10 +338,10 @@ user's choice between workable options).
 | Keying by bytes slows a load of many instances | Measured on the IC-heavy fixture first (P5.10); the metadata key, with its blind spots stated, if the profile shows it |
 | A restored definition is lost by a save | The document's copy (§2.6), tested through a save and a reopen |
 
-## 7. What other plans take from plan 4
+## 7. What other plans take from plan 5
 
-- **Plan 5:** the definitions its reference simulator reads; the boundary rule of §2.8 is its own.
-- **Plan 6:** the shared definitions, which its netlist builder compiles once each into node ranges, so no IC reaches
+- **Plan 6:** the definitions its reference simulator reads; the boundary rule of §2.8 is its own.
+- **Plan 7:** the shared definitions, which its netlist builder compiles once each into node ranges, so no IC reaches
   the scene's simulation; and the check of P5.9.
 - **Plan 8:** the definitions its exporters read through the netlist builder; the hand-over of §2.7, its last step.
 - **Plan 9:** the preview's renderer, which moves to the application; the registry's reach into the scene and the
@@ -357,4 +357,4 @@ user's choice between workable options).
 | The reload's undo and the document's copy | never built; the probe was a scratch test of 2026-10-16 |
 
 The earlier `perf/load-hotspots` prototype holds the shared definition's first form (`ICNetlist` on its tick engine is
-plan 6's intent, not this plan's).
+plan 7's intent, not this plan's).

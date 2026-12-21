@@ -1,7 +1,7 @@
 # The Qt 6.8 floor
 
 The project's minimum Qt goes from 6.2 to 6.8, for every build, in one small commit of its own. `QRhiWidget`,
-which plan 10's GPU canvas draws in, first appeared in Qt 6.7, and the user kept one floor for the whole project rather
+which plan 14's GPU canvas draws in, first appeared in Qt 6.7, and the user kept one floor for the whole project rather
 than one for GPU builds only; the floor is 6.8, not 6.7, since no maintained distribution ships 6.7, Qt's support for
 6.7 has ended, and 6.8 is a long-term-support release that CI already builds as its oldest Qt. The commit raises
 the number CMake asks for, removes the code that exists only for Qt older than 6.8, says 6.8 in every document that
@@ -11,7 +11,7 @@ names a minimum, and makes the documented way to install Qt on an older distribu
 - **Depends on:** plan 2, landed, since the plans run one at a time, in their order (the plans' rules, §1); and plan
   1's translatable-strings target (plan 1's §3.13), whose Qt 6.7 condition this commit removes.
 - **Lands before:** the Qt ceiling's plan, the exception boundaries' plan, then plan 3. The order is 1, 2, this
-  floor, the ceiling, the exception boundaries, 3 to 9, the model-cost round, then 10; plan 10 needs the floor for
+  floor, the ceiling, the exception boundaries, 3 to 12, the model-cost round (13), then 14; plan 14 needs the floor for
   `QRhiWidget`.
 - **Branch and ledger:** `02a-qt-floor`, from `02-master-fixes` once plan 2 has landed; one slice of one commit (§4).
   `LEDGER_02a_qt_floor.md` has a row for every step, check and open question below.
@@ -286,7 +286,7 @@ user's choice between workable options).
 - **QF.D6. aqtinstall first, a distribution's packages the fallback.** The documents install Qt 6.9.3 with aqtinstall
   on Linux and macOS, and with Qt's online installer on Windows: the Qt CI tests and the releases bundle, the same
   whatever the OS release, its module names stable where distributions rename and split packages, and the private
-  headers plan 10 needs included. A distribution's packages stay as the fallback, and CI keeps building on them,
+  headers plan 14 needs included. A distribution's packages stay as the fallback, and CI keeps building on them,
   since packagers build with them. Basis: the user's ruling of 2026-10-28 ("aqt first", weighed against aqt only and
   the distribution packages first).
 - **QF.D7. The floor and the ceiling are separate plans.** This plan sets the oldest Qt the project accepts; which Qt
@@ -311,9 +311,9 @@ user's choice between workable options).
 
 - **The exception boundaries and plans 3 to 10:** a floor CI already tests, so no plan meets a Qt older than 6.8:
   the blur filters render alike on every supported Qt, and plan 3's body goldens need no masks for an older one.
-- **Plan 10:** `QRhiWidget` on every build. `QRhi` is used through `Qt::GuiPrivate` and `<rhi/qrhi.h>`; its private
+- **Plan 14:** `QRhiWidget` on every build. `QRhi` is used through `Qt::GuiPrivate` and `<rhi/qrhi.h>`; its private
   headers come in `qt6-base-private-dev` (Debian, Ubuntu) and `qt6-qtbase-private-devel` (Fedora), and aqt and Arch's
-  `qt6-base` include them, so the apt lines that gain the private headers are plan 10's change, when it first uses
+  `qt6-base` include them, so the apt lines that gain the private headers are plan 14's change, when it first uses
   them.
 
 ## 9. Evidence

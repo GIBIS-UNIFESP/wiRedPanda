@@ -9,7 +9,7 @@ fix scheduled, so the plan first takes the drag's picture out of the compositor'
 - **Depends on:** the Qt 6.8 floor's plan, landed, since the plans run one at a time, in their order (the plans'
   rules, §1). The floor sets the oldest Qt the project accepts; this plan the Qt it uses (QC.D1).
 - **Lands before:** the exception boundaries' plan, then plan 3. The order is 1, 2, the floor, this ceiling, the
-  exception boundaries, 3 to 9, the model-cost round, then 10.
+  exception boundaries, 3 to 12, the model-cost round (13), then 14.
 - **Branch and ledger:** `02b-qt-ceiling`, from `02a-qt-floor` once the floor has landed. `LEDGER_02b_qt_ceiling.md` has
   a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing". This
@@ -142,7 +142,7 @@ golden it changes, the claims of §1.3's comments read again on 6.12, and the ar
 
 ## 8. What other plans take from it
 
-The exception boundaries' plan and plans 3 to 10 build on Qt 6.12; plan 10's `QRhiWidget` gets the LTS release.
+The exception boundaries' plan and plans 3 to 10 build on Qt 6.12; plan 14's `QRhiWidget` gets the LTS release.
 
 ## 9. Evidence
 

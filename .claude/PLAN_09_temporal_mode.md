@@ -1,15 +1,15 @@
-# Plan 7: temporal mode in the application
+# Plan 9: temporal mode in the application
 
-Plan 6's core and runner run temporal mode; this plan offers it. It adds the main window's mode and speed selectors
+Plan 7's core and runner run temporal mode; this plan offers it. It adds the main window's mode and speed selectors
 for the current tab with a simulated-time readout; the propagation delay as a parameter of each element, with its file
 key, its editor field and its MCP property; BeWavedDolphin's temporal sweeps, in nanoseconds per column; MCP's mode,
 speed, waveform resolution and input changes that settle; and the temporal examples with their generators. The
 Arduino export's note on the delays it drops in temporal mode is plan 8's, among its exporter notes, since plan 8
-lands after this plan. Temporal mode is offered only once plan 5's exact oracle with delays agrees with the reference.
+lands after this plan. Temporal mode is offered only once plan 6's exact oracle with delays agrees with the reference.
 
 - **Depends on:** plans 1 to 6, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
-  plans run one at a time, in their order (the plans' rules, §1): plan 6 (the core's temporal mode; the runner's mode,
-  speed and simulated time per tab; the settle; the sweep guard; each logic type's delay in its descriptor); plan 5 (its
+  plans run one at a time, in their order (the plans' rules, §1): plan 7 (the core's temporal mode; the runner's mode,
+  speed and simulated time per tab; the settle; the sweep guard; each logic type's delay in its descriptor); plan 6 (its
   exact oracle with delays, P6.13, agreeing with the reference, and the covering rule in the spec and the reference,
   P6.25a); plan 3 (the parameter schema and store, the property command on the schema, the editor's fields from the
   schema); plan 2's fixes this plan's code builds on (one undo entry per edit, a morph's lossless undo, MCP validating
@@ -18,13 +18,13 @@ lands after this plan. Temporal mode is offered only once plan 5's exact oracle 
   (§2.33)).
 - **Lands before:** plan 8, whose temporal SystemVerilog export reads each element's delay from the netlist, and whose
   exporter notes include the Arduino export's note on the delays it drops in a temporal tab. No release comes between
-  plan 6's switch and plan 8's landing (plan 6's P7.32), so none offers temporal mode without that note.
-- **Branch and ledger:** `07-temporal-mode`, from `06-core` once plan 6 has landed, in slices (the plans' rules, §1
+  plan 7's switch and plan 8's landing (plan 7's P7.32), so none offers temporal mode without that note.
+- **Branch and ledger:** `07-temporal-mode`, from `06-core` once plan 7 has landed, in slices (the plans' rules, §1
   and §3).
   `LEDGER_07_temporal_mode.md` has a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing", the
-  format's among them: the document format is extended, never broken. This file states plan 7's own: temporal mode
-  follows plan 5's spec, which this plan never changes; every control that sets the delay, the mode, the speed or a
+  format's among them: the document format is extended, never broken. This file states plan 9's own: temporal mode
+  follows plan 6's spec, which this plan never changes; every control that sets the delay, the mode, the speed or a
   sweep's resolution goes through one rule, stated once. Its decisions are numbered P9.D1 on.
 
 ## 1. Where `master` stands
@@ -81,11 +81,11 @@ Its review read every touched file and measured every behavioural claim. For thi
 - the readout's timer ran for the whole session;
 - the MCP client's text and the examples' descriptions were stale or wrong.
 
-## 2. What plan 7 builds
+## 2. What plan 9 builds
 
 ### 2.1 Offered once its oracle agrees
 
-The selectors land only after plan 5's exact oracle with delays agrees with the reference on its temporal and delayed
+The selectors land only after plan 6's exact oracle with delays agrees with the reference on its temporal and delayed
 draws (P6.13), and the covering rule is in the spec and the reference (P6.25a; P6.25 decided it), and after the temporal
 rules' corner-case review (P9.17). Until then the core's temporal mode is
 reachable only from tests.
@@ -93,9 +93,9 @@ reachable only from tests.
 ### 2.2 The delay parameter
 
 An int parameter in nanoseconds, common to the 16 logic types, in plan 3's schema: its default the type's delay from
-plan 6's descriptor (Not 5; Nand and Nor 8; And, Or and the truth table 10; Xor, Xnor, Mux and Demux 12; latches 15;
+plan 7's descriptor (Not 5; Nand and Nor 8; And, Or and the truth table 10; Xor, Xnor, Mux and Demux 12; latches 15;
 flip-flops 20), its range [0, 1,000,000], its accept rule clamping; every other type refuses it. Its file key,
-`propagationDelay`, a common parameter that plan 7 adds to plan 3's ParamSpec (which has no such kind: gpu-canvas's
+`propagationDelay`, a common parameter that plan 9 adds to plan 3's ParamSpec (which has no such kind: gpu-canvas's
 ParamSpec::common was not recreated), is written in the element's common map only where the value differs from the type's default, in
 undo snapshots too, and read as the default where absent, so files and snapshots of elements at their default keep
 their bytes and a file written before this plan reads as before; undoing the first delay edit restores the default. A test reads 4.1 to 4.x files with gates and flip-flops, which write no
@@ -104,7 +104,7 @@ key on a delay-free type is ignored and not saved again; a file's out-of-range i
 a morph carries a delay set off its default, while one at its default takes the new type's, and its undo restores it.
 The schema's setter is the only writer, which the editor, MCP, files and morphs all go through; the netlist reads each
 node's delay from its element, and a delay change, which plan 3's change funnel reports as a parameter change, leaves
-the netlist to be rebuilt at the next update, keeping state by plan 6's rebuild rule. The reference simulator and the lockstep read each element's delay from the same
+the netlist to be rebuilt at the next update, keeping state by plan 7's rebuild rule. The reference simulator and the lockstep read each element's delay from the same
 place, and a lockstep run of a circuit with delays off their defaults (a static hazard) checks it. On
 `gpu-canvas` this parameter was built and tested, not offered (`3d7d5a621`: files and snapshots at the default kept
 their bytes, 10 of 10 mutants caught).
@@ -123,7 +123,7 @@ refresh after an update command did not rebuild).
 
 ### 2.4 The mode and speed selectors
 
-- **The selectors show the current tab's** mode and speed, which the runner holds per tab (plan 6); switching tabs
+- **The selectors show the current tab's** mode and speed, which the runner holds per tab (plan 7); switching tabs
   shows the new tab's. A mode switch keeps every value, Unknown included, and seeds nothing; a ring that functional
   mode settled at Unknown stays there in temporal mode, which is why the ring example has an enable (§2.7). A speed
   change keeps the simulated time elapsed.
@@ -147,7 +147,7 @@ temporal mode each column advances a number of nanoseconds of simulated time, so
 
 - every value from 1 to 1,000,000 is shown as it is, a value off the presets included; the default and the bound live
   in one place, which the dialog, MCP's handler and schema and the Python client read;
-- every sweep, the text export's and MCP's included, runs through the runner's sweep inside plan 6's guard, so the live
+- every sweep, the text export's and MCP's included, runs through the runner's sweep inside plan 7's guard, so the live
   run's in-flight state and its time survive it, and the sweep cannot write into the live circuit;
 - choosing temporal mode says that a pulse shorter than a gate's delay is absorbed, so an input toggling every column
   can leave the outputs flat;
@@ -194,7 +194,7 @@ delays, and nothing trips or oscillates unless it is meant to: under the branch'
 whose inner flip-flop turned the functional glitch of a Not's start value into a loop under a 5 ns delay, which
 power-on Unknown removed.
 
-The three examples gain plan 1's saved-payload, scene and stacking goldens, named by this cause, and join plan 5's walks of
+The three examples gain plan 1's saved-payload, scene and stacking goldens, named by this cause, and join plan 6's walks of
 the shipped examples, with the ring oscillator named as meant to oscillate (temporal) or read Unknown (functional) wherever
 those walks check trips and budgets.
 
@@ -231,7 +231,7 @@ on a selection, the three examples, and the readout across tabs.
 | P9.1 | The delay parameter: schema, file key, snapshots, morphs, one setter; the netlist reads it (§2.2) | 1 |
 | P9.2 | The delay in the property editor (§2.3) | 1 |
 | P9.3 | MCP's delay property and the Python client's models (§2.6) | 1 |
-| P9.4 | The gate: plan 5's exact oracle with delays agrees (P6.13), its covering rule is in the spec and the reference (P6.25a), and P9.17 has closed (§2.1) | 2 |
+| P9.4 | The gate: plan 6's exact oracle with delays agrees (P6.13), its covering rule is in the spec and the reference (P6.25a), and P9.17 has closed (§2.1) | 2 |
 | P9.5 | The mode and speed selectors and the readout (§2.4) | 2 |
 | P9.6 | MCP's mode, speed and simulated time (§2.6) | 2 |
 | P9.7 | `set_input_value` through the settle, its response declared (§2.6) | 2 |
@@ -241,7 +241,7 @@ on a selection, the three examples, and the readout across tabs.
 | P9.11 | Every example run in temporal mode, nothing tripping or oscillating unless meant to (§2.7) | 4 |
 | P9.12 | The developer guide, `CLAUDE.md` (the sentence P7.27 leaves, and the zero-delay statements of §2.8), the READMEs and the MCP text (§2.6, §2.8) | 5 |
 | P9.13 | The manual pass (§2.9) | 5 |
-| P9.17 | The corner-case review of the temporal rules (§2.10 to §2.12's temporal parts), as plan 5's §3.5 did the functional ones, each case a test or a spec amendment (§2.1, §6) | 2 |
+| P9.17 | The corner-case review of the temporal rules (§2.10 to §2.12's temporal parts), as plan 6's §3.5 did the functional ones, each case a test or a spec amendment (§2.1, §6) | 2 |
 
 The checks and open questions of §6 are rows too (P9.14 to P9.16).
 
@@ -257,7 +257,7 @@ user's choice between workable options).
   included, and seeds nothing. Basis: measured on `temporal-engine` (a mode switch reset the circuit, and so did
   visiting another tab afterwards); the user's ruling of 2026-10-16.
 - **P9.D3. The delay becomes each element's parameter here, where it is first offered:** its file key, editor field
-  and MCP property, on the type's delay plan 6 gives. Basis: the user's ruling of 2026-10-21 (the delay arrives where
+  and MCP property, on the type's delay plan 7 gives. Basis: the user's ruling of 2026-10-21 (the delay arrives where
   it is first used); `master` has none, and plan 3 preserves behaviour.
 - **P9.D4. The delay's file key is written only where it differs from the type's default,** read as the default where
   absent. Basis: the format rule (the user's ruling of 2026-10-20, each addition to a document an extension); tested
@@ -267,7 +267,7 @@ user's choice between workable options).
   millisecond, a gate's delay lasts 5 ms (Not) to 20 ms (a flip-flop) against a 16.7 ms frame, so a short chain changes
   within one or two frames and no single gate is seen switching. At 1 ns per 10 ms a Not's delay spans three frames and a flip-flop's
   twelve, so a chain visibly steps; at 1 ns per 100 ms a Not spans thirty, slow enough to follow one gate at a time.
-  Basis: read (the arithmetic, from the delays of plan 6's §2.2 and the display rate); the user's ruling of 2026-10-21.
+  Basis: read (the arithmetic, from the delays of plan 7's §2.2 and the display rate); the user's ruling of 2026-10-21.
 
 ## 6. Claims to check and open questions
 
@@ -286,20 +286,20 @@ user's choice between workable options).
 | Risk | Mitigation |
 |---|---|
 | Unknown where independent changes race: a waveform column changing a clock and its data, an MCP batch, a function hazard into a latch | Certain; the release notes and the developer guide say why |
-| Unknown, now common at power-on, reaches every place a status is read as a level | Plan 6 decides the places; this plan's new readers (the settle's report, the temporal columns) read the `Status` and are tested with a non-level |
+| Unknown, now common at power-on, reaches every place a status is read as a level | Plan 7 decides the places; this plan's new readers (the settle's report, the temporal columns) read the `Status` and are tested with a non-level |
 | A user's free-running ring never leaves Unknown | The ring example saved with its enable off, and its description says why |
 | A temporal sweep's inputs toggling every column leave the outputs flat | The dialog says so when temporal mode is chosen; tests hold inputs for several columns |
 | Temporal mode offered before its oracle agrees | The selectors wait on P9.4 |
 | A rule restated in several places drifts: the delay's bound, the resolution's default | One place each, read by the editor, BeWavedDolphin, MCP and the client (P9.14) |
 
-## 8. What other plans take from plan 7
+## 8. What other plans take from plan 9
 
 - **Plan 8:** each element's delay, through the netlist, for the temporal SystemVerilog export and for the Arduino
   export's note on the delays it drops, which plan 8 writes among its exporter notes.
 - **Plan 9:** the selectors and the readout, in the application's layer, and BeWavedDolphin's controls, which its
   editor split leaves where they are.
-- **Plan 5:** its exact oracle with delays, whose agreement this plan waits on; and each element's own delay, which the
-  reference reads for its lockstep (plan 7's P9.1).
+- **Plan 6:** its exact oracle with delays, whose agreement this plan waits on; and each element's own delay, which the
+  reference reads for its lockstep (plan 9's P9.1).
 
 ## 9. The branches' work, as evidence
 
