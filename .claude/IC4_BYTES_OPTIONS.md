@@ -122,3 +122,34 @@ instances of one file. If the 1 MB is not worth any change, leaving IC-4 as it i
 1. How a nested IC is constructed, and whether it goes through `IC::loadFile`. Check before implementing (a).
 2. Whether the definition's cache key can hold the read buffer without changing its charge, or whether (a) should read
    through the file cache only.
+
+## Worst case: many copies of one IC (measured)
+
+Measured with a temporary probe (reverted) that places copies of `level9_cpu_16bit_risc.panda` into the scene the way the
+palette does: loaded from the file first, then added. The base circuit is `perf_ic_4gate.panda`.
+
+| Copies | Load, heap in use | Clipboard payload |
+|---|---|---|
+| 10 | 827,695,104 B (about 83 MB each) | 786,979 B (about 79 KB each) |
+| 100 | 8,262,314,512 B (about 83 MB each) | 7,810,759 B |
+| 1,000 | not run: stopped, the run would need about 80 GB | not run |
+
+With the recording off (10 copies): load 823,322,096 B, clipboard 86,189 B.
+
+What this says:
+
+- **The per-instance internal circuit dominates.** Each copy holds about 83 MB, most of it the instance's own internal
+  elements (the CPU circuit's 114 elements and their nested ICs), not the recorded bytes. The recording is about
+  4.4 MB of the 828 MB for 10 copies (0.5%), so (a) cannot change the worst case much.
+- **The clipboard is mostly carried files.** For 10 copies, 701 KB of the 787 KB payload is the files: about 70 KB per copy.
+  Without them the payload is 86 KB. This is the cost of the EB.22 decision (paste keeps the carried files): a 1,000-copy
+  copy would carry about 70 MB, where (b) would carry about one file set plus references.
+- **The undo snapshot was not isolated.** The heap falls on delete, because the deleted instances are freed, so the
+  retained cost of the undo entry is not measured here. The snapshot carries the same per-IC files as the clipboard,
+  so it is likely of the same order, about 70 KB per copy. This needs a separate measurement.
+
+Open questions for the worst case:
+
+1. Whether the per-instance internal circuit (about 83 MB for the CPU IC) is intended. It is outside IC-4: the shared
+   definition shares the parsed bytes, not the instances' internal elements.
+2. Whether the clipboard should carry files at all (EB.22), or only once per payload (option (b)).
