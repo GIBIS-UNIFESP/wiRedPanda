@@ -1,6 +1,6 @@
 # Ledger: plan 14, GPU canvas
 
-Tracks the items of `.claude/PLAN_10_gpu_canvas.md`. The plan says what and why; this file says where each item
+Tracks the items of `.claude/PLAN_14_gpu_canvas.md`. The plan says what and why; this file says where each item
 stands.
 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
@@ -8,7 +8,7 @@ sub-ID of the item it belongs to (`P14.7a`, `P14.7b`, ...) and a line in the log
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
 every commit of the item. Every status change gets a dated line in the log.
 
-**Branch:** `10-gpu-canvas`, from `09a-model-cost` once the model-cost round has landed; not created yet.
+**Branch:** `14-gpu-canvas`, from `13-model-cost` once the model-cost round has landed; not created yet.
 
 **Open decisions:** none yet; P14.22 (what fast mode does on the GPU) is settled once P14.17 has measured the budgets,
 and P14.25 needs the user before Automatic picks the GPU.
@@ -27,7 +27,7 @@ Each row's notes say how its check is shown to fail; "as in a spike" marks a bre
 | P14.8 | Ports (§2.5) | todo | | Parity renders. Shown to fail: the port's glyph drawn in the wrong colour; the GPU frame from the CPU backend (the source check) |
 | P14.9 | Elements: quads, sprite atlases per zoom level, the budgeted re-render, eviction, every picture-key class, memory (§2.6) | todo | | Parity renders; shown to fail: a sprite kept after a change its key misses |
 | P14.10 | Labels: shaping, the glyph atlas, right-to-left and CJK (§2.7) | todo | | Parity renders. Shown to fail: a label drawn with the atlas's first glyph; the right-to-left label mirrored; the GPU frame from the CPU backend |
-| P14.11 | The background shader and the overlays in the shared draw order (§2.8) | todo | | Parity renders. Shown to fail: the overlays drawn before the wires; plan 9's drag ghost left out of the overlay order (plan 9's P11.1, §2.10) |
+| P14.11 | The background shader and the overlays in the shared draw order (§2.8) | todo | | Parity renders. Shown to fail: the overlays drawn before the wires; plan 11's drag ghost left out of the overlay order (plan 11's P11.1, §2.1) |
 | P14.12 | Automatic picks the GPU, every layer passing its parity renders (§2.10) | todo | | After P14.25 |
 | P14.13 | Device loss, pipeline and shader failure, the Sentry tags (§2.9, §2.10) | todo | | Shown to fail: after a fallback to the CPU backend, the minimap's view rectangle stops following a resized window |
 | P14.14 | The GPU target's include rules enforced (§2.1) | todo | | Shown to fail: a `QRhi` header included outside the GPU target |
@@ -35,7 +35,7 @@ Each row's notes say how its check is shown to fail; "as in a spike" marks a bre
 | P14.16 | The manual pass (§2.15) | todo | | |
 | P14.17 | The budgets on real hardware, Linux and Windows (§6) | todo | | Pan, zoom and recolour under 3 ms of CPU; a drag frame under 6 ms; the 8,000-element circuit's first frame under 100 ms |
 | P14.18 | The macOS speed (§6) | todo | | Unmeasured: no machine |
-| P14.19 | Whether plan 9's listener is enough for the mirror (§6) | todo | | Settled by plan 9's P10.17 and, for an optimisation that changes the listener's events, the model-cost round's MC.11, both before this plan starts; P14.6's coverage test confirms it |
+| P14.19 | Whether plan 10's listener is enough for the mirror (§6) | todo | | Settled by plan 10's P10.17 and, for an optimisation that changes the listener's events, the model-cost round's MC.11, both before this plan starts; P14.6's coverage test confirms it |
 | P14.20 | The host across tab switches (§6) | todo | | Settled by P14.3 |
 | P14.21 | The long-wire threshold (§6) | todo | | From the parity renders |
 | P14.22 | What fast mode does on the GPU (§6) | todo | | After P14.17 |
@@ -51,3 +51,9 @@ Each row's notes say how its check is shown to fail; "as in a spike" marks a bre
 - 2026-10-28: P14.D1's basis states the comparison with Qt Quick, which cost the same per frame and lost on its
   hosts, its software fallback and its runtime libraries; kept at the user's ruling ("lets keep it"). No row
   changes.
+- 2026-12-21: the stack split by concern, at the user's approval: this plan, plan 10 before, is plan 14, from
+  `13-model-cost`; its references to the editor plan name plans 10 (the model, the listener, the layers), 11 (the
+  overlay state) or 12 (the view, the painters, the sprite key). Every ID in this file renumbered by the rules' §5.
+  Documentation only.
+- 2026-12-21: the stack's validation. §1.4 and §3 name the ceiling's Qt as 6.12.1 (plan 2b's QC.9), and §1.4 places
+  the floor's plan outside the numbered plans, not "the ten". Documentation only.

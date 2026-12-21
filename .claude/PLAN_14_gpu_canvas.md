@@ -1,7 +1,7 @@
 # Plan 14: GPU canvas
 
-On `master` the canvas is a `QGraphicsView` painted by Qt's raster engine on the CPU, and plan 9 replaces it with a view
-whose viewport is a rendering backend's widget and a CPU backend that draws what `master` draws. This plan adds the
+On `master` the canvas is a `QGraphicsView` painted by Qt's raster engine on the CPU, and plan 12 replaces it with a
+view whose viewport is a rendering backend's widget and a CPU backend that draws what `master` draws. This plan adds the
 second backend: a renderer on `QRhi`, hosted by a `QRhiWidget` as the view's viewport, drawing the circuit with
 instanced draws from a mirror of the document (one instance buffer per layer with stable slots, an edit uploading
 only its dirty ranges), wires as strips whose curve the vertex shader rebuilds, status colours from a style table,
@@ -12,19 +12,20 @@ with an environment override chooses the backend; Automatic, the default everywh
 probe finds a hardware adapter. CI checks the mirror on `QRhi`'s Null backend in every job and compares parity renders
 with the CPU backend on Mesa and on Metal.
 
-- **Depends on:** plans 1 to 9, the Qt floor's, the Qt ceiling's and the exception boundaries' plans and the model-cost
-  round, landed, since the plans run one at a time, in their order (the plans' rules, §1): plan 9 (the render target and
-  the `RenderBackend` interface, the view whose viewport is the backend's widget and its `viewportReplaced`, the overlay
-  state as data, the document listener, the sprite key and cache with the rule for fractional pixel ratios, the ports
-  holding their slots in the core, and the CPU backend as the fallback and the parity reference); the model-cost round
-  (the model as it leaves it, with the listener's events settled for the mirror, MC.11, and the probe's selection and
-  move phases); plan 7 (the interface through which the renderers read the core's status arrays, P7.D1, and the runner's
-  changed slots); the Qt floor's plan, since `QRhiWidget` first appeared in Qt 6.7; plan 3 (the appearance key and the
-  presenters its sprites draw from); plan 1 (the wire-pixel goldens, the CPU reference its parity renders build on, and
-  the probe that times a load and its first frames).
+- **Depends on:** plans 1 to 13, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since
+  the plans run one at a time, in their order (the plans' rules, §1): plan 12 (the render target and the
+  `RenderBackend` interface, the view whose viewport is the backend's widget and its `viewportReplaced`, the sprite key
+  and cache with the rule for fractional pixel ratios, the ports holding their slots in the core, and the CPU backend as
+  the fallback and the parity reference); plan 11 (the overlay state as data); plan 10 (the document listener, the
+  layers and their include check); plan 13, the model-cost round (the model as it leaves it, with the listener's events
+  settled for the mirror, MC.11, and the probe's selection and move phases); plan 7 (the interface through which the
+  renderers read the core's status arrays, P7.D1, and the runner's changed slots); the Qt floor's plan, since
+  `QRhiWidget` first appeared in Qt 6.7; plan 4 (the appearance key and the presenters its sprites draw from); plan 1
+  (the wire-pixel goldens, the CPU reference its parity renders build on, and the probe that times a load and its
+  first frames).
 - **Lands before:** nothing; it is the last in the order.
-- **Branch and ledger:** `10-gpu-canvas`, from `09a-model-cost` once the model-cost round has landed, in slices (the
-  plans' rules, §1 and §3). `LEDGER_10_gpu_canvas.md` has a row for every step, check and open question below.
+- **Branch and ledger:** `14-gpu-canvas`, from `13-model-cost` once the model-cost round has landed, in slices (the
+  plans' rules, §1 and §3). `LEDGER_14_gpu_canvas.md` has a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing". This
   file states plan 14's own: all `QRhi` use stays in the GPU target, so a source change in a later Qt minor release is
   fixed in one place; the mirror changes only from the model's change notifications, and no per-frame pass walks every
@@ -136,12 +137,13 @@ capture, never by frame rate.
 
 `master` asks CMake for Qt 6.2 (6.9 for WebAssembly); its build matrix runs 6.8.3 and 6.9.3 (macOS 15 on 6.8.3, macOS
 26 on 6.9.3) and releases on 6.9.3. On the branch this plan starts from, after plan 2b, the matrix is the floor (6.8.3)
-and the ceiling (6.12.0, macOS 26), and the release is on 6.12.0; the Debian i386 job builds against the distribution's Qt. `QRhi` is public since
+and the ceiling (6.12.1, macOS 26), and the release is on 6.12.1; the Debian i386 job builds against the
+distribution's Qt. `QRhi` is public since
 Qt 6.6 with limited compatibility guarantees (no source or binary promise; breaks kept minimal, in minor releases only),
 used by linking `Qt::GuiPrivate` and including `<rhi/qrhi.h>`; `QRhiWidget` exists since 6.7. The private headers come
 in `qt6-base-private-dev` (Debian, Ubuntu) and `qt6-qtbase-private-devel` (Fedora); aqt and Arch's `qt6-base` include
 them. The release's AppImage already bundles the xcb GL integrations and the Wayland graphics integration, and
-`windeployqt` deploys the Direct3D compiler. The Qt floor's plan, outside the ten plans, raises the minimum to
+`windeployqt` deploys the Direct3D compiler. The Qt floor's plan, outside the numbered plans, raises the minimum to
 6.8 right after plan 2, the oldest Qt CI already builds; this plan starts on that floor.
 
 GitHub closed the request for GPU access on its hosted runners as impossible by their design
@@ -166,10 +168,10 @@ clipping to shapes other than rectangles, and filter effects. It was noted and n
 
 `GpuRenderer` works on a `QRhi`, a render target and a command buffer it is given, and knows no widget;
 `GpuCanvasWidget`, a `QRhiWidget`, hosts it as the view's viewport (`initialize`, `render`, `releaseResources`), and
-tests drive the same renderer on an offscreen `QRhi`. Both live in the GPU target (`render_gpu`, between plan 9's
-render and canvas layers), which holds all `QRhi` use and has its own layer rule in plan 9's include check. The view
-hands the viewport's paint and resize events to the widget (plan 9 gives the view that path), and a backend switch
-replaces the viewport through plan 9's `viewportReplaced`.
+tests drive the same renderer on an offscreen `QRhi`. Both live in the GPU target (`render_gpu`, between plan 10's
+render and canvas layers), which holds all `QRhi` use and has its own layer rule in plan 10's include check. The view
+hands the viewport's paint and resize events to the widget (plan 12 gives the view that path), and a backend switch
+replaces the viewport through plan 12's `viewportReplaced`.
 
 The host's first step checks real input on it: the mouse, palette drag and drop, cursors, tooltips, the overlays above
 it (tours, exercises, the floating minimap, the inline editor), and high DPI. It also settles two questions no spike
@@ -179,7 +181,7 @@ texture widget on a tab switch recreates the native window (P14.20).
 ### 2.2 The mirror
 
 Plain C++, testable without a GPU: one instance buffer per layer with stable slots (a free list and a high-water mark);
-an edit rewrites its records and uploads the dirty byte ranges, with no chunking. The mirror changes only from plan 9's
+an edit rewrites its records and uploads the dirty byte ranges, with no chunking. The mirror changes only from plan 10's
 document listener (an element or wire added or removed, a wire moved from its ends, a port moved, a label changed, the
 theme changed, a bulk scope) and from the status publications (§2.4); no frame walks every element, port or wire. A
 bulk scope's changes reach the mirror once, at its end. The mirror's dirty marking has a test per kind of change, and a
@@ -189,17 +191,17 @@ scratch.
 ### 2.3 Wires
 
 A static strip of 33 samples by two sides (a 129-sample strip above a length threshold set from the parity renders);
-the instance holds the end points, from which the vertex shader rebuilds the control points exactly as plan 9's
+the instance holds the end points, from which the vertex shader rebuilds the control points exactly as plan 10's
 `WireCurve` does and evaluates the cubic, and a flags index. Widths as `master` draws them: 3, Error and selected 5, at
 least one device pixel at far zoom; the blue highlight halo (a 10-unit pen on `master`) is a second instanced draw.
-The wire being routed is drawn among the wires, from plan 9's overlay state. Moving the clock's 7,200 wires rewrites
+The wire being routed is drawn among the wires, from plan 11's overlay state. Moving the clock's 7,200 wires rewrites
 7,200 records of about 20 bytes (about 144 KB) instead of re-tessellating 7,200 × 66 vertices.
 
 ### 2.4 Status bytes and the style table
 
 One status byte per wire and per port, gathered into a per-instance attribute (about 15 KB for wires and 44 KB for
 ports on the 8,000-element circuit); colours come from a style table in a uniform buffer indexed by status and flags,
-rebuilt on a theme change. The gather reads the core's status arrays through plan 7's interface, at the slots plan 9's
+rebuilt on a theme change. The gather reads the core's status arrays through plan 7's interface, at the slots plan 12's
 ports hold, taking the changed slots of each of the runner's publications, which name the ports and wires whose status
 changed (P14.D9).
 
@@ -207,13 +209,13 @@ changed (P14.D9).
 
 One quad per port (position, kind, flags) and one status byte; drawn analytically in the fragment shader, the input
 circle and the output triangle with `master`'s pens and brushes and the hover highlight, glyphs within the hit square as
-plan 9's port painter draws them. Ports are drawn above every element (plan 9's ordering).
+plan 12's port painter draws them. Ports are drawn above every element (plan 10's ordering, P10.D6).
 
 ### 2.6 Elements and sprites
 
 Two quads per element, the selection and then the body, with the rectangle, the transform, the sprite rectangle and a
 selected flag; the renderer draws the selection (P14.D7). Sprites per picture key per zoom level at device size, in
-atlas textures with texels 1:1 at quarter turns, from plan 3's presenters and plan 9's sprite key, under plan 9's rule
+atlas textures with texels 1:1 at quarter turns, from plan 4's presenters and plan 12's sprite key, under plan 12's rule
 for fractional pixel ratios (the rule its sprite probe, P12.3, settles). A zoom step re-renders the visible sprites
 under a per-frame budget, the previous level scaled meanwhile (P14.D5); eviction is least recently used. Every class of
 picture key is covered (pictures, bodies drawn in code, displays, ICs, custom appearances), and the atlases' memory is
@@ -222,11 +224,11 @@ measured on the IC-heavy and the 20,000-element circuits.
 ### 2.7 Labels
 
 Glyphs shaped once with `QTextLayout` and `QGlyphRun`, their bitmaps from `QRawFont::alphaMapForGlyph` in a glyph
-atlas, one quad per glyph, at the label's scene transform from plan 9; right-to-left and CJK text checked.
+atlas, one quad per glyph, at the label's scene transform from plan 10; right-to-left and CJK text checked.
 
 ### 2.8 The background, the overlays and the draw order
 
-The background is one quad with the grid dots in its shader. The overlays come from plan 9's overlay state: the rubber
+The background is one quad with the grid dots in its shader. The overlays come from plan 11's overlay state: the rubber
 band, the wire being routed, the hover chips. The draw order is the same in both backends: the background and the grid;
 the wires in stacking order with their halos, the wire being routed among them; the rubber band; the elements in
 stacking order, each its selection and then its body; the ports; the labels; the hover chips.
@@ -311,7 +313,7 @@ values and the fallback. Release notes are written at the release.
   compose, re-rendered or not: a frame counter is no proof of a render.
 - **Spinning on events** inflated the CPU figures fivefold: measure by blocking on the presented frame.
 - **`system_profiler` prints nothing on the hosted macOS runners;** only a rendered read-back proves Metal there.
-- **`QRhi` may change in a Qt minor release:** all of it in one target, and CI on the floor (6.8.3) and the ceiling (6.12.0, plan 2b).
+- **`QRhi` may change in a Qt minor release:** all of it in one target, and CI on the floor (6.8.3) and the ceiling (6.12.1, plan 2b).
 
 ## 4. Steps and slices
 
@@ -362,7 +364,7 @@ user's choice between workable options).
   The output is checked on the hosted runners' paravirtual Metal device (run 39637751948), so the parity renders run on
   Metal; the startup probe and the CPU fallback cover a failure, and crash reports carry the API, the adapter and the
   backend. Basis: measured for output; the user's ruling of 2026-10-03/04, made knowing the speed was unmeasured.
-- **P14.D4. Wires with 4× multisampling on the GPU;** the CPU backend keeps `master`'s adaptive antialiasing (plan 9).
+- **P14.D4. Wires with 4× multisampling on the GPU;** the CPU backend keeps `master`'s adaptive antialiasing (plan 12).
   Basis: measured on the synthetic Qt Quick prototype (§1.1: 4.4% of a core against 25%, and sixteen times the wire
   geometry at no measurable cost); the user's acceptance of 2026-10-03/04.
 - **P14.D5. Far zoom-out through sprites per zoom level,** a zoom step re-rendering the visible sprites under a
@@ -378,9 +380,9 @@ user's choice between workable options).
   ships in Debian 13, Ubuntu 25.04 and later, Fedora, Alpine and Arch; Ubuntu 22.04 and 24.04 and Debian 12 ship
   6.4.2 or older; no maintained distribution ships 6.7, whose support Qt ended in March 2025); the user's rulings of
   2026-10-14 (one floor for the whole project rather than for GPU builds only) and 2026-10-21 (6.8, not 6.7).
-- **P14.D9. The renderers read the core's status arrays through an interface plan 7 defines,** at the slots plan 9's
+- **P14.D9. The renderers read the core's status arrays through an interface plan 7 defines,** at the slots plan 12's
   ports hold, taking the changed slots the runner publishes. Basis: the user's agreement of 2026-10-20 for the
-  interface; read for the rest (plan 7's core and runner and plan 9's ports land before this plan starts, since the
+  interface; read for the rest (plan 7's core and runner and plan 12's ports land before this plan starts, since the
   plans run one at a time, in their order, by the user's ruling of 2026-10-21).
 
 ## 6. Claims to check and open questions
@@ -388,8 +390,8 @@ user's choice between workable options).
 - **The budgets** (P14.17), measured on real hardware on Linux and Windows: pan, zoom and recolouring every wire under 3
   ms of CPU, an ordinary drag frame under 6 ms, the 8,000-element circuit's first frame under 100 ms.
 - **The macOS speed** (P14.18): unmeasured, with no machine; the output is checked on CI's Metal device.
-- **Whether plan 9's listener is enough for the mirror** (P14.19): stable slots and dirty ranges from its events.
-  Plan 9's P10.17 settles it against this plan's mirror (§2.2) before plan 9's listener is final, and the model-cost
+- **Whether plan 10's listener is enough for the mirror** (P14.19): stable slots and dirty ranges from its events.
+  Plan 10's P10.17 settles it against this plan's mirror (§2.2) before plan 10's listener is final, and the model-cost
   round's MC.11 again for an optimisation that changes the listener's events, both before this plan starts; the
   mirror's coverage test (P14.6) confirms the answer.
 - **The host across tab switches** (P14.20): whether the host widget must stay alive across tab switches, and whether
@@ -414,8 +416,8 @@ user's choice between workable options).
 | A Qt minor release changes `QRhi`, or a distribution's Qt update breaks a private-API binary (mostly AUR) | All `QRhi` code in one target; CI on 6.8 and 6.12; an AUR `pkgrel` bump on Qt updates; bundled releases unaffected |
 | Driver differences across platforms | Parity renders on llvmpipe and Metal; a manual pass |
 | Atlas churn when zooming with many custom bodies | The per-frame budget, the previous level scaled meanwhile, least-recently-used eviction |
-| A change that does not reach the mirror draws stale | The mirror follows plan 9's one change funnel; a dirty-marking test per kind of change and a from-scratch comparison |
-| Load stays as slow as `master`'s once paint is fixed | The model-cost round, which lands before this plan, measures load on plan 9's model and cuts what the measurement shows |
+| A change that does not reach the mirror draws stale | The mirror follows plan 10's one change funnel; a dirty-marking test per kind of change and a from-scratch comparison |
+| Load stays as slow as `master`'s once paint is fixed | The model-cost round, which lands before this plan, measures load on plan 10's model and cuts what the measurement shows |
 | A missing shader module ships a CPU-only release | CI, the release and the translation workflow pass the option explicitly |
 
 ## 8. What other plans take from plan 14
