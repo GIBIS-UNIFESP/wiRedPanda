@@ -6,7 +6,7 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 
 ## Summary
 
-- 37 of 57 findings are open. Removed: 2 superseded (ELEMENTS-5, UIREPORT-11); 12 fixed (IC-1, IC-3, IC-6, IC-7, ELEMENTS-2, ELEMENTS-3, ELEMENTS-4, COMMANDS-7, ESCAPES-3, INVENTORY-3, INVENTORY-4, INVENTORY-5); 6 fixed on the stack (PLAN-6, PLAN-7, PLAN-8, PLAN-9, INVENTORY-1, UIREPORT-7).
+- 36 of 57 findings are open. Removed: 2 superseded (ELEMENTS-5, UIREPORT-11); 12 fixed (IC-1, IC-3, IC-6, IC-7, ELEMENTS-2, ELEMENTS-3, ELEMENTS-4, COMMANDS-7, ESCAPES-3, INVENTORY-3, INVENTORY-4, INVENTORY-5); 7 fixed on the stack (PLAN-6, PLAN-7, PLAN-8, PLAN-9, INVENTORY-1, UIREPORT-7, INVENTORY-6).
 
 ## Open findings
 
@@ -233,7 +233,7 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 - **Verifier:** I re-ran the check: I exported App, MCP/Server, the script and the inventory at each of the 21 commits in f780a8620^..02c-exception-boundaries and ran `python3 -I Scripts/check_exception_inventory.py`. f780a8620 through 7d72bdf75 (12 commits) exit 1 with 164 lines of output; the first is "App/BeWavedDolphin/DolphinFile.cpp:46: a throw site the inventory's 'Throw sites' table does not hold". 3628b1815, e4641708c, 41b61fd29, bd254861b and 0ad211d50 exit 1 with 64 lines (first: ICRegistry.cpp:155). b11a69787 and e001091ad exit 1 with 44 lines (first: Commands.cpp:1745 catch). Only 9ca21e8ca and c740be374 exit 0, with "124 throw, 53 catch, 94 guardedSlot". 3628b1815's message names only the rendering baseline, yet it changes 102 lines of EXCEPTION_INVENTORY.md. The rule it breaks is CLAUDE.md:156 at 02c, not EXCEPTION_INVENTORY.md:13 as the finding says; the quote itself is exact. These commits are unchanged ancestors of 05-semantics. The ledger's 2026-11-01 line records only the Simulation.cpp case, which was folded into its commits; it does not cover these.
 - **Corrected fix:** Rewrite the history so that each re-line lands in the commit that wrote or moved the row, as the 2026-11-01 Simulation.cpp case was folded into 22d243091 and its successors. Then every commit from f780a8620 on passes the check, and 3628b1815 keeps only its baseline row and ledger lines. Cite the rule's location as CLAUDE.md:156.
 
-### PLAN-5 (confirmed; medium; inventory; at the tip: live)
+### PLAN-5 (confirmed; medium; inventory; at the tip: live; open: the promise was written in the squashed plans commit 95ae6ebfb7 on 00-plans, outside this branch's own range, so the fix needs the whole stack restacked from there)
 
 - **Where:** `.claude/LEDGER_02c_exception_boundaries.md:20`, commit `1677e9b69`
 - **Quote:** Every macro site goes in the inventory with the commands it pushes, so a command that comes to throw closes its macro.
@@ -599,29 +599,6 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 - **Fix:** Write and read 'files' only in undo and redo snapshots, for example with a SerializationOptions/Context flag that the commands set and the clipboard does not. Alternatively, decide that paste uses them too, write that decision in the ledger, and correct SerializationContext.h's description of the clipboard.
 - **Verifier:** The chain is confirmed. ClipboardManager::serializeItems writes InMemorySnapshot (ClipboardManager.cpp:321), so IC::save adds 'files' (IC.cpp:98-104), and copy() places it on the system clipboard (:76). Paste reads with InMemorySnapshot (:336), as does the clone drop (SceneDropHandler.cpp:102), and IC::load reads 'files' for any InMemorySnapshot (IC.cpp:162-169) and serves a missing file from them (ICLoader.cpp:135-148). Before f027faf0f the same paste threw '%1 not found.'. That behaviour change is not recorded: EB.4 and EB.D4 speak only of undo, redo and first redo, and grepping the .claude ledgers at 05-semantics for paste or clipboard with carried files finds nothing. Combined with IC-1, the pasted IC blocks Save. Two parts are overstated. (1) The trust argument: the clipboard already carries embedded IC blobs (BlobRegistry/BlobRegistryV2, ClipboardManager.cpp:50-74) whose bytes decide what an IC builds, so 'files' adds no new trust boundary. (2) SerializationContext.h:34-35 ('never leaves this run: ... clipboard copy/paste') was already wrong before the branch, since the clipboard has always been system-wide. The branch only makes the inaccuracy matter. Tip: IC.cpp:91-97 and :206-212 are unchanged, ClipboardManager.cpp:321/:336 and SceneDropHandler.cpp:102 are unchanged, and SerializationContext.h:34 is unchanged.
 - **Corrected fix:** Decide it explicitly. Either restrict writing and reading 'files' to undo/redo snapshots (a flag set by the commands' snapshot code, not by the clipboard or clone drop), or record in the ledger that paste and clone also restore from carried files. In that case IC-1's save fix is required for them too. Either way, correct SerializationContext.h's description of InMemorySnapshot, which says the clipboard bytes never leave this run.
-
-### INVENTORY-6 (partly; low; inventory; at the tip: live)
-
-- **Where:** `Scripts/check_exception_inventory.py:42`
-- **Quote:** ("guardedSlot", "`guardedSlot()` uses", re.compile(r"\bguardedSlot\s*\(")),
-- **Problem:** Several forms of a site pass the check without a row, because the matching is line by line and the file and row sets are narrow:
-  - `catch` with its `(` on the next line.
-  - `guardedSlot` called with explicit template arguments, `Application::guardedSlot<Body>(...)`. guardedSlot is a template (Application.h:136-137).
-  - `PANDACEPTION` split from its `(`.
-  - Any C++ suffix other than .cpp/.h (`SOURCE_SUFFIXES = (".cpp", ".h")`: .hpp, .cc, .mm, .inl).
-  - Duplicate rows: the sets dedupe them, so a row copied twice, or one site listed under two descriptions, is never reported.
-  None of these occurs in the tree today, so the check is sound for the current sources, but each is a way to add a site without a row.
-- **Evidence:** Mutations in the copy, each giving "The inventory holds every site: 124 throw, 53 catch, 94 guardedSlot", exit=0:
-  - `try { } catch\n    (...) { }`
-  - `Application::guardedSlot<QObject>(nullptr, [] {});`
-  - a new App/Core/Extra.hpp containing `void z() { throw 1; }`
-  - the DolphinFile.cpp:26 row duplicated
-
-  The tree has no .hpp/.cc/.mm/.inl files under App/ or MCP/Server (`git ls-tree` suffix count). `git grep -nE 'catch\s*$|guardedSlot\s*$|PANDACEPTION\s*$|guardedSlot<'` finds nothing.
-- **At the tip:** The script is unchanged at 05-semantics.
-- **Fix:** Match on the whole comment-stripped text with re.finditer and map each match's offset to its line, so a split `catch\s*\(` is found. Allow `guardedSlot\s*(?:<[^;{]*>)?\s*\(`. Add .hpp/.cc/.cxx/.mm/.inl to SOURCE_SUFFIXES. Collect rows with a Counter and fail on any site listed more than once.
-- **Verifier:** Three of the five cases reproduce on a copy, each with exit 0 and "The inventory holds every site: 124 throw, 53 catch, 94 guardedSlot": `catch` with its `(` on the next line, `Application::guardedSlot<QObject>(nullptr, [] {});` (guardedSlot is `template <typename Body> static void guardedSlot(...)` in Application.h), and a duplicated row (the sets dedupe it). The new .hpp file is also not scanned, but no .hpp/.cc/.mm/.inl file exists under App/ or MCP/Server and the project uses .cpp/.h, so that case is hypothetical. The split-PANDACEPTION case is overstated. A PANDACEPTION is always thrown where it is built, so its `throw` keyword is matched on its own line. My mutation `throw\n PANDACEPTION\n ("x");` was reported at the `throw` line. A split PANDACEPTION is therefore still found, only possibly one or two lines from the PANDACEPTION. None of these forms occurs in the tree today. The real, actionable gaps are the split `catch`, the template-argument guardedSlot, and duplicate rows. The script is unchanged at 05-semantics.
-- **Corrected fix:** Match each pattern over the whole comment-stripped text (re.finditer, offset mapped to a line) so that `catch\s*\(` across a newline is found. Use `\bguardedSlot\s*(?:<[^;{]*>)?\s*\(`. Collect rows with a Counter and fail on any site listed twice. Adding suffixes is optional, since the tree uses only .cpp/.h. No change is needed for PANDACEPTION, whose `throw` is always matched.
 
 ### UIREPORT-9 (partly; low; bug; at the tip: live)
 
