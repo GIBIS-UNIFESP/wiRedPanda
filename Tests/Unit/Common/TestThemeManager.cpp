@@ -216,15 +216,15 @@ void TestThemeManager::testLightThemePortColors()
     ThemeAttributes attrs = ThemeManager::attributes();
 
     // All port colors should be valid
-    QVERIFY(attrs.m_portUnknownBrush.isValid());
-    QVERIFY(attrs.m_portInactiveBrush.isValid());
-    QVERIFY(attrs.m_portActiveBrush.isValid());
-    QVERIFY(attrs.m_portErrorBrush.isValid());
+    QVERIFY(attrs.m_portUnknownBrush.color().isValid());
+    QVERIFY(attrs.m_portInactiveBrush.color().isValid());
+    QVERIFY(attrs.m_portActiveBrush.color().isValid());
+    QVERIFY(attrs.m_portErrorBrush.color().isValid());
 
-    QVERIFY(attrs.m_portUnknownPen.isValid());
-    QVERIFY(attrs.m_portInactivePen.isValid());
-    QVERIFY(attrs.m_portActivePen.isValid());
-    QVERIFY(attrs.m_portErrorPen.isValid());
+    QVERIFY(attrs.m_portUnknownPen.color().isValid());
+    QVERIFY(attrs.m_portInactivePen.color().isValid());
+    QVERIFY(attrs.m_portActivePen.color().isValid());
+    QVERIFY(attrs.m_portErrorPen.color().isValid());
 
     // Hover port should be yellow
     QVERIFY(attrs.m_portHoverPort.isValid());
@@ -308,15 +308,15 @@ void TestThemeManager::testDarkThemePortColors()
     ThemeAttributes attrs = ThemeManager::attributes();
 
     // All port colors should be valid
-    QVERIFY(attrs.m_portUnknownBrush.isValid());
-    QVERIFY(attrs.m_portInactiveBrush.isValid());
-    QVERIFY(attrs.m_portActiveBrush.isValid());
-    QVERIFY(attrs.m_portErrorBrush.isValid());
+    QVERIFY(attrs.m_portUnknownBrush.color().isValid());
+    QVERIFY(attrs.m_portInactiveBrush.color().isValid());
+    QVERIFY(attrs.m_portActiveBrush.color().isValid());
+    QVERIFY(attrs.m_portErrorBrush.color().isValid());
 
-    QVERIFY(attrs.m_portUnknownPen.isValid());
-    QVERIFY(attrs.m_portInactivePen.isValid());
-    QVERIFY(attrs.m_portActivePen.isValid());
-    QVERIFY(attrs.m_portErrorPen.isValid());
+    QVERIFY(attrs.m_portUnknownPen.color().isValid());
+    QVERIFY(attrs.m_portInactivePen.color().isValid());
+    QVERIFY(attrs.m_portActivePen.color().isValid());
+    QVERIFY(attrs.m_portErrorPen.color().isValid());
 
     // Hover port should still be yellow
     QVERIFY(attrs.m_portHoverPort.isValid());
