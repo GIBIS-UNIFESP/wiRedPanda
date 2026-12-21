@@ -6,7 +6,7 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 
 ## Summary
 
-- 14 of 57 findings are open. Removed: 3 superseded (ELEMENTS-5, UIREPORT-11, COMMANDS-6); 12 fixed (IC-1, IC-3, IC-6, IC-7, ELEMENTS-2, ELEMENTS-3, ELEMENTS-4, COMMANDS-7, ESCAPES-3, INVENTORY-3, INVENTORY-4, INVENTORY-5); 11 fixed on the stack (PLAN-5, PLAN-6, PLAN-7, PLAN-8, PLAN-9, INVENTORY-1, UIREPORT-7, INVENTORY-6, HIST-3, HIST-4, UIREPORT-10); 2 fixed on the stack (UIREPORT-6, IC-2); 15 fixed on the stack (COMMANDS-1, COMMANDS-2, COMMANDS-3, COMMANDS-5, ESCAPES-1, ESCAPES-2, ESCAPES-4, ELEMENTS-1, UIREPORT-1, UIREPORT-2, UIREPORT-3, UIREPORT-4, UIREPORT-5, UIREPORT-8, UIREPORT-9).
+- 12 of 57 findings are open. Removed: 3 superseded (ELEMENTS-5, UIREPORT-11, COMMANDS-6); 12 fixed (IC-1, IC-3, IC-6, IC-7, ELEMENTS-2, ELEMENTS-3, ELEMENTS-4, COMMANDS-7, ESCAPES-3, INVENTORY-3, INVENTORY-4, INVENTORY-5); 11 fixed on the stack (PLAN-5, PLAN-6, PLAN-7, PLAN-8, PLAN-9, INVENTORY-1, UIREPORT-7, INVENTORY-6, HIST-3, HIST-4, UIREPORT-10); 4 fixed on the stack (UIREPORT-6, IC-2, HIST-8, INVENTORY-2); 15 fixed on the stack (COMMANDS-1, COMMANDS-2, COMMANDS-3, COMMANDS-5, ESCAPES-1, ESCAPES-2, ESCAPES-4, ELEMENTS-1, UIREPORT-1, UIREPORT-2, UIREPORT-3, UIREPORT-4, UIREPORT-5, UIREPORT-8, UIREPORT-9).
 
 ## Open findings
 
@@ -101,41 +101,6 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 - **Fix:** Cite the same commit in both files. If measurement hashes are validation citations, that is the commit actually measured, in both. Otherwise it is 7d72bdf75 in the ledger, as in the baseline file.
 - **Verifier:** At 02c, ledger line 32 (EB.16 row: 'Measured 2026-10-31 at `a3273bf96`') and line 119 (log) cite a3273bf96. RENDERING_BASELINE.md:16 reads '| 02c | `7d72bdf75` | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | ...'. a3273bf96 and 7d72bdf75 share subject and date (2026-10-31 20:40:20); only 7d72bdf75 is an ancestor. I traced the ledger hash per commit: 3628b1815 bbfefb8e0, e4641708c 740054990, 41b61fd29 8db12330f, bd254861b 3505388d5, 0ad211d50 dc7776d80, e001091ad a3273bf96, and unchanged after that. The baseline file says 7d72bdf75 throughout. 3505388d5 and dc7776d80 no longer resolve in the repository. 05-semantics still has a3273bf96 in the ledger and 7d72bdf75 in the baseline file.
 - **Corrected fix:** Cite one commit in both files. Either name 7d72bdf75, the branch's copy of the measured commit, in the ledger as the baseline file does. Or, if the measurement is a validation citation kept as run, name the commit actually measured on 2026-10-31 in both files. bbfefb8e0 is the oldest copy any commit cites (3628b1815), and the original may predate it.
-
-### HIST-8 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/EXCEPTION_INVENTORY.md:40`, commit `ab8f332fe`
-- **Quote:** the scene's key, mouse and double-click handlers (`Scene.cpp:1540`, `:1622`, `:1693`)
-- **Problem:** The BUILD path's prose was half re-lined in ab8f332fe. That commit moved the key handler's reference from 1536 to 1540, after 2cf0ed98a added four lines to Scene::dropEvent() above all three handlers, but left the mouse and double-click references at 1622 and 1693. At ab8f332fe and every later 02c commit, line 1622 is blank and line 1693 is inside mouseReleaseEvent(). The check script does not read prose, so it cannot catch this.
-- **Evidence:** Traced it per commit with `git show <c>:.claude/EXCEPTION_INVENTORY.md | grep -o 'key, mouse and double-click handlers ([^)]*)'` and `git grep -n 'void Scene::mousePressEvent\|void Scene::mouseDoubleClickEvent\|void Scene::keyPressEvent' <c> -- App/Scene/Scene.cpp`. At 22e6ae20a, the inventory has 1536/1622/1693 and the code 1536/1622/1693. At ab8f332fe, the inventory has 1540/1622/1693 and the code 1540/1626/1697. At the 02c tip, Scene.cpp:1622 is empty and :1693 is '        QGraphicsScene::mouseReleaseEvent(event);'.
-- **At the tip:** At 05-semantics the inventory says 1568/1645/1725 while the handlers are at 1590/1672/1747, so all three are now off.
-- **Fix:** In ab8f332fe, cite `:1626` and `:1697` (mousePressEvent and mouseDoubleClickEvent), and re-line the prose references whenever the rows are re-lined.
-- **Verifier:** The BUILD row (inventory line 40) reads 'key, mouse and double-click handlers (`Scene.cpp:1540`, `:1622`, `:1693`)' at ab8f332fe and at the 02c tip. Traced with `git grep -n 'void Scene::(keyPressEvent|mousePressEvent|mouseDoubleClickEvent)('`. At 22e6ae20a the prose is 1536/1622/1693 and the code matches. At 2cf0ed98a the code moves to 1540/1626/1697 while the prose stays 1536/1622/1693 (2cf0ed98a does not touch the inventory). At ab8f332fe the prose is 1540/1622/1693 and the code 1540/1626/1697. At the 02c tip, Scene.cpp:1622 is empty and :1693 is '        QGraphicsScene::mouseReleaseEvent(event);'. At 05-semantics the prose says 1568/1645/1725 and the code has 1590/1672/1747. The check script reads only table rows, so it cannot catch this.
-- **Corrected fix:** 2cf0ed98a moved the handlers, so under the same-commit rule that commit re-lines all three references to `Scene.cpp:1540`, `:1626` and `:1697`. ab8f332fe's partial re-line (1536->1540) folds into it. Later commits that move Scene.cpp re-line the prose together with the rows.
-
-### INVENTORY-2 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/EXCEPTION_INVENTORY.md:167`
-- **Quote:** | `App/UI/ICController.cpp:278` | `ICController::embedSelectedIC()`: rethrow (catch at `:269`) | boundaries only | — | B: stays |
-- **Problem:** The check verifies only each row's first cell. Line references inside rows and in the Entry paths table have drifted and now point at blank lines or unrelated statements:
-  - ICController.cpp: "catch at `:269`/`:328`/`:475`" (inventory lines 167-169) should be :276/:335/:482. "rethrown (`:271`/`:330`/`:477`)" (lines 226-228) should be :278/:337/:484.
-  - ElementHandler.cpp: "as `:255`" (line 194) should be :256. "as `:288`" twice (line 196) should be :289. "as `:430`" twice (line 198) should be :431.
-  - The BUILD path's "mouse and double-click handlers (`Scene.cpp:1540`, `:1622`, `:1693`)" (line 40): mousePressEvent is at 1626 and mouseDoubleClickEvent at 1697. Line 1622 is blank and 1693 is a statement inside mouseReleaseEvent.
-  The ICController drift came in with 824905db5 ("docs: record EB.D4 and EB.10 done"), which re-lined the first cells to 276/278 but kept the old cross-references. The Scene.cpp entries were re-lined by +37 while keyPressEvent got +41 (it was 1499/1585/1656 at 1677e9b69).
-- **Evidence:** python3 -I /tmp/claude-1000/s/255042384893/scratchpad/eb-review/INVENTORY/xref.py tree:
-  ?? inv:167 row App/UI/ICController.cpp:278 ref ICController.cpp:269 ... -> (blank)
-  ?? inv:226 row App/UI/ICController.cpp:276 ref ICController.cpp:271 ... -> }
-  ?? inv:194 row MCP/Server/Handlers/ElementHandler.cpp:259 ref ElementHandler.cpp:255 -> element = ElementFactory::buildElement(type);
-
-  `grep -n catch App/UI/ICController.cpp` gives 67, 276, 335, 482.
-
-  Scene.cpp at the branch: line 1622 is blank, 1626 is `void Scene::mousePressEvent(...)`, 1693 is `QGraphicsScene::mouseReleaseEvent(event);`, 1697 is `void Scene::mouseDoubleClickEvent(...)`.
-
-  `git show 824905db5:.claude/EXCEPTION_INVENTORY.md` has row `ICController.cpp:276 ... rethrown (`:271`)`.
-- **At the tip:** Worse at 05-semantics. xref.py on the tip tree also flags the ICRegistry rows (rethrown :163/:362/:446, callers :160/:360), the Workspace rows (:809, :922, :326) and ElementHandler rows that now point at unrelated code.
-- **Fix:** Re-line every in-row reference (catch at, rethrown, as `:N`) and the BUILD path's handler lines. To stop the drift, either have check_exception_inventory.py also verify that each backticked `:N` / `File.cpp:N` inside a row lands on a site of the expected kind, or replace the in-row line numbers with function names.
-- **Verifier:** Checked against the exported tree. In ICController.cpp the catches are at 67, 276, 335 and 482, and the rethrows at 70, 278, 337 and 484. Yet inventory lines 167-169 say "catch at `:269`/`:328`/`:475`" and lines 226-228 say "rethrown (`:271`/`:330`/`:477`)". In ElementHandler.cpp the catches are at 256/259/289/293/431/435, but the rows say "as `:255`", "as `:288`" and "as `:430`". Inventory line 40 cites "Scene.cpp:1540`, `:1622`, `:1693`". keyPressEvent is at 1540, which is correct. mousePressEvent is at 1626 and mouseDoubleClickEvent at 1697, while line 1622 is blank and 1693 is `QGraphicsScene::mouseReleaseEvent(event);`. 824905db5 is an ancestor of the branch. Its diff re-lines the first cells (271->278 and 269->276) but keeps "catch at `:269`" and "rethrown (`:271`)". At 05-semantics the ICController sources keep the same lines and the inventory keeps the same stale references, so the defect is live.
-- **Corrected fix:** Re-line the in-row references: ICController :276/:335/:482 for the catches and :278/:337/:484 for the rethrows; ElementHandler :256/:289/:431; BUILD's handlers `Scene.cpp:1540`, `:1626`, `:1697`. Better still, cite function names instead of in-row line numbers, or have the check also verify every backticked `:N` inside a row.
 
 ### PLAN-2 (confirmed; low; doc; at the tip: live)
 
