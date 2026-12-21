@@ -86,7 +86,8 @@ the port hover chips and the IC preview's timing.
 | P11.3 | P9.32 | The fuzz harnesses moved to the document, session and controller entry points; their regression inputs replayed through them; each harness's run before its slice finishes (§2.1; plan 10's §2.9) | 2 |
 | P11.4 | new | The developer guide on the controller; the manual pass (§2.2) | 2 |
 
-P11.4 is new with the split (the rules' §5).
+P11.4 is new with the split (the rules' §5). The rendering baseline and the memory probe at the plan's end are a row
+too (P11.5).
 
 ## 5. Decisions
 

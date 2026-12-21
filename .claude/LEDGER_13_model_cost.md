@@ -25,7 +25,7 @@ saw fail.
 | MC.7 | Painting's costs on the CPU backend (§2.5) | todo | | Each change with its measured drop; plan 1's wire-pixel goldens and the parity renders unchanged, or the change shown to the user. Shown to fail: each cache's key with each field dropped in turn; the old per-item path put back |
 | MC.8 | Start-up's costs: the Language menu, the palette's icons, the colour combo built when first shown (§2.6) | todo | | Measured with the start-up mode. Shown to fail: each control's first showing tested, and the control built eagerly again (its first-show hook removed) fails that test |
 | MC.9 | The measurement after: every phase against the baseline, each of the 37 accounted for (§2.7) | todo | | Re-derived with its drop, not needed, or dropped as too small. Cites MC.12's rendering baseline beside the phase counts |
-| MC.12 | The rendering baseline at the round's end (`Scripts/profile_probe.sh baseline`: run and runfit on clocked_2000, combinational_1000, ic_heavy), recorded in `.claude/RENDERING_BASELINE.md` (PLAN_rules §3) | todo | | Its own check: the three runs recorded against the round's start; a run whose settle is not measured is shown to be rejected |
+| MC.12 | The rendering baseline and the memory probe at the round's end (`Scripts/profile_probe.sh baseline`: run and runfit on clocked_2000, combinational_1000, ic_heavy; the copies of `PLAN_01_characterization.md` §4.8), recorded in `.claude/RENDERING_BASELINE.md` (PLAN_rules §3) | todo | | Its own check: the three runs recorded against the round's start; a run whose settle is not measured is shown to be rejected |
 | MC.10 | Whether the new model still pays the spikes' costs: the rubber band's 158 ms, the clock's 70 ms (§6) | todo | | Answered by MC.3 before anything is optimised |
 | MC.11 | Whether an optimisation changes what the listener reports (§6) | todo | | Settled with plan 14's P14.19 before plan 14 starts; the coverage test stays green |
 
@@ -35,3 +35,4 @@ saw fail.
 - 2026-12-21: the stack split by concern, at the user's approval: the round, plan 9a before, is plan 13, from
   `12-view`, after plans 10 to 12, which split the editor plan; its references to that plan name the one of the three
   each means. Documentation only.
+- 2026-12-21: MC.12 now names the memory probe beside the baseline (the rules' §3 runs both).

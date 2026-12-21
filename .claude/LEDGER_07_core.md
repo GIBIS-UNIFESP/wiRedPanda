@@ -55,6 +55,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P7.36 | The cost of the tag rule and warning W1: a per-instant pass over the uncertain inputs, on the worst cases with delays on and off, against the timings before it (§6) | todo | | Measured on a release build, interleaved pairs (CLAUDE.md, profiling); a static fallback only with a spec change first |
 | P7.37 | Warning W2 in the builder: a gate's required input with no wire, once per build, optional inputs silent (§2.3) | todo | | Shown to fail: a mutant that warns for an optional input; the warning sorted with the others |
 | P7.38 | Lazy internal elements: whether an IC instance builds them only when an exporter asks, between the switch and plan 8's landing (§2.15, §6) | todo | | The user's "evaluate: yes" of 2026-12-21. Measured with plan 1's memory probe (P1.51) at the switch, then the user's to decide; plan 8 deletes the path either way |
+| P7.39 | The rendering baseline and the memory probe at the plan's end (`PLAN_01_characterization.md` §4.7 and §4.8; the plans' rules, §3), a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline |
 
 ## Log
 
@@ -68,3 +69,4 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   (P7.32); the builder compiles plan 5's decoded definitions; the IC's serialization and registry move are plan 5's
   (§2.15, P7.D9); P7.38 added (lazy internal elements, for the user). Every ID in this file renumbered by the rules'
   §5. Documentation only.
+- 2026-12-21: P7.39 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).

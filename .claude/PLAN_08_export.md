@@ -249,7 +249,8 @@ plan 10.
 | P8.14 | The external corpora through the differential, for development (§2.10) | 6 |
 | P8.15 | The IC instances' internal elements and their build deleted, the IC folded into the one element class (§2.11) | 7 |
 
-The checks and open questions of §6 are rows too (P8.16 to P8.19). P8.12 went to plan 9 as P9.18 (the rules' §5).
+The checks and open questions of §6 are rows too (P8.16 to P8.19), and so are P6.42d's package C (P8.20) and the
+rendering baseline and the memory probe at the plan's end (P8.21). P8.12 went to plan 9 as P9.18 (the rules' §5).
 
 ## 5. Decisions
 

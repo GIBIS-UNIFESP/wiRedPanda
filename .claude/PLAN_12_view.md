@@ -171,7 +171,8 @@ many tabs, the large fixtures, tours and exercises, right-to-left layouts.
 | P12.10 | P9.25 | The CPU backend measured against `master` (§2.5) | after |
 | P12.11 | P9.26 | The manual pass (§2.5) | after |
 
-The check of §6 is a row too (P12.13). P12.1 is the painters half of one row of the editor plan before the split,
+The check of §6 is a row too (P12.13), and so are the rendering baseline and the memory probe at the plan's end
+(P12.14). P12.1 is the painters half of one row of the editor plan before the split,
 whose presentation-state half is plan 10's P10.11 (the rules' §5).
 
 ## 5. Decisions

@@ -336,7 +336,8 @@ values and the fallback. Release notes are written at the release.
 | P14.15 | The build documents and the developer guide (§2.15) | 7 |
 | P14.16 | The manual pass (§2.15) | after |
 
-The budgets, the checks and the open questions of §6 are rows too (P14.17 to P14.25).
+The budgets, the checks and the open questions of §6 are rows too (P14.17 to P14.25), and so are the rendering baseline
+and the memory probe at the plan's end (P14.26).
 
 ## 5. Decisions
 

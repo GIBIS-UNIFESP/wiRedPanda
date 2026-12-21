@@ -209,7 +209,8 @@ small to keep).
 | MC.8 | Start-up's costs (§2.6) | 4 |
 | MC.9 | The measurement after, each of the 37 accounted for (§2.7) | after |
 
-The checks and open questions of §6 are rows too (MC.10 and MC.11).
+The checks and open questions of §6 are rows too (MC.10 and MC.11), and so are the rendering baseline and the memory
+probe at the round's end (MC.12).
 
 ## 5. Decisions
 

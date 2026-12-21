@@ -274,7 +274,8 @@ and naming every element with a delay would fire on nearly every circuit, since 
 | P9.18 | SystemVerilog in temporal mode (§2.10) | 4 |
 | P9.19 | The Arduino export's note on dropped delays (§2.11) | 4 |
 
-The checks and open questions of §6 are rows too (P9.14 to P9.16). P9.18 and P9.19 were plan 8's (its P8.12 and part
+The checks and open questions of §6 are rows too (P9.14 to P9.16), and so are the rendering baseline and the memory
+probe at the plan's end (P9.20). P9.18 and P9.19 were plan 8's (its P8.12 and part
 of P8.7), moved by the stack's split by concern (the rules' §5).
 
 ## 5. Decisions

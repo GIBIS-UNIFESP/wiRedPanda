@@ -115,10 +115,10 @@ was ever finished.
 - **A plan file, a ledger and a branch per plan.** Each plan has a plan file, a ledger and decision numbers of its own
   (`P1.D1`, `QF.D1`, `MC.D1`, ...). The ledger has a row for every item, and for every open item, user choice and
   unchecked claim, written in the change that finds it; a task found along the way gets the next free sub-ID of its item
-  (`P1.4a`) and a log line. A row's status is `todo`, `doing`, `done` (committed), `blocked` (on what, in its notes) or
-  `dropped` (why, with the user's decision); every code commit is listed in its row; every status change gets a dated line
-  in the ledger's log. The plan is implemented on its own branch (§1), started from the branch before it once that
-  plan has landed.
+  (`P1.4a`) and a log line. A row's status is `todo`, `doing`, `done` (committed), `blocked` (on what, in its notes),
+  `carried` (to the later step that closes it, §1) or `dropped` (why, with the user's decision); every code commit is
+  listed in its row; every status change gets a dated line in the ledger's log. The plan is implemented on its own
+  branch (§1), started from the branch before it once that plan has landed.
 - **Slices.** A plan's steps are grouped in slices: the plan's step table names each step's slice, and the ledger rows carry the same step ids: a slice is a stretch of commits that
   leaves the application building and working, checked as one before the next slice starts. The plan's branch is
   pushed after each slice, which runs the build, Sanitizers, docs and lint workflows (each runs on a push to any branch
@@ -149,8 +149,9 @@ was ever finished.
 - **The user's standing rulings.** No clang checking at all: ASan, UBSan and clang are left to CI (its Sanitizers
   workflow and its macOS jobs' Apple clang build). Validation runs on the relwithdebinfo preset. Callgrind and
   performance baselines stay out of the checks before a slice is finished; performance is measured on the named
-  fixtures after a plan lands: at every plan's end, the rendering baseline (plan 1's §4.7, `Scripts/profile_probe.sh
-  baseline`) is run and its counts recorded in `.claude/RENDERING_BASELINE.md`, a row in the plan's ledger. The fuzz
+  fixtures after a plan lands: at every plan's end, the rendering baseline and the memory probe (plan 1's §4.7 and
+  §4.8, `Scripts/profile_probe.sh baseline`) are run and their figures recorded in `.claude/RENDERING_BASELINE.md`, a
+  row in the plan's ledger. The fuzz
   harnesses run on the user's machine in coverage-guided rounds (a short run, then the corpus's coverage read and the
   harness changed to reach what it misses), not in CI, and a slice that adds or changes a harness is finished after its
   rounds.

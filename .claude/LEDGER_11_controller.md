@@ -19,6 +19,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P11.2 | Controller tests in place of view-driven ones (§2.1) | todo | | Shown to fail: a controller state machine with one transition removed (the clone drag, the rubber band's deselect-first) fails its controller test; the drag ghost and the drop agree in a controller test (P11.1, §2.1) |
 | P11.3 | The fuzz harnesses moved to the document, session and controller entry points; regression inputs replayed through them (§2.1; plan 10's §2.9) | todo | | Each harness's run before its slice finishes (memory `feedback_fuzz_coverage_rounds`); the regression replay green |
 | P11.4 | The developer guide on the controller; the manual pass on the old view (§2.2) | todo | | New with the split |
+| P11.5 | The rendering baseline and the memory probe at the plan's end (`PLAN_01_characterization.md` §4.7 and §4.8; the plans' rules, §3), a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline |
 
 ## Log
 
@@ -32,3 +33,4 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-12-21: the stack split by concern, at the user's approval: the editor plan (plan 9 before) became plans 10 (the
   document), 11 (the controller) and 12 (the view), each ledger taking its rows with the log above, kept whole in each.
   Every ID renumbered by the rules' §5; the old row with two halves split into P10.11 and P12.1. Documentation only.
+- 2026-12-21: P11.5 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).

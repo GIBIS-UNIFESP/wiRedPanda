@@ -35,6 +35,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P8.17 | The run time of all validation on every run (§6) | todo | | Measured on CI |
 | P8.18 | The share of out-of-domain settles per circuit (§6) | todo | | On the suite and the corpora |
 | P8.19 | Whether the export's x matches the simulator's Unknowns that no race causes, from zero-delay loops (§6) | todo | | |
+| P8.21 | The rendering baseline and the memory probe at the plan's end (`PLAN_01_characterization.md` §4.7 and §4.8; the plans' rules, §3), a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline |
 
 ## Log
 
@@ -44,6 +45,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   on dropped delays (part of P8.7, now P9.19), with their decisions (now P9.D6, P9.D7), moved to plan 9; P8.15 keeps
   the deletion of the internal elements and their build and the IC's fold, the IC's model being plan 5's (P5.11).
   Every ID in this file renumbered by the rules' §5. Documentation only.
+- 2026-12-21: P8.21 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).
 - 2026-12-21: the stack's validation. P8.20 done: P6.42d's package C, the user's of 2026-12-13, answered it; P8.11's
   note and the plan's §2.8 and P8.D6 follow it (every platform). §2.6 names the open-input query P8.7 builds, as the
   header does. Documentation only.

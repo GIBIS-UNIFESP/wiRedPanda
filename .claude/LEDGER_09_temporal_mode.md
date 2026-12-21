@@ -36,6 +36,7 @@ fail.
 | P9.14 | The Python client reads the bounds from the schema file (§6) | todo | | Or keeps a copy that a test compares with the schema |
 | P9.15 | What the user sees new: the selectors, the readout, BeWavedDolphin's controls and its sweep mode (§6) | todo | | Shown to the user before their slices are finished |
 | P9.16 | The slowest speeds show a delay on the canvas at the display rate: two presets slower than `temporal-engine`'s (P9.D5, §6) | todo | | Decided 2026-10-21 by arithmetic (P9.D5); watched by hand on the gate delay chain and the ring at each preset: the slower two step visibly; a test reads the presets, the slowest 1 ns per 100 ms |
+| P9.20 | The rendering baseline and the memory probe at the plan's end (`PLAN_01_characterization.md` §4.7 and §4.8; the plans' rules, §3), a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline |
 
 ## Log
 
@@ -47,5 +48,6 @@ fail.
   export's note on dropped delays (P9.19, from plan 8's P8.7), with their decisions (P9.D6, P9.D7), as §2.10 and
   §2.11; plan 5's decoded definition reads the delay key. Every ID in this file renumbered by the rules' §5.
   Documentation only.
+- 2026-12-21: P9.20 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).
 - 2026-12-21: the stack's validation. §2.6 states the settle's rule once: an oscillating loop never settles, a running
   clock does (the plan had kept the withdrawn rule beside its correction). Documentation only.

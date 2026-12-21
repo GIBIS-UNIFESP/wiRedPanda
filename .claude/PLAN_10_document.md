@@ -391,7 +391,8 @@ themes, many tabs, the large fixtures, tours and exercises, right-to-left layout
 | P10.15 | P9.31 | The document's spatial indices independent of a scene rect (§2.9) | 7 |
 | P10.18 | new | The developer guide and the build documents; the manual pass (§2.12) | 7 |
 
-The checks and open questions of §6 are rows too (P10.16, P10.17). P10.11 is the presentation-state half of one row
+The checks and open questions of §6 are rows too (P10.16, P10.17), and so are the rendering baseline and the memory
+probe at the plan's end (P10.19). P10.11 is the presentation-state half of one row
 of the editor plan before the split, whose painters half is plan 12's P12.1 (the rules' §5). P10.18 is new: the
 editor plan's documentation and manual pass were one row each, now plan 12's P12.9 and P12.11, which cover its view.
 

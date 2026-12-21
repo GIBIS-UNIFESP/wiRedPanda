@@ -42,6 +42,7 @@ Each row's notes say how its check is shown to fail; "as in a spike" marks a bre
 | P14.23 | The atlases' memory and churn (§6) | todo | | The IC-heavy and 20,000-element circuits; zooming over many custom bodies |
 | P14.24 | The GPU path on real drivers (§6) | todo | | A manual pass on Linux, Windows and a Mac where one is at hand |
 | P14.25 | What the user sees new (§6) | todo | | Needs the user: multisampled wires, the setting and where it is offered |
+| P14.26 | The rendering baseline and the memory probe at the plan's end (`PLAN_01_characterization.md` §4.7 and §4.8; the plans' rules, §3), a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline |
 
 ## Log
 
@@ -55,5 +56,6 @@ Each row's notes say how its check is shown to fail; "as in a spike" marks a bre
   `13-model-cost`; its references to the editor plan name plans 10 (the model, the listener, the layers), 11 (the
   overlay state) or 12 (the view, the painters, the sprite key). Every ID in this file renumbered by the rules' §5.
   Documentation only.
+- 2026-12-21: P14.26 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).
 - 2026-12-21: the stack's validation. §1.4 and §3 name the ceiling's Qt as 6.12.1 (plan 2b's QC.9), and §1.4 places
   the floor's plan outside the numbered plans, not "the ten". Documentation only.

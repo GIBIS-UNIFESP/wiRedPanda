@@ -188,6 +188,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P6.61 | `testGateBuiltCounterRacesAtItsFirstEdge`: the gate-built counter reads Unknown on clean pulses, not the count §4.4 expects | todo | `41fc9f754` | §4.4 expects the clean count. Ruling open, with P6.6b |
 | P6.62 | `PandaFile.cpp` repeats the app's pin order: `serialId` (`elementId << 16 \| index`) and `precedes` (top to bottom, then left to right), each commented "as the app orders pins" | todo | `5132f2231ca` | Found reviewing 05 (RESTRUCTURE_05 item 21). `testPinOrderFallsBackToPositions` (`TestReferenceNetlist.cpp`) checks `pinOrder` against a positional order for a file with no saved order; it does not compare `serialId` and `precedes` with the app's `PinOrder`, which is what the row is about |
 | P6.63 | The oracle's random-circuit walk on the reference: `makeRandomCircuit` and `randomCircuitWalk` drive master only, and the one walk test (`testWalksRunOnMasterEngine`) drives master | todo | | Deferred (RESTRUCTURE_05 item 15): the reference walk is not built. Its check is not in the tree, so nothing is claimed for it |
+| P6.64 | The rendering baseline and the memory probe at the plan's end (`PLAN_01_characterization.md` §4.7 and §4.8; the plans' rules, §3), a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline |
 
 ## Adversarial validation (2026-11-04)
 
@@ -505,5 +506,6 @@ One row per ledger item, in ledger order. Verdicts: **confirmed** (the claim rep
   before plan 7 and then plan 8 (exports) before plan 9 (temporal mode), and reads plan 5's format with its own
   reader. Every ID in this file renumbered by the rules' §5; a log entry's file names are as they were.
   Documentation only.
+- 2026-12-21: P6.64 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).
 - 2026-12-21: the stack's validation. The plan's citations of scratch files mark the gone ones; the open decisions
   drop P6.42d, decided as package C on 2026-12-13, and add P6.35, which was missing. Documentation only.

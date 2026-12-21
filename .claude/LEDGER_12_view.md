@@ -28,6 +28,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P12.11 | The manual pass (§2.5) | todo | | |
 | P12.13 | Whether today's `master` still pays Qt's BSP index rebuild after a load (§6) | done | | Answered by P1.23 (2026-10-23: about 40 s in `insertItem`) and P2.38 (2026-10-25: yes). The first command after `load_circuit` of `clocked_8000.panda` waits 20.4 s, 72% of it `QGraphicsSceneBspTree::insertItem()` in `_q_updateIndex()`; `clocked_2000.panda` 0.57 s, `combinational_10000.panda` 0.08 s. Quadratic in the wires spanning the circuit (the clock's), each inserted into a leaf list per leaf its bounding rectangle covers. Unchanged by P2.38's fix |
 | P12.12 | Keep a port's `pos()`, `scenePos()` and `transform()`, and a wire's `path()`, with the meanings plan 10 kept (its §2.5), when the cut makes ports and wires plain classes (§2.4) | todo | | Plan 1's scene-snapshot, wire-geometry and port-layout goldens read them (plan 1, §3.1 and §9); found 2026-10-22 on `01-characterization` |
+| P12.14 | The rendering baseline and the memory probe at the plan's end (`PLAN_01_characterization.md` §4.7 and §4.8; the plans' rules, §3), a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline |
 
 ## Log
 
@@ -41,6 +42,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-12-21: the stack split by concern, at the user's approval: the editor plan (plan 9 before) became plans 10 (the
   document), 11 (the controller) and 12 (the view), each ledger taking its rows with the log above, kept whole in each.
   Every ID renumbered by the rules' §5; the old row with two halves split into P10.11 and P12.1. Documentation only.
+- 2026-12-21: P12.14 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).
 - 2026-12-21: the stack's validation. §2.1 states the decision §1 pointed to: the old view's `CacheBackground` dropped
   by name, scrolling by blit doing its work on a pan (Qt 6.9.3's `QGraphicsView` drops the cache on a zoom), unless
   P12.10 shows the background's paint; P12.4's note carries it. Documentation only.

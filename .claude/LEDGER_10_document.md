@@ -33,6 +33,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P10.15 | The document's spatial indices independent of a scene rect (§2.9) | todo | | From plan 2's P2.89, 2026-10-28: `Workspace` starts the scene rect at its view's 640x480 and only the interactive paths widen it, so a circuit MCP builds (or an undo restores) beyond it has Qt's BSP index put every item outside into its border cells; an undo of 8,000 added elements took 330-430 ms against 138 ms with the rect fitted. Fitting the rect after every command walks the circuit each time (4,000 one-element commands 30 s), so plan 2 left it. Test: a circuit built well beyond the view's rect, its bulk removal growing as its add |
 | P10.17 | Whether the listener's events are enough for plan 14's mirror (§6) | todo | | Checked against plan 14's mirror before the listener is final |
 | P10.18 | The developer guide and the build documents on the layers, the document and the session; the manual pass on the old view (§2.12) | todo | | New with the split |
+| P10.19 | The rendering baseline and the memory probe at the plan's end (`PLAN_01_characterization.md` §4.7 and §4.8; the plans' rules, §3), a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline |
 
 ## Log
 
@@ -46,5 +47,6 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-12-21: the stack split by concern, at the user's approval: the editor plan (plan 9 before) became plans 10 (the
   document), 11 (the controller) and 12 (the view), each ledger taking its rows with the log above, kept whole in each.
   Every ID renumbered by the rules' §5; the old row with two halves split into P10.11 and P12.1. Documentation only.
+- 2026-12-21: P10.19 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).
 - 2026-12-21: the stack's validation. §1.1 counts `addItem` and `addItems` apart (9 and 5); the old view's
   `CacheBackground`, which plan 12 drops by name, is named at both its sites. Documentation only.
