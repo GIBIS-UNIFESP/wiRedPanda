@@ -62,23 +62,6 @@ No disposition record exists for this review, so the remaining findings are open
 
   A lighter fix is ICPreviewCache::forget(definition), called from ICRegistry::reloadFile; that alone still reads the disk on hover. Either way, correct ICPreviewCache.h:24 and plan §2.3. Add probes: a nested change after a hover renders again; a nested file that returns after a null preview, once the outer instance reloads, renders a non-null preview.
 
-### BUILD-02 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/EXCEPTION_INVENTORY.md:220`, commit `81636b9ba`
-- **Quote:** | `App/Scene/ICRegistry.cpp:191` | `ICRegistry::reloadFile()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:163`) | Stays: rethrows to its `guardedSlot()` (WATCH) |
-- **Problem:** Every line reference inside the text of catch rows 220-224 is stale. The checker validates only the first column, so CI passes. Since 81636b9ba the in-row references no longer name the code they describe, and a0b27c6b9..52f4cf000 re-lined only the first column. Row 220's disposition also misses the route this branch added: reloadFile's rethrow now also reaches WorkSpace::load's callers (OPEN-Q, MCP) through reloadChangedFileCopies, not only the WATCH guardedSlot.
-- **Evidence:** At the exported tip:
-  - ICRegistry.cpp:163 is `m_fileWatcher.addPath(filePath);`. reloadFile's rethrow is :194 (row 220 says :163).
-  - :362 is `}`. embedICsByFile's rethrow is :406 (row 221 says :362).
-  - :446 is `const QString fileDir = ...`. reloadTargetsAtomically's rethrow is :490, and its callers' catches are :191 and :404 (row 222 says :446, :160, :360).
-  - Workspace.cpp:809 is `autosaves.append(m_autosaveFileName);`. The guardedSlot is :837 (row 223 says :809).
-  - Workspace.cpp:922 is blank. The rethrow is :953 and save()'s call is :366 (row 224 says :922 and :326).
-  At 81636b9ba these refs were already wrong: Workspace.cpp:809 was `return;` with the guardedSlot at :811, and :922 was rollbackElements with the throw at :924. Scripts/check_exception_inventory.py matches only `^\| `([^`]+:\d+)` \|` (ROW regex, line 45), so it cannot see these refs.
-- **At the tip:** 05-semantics:.claude/EXCEPTION_INVENTORY.md:220-224 hold the same stale references.
-- **Fix:** Re-line the in-row references to the tip's lines (:194, :406, :490 with :191/:404, :837, :953 with :366). Add the OPEN-Q/MCP route through WorkSpace::load -> reloadChangedFileCopies to row 220's disposition and to the WATCH entry-path row (line 36), or to a note.
-- **Verifier:** Rows 220-224 of .claude/EXCEPTION_INVENTORY.md at 04-ics-and-format were read against the exported sources. At ICRegistry.cpp, :163 is `m_fileWatcher.addPath(filePath);` (rethrow is :194), :362 is `}` (rethrow :406), :446 is `const QString fileDir = ...` (rethrow :490), and :160/:360 are blank/`}` (the callers' catches are :191/:404). At Workspace.cpp, :809 is `autosaves.append(m_autosaveFileName);` (guardedSlot :837), :922 is blank (rethrow :953) and :326 is `QFileInfo fi(QDir(contextDir), icFile);` (the saveChildICBlob call is :366). The checker's ROW regex reads only the first column, so CI cannot see these. One attribution needs correcting. The ICRegistry in-row refs were still right at 81636b9ba (:160 catch, :163 throw, :360/:362, :444/:446). They went stale at a0b27c6b9, which re-lined only column one (183/390/474), and again at 6d41176f7/52f4cf000. Only the Workspace refs (:809, :922, :326) were already wrong at 81636b9ba (:809 `return;`, :811 guardedSlot, :922 rollbackElements, :924 throw). At 03-element-types all five rows' refs were correct. The reviewer also missed a sixth stale ref of the same kind: the TIMER entry-path row (line 35) says autosaveOnTimer is at `:767`, which is blank at 04; the function is at Workspace.cpp:826. The disposition point holds: reloadFile's rethrow now also reaches WorkSpace::load's callers through reloadChangedFileCopies (see BUILD-03). 05-semantics changes the inventory only in CodeGen/AudioBox rows, so rows 35 and 220-224 are identical there.
-- **Corrected fix:** Re-line the in-row refs to the 04 lines: row 220 rethrow :194; row 221 :406; row 222 rethrow :490 with callers :191 (reloadFile), :404 (embedICsByFile) and the extraction (:447); row 223 guardedSlot :837; row 224 rethrow :953, save()'s call :366. Also row 35 (TIMER): autosaveOnTimer :826. Extend row 220's disposition with the open route (WorkSpace::load -> reloadChangedFileCopies -> OPEN-G/OPEN-Q/MCP boundaries). If BUILD-03's fix lands, the route becomes a catch in reloadChangedFileCopies that needs its own row instead. On 05-semantics, re-line again against its own line numbers.
-
 ### EMBED-10 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `.claude/PLAN_04_ics_and_format.md:203`, commit `81636b9ba`
@@ -135,23 +118,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **At the tip:** The commit history is unchanged at 05-semantics.
 - **Fix:** Name the `fileCopies` entry, the reloadFile extraction, the TestDanglingPointer change and the removed marks in 81636b9ba's message. Move the P4.2 and P4.3 row edits from the code commits into their record commits, or name them in the code commits' messages.
 - **Verifier:** 81636b9ba's message is three sentences. Its diff adds the `fileCopies` metadata entry (Serialization.cpp: `if (metadata.contains("fileCopies"))` and `metadata["fileCopies"] = copyBytes;`). It extracts `void ICRegistry::reloadFile(const QString &filePath)` and adds `reloadChangedFileCopies`. It rewrites TestDanglingPointer to check `onChanged.contains("reloadFile(")`, a hunk moved here by F-03. It removes two `QEXPECT_FAIL("", "a reopened document brings the file's new definition back", Continue);`. The message names none of these. Separately, 6d41176f7 and 2b1a19761 each change the ledger (P4.2 and P4.3 `todo`->`done`, with mutation notes); their messages do not say so, and their record commits eb82a9827 and 256c90078 only add the hash. The ledger records the F-03 hunk move but not the message gap.
-
-### PLAN-07 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/EXCEPTION_INVENTORY.md:220`
-- **Quote:** | `App/Scene/ICRegistry.cpp:191` | `ICRegistry::reloadFile()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown (`:163`)
-- **Problem:** Plan 4 re-lined the catch rows, but their notes now point at the wrong lines. At 03-element-types the notes were right (":337", ":421", ":888"); plan 4 introduced the stale values. Stale notes at 04:
-  - ICRegistry.cpp:191 says rethrown at :163; the rethrow is at :194.
-  - :404 says :362; it is :406.
-  - :488 says :446 and callers :160/:360; the rethrow is :490 and the callers :190/:396.
-  - Workspace.cpp:831 says guardedSlot :809; it is :837.
-  - Workspace.cpp:950 says :922; it is :953.
-  The checker reads only the first column, so CI passes, and the ledger claims the inventory was corrected ("re-lined 29 rows and five notes' line references").
-- **Evidence:** `git show 04-ics-and-format:App/Scene/ICRegistry.cpp | grep -n 'throw;'` gives 194, 406, 490. Workspace.cpp `throw;` is at 953 and guardedSlot at 837. reloadTargetsAtomically is called at ICRegistry.cpp:190, :396 and :447. `git log 03-element-types..04-ics-and-format -S'rethrown (`:163`)' -- .claude/EXCEPTION_INVENTORY.md` gives 81636b9ba. At 03-element-types the rows read "rethrown (`:337`)", "(`:421`)", "(`:888`)".
-- **At the tip:** 05-semantics:.claude/EXCEPTION_INVENTORY.md:220-224 hold the same notes, and the rethrows are still at 194/406/490/953.
-- **Fix:** Re-line the notes' line references in the owning commits (81636b9ba, 52f4cf000).
-- **Verifier:** The rethrows at 04 are ICRegistry.cpp:194, :406 and :490. The reloadTargetsAtomically callers are :190, :396 and :447. Workspace.cpp has guardedSlot at :837, the rethrow at :953, and `m_parentWorkspace->saveChildICBlob` at :366. Inventory rows 220-224 still say :163, :362, :446 (callers :160/:360), :809, :922, and also ":326" in row 224, which the reviewer missed. At 03-element-types every note matched its source (:155/:337/:421, :778, :888, :325). `git log -S'rethrown (`:163`)'` names 81636b9ba. The reviewer missed other references plan 4 left stale. Row 35 (TIMER) cites `Workspace.cpp:80` and autosaveOnTimer `:767`, which are now :121 and :826. Row 41 (CHILD) cites saveChildICBlob `:849`, rethrow `:888` and the save call `:325`, which are now :911, :953 and :366. The checker reads only the first column, so CI passes. These lines are unchanged at 05-semantics.
-- **Corrected fix:** Re-line every in-note line reference to ICRegistry.cpp and Workspace.cpp: rows 35, 41 and 220-224, not only the five catch rows. Fold each correction into the commit that last moved the line. Consider having check_exception_inventory.py verify backticked `:N` references in the same file's notes.
 
 ### PLAN-11 (confirmed; low; doc; at the tip: live)
 
