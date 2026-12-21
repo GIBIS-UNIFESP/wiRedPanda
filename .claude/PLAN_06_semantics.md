@@ -844,7 +844,8 @@ same case (one stage per tick, against §2.5's one stage per round).
 The user took the most proper option for both open decisions of the corner-case review's second pass on 2026-11-11 and
 asked for each to be validated adversarially. Each ruling was challenged, and the cases that would refute it were run
 as probes at `6e4e71c48` (the code tree of `9f168bd01`, which HEAD's code is) in the scratch worktree (debug build),
-saved as `/var/tmp/wiredpanda-scratch/rulings-2026-11-11-probes.patch` and reverted.
+saved as `/var/tmp/wiredpanda-scratch/rulings-2026-11-11-probes.patch` and reverted; the scratch folder ages its files
+at 30 days, and where the patch is kept is the user's ruling (P6.66).
 
 **R8, P6.7a (P6.D36): a clock's delay is a phase.** The clock is HIGH at time t when `(t - d · P) mod P < P / 2`, it
 powers on at that level at time 0, and its edges are the waveform's changes after time 0 (§2.11).
@@ -1360,6 +1361,9 @@ element's display (P6.43). The mutation check of each audit finding's test, brok
 | P6.25a | The covering rule in the spec and the reference (§2.10) | 4 |
 | P6.26 | The every-order walks' run time on a release build (§7) | 5 |
 | P6.27 | The reset source in the reference, its draws and its tests, with plan 7's element type (§7) | 6 (carried) |
+| P6.64 | The rendering baseline and the memory probe at the plan's end (plan 1's §4.7 and §4.8) | last |
+| P6.65 | The restack: `05-semantics` renamed `06-semantics` and replayed over plan 5's new steps (the rules' §5) | last |
+| P6.66 | Where the probes behind the rulings of 2026-11-11 are kept (§3.7): the user's ruling | last |
 | A | The four-state rulings and their code, on this branch (§3.4, §4.16, §6): P6.28 to P6.32, P6.36 to P6.43 | A |
 
 Slice A is the rulings' rows. They ran on this branch between the rows of slices 2 and 3, in the order the ledger's log

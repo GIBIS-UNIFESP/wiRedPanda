@@ -7,7 +7,7 @@ at the display rate; the reset source as a whole element type; and the switch, w
 engine to the runner and deletes that engine, every changed golden named by plan 6's list. Temporal mode runs in the
 core and the runner, and the application offers it with plan 9.
 
-- **Depends on:** plans 1 to 5, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
+- **Depends on:** plans 1 to 6, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
   plans run one at a time, in their order (the plans' rules, §1): plan 6 (the spec, the reference simulator, the
   oracles, the random circuits, the spec's traces and the list of differences from `master`); plan 3 (each descriptor's
   kernel and an input type's source level, and the include check of the model's direction, which this plan extends to
@@ -70,7 +70,7 @@ colour, the audio output's refresh, MCP's output-value query (2), BeWavedDolphin
 (which already puts a non-level back as it was), and both exporters' `highLow` (plan 8's). `defaultValue()` is read by
 both exporters, the element simulation state, the engine and the port; `static_cast<bool>` turns no status into a
 level on `master` (the element editor's casts a number). Under `master`'s rules Unknown is rare once a circuit runs;
-plan 6 made combinational outputs power on Unknown (P6.40), so from `05-semantics` on it already reaches every one of
+plan 6 made combinational outputs power on Unknown (P6.40), so from plan 6's branch on it already reaches every one of
 these, and slices 1 to 5 of this plan see it. The reads that stay as they are until the switch (MCP's `value`,
 BeWavedDolphin, the exporters until plan 8) are a known gap, recorded in P7.20's notes. On an earlier branch, six such boundaries
 each picked a different wrong answer for the same Unknown (`false`, a raw −1, a clean high, a −1 that broke a column
@@ -358,7 +358,7 @@ reached into the scene's simulation to restart it).
 One change moves the application onto the core, the old engine running until then:
 
 - **Callers.** Every caller of §1.1 reaches the runner, the tests and the fuzzers included (`initSimulation()` first;
-  `buildConnectionGraph`'s two tests ask the builder); the counts are taken again on the branch the switch is made on (`06-core`, at the start of slice 6).
+  `buildConnectionGraph`'s two tests ask the builder); the counts are taken again on the branch the switch is made on (`07-core`, at the start of slice 6).
   The blockers hold the suspend count. BeWavedDolphin's sweep runs through the runner and the sweep guard instead of
   each element's reset, restore and waveform hooks. Output ports show what the runner publishes, an element's output
   value reads its port, and plan 3's audio service plays from the runner's notifications instead of the visual push.
@@ -388,7 +388,7 @@ One change moves the application onto the core, the old engine running until the
 - **`master`'s behaviours, kept or dropped by name**, since an earlier engine rewrite dropped the idle-tick skip as an
   undocumented side effect and made the test of a later idle flush vacuous:
 
-| Behaviour of the engine at the switch (`05-semantics`) | At the switch |
+| Behaviour of the engine at the switch (plan 6's branch) | At the switch |
 |---|---|
 | A tick at a fixed point with no change is skipped | Kept: an empty queue after a drain is the idle signal, and the timer sleeps (§2.11) |
 | Visuals flushed on a later idle tick | Kept: changed slots wait for the next display-rate publication, which a wake brings |
@@ -404,7 +404,7 @@ One change moves the application onto the core, the old engine running until the
 | A rebuild keeps each clock's level and phase, and each kept element's outputs | Kept: plan 2's rebuild (P2.25) |
 | A resume after an edit made while paused shifts the clocks | Kept: running time, as plan 2 leaves it (P2.82) |
 | A connected input shows its wire, not its default | Kept: ports show the published slots |
-| The user's Restart starts every clock and output afresh | Kept as a power-on of the core, or dropped, by name: an open decision for the user, with a runner test either way |
+| The user's Restart starts every clock and output afresh | Kept as a power-on of the core, or dropped, by name: an open decision for the user (P7.40), with a runner test either way |
 | Memory samples the previous evaluation's inputs (zero setup time) | Dropped: data changing at an edge reads by plan 6's rules |
 | An open input whose default is Unknown outputs Unknown before the kernel runs (the open-Unknown flag) | Dropped: an open input reads its default, as every input does (P6.D22, plan 6 §2.0) |
 | A non-level input writes Unknown into a memory element's published outputs, which its commit then overwrites, so `updateLogic()` called directly and a running simulation disagree | Dropped: non-levels read both ways, one answer on every path |
@@ -471,7 +471,9 @@ large fixtures is answered by patching node ranges, if the measurement shows it.
 | P7.1 | Status in one byte (§2.1) | 1 |
 | P7.2 | Each logic type's delay in its descriptor (§2.2) | 1 |
 | P7.3 | The netlist builder and its tests (§2.3) | 1 |
+| P7.37 | Warning W2 in the builder: a gate's required input with no wire, once per build (§2.3) | 1 |
 | P7.4 | The kernels, checked as plan 6 checks the reference's and against them (§2.4) | 2 |
+| P7.35 | The open-input flag removed from the netlist and the kernels: an open input reads its default's constant (§2.3, §2.4) | 2 |
 | P7.5 | The core: rounds, memory, loops, pulses and divergence, trips and the budget (§2.5) | 3 |
 | P7.6 | The core: delays and ties, clocks, ticks and the deadline (§2.5) | 3 |
 | P7.7 | Snapshots, the sweep guard and settle (§2.6) | 3 |
@@ -496,9 +498,10 @@ large fixtures is answered by patching node ranges, if the measurement shows it.
 | P7.26 | The 4-bit display counter example (§2.14) | 7 |
 | P7.27 | `CLAUDE.md` and the developer guide on the core and the runner, with temporal mode reachable only from tests until plan 9 (§2.14) | 7 |
 | P7.28 | The measurement after the plan (§2.16) | after |
+| P7.39 | The rendering baseline and the memory probe at the plan's end (plan 1's §4.7 and §4.8) | after |
 
-The checks and open questions of §6 are rows too (P7.29 to P7.34, P7.36, P7.38). New test classes are registered in the four places
-`CLAUDE.md`'s "Building and testing" lists, and the fuzzer where it says.
+The checks and open questions of §6 are rows too (P7.29 to P7.34, P7.36, P7.38, P7.40). New test classes are
+registered in the four places `CLAUDE.md`'s "Building and testing" lists, and the fuzzer where it says.
 
 ## 5. Decisions
 
@@ -583,6 +586,8 @@ user's choice between workable options).
 - **Lazy internal elements** (P7.38): whether an IC instance builds its internal elements only when an exporter asks,
   between this plan's switch and plan 8's landing. Measured with plan 1's memory probe at the switch; the user's to
   decide, since plan 8 deletes the path either way.
+- **The user's Restart** (P7.40): whether it stays as a power-on of the core, every clock and output started afresh,
+  or is dropped (§2.13's table). The user's to decide before the switch; a runner test shows whichever is kept.
 
 ## 7. Risks
 

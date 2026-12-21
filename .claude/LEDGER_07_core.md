@@ -10,8 +10,8 @@ every commit of the item. Every status change gets a dated line in the log.
 **Branch:** `07-core`, from `06-semantics` once plan 6 has landed; not created yet.
 
 **Open decisions:** P7.38, whether the internal elements are built lazily until plan 8 (the user's "evaluate: yes",
-2026-12-21); P7.31 needs the user once its pictures are drawn, and P7.30 if a single instant needs a lower round
-budget.
+2026-12-21); P7.40, whether the user's Restart stays as a power-on of the core or is dropped; P7.31 needs the user
+once its pictures are drawn, and P7.30 if a single instant needs a lower round budget.
 
 Each row's notes say how its check is shown to fail; "as on the branch" marks a break `gpu-canvas` ran and saw fail.
 
@@ -56,6 +56,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P7.37 | Warning W2 in the builder: a gate's required input with no wire, once per build, optional inputs silent (§2.3) | todo | | Shown to fail: a mutant that warns for an optional input; the warning sorted with the others |
 | P7.38 | Lazy internal elements: whether an IC instance builds them only when an exporter asks, between the switch and plan 8's landing (§2.15, §6) | todo | | The user's "evaluate: yes" of 2026-12-21. Measured with plan 1's memory probe (P1.51) at the switch, then the user's to decide; plan 8 deletes the path either way |
 | P7.39 | The rendering baseline and the memory probe at the plan's end (`PLAN_01_characterization.md` §4.7 and §4.8; the plans' rules, §3), a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline |
+| P7.40 | The user's Restart, which starts every clock and output afresh: kept as a power-on of the core, or dropped (§2.13's table of `master`'s behaviours, §6) | todo | | Found by the stack's validation, 2026-12-21: the plan named it an open decision with no row. The user's ruling, before slice 6; a runner test shows whichever is kept, and fails on the other |
 
 ## Log
 
@@ -70,3 +71,5 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   (§2.15, P7.D9); P7.38 added (lazy internal elements, for the user). Every ID in this file renumbered by the rules'
   §5. Documentation only.
 - 2026-12-21: P7.39 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).
+- 2026-12-21: the stack's validation. P7.40 added: the user's Restart, an open decision the plan named with no row.
+  The plan's step table takes P7.35, P7.37 and P7.39. Documentation only.

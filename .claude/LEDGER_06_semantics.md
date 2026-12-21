@@ -10,7 +10,8 @@ every commit of the item. Every status change gets a dated line in the log. Long
 
 **Branch:** `05-semantics`, from `04-ics-and-format` (plan 5's final record), 145 commits above it. The
 earlier base `85c69ada8` is no longer an ancestor after plan 5's rewrite; the log records the switch by subject.
-After the restructure: `06-semantics`, from `05-ics-and-format` (the rules' §5).
+After the restructure: `06-semantics`, from `05-ics-and-format` (the rules' §5), made by the restack P6.65 (todo);
+the baseline and the memory probe at the plan's end are P6.64 (todo).
 
 **Open decisions (for the user):**
 
@@ -24,6 +25,7 @@ After the restructure: `06-semantics`, from `05-ics-and-format` (the rules' §5)
 3. P6.4f: an embedded IC is not flattened by the reference (row P6.4f). Waits on your ruling.
 4. P6.13a: P6.13's citation `b28bb61ad` is not on `05-semantics` (row P6.13a). Waits on your ruling.
 5. P6.35: a setup window for temporal mode, after P6.34's count (row P6.35). Waits on your ruling.
+6. P6.66: where the probes behind the rulings of 2026-11-11 are kept (row P6.66). Waits on your ruling.
 
 P6.42d, which was item 4, was decided as package C on 2026-12-13 (its row); it stays todo until its moves land.
 
@@ -189,6 +191,8 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P6.62 | `PandaFile.cpp` repeats the app's pin order: `serialId` (`elementId << 16 \| index`) and `precedes` (top to bottom, then left to right), each commented "as the app orders pins" | todo | `5132f2231ca` | Found reviewing 05 (RESTRUCTURE_05 item 21). `testPinOrderFallsBackToPositions` (`TestReferenceNetlist.cpp`) checks `pinOrder` against a positional order for a file with no saved order; it does not compare `serialId` and `precedes` with the app's `PinOrder`, which is what the row is about |
 | P6.63 | The oracle's random-circuit walk on the reference: `makeRandomCircuit` and `randomCircuitWalk` drive master only, and the one walk test (`testWalksRunOnMasterEngine`) drives master | todo | | Deferred (RESTRUCTURE_05 item 15): the reference walk is not built. Its check is not in the tree, so nothing is claimed for it |
 | P6.64 | The rendering baseline and the memory probe at the plan's end (`PLAN_01_characterization.md` §4.7 and §4.8; the plans' rules, §3), a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline |
+| P6.65 | The restack: `05-semantics` renamed `06-semantics`, its commits replayed over plan 5's new steps (P5.11, P5.20 to P5.22), which rewrite the IC load and snapshot code some of them touch (`ICSimulation.cpp` among them) | todo | | Found by the redraft's validation, 2026-12-21 (F11). The old plan IDs in ten of its files' comments stay, as the rules' §5 has code comments keep them. Each conflict resolved by plan 5's new code and the reference's independence of it (§4.4); checked as the rules' §3 has a rewrite checked: conflict markers grepped in every commit, the ancestry checked pair by pair, and CI's suite green at the tip, as after the restack of 2026-12-10, whose failures CI found; the commits before the tip are not built one by one |
+| P6.66 | The probes behind the rulings of 2026-11-11 (plan §3.7) are in `/var/tmp/wiredpanda-scratch/rulings-2026-11-11-probes.patch` (119 lines), the last probe patch left there; the folder ages its files at 30 days | todo | | Found by the stack's validation, 2026-12-21. The user rules where it is kept: committed beside the ledger, or let go, §3.7 being the record of what it ran |
 
 ## Adversarial validation (2026-11-04)
 
@@ -507,5 +511,10 @@ One row per ledger item, in ledger order. Verdicts: **confirmed** (the claim rep
   reader. Every ID in this file renumbered by the rules' §5; a log entry's file names are as they were.
   Documentation only.
 - 2026-12-21: P6.64 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).
+- 2026-12-21: the stack's validation. The restack's check follows the rules' §3 (the tip's tree, conflict markers,
+  the ancestry pair by pair, CI at the tip; no commit before the tip built), and the header and the plan's steps name
+  this plan's restack and end-of-plan rows. Documentation only.
 - 2026-12-21: the stack's validation. The plan's citations of scratch files mark the gone ones; the open decisions
   drop P6.42d, decided as package C on 2026-12-13, and add P6.35, which was missing. Documentation only.
+- 2026-12-21: P6.66 added: the last probe patch in the scratch folder, which ages its files at 30 days; where it is
+  kept is the user's ruling (open decision 6).

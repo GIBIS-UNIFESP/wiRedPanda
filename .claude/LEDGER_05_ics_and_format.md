@@ -11,7 +11,8 @@ sub-ID of the item it belongs to (`P5.4a`, `P5.4b`, ...) and a line in the log. 
 
 **Branch after the restructure:** `05-ics-and-format`, from `04-element-presentation` (the rules' §5).
 
-**Open:** P5.11 and P5.20 to P5.22, the IC's model, this plan's since the stack's split (2026-12-21); P5.15, the rendering baseline; P5.15b (F-14 and F-15, unrecoverable); P5.15c (the rulings from the other machine). D6 is fixed (P5.6, `81636b9ba`), D7 is fixed (P5.2a, `a0b27c6b9`, the nested-file change), D-S1 and D-C12
+**Open:** P5.11 and P5.20 to P5.22, the IC's model, this plan's since the stack's split (2026-12-21); P5.23, the
+restack onto plan 4's branch; P5.15, the rendering baseline; P5.15b (F-14 and F-15, unrecoverable); P5.15c (the rulings from the other machine). D6 is fixed (P5.6, `81636b9ba`), D7 is fixed (P5.2a, `a0b27c6b9`, the nested-file change), D-S1 and D-C12
 are fixed on plan 2 (P2.105, P2.106). D3 (a flaky plan 2 test) and D8 (an intermittent unhandled exception, not
 reproduced) are discarded, as the user directed.
 
@@ -45,6 +46,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P5.20 | The definition decoded once at parse: pins in order with names, required flags and levels; each element's kind, ports, parameters and levels; the element count; the nested files; instances' ports from it (§2.7, P5.D6) | todo | | The decode's cost on the IC-heavy fixture's load, once per definition, measured before it lands. Shown to fail by an instance whose pin order, names or levels differ from the built elements' on every IC component |
 | P5.21 | Undo snapshots holding each definition's files once, keyed by name, the reader taking one entry per file (§2.7) | todo | | Measured first: the undo stack's growth over 100 blob edits of 100 copies of the 16-bit CPU, before and after (78 KB per copy per snapshot today, measured 2026-12-21). Shown to fail by a snapshot that stores a file per copy |
 | P5.22 | The ten test files that read the internal elements moved onto the decoded definition: `TestICInline`, `TestIc`, `TestSimulation`, `TestCommands`, `TestComponents`, the unit `TestIC`, `TestICRegistry`, `TestElementHandler`, `FuzzCircuitDir.h`, `FuzzICRegistry.cpp` (§2.7) | todo | | Counted on `05-semantics`, 2026-12-21 (three on `master`). Checked by a search for the internal elements' accessors in `Tests/` finding none |
+| P5.23 | The restack: `04-ics-and-format` renamed `05-ics-and-format` and rebased onto `04-element-presentation` (the rules' §5; plan 3's P3.31) | todo | | Found by the redraft's validation, 2026-12-21 (F11). Checked as the rules' §3 has a rewrite checked: the tip tree unchanged by the rebase, conflict markers grepped in every commit, the ancestry checked pair by pair, CI green at the tip; the commits before it are not built one by one |
 
 ## Undo and redo probes (P5.13, P5.14)
 
@@ -319,5 +321,8 @@ Recorded at the branch's tip after the fixes (`ae9d94050`, the final record `df8
   decision of 2026-12-21), P5.21 (undo snapshots naming definitions) and P5.22 (the tests off the internal
   elements). Every ID in this file renumbered by the rules' §5. Documentation only.
 - 2026-12-21: P5.15 now names the memory probe beside the baseline (the rules' §3 runs both).
+- 2026-12-21: the stack's validation. The restack's check follows the rules' §3 (the tip's tree, conflict markers,
+  the ancestry pair by pair, CI at the tip; no commit before the tip built), and the header and the plan's steps name
+  this plan's restack and end-of-plan rows. Documentation only.
 - 2026-12-21: the stack's validation. The 2026-11-03 validation's logs and probe patch are marked gone. Documentation
   only.

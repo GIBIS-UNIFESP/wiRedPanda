@@ -470,8 +470,8 @@ check is what enforces the direction. It is shown to fail by a model file given 
 | P3.25 | The developer guide's element model and the release notes' list of changes (ranges, keyed slots) | last |
 
 Rows P3.2, P3.12 to P3.16, P3.23, P3.27 and P3.28 went to plans 1 and 4 (the rules' §5). The hand-over to plan 8 in §9
-is a row too (P3.26), and so are the volume's rule (P3.29) and the rendering and memory baseline at the plan's end
-(P3.30).
+is a row too (P3.26), and so are the volume's rule (P3.29), the rendering and memory baseline at the plan's end
+(P3.30), and the restack that splits `03-element-types` into this branch and plan 4's (P3.31, the rules' §5).
 
 ## 5. Tests and pitfalls
 

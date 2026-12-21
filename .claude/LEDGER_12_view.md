@@ -22,7 +22,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P12.5 | The callers switched to the new view (§2.4) | todo | | Shown to fail: a backend switch without `viewportReplaced` leaves the minimap's view rectangle behind |
 | P12.6 | The view-bound tests migrated (§2.4) | todo | | Shown to fail: each migrated test fails on the old view with the gesture it drives disabled, and fails wherever its view-driven original failed |
 | P12.7 | The old view, the layer items, the proxy editor and the scene deleted (§2.4) | todo | | Every caller compiler-checked |
-| P12.8 | `Element` a plain class; pointers to elements become ids (§2.4) | todo | | The document path still installs plan 3's `BodyMeasure` (checked, not installed here) |
+| P12.8 | `Element` a plain class; pointers to elements become ids (§2.4) | todo | | The document path still installs plan 4's `BodyMeasure` (checked, not installed here) |
 | P12.9 | The developer guide and the build documents (§2.5) | todo | | |
 | P12.10 | The CPU backend measured against `master` (§2.5) | todo | | On plan 1's fixtures: a pan, a zoom, a status change, a load's first frames |
 | P12.11 | The manual pass (§2.5) | todo | | |

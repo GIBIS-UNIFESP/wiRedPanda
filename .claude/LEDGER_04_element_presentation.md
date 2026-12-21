@@ -14,6 +14,9 @@ commits stand as recorded until the restructure moves them.
 
 **Open decisions:** none.
 
+**Not landed:** P4.6a (the test that the scene asks the presenter), P4.11 (the memory probe at the plan's end) and
+P4.12 (this branch made by plan 3's restack, P3.31) are todo, all since the stack's split (2026-12-21).
+
 Each row's notes say how its check is shown to fail; "as on the branch" marks a break `gpu-canvas` ran and saw fail.
 
 | ID | Item | Status | Commits | Notes |
@@ -58,6 +61,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P4.9 | The palette's search tab keeps a memory type's picture in the old theme until the program restarts: `ElementPalette::updateTheme()` re-pictures only the memory tab's labels (found by the second session's review of P4.3, 2026-10-31) | done | `692db6880` | Not plan 3's: `master` has the same scope, so it is a defect of `master`, fixed in plan 2 as P2.100 at the user's ruling ("yes, fix it in plan 2 and rebase"), the later branches rebased; here `ElementPalette::updateTheme()` gives every label of a type P4.3a's `typePicture()`, whichever tab holds it, and P2.100's test reads the type picture. The search labels kept the old theme until the program restarted, not until the search text changed, as this row first said: a search hides and shows labels, it builds none |
 | P4.10 | The developer guide's presentation section | done | `0515bddd8` (in part) | Written with plan 3's guide, P3.25, whose commit the restructure splits |
 | P4.11 | The memory probe at the plan's end (`PLAN_01_characterization.md` §4.8; the plans' rules, §3), beside P4.8's baseline, a row in `.claude/RENDERING_BASELINE.md` | todo | | Added with the stack's split, 2026-12-21, which put the memory probe beside the baseline; taken when the restructured branch lands, as plan 3's P3.30 |
+| P4.12 | This branch made by the restack from plan 3's commits that hold its rows (plan 3's P3.31) | todo | | Found by the redraft's validation, 2026-12-21 (F11). Each row's commits named again here once moved |
 
 ## Log
 
@@ -66,3 +70,6 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   parts of P3.20b and P3.25 that are presentation's; P4.6a, the test that the scene asks the presenter, owed.
   Documentation only.
 - 2026-12-21: P4.11 added: the memory probe at the plan's end, beside P4.8's baseline (the rules' §3 now runs both).
+- 2026-12-21: the stack's validation. The restack's check follows the rules' §3 (the tip's tree, conflict markers,
+  the ancestry pair by pair, CI at the tip; no commit before the tip built), and the header and the plan's steps name
+  this plan's restack and end-of-plan rows. Documentation only.

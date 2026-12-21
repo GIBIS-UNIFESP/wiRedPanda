@@ -62,7 +62,7 @@ extract), which accept it in their own drag events.
 - Two more places name the Qt the ceiling changes and are checked against it: the QTRY comment at
   `Tests/Unit/Simulation/TestSimulation.cpp:331` (it names Qt 6.8 and 6.9's macros), and the developer guide's install
   steps.
-- The plans: `PLAN_rules.md` and `PLAN_10_gpu_canvas.md` name the Qts CI tests (6.8 and 6.9 before this plan, 6.8 and
+- The plans: `PLAN_rules.md` and `PLAN_14_gpu_canvas.md` name the Qts CI tests (6.8 and 6.9 before this plan, 6.8 and
   6.12 after it).
 
 ## 2. What the plan changes

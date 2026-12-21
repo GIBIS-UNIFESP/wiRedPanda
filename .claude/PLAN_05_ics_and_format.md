@@ -330,8 +330,9 @@ with the migration taken after the snap.
 | P5.22 | The ten test files that read the internal elements moved onto the decoded definition (§2.7) | 5 |
 | P5.7 | The developer guide's IC and format sections; the release notes' list of format changes | last |
 
-The checks of §5 are rows too (P5.8 to P5.10). P5.11 was first the hand-over of this work to plan 8; the stack's
-split by concern (the rules' §5) made it this plan's, with P5.20 to P5.22.
+The checks of §5 are rows too (P5.8 to P5.10), and so are the rendering baseline and the memory probe at the plan's
+end (P5.15) and the restack onto plan 4's branch (P5.23, the rules' §5). P5.11 was first the hand-over of this work to
+plan 8; the stack's split by concern (the rules' §5) made it this plan's, with P5.20 to P5.22.
 
 ## 4. Decisions
 

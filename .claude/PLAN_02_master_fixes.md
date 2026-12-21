@@ -583,7 +583,7 @@ restored element's place changes.
 Pitfall from the branch: an undo whose saved element holds a custom picture that no longer loads threw, and then leaked
 the elements it had rebuilt. The rebuilt elements are owned until they replace the old ones, so a throw leaks nothing;
 what the restore shows for the missing picture is `master`'s rule for any snapshot restore, which §12 checks first and
-plan 3 settles (a slot whose picture no longer loads shows its own default).
+plan 4 settles (a slot whose picture no longer loads shows its own default).
 
 ### 3.9 The property editor
 

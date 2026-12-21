@@ -133,7 +133,9 @@ activation area is half its body shows the scene asks it.
 | P4.7 | P3.23 | The subclasses deleted family by family, tests moved to the factory; the base's accessors last (§2.5) | 4 onward |
 | P4.10 | part of P3.25 | The developer guide's presentation section | last |
 
-The rendering baseline at the plan's end (P4.8) and the palette's themed picture (P4.9) are rows too.
+The rendering baseline at the plan's end (P4.8) and the palette's themed picture (P4.9) are rows too, and so are the
+test that the scene asks the presenter (P4.6a, slice 3), the memory probe beside the baseline (P4.11), and this branch
+made by plan 3's restack (P4.12).
 
 ## 4. Tests and pitfalls
 
