@@ -404,7 +404,7 @@ One change moves the application onto the core, the old engine running until the
 | A rebuild keeps each clock's level and phase, and each kept element's outputs | Kept: plan 2's rebuild (P2.25) |
 | A resume after an edit made while paused shifts the clocks | Kept: running time, as plan 2 leaves it (P2.82) |
 | A connected input shows its wire, not its default | Kept: ports show the published slots |
-| The user's Restart starts every clock and output afresh | Kept as a power-on of the core, or dropped, by name: an open decision for the user (P7.40), with a runner test either way |
+| The user's Restart starts every clock and output afresh | Kept as a power-on of the core (P7.D12, P7.40): time 0, every slot at its power-on value, the user's inputs kept, no edge fabricated |
 | Memory samples the previous evaluation's inputs (zero setup time) | Dropped: data changing at an edge reads by plan 6's rules |
 | An open input whose default is Unknown outputs Unknown before the kernel runs (the open-Unknown flag) | Dropped: an open input reads its default, as every input does (P6.D22, plan 6 §2.0) |
 | A non-level input writes Unknown into a memory element's published outputs, which its commit then overwrites, so `updateLogic()` called directly and a running simulation disagree | Dropped: non-levels read both ways, one answer on every path |
@@ -494,13 +494,14 @@ large fixtures is answered by patching node ranges, if the measurement shows it.
 | P7.22 | The goldens: the spec's traces, every changed golden named (§2.13) | 6 |
 | P7.23 | What the exporters read, kept until plan 8 (§2.13) | 6 |
 | P7.24 | The lock tooltip's sentence on unlocking (§2.13) | 6 |
+| P7.40 | The user's Restart as a power-on of the core, its callers and a runner test (§2.13, P7.D12) | 6 |
 | P7.25 | The counters' and the JK's suites run on the core; their reset inputs are plan 6's, P6.41 and P6.42 (§2.14) | 7 |
 | P7.26 | The 4-bit display counter example (§2.14) | 7 |
 | P7.27 | `CLAUDE.md` and the developer guide on the core and the runner, with temporal mode reachable only from tests until plan 9 (§2.14) | 7 |
 | P7.28 | The measurement after the plan (§2.16) | after |
 | P7.39 | The rendering baseline and the memory probe at the plan's end (plan 1's §4.7 and §4.8) | after |
 
-The checks and open questions of §6 are rows too (P7.29 to P7.34, P7.36, P7.38, P7.40). New test classes are
+The checks and open questions of §6 are rows too (P7.29 to P7.34, P7.36, P7.38). New test classes are
 registered in the four places `CLAUDE.md`'s "Building and testing" lists, and the fuzzer where it says.
 
 ## 5. Decisions
@@ -558,6 +559,16 @@ user's choice between workable options).
   overloaded circuit runs slower than wall time. Basis: read (functional clocks already run on the runner's running
   time; a zero-delay ring of more than about 500 memory nodes can spend the round budget at every instant, which with
   no deadline stalls the application for the whole tick); the user's ruling of 2026-10-21.
+- **P7.D12. The user's Restart stays, as a power-on of the core** (P7.40): simulated time back to 0, every slot at its
+  power-on value (§2.3: a source's level, a clock at its waveform's level at time 0 by P6.D36, a combinational output
+  Unknown, memory at its power-on state), every kernel started afresh, so the restart fabricates no edge (plan 6's
+  K12, P6.32b). The inputs the user set keep their levels, since they are the document's: a restart edits nothing,
+  pushes no undo step and leaves the file unmodified. The toolbar's and the menu's Restart and MCP's
+  `simulation_control` `restart` are its only callers; the structural edits and the IC registry, which call
+  `master`'s `restart()` today, rebuild instead, keeping state by §2.7 (§2.12). Basis: a ruling, the user's of
+  2026-12-21 ("go with your rec"); read: `master`'s Restart is a toolbar and menu action with its own icon,
+  translated in every catalog, and plan 6's spec already defines a restart as power-on, so dropping it would remove a
+  user's action, which a refactor keeps, and leave K12 describing nothing.
 
 ## 6. Claims to check and open questions
 
@@ -586,8 +597,6 @@ user's choice between workable options).
 - **Lazy internal elements** (P7.38): whether an IC instance builds its internal elements only when an exporter asks,
   between this plan's switch and plan 8's landing. Measured with plan 1's memory probe at the switch; the user's to
   decide, since plan 8 deletes the path either way.
-- **The user's Restart** (P7.40): whether it stays as a power-on of the core, every clock and output started afresh,
-  or is dropped (§2.13's table). The user's to decide before the switch; a runner test shows whichever is kept.
 
 ## 7. Risks
 
