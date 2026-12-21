@@ -2,8 +2,6 @@
 
 ## Findings
 
-1. **Two commits do not build on their own.** `a34c293f2a` (save writes the bytes an IC holds when its file is gone) and `34e27b965b` (sub-circuit drop) use `PANDACEPTION_WITH_CONTEXT`. Read at their parents, the includes and members they need are present, but a per-commit compile has not run. The rules leave a per-source compile to CI's Build workflow. Pending: a CI result, or your approval for a local per-commit compile.
-
 20. **Release-notes behaviour list.** Blocked on your approval (EB.23).
 
 ## Open items
