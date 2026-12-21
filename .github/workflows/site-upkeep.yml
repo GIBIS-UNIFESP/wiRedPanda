@@ -27,15 +27,15 @@ permissions:
 jobs:
   audit:
     name: Vulnerable packages
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: site
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
@@ -60,15 +60,15 @@ jobs:
 
   links:
     name: Dead links
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: site
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -81,7 +81,7 @@ jobs:
       # Only links to other websites: the site's own tests cover the rest.
       # 403 and 429 mean that a server refuses robots, not that a link is dead.
       - name: Check links
-        uses: lycheeverse/lychee-action@v2.9.0
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: >-
             --no-progress --scheme https --accept 200..=299,403,429
@@ -96,7 +96,7 @@ jobs:
     name: Open an issue
     needs: [audit, links]
     if: failure() && github.event_name == 'schedule'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       issues: write

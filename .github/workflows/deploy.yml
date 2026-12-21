@@ -23,8 +23,8 @@ jobs:
         # qt_host / qt_arch are passed verbatim to install-qt-action.
         # Values verified locally with `aqt list-qt <host> desktop --arch 6.9.3`.
         include:
-          - { os: ubuntu-24.04,         qt: 6.9.3, arch: x86_64, qt_host: linux,         qt_arch: linux_gcc_64         }
-          - { os: ubuntu-24.04-arm,     qt: 6.9.3, arch: arm64,  qt_host: linux_arm64,   qt_arch: linux_gcc_arm64      }
+          - { os: ubuntu-26.04,         qt: 6.9.3, arch: x86_64, qt_host: linux,         qt_arch: linux_gcc_64         }
+          - { os: ubuntu-26.04-arm,     qt: 6.9.3, arch: arm64,  qt_host: linux_arm64,   qt_arch: linux_gcc_arm64      }
           - { os: windows-2025-vs2026,  qt: 6.9.3, arch: x86_64, qt_host: windows,       qt_arch: win64_msvc2022_64    }
           - { os: windows-11-arm,       qt: 6.9.3, arch: arm64,  qt_host: windows_arm64, qt_arch: win64_msvc2022_arm64 }
           # CMakeLists.txt forces CMAKE_OSX_ARCHITECTURES="x86_64;arm64" so a
@@ -71,7 +71,7 @@ jobs:
           libxkbcommon-x11-dev \
           patchelf
 
-    - uses: actions/checkout@v7.0.1
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         submodules: recursive
         fetch-depth: 0
@@ -88,8 +88,8 @@ jobs:
     - name: Install Sentry CLI
       run: |
         if [ "$RUNNER_OS" == "Windows" ]; then
-          LATEST_VERSION=$(curl -s https://api.github.com/repos/getsentry/sentry-cli/releases/latest | jq -r .tag_name)
-          curl -LO "https://github.com/getsentry/sentry-cli/releases/download/$LATEST_VERSION/sentry-cli-Windows-x86_64.exe"
+          curl -fLO "https://github.com/getsentry/sentry-cli/releases/download/3.8.2/sentry-cli-Windows-x86_64.exe"
+          echo "50009f23c49d6e9ff7624204c7035855303b49c5e326708ee783c1fdf783ac83  sentry-cli-Windows-x86_64.exe" | sha256sum -c -
           mv sentry-cli-Windows-x86_64.exe sentry-cli.exe
 
           ACTUAL_VERSION=$(./sentry-cli.exe -V 2>&1 | tr -d '\r')
@@ -106,22 +106,25 @@ jobs:
           # directory instead of a file and hard-error on ("Is a directory"). Fix submitted
           # upstream as https://github.com/getsentry/symbolic/pull/1060; until it ships in a
           # release, build sentry-cli 3.7.0 from source with that same fix patched in from a
-          # pinned branch (kept in sync with the upstream PR) instead of downloading the binary.
+          # pinned commit of the branch ci-fix-13.8.0-apply-elf-relocations (kept in sync with
+          # the upstream PR) instead of downloading the binary.
           git clone --depth 1 --branch 3.7.0 https://github.com/getsentry/sentry-cli.git /tmp/sentry-cli-src
           {
             echo ''
             echo '[patch.crates-io]'
-            echo 'symbolic = { git = "https://github.com/darktorres/symbolic", branch = "ci-fix-13.8.0-apply-elf-relocations" }'
-            echo 'symbolic-common = { git = "https://github.com/darktorres/symbolic", branch = "ci-fix-13.8.0-apply-elf-relocations" }'
-            echo 'symbolic-debuginfo = { git = "https://github.com/darktorres/symbolic", branch = "ci-fix-13.8.0-apply-elf-relocations" }'
-            echo 'symbolic-il2cpp = { git = "https://github.com/darktorres/symbolic", branch = "ci-fix-13.8.0-apply-elf-relocations" }'
-            echo 'symbolic-ppdb = { git = "https://github.com/darktorres/symbolic", branch = "ci-fix-13.8.0-apply-elf-relocations" }'
-            echo 'symbolic-symcache = { git = "https://github.com/darktorres/symbolic", branch = "ci-fix-13.8.0-apply-elf-relocations" }'
+            echo 'symbolic = { git = "https://github.com/darktorres/symbolic", rev = "c471d866d6be88bc735a2125940ecb0181806c98" }'
+            echo 'symbolic-common = { git = "https://github.com/darktorres/symbolic", rev = "c471d866d6be88bc735a2125940ecb0181806c98" }'
+            echo 'symbolic-debuginfo = { git = "https://github.com/darktorres/symbolic", rev = "c471d866d6be88bc735a2125940ecb0181806c98" }'
+            echo 'symbolic-il2cpp = { git = "https://github.com/darktorres/symbolic", rev = "c471d866d6be88bc735a2125940ecb0181806c98" }'
+            echo 'symbolic-ppdb = { git = "https://github.com/darktorres/symbolic", rev = "c471d866d6be88bc735a2125940ecb0181806c98" }'
+            echo 'symbolic-symcache = { git = "https://github.com/darktorres/symbolic", rev = "c471d866d6be88bc735a2125940ecb0181806c98" }'
           } >> /tmp/sentry-cli-src/Cargo.toml
           cargo build --release --manifest-path /tmp/sentry-cli-src/Cargo.toml --bin sentry-cli
           sudo install -m 755 /tmp/sentry-cli-src/target/release/sentry-cli /usr/local/bin/sentry-cli
         else
-          curl -sL https://sentry.io/get-cli/ | bash
+          curl -fL -o sentry-cli "https://github.com/getsentry/sentry-cli/releases/download/3.8.2/sentry-cli-Darwin-universal"
+          echo "2d1b118fa46960ba5e8e0cca9a6e197366905776a0ddc5a89c7d05a3908b77db  sentry-cli" | shasum -a 256 -c -
+          sudo install -m 755 sentry-cli /usr/local/bin/sentry-cli
         fi
       shell: bash
 
@@ -130,7 +133,7 @@ jobs:
       with:
         version: ${{ matrix.qt }}
         cache: true
-        aqtversion: ==3.*
+        aqtversion: ==3.3.0
         modules: qtmultimedia qtimageformats debug_info
         host: ${{ matrix.qt_host }}
         arch: ${{ matrix.qt_arch }}
@@ -156,7 +159,7 @@ jobs:
         Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $env:RUNNER_TEMP $name)
 
     - name: ccache
-      uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # main
+      uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
       with:
         key: ${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.qt }}
 
@@ -210,9 +213,18 @@ jobs:
         cp App/Resources/Assets/Logos/wpanda.svg appimage/usr/share/icons/hicolor/scalable/apps/wpanda.svg
         cp App/Resources/Assets/Logos/wpanda-256x256.png appimage/usr/share/icons/hicolor/256x256/apps/wpanda.png
 
-        wget -q "https://github.com/$(wget -q https://github.com/probonopd/go-appimage/releases/expanded_assets/continuous \
-          -O - | grep "appimagetool-.*-${ARCH_TRIPLE}.AppImage" | head -n 1 | cut -d '"' -f 2)" \
+        # go-appimage publishes only a rolling "continuous" release, replaced by each of its builds, so the tool is
+        # pinned by build number and checked by digest: when that build is replaced, the download fails here, and the
+        # pin moves to the new build with its digest.
+        APPIMAGETOOL_BUILD=955
+        case "$ARCH_TRIPLE" in
+          x86_64)  APPIMAGETOOL_SHA256=23be9108027c4ad36da22e44408423f820ba5921f374c59a506f91b3bc8a197a ;;
+          aarch64) APPIMAGETOOL_SHA256=dff1b7714f967cec2c5d498bed325267aeb732a2e8242d8d601cdae3e2be9ce4 ;;
+          *) echo "No pinned appimagetool for $ARCH_TRIPLE" >&2; exit 1 ;;
+        esac
+        wget -q "https://github.com/probonopd/go-appimage/releases/download/continuous/appimagetool-${APPIMAGETOOL_BUILD}-${ARCH_TRIPLE}.AppImage" \
           -O appimagetool
+        echo "${APPIMAGETOOL_SHA256}  appimagetool" | sha256sum -c -
         chmod +x appimagetool
 
         # Copy all runtime Qt plugin categories before deploy so go-appimage
@@ -246,8 +258,8 @@ jobs:
 
         # Bundle GTK 3 and GIO/GVFS modules from the CI host alongside our own
         # glib so they load against the bundled libglib-2.0 (built on Ubuntu
-        # 24.04, glib ~2.80) instead of the user's system glib (often newer,
-        # ~2.82+).  Without this, GTK and GIO fall back to the *system*
+        # 26.04, glib ~2.88) instead of the user's system glib, whose version
+        # differs.  Without this, GTK and GIO fall back to the *system*
         # libcanberra-gtk-module.so / libgvfsdbus.so at runtime; they reference
         # newer glib symbols (e.g. g_variant_builder_init_static) that don't
         # exist in our bundled glib, producing the "Failed to load module"
@@ -277,11 +289,35 @@ jobs:
           echo "Bundled $src -> $dst"
         done
 
+        # Ubuntu 26.04's gdk-pixbuf decodes every image through libglycin, which runs glycin's helper programs. They
+        # are not bundled, and on a system without them GTK aborts the application at its first icon, in the file
+        # dialog. glycin-ng is a libglycin-2.so.0 that decodes in the process: installed over the runner's library, it
+        # is what the deploy below finds and bundles, with libglycin_ng.so beside it. go-appimage also stops without a
+        # gdk-pixbuf loaders.cache, which only a package with a loader module brings: librsvg2-common.
+        GLYCIN_NG_COMMIT=9c981116e71061f0a2c82e56c5cbce16987aabe5 # 0.6.1
+        export RUSTUP_TOOLCHAIN=1.95.0 # its rust-toolchain.toml asks for the latest nightly
+        sudo apt-get install -y libglib2.0-dev librsvg2-common
+        rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+        git init -q glycin-ng
+        git -C glycin-ng fetch -q --depth 1 https://github.com/QaidVoid/glycin-ng.git "$GLYCIN_NG_COMMIT"
+        git -C glycin-ng checkout -q FETCH_HEAD
+        (cd glycin-ng
+         cargo build --locked --release -p glycin-ng-c
+         cargo build --locked --release -p glycin-ng-libglycin-shim)
+        sudo install -m 755 glycin-ng/target/release/libglycin_ng.so $LIBDIR/libglycin_ng.so
+        sudo install -m 755 glycin-ng/target/release/libglycin_2.so "$(readlink -f $LIBDIR/libglycin-2.so.0)"
+        sudo ldconfig
+
         # Deploy: bundle all dependencies (including glibc) and patch RPATHs.
         # go-appimage uses patchelf internally to set $ORIGIN-relative RPATHs
         # on all bundled ELFs, covering transitive deps like libGLdispatch.so.0.
         APPIMAGE_EXTRACT_AND_RUN=1 QTDIR=$QT_ROOT_DIR \
           ./appimagetool -s deploy appimage/usr/share/applications/wiredpanda.desktop
+
+        if [ -z "$(find appimage -name libglycin_ng.so)" ]; then
+          echo "glycin-ng is not in the AppImage: GTK would abort on a system without glycin's helpers" >&2
+          exit 1
+        fi
 
         # go-appimage deploys copies of the dynamic loader (lib*/ and usr/lib*/)
         # without the exec bit.  The FUSE mount doesn't enforce mode bits on
@@ -1007,7 +1043,7 @@ jobs:
 
     - name: Upload build artifacts on failure
       if: failure()
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: deploy-logs-${{ matrix.os }}-${{ matrix.qt }}
         path: |
