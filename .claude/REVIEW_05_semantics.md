@@ -6,7 +6,7 @@ No disposition record exists for this review, so the remaining findings are open
 
 ## Summary
 
-- 145 of 153 findings are open. Removed: 6 refuted (TESTS-2, TESTS-5, TODO-A-4, TODO-B-3, SPEC-11, TODO-A-17); 2 fixed on the stack (TESTS-9, ENGINE-4; the log line is corrected in 7652b84c90).
+- 143 of 153 findings are open. Removed: 6 refuted (TESTS-2, TESTS-5, TODO-A-4, TODO-B-3, SPEC-11, TODO-A-17); 4 fixed on the stack (TESTS-9, ENGINE-4, TESTS-11, TESTS-12).
 
 ## Open findings
 
@@ -713,7 +713,7 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** State in the comment and in K23 that the seed is the live status at export (0 inside ICs). Plan 8's P8.D1 (unseeded loops) removes it; keep K23 pointing there.
 - **Verifier:** SystemVerilogCodeGen.cpp:64-73 at 05-semantics says "the generated module starts it at 0 where the engine starts it Unknown". Line 768 seeds with `highLow(port->status())`, the port's live status. Simulation::updatePort (Simulation.cpp:288) is the only simulation writer of OutputPort status, and pushVisualStatuses walks m_sortedElements, the top-level elements. Grepping setStatus( under App/ finds no writer for an IC's internal ports apart from ICLoader at load time. The export emits IC modules from prototypeIC->internalElements() (line 317, 406-415), so their seeds are fixed at load, while a top-level feedback gate's seed is its live level at export. Plan K23 (line 796) also states the seed only as the power-on value. This is a doc inaccuracy; plan 8 owns the behaviour.
 
-### ENGINE-8 (confirmed; low; doc; done work; at the tip: live)
+### ENGINE-8 (partly; low; doc; done work; the header comment and the test name are fixed on the stack, the descriptors' kernelState comments and the test's body comment are not)
 
 - **Where:** `Tests/Unit/Elements/TestSequentialLogic.h:38`
 - **Quote:** // A flip-flop's kernel history (Element::kernelState()): an edge latches the data of the evaluation before, the
@@ -1165,29 +1165,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Evidence:** Ledger line 138: `| P5.32a | Mutation check of each audit finding's test ... | done | | Run 2026-11-11 ...`. Ledger P5.32c is todo.
 - **Fix:** In §4.16, mark P5.32a done and name P5.32c (the missing tests for F4 on D and T, F3a/F3b, F9 and F10) as what remains.
 - **Verifier:** Plan §4.16, line 1258, says "Still open under this step: a mutation check of each audit finding's test, broken once and shown to fail (P5.32a)". Ledger line 138 has P5.32a `done` (run 2026-11-11, 17 mutants), and line 139 has P5.32c, the missing tests it found, as todo. §4.16 does not name P5.32c, though §5 (line 1347) lists it. The ledger's validation row 216 ("P5.32a | open (not run)") only reports that pass's own scope, so it does not rescue §4.16. This is a low-severity stale claim.
-
-### TESTS-11 (confirmed; low; doc; done work; at the tip: live)
-
-- **Where:** `Tests/Integration/IC/Generators/create_level5_modulo_counter_4bit.py:8`, commit `779db7659`
-- **Quote:** Inputs: CLK (Clock), Modulo[0-3] (4-bit modulo value)
-  ...
-  - D[i] = inc[i] AND NOT(equal)
-- **Problem:** The modulo generator's docstring does not mention the Reset input or its gating. 779db7659 updated the up/down generator's docstring ("Inputs: ..., Enable, Reset" and "... AND NOT(Reset)") but not this one, although the shared CounterBuilder now builds Reset and reset_and gates in modulo mode. In the test class, the new testPowerOnUnknownUntilReset was inserted between testOverflow's comment block ("The Overflow output ... robust to the counter's warm-up offset ...") and testOverflow, so that comment now sits over the wrong function (TestLevel5ModuloCounter4bit.cpp:135-140).
-- **Evidence:** `git show 05-semantics:Tests/Integration/IC/Generators/create_level5_modulo_counter_4bit.py | sed -n 1,20p` has no Reset. ic_builder_helpers.py:857-860 creates "Reset" in mode == "modulo". `git show 05-semantics:Tests/Integration/IC/Tests/TestLevel5ModuloCounter4bit.cpp | grep -n` shows the Overflow comment at 135-139 directly above `void TestLevel5ModuloCounter4Bit::testPowerOnUnknownUntilReset()` at 140.
-- **Fix:** Add Reset and D[i] = inc[i] AND NOT(equal) AND NOT(Reset) to the docstring. Move the Overflow comment back above testOverflow.
-- **Verifier:** At 05-semantics, create_level5_modulo_counter_4bit.py:8 reads "Inputs: CLK (Clock), Modulo[0-3] (4-bit modulo value)" and line 16 reads "D[i] = inc[i] AND NOT(equal)". But ic_builder_helpers.py:857-860 creates the "Reset" InputSwitch in modulo mode, and lines 950-963 add not_reset and reset_and{i}. 779db7659 updated the up/down generator's docstring ("Enable, Reset" and "Reset (synchronous ...)") but did not touch the modulo generator, which is not in its stat. In TestLevel5ModuloCounter4bit.cpp, the 779db7659 diff inserts testPowerOnUnknownUntilReset directly below the Overflow comment block. At the tip, that comment ("The Overflow output ... robust to the counter's warm-up offset ...") sits over testPowerOnUnknownUntilReset at line 140, not over testOverflow.
-
-### TESTS-12 (confirmed; low; doc; done work; at the tip: live)
-
-- **Where:** `Tests/Unit/Elements/TestSequentialLogic.h:38`, commit `506c9cda7`
-- **Quote:** // A flip-flop's kernel history (Element::kernelState()): an edge latches the data of the evaluation before, the
-      // power-on history is its descriptor's, and a reset, a save and a restore carry it
-      void testDFlipFlopLatchesTheDBeforeTheEdge();
-- **Problem:** The header comment and one test name still describe behaviour that 506c9cda7 and f2cee1f5b removed. Since 506c9cda7 a fresh node takes its history from its inputs, not its descriptor's (runMemory's takeKernelFresh). Since f2cee1f5b, testDFlipFlopLatchesTheDBeforeTheEdge asserts Unknown at the edge where D changed (TestSequentialLogic.cpp:661-686), so it no longer tests latching the D from before the edge. The project rule is that comments state live constraints.
-- **Evidence:** KernelLogic.cpp runMemory: `if (element.takeKernelFresh()) { ... kept[k++] = inputs.at(source); }`. TestSequentialLogic.cpp:681-682: `QCOMPARE(dff.outputValue(0), Status::Unknown);`.
-- **Fix:** Reword the comment (a fresh node takes its history from its inputs; a reset makes it fresh) and rename the test, for example testDataChangedAtTheEdgeReadsUnknownThenLatches.
-- **Verifier:** TestSequentialLogic.h:38-39 still reads "the power-on history is its descriptor's". Since 506c9cda7, runMemory (KernelLogic.cpp:179-184) overwrites the kept history from the inputs on a fresh node (`kept[k++] = inputs.at(source)`), so the descriptor's power-on history (Element.h:463, 534) never reaches an evaluation. 506c9cda7 renamed the slots right below this comment but left it unchanged. The test at TestSequentialLogic.cpp:661 now asserts Unknown where D changes at the edge (P5.30). Its last edge holds D at Active throughout, so the pre-edge D equals the D at the edge, and the test cannot tell latching the D from before the edge apart from latching it at the edge. So the name no longer describes what the test pins. Severity is low (a comment and a name).
-- **Corrected fix:** Reword the comment: a fresh node takes its history from its inputs, a reset makes it fresh, and a save and a restore carry the history. Rename the test, for example testDataChangedAtTheEdgeReadsUnknownThenLatches. If pre-edge sampling should stay pinned, add an edge where D changes between the evaluation before the edge and the edge without falling under ruling 3, or leave that to the reference.
 
 ### TESTS-13 (confirmed; low; test; done work; at the tip: live)
 
