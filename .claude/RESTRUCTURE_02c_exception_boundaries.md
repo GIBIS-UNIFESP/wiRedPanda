@@ -2,22 +2,14 @@
 
 ## Findings
 
-1. **Two commits do not build on their own.** `c52c623b39` (save writes the bytes an IC holds) and `45e2798af6` (sub-circuit drop) carry the `PANDACEPTION_WITH_CONTEXT` fix. The per-commit compile is not run: EB.24, blocked.
-
-5. **`d181476d79` has two subjects.** Its title covers both the restore flag and the preview's default. Pending: split it into a restore commit and a preview commit, so the restore flag does not depend on the preview change.
-
-9. **Inventory check on each commit.** 31 of the 32 commits pass the checker on their own export. `1920ddce22` (the bottom docs record) has no inventory table. Pending: decide where the table starts.
+1. **Two commits do not build on their own.** `a34c293f2a` (save writes the bytes an IC holds when its file is gone) and `34e27b965b` (sub-circuit drop) use `PANDACEPTION_WITH_CONTEXT`. Read at their parents, the includes and members they need are present, but a per-commit compile has not run. The rules leave a per-source compile to CI's Build workflow. Pending: a CI result, or your approval for a local per-commit compile.
 
 20. **Release-notes behaviour list.** Blocked on your approval (EB.23).
 
 ## Open items
 
 - **EB.21 (COMMANDS-5):** `abandon()` asserts on a record that a drop left diverged from the scene. Blocked on your decision.
-- **EB.22 (IC-5):** the `files` entry travels with paste and clone drags as well as undo snapshots. Blocked on your decision.
-- **Not traced (EB.19):** `receiveCommand()`'s guard against `ICRegistry::embedICsByFile()` and the test helpers that call it; the MCP caller of `embedICsByFile()` (`ICHandler.cpp`).
-- **Test expectations to confirm by a run:**
-  - `TestCommands::testAnUndoRestoresTheSavedStateWithoutTheFile` (renamed from `testAnUndoThatDropsDoesNotReadAsSaved` in `04-ics-and-format`, `c96d0bf9f3`) now expects `scene->undo()` to succeed and the stack to read as saved. Decide whether the undo should throw, as the exception inventory's UNDO row says it does, or restore without the file.
-  - `TestICInline::testSceneDropEmbeddedEmptyBlobName` expects `addItem()` to throw. Check the same way.
-- **GUI test classes:** not run.
-- **`.claude/REVIEW_02c_exception_boundaries.md`:** exists on a later branch. Its open findings are not checked against this branch.
-- **External claim:** the Qt 6.12 macOS floor is not verified here.
+- **EB.22 (IC-5):** the `files` entry travels with paste and clone drags as well as undo snapshots. `SerializationContext.h` now says so, but no ledger records the decision. Blocked on your ruling: keep paste and clone reading the carried files, or restrict them to undo and redo snapshots.
+- **`.claude/REVIEW_02c_exception_boundaries.md`, checked against this branch (2026-12-21):**
+  - Still live at the 05 tip: COMMANDS-4 (`Scene::pushCommand()` still pushes without a check, `App/Scene/Scene.cpp:716`); IC-4 (`ICLoader.cpp:160` records and `IC.cpp:92` serializes each instance's bytes; needs the heaptrack run the review names); IC-5 (see EB.22).
+  - Hash-only, deferred to the final stale-hash sweep (needs approval): PLAN-1, PLAN-2, PLAN-3, HIST-5, HIST-6, HIST-7.
