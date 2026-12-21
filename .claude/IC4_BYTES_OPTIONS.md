@@ -153,3 +153,66 @@ Open questions for the worst case:
 1. Whether the per-instance internal circuit (about 83 MB for the CPU IC) is intended. It is outside IC-4: the shared
    definition shares the parsed bytes, not the instances' internal elements.
 2. Whether the clipboard should carry files at all (EB.22), or only once per payload (option (b)).
+
+## Per-instance memory: where the 83 MB goes (investigated)
+
+One instance of `level9_cpu_16bit_risc.panda`, loaded with `IC::loadFile()` in a debug build: heap in use +85,375,200 B.
+
+The instance is not 114 elements. The 114 top-level elements expand to **6,842 elements**, of which **338 are nested ICs**,
+nested six levels deep. Every element in the expansion is a full `QGraphicsObject` with its ports, label and connections.
+The per-element cost is about 12.5 KB.
+
+Massif (`valgrind --tool=massif`, peak snapshot), largest sites, inclusive, from the peak tree:
+
+| Site | MB | Note |
+|---|---|---|
+| `QGraphicsPathItem` under `Port` (input and output ports) | 10.4 | the port's own graphics item |
+| `QGraphicsPathItem` under `Connection` | 5.2 | one per wire, expanded |
+| `QHashPrivate` bucket storage, `Connection*` | 7.1 | `Port::m_connectionSet`, one hash per port |
+| `QBrush`/`QPen` built from `QColor` in `Port::updateTheme()` | 5.4 | converted on every theme update, per port |
+| `QBrush::detach` (via `QPen::operator=(QColor)`) | 3.2 | same path |
+| `QGraphicsSimpleTextItem` in `Element`'s constructor | 3.4 | the label item, built for every element |
+| Remaining `QArrayData` allocations, many small sites | 10+ | vectors and lists per element |
+
+Code facts that explain the table:
+
+- `Port::m_connectionSet` (`App/Wiring/Port.h:257`) duplicates `m_connections` (`Port.h:255`) as a hash. It is used only for
+  `contains`/`insert`/`remove` (`Port.cpp:75-87`, `:319`). Each port pays for a hash table even with zero or one wire.
+- `ThemeManager` stores `QColor`s (`ThemeManager.h:63-70`), and `Port::updateTheme()` (`Port.cpp:277`) converts them into
+  `QBrush` and `QPen` values on every call, allocating each time. `QBrush` and `QPen` are implicitly shared, so the
+  converted values could be cached once per theme.
+- `Element`'s constructor always creates the label item (`Element.cpp:61-64`) and hides it when the type has no label.
+
+## Proposal
+
+The 85 MB is spread over many small sites, so no single fix removes it. It splits into two tiers.
+
+**Tier 1: local waste, low churn.** Estimated from the table, to be verified by re-measuring:
+
+1. Replace `Port::m_connectionSet` with the list it mirrors (linear search over a port's wires). Estimate: about 7 MB (8%).
+2. Cache the `QBrush`/`QPen` values in the theme on theme change, so `updateTheme()` copies shared values instead of
+   allocating. Estimate: about 8.6 MB (10%).
+3. Create the label item only for types with a label. Estimate: about 3.4 MB (4%) per element that has no label.
+
+Together about 19 MB (about 22%). These do not change any behavior; each is a change to one file.
+
+**Tier 2: the expansion itself.** This is the fix that bounds the worst case. Every instance of a nested IC builds the
+whole sub-circuit as graphics objects, so memory grows with (instances × expanded tree), and the expanded tree of a real
+CPU is 6,842 elements. Two designs:
+
+- **2a. A shared, graphics-free netlist per definition.** The definition (already shared through `ICDefinition`) holds a
+  flat simulation netlist, and instances keep only their per-instance simulation state. Graphics are built only for an IC
+  that is shown or opened. Memory per instance then scales with its state, not with the tree.
+- **2b. Lazy internal graphics.** Keep the element objects for simulation, but build their `QGraphicsItem`s only when the
+  IC is displayed, previewed or opened. This saves the graphics share (roughly the port, label, path and brush rows above)
+  but keeps the element objects, so it is a smaller gain than 2a.
+
+2a is the design that bounds the worst case, but it changes the simulator's data model and needs its own plan and audit
+(the simulation, the IC editor and the preview read the internal elements today). 2b is a smaller step toward it.
+
+## Open questions
+
+1. Whether the Tier 1 items should land on this branch (02c or 05). They are independent of IC-4.
+2. Whether Tier 2 (2a or 2b) gets a plan of its own, and which design you prefer.
+3. These numbers are from a debug build, heap in use via `mallinfo2`, and one instance. Re-measure on relwithdebinfo before
+   deciding.
