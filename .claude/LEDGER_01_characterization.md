@@ -11,8 +11,8 @@ every commit of the item. Every status change gets a dated line in the log.
 **Branch:** `01-characterization`, from `00-plans`.
 
 **Open decisions:** P1.52, what memory each plan must reach (the user's to set; every plan's end records against
-it); P1.53, how the baseline's circuit without a clock passes the probe's check, which every plan's baseline row waits
-on.
+it). P1.53 is ruled (2026-12-21: each baseline circuit checked by the kind it is declared) and todo; every plan's
+baseline row waits on it.
 
 **Not landed:** P1.46 waits on a CI run carrying its two fixes; P1.47 on a test or a recorded decision; P1.50b, P1.51,
 P1.53 and P1.54 are todo.
@@ -82,7 +82,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P1.50b | The body goldens taken on `master`, with the masks plan 2 and the Qt floor later remove (§3.15) | todo | | P1.50 was taken on `03-element-types`, after plan 2 and the floor; on `master` the memory pictures' text and, below Qt 6.8, the blurred pictures differ by platform, so they are masked here and P2.92 and the floor's commit each remove their masks, named (P2.92a, QF.13). Shown to fail as P1.50 was |
 | P1.51 | The memory probe, run with the rendering baseline (§4.8) | todo | | Its first form was a temporary diff on `05-semantics` (2026-12-21), reverted. Shown to fail by a probe that loads the copies but reports the first copy's heap only |
 | P1.52 | What memory each plan must reach: the gates per copy offered on 2026-12-21 (§8) | todo | | The user's to set; until then each plan's end records the figures and no plan fails on them |
-| P1.53 | The rendering baseline runs to its end on all three circuits (§4.7) | todo | | Since the run phases require a clock (2026-12-14, the log), `combinational_1000`, which has none by §4.7's choice, fails both phases and `Scripts/profile_probe.sh baseline` exits 1, so no plan's end can record its baseline (QF.7 and QC.6 are blocked on it). Fixed in the commit that wrote the check: the clock check holds only for a circuit with a clock, or the circuit at rest is checked another way (its frames drawn, nothing flipped); which, the user rules, as QF.7 asks. Shown to fail: the baseline run on all three circuits, exiting 0, and the clock check still failing `clocked_2000` with its clock removed |
+| P1.53 | The rendering baseline runs to its end on all three circuits (§4.7) | todo | | Since the run phases require a clock (2026-12-14, the log), `combinational_1000`, which has none by §4.7's choice, fails both phases and `Scripts/profile_probe.sh baseline` exits 1, so no plan's end can record its baseline (QF.7 and QC.6 are blocked on it). Ruled by the user on 2026-12-21 ("go with (b)"): the circuit at rest is checked another way, by the kind each circuit is declared, not by whether it has a clock, which would let a circuit that lost its clock pass as one at rest. Fixed in the commit that wrote the check (§4.7): the baseline passes each circuit's kind to the probe (`PROBE_KIND`, `clocked` or `rest`; unset means `clocked`, the run phases' check as it stands). A clocked circuit has a clock and every clock flips at every tick; a circuit at rest has no clock and every output keeps its status from the second frame to the last, the first tick settling the circuit from power-on (Unknown since plan 6), which stays inside the counted run so every plan's row counts the same work; both paint 8 frames. Shown to fail: the baseline run on all three circuits, exiting 0; `clocked_2000` with its clock removed fails as `clocked`; `combinational_1000` with an input toggled between frames fails as `rest`; `clocked_2000` declared `rest` fails |
 | P1.54 | Every commit of `01-characterization` that changes code built on its own and the suite run on it (the plans' rules, §3), at the restack that moves P1.50's commit here (P3.31) | todo | | The user's ruling of 2026-12-21, "we should bring back the compile/test all commits when doing this new stack"; the branch was checked at its tip only until then. A commit that fails is fixed by a fold, and the commits after it are built and tested again; each commit's result is recorded here by subject |
 
 ## Log
@@ -269,3 +269,6 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-12-21: the user's ruling, "we should bring back the compile/test all commits when doing this new stack": the
   rules' §3 builds every commit that changes code on its own and runs the suite on it, at writing and at every
   rewrite. P1.54 added for this branch's commits. Documentation only.
+- 2026-12-21: P1.53 ruled by the user ("go with (b)"): the baseline declares each circuit's kind (`PROBE_KIND`,
+  `clocked` or `rest`) and the probe checks that kind, `combinational_1000` at rest; §4.7 says so, and the row names
+  its three breaks. QF.7 and QC.6 wait on its fix, no longer on a ruling. Documentation only.

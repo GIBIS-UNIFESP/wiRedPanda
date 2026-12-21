@@ -415,8 +415,15 @@ hashes are seeded with 0, so a table is walked in the same order in every run; e
 outputs by status, which two native runs show the same, so a count is not repeated under callgrind.
 `Scripts/profile_probe.sh baseline` counts both phases on `clocked_2000`, `combinational_1000` (no clock: the cost of
 frames of a circuit at rest) and `ic_heavy`, each phase in its own valgrind process at once, a count not depending on
-the machine's load. The counts go to `.claude/RENDERING_BASELINE.md`, a row per plan's end with its commit, Qt and
-compiler; plan 1's row is taken here, every later plan's at its own end, a row in its ledger (`PLAN_rules.md` §3).
+the machine's load. Each circuit is declared what it is meant to measure (`PROBE_KIND`, P1.53: `clocked_2000` and
+`ic_heavy`, whose one clock drives every instance's first input, `clocked`; `combinational_1000` `rest`), and the
+probe checks that, so no count is taken of a circuit that did not do what it measures: a `clocked` circuit has a
+clock and every clock flips at every tick; a circuit at `rest` has no clock and every output keeps its status from the
+second frame to the last (the first tick settles the circuit from power-on, Unknown since plan 6, and stays in the
+count); both paint 8 frames. The kind is declared, not read from the circuit, so a clocked circuit that lost its clock
+fails rather than passing as one at rest; unset, it is `clocked`. The counts go to `.claude/RENDERING_BASELINE.md`, a
+row per plan's end with its commit, Qt and compiler; plan 1's row is taken here, every later plan's at its own end, a
+row in its ledger (`PLAN_rules.md` §3).
 
 ### 4.8 The memory probe, run with the rendering baseline
 
