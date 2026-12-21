@@ -136,7 +136,7 @@ jobs:
         arch: ${{ matrix.qt_arch }}
 
     - name: ccache
-      uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # main
+      uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # main
       with:
         key: ${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.qt }}
 
@@ -474,7 +474,7 @@ jobs:
         sentry-cli releases set-commits --auto "wiredpanda@$VERSION" --log-level=debug
 
     - name: Publish Ubuntu
-      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+      uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
       if: runner.os == 'Linux' && github.event_name == 'release'
       with:
         fail_on_unmatched_files: true
@@ -673,7 +673,7 @@ jobs:
 
     - name: Publish Windows
       if: runner.os == 'Windows' && github.event_name == 'release'
-      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+      uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
       with:
         fail_on_unmatched_files: true
         files: 'build-sentry-crashpad/*.zip'
@@ -980,7 +980,7 @@ jobs:
 
     - name: Publish macOS
       if: runner.os == 'macOS' && github.event_name == 'release'
-      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+      uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
       with:
         fail_on_unmatched_files: true
         files: 'build-sentry-breakpad/*.dmg'
