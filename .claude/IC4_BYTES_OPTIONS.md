@@ -284,7 +284,7 @@ Options, with 100 copies as the target:
 | Option | Per copy | 100 copies | Status |
 |---|---|---|---|
 | Tier 1 (connection set, theme brushes) | 63 MB | about 6.3 GB | measured on 10 copies: 629.6 MB |
-| Drop the graphics layer from internal elements | about 35 MB (estimate: 83 MB less the 28 MB graphics sites and the 0 to 2 MB of label-free savings) | about 3.5 GB | estimate, not built |
+| Drop the graphics layer from internal elements, on top of Tier 1 | about 44 MB (estimate: 63 MB less the port, connection and label sites, 19 MB; the brushes are already in Tier 1) | about 4.4 GB | estimate, not built |
 | Share the expanded structure per definition; each copy keeps only its state | under 1 MB (estimate; the per-element state layout is not designed) | under 100 MB | estimate, not built |
 
 The third option is the only one that bounds the case: once the element objects are shared, the per-copy cost is the
