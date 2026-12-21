@@ -21,24 +21,6 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 - **Verifier:** I re-ran the evidence. `gh run view` shows that runs 40966577050, 40966577062 and 40966577045 ran on 7affbfef8; runs 40973622842, 40973622844 and 40973622872 ran on 2be04d354; and run 41069500976 ran on f49d72cf2. The ledger at 02c (lines 72-73, 80-81 and 114) cites a79c181a0, 27072dba2 and 2db3ddd6e instead. All three have commit date 2026-11-02 15:00:19-21, and `git merge-base --is-ancestor` fails for each against 02c-exception-boundaries. Each has an on-branch copy with the same subject and author date (8e86f171a, d6fd44862, 1bd9ebd74), so the cited hashes are neither the validated commits nor ancestors. The other CI citations on the same lines (c160244d5, 5f5171e8d) name the commits the runs actually ran on. Line 128 says every cited hash was re-mapped, and these three were not. At 05-semantics the ledger has no diff and lines 73, 81 and 114 are identical. Of the two fixes offered, only the first is right. CI-run and tip-check citations are validation records, so they keep the hash that was validated: that is the convention, and the other CI lines in this ledger follow it. The proposed alternative of citing the on-branch copies would break that convention.
 - **Corrected fix:** Cite the commits that were actually validated: `7affbfef8` (line 73), `2be04d354` (line 81) and `f49d72cf2` (line 114, the tip check). Do not re-map validation citations to on-branch copies.
 
-### COMMANDS-4 (confirmed; low; bug; at the tip: live)
-
-- **Where:** `App/Scene/Scene.cpp:671`
-- **Quote:** m_undoStack.push(cmd);
-- **Problem:** A dropped push still discards the redo history. QUndoStack::push() runs redo(), then deletes every command above the index and clears a clean index above it, and only afterwards finds the command obsolete and deletes it. A user who undid some steps and then made an edit whose push drops loses those redo steps, although they are told the edit did not happen. EB.13's ledger note says 'the history unchanged', and TestCommands only checks count() with nothing to redo. Related bookkeeping problem: a redo() that drops goes through QUndoStack::redo()'s obsolete branch, which never calls setIndex(). No indexChanged, canRedoChanged or redoTextChanged is emitted, so after dropping the last redoable command the Redo action stays enabled with the dropped command's text.
-- **Evidence:** qundostack.cpp:567-582: 'if (!cmd->isObsolete()) cmd->redo(); ... while (d->index < d->command_list.size()) delete d->command_list.takeLast(); if (d->clean_index > d->index) d->clean_index = -1;' runs before ':623 } else if (cmd->isObsolete()) { delete cmd;'. qundostack.cpp:776-800 redo(): the obsolete branch is 'delete d->command_list.takeAt(idx); if (d->clean_index > idx) resetClean();' with no setIndex. The Redo action is enabled only through canRedoChanged (Scene.cpp:103-104). Reachable through the drop of COMMANDS-2's scenario after an Undo.
-- **At the tip:** 05-semantics Scene.cpp:701-707 is unchanged.
-- **Fix:** Make a push whose first redo() can drop unable to drop (see COMMANDS-2). Otherwise, in pushCommand(), refuse before push(): run the snapshot check outside the stack and only push a command that read. After a dropped redo(), emit the stack's state to the actions (for example by re-reading canRedo()/redoText() into m_redoAction in Scene::redo()).
-- **Verifier:** qundostack.cpp push() runs cmd->redo() first. Then, in the non-macro branch, it runs 'while (d->index < d->command_list.size()) delete d->command_list.takeLast(); if (d->clean_index > d->index) d->clean_index = -1;'. Only after that does the 'else if (cmd->isObsolete()) delete cmd;' branch run. So a push that drops still destroys the redo tail.
-
-  That branch also calls no setIndex and emits no signal. Even the push-drop case therefore leaves canRedoChanged and redoTextChanged unemitted after the tail is deleted. In QUndoStack::redo(), the obsolete branch deletes the command without setIndex, so no indexChanged, canRedoChanged or redoTextChanged is emitted either.
-
-  Scene.cpp:103-104 enables m_redoAction only through canRedoChanged and updates its text through redoTextChanged. The Redo action therefore stays enabled with stale text. A press is a no-op, since index == size. indexChanged also drives checkUpdateRequest (Scene.cpp:111), so the autosave signal is skipped as well.
-
-  Reachability: COMMANDS-2's push drop runs after an Undo. AddItemsCommand::redo can also drop (:435).
-
-  At the tip: Scene.cpp:701-707 is unchanged. Severity is low. Fixing COMMANDS-2 removes the main push-drop source.
-
 ### HIST-5 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `.claude/LEDGER_02c_exception_boundaries.md:73`, commit `c740be374`
