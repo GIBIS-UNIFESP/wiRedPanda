@@ -293,3 +293,39 @@ snapshots read internal elements. The second option is a partial step toward it 
 
 Recommendation: land Tier 1 now (it is measured and small), then plan the shared structure as its own change. Before
 planning it, resolve the 40 MB remainder with an allocation count by type.
+
+## Attribution by type, one CPU copy (measured, sums to the measured 85.4 MB)
+
+Method: count one loaded copy's elements by type, measure the heap of one standalone element of each type (20 samples
+each, kept alive), then add the terms that the loaded copy has and standalone elements do not. Probe reverted.
+
+| Term | Count | Unit cost | Per copy | Share |
+|---|---|---|---|---|
+| Proxy `Node` elements (one per nested-IC pin, `ICLoader::loadBoundaryElement`) | 3,310 | 5,688 B | 18.8 MB | 22% |
+| `Mux` | 1,109 | 8,138 B | 9.0 MB | 11% |
+| `DFlipFlop` | 792 | 10,458 B | 8.3 MB | 10% |
+| `And` | 874 | 6,751 B | 5.9 MB | 7% |
+| Other gates and I/O types | 1,209 | 4,400 to 6,762 B | 2.5 MB | 3% |
+| Element ports beyond the type's default count | 1,516 | 1,094 B | 1.7 MB | 2% |
+| Connection sets (`Port::m_connectionSet`) | 18,472 connected ports | 611 B | 11.3 MB | 13% |
+| Wires: connection objects, then their geometry once attached | 12,086 | 890 B + 87 B | 11.8 MB | 14% |
+| Nested-IC objects and their ports | 338 ICs, 3,310 ports | 2,690 B; 1,094 B | 4.5 MB | 5% |
+| Label text | 3,310 labelled | 47 B | 0.15 MB | 0% |
+| Simulation vectors | 0 | | 0 | 0 |
+| Not attributed | | | 11.4 MB | 13% |
+
+Checks: the sum of the terms is 74.0 MB, plus the 11.4 MB not attributed, equals the measured 85.4 MB. The connection-set
+term (11.3 MB) matches the 11.2 MB that Tier 1 A saved when the sets were removed. Simulation vectors are not allocated on
+load, so they are not a cost.
+
+What this adds to the options:
+
+- **Proxy nodes are the largest single item, 22%.** A proxy Node is a pass-through: it carries a pin's signal from the
+  outer wire to the inner one. Removing them means the loader connects the outer and inner wires directly, which changes
+  the simulator's element graph, so it needs its own verification (the topological order, the wireless Tx/Rx path, and the
+  pin names the Node carries).
+- **Wires and their sets are 24%** and cannot be removed; their graphics can.
+- **Estimate after Tier 1 and the proxy removal:** about 85 - 20 - 19 = 46 MB per copy, so about 4.6 GB for 100 copies,
+  against 8.26 GB today. Not built or measured.
+- **The 11.4 MB not attributed** needs a different probe. The candidates are the per-element and per-wire parent-child
+  lists and the nested ICs' internal containers.
