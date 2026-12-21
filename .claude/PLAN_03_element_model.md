@@ -401,7 +401,7 @@ the bounds move, nothing for a picture alone, and a report from a change that th
 
 - The model declares `BodyShape`, `BodyMeasure` and `BodyPainter`; presentation installs an `ElementPresenter` per type
   into a registry through one explicit call, `installPresenters()`, made by the application and the test runner as
-  they start, before any element exists (P3.D10). A test that links the model alone installs a stub or nothing. The
+  they start, before any element exists (P4.D4). A test that links the model alone installs a stub or nothing. The
   branch installed them from a static initializer, which a static library drops when nothing references its object
   file, and which held only because the same file defined the lookup every caller used. The element keeps its
   body, measured at every flush of changes and every picture change (which sets the pivot); measuring the bounds is
@@ -427,9 +427,9 @@ the bounds move, nothing for a picture alone, and a report from a change that th
 - **Labels.** The model measures the label (anchor, turn, box) before the body at each flush; a presenter's default
   anchor is (0, 64), the node's (0, 32), the audio types' (64, 34), the truth table's and the IC's below the
   footprint, and the IC's label turns 90°. A label change is told once at the batch's end, and a port re-layout
-  reports Label only when the label moved. The box is the text as the label's child item lays it out (P3.D11),
+  reports Label only when the label moved. The box is the text as the label's child item lays it out (P4.D5),
   measured in presentation with the layout `QGraphicsSimpleTextItem` uses, line by line; Text's bounds take the label's
-  box. The metric the label layer draws by comes with that layer in plan 9 (§2.5 there, P9.7).
+  box. The metric the label layer draws by comes with that layer in plan 9 (§2.5 there, P10.7).
 - **The element painter** draws the selection, then the body, wholly in the theme it is handed: one place for the
   selection rectangle the five painters repeat today. An element's own `paint()` equals the painter's in the current
   theme, which a test checks.
@@ -443,7 +443,7 @@ A struct compared exactly, not a hash, so no collision can hand out another elem
 shown in the Light theme (one variant for every orientation of a picture without baked-in text); the type only where it
 draws more than its picture; packed state (dial positions, lit segments and colour, node mode and status); an empty
 Text's hint; a footprint's rectangle; and the orientation the truth table and the IC counter-orient their icon for. It
-leaves out the selection and the position (P3.D4). Its test runs every body state by orientation by theme: bodies within
+leaves out the selection and the position (P4.D1). Its test runs every body state by orientation by theme: bodies within
 bounds, the same state the same key, selection and position not in it, one key one drawing, one drawing one key per
 orientation (equivalent orientations may differ in key). On the branch it found the display defect plan 2 fixes and the
 unlit display goldens. Plan 9's sprites are keyed by it.
@@ -451,7 +451,7 @@ unlit display goldens. Plan 9's sprites are keyed by it.
 ### 3.11 Pictures that change or fail
 
 - A custom picture that no longer loads shows its slot's default and the restore goes on, in a state change and in a
-  snapshot's restore alike; opening a file still reports it (P3.D6). Plan 2 brings it to `master` (its §3.17), and
+  snapshot's restore alike; opening a file still reports it (P4.D2). Plan 2 brings it to `master` (its §3.17), and
   plan 3 keeps it. On the branch a slot whose file failed showed the other state's default, nothing reported it, and
   undoing a morph whose picture was gone threw and leaked.
 - A new or failed version of a picture file is the picture of every element showing that path, so each of them
@@ -533,7 +533,7 @@ shown to fail by a model file given a presentation include.
 | Row | Step | Slice |
 |---|---|---|
 | P3.1 | The type catalogue (§2) checked against `master`'s code again, each difference corrected before anything moves | 1 |
-| P3.2 | Body goldens (§3.1) | 1 |
+| P1.50 | Body goldens (§3.1) | 1 |
 | P3.3 | The rename (§3.2) | 1 |
 | P3.4 | Port attributes in place of the overrides; unset fields kept (§3.3) | 2 |
 | P3.5 | Untranslated source names for ports (§3.3) | 2 |
@@ -543,18 +543,18 @@ shown to fail by a model file given a presentation include.
 | P3.9 | The parameter schema and store; one rule per parameter; the tone property removed (§3.5) | 3 |
 | P3.10 | Serialization by schema (§3.6) | 3 |
 | P3.11 | The change funnel (§3.8) | 4 |
-| P3.12 | The presenter registry, the body's measure and shape, and the picture library (§3.9) | 4 |
-| P3.13 | Picture presenters, footprint presenters, the IC's body, decorations and the outline (§3.9) | 4 |
-| P3.14 | Themes and labels out of the element; the element painter (§3.9) | 5 |
-| P3.15 | The picture identity key (§3.10) | 5 |
-| P3.16 | Pictures that change or fail; bodies measured again on a language change (§3.11) | 5 |
+| P4.1 | The presenter registry, the body's measure and shape, and the picture library (§3.9) | 4 |
+| P4.2 | Picture presenters, footprint presenters, the IC's body, decorations and the outline (§3.9) | 4 |
+| P4.3 | Themes and labels out of the element; the element painter (§3.9) | 5 |
+| P4.4 | The picture identity key (§3.10) | 5 |
+| P4.5 | Pictures that change or fail; bodies measured again on a language change (§3.11) | 5 |
 | P3.17 | Appearance slots saved by key (§3.7) | 6 |
 | P3.18 | The property command on the schema; the editor's property descriptors gone (§3.12) | 6 |
 | P3.19 | MCP through the schema; its schema file checked against the descriptors; the Python client's models (§3.12) | 6 |
 | P3.20 | Operations (§3.13) | 7 |
 | P3.21 | The audio service (§3.14) | 7 |
 | P3.22 | The element's signals to the scene's interaction code; casts to type checks (§3.15) | 7 |
-| P3.23 | The subclasses deleted family by family, tests moved to the factory; the base's accessors last (§3.15) | 8 onward |
+| P4.7 | The subclasses deleted family by family, tests moved to the factory; the base's accessors last (§3.15) | 8 onward |
 | P3.24 | The manual pass: the property editor on every type, and every audio element (§3.14) | last |
 | P3.25 | The developer guide's element model and the release notes' list of changes (ranges, keyed slots) | last |
 
@@ -593,13 +593,13 @@ user's choice between workable options).
   body; the picture library), and an include check enforces the direction from the change that adds presentation,
   which plan 9 extends to every layer. Basis: the user's ruling, 2026-10-03/04, and the principle that layering is
   enforced by build targets, not described; the check's timing is this file's, since presentation first exists here.
-- **P3.D4. A picture's identity leaves out the selection; the renderers draw the selection.** One drawing serves a
+- **P4.D1. A picture's identity leaves out the selection; the renderers draw the selection.** One drawing serves a
   selected and an unselected element; plans 9 and 10 draw the selection in each backend. Basis: tested on the branch
   (one key per drawing and one drawing per key over every state, orientation and theme); the user's ruling,
   2026-10-03/04.
 - **P3.D5. Audio in an application service,** driven by the simulation's change notifications, the tone generator and
   the mute per document as today. Basis: the user's ruling, 2026-10-03/04.
-- **P3.D6. A custom picture that no longer loads shows its slot's default,** in a state change and a snapshot's
+- **P4.D2. A custom picture that no longer loads shows its slot's default,** in a state change and a snapshot's
   restore alike, and the restore goes on; opening a file still reports it. Basis: tested on the branch; the user's
   ruling, 2026-10-17.
 - **P3.D7. One rule per parameter, in its spec.** The accept rule is the old setter's, which files read (byte
@@ -615,21 +615,21 @@ user's choice between workable options).
   rotary has no `appearanceStates()` of its own, so the editor and MCP's `appearance_index` reach slot 0 alone; only a
   hand-edited file could hold a custom arrow. Basis: read on the branch at P3.17 (the second session's review); the
   user's ruling, 2026-11-01.
-- **P3.D9. The inventory of what constructs the element subclasses is taken where it is used,** on `master`, before
+- **P4.D3. The inventory of what constructs the element subclasses is taken where it is used,** on `master`, before
   the subclasses go: about 2,360 constructions in 165 test files, plus 219 `new IC(`; the tests move to the factory
   first, each deletion checked by the compiler. Basis: measured on `master` for the restart, and again on the branch at
   P3.1; the user's ruling, 2026-10-04.
-- **P3.D10. The presenters are installed by one explicit call,** `installPresenters()`, which the application and the
+- **P4.D4. The presenters are installed by one explicit call,** `installPresenters()`, which the application and the
   test runner make as they start, not by a static initializer: the dependency is visible where the program starts,
   holds under any linker and any initialization order, and a test that links the model alone can install a stub.
   Basis: read on the branch (its static initializer held only because the file that defined it also defined the
   presenter lookup every caller used); the user's approval, 2026-10-21.
-- **P3.D11. The label box is the text as its child item lays it out,** measured in presentation with the layout
+- **P4.D5. The label box is the text as its child item lays it out,** measured in presentation with the layout
   `QGraphicsSimpleTextItem` uses, while that item still draws the label; §3.9's metric (advances summed per line, a
   line height rounded up, the drawn area padded, the dotted circle of a broken syllable) is the label layer's, which
-  draws the text itself, and comes with it in plan 9 (P9.7). A box measured otherwise would not be the text drawn, and
+  draws the text itself, and comes with it in plan 9 (P10.7). A box measured otherwise would not be the text drawn, and
   would move the bounds, the label editor and the label goldens. Basis: read on the branch (its metric was its label
-  layer's); P3.14b, 2026-10-31.
+  layer's); P4.3b, 2026-10-31.
 - **P3.D12. The volume is a double end to end:** the float accessors go and a writer's double is kept as it is, but a
   value that is exactly a float, as every earlier version kept the volume and its files hold it widened (the default
   0.35 as 0.3499999940395355), is taken as that float's shortest decimal (0.35), the value the user set. The rule is
@@ -656,7 +656,7 @@ user's choice between workable options).
 | A pixel-changing change that does not notify | One change funnel; a test over every change of every type |
 | Tests construct and drive the subclasses that go (about 2,360 constructions in 165 files) | Shared helpers in `Tests/Common` move first; every deletion compiler-checked, never a silent no-op |
 | Audio changes when playback leaves the elements | The same sink and player code in the service; a manual pass over every audio element |
-| An element is measured before the presenters are installed, or a program never installs them | One explicit installation call at the start of the application and the test runner (P3.D10); a test that every type has a presenter; a debug assertion when an element is measured with none installed |
+| An element is measured before the presenters are installed, or a program never installs them | One explicit installation call at the start of the application and the test runner (P4.D4); a test that every type has a presenter; a debug assertion when an element is measured with none installed |
 
 ## 8. Claims to check and open questions
 
@@ -677,7 +677,7 @@ as it is.
   step, which deletes the internal elements, folds it into the one element class (P8.15), closing P3.26.
 - **Plan 9:** one element class, the presenters, the appearance key for its sprites, the element painter, the outline
   and decorations, the include check it extends to six layers; pointers to elements become ids there. The label's box
-  as its child item lays it out (P3.D11), which its label layer replaces with the metric it draws by (§2.5 there).
+  as its child item lays it out (P4.D5), which its label layer replaces with the metric it draws by (§2.5 there).
 - **Plan 10:** the appearance key and the presenters, which its GPU sprites draw from.
 
 ## 10. The branch's work, as evidence

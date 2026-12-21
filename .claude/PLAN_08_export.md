@@ -10,7 +10,7 @@ corpora run through the same differential for development.
 - **Depends on:** plans 1 to 7, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
   plans run one at a time, in their order (the plans' rules, §1): plan 6 (the netlist builder, with its order, its
   wireless resolution, its compiled definitions and the open-input query P8.7 builds on them (plan 6 keeps no list of
-  undriven inputs: an open input reads its default, P5.D22); and the core, which the differential compares with, in
+  undriven inputs: an open input reads its default, P6.D22); and the core, which the differential compares with, in
   lockstep with plan 5's reference); plan 7 (each element's delay, which the temporal SystemVerilog export reads and the
   Arduino export's note names); plan 5 (the spec's start, which the export follows); plan 4 (one shared definition per IC,
   from which the exporters read an instance's circuit); plan 3 (each port's untranslated source name); plan 2's exporter
@@ -84,7 +84,7 @@ two, each now a rule for the generators (P8.D11):
 
 Plan 2's fix is kept: element names from the factory's untranslated name; port names from source names, which plan
 3's descriptors hold; the file header's pin names from source names, so the output does not depend on the interface language, are plan 4's
-rule (P4.4), which derives an IC's pins through the boundary element they stand for. Plan 1's golden under a tagging
+rule (P5.4), which derives an IC's pins through the boundary element they stand for. Plan 1's golden under a tagging
 translator pins both generators, with the three displays (7, 14 and 16 segments, the 16-segment sketch taking the
 Mega), whose port names are the case a translated name would reach first.
 
@@ -114,8 +114,8 @@ Mega), whose port names are the case a translated name would reach first.
   name: plan 2 gave every gate a declared variable (P2.79), which removed the wrapping ~Preset and ~Clear had
   (`ensureSimpleSignal()`). The builder's signals keep that rule.
 - The reset source is a register asserted at time 0 and released at time 1. In temporal mode it is released at its
-  width, read from the netlist (1,000 ns by default; P5.D18, plan 6 §2.10), and a temporal differential case uses a reset
-  source of non-default width (P8.12).
+  width, read from the netlist (1,000 ns by default; P6.D18, plan 6 §2.10), and a temporal differential case uses a reset
+  source of non-default width (P9.18).
 - `` `timescale 1ns/1ps `` heads every file; the commit that adds it regenerates every golden it changes (on the branch
   the line left six goldens stale).
 - **Memory's Unknown in simulation-only code** (P8.D2): inside `` `ifndef SYNTHESIS ``, a memory input that is neither
@@ -124,7 +124,7 @@ Mega), whose port names are the case a translated name would reach first.
 
 ### 2.4 SystemVerilog in temporal mode
 
-The export takes the exporting tab's mode (P8.D3); functional output stays byte for byte as it was. In temporal mode:
+The export takes the exporting tab's mode (P9.D6); functional output stays byte for byte as it was. In temporal mode:
 
 - a combinational node is `assign #d`, `d` its element's delay, whose inertial behaviour matches the core's: checked
   with iverilog 12.0, `assign #5` suppresses a 2-unit pulse, passes an 8-unit one, and restarts a replaced change;
@@ -133,7 +133,7 @@ The export takes the exporting tab's mode (P8.D3); functional output stays byte 
   apply at t + d, which runs only if its token is still current; a staged value equal to the published one increments
   the token without scheduling; one equal to the current staged value changes nothing. Memory elements carry 15 to
   20 ns by default, so default circuits need the token;
-- clocks follow P5.D36's phase: the level is HIGH when (t − d·P) mod P < P/2, so a clock powers on at that level; its
+- clocks follow P6.D36's phase: the level is HIGH when (t − d·P) mod P < P/2, so a clock powers on at that level; its
   edges are the waveform's changes after time 0; values beyond ±0.5 are reduced, not clamped. A clock with a delay of
   0.25 powers on LOW, and a temporal differential case checks it.
 
@@ -141,7 +141,7 @@ The differential compares temporal runs at the core's instants.
 
 ### 2.5 The Arduino export stays functional
 
-No temporal Arduino mode (P8.D4); clocks stay on `elapsedMillis`, which honours a clock's phase (P5.D36): the first edge
+No temporal Arduino mode (P9.D7); clocks stay on `elapsedMillis`, which honours a clock's phase (P6.D36): the first edge
 falls at the phase's first change after 0, and a test covers a phase-shifted clock. Each loop runs rounds of sample, commit and settle, so
 a ripple counter ripples one stage per round as the core does; flip-flops sample after the combinational settle
 converges, within a bound derived from the circuit instead of the old engine's 10 (on `temporal-engine` the exporter
@@ -157,7 +157,7 @@ zero-delay loop that does not settle, Unknown in the application and the last of
 the exporting tab runs in temporal mode, that the sketch runs without propagation delays, naming each element whose
 delay differs from its type's default, read from the netlist (plan 7 makes the delay each element's parameter). There
 is no such note in functional mode, and naming every element with a delay would fire on nearly every circuit, since
-most logic types default to 5 to 20 ns (P8.D4).
+most logic types default to 5 to 20 ns (P9.D7).
 
 ### 2.7 The differential
 
@@ -167,9 +167,9 @@ most logic types default to 5 to 20 ns (P8.D4).
   `testSimavrFunctionalSimulation`, `testArduinoSequentialMultiCycleCpu8Bit`) stay where they are and keep running under
   simavr; CI installs arduino-cli and simavr with iverilog (P8.11), decided here by name, not left to the step.
 - **Expected values** come from plan 6's core through the lockstep harness, the reference agreeing in-domain. Plan 5's
-  warm-up (P5.42b: `kWarmupSteps` = 64 in `Tests/Common/TestUtils.cpp`, up to 64 unrecorded steps until every output is a
+  warm-up (P6.42b: `kWarmupSteps` = 64 in `Tests/Common/TestUtils.cpp`, up to 64 unrecorded steps until every output is a
   level) and the `highLow` comment that cites it are removed with this plan: under x as x the six circuits must print x
-  where the export does, and a check shows it (P8.9). P5.42d's package C, chosen by the user, moves the check's oracle
+  where the export does, and a check shows it (P8.9). P6.42d's package C, chosen by the user, moves the check's oracle
   (P8.9), the CI step (P8.11) and P8.D1's unseeding into plan 5, so the check and this removal land with plan 5 when
   that package does. Each holds 1, 0 or no level for each output:
   recording a reading of Unknown or Error as 0 made six sequential circuits fail (the PISO and SIPO shift registers,
@@ -223,7 +223,7 @@ simulator's Unknowns that no race causes, from zero-delay loops (P8.19).
 Plan 6's switch left them for the exporters; once the exporters read the builder, nothing reads them, and this plan's
 last step deletes them (P8.D10): the IC's definition reference becomes a parameter read through the registry, the
 IC's own `save()` and `loadState()` go, the definitions move into the document's registry and the IC folds into the
-one element class (plan 3's P3.26, plan 4's P4.11). The IC's file and snapshot bytes are unchanged: the parameter writes
+one element class (plan 3's P3.26, plan 4's P5.11). The IC's file and snapshot bytes are unchanged: the parameter writes
 the same `name` key, and snapshots keep `files`, pinned by plan 1's saved-payload and BackwardCompatibility goldens; a
 parameter that wrote another key fails the payload golden (P8.15's shown-to-fail check); tests that edit an instance's internals (a label or blob reload
 inside an inline IC, moving an internal element) are rewritten, and IC tests read the designed circuit from the
@@ -255,7 +255,7 @@ definition.
 | P8.9 | The oracle: values with no level, x as x, a floor per output, steps out of domain by cause with the race counter, explanations both ways, serialised stimuli (§2.7) | 4 |
 | P8.10 | Comments and test text written for the new exporters (§2.7) | 4 |
 | P8.11 | iverilog in CI; the tests fail instead of skipping; the differential on every run (§2.8) | 5 |
-| P8.12 | SystemVerilog in temporal mode (§2.4) | 6 |
+| P9.18 | SystemVerilog in temporal mode (§2.4) | 6 |
 | P8.13 | The IC generators' two rules in their notes (§2.9) | 6 |
 | P8.14 | The external corpora through the differential, for development (§2.10) | 6 |
 | P8.15 | The IC instances' internal elements deleted, the IC folded into the one element class (§2.11) | 7 |
@@ -280,10 +280,10 @@ user's choice between workable options).
   an x on ~Preset takes the `else` branch, where the simulator stores Unknown unless both readings agree) and on the
   branch (a testbench that checks no reading passes; the combinational vectors expect 0 for a non-level); the user's
   ruling of 2026-10-20.
-- **P8.D3. The SystemVerilog export takes the simulation mode:** in temporal mode `assign #d` and a token-guarded
+- **P9.D6. The SystemVerilog export takes the simulation mode:** in temporal mode `assign #d` and a token-guarded
   pending slot; clocks on the core's schedule; functional output byte for byte as before. Basis: measured with
   iverilog 12.0 on 2026-10-19 (§2.4); the user's ruling of 2026-10-19.
-- **P8.D4. The Arduino export stays functional,** its clocks on `elapsedMillis`; in a temporal tab it notes the delays
+- **P9.D7. The Arduino export stays functional,** its clocks on `elapsedMillis`; in a temporal tab it notes the delays
   it drops, naming each element whose delay differs from its type's default. Basis: read on 2026-10-19 (most logic
   types carry 5 to 20 ns by default, so a sketch could not honour them, and a note naming every delayed element would
   fire on nearly every circuit); the user's rulings of 2026-10-19, of 2026-10-20 for the note's condition, and of

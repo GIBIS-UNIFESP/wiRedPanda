@@ -22,7 +22,7 @@ additions to what a document holds extend the current format; nothing replaces i
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing"; the
   format rule is the plans' rules' §2: older files read as before, a file the application writes reads back and saves
   again byte for byte, and each extension is tested by reading files written before it. This file states plan 4's own
-  rules. Its decisions are numbered P4.D1 on.
+  rules. Its decisions are numbered P5.D1 on.
 
 ## 1. Where `master` stands
 
@@ -53,10 +53,10 @@ Each exists on `master`, and plan 2 leaves it here because its fix changes what 
   after its undo, the cut wire still cut; read again on 2026-10-19, not rerun, and `master`'s undo takes the same path.
   The edge cases (a growing reload, two reloads undone in turn, two instances of one file, undo then redo) fail on
   plan 1's code too. Plan 2 restores the port count and the wire in the shrinking and two-instance cases, but the
-  definition stays the one saved until §2.5 (P4.8).
+  definition stays the one saved until §2.5 (P5.8).
   Undo alone would leave a state the format cannot save: a file-backed IC saves only its file name, so a save or an
   autosave writes the name, and reopening brings the file's new definition back with no undo step. A paste is not
-  covered by this plan: it reads the file's current bytes, as on `master` (P4.19).
+  covered by this plan: it reads the file's current bytes, as on `master` (P5.19).
 - **IC pin names are saved in the interface language.** The serializer writes each port's displayed name, and on load
   `setName()` makes it an explicit name; an embedded IC whose blob is unchanged skips the reload (a label edit through
   an `UpdateCommand`), so its pins keep the saved text and stop following the language.
@@ -107,7 +107,7 @@ teaches a change to a component's ports or its reading:
 The first step reruns the branch's probe on `master` as a failing test: an IC from a file, wired; the file changed so
 an input goes; the reload cuts the wire; the undo. On `master` the IC still has one input after the undo and the wire
 stays cut. The test lands marked QEXPECT_FAIL, and its failure on `master` is shown in a throwaway worktree at plan 1's
-tip, the code before plans 2 and 3. §2.5 and §2.6 make it pass; P4.5 and P4.6 remove the marks.
+tip, the code before plans 2 and 3. §2.5 and §2.6 make it pass; P5.5 and P5.6 remove the marks.
 
 ### 2.2 A shared definition
 
@@ -118,9 +118,9 @@ nothing loads an IC off it), is bounded by use and by memory, never by a count o
 their size: every definition an instance holds is found through a weak reference, so nothing in use is parsed twice
 or evicted, and memory is what the open documents use, once; definitions no instance holds any longer stay under a
 budget in bytes, each charged its size, the least recently released going first and one larger than the budget not
-kept. The budget is measured, the largest bundled ICs' parse against their memory (P4.10); should re-parsing on a
+kept. The budget is measured, the largest bundled ICs' parse against their memory (P5.10); should re-parsing on a
 reopen prove cheap, released definitions are not kept at all. A file is keyed by its absolute
-path and its bytes, a blob by its bytes, so a definition is reused only for the bytes it was parsed from (P4.D1). The
+path and its bytes, a blob by its bytes, so a definition is reused only for the bytes it was parsed from (P5.D1). The
 loader reads a scene's kept bytes through `ICFileCache`, an interface declared beside it and implemented by
 `ICRegistry`; the scene gives it to each IC as the IC is added, and the IC drops it on any scene change, so the loader
 no longer casts its scene, no element file includes the registry, and the loader no longer includes `Scene.h`. The
@@ -137,7 +137,7 @@ document's registry when the instances lose their internal elements (§2.7); unt
   file, and forgot a definition after a migration and on the watcher's report to make up for it.
 - **Cost.** The loader reads the bytes either way, from the scene's kept copy inside a scene, so the key adds a compare
   of the bytes, and outside a scene (a circuit being opened) a read of the file per instance. It is measured on the
-  IC-heavy fixture (2,000 instances of one file) before it lands (P4.10); should the load's profile show it, the key
+  IC-heavy fixture (2,000 instances of one file) before it lands (P5.10); should the load's profile show it, the key
   goes back to the file's path, modification time and size, with the two blind spots stated in the code.
 - **What it saves.** Measured on plan 3's tip (2026-10-31, P3.9j), callgrind of the undo fuzzer linked natively on
   the IC-heavy input, 2.89 G instructions in all: the header, metadata and blob registry each instance reads again
@@ -206,13 +206,13 @@ change drops all; the nested files an instance read are drawn as it read them. P
 ### 2.5 The reload's undo restores the old definition
 
 Undoing a reload brought by a change to an IC's file restores, in memory, the definition captured before the reload,
-never reading the file (P4.D2). The document can differ from the file until the file changes again.
+never reading the file (P5.D2). The document can differ from the file until the file changes again.
 
 ### 2.6 The document keeps a copy
 
 The document keeps a copy of each file-backed IC's definition, and of each file those definitions nest, with a hash of the file as last read, in its own metadata
 entry (`fileCopies`, keyed by the file's saved name), outside the blob registry that embedded ICs use, and the IC keeps
-its link to its file (P4.D2). The registry is the wrong place: `IC::load` resolves an exact or base name as a blob, so a
+its link to its file (P5.D2). The registry is the wrong place: `IC::load` resolves an exact or base name as a blob, so a
 copy there would make the IC embedded on reopen, and older releases would list the copies as embedded ICs. A test: a
 pre-plan release opens a document with copies, and no embedded IC appears. On open:
 
@@ -234,13 +234,13 @@ step, plan 8 landing after plan 6. With them go the IC's own `save()` and `loadS
 becomes a parameter read through the registry, and the definitions move into the document's registry. Tests that edit
 an instance's internals (a label or blob reload inside an inline IC, moving an internal element) are rewritten then,
 and IC tests read the designed circuit from the definition. Plan 4 leaves the reference and the IC's serialization as
-they are and states this hand-over in its ledger (P4.11).
+they are and states this hand-over in its ledger (P5.11).
 
 Most of an IC-heavy circuit's load is these elements: on the IC-heavy fixture, building each instance's own about 1.2 G
 of 2.89 G instructions and deleting them 390 M (§2.2's measure), against 115 M for the parse a shared definition saves.
 
 That paste, the IC reload, `UpdateBlobCommand`'s undo and redo and a load from a blob are each one bulk change is
-plan 9's test (its P9.10): `master`'s scene has no bulk notifications, and the document listener that reports them is
+plan 9's test (its P10.10): `master`'s scene has no bulk notifications, and the document listener that reports them is
 plan 9's, which lands after this plan.
 
 ### 2.8 How an IC's boundary reads
@@ -261,7 +261,7 @@ off-grid files among the 410 loaded, while a control that collapses every row re
 safe today only by the files' luck.
 
 Every file saves the order of its pins, inputs and outputs, as a list of the pins' port serial ids, an extension of
-the current format (P4.D4); a file without it gets the order from its positions as loaded, before any snap, exactly as
+the current format (P5.D4); a file without it gets the order from its positions as loaded, before any snap, exactly as
 `master` computes it. Then every element is snapped on load, in every file. The two land together, so no load ever
 snaps an element whose position still decides an order. Adding a pin puts it in the order by its position among the
 others, as `master` would; the order is otherwise changed only by an edit that moves a pin, which reorders it by
@@ -277,55 +277,55 @@ with the migration taken after the snap.
 
 | Row | Step | Slice |
 |---|---|---|
-| P4.1 | The reload's undo as a test on `master`, marked QEXPECT_FAIL until P4.5 and P4.6 remove the marks (§2.1) | 1 |
-| P4.2 | The shared definition, its cache and the loader's file-cache interface (§2.2) | 1 |
-| P4.3 | The preview per definition, and its guard (§2.3) | 2 |
-| P4.4 | Pin names from the circuit; the header in file order; no pin name saved in the interface language (§2.4) | 3 |
-| P4.5 | The reload's undo restores the definition in memory (§2.5) | 4 |
-| P4.6 | The document's copies of file-backed definitions, with their hash, and the four cases on open (§2.6) | 4 |
-| P4.12 | The pin order saved in every file, migrated from positions; every element snapped on load (§2.9) | 3 |
-| P4.7 | The developer guide's IC and format sections; the release notes' list of format changes | 4 |
+| P5.1 | The reload's undo as a test on `master`, marked QEXPECT_FAIL until P5.5 and P5.6 remove the marks (§2.1) | 1 |
+| P5.2 | The shared definition, its cache and the loader's file-cache interface (§2.2) | 1 |
+| P5.3 | The preview per definition, and its guard (§2.3) | 2 |
+| P5.4 | Pin names from the circuit; the header in file order; no pin name saved in the interface language (§2.4) | 3 |
+| P5.5 | The reload's undo restores the definition in memory (§2.5) | 4 |
+| P5.6 | The document's copies of file-backed definitions, with their hash, and the four cases on open (§2.6) | 4 |
+| P5.12 | The pin order saved in every file, migrated from positions; every element snapped on load (§2.9) | 3 |
+| P5.7 | The developer guide's IC and format sections; the release notes' list of format changes | 4 |
 
-The checks and the hand-over of §2.7 and §5 are rows too (P4.8 to P4.11).
+The checks and the hand-over of §2.7 and §5 are rows too (P5.8 to P5.11).
 
 ## 4. Decisions
 
 Each ends with its basis: measured or tested (a run backs it), read (the code, with nothing run), or a ruling (the
 user's choice between workable options).
 
-- **P4.D1. One definition per IC file or blob, from the prototype's intent:** parsed once, shared by its instances,
+- **P5.D1. One definition per IC file or blob, from the prototype's intent:** parsed once, shared by its instances,
   read through an interface the model declares, a file's keyed by its path and bytes as a blob's by its bytes.
   Basis: tested on the branch (the shared definition, its reads counted, its eviction by recency, a failed read
   keeping nothing); read on `master` (each instance loads its own; the loader casts its scene); the user's rulings of
   2026-10-04 (the shared definition) and 2026-10-21 (the key by bytes, over the branch's path, time and size, whose
-  blind spots it removes; its cost measured first, P4.10) and of 2026-10-31 (the cache bounded by use and memory: "why
+  blind spots it removes; its cost measured first, P5.10) and of 2026-10-31 (the cache bounded by use and memory: "why
   have the process-wide cache be sized at 64? ... shouldnt we use some other metric to determine its size?") and
   of 2026-10-31 again (it stays in plan 4, not plan 3's P3.9j, once measured to save about 4% as designed: "given the
   work is much larger should we leave all of that to plan 4?").
-- **P4.D2. The undo of a file change's reload restores the old definition, and the document keeps a copy,** with the
+- **P5.D2. The undo of a file change's reload restores the old definition, and the document keeps a copy,** with the
   file's hash, in its own metadata entry outside the blob registry, with the files its definitions nest, the IC keeping its link; the four cases on open of §2.6. It extends the
-  current format. Basis: probed once on the branch and read on `master`, not run there, so P4.1 reproduces it on
+  current format. Basis: probed once on the branch and read on `master`, not run there, so P5.1 reproduces it on
   `master` first; the user's rulings of 2026-10-19 (the undo) and 2026-10-20 (the copy).
-- **P4.D3. Pin names in one rule, the pins' form**, for the pins and the file header, in file order; no pin name saved
+- **P5.D3. Pin names in one rule, the pins' form**, for the pins and the file header, in file order; no pin name saved
   in the interface language. Basis: tested on the branch; the user chose the pins' form there, and accepted the fix as
   this plan's with the restart's write-up, 2026-10-21.
-- **P4.D4. ICs and the document format are a plan of their own, landing before plan 6**, every addition an extension
+- **P5.D4. ICs and the document format are a plan of their own, landing before plan 6**, every addition an extension
   of the current format, never a new one (the earlier prototype's new format is not adopted). Basis: the user's
   rulings of 2026-10-20 (each addition to a document an extension) and 2026-10-21 (this plan, and the format rule
   stated once for every plan).
-- **P4.D5. An IC's pin order is saved, and every element is snapped on load, landing together** (§2.9). Basis:
+- **P5.D5. An IC's pin order is saved, and every element is snapped on load, landing together** (§2.9). Basis:
   measured on `01-characterization` (the off-grid elements; the pin orders under a snap and its control); the user's
   rulings of 2026-10-22 (every operation on the grid; the recommendation over snapping only files of the current
   version).
 
 ## 5. Claims to check and open questions
 
-- **The reload's undo on `master`** (P4.8): probed once on the branch, read on `master`; P4.1 runs it there, and the
+- **The reload's undo on `master`** (P5.8): probed once on the branch, read on `master`; P5.1 runs it there, and the
   plan's design rests on what it shows.
-- **Whether an IC's first reload in a scene always brings another definition** (P4.9), as a test comment on the
+- **Whether an IC's first reload in a scene always brings another definition** (P5.9), as a test comment on the
   branch assumed; that test's assertions did not rest on it. Checked where plans 4 and 6 meet: here by counting
   definitions across a first reload, and in plan 6 for its node ranges.
-- **The cost of keying a file's definition by its bytes** (P4.10): a compare per instance inside a scene, and a read
+- **The cost of keying a file's definition by its bytes** (P5.10): a compare per instance inside a scene, and a read
   per instance outside one, measured on the IC-heavy fixture's load before the key lands (§2.2).
 
 ## 6. Risks
@@ -335,14 +335,14 @@ user's choice between workable options).
 | A format extension breaks reading an older file, or a written file does not read back byte for byte | The backward-compatibility files and plan 1's payload goldens; each extension tested by reading files written before it |
 | A pin-name change flips or renames an embedder's pins, so every embedder breaks | Header and pins from one rule in file order; the 72 generated components' tests and SystemVerilog goldens run on every change; the wireless pass-through is checked by hand |
 | A cached definition goes stale | A file's definition keyed by its bytes, so a changed file gets its own (§2.2) |
-| Keying by bytes slows a load of many instances | Measured on the IC-heavy fixture first (P4.10); the metadata key, with its blind spots stated, if the profile shows it |
+| Keying by bytes slows a load of many instances | Measured on the IC-heavy fixture first (P5.10); the metadata key, with its blind spots stated, if the profile shows it |
 | A restored definition is lost by a save | The document's copy (§2.6), tested through a save and a reopen |
 
 ## 7. What other plans take from plan 4
 
 - **Plan 5:** the definitions its reference simulator reads; the boundary rule of §2.8 is its own.
 - **Plan 6:** the shared definitions, which its netlist builder compiles once each into node ranges, so no IC reaches
-  the scene's simulation; and the check of P4.9.
+  the scene's simulation; and the check of P5.9.
 - **Plan 8:** the definitions its exporters read through the netlist builder; the hand-over of §2.7, its last step.
 - **Plan 9:** the preview's renderer, which moves to the application; the registry's reach into the scene and the
   simulation, untangled there; and the bulk-change test of paste, the IC reload and the blob loads (§2.7).

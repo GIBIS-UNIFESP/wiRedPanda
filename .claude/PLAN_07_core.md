@@ -22,7 +22,7 @@ core and the runner, and the application offers it with plan 7.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing". This
   file states plan 6's own: the core implements plan 5's spec and nothing else, so a question about a rule goes to the
   spec first; every part of the core runs in lockstep with the reference from its first commit; and the switch names
-  every behaviour of `master`'s engine it keeps or drops. Its decisions are numbered P6.D1 on.
+  every behaviour of `master`'s engine it keeps or drops. Its decisions are numbered P7.D1 on.
 
 ## 1. Where `master` stands
 
@@ -70,9 +70,9 @@ colour, the audio output's refresh, MCP's output-value query (2), BeWavedDolphin
 (which already puts a non-level back as it was), and both exporters' `highLow` (plan 8's). `defaultValue()` is read by
 both exporters, the element simulation state, the engine and the port; `static_cast<bool>` turns no status into a
 level on `master` (the element editor's casts a number). Under `master`'s rules Unknown is rare once a circuit runs;
-plan 5 made combinational outputs power on Unknown (P5.40), so from `05-semantics` on it already reaches every one of
+plan 5 made combinational outputs power on Unknown (P6.40), so from `05-semantics` on it already reaches every one of
 these, and slices 1 to 5 of this plan see it. The reads that stay as they are until the switch (MCP's `value`,
-BeWavedDolphin, the exporters until plan 8) are a known gap, recorded in P6.20's notes. On an earlier branch, six such boundaries
+BeWavedDolphin, the exporters until plan 8) are a known gap, recorded in P7.20's notes. On an earlier branch, six such boundaries
 each picked a different wrong answer for the same Unknown (`false`, a raw −1, a clean high, a −1 that broke a column
 count, `1'b0`, and `true` written back into live state); they were found by enumerating `== Status::Active`,
 `static_cast<bool>` and `defaultValue()` across the repository, not one at a time, and the canvas, which had drawn
@@ -117,7 +117,7 @@ size, and plan 1's payload goldens show that no byte of a file moves.
 ### 2.2 Each logic type's delay
 
 The descriptor of each of the 16 logic types gives its propagation delay in nanoseconds, from `temporal-engine`: Not 5;
-Nand and Nor 8; And, Or and the truth table 10; Xor, Xnor, Mux and Demux 12; latches 15; flip-flops 20 (P6.D5). Having
+Nand and Nor 8; And, Or and the truth table 10; Xor, Xnor, Mux and Demux 12; latches 15; flip-flops 20 (P7.D5). Having
 a delay is having the entry (a zero default is possible); every other type has none. The netlist takes each node's
 delay from its type until plan 7 makes the delay a parameter of each element, and plan 5's reference reads it from the
 same place instead of from its caller.
@@ -128,13 +128,13 @@ From the registry's elements in ascending id, or from a given list in its order,
 
 - a node per element with outputs: its kind (the descriptor's kernel), delay and truth table; its inputs as slot
   indices, with four constant slots first, so an open input reads its default's constant slot with no branch; the
-  power-on value of every slot (a source's level, a clock at its waveform's level at time 0 (P5.D36), a combinational output Unknown, memory at its power-on
+  power-on value of every slot (a source's level, a clock at its waveform's level at time 0 (P6.D36), a combinational output Unknown, memory at its power-on
   state); the elements that own the nodes; the successors, inverted from the inputs, deduplicated, in compressed sparse
   rows, with no flag for an open input: every input reads its slot, an open one its default's constant, so a gate fed
-  through a junction and a gate with an open input are computed the same way (P5.D22, §2.0 of plan 5);
+  through a junction and a gate with an open input are computed the same way (P6.D22, §2.0 of plan 5);
 - junctions, IC pins and wireless Tx and Rx as aliases, walked to the driving slot; a net with more than one driver
   reads Error and warns once, the warnings sorted; a loop of aliases with no node reads Unknown; wireless labels
-  resolved once per scope (the top level and each IC instance), after the boundaries are mapped; an empty label joins no channel, and an Rx with no Tx in its scope reads its input's default and raises W3 once per build, sorted with the others (P5.D34);
+  resolved once per scope (the top level and each IC instance), after the boundaries are mapped; an empty label joins no channel, and an Rx with no Tx in its scope reads its input's default and raises W3 once per build, sorted with the others (P6.D34);
 - an unconnected IC input reads the level of the input element it stands for, which the definition holds, and a clock
   pin reads Unknown: the builder reads the level, so the loader no longer copies a live status into the pin (§2.13);
 - each IC definition compiled once, from plan 4's shared definition, into a node range each instance fills, its pins
@@ -145,7 +145,7 @@ From the registry's elements in ascending id, or from a given list in its order,
   by a test against a reachability oracle;
 - warning W2 (plan 5 §2.0): a gate's required input with no wire, from the port's required flag, once per build, naming
   the gate and the input; an optional input left open (a preset, a clear) gives no warning;
-- the input limits asserted: 11 inputs for a node with outputs, 5 for a memory node (P6.D4);
+- the input limits asserted: 11 inputs for a node with outputs, 5 for a memory node (P7.D4);
 - a failed build (nesting, a wire from outside the circuit, an IC output with nothing behind it) keeps the previous
   netlist, its cache and the ports' slots; a successful one sets every top-level port's slot (−1 until then, reading
   its default).
@@ -188,18 +188,18 @@ random ticks that move one switch a tick, so every change has one cause and the 
   missed edges; a settle's hold moving every temporal clock's phase, a locked one's included;
 - ticks: a functional tick runs everything due since the last in time order, each distinct time an instant; a temporal
   tick runs the user's changes as an instant of their own, then drains `[T, T + w)`; both check one wall-time deadline
-  after each completed instant (P6.D11), stopping time at the next instant due, and the next tick goes on from there;
+  after each completed instant (P7.D11), stopping time at the next instant due, and the next tick goes on from there;
   timed source changes wait for their time, untimed ones are seeded at the start of the tick that sees them; only the
   changed sources are seeded, a source seeded back to its published level drops its pending publication, and an
   instant with nothing forced, flagged or due does not run;
 - per-node state with no list searches, so sampling stays linear in the flip-flops on one clock (`temporal-engine`
   sampled on pointer-keyed hashes, quadratic: 609 ms per edge pair at 8,000 flip-flops);
-- the tag rule and warning W1 (plan 5 §2.0, P5.36, P5.37): a combinational node's result carries the Error tag only if
+- the tag rule and warning W1 (plan 5 §2.0, P6.36, P6.37): a combinational node's result carries the Error tag only if
   every deciding input carries it, and W1 is raised, once per node per build, where a tagged input decides a result
   that the tag rule drops. Finding the deciding inputs means reading each uncertain input both ways, which the gates'
   closed forms do not do; a per-instant pass over the uncertain inputs is the extra work. The closed forms stay where
   they agree with that reading on every tag pattern (checked before use), and the cost is measured against plan 6's
-  timings (P6.36).
+  timings (P7.36).
 
 A check that must hold in release is not an assertion: a snapshot restored onto another build is a fatal error in every
 build (an assertion compiles out in release and would corrupt silently).
@@ -244,7 +244,7 @@ original, and the core is written with them from the start:
 Worst cases, 50 functional ticks each: a Mux with all 11 inputs on switches (2^11 sets of events) 0.57 to 0.76 ms per
 tick; a ring of six NOR latches, one 18-member loop with 8 events, 4.0 to 4.3 ms; the ring with four pulsing set inputs
 (the cap on branched inputs) 4.2 to 4.4 ms, against 63 ms before the two changes. The deadline is checked only between
-instants (P6.D11), so the round budget alone bounds one instant; P6.30 times the worst instants on the core.
+instants (P7.D11), so the round budget alone bounds one instant; P7.30 times the worst instants on the core.
 Further levers, if the measurement after the plan asks for them: re-evaluate only the members whose inputs moved within
 A and B, and skip B's first evaluation after A. With the two changes the branch's suite ran 249 tests in 36 s optimized
 (49 s before), and the every-step check passed all 102 walks in 518 s in one process, or 135 s on 8 cores.
@@ -281,20 +281,20 @@ A and B, and skip B's first evaluation after A. With the two changes the branch'
   its tests.
 - On the branch, 14 of the 17 mutants of the queue, the snapshots and settle failed the lockstep alone; the others were
   an off-by-one at a cap, which a random transient rarely meets exactly, and the work counters, which the lockstep does
-  not compare, so the caps have unit tests of their own (plan 5's P5.22, on the core too). The 25 µs grid is there so
+  not compare, so the caps have unit tests of their own (plan 5's P6.22, on the core too). The 25 µs grid is there so
   that a slow clock lands exactly on a toggle, which a strict-clock mutant needs (the design's reason, not a measured
-  result; P6.10 breaks the strict clock once and shows the walks fail).
+  result; P7.10 breaks the strict clock once and shows the walks fail).
 
 ### 2.10 The reset source, whole
 
 A new element type: a source kernel, a width in nanoseconds (default 1,000, range 0 to 1,000,000) in the parameter
 schema, its descriptor, presenter, picture and own icon, its palette entry, its entries in MCP's schema and in the
 Python client's element types (with the client's type-coverage test), and plan 5's reference reading it, with its draws
-in the random circuits (P5.27). In functional mode it is Active through the power-on instant and released at time 1
+in the random circuits (P6.27). In functional mode it is Active through the power-on instant and released at time 1
 (the second tick, or a settle that runs the power-on instant); in temporal mode Active for its width, its release an
 instant of its own, run by a tick or a settle. A reset that survives a rebuild keeps its state; one a rebuild adds reads
 Inactive at once. On the branch its icon was the VCC's, since the palette did not offer it yet; here its picture is
-drawn for it and shown to the user before its slice is finished (P6.31). It lands no later than the switch, whose
+drawn for it and shown to the user before its slice is finished (P7.31). It lands no later than the switch, whose
 examples use it. Pitfalls from the branch: a settle must run a reset's release when it falls due, in both engines; and
 the reset source has a row in every element golden.
 
@@ -302,7 +302,7 @@ the reset source has a row in every element golden.
 
 `SimulationRunner`, in the application, one per tab:
 
-- **Its timer wakes when the core next has something due** (P6.D8): a clock edge, a publication, a release, the next
+- **Its timer wakes when the core next has something due** (P7.D8): a clock edge, a publication, a release, the next
   display-rate publication of changed slots, or a tick cut by its deadline; a user change or an edit wakes it
   at once; it wakes no more often than once a millisecond, since a functional tick runs every edge due since the last at
   its own time; an idle circuit keeps it stopped. On `qtquick-rewrite`, replacing `master`'s fixed 1 ms timer with such
@@ -314,9 +314,9 @@ the reset source has a row in every element golden.
   suspension neither injects an edge nor loses one; functional clocks read it as their wall time, and each user change
   is stamped with it when made (on the branch the application polled flags and gave no time, so the runner had to stamp
   them); in temporal mode the simulated time is running time × speed. A tick in either mode yields after 4 ms of wall
-  time and continues at the next wake (P6.D11); while the core is behind, running time does not run ahead of it, so an
+  time and continues at the next wake (P7.D11); while the core is behind, running time does not run ahead of it, so an
   overloaded circuit runs slower than wall time, its clocks' edges neither dropped nor bunched, and no backlog grows.
-- **Mode and speed per tab** (P6.D7): a mode switch keeps every value and seeds nothing; a speed change keeps the
+- **Mode and speed per tab** (P7.D7): a mode switch keeps every value and seeds nothing; a speed change keeps the
   simulated time elapsed. Plan 7 adds the selectors.
 - **Publication:** the output slots that changed since the last publication, at the display rate (60 Hz until the
   display's rate is known), or at every update when the visual throttle is off; ports take the new values, the output
@@ -342,7 +342,7 @@ stops; the timer wakes at the next due edge, at once on a user change, and not a
 
 The core's owner in the model keeps a suspend count, which a blocker holds: the commands, the IC registry, the
 clipboard, the wire routing, the workspace, the export controller and BeWavedDolphin hold it as they held
-`SimulationBlocker`, and the runner, in the application, reads it. So no model code includes the runner (P6.D2), which
+`SimulationBlocker`, and the runner, in the application, reads it. So no model code includes the runner (P7.D2), which
 plan 3's include check enforces once this plan adds the runner's header to what a model file may not include; plan 9,
 after this plan, extends the check to every layer. On the branch the blocker stayed in the simulation directory
 while including the runner's header from the interface, the one layering defect the switch left. Until plan 9 splits
@@ -360,11 +360,11 @@ One change moves the application onto the core, the old engine running until the
   The blockers hold the suspend count. BeWavedDolphin's sweep runs through the runner and the sweep guard instead of
   each element's reset, restore and waveform hooks. Output ports show what the runner publishes, an element's output
   value reads its port, and plan 3's audio service plays from the runner's notifications instead of the visual push.
-- **Deleted:** `Simulation`, `SimulationHost`, `updateLogic()`, `ElementSimState`, `ICSimulation`, `KernelLogic.{h,cpp}` (handed on by plan 3's P3.23b)
+- **Deleted:** `Simulation`, `SimulationHost`, `updateLogic()`, `ElementSimState`, `ICSimulation`, `KernelLogic.{h,cpp}` (handed on by plan 3's P4.7b)
   and `ClockTiming.{h,cpp}` (with `ElementSimState`'s kernel state and clock phase; §2.4's kernels are that logic ported
   onto the netlist), the iterative
   settle, the visual push, the tag-rule status folds (`statusAnd`, `statusOr`, `statusXor` and their three `*All` forms, the closed
-  forms P6.36 checks; since plan 5's F1 (22b799047) Unknown ranks first and Error only when every deciding input is
+  forms P7.36 checks; since plan 5's F1 (22b799047) Unknown ranks first and Error only when every deciding input is
   tagged; the core's kernels take them over, and they are deleted only once KernelLogic's callers are gone; `statusNot` stays), and the loader's copies of a live
   status into an IC's pins, with the tests of that machinery, each rewritten onto the core or deleted by name: a null
   guard in `IC::updateLogic`, a body test that drove a node through its simulation vectors, the rotary's reset in the
@@ -375,12 +375,12 @@ One change moves the application onto the core, the old engine running until the
   definition; each keeps its expectation unless plan 5's list changes it, named by cause. Tests `master` lacked come on
   the core: the truth table's and the Demux's disconnected inputs, sequential behaviour, a ring oscillator settling at
   Unknown, an unloaded IC and its disconnected input, a D flip-flop's edge with an Unknown input.
-- **Every place a status is read as a level** (§1.3) is decided at once (P6.D10), each told what it does with Unknown
+- **Every place a status is read as a level** (§1.3) is decided at once (P7.D10), each told what it does with Unknown
   and Error, its test reading the port's `Status` through plan 1's readers. The 27 reads inside the old engine go with
-  it. Of the 47 that stay: the displays', the LED's and the audio's reads are decided by plan 5 (P5.D37, P5.43a; P5.43b's
+  it. Of the 47 that stay: the displays', the LED's and the audio's reads are decided by plan 5 (P6.D37, P6.43a; P6.43b's
   remaining tests carry over, if open), and the reset source's picture and icon are what the user sees before the switch
-  lands (P6.31); MCP's output-value query already reports the four-state status, and its boolean `value` is the input
-  write of `set_input_value`, an input's on or off state, which is a level by definition (P6.20); BeWavedDolphin keeps putting a captured non-level back as it was; the exporters' reads are plan 8's,
+  lands (P7.31); MCP's output-value query already reports the four-state status, and its boolean `value` is the input
+  write of `set_input_value`, an input's on or off state, which is a level by definition (P7.20); BeWavedDolphin keeps putting a captured non-level back as it was; the exporters' reads are plan 8's,
   and until it lands each keeps `master`'s reading, listed. The search is run again across the repository when the
   switch starts, `static_cast<bool>` and `defaultValue()` included.
 - **`master`'s behaviours, kept or dropped by name**, since an earlier engine rewrite dropped the idle-tick skip as an
@@ -395,7 +395,7 @@ One change moves the application onto the core, the old engine running until the
 | A pause keeps every clock's phase | Kept: running time accrues only while the timer runs |
 | The timer's slot runs the tick inside the application's guarded slot | Kept: the runner's slot runs inside it (§2.11) |
 | The convergence warning, once | Replaced by the spec's oscillation and budget warnings, once each per build |
-| A clock starts HIGH and its delay shifts the reference unreduced | Dropped: the delay is a phase (P5.D36) |
+| A clock starts HIGH and its delay shifts the reference unreduced | Dropped: the delay is a phase (P6.D36) |
 | A clock pays owed edges one per tick, so a clock above 500 Hz runs slow | Dropped: every due edge runs at its own time |
 | A clock lagging over five seconds forces itself HIGH and restarts its phase | Dropped: no clock lags |
 | An unlocked clock pays the edges owed since its lock, one per tick | Dropped: an unlock drops the missed edges |
@@ -404,7 +404,7 @@ One change moves the application onto the core, the old engine running until the
 | A connected input shows its wire, not its default | Kept: ports show the published slots |
 | The user's Restart starts every clock and output afresh | Kept as a power-on of the core, or dropped, by name: an open decision for the user, with a runner test either way |
 | Memory samples the previous evaluation's inputs (zero setup time) | Dropped: data changing at an edge reads by plan 5's rules |
-| An open input whose default is Unknown outputs Unknown before the kernel runs (the open-Unknown flag) | Dropped: an open input reads its default, as every input does (P5.D22, plan 5 §2.0) |
+| An open input whose default is Unknown outputs Unknown before the kernel runs (the open-Unknown flag) | Dropped: an open input reads its default, as every input does (P6.D22, plan 5 §2.0) |
 | A non-level input writes Unknown into a memory element's published outputs, which its commit then overwrites, so `updateLogic()` called directly and a running simulation disagree | Dropped: non-levels read both ways, one answer on every path |
 
 - **Goldens:** plan 5's spec traces become the traces, `master`'s frozen ones and the causes file going with the old
@@ -419,9 +419,9 @@ One change moves the application onto the core, the old engine running until the
 ### 2.14 Fixtures, examples and documentation
 
 - **The counters.** Plan 5 gave the modulo and up/down counters their reset inputs through their generators, with their
-  goldens regenerated (P5.42); this plan does not repeat that. Its check is that the counters' suites run on the core.
+  goldens regenerated (P6.42); this plan does not repeat that. Its check is that the counters' suites run on the core.
 - **The level-1 fixtures.** The SR latch, D latch and D flip-flop suites run on the core unchanged; the gate-built JK's
-  reset helper's asynchronous clear is plan 5's (P5.41), and this plan does not repeat it.
+  reset helper's asynchronous clear is plan 5's (P6.41), and this plan does not repeat it.
 - **The 4-bit display counter example** gets its J and K wired and a reset source.
 - **Documentation:** the project's `CLAUDE.md` simulation section and the developer guide's chapter on the engine
   describe the core and the runner (the spec stays plan 5's section), and say that the core's temporal mode is reachable only from tests until plan 7 offers it; the old engine's descriptions go; the release
@@ -429,11 +429,11 @@ One change moves the application onto the core, the old engine running until the
 
 ### 2.15 The IC instances' internal elements
 
-The switch removes the simulation's use of them, but they stay (P6.D9): the exporters walk them until plan 8 moves
+The switch removes the simulation's use of them, but they stay (P7.D9): the exporters walk them until plan 8 moves
 them onto the builder, and plan 8 lands after plan 7. Plan 8's last step deletes them (its P8.15): the IC's
 definition reference becomes a parameter read through the registry, the IC's own `save()` and `loadState()` go, the
 definitions move into the document's registry, and the IC folds into the one element class (plan 3's P3.26, plan 4's
-P4.11). The core and the switch's tests read nothing through them: the builder compiles plan 4's definitions, and the
+P5.11). The core and the switch's tests read nothing through them: the builder compiles plan 4's definitions, and the
 tests move onto the core or the IC's definition (§2.13).
 
 ### 2.16 Measured after it lands
@@ -462,36 +462,36 @@ large fixtures is answered by patching node ranges, if the measurement shows it.
 
 | Row | Step | Slice |
 |---|---|---|
-| P6.1 | Status in one byte (§2.1) | 1 |
-| P6.2 | Each logic type's delay in its descriptor (§2.2) | 1 |
-| P6.3 | The netlist builder and its tests (§2.3) | 1 |
-| P6.4 | The kernels, checked as plan 5 checks the reference's and against them (§2.4) | 2 |
-| P6.5 | The core: rounds, memory, loops, pulses and divergence, trips and the budget (§2.5) | 3 |
-| P6.6 | The core: delays and ties, clocks, ticks and the deadline (§2.5) | 3 |
-| P6.7 | Snapshots, the sweep guard and settle (§2.6) | 3 |
-| P6.8 | Rebuilds and the mode switch (§2.7) | 3 |
-| P6.9 | The lockstep, IC internals by place, and plan 5's hand-written cases on it (§2.9) | 3 |
-| P6.10 | Plan 5's oracles and walks on the core (§2.9) | 3 |
-| P6.11 | The fuzzer (§2.9) | 3 |
-| P6.12 | Every fixture, example and IC component at power-on and clocked, nothing tripping unless meant to (§2.9) | 3 |
-| P6.13 | The review of `temporal-engine`, its core-level cases as regression tests (§2.9) | 3 |
-| P6.14 | Plan 5's larger loops timed on the core; the work limit set, in the spec first (§2.8) | 3 |
-| P6.15 | The reset source, whole (§2.10) | 4 |
-| P6.16 | The suspend count in the model (§2.12) | 5 |
-| P6.17 | The runner (§2.11) | 5 |
-| P6.18 | The switch: callers, blockers, the sweep, ports and outputs from the runner, the audio (§2.13) | 6 |
-| P6.19 | The old engine deleted, its tests rewritten or deleted by name; the tests moved onto the core (§2.13) | 6 |
-| P6.20 | Every place a status is read as a level, decided (§2.13) | 6 |
-| P6.21 | `master`'s behaviours kept or dropped by name (§2.13) | 6 |
-| P6.22 | The goldens: the spec's traces, every changed golden named (§2.13) | 6 |
-| P6.23 | What the exporters read, kept until plan 8 (§2.13) | 6 |
-| P6.24 | The lock tooltip's sentence on unlocking (§2.13) | 6 |
-| P6.25 | The counters' and the JK's suites run on the core; their reset inputs are plan 5's, P5.41 and P5.42 (§2.14) | 7 |
-| P6.26 | The 4-bit display counter example (§2.14) | 7 |
-| P6.27 | `CLAUDE.md` and the developer guide on the core and the runner, with temporal mode reachable only from tests until plan 7 (§2.14) | 7 |
-| P6.28 | The measurement after the plan (§2.16) | after |
+| P7.1 | Status in one byte (§2.1) | 1 |
+| P7.2 | Each logic type's delay in its descriptor (§2.2) | 1 |
+| P7.3 | The netlist builder and its tests (§2.3) | 1 |
+| P7.4 | The kernels, checked as plan 5 checks the reference's and against them (§2.4) | 2 |
+| P7.5 | The core: rounds, memory, loops, pulses and divergence, trips and the budget (§2.5) | 3 |
+| P7.6 | The core: delays and ties, clocks, ticks and the deadline (§2.5) | 3 |
+| P7.7 | Snapshots, the sweep guard and settle (§2.6) | 3 |
+| P7.8 | Rebuilds and the mode switch (§2.7) | 3 |
+| P7.9 | The lockstep, IC internals by place, and plan 5's hand-written cases on it (§2.9) | 3 |
+| P7.10 | Plan 5's oracles and walks on the core (§2.9) | 3 |
+| P7.11 | The fuzzer (§2.9) | 3 |
+| P7.12 | Every fixture, example and IC component at power-on and clocked, nothing tripping unless meant to (§2.9) | 3 |
+| P7.13 | The review of `temporal-engine`, its core-level cases as regression tests (§2.9) | 3 |
+| P7.14 | Plan 5's larger loops timed on the core; the work limit set, in the spec first (§2.8) | 3 |
+| P7.15 | The reset source, whole (§2.10) | 4 |
+| P7.16 | The suspend count in the model (§2.12) | 5 |
+| P7.17 | The runner (§2.11) | 5 |
+| P7.18 | The switch: callers, blockers, the sweep, ports and outputs from the runner, the audio (§2.13) | 6 |
+| P7.19 | The old engine deleted, its tests rewritten or deleted by name; the tests moved onto the core (§2.13) | 6 |
+| P7.20 | Every place a status is read as a level, decided (§2.13) | 6 |
+| P7.21 | `master`'s behaviours kept or dropped by name (§2.13) | 6 |
+| P7.22 | The goldens: the spec's traces, every changed golden named (§2.13) | 6 |
+| P7.23 | What the exporters read, kept until plan 8 (§2.13) | 6 |
+| P7.24 | The lock tooltip's sentence on unlocking (§2.13) | 6 |
+| P7.25 | The counters' and the JK's suites run on the core; their reset inputs are plan 5's, P6.41 and P6.42 (§2.14) | 7 |
+| P7.26 | The 4-bit display counter example (§2.14) | 7 |
+| P7.27 | `CLAUDE.md` and the developer guide on the core and the runner, with temporal mode reachable only from tests until plan 7 (§2.14) | 7 |
+| P7.28 | The measurement after the plan (§2.16) | after |
 
-The checks and open questions of §6 are rows too (P6.29 to P6.32). New test classes are registered in the four places
+The checks and open questions of §6 are rows too (P7.29 to P7.32). New test classes are registered in the four places
 `CLAUDE.md`'s "Building and testing" lists, and the fuzzer where it says.
 
 ## 5. Decisions
@@ -499,49 +499,49 @@ The checks and open questions of §6 are rows too (P6.29 to P6.32). New test cla
 Each ends with its basis: measured or tested (a run backs it), read (the code, with nothing run), or a ruling (the
 user's choice between workable options).
 
-- **P6.D1. A data-oriented core, written once, with no object engine first:** per node its kind, input range, output
+- **P7.D1. A data-oriented core, written once, with no object engine first:** per node its kind, input range, output
   base, delay and component, whose number is its priority; inputs as slot indices; one status byte per output slot;
   kernels per kind; a queue of timed publications and clock edges. The arrays are what the renderers and presentation
   read, through an interface this plan defines; no push of every status into every port and wire follows a tick, the
   runner publishing only the changed slots. Basis: measured by the spike (§1.4); the user's rulings of 2026-10-03/04
   (the arrays) and 2026-10-04 (written once, from `temporal-engine`'s corrected rules), and the user's agreement of
   2026-10-20 that the renderers read the arrays through an interface this plan defines.
-- **P6.D2. The core in the model, the runner in the application, the state owned with the netlist; the suspend count
+- **P7.D2. The core in the model, the runner in the application, the state owned with the netlist; the suspend count
   in the model,** so no model code includes the runner. Basis: the user's ruling of 2026-10-03/04 for the split; read
   for the count: the commands and the IC registry, which hold the blocker, are model code in plan 9's layers and the
   runner is the application's, so a blocker that reaches the runner crosses the layers, as it did on the branch.
-- **P6.D3. The netlist builder, from the prototype's intent, is this plan's first landing:** each IC definition
+- **P7.D3. The netlist builder, from the prototype's intent, is this plan's first landing:** each IC definition
   compiled once into node ranges, one wireless resolution per scope, one Tarjan pass; plan 8's exporters use it. The
   prototype's `LogicNode`, dense graph and `ICNetlist` on the old engine are not recreated. Basis: measured by the
   review of `temporal-engine` (wireless channels resolved in four places that disagreed on IC scope, duplicate labels
   and a wire into an Rx; sampling on pointer-keyed hashes quadratic in the flip-flops on one clock); the user's rulings
   of 2026-10-04 and of 2026-10-21 (the first landing, and no release between this plan's switch and plan 8's landing).
-- **P6.D4. The input limits asserted:** 11 inputs for a node with outputs (a Mux's 8 data and 3 select lines), 5 for a
+- **P7.D4. The input limits asserted:** 11 inputs for a node with outputs (a Mux's 8 data and 3 select lines), 5 for a
   memory node; no code handles more. Basis: read on the branch (the core's branches for twelve or more causes were
   unreachable under these limits, and deleting them changed no circuit); the user's ruling of 2026-10-19.
-- **P6.D5. Each logic type's delay in its descriptor,** the values of §2.2; the delay becomes an element's parameter
+- **P7.D5. Each logic type's delay in its descriptor,** the values of §2.2; the delay becomes an element's parameter
   with plan 7, where it is first offered. Basis: the user's ruling of 2026-10-21 (each piece of the delay arrives where
   it is first used); the values are `temporal-engine`'s.
-- **P6.D6. The reset source lands whole, no later than the switch:** type, picture, icon, palette entry, MCP and the
+- **P7.D6. The reset source lands whole, no later than the switch:** type, picture, icon, palette entry, MCP and the
   reference's reading. Basis: the switch's examples use it, so users must be able to place it; on the branch it drew
   the VCC's icon until a later phase offered it; the user's acceptance of the restart's write-up, 2026-10-21.
-- **P6.D7. Mode and speed per tab, held by the runner;** a mode switch keeps every value; plan 7's selectors show the
+- **P7.D7. Mode and speed per tab, held by the runner;** a mode switch keeps every value; plan 7's selectors show the
   current tab's. Basis: measured on `temporal-engine` (a mode switch reset the circuit, and so did visiting another tab
   afterwards); the user's ruling of 2026-10-16.
-- **P6.D8. The runner's timer wakes when the core next has something due,** not every millisecond, and an idle circuit
+- **P7.D8. The runner's timer wakes when the core next has something due,** not every millisecond, and an idle circuit
   keeps it stopped. Basis: measured on `qtquick-rewrite` (`b068b4397`: the scheduler's share of a profile of the
   8,000-flip-flop circuit from 20–40% to 9.58%); the user's choice there, 2026-07-21, of all three options offered
   (retargeting the timer to the next deadline, stopping it when idle, scheduling the next event), which compose into
   this one design.
-- **P6.D9. The IC instances' internal elements stay through the switch, for the exporters,** and go as plan 8's last
+- **P7.D9. The IC instances' internal elements stay through the switch, for the exporters,** and go as plan 8's last
   step, with the IC's own serialization, the definitions' move into the document's registry and the IC's fold into the
   one element class. Basis: the core stops reading them at the switch and the exporters when plan 8 lands; the user's
   rulings of 2026-10-21 (their removal once neither reads them, and the plans' order, which puts plan 8 after plan 7).
-- **P6.D10. Every place a status is read as a level is decided at the switch, all at once,** each told what it does
+- **P7.D10. Every place a status is read as a level is decided at the switch, all at once,** each told what it does
   with Unknown and Error. Basis: read on `master` (74 reads in 19 files, §1.3); measured on an earlier branch (six
   boundaries, six wrong answers); the user's acceptance of the risk and its mitigation with the restart's write-up,
   2026-10-21.
-- **P6.D11. One deadline for both modes:** a functional tick, like a temporal one, checks a 4 ms wall-time deadline
+- **P7.D11. One deadline for both modes:** a functional tick, like a temporal one, checks a 4 ms wall-time deadline
   after each completed instant, stops time at the next instant due and goes on at the next tick; while the core is
   behind, the runner's running time does not run ahead of it. A cap on instants per tick was the other option: it cuts
   at a count that suits neither a small circuit nor a large one. Every state shown is a real state at its time, and an
@@ -551,26 +551,26 @@ user's choice between workable options).
 
 ## 6. Claims to check and open questions
 
-- **Whether an IC's first reload in a scene always brings another definition** (P6.29), as a test comment on the
-  branch assumed: plan 4 counts definitions across a first reload (its P4.9); this plan checks what the core's node
+- **Whether an IC's first reload in a scene always brings another definition** (P7.29), as a test comment on the
+  branch assumed: plan 4 counts definitions across a first reload (its P5.9); this plan checks what the core's node
   ranges do across it.
-- **A tick's bound** (P6.30): decided as one deadline for both modes (P6.D11). What it leaves is one instant, which
+- **A tick's bound** (P7.30): decided as one deadline for both modes (P7.D11). What it leaves is one instant, which
   only the round budget bounds: the worst instants (the ring of NOR latches with pulsing inputs, a zero-delay ring of
   more than 500 memory nodes) are timed on the core, and if one instant alone stalls the application, a lower budget
   goes into the spec first.
-- **What the user sees new** (P6.31): the reset source's picture and icon, and how a display or an LED draws a
+- **What the user sees new** (P7.31): the reset source's picture and icon, and how a display or an LED draws a
   non-level, shown to the user before their slices are finished.
-- **No release between this plan's switch and plan 8's landing** (P6.32), plan 7 landing in between: until plan 8
+- **No release between this plan's switch and plan 8's landing** (P7.32), plan 7 landing in between: until plan 8
   lands, the exporters follow the Tx and read `master`'s order and Unknown, where the simulator reads Error and its own
   rules; a release in between would ship that disagreement. Closed when plan 8 lands.
-- **The stamp of a user change** (P6.33): plan 5 §2.12 says the runner stamps each user change with the time it was
+- **The stamp of a user change** (P7.33): plan 5 §2.12 says the runner stamps each user change with the time it was
   made, and does not say at what resolution. That resolution decides how often a click and a clock edge share an
-  instant in functional mode (P5.33). Decided by this plan's runner, then measured; the resolution goes in the spec
+  instant in functional mode (P6.33). Decided by this plan's runner, then measured; the resolution goes in the spec
   first if it is a rule.
-- **The cost of the tag rule and warning W1** (P6.36): the per-instant pass over uncertain inputs, measured on the
+- **The cost of the tag rule and warning W1** (P7.36): the per-instant pass over uncertain inputs, measured on the
   worst cases of §2.8 with delays on and off, against the timings before the change. If the pass costs more than the
   budget allows, the closed-form path stays and the warning moves to a static "may" form, which the spec states first.
-- **The Error tag's encoding in the status byte** (P6.34): the tag of plan 5's P5.28 (Unknown with a cause) needs a
+- **The Error tag's encoding in the status byte** (P7.34): the tag of plan 5's P6.28 (Unknown with a cause) needs a
   bit or a second value in the one byte of §2.1. The choice keeps the size test and plan 1's payload goldens unchanged,
   and the exporters read it when plan 8 lands.
 
@@ -578,20 +578,20 @@ user's choice between workable options).
 
 | Risk | Mitigation |
 |---|---|
-| The core and the reference share a misreading of the spec | Plan 5's oracles on the core too; the `temporal-engine` review's measured cases as regression tests (P6.13); the traces with every difference named |
+| The core and the reference share a misreading of the spec | Plan 5's oracles on the core too; the `temporal-engine` review's measured cases as regression tests (P7.13); the traces with every difference named |
 | Tests construct and drive what goes: the old engine, through `initSimulation()` in 98 test files | The shared helpers in `Tests/Common` move first; every deletion compiler-checked, never a silent no-op |
 | Functional mode changes beyond races: power-on Unknown, no wire time, two drivers read Error, time-ordered ticks, rebuilds keep state | Certain; each change listed by cause (plan 5's list); the release notes |
 | Gate-built latches change: a simultaneous release reads Unknown, gates power on Unknown | Certain; the counters get a reset input, the examples a reset source or an enable; the release notes |
-| Unknown, now common at power-on, reaches every place a status is read as a level | The places enumerated at once (P6.20), each told what it does with Unknown and Error; the test readers that tell a non-level from 0 |
+| Unknown, now common at power-on, reaches every place a status is read as a level | The places enumerated at once (P7.20), each told what it does with Unknown and Error; the test readers that tell a non-level from 0 |
 | Reading by cause costs more where independent changes meet | Bounded per node (2^11 readings) and per loop (the work limit); the two cost changes from the start; measured |
-| A tick stalls the application | One deadline between instants in both modes (P6.D11); the worst single instants timed (P6.30) |
+| A tick stalls the application | One deadline between instants in both modes (P7.D11); the worst single instants timed (P7.30) |
 | The switch drops a behaviour of `master` unnoticed | The table of §2.13, each behaviour kept or dropped by name |
 | The next-event timer misses an edge, a release or a publication | The runner's tests, with a manual clock, step by step |
 | A netlist rebuild is visible on edits of the large fixtures | Measured after the plan; patching node ranges if needed |
 
 ## 8. What other plans take from plan 6
 
-- **Plan 5:** the core joins its oracles and walks; its work limit is set from P6.14's timing; its reference reads each
+- **Plan 5:** the core joins its oracles and walks; its work limit is set from P7.14's timing; its reference reads each
   type's delay and the reset source from here.
 - **Plan 7:** the core's temporal mode and the runner's mode, speed and simulated time per tab, for its selectors and
   readout; the settle, which MCP's input changes go through; the sweep guard, through which BeWavedDolphin's temporal
@@ -603,7 +603,7 @@ user's choice between workable options).
   (§2.15).
 - **Plan 9:** the core and its suspend count, which its document takes, and the runner, which its application layer
   takes; the changed slots its renderers read.
-- **Plan 10:** the status arrays its GPU renderer reads, through the interface of P6.D1.
+- **Plan 10:** the status arrays its GPU renderer reads, through the interface of P7.D1.
 
 ## 9. The branch's work, as evidence
 

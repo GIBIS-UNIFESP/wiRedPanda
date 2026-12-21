@@ -26,7 +26,7 @@ the branch has not closed, the loop timing behind the stack memory's generate-mo
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing"; their
   first principle, ground truth first, is this plan's subject. This file states plan 5's own: the spec comes before the
   code that implements it; a rule changes in the spec first, then in the oracles and the reference (and, from plan 6,
-  the core); and every trace a change moves is named by its cause. Its decisions are numbered P5.D1 on.
+  the core); and every trace a change moves is named by its cause. Its decisions are numbered P6.D1 on.
 
 ## 1. Where `master` stands
 
@@ -51,7 +51,7 @@ What that engine does, which the spec changes:
 - **Power-on.** Every output starts at its port's default, Unknown read as Inactive, so a gate-built latch starts from
   levels its inputs do not give it. Clocks start HIGH, shifted by their phase. The first update after a structural
   edit rebuilds and starts every clock HIGH again, so a flip-flop whose last clock was low sees an edge (plan 2 fixes
-  the rebuild). The branch changed the combinational start to Unknown (P5.40, §3.4).
+  the rebuild). The branch changed the combinational start to Unknown (P6.40, §3.4).
 - **Non-levels.** An unconnected input reads its port's default, and an input that more than one wire reaches reads
   Error. Gates fold Unknown and Error with closed forms that rank Error above Unknown (`StatusOps`: the AND of Unknown
   and Error is Error), and an unconnected input whose default is Unknown makes every output Unknown. Memory and the LED
@@ -68,7 +68,7 @@ stays Error. So the engine contradicts itself: an SR flip-flop with S
   never agree.
 - **Rounds.** Gate-built loops publish during the pass, not after the round (§2.5, §2.15). On this branch the engine
   still does this: the round barrier and §2.7's ternary loop settle are not built, and the stack memory's generate-mode
-  failure is the visible result (§3.3, P5.30b).
+  failure is the visible result (§3.3, P6.30b).
 - **Wireless.** `connectWirelessElements()` points an Rx at its Tx's driver even when a wire also reaches the Rx, and
   `TestSimulation::testWirelessOverridesPhysicalWire` pins it. The editor refuses a new wire into an Rx node ("This
   element receives wirelessly — no input wire needed."), so such a net comes from elsewhere, a file for one.
@@ -84,7 +84,7 @@ The rules the branch arrived at after two corrections and the four-state rulings
 states them; it re-examines each against its oracles (§4) before the spec states it. They hold in both modes: functional
 mode is the same rules with every delay zero and the clocks on wall time.
 
-### 2.0 One algebra (P5.D22, decided 2026-11-03; the tag rule and the warnings ruled, §7)
+### 2.0 One algebra (P6.D22, decided 2026-11-03; the tag rule and the warnings ruled, §7)
 
 Every node computes one function of its four-valued inputs, read both ways (§2.3). The gate tables, IEEE 1164's
 (AND, OR, NOT, XOR) and Kleene's strong three-valued logic are this function; Eichelberger's ternary simulation, which
@@ -93,39 +93,39 @@ level to be 0, so an X-to-1 clock is no edge; Verilog's `posedge` includes 0-to-
 one of them: it applies the same reading to edges and to sampling. Its parts:
 
 - **Values.** The three values of §2.1 and a tag. An Unknown carries the tag Error when its cause is a driver conflict
-  (P5.28, decided 2026-11-03: Error is a tag, not a fourth value of the algebra). Wherever the spec says Error, it means
+  (P6.28, decided 2026-11-03: Error is a tag, not a fourth value of the algebra). Wherever the spec says Error, it means
   an Unknown carrying the tag. The exporters and the colours read the tag. A result carries the tag only as §7 rules
-  (P5.36, decided). A change between Unknown and Error changes the tag only: its readers recompute, and it is no edge,
-  no sample, no race and no pulse (P5.28a, decided 2026-11-09).
+  (P6.36, decided). A change between Unknown and Error changes the tag only: its readers recompute, and it is no edge,
+  no sample, no race and no pulse (P6.28a, decided 2026-11-09).
 - **Functions.** Every kernel and memory sample outputs the value that every completion of its Unknown inputs (tagged
   or not) agrees on; where they disagree, the result is Unknown, tagged as §7 sets (§2.3). No input is special: an
   unconnected input reads its port's default. The gates' closed forms (a dominating level, parity) are the same
   function. This replaces the clause of §2.2 that an unconnected Unknown default outputs Unknown. The tag is decided by
   the inputs only: a reading that is out of domain is Unknown with no tag of its own, so where a tagged input alone
-  decides between it and a level, the result carries the tag (P5.36a, decided 2026-11-09).
-- **A hidden conflict warns (W1, P5.D28).** Where a tagged input decides a node and a plain Unknown decides it too, so
+  decides between it and a level, the result carries the tag (P6.36a, decided 2026-11-09).
+- **A hidden conflict warns (W1, P6.D28).** Where a tagged input decides a node and a plain Unknown decides it too, so
   the result drops the tag, a warning names the node: raised as the simulation runs, in both modes, once per node per
   build.
 - **Events and sampling.** A clock edge is read like an input: a flip-flop samples in each reading in which its clock
   rises, and where the samples disagree on the stored value, it stores Unknown. A clock that goes Unknown then Active
-  is one such case (confirmed 2026-11-09, P5.D31), as is data that changes in the edge's round (§2.6, the same rule),
-  including data that goes from a level to Unknown and an edge that is only possible (P5.30e, P5.30f). Decided (P5.30, 2026-11-03): the
+  is one such case (confirmed 2026-11-09, P6.D31), as is data that changes in the edge's round (§2.6, the same rule),
+  including data that goes from a level to Unknown and an edge that is only possible (P6.30e, P6.30f). Decided (P6.30, 2026-11-03): the
   round case is Unknown where the old and new data differ. Master samples the old data there; that is the change the
   spec makes, and CLAUDE.md's "no setup/hold constraints" line changes with it. In temporal mode "the edge's round" is
   the instant of an exact coincidence of arrival times, so the rule detects exact coincidence only; a near miss within a
-  delay is accepted, as a zero-setup model accepts it (no setup window is modelled, P5.35).
+  delay is accepted, as a zero-setup model accepts it (no setup window is modelled, P6.35).
 - **Out of domain.** An input combination that the element's definition leaves undefined outputs Unknown: a JK or a T
-  flip-flop toggled from Q = ~Q = 1 (P5.29a), a flip-flop with S = R = 1, a select that addresses no input. A latch's S = R = 1 is defined by its gate
+  flip-flop toggled from Q = ~Q = 1 (P6.29a), a flip-flop with S = R = 1, a select that addresses no input. A latch's S = R = 1 is defined by its gate
   network (both outputs 0), so it is not out of domain.
 - **Primitives and gate constructions.** A primitive's table is its specification, as in the textbooks and datasheets:
   its forbidden rows (an SR flip-flop with S = R = 1, a JK from Q = ~Q = 1 reached by a preset and a clear) output
   Unknown by declaration, not by any construction. Each primitive is checked against a gate-level construction on every
   valid row, one input changing at a time, by the reference; a construction is not required to agree on a forbidden
-  row, and a student's build may differ there. Ruling 2 (P5.29) settled this way on 2026-11-03. The comparison is of
+  row, and a student's build may differ there. Ruling 2 (P6.29) settled this way on 2026-11-03. The comparison is of
   settled values: after each instant, not the timing of a publication (a construction's delay differs from its
   primitive's, plan 6 §2.2) and not a transient a construction shows during a valid change.
 - **No blanket overrides.** No node fails as a whole because an input is Unknown or Error. The failed-input path of
-  `shouldFail` and the memory freeze on Unknown have gone (P5.32, `506c9cda7`): a memory node reads its inputs as every
+  `shouldFail` and the memory freeze on Unknown have gone (P6.32, `506c9cda7`): a memory node reads its inputs as every
   other node does.
 
 ### 2.1 Values and time
@@ -141,14 +141,14 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 - One node per element that computes: logic, memory, sources and clocks. A junction, an IC pin and a wireless Tx or Rx
   alias the slot that drives them, inside loops too, and cost no time; ICs are flattened into their nodes.
 - An input nothing drives reads its port's default, and a combinational node reads that default as §2.3 reads any
-  input, so a dominating level decides the gate (P5.D22). A loop of aliases with no node in it reads Unknown.
-- A required input left unconnected warns once per build, when the circuit is built (W2, P5.D28); an optional input
+  input, so a dominating level decides the gate (P6.D22). A loop of aliases with no node in it reads Unknown.
+- A required input left unconnected warns once per build, when the circuit is built (W2, P6.D28); an optional input
   does not.
 - A net with more than one driver reads Error and warns once: two wires into an input, a label on more than one Tx in
   a scope, or an Rx that a wire also reaches.
 - Wireless labels resolve once per scope (the top level and each IC instance), after the IC boundaries are mapped: an
   Rx reads its scope's Tx's driver. A Tx or an Rx with an empty label is on no channel; an Rx with no Tx in its scope
-  reads Unknown and warns (W3, P5.4b, decided 2026-11-09).
+  reads Unknown and warns (W3, P6.4b, decided 2026-11-09).
 - A node with outputs has at most 11 inputs (a Mux's 8 data and 3 select lines) and a memory node at most 5, which
   bounds a node's readings at 2^11; plan 6's builder asserts both.
 
@@ -169,7 +169,7 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 ### 2.4 Power-on
 
 - Sources at their levels, clocks at the level their phase gives at time 0 (§2.11), memory at its power-on state (Q
-  low, ~Q high), and combinational outputs Unknown until their inputs decide them (P5.40: kept as the rule, against the
+  low, ~Q high), and combinational outputs Unknown until their inputs decide them (P6.40: kept as the rule, against the
   settle-friendly start the code used; §3.4). A reset source is Active through the power-on instant (§2.13).
 - A node whose outputs change with no changing input, as at power-on, is the cause of that change.
 - The power-on settle cannot oscillate: a monotone gate changes at most once from Unknown.
@@ -200,9 +200,9 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 - So a flip-flop whose data changes in its edge's round stores Unknown where the old and the new data differ, and so
   does a latch closing as its data changes. A preset or clear released at an edge stores Unknown where the data sampled
   differs from the level the override held, and both released together store Unknown, at an edge or not (§3.5, K7); an
-  SR latch released from S = R = 1 on both sides at once is the same case (P5.30g). The flip-flops and the
-  latch's closing case are built (P5.30, P5.30a); the preset and clear case is not (P5.30d), nor are the possible edge
-  and the data going to Unknown (P5.30e, P5.30f).
+  SR latch released from S = R = 1 on both sides at once is the same case (P6.30g). The flip-flops and the
+  latch's closing case are built (P6.30, P6.30a); the preset and clear case is not (P6.30d), nor are the possible edge
+  and the data going to Unknown (P6.30e, P6.30f).
 - A fresh memory node, new at power-on or at a rebuild, samples once a round publishes nothing, its last control levels
   taken from its inputs: preset, clear and an enabled latch apply, and nothing fabricates an edge.
 
@@ -214,7 +214,7 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
   happened.
 - Every order of the events is followed: up to five events by enumerating the orders, past five by a search over
   subsets of the events that keeps the distinct states each reaches, within a work limit of 2^18 member evaluations,
-  named apart from the round budget (its value is provisional, P5.24). Past that limit, the orders again with A alone
+  named apart from the round budget (its value is provisional, P6.24). Past that limit, the orders again with A alone
   between events, within a limit of its own; past that, or past four inputs that move at will (3^4 combinations), a
   fallback in which every changed input reads Unknown in A, and what A makes Unknown pulses. Each settle past the work
   limit is counted.
@@ -223,7 +223,7 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
   NOT of Unknown is Unknown.
 - The engine does not follow this yet. Its loops settle by sweeps, so a raced latch takes one of two values, the one its
   sweep order picks (§3.3, N2 to N4). The engine fix is derived from the reference's rounds and loops once they exist
-  (P5.D30, §3.6 R3); the narrow fix of P5.D29 is not built as designed.
+  (P6.D30, §3.6 R3); the narrow fix of P6.D29 is not built as designed.
 
 ### 2.8 Pulses and divergent Unknowns
 
@@ -242,7 +242,7 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 - An event is a change between the values (a level to the other, or a level to or from Unknown), as in Verilog, where a
   net that stays `x` has no edge: a slot that stays Unknown while its inputs change wakes nothing for its levels, and
   from one instant to the next an Unknown is a value. A change of the tag alone wakes its readers for their tags, and is
-  no event (§2.0, P5.28a).
+  no event (§2.0, P6.28a).
 
 ### 2.9 Trips and the budget
 
@@ -264,14 +264,14 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
   another cause, publishes the merge of its old value and the due one (Unknown, or a pulse where the old value was
   Unknown), and its readers run again; a tie that the first round's pass finds undoes the pass, which runs again from
   the round's start with the merge.
-- A covering rule (P5.25): a memory node whose clock reaches Unknown through a divergent Unknown, one level in each
+- A covering rule (P6.25): a memory node whose clock reaches Unknown through a divergent Unknown, one level in each
   order, may have seen an edge, so it stores Unknown rather than holding. The rule that a clock taken from a level to
   Unknown by one cause holds stays for an Unknown that is no level. The exact oracle with delays showed the rule is
   needed (§4.10).
 
 ### 2.11 Clocks
 
-- A clock's delay d, a fraction of its period P from -1 to 1, is a phase (P5.D36): the clock is HIGH at time t when
+- A clock's delay d, a fraction of its period P from -1 to 1, is a phase (P6.D36): the clock is HIGH at time t when
   `(t - d · P) mod P < P / 2`, the undelayed waveform (HIGH for the first half of each period from time 0) shifted later
   by d periods. So d and d ± 1 are one waveform, and ±0.5 is the inverted clock. It powers on at that waveform's level
   at time 0, and its edges are the waveform's changes after time 0; a change at exactly time 0 is the power-on instant,
@@ -312,7 +312,7 @@ one of them: it applies the same reading to edges and to sampling. Its parts:
 - A reset source is Active through the power-on instant in functional mode, released at time 1 (the second tick, or a
   settle that runs the power-on instant), and for its width in temporal mode (1,000 ns by default), its release an
   instant of its own. A reset that survives a rebuild keeps its state; one a rebuild adds reads Inactive at once. Plan
-  6 lands its element type, and with it the reference's reading of it (P5.27).
+  6 lands its element type, and with it the reference's reading of it (P6.27).
 
 ### 2.14 Rebuilds, mode switches and snapshots
 
@@ -347,11 +347,11 @@ draw, against 136 (3.0%) under the rules before the pulse model's correction, an
 shipped walks. 262 of those trace to one unit reading another's merge, which is the rounds' rule as written (87 gates
 reading two or more disagreeing slots whose levels move together in every order, the slots they feed, and loop members
 reading another unit's merge); five, at one step of the 8-bit stack pointer's walk, were classed with them without
-being decoded (P5.17). Following A then B after each loop event had already removed 228 of 490 such values (102 of
+being decoded (P6.17). Following A then B after each loop event had already removed 228 of 490 such values (102 of
 them, in the NOR latches of the stack pointer and the stack memory interface). At the stack pointer's step 12 (70 of
 them) all 362,880 orders agree; the other 32, at the stack memory's step 67, were checked against sampled orders only.
 
-### 2.16 What the outputs show (P5.D37)
+### 2.16 What the outputs show (P6.D37)
 
 - An output element shows each value its inputs read: Unknown and Error each apart from 0 and from 1, for every
   colour and every custom picture, by a mark drawn over the picture, not by a hue alone (the LED's colours include the
@@ -458,7 +458,7 @@ if every order had made it. Checks written apart from both found them:
   missing from the repeated-state key; a rebuild dropped the staged pulse marks of surviving nodes; and a re-staged node
   could keep a stale pulse mark.
 
-What these checks did not reach is plan 5's to build (P5.D20): loop settles that start from or read an Unknown (no
+What these checks did not reach is plan 5's to build (P6.D20): loop settles that start from or read an Unknown (no
 exhaustive check over the levels an Unknown stands for: 38,338 one-event settles in the walks start from or read one,
 against 42,993 checked exact, and 254 more were too big to check); temporal mode (no exact oracle with delays existed,
 and the delayed every-order oracle's last three unsound circuits were explained on paper only); steps where more than
@@ -468,9 +468,9 @@ more numerous than the shipped ones, timed at the work limit. The every-step swe
 a build with each rule behind a flag, which equals the committed code on the shipped walks only; plan 5's oracles run
 on the reference itself.
 
-### 3.3 Ruling 3 and the stack memory's generate-mode failure (P5.30b)
+### 3.3 Ruling 3 and the stack memory's generate-mode failure (P6.30b)
 
-**Question.** Ruling 3 (P5.30) makes `level6_stack_memory_interface` read Unknown at checked steps in SystemVerilog
+**Question.** Ruling 3 (P6.30) makes `level6_stack_memory_interface` read Unknown at checked steps in SystemVerilog
 generate mode (`testSystemVerilogExportStackMemoryInterface`: 226 "not a level" from `TestUtils.cpp`'s differential
 vectors, then a sequential mismatch in `TestSystemVerilogExport.cpp`). Is the ruling wrong for this circuit, the
 expectation wrong, or the engine's round structure wrong?
@@ -523,7 +523,7 @@ recorded as failing, not hidden (§7).
   D flip-flop and the SR latch, which settle to the complementary state, and uninitialised RAM and register outputs,
   which read 0 where the golden has Unknown. The settle order picks the latch state and the power-up value. The first
   variant (Jacobi, all loops committed at once) oscillates on the SR latch and the D flip-flop ("did not converge").
-- *Correction.* An earlier claim that loop timing (P5.6, P5.7) would fix the stack's test was wrong on one point: those
+- *Correction.* An earlier claim that loop timing (P6.6, P6.7) would fix the stack's test was wrong on one point: those
   rows are reference-simulator rows, and the stack test runs the application's engine. The fix has to be in the engine,
   or the test's expectation changes, which C1 rejects.
 
@@ -539,12 +539,12 @@ recorded as failing, not hidden (§7).
 | C6 | The phased variant is a candidate fix | It may leave other goldens alone | Refuted: 20 goldens change; it needs §2.7 first. |
 | C7 | A flip-flop-only deferral suffices | The select comes from an IC output, not a flip-flop | Inferred, not tested: a narrowing to flip-flop slave outputs would miss an IC output. |
 
-**Stale sample (P5.30c), found in the still-open pass.** At step 84 the RAM's word 1 holds Unknown: its flip-flop's last
+**Stale sample (P6.30c), found in the still-open pass.** At step 84 the RAM's word 1 holds Unknown: its flip-flop's last
 evaluation of step 83 happened before the memory commit and the post-edge settle, while its hold input still read
 Unknown, because an async clear at 83 changed the hold path after that evaluation. The rising clock then samples the
 stale value. The same happens to the level3 register at step 77 (HEAD golden `77: U U`). The spec (§2.5: pre-edge data)
 gives 0. A refresh of the sample after the settle fixes these rows and nothing else in the stack (§3.3 validation,
-P5.30c), so it is a second defect, not the stack's cause (Y4).
+P6.30c), so it is a second defect, not the stack's cause (Y4).
 
 **Validation passes.** Each claim was re-checked by measurement, with probes reverted after each pass.
 
@@ -578,27 +578,27 @@ What pass 3 establishes: the root is in the rising-edge tick (X2). The loop-timi
 but the family as prototyped does not remove it (X5). The partial prototype is not a fix: A-then-B is not applied to
 memory-driven changes in the post-edge settle, the loops' per-order enumeration of §2.7 is absent, the memory sample is
 not once per round (§2.5), and the cause of the rise's remaining Unknowns is not identified. The spec's round structure
-is still the most proper target, but its values on multi-event ticks cannot be decided without the reference (P5.6),
+is still the most proper target, but its values on multi-event ticks cannot be decided without the reference (P6.6),
 so the fix is not validated in plan 5.
 
-P5.30c, the sample refresh (2026-11-04), proposed as every edge-triggered memory kind taking its settled data as its
+P6.30c, the sample refresh (2026-11-04), proposed as every edge-triggered memory kind taking its settled data as its
 data history at the instant's end, its clock history left to its own evaluations:
 
 | # | Claim | Result |
 |---|---|---|
 | Y1 | The stale sample exists at HEAD | Verified (the register at step 77, RAM 8x1 word 1 at step 84). |
-| Y2 | The refresh changes only the stale-sample rows, each from Unknown to a level | Verified: 16 rows in six goldens (register 4, RAM 4x1 2, RAM 8x1 1, PC 4-bit 1, PC arithmetic 7, CPU PC 1), each Unknown to a level. Each value against the spec is inferred from the mechanism, not checked by an oracle (P5.6 would). |
+| Y2 | The refresh changes only the stale-sample rows, each from Unknown to a level | Verified: 16 rows in six goldens (register 4, RAM 4x1 2, RAM 8x1 1, PC 4-bit 1, PC arithmetic 7, CPU PC 1), each Unknown to a level. Each value against the spec is inferred from the mechanism, not checked by an oracle (P6.6 would). |
 | Y3 | No other test class changes | Verified: only `TestSimulationTraceSnapshot` fails; the GUI classes pass when run directly. |
-| Y4 | The refresh fixes P5.30b | Refuted: 226 non-levels remain. |
+| Y4 | The refresh fixes P6.30b | Refuted: 226 non-levels remain. |
 | Y5 | The refresh must run per round, not per instant | Equivalent on this suite; the per-round form is the rule as written. |
 | Y6 | Only the data history is refreshed; the clock history must not be | Inconclusive: the suite has no ripple counter. By reasoning, refreshing the clock loses a ripple stage's edge; the §4.4 ripple test decides it. |
 | Y7 | Including JK, SR and T changes nothing | Inconclusive: the same six goldens either way; hand-written per-kind tests are needed. |
 
 The refresh is a real fix for a real defect, with the effect the mechanism predicts and no collateral in the suite. It
-is not the P5.30b fix. Its form is the most proper one; its clock exclusion (Y6) and other kinds (Y7) need the §4.4
-tests, each shown to fail with the rule undone, before it lands (P5.30c).
+is not the P6.30b fix. Its form is the most proper one; its clock exclusion (Y6) and other kinds (Y7) need the §4.4
+tests, each shown to fail with the rule undone, before it lands (P6.30c).
 
-P5.30a, the latch close (2026-11-04), a DLatch keeping {last enable, last data} and `runMemory` taking `Sampling::Close`:
+P6.30a, the latch close (2026-11-04), a DLatch keeping {last enable, last data} and `runMemory` taking `Sampling::Close`:
 
 | # | Claim | Result |
 |---|---|---|
@@ -608,11 +608,11 @@ P5.30a, the latch close (2026-11-04), a DLatch keeping {last enable, last data} 
 | L4 | Two existing tests pin the old rule | Verified: both fail on the candidate and were updated (the sequential test now expects Unknown at that step). |
 | L5 | The trace golden changes only where the rule applies | Verified in the golden: 49 entries, all level to Unknown (31 `10` to `UU`, 18 `01` to `UU`). Not verified: that each changed step is an enable fall with changed data in the walk. |
 | L6 | No other class changes | Verified: 242 of 242 pass, including the seven GUI classes that were Not Run before. |
-| L7 | A preset or clear released at an edge is covered too | Not established: the flip-flop path reads the preset and clear with no change check (P5.30d). |
+| L7 | A preset or clear released at an edge is covered too | Not established: the flip-flop path reads the preset and clear with no change check (P6.30d). |
 | L8 | An Unknown enable is handled | Not established: covered by the readings enumeration in `readBothWays`, by inspection only. |
 
 **The narrow fix (chosen 2026-11-04, not built).** The user chose, of the two options the validation below left open,
-the narrow fix with the §2.7 ternary settle included, accepting that it overlaps P6.5 and P6.14. The other option was the
+the narrow fix with the §2.7 ternary settle included, accepting that it overlaps P7.5 and P7.14. The other option was the
 barrier alone. Its design, as analysed (not implemented):
 
 - Each round sweeps the direct elements in order (memory included, staged), then settles the loops. A post-edge settle
@@ -640,7 +640,7 @@ Validation of this design (2026-11-04, probes only, no code changed):
 
 What the pass establishes: the barrier alone publishes a race as one of two sweep orders, so it trades the stack's
 failure for arbitrary goldens. The spec's value for a raced latch is Unknown, which needs the ternary settle, so the
-narrow fix is larger than "loops publish after the round" and overlaps P6.5 and P6.14. HEAD's SR latch golden is itself
+narrow fix is larger than "loops publish after the round" and overlaps P7.5 and P7.14. HEAD's SR latch golden is itself
 an order-dependent value (N4), so some of the 11 artifact goldens may change to Unknown under §2.7, which needs a
 classification, not a regeneration.
 
@@ -649,14 +649,14 @@ to 2^18 member evaluations), so five-plus-event settles take the fallback in §2
 built either); pulses are not modelled (§2.8); a loop nested inside an IC is settled by that IC's own settle, not by the
 top-level one; the fallback is counted in no counter yet.
 
-**Decision state (2026-11-09, P5.D30).** The reference's rounds and loops come first (P5.6, P5.7), and the engine fix is
+**Decision state (2026-11-09, P6.D30).** The reference's rounds and loops come first (P6.6, P6.7), and the engine fix is
 the one that matches them; the narrow fix as designed is not built (N7 refutes it as probed). N7's step-9 Unknown is the
 spec's answer (§3.6, R3). Keeping HEAD and recording the failing test remains the interim until the fix lands.
 
 Scratch patches and logs for these probes are in `/var/tmp/wiredpanda-scratch/`: `p530-sample-refresh-prototype.patch`
-(P5.30c), `p530-phased-round-prototype.patch`, `p530-loop-deferral-prototype.patch`, `p530-regout-prototype.patch` (the
+(P6.30c), `p530-phased-round-prototype.patch`, `p530-loop-deferral-prototype.patch`, `p530-regout-prototype.patch` (the
 variants of F5 and C5), and `validate-p5300a-latch-close-candidate.patch`, `validate-p5308c-refresh-prototype-with-probes.patch`
-and `validate-p5307b-ternary-ab-with-probes.patch` (the validations of P5.30a, P5.30c and N5 to N7).
+and `validate-p5307b-ternary-ab-with-probes.patch` (the validations of P6.30a, P6.30c and N5 to N7).
 
 ### 3.4 The four-state audit (2026-11-03)
 
@@ -668,27 +668,27 @@ throwaway and not committed; nothing in the app changed. Each finding's disposit
 
 | # | Finding | Code | Rule | Evidence | Disposition |
 |---|---|---|---|---|---|
-| F1 | Error outranks Unknown in the combiners (`StatusOps` folds) | `App/Core/StatusOps.h` | §2.3: Unknown first | An AND of an Unknown and an Error gives Error on `master`; the tests `TestStatusOps` pinned it | Ruling P5.36 (the tag rule); code `22b799047` (P5.32) |
-| F2 | A default-Unknown input decides nothing; a wired Unknown and a default Unknown are treated differently | `ElementSimState.cpp` (`shouldFail`) | §2.2 vs §2.3 (the spec contradicted itself) | AND 2/3/4 inputs: 2, 18, 110 mismatches; OR the same; NAND 2: 2; NOR 3/4: 18, 110; XOR and XNOR 0; every mismatch has an Unknown input | Ruling P5.D22 (dominance); code `506c9cda7` (P5.32). `shouldFail` gone |
+| F1 | Error outranks Unknown in the combiners (`StatusOps` folds) | `App/Core/StatusOps.h` | §2.3: Unknown first | An AND of an Unknown and an Error gives Error on `master`; the tests `TestStatusOps` pinned it | Ruling P6.36 (the tag rule); code `22b799047` (P6.32) |
+| F2 | A default-Unknown input decides nothing; a wired Unknown and a default Unknown are treated differently | `ElementSimState.cpp` (`shouldFail`) | §2.2 vs §2.3 (the spec contradicted itself) | AND 2/3/4 inputs: 2, 18, 110 mismatches; OR the same; NAND 2: 2; NOR 3/4: 18, 110; XOR and XNOR 0; every mismatch has an Unknown input | Ruling P6.D22 (dominance); code `506c9cda7` (P6.32). `shouldFail` gone |
 | F3 | Mux, demux and truth tables force their output to a select's or an input's status | `KernelLogic.cpp` (mux, demux, truth tables) | §2.3: read both ways | Swept with wired Unknown and wired Error: mux 3 to 6 inputs, 11 to 1,141 steps differ; demux 2 to 8 outputs, 3 to 210; truth tables 5 to 29 | Code `506c9cda7`; the kernels read both ways (checked in `KernelLogic.cpp`) |
-| F4 | An Unknown preset or clear is ignored in the flip-flops | `KernelLogic.cpp` (`applyOverrides`) | §2.3: ~Preset and ~Clear override | Every step with an Unknown or Error preset or clear mismatched, in each flip-flop kind (D: 1,053 of 1,053 steps) | Code `506c9cda7`; the change check at an edge is P5.30d |
-| F5 | Combinational outputs start Inactive, not Unknown | `ElementSimState.cpp` | §2.4 | The comment says the choice is deliberate, so gate loops can settle | Ruling P5.40 (keep Unknown); code `cf0938d5a` |
+| F4 | An Unknown preset or clear is ignored in the flip-flops | `KernelLogic.cpp` (`applyOverrides`) | §2.3: ~Preset and ~Clear override | Every step with an Unknown or Error preset or clear mismatched, in each flip-flop kind (D: 1,053 of 1,053 steps) | Code `506c9cda7`; the change check at an edge is P6.30d |
+| F5 | Combinational outputs start Inactive, not Unknown | `ElementSimState.cpp` | §2.4 | The comment says the choice is deliberate, so gate loops can settle | Ruling P6.40 (keep Unknown); code `cf0938d5a` |
 | F6 | A failed input sets every output to Unknown, whatever the cause | `ElementSimState.cpp` (`shouldFail`) | §2.0 no blanket overrides | An Error input outputs Unknown, not Error, on the combinational path; memory returned early (F7) | Code `506c9cda7` (per its message) |
 | F7 | Memory keeps its outputs whenever an input is Unknown or Error | `KernelLogic.cpp` (the flip-flops and latches return early on `simUpdateInputs()`) | §2.3: read both ways | D flip-flop 15,605 of 21,216 four-valued steps differ; JK 81,363 of 112,398; SR latch 515 of 624; D latch 393 of 624. The outputs hold because a sequential element publishes its pre-tick staged values | Code `506c9cda7` (per its message) |
-| F8 | A flip-flop whose clock is High at power-on loads a value no input gave | `DFlipFlop.cpp:53`, `TFlipFlop.cpp:53`, `JKFlipFlop.cpp:56`, `SRFlipFlop.cpp:55` (the power-on history) | §2.6: a fresh node fabricates no edge | D and T 8 of 625 configurations; JK 30 of 3,125; all 46 give `master` Q 1 and the rule Q 0 | Code `506c9cda7` (per its message); the check is P5.32a |
-| F9 | A JK toggled from Q = ~Q = 1 swaps its outputs on `master` | `KernelLogic.cpp` (`jkFlipFlop`) | §2.0 out of domain: Unknown | Sample: J and K Active, clock rising, stored (1, 1): `master` `11`; complement `00`; 1 of 9,477 defined JK steps | Ruling P5.D22; code `506c9cda7`, checked in `jkFlipFlop` (out of domain gives Unknown) |
-| F10 | An out-of-range select under an Error select | `KernelLogic.cpp` (mux, demux) | §2.0 out of domain, and the tag rule | Mux 4 inputs: 87 of 91 mismatches are `master` Error against the rule's Unknown | Ruling P5.D22 (out of domain: Unknown); the tag rule P5.36; code `506c9cda7`. The "rule" counts came before P5.36: an Error select that alone decides between an addressed input and none gives Error (P5.D32, §3.6 R5) |
+| F8 | A flip-flop whose clock is High at power-on loads a value no input gave | `DFlipFlop.cpp:53`, `TFlipFlop.cpp:53`, `JKFlipFlop.cpp:56`, `SRFlipFlop.cpp:55` (the power-on history) | §2.6: a fresh node fabricates no edge | D and T 8 of 625 configurations; JK 30 of 3,125; all 46 give `master` Q 1 and the rule Q 0 | Code `506c9cda7` (per its message); the check is P6.32a |
+| F9 | A JK toggled from Q = ~Q = 1 swaps its outputs on `master` | `KernelLogic.cpp` (`jkFlipFlop`) | §2.0 out of domain: Unknown | Sample: J and K Active, clock rising, stored (1, 1): `master` `11`; complement `00`; 1 of 9,477 defined JK steps | Ruling P6.D22; code `506c9cda7`, checked in `jkFlipFlop` (out of domain gives Unknown) |
+| F10 | An out-of-range select under an Error select | `KernelLogic.cpp` (mux, demux) | §2.0 out of domain, and the tag rule | Mux 4 inputs: 87 of 91 mismatches are `master` Error against the rule's Unknown | Ruling P6.D22 (out of domain: Unknown); the tag rule P6.36; code `506c9cda7`. The "rule" counts came before P6.36: an Error select that alone decides between an addressed input and none gives Error (P6.D32, §3.6 R5) |
 
 Also settled by the same rulings, with no finding of their own: the SR flip-flop with S and R both Active (`master` gives
 Q 1 and ~Q 1) is out of domain and gives Unknown (`srFlipFlop` in `KernelLogic.cpp` does so); the SR latch with both
 Active is defined by its gate network (both outputs 0), which `master` also gives. The sampling readings the audit left
-pending (a changed data input in the clock's round; a clock last sampled Unknown then Active) are decided by P5.30 and
-§2.0 (P5.D22). The user's agreement to the single algebra, 2026-11-03, covers the second reading.
+pending (a changed data input in the clock's round; a clock last sampled Unknown then Active) are decided by P6.30 and
+§2.0 (P6.D22). The user's agreement to the single algebra, 2026-11-03, covers the second reading.
 
 **Sweeps.** Each kind was swept over every combination of its inputs' kinds (a switch that changes, an unconnected default
 Inactive, Active or Unknown, or two switches driving it, an Error) with the reference as control. Memory: 40 steps per
 combination, the first being power-on, fixed-seed random levels, and no data change at an edge, which keeps the
-changed-data case out of the sweep (that case is P5.30).
+changed-data case out of the sweep (that case is P6.30).
 
 | Kind | Steps after power-on (defined) | Defined-input mismatches | Power-on mismatches | Four-valued mismatches |
 |---|---|---|---|---|
@@ -722,9 +722,9 @@ values. Presentation: `PicturePresenters.cpp:337-340` and `Connection.cpp:232-23
 
 **Not covered by the audit.** `Element::isValid` (`Element.cpp:839`) colours the downstream wires Error when an element's
 input is invalid, and its caller at `Simulation.cpp:315` uses it for an element's playing state. §2 does not say what an
-invalid element outputs, so this is a gap in the spec (P5.43). Node, Tx and Rx, ICs, clocks and probes were not swept
-for four-state behaviour (P5.5 and §4.5). ASan and UBSan were not run, per the project's rules. Whole-circuit sweeps
-were not run: the reference has no kernels for T, JK, SR, mux, demux or truth tables yet (P5.5).
+invalid element outputs, so this is a gap in the spec (P6.43). Node, Tx and Rx, ICs, clocks and probes were not swept
+for four-state behaviour (P6.5 and §4.5). ASan and UBSan were not run, per the project's rules. Whole-circuit sweeps
+were not run: the reference has no kernels for T, JK, SR, mux, demux or truth tables yet (P6.5).
 
 ### 3.5 The corner-case review (2026-11-09)
 
@@ -737,23 +737,23 @@ reverted; the probes are saved as `/var/tmp/wiredpanda-scratch/corner-case-probe
 
 | # | Corner case | Spec | HEAD (probe) | Row |
 |---|---|---|---|---|
-| K1 | D flip-flop, clock Unknown then Active, data 0 to 1 in that update | Unknown (§2.0: the reading in which the clock rises samples changed data) | `01`, the hold | P5.30e |
-| K2 | D flip-flop, clock 0 then Unknown, data 0 to 1 | Unknown, as K1 | `01` | P5.30e |
-| K3 | D latch, enable 1, then Unknown, then 0 with data 1 to 0 | Unknown (the reading that was open closes as its data changes) | `10` | P5.30e |
-| K4 | D flip-flop, a definite rise, data 1 to Unknown | Unknown (one completion of the new data differs from the old) | `10`, the old data | P5.30f |
-| K5 | T flip-flop, a definite rise, toggle 0 to Unknown, from Q 0 | Unknown | `01` | P5.30f |
-| K6 | D latch closes, data 1 to Unknown | Unknown | `10` | P5.30f |
-| K7 | ~Preset and ~Clear asserted, then released together, no edge (D and T) | Unknown: released preset first gives `01`, clear first `10` (§2.6) | `11` held, with neither asserted | P5.30d |
-| K8 | T flip-flop toggled from `11` (K7's state) | Unknown, as a JK from Q = ~Q = 1 (§2.0) | `00`, then `11` at the next rise; it never recovers | P5.29a |
-| K9 | SR latch, S = R = 1, then both released in one update | Unknown: S first gives `01`, R first `10` (§2.6, every order) | `00` held, a state its gate network cannot hold with S = R = 0 | P5.30g |
-| K10 | SR flip-flop, S Error, R 1, at a rise: one reading is out of domain | Not stated: the tag rule counts S as the deciding input, but the out-of-domain reading is a plain Unknown | `EE` | P5.36a |
-| K11 | A clock or data input going from Unknown to Error, or back | Not stated: §2.8 calls an event a change of the four-state value; §2.0 makes Error a tag on one value | Kept (`runMemory` reads both as Unknown); the change flag fires | P5.28a |
-| K12 | Restart after a locked Clock went low, into a D or a T flip-flop with data 1 | Q 0: a restart is power-on, and power-on fabricates no edge (§2.4, §2.6) | Q 1: `restart()` resets the outputs but not the kernels' history or their fresh flag, so the restarted HIGH clock rises against the old LOW | P5.32b |
-| K13 | A non-converging zero-delay loop inside an IC (an enabled three-stage ring) | Unknown (§2.7); for the engine, the same as at top level | Top level: warns once, keeps sweeping (`m_atFixedPoint` false). Inside the IC: no warning, and the top level is marked at a fixed point, so its sweeps stop | P5.30b3 |
-| K14 | Memory evaluated once per pass of a feedback settle | Samples once per round, after the logic settles (§2.5) | Each pass writes the history, so a transient between passes can make an edge; not probed (X8) | P5.30b4 |
-| K15 | A Tx and an Rx with an empty label | Not stated; the app treats an empty label as no channel (`Simulation::buildTxMap`, `Scene.cpp:475`) | The reference pairs them (`transmitters[""]`) | P5.4b |
-| K16 | An unconnected IC input, in the reference | The inner input element's level (§2.13, P5.D17) | The reference reads the instance port's default, which `ICLoader.cpp:677` copies at load: the loader's answer, not its own | P5.4c |
-| K17 | The edge rule for T, JK and SR flip-flops | Unknown where the data changes (§2.6) | In `runMemory` for every kind; only the D flip-flop is tested | P5.30h |
+| K1 | D flip-flop, clock Unknown then Active, data 0 to 1 in that update | Unknown (§2.0: the reading in which the clock rises samples changed data) | `01`, the hold | P6.30e |
+| K2 | D flip-flop, clock 0 then Unknown, data 0 to 1 | Unknown, as K1 | `01` | P6.30e |
+| K3 | D latch, enable 1, then Unknown, then 0 with data 1 to 0 | Unknown (the reading that was open closes as its data changes) | `10` | P6.30e |
+| K4 | D flip-flop, a definite rise, data 1 to Unknown | Unknown (one completion of the new data differs from the old) | `10`, the old data | P6.30f |
+| K5 | T flip-flop, a definite rise, toggle 0 to Unknown, from Q 0 | Unknown | `01` | P6.30f |
+| K6 | D latch closes, data 1 to Unknown | Unknown | `10` | P6.30f |
+| K7 | ~Preset and ~Clear asserted, then released together, no edge (D and T) | Unknown: released preset first gives `01`, clear first `10` (§2.6) | `11` held, with neither asserted | P6.30d |
+| K8 | T flip-flop toggled from `11` (K7's state) | Unknown, as a JK from Q = ~Q = 1 (§2.0) | `00`, then `11` at the next rise; it never recovers | P6.29a |
+| K9 | SR latch, S = R = 1, then both released in one update | Unknown: S first gives `01`, R first `10` (§2.6, every order) | `00` held, a state its gate network cannot hold with S = R = 0 | P6.30g |
+| K10 | SR flip-flop, S Error, R 1, at a rise: one reading is out of domain | Not stated: the tag rule counts S as the deciding input, but the out-of-domain reading is a plain Unknown | `EE` | P6.36a |
+| K11 | A clock or data input going from Unknown to Error, or back | Not stated: §2.8 calls an event a change of the four-state value; §2.0 makes Error a tag on one value | Kept (`runMemory` reads both as Unknown); the change flag fires | P6.28a |
+| K12 | Restart after a locked Clock went low, into a D or a T flip-flop with data 1 | Q 0: a restart is power-on, and power-on fabricates no edge (§2.4, §2.6) | Q 1: `restart()` resets the outputs but not the kernels' history or their fresh flag, so the restarted HIGH clock rises against the old LOW | P6.32b |
+| K13 | A non-converging zero-delay loop inside an IC (an enabled three-stage ring) | Unknown (§2.7); for the engine, the same as at top level | Top level: warns once, keeps sweeping (`m_atFixedPoint` false). Inside the IC: no warning, and the top level is marked at a fixed point, so its sweeps stop | P6.30b3 |
+| K14 | Memory evaluated once per pass of a feedback settle | Samples once per round, after the logic settles (§2.5) | Each pass writes the history, so a transient between passes can make an edge; not probed (X8) | P6.30b4 |
+| K15 | A Tx and an Rx with an empty label | Not stated; the app treats an empty label as no channel (`Simulation::buildTxMap`, `Scene.cpp:475`) | The reference pairs them (`transmitters[""]`) | P6.4b |
+| K16 | An unconnected IC input, in the reference | The inner input element's level (§2.13, P6.D17) | The reference reads the instance port's default, which `ICLoader.cpp:677` copies at load: the loader's answer, not its own | P6.4c |
+| K17 | The edge rule for T, JK and SR flip-flops | Unknown where the data changes (§2.6) | In `runMemory` for every kind; only the D flip-flop is tested | P6.30h |
 
 Checked and agreeing, with no row: a D flip-flop clocked through a NOR latch set at power-on fabricates no edge in any
 of four placements (it reads Q 0); an Unknown enable with unchanged data holds the level (K3's first two steps, `10`,
@@ -764,40 +764,40 @@ addresses no output makes every demux output Unknown, as §2.0 says.
 
 **Proposed fixes, each to be broken once before it is trusted.**
 
-- *K1 to K6 (P5.30e, P5.30f), one change to `runMemory`.* The edge rule's guard becomes "the clock may rise" (the last
+- *K1 to K6 (P6.30e, P6.30f), one change to `runMemory`.* The edge rule's guard becomes "the clock may rise" (the last
   clock not Active and the clock not Inactive), and its data test becomes "changed in some completion" (every case but
   the same level both times). Neither changes a reading where the clock does not rise, since no kernel reads its sampled
   history there (D, T, JK and SR each read it only under `rise`). The close rule takes the same two changes: "may close"
   (the last enable not Inactive, the enable not Active).
-- *K7 (P5.30d).* Both overrides released together store Unknown, at an edge or not. The row's wording "where the old and
+- *K7 (P6.30d).* Both overrides released together store Unknown, at an edge or not. The row's wording "where the old and
   new data differ" is wrong for this case and for a single release at an edge, where the orders differ when the sampled
   data differs from the level the override held.
-- *K8 (P5.29a).* `tFlipFlop` toggles from Q = ~Q = 1 to Unknown, as `jkFlipFlop` does; §2.0's out-of-domain list names
+- *K8 (P6.29a).* `tFlipFlop` toggles from Q = ~Q = 1 to Unknown, as `jkFlipFlop` does; §2.0's out-of-domain list names
   it. Once K7 lands, only a snapshot reaches that state.
-- *K9 (P5.30g).* The SR latch keeps a history of its last S and R, and S = R = 1 released together stores Unknown. The
+- *K9 (P6.30g).* The SR latch keeps a history of its last S and R, and S = R = 1 released together stores Unknown. The
   kept-clock reading in `runMemory` (line 196) assumes the history's first entry is input 1, the clock or the enable; an
   SR latch history of {S, R} would break that, so the reading is limited to the kernels that have a clock or an enable.
-- *K12 (P5.32b).* A node that does not keep its outputs at `initialize()` starts its kernel afresh too: the descriptor's
+- *K12 (P6.32b).* A node that does not keep its outputs at `initialize()` starts its kernel afresh too: the descriptor's
   history and the fresh flag, as `Element::resetSimState()` sets them, IC internals included. The IC test classes that
   call `restart()` between cases are re-run with it.
-- *K10, K11, K15:* ruled on 2026-11-09 (§3.6); K13, K14: the engine's loop timing (P5.30b), which the spec's ternary
+- *K10, K11, K15:* ruled on 2026-11-09 (§3.6); K13, K14: the engine's loop timing (P6.30b), which the spec's ternary
   settle makes moot; K16: the reference reads the inner element's level itself.
 
 **Second pass (2026-11-09).** The first pass left out the clocks, the sources, the output elements, the truth table's
 indexing, parameter edits against the fixed-point skip, snapshots and BeWavedDolphin, and a check of every rule of §2
 against the tests §4.4 and §4.5 list, then the exporters and the MCP. This pass read them (no probe needed beyond the
 first pass's). The temporal rules (§2.10 to §2.12's temporal parts) have no code on this branch: their corner cases are
-the reference's (P5.7) and plan 7's, listed in §4.4 and §4.10.
+the reference's (P6.7) and plan 7's, listed in §4.4 and §4.10.
 
 | # | Corner case | Spec | HEAD | Row |
 |---|---|---|---|---|
-| K18 | A clock's delay, a phase offset as a fraction of the period (the editor's tooltip): the editor offers ±0.5 (`sliderDelay`, ±4 eighths), a file or the MCP ±1 (`Clock.cpp`, range [-1, 1]) | Not stated: §2.4's "HIGH shifted by their phase" and §2.11's `phase + k · half period` (k ≥ 1) hold the start HIGH through a delay, and put the first edge before time 0 for an advance of more than a half period | `ClockTiming::reset()` starts HIGH and shifts the reference by the delay unreduced, so only an advance of less than a half period (-0.5 < d ≤ 0) gives the shifted waveform. An advance of a half period or more falls at the first tick, from a HIGH the shifted waveform does not have (at -1, a whole period and the same waveform as 0, it rises again at the next tick); a delay d > 0 holds the start HIGH for (1 + 2d) half periods, where the shifted waveform is LOW for the first d periods, so 0.5 runs in step with an undelayed clock for a half period and 1 holds HIGH for three. Both ends of the editor's range are among them | P5.7a |
-| K19 | An output element at Unknown or Error | Not stated (§2 says what a node computes, not how an output shows it) | An LED (`Led.cpp:64`) and a segment display (`PicturePresenters.cpp:272`, 296) light only on Active, so Unknown and Error look like 0, while wires, ports and the wireless indicator colour all four values; after P5.40 most outputs power on Unknown and look off | P5.43a |
-| K20 | The tag rule (P5.36, P5.D32) in the kernel checks | Every kernel's tag equals the rule written out: Error only where every deciding input carries it | §4.5's checks compare values, not tags; no check computes the deciding inputs apart from `readBothWays` | P5.5a |
-| K21 | The memory kinds over every order with a non-level among the patterns | §2.6 applies to an Unknown or Error input as to a level (§2.0) | §4.8 takes the kinds through patterns of switches, levels only, so P5.30e and P5.30f's cases are outside it | P5.11a |
-| K22 | Rules of §2 with no hand-written test in §4.4 | Each rule has a test (§4.4), each broken once | Missing: a clock that goes Unknown then Active may rise (P5.D31); a tag change is no event (P5.D33); a trip never makes memory sample a cone that has not settled (§2.9); a source seeded back to its published level drops its pending publication (§2.12); a new combinational node at a rebuild starts at its result against the published values, and a morphed node starts fresh (§2.14); an unconnected IC input reads its inner element's level, a clock pin Unknown (§2.13, with P5.4c) | P5.6a, P5.7b, P5.8a |
+| K18 | A clock's delay, a phase offset as a fraction of the period (the editor's tooltip): the editor offers ±0.5 (`sliderDelay`, ±4 eighths), a file or the MCP ±1 (`Clock.cpp`, range [-1, 1]) | Not stated: §2.4's "HIGH shifted by their phase" and §2.11's `phase + k · half period` (k ≥ 1) hold the start HIGH through a delay, and put the first edge before time 0 for an advance of more than a half period | `ClockTiming::reset()` starts HIGH and shifts the reference by the delay unreduced, so only an advance of less than a half period (-0.5 < d ≤ 0) gives the shifted waveform. An advance of a half period or more falls at the first tick, from a HIGH the shifted waveform does not have (at -1, a whole period and the same waveform as 0, it rises again at the next tick); a delay d > 0 holds the start HIGH for (1 + 2d) half periods, where the shifted waveform is LOW for the first d periods, so 0.5 runs in step with an undelayed clock for a half period and 1 holds HIGH for three. Both ends of the editor's range are among them | P6.7a |
+| K19 | An output element at Unknown or Error | Not stated (§2 says what a node computes, not how an output shows it) | An LED (`Led.cpp:64`) and a segment display (`PicturePresenters.cpp:272`, 296) light only on Active, so Unknown and Error look like 0, while wires, ports and the wireless indicator colour all four values; after P6.40 most outputs power on Unknown and look off | P6.43a |
+| K20 | The tag rule (P6.36, P6.D32) in the kernel checks | Every kernel's tag equals the rule written out: Error only where every deciding input carries it | §4.5's checks compare values, not tags; no check computes the deciding inputs apart from `readBothWays` | P6.5a |
+| K21 | The memory kinds over every order with a non-level among the patterns | §2.6 applies to an Unknown or Error input as to a level (§2.0) | §4.8 takes the kinds through patterns of switches, levels only, so P6.30e and P6.30f's cases are outside it | P6.11a |
+| K22 | Rules of §2 with no hand-written test in §4.4 | Each rule has a test (§4.4), each broken once | Missing: a clock that goes Unknown then Active may rise (P6.D31); a tag change is no event (P6.D33); a trip never makes memory sample a cone that has not settled (§2.9); a source seeded back to its published level drops its pending publication (§2.12); a new combinational node at a rebuild starts at its result against the published values, and a morphed node starts fresh (§2.14); an unconnected IC input reads its inner element's level, a clock pin Unknown (§2.13, with P6.4c) | P6.6a, P6.7b, P6.8a |
 | K23 | The SystemVerilog export's power-on | The spec's start: gates in loops unseeded (§2.4, §9's plan 8) | Stale at the tip: `SystemVerilogCodeGen::highLow()` and the feedback gates' seed are gone (`93a5b96029`), so a feedback node starts unseeded. The live case is Mux and Demux, which `SystemVerilogCodeGen.cpp` 726–728 still seed to `1'b0` where the comment there says unseeded (RESTRUCTURE_05 item 45, a decision) | Plan 8 (§9) |
-| K24 | Comments that state the old start | Comments state live constraints | `SystemVerilogCodeGen.cpp:66` and 79 and `ElementSimState.h:59` say `reset()` coerces an Unknown power-on default to Inactive, which P5.40 (`cf0938d5a`) removed. Checked at the tip: no comment in `SystemVerilogCodeGen.cpp` or `ElementSimState.h` says that now | P5.40a |
+| K24 | Comments that state the old start | Comments state live constraints | `SystemVerilogCodeGen.cpp:66` and 79 and `ElementSimState.h:59` say `reset()` coerces an Unknown power-on default to Inactive, which P6.40 (`cf0938d5a`) removed. Checked at the tip: no comment in `SystemVerilogCodeGen.cpp` or `ElementSimState.h` says that now | P6.40a |
 
 Checked and agreeing in the second pass: the MCP reports a port's four values by name (`ElementHandler.cpp:486`), its
 boolean `value` reading Unknown and Error as false, as its comment says; the Arduino export is two-state by its target; the truth table's editor and kernel agree on its rows (input 0 the most
@@ -817,19 +817,19 @@ it was run as a probe at `6e4e71c48` in the scratch worktree (debug build), save
 
 | # | Ruling | Challenge | Evidence | Outcome |
 |---|---|---|---|---|
-| R1 | Keep `9f168bd01`, the latch close (P5.30a) | It was committed without being asked for, may lie outside the ruling, and may make values wrong | The spec stated the case before the commit: "a latch closing as its data changes" is in `DEVELOPER_GUIDE.md` at `b11a50884` (line 969), and P5.D25 names latches. The close mutant fails its test (P5.30a's validation). H3 found a latch that reads Unknown on closing where the spec holds 0, but its cause is the latch's stale value (P5.30b5): without the rule it holds the stale level, also wrong, and Unknown is sound | Holds. Kept |
+| R1 | Keep `9f168bd01`, the latch close (P6.30a) | It was committed without being asked for, may lie outside the ruling, and may make values wrong | The spec stated the case before the commit: "a latch closing as its data changes" is in `DEVELOPER_GUIDE.md` at `b11a50884` (line 969), and P6.D25 names latches. The close mutant fails its test (P6.30a's validation). H3 found a latch that reads Unknown on closing where the spec holds 0, but its cause is the latch's stale value (P6.30b5): without the rule it holds the stale level, also wrong, and Unknown is sound | Holds. Kept |
 | R2 | Fold `1a3abfe97` into the later docs commits | Content is lost, pushed history is rewritten, or a hash someone cites goes dead | All three commits (`1a3abfe97`, `ff23bd95e`, `6e4e71c48`) touch `.claude/` only; none is on the remote (the branch is 34 commits ahead of `origin/05-semantics`); the only citations are open decision 2, which this ruling closes, and the validation rows' base `6e4e71c48`, whose code tree is `9f168bd01`'s | Holds. Folded with the documents of 2026-11-04 to 2026-11-09 into the one docs commit that carries this section |
-| R3 | The reference's rounds and loops first (P5.6, P5.7), then the engine fix that matches them; the narrow fix (P5.D29) is not built as designed | The reference may be unable to read the stack circuit, and N7's Unknowns may be probe defects rather than the spec's answers | The stack's ten top-level ICs are file-backed (probe), so the reference flattens them (P5.4a). N7's step-9 Unknown in `level1_d_flip_flop`: the walk recomputed from its seed changes Clock, ~Preset and ~Clear together at step 9 (`0000` to `0111`), after step 8 asserted both overrides (golden `0 0`, both NOR latches at S = R = 1). That is both overrides released together at an edge, which §2.6 reads Unknown; HEAD's `0 1` is a sweep order, as N4's | Holds. N7's step 9 is the spec's answer, not a probe defect; the other 26 goldens N7 moved are not classified, which is the reference's work |
+| R3 | The reference's rounds and loops first (P6.6, P6.7), then the engine fix that matches them; the narrow fix (P6.D29) is not built as designed | The reference may be unable to read the stack circuit, and N7's Unknowns may be probe defects rather than the spec's answers | The stack's ten top-level ICs are file-backed (probe), so the reference flattens them (P6.4a). N7's step-9 Unknown in `level1_d_flip_flop`: the walk recomputed from its seed changes Clock, ~Preset and ~Clear together at step 9 (`0000` to `0111`), after step 8 asserted both overrides (golden `0 0`, both NOR latches at S = R = 1). That is both overrides released together at an edge, which §2.6 reads Unknown; HEAD's `0 1` is a sweep order, as N4's | Holds. N7's step 9 is the spec's answer, not a probe defect; the other 26 goldens N7 moved are not classified, which is the reference's work |
 | R4 | A clock that goes Unknown then Active may rise: read both ways (§2.0) | "No edge" (VHDL's `rising_edge`, `master`) is simpler and moves fewer values | H1: Q 0, data 1, clock Unknown then Active gives `UU` at HEAD. Under "no edge" it gives `01`, while a last clock of 0 gives `10`: lowering one input from 0 to Unknown would move the output from one level to the other, which the flat order forbids (§2.1). HEAD already reads it so, so no golden moves | Holds |
-| R5 | The tag is decided by the inputs only; a reading that is out of domain is Unknown with no tag of its own (P5.36a) | An out-of-domain Unknown is a cause of its own and should drop the tag | H2: a 4-input mux with data `11`, S0 0 and S1 Error gives Error (S1 at 1 addresses no input); with S1 Unknown, Unknown. H2b: an SR flip-flop with S Error and R a plain Unknown at a rise gives `UU`, since a plain Unknown that decides drops the tag (P5.36). With the other reading, the conflict is the only uncertainty and still goes unreported: no plain Unknown input is there for W1 to name. HEAD gives the ruling's values; no test pins the out-of-domain case (`TestStatusOps` checks an in-range Error select only). F10's "rule" counts came before P5.36 | Holds. A test is due (P5.36a) |
-| R6 | A change between Unknown and Error changes the tag only: its readers recompute, and it is no edge, no sample, no race and no pulse (P5.28a) | Readers' tags go stale, or memory sees an edge | H4: a D flip-flop's clock going Unknown to Error and back holds `01`; the engine's change flag fires on any change of status, so readers recompute. §2.8's "a change of the four-state value" is reworded | Holds. The spec and the reference state it |
-| R7 | An empty label is no channel; a receiver with no channel warns (P5.4b) | W2 covers the receiver | Refined: W2 is an unconnected *required* input, and a receiver's input is optional (`Node.cpp:63`, `required = !receives && Wired`), so W2 as defined never names one. The warning is a case of its own, W3: a receiver with no transmitter in its scope (an empty label, or none matching), raised statically, once per build. The app reads an empty label as no channel throughout (`Simulation::buildTxMap`, `Scene.cpp:475`, 492, 508) | Holds, with the warning restated as W3 |
+| R5 | The tag is decided by the inputs only; a reading that is out of domain is Unknown with no tag of its own (P6.36a) | An out-of-domain Unknown is a cause of its own and should drop the tag | H2: a 4-input mux with data `11`, S0 0 and S1 Error gives Error (S1 at 1 addresses no input); with S1 Unknown, Unknown. H2b: an SR flip-flop with S Error and R a plain Unknown at a rise gives `UU`, since a plain Unknown that decides drops the tag (P6.36). With the other reading, the conflict is the only uncertainty and still goes unreported: no plain Unknown input is there for W1 to name. HEAD gives the ruling's values; no test pins the out-of-domain case (`TestStatusOps` checks an in-range Error select only). F10's "rule" counts came before P6.36 | Holds. A test is due (P6.36a) |
+| R6 | A change between Unknown and Error changes the tag only: its readers recompute, and it is no edge, no sample, no race and no pulse (P6.28a) | Readers' tags go stale, or memory sees an edge | H4: a D flip-flop's clock going Unknown to Error and back holds `01`; the engine's change flag fires on any change of status, so readers recompute. §2.8's "a change of the four-state value" is reworded | Holds. The spec and the reference state it |
+| R7 | An empty label is no channel; a receiver with no channel warns (P6.4b) | W2 covers the receiver | Refined: W2 is an unconnected *required* input, and a receiver's input is optional (`Node.cpp:63`, `required = !receives && Wired`), so W2 as defined never names one. The warning is a case of its own, W3: a receiver with no transmitter in its scope (an empty label, or none matching), raised statically, once per build. The app reads an empty label as no channel throughout (`Simulation::buildTxMap`, `Scene.cpp:475`, 492, 508) | Holds, with the warning restated as W3 |
 
-**Found in the validation (P5.30b5).** The post-edge settle runs no memory node, so a memory node fed by another responds
+**Found in the validation (P6.30b5).** The post-edge settle runs no memory node, so a memory node fed by another responds
 a tick late, and the fixed-point skip can hold it there indefinitely. H3: a D flip-flop takes 1 at a rise; the transparent
 D latch it feeds stays at 0 that tick and through two idle ticks (skipped as a fixed point), and follows only when an
 unrelated switch makes a tick sweep. After the flip-flop takes 0, the latch still shows 1, and when its enable falls on
-the next tick it reads Unknown (P5.30a's rule against its stale history), where §2.5 has it follow the flip-flop in the
+the next tick it reads Unknown (P6.30a's rule against its stale history), where §2.5 has it follow the flip-flop in the
 instant of the change and hold 0 on closing. The skip's premise, that a converged sweep is a fixed point, fails for a
 memory node whose inputs changed after it ran. This is the round structure's (R3), and a ripple counter's stages are the
 same case (one stage per tick, against §2.5's one stage per round).
@@ -841,7 +841,7 @@ asked for each to be validated adversarially. Each ruling was challenged, and th
 as probes at `6e4e71c48` (the code tree of `9f168bd01`, which HEAD's code is) in the scratch worktree (debug build),
 saved as `/var/tmp/wiredpanda-scratch/rulings-2026-11-11-probes.patch` and reverted.
 
-**R8, P5.7a (P5.D36): a clock's delay is a phase.** The clock is HIGH at time t when `(t - d · P) mod P < P / 2`, it
+**R8, P6.7a (P6.D36): a clock's delay is a phase.** The clock is HIGH at time t when `(t - d · P) mod P < P / 2`, it
 powers on at that level at time 0, and its edges are the waveform's changes after time 0 (§2.11).
 
 The probe (H5) ran `ClockTiming::reset()` and then `update()` once a millisecond for 300 ms, at 10 Hz (P = 100 ms), for
@@ -870,9 +870,9 @@ The probe (H5) ran `ClockTiming::reset()` and then `update()` once a millisecond
 | Reduce the stored value instead, so each waveform has one value | A file and the MCP would read back a value they did not write (0.75 as -0.25), and ±0.5, one waveform, would still be two slider ends. Keeping the value and reducing it where it is used changes nothing anyone stores. The editor now shows a stored 0.75 as 0.5 (`ElementEditor.cpp:401`, `static_cast<int>(d * 8)` clamped by the slider), which is false, so it shows the reduction (-0.25) | Holds as ruled |
 | A change at exactly time 0 (d = ±0.5) | The clock starts at the level after the change, LOW, with no edge. This agrees with d and d ± 1 being one waveform (0.5 and -0.5 both start LOW) and with power-on fabricating no edge | Holds |
 | The lock rule, the pause and the grid (§2.11) | A phase's grid `d · P + k · half period` is the same set of times for d and d ± 1, so counting the grid edges at an unlock and shifting the reference by a pause are unchanged | Holds |
-| Who meets it | The random circuits draw delays from 0 to 0.99 (`RandomCircuit.cpp:364`), so the reference's walks meet every case, and the reference takes the rule from the start (P5.7). `TestClock::testResetClock` pins HEAD's HIGH start at 0.5 and changes with plan 6's clock. `testADelayShiftsTheFirstToggle`'s four points agree with the ruling | Noted (P5.7a) |
+| Who meets it | The random circuits draw delays from 0 to 0.99 (`RandomCircuit.cpp:364`), so the reference's walks meet every case, and the reference takes the rule from the start (P6.7). `TestClock::testResetClock` pins HEAD's HIGH start at 0.5 and changes with plan 6's clock. `testADelayShiftsTheFirstToggle`'s four points agree with the ruling | Noted (P6.7a) |
 
-**R9, P5.43a (P5.D37): an output shows Unknown and Error apart from 0 and 1** (§2.16).
+**R9, P6.43a (P6.D37): an output shows Unknown and Error apart from 0 and 1** (§2.16).
 
 The probe (H6) set an LED's input ports to each value and read the slot a refresh shows (`ParamId::Lit`, which the
 presenter draws):
@@ -887,14 +887,14 @@ Active (`Simulation.cpp:315`).
 
 | Challenge | Evidence | Outcome |
 |---|---|---|
-| Showing anything but 1 as unlit is the usual convention, and a mark is clutter at power-on | P5.40 kept Unknown at power-on so that a student sees what the circuit does not decide. An output that draws Unknown as 0 undoes that at the one place a student reads values. The marks fall only where the circuit is undecided (memory before a reset, an undriven loop) or broken (two drivers), and the wires and ports there already show it. BeWavedDolphin draws Unknown and Error apart from both levels (`SignalDelegate.cpp:17`), so the canvas's outputs are the one view that does not | Holds |
+| Showing anything but 1 as unlit is the usual convention, and a mark is clutter at power-on | P6.40 kept Unknown at power-on so that a student sees what the circuit does not decide. An output that draws Unknown as 0 undoes that at the one place a student reads values. The marks fall only where the circuit is undecided (memory before a reset, an undriven loop) or broken (two drivers), and the wires and ports there already show it. BeWavedDolphin draws Unknown and Error apart from both levels (`SignalDelegate.cpp:17`), so the canvas's outputs are the one view that does not | Holds |
 | Colour is enough, as on the wires | It is not. The LED's colours include `LightGrayLed.png` and `DarkRedLed.png` (codes 7 and 4) and the red LED, against the wires' gray Unknown and red Error (`ThemeManager.cpp:159`, `ThemeManager.h:58`). A hue alone also fails a reader who cannot tell red from green. Hence a mark, drawn over the picture | Holds, as a mark |
 | A multi-input LED could show the colour of the levels it has | The probe shows HEAD already does that, and it states a code its inputs do not give (`1U00` shown as `1000`, `UUUU` as a black light). No single colour stands for the codes an Unknown leaves open | Holds: Unknown, or Error by the tag rule |
 | Custom pictures cover Off and On only (`appearanceStates`) | A mark drawn over whatever picture shows needs no new slots and cannot be hidden by a custom set | Holds, as a mark |
-| An invalid input (two drivers) | `InputPort::setStatus()` stores Error for an invalid port (`Port.cpp:391`), so its output shows Error. HEAD's `shownSlot()` returns slot 0, the white LED's unlit picture, for any invalid input whatever the colour | Holds. P5.43 (an invalid element with outputs) stays open |
+| An invalid input (two drivers) | `InputPort::setStatus()` stores Error for an invalid port (`Port.cpp:391`), so its output shows Error. HEAD's `shownSlot()` returns slot 0, the white LED's unlit picture, for any invalid input whatever the colour | Holds. P6.43 (an invalid element with outputs) stays open |
 | The traces, goldens and saved state | The traces read the port's status, not the picture. `Lit` has no file key (`Led.cpp:180`) and no reader but the presenter (`PicturePresenters.cpp:199`), and the exercises check no LED. Rendering goldens that show an LED at Unknown change, as the ruling means them to | Holds |
 
-### 3.8 The reference's rounds (P5.6), and what they found (2026-11-11)
+### 3.8 The reference's rounds (P6.6), and what they found (2026-11-11)
 
 The reference's rounds, memory, loops, pulses, trips and budget follow §2.5 to §2.9 as written. Read so, two of §4.4's
 expectations fail, and §2.7 and §2.15 disagree about one event that reaches a loop by two paths.
@@ -930,7 +930,7 @@ also makes §2.7 agree with §2.15's rule outside loops. Recommended: the second
 inputs take their new values together; A raises each member to the merge of its value and its excitation". The JK, the
 counter and the Or would read their textbook values, and the agent's ten L mutants would be rerun against the new A.
 §2.15's numbers (306 of 4,540; 228 of 490) were measured with the first reading, so they would be measured again
-(P5.17). Open (P5.6b).
+(P6.17). Open (P6.6b).
 
 **What the reference raised, read as written, each marked "Question for the plan" in its code:**
 - For memory, orders are taken per input, as §2.6 reads, not per cause.
@@ -970,7 +970,7 @@ plan 6 adds the core. The branch made this move in one commit that changed no go
 ### 4.2 The spec
 
 The rules of §2, each with its reason, in a section of the developer guide of their own, written before the reference
-(P5.D2). The section says that the reference simulator in `Tests/Common` implements them, that the application's
+(P6.D2). The section says that the reference simulator in `Tests/Common` implements them, that the application's
 engine, which the guide's section on the simulation engine describes, does not yet, and that the causes file lists
 every trace in which they differ. A rule changes there first, then in the oracles and the reference, and every trace
 it moves is named by its cause. Each rule is re-examined against the oracles as they land; a rule an oracle refutes
@@ -991,11 +991,11 @@ lands exactly on a toggle; temporal: windows of 1 to 5, 1 to 100 or 1 to 1,000 n
 switches mode, or edits (adds or removes an element or a wire, changes a delay, a clock, a gate's input count or a
 wireless label) and rebuilds. A failure names the step, the last ten operations and what differed. Seeds are FNV-1a of
 a name, and two draws in one expression are sequenced explicitly (`CLAUDE.md`, "Building and testing"). The reset
-source joins the draws with plan 6 (P5.27), and the sweeps inside a guard, which need the core's snapshots, are plan
+source joins the draws with plan 6 (P6.27), and the sweeps inside a guard, which need the core's snapshots, are plan
 6's.
 
 A strict-clock mutant (an edge at exactly a half period) is the case the grid is meant to catch. The probe that reported
-it survived the walks is not in the branch's history and the grid is not in the tree yet (P5.3e), so this is the design's
+it survived the walks is not in the branch's history and the grid is not in the tree yet (P6.3e), so this is the design's
 reason, not a measured result.
 
 ### 4.4 The reference simulator
@@ -1021,7 +1021,7 @@ Test code in `Tests/Common` that implements the spec by definition, written to b
 - Its rounds' cycle search is quadratic in rounds, which the random circuits' ripple chains past the budget make
   costly.
 
-The reference's own `.panda` reader (`PandaFile`, P5.4a) reads IC definitions and shares no code with the application's
+The reference's own `.panda` reader (`PandaFile`, P6.4a) reads IC definitions and shares no code with the application's
 loader or serialization. It covers the current writer's format only, and an embedded IC (one with no file) is not
 flattened: it reads Unknown and is counted as an error.
 
@@ -1070,7 +1070,7 @@ What each node computes is checked apart from the rounds:
   open inputs whose defaults are levels, exhaustively up to three inputs and sampled beyond, equals `master`'s engine,
   where the two rule sets agree. On the branch the same check ran under the first rules, which read non-levels as
   `master` does. (The gates are checked this way on the branch, `0748aa513` and `ea5562972`; the memory kernels, T, JK,
-  SR, mux, demux and truth tables are not yet, P5.5.)
+  SR, mux, demux and truth tables are not yet, P6.5.)
 - **Against the rule on non-levels.** Every kernel on every input vector of the four values equals the merge of its
   readings at levels, computed by enumerating them, so the gates' closed forms are checked against §2.3's rule written
   out.
@@ -1078,7 +1078,7 @@ What each node computes is checked apart from the rounds:
   last level and the stored outputs as dimensions for memory, every covering pair checked in the flat order: monotone,
   but for the kept clock's pairs.
 
-The audit's sweeps (§3.4) are throwaway probes of this kind; they are not in the tree. Turning them into tests is P5.5.
+The audit's sweeps (§3.4) are throwaway probes of this kind; they are not in the tree. Turning them into tests is P6.5.
 
 ### 4.6 The exact rounds
 
@@ -1168,9 +1168,9 @@ hand: a NOR latch released from both sides at once settles at (1, 0) in one orde
 through delayed buffers, it decides whether a mux takes a T flip-flop's clock from 1 to 0 and back to 1 (it toggles)
 or leaves it at 0 (it holds). Both simulators read the latch as Unknown, the clock as going from a level to Unknown,
 and hold, so Q is 0 where the flip-flop may be 0 or 1. The other circuit pairs a level with Unknown in its finals, the
-same shape, not traced. This decided P5.25: the spec takes the covering rule of §2.10, and the test of P5.13 requires
+same shape, not traced. This decided P6.25: the spec takes the covering rule of §2.10, and the test of P6.13 requires
 no unsound output on both draws. The 180 and 284 outputs read Unknown where one level is certain: sound, and the
-measure of the semantics' precision that P5.13 reports.
+measure of the semantics' precision that P6.13 reports.
 
 ### 4.11 The spec's traces and their causes
 
@@ -1188,7 +1188,7 @@ measure of the semantics' precision that P5.13 reports.
 - On the branch, against the core, 11 element runs and 37 circuits differed, each by power-on, race or both. The setup
   cause it first had (with zero setup time `master`'s elements sample the previous tick's data) folded into race once
   rounds read by cause. The modulo and up/down counters stay Unknown for good after an all-off power-on, having no
-  reset input under any power-on rule; plan 6 gives them one (done on this branch for the two counters, P5.42).
+  reset input under any power-on rule; plan 6 gives them one (done on this branch for the two counters, P6.42).
 - The 21 examples are walked too, without goldens: no fixture, example or component trips or reaches the round budget
   unless it is meant to, and no example takes a loop's work-limit fallback.
 - The causes file lists differences from the trace goldens of the branch plan 5 starts from, which plan 2's fixes
@@ -1208,7 +1208,7 @@ measure of the semantics' precision that P5.13 reports.
 - Each loop settle the walks make is checked against the exhaustive loop search of §4.6, and, where it starts from or
   reads an Unknown, by §4.9. On the branch all 42,993 checkable settles were exact.
 - It runs when `WIREDPANDA_EVERY_ORDER_WALKS` is set, and in CI on a release build, never a debug one: on every push
-  if it fits, else in a workflow started by hand on the slice's pushed branch (P5.26): a schedule runs only on the default
+  if it fits, else in a workflow started by hand on the slice's pushed branch (P6.26): a schedule runs only on the default
   branch, and nothing is merged into `master` (PLAN_rules §1). On the branch, on the core, it took 518 s in one process, or 135 s on
   8 cores (533 s of CPU), in relwithdebinfo; the reference visits every unit in every round, so it is slower.
 
@@ -1221,9 +1221,9 @@ pinned as a test: on the branch they were classed with the units that read anoth
 
 Circuits with zero-delay loops larger or more numerous than the shipped ones (whose settles have two to five events, but
 the Johnson, ring and modulo counters, whose settles run past five events and exceed the limit under A then B per event;
-the second tier answers them, and P5.18's cases and P5.22's cap tests include those settles):
+the second tier answers them, and P6.18's cases and P6.22's cap tests include those settles):
 which tier answers each settle, checked by the exact search where it can run, with the fallbacks counted. Plan 6 times
-them on its core and sets the work limit's value from that (P5.24). The branch's worst cases, on its core, 50
+them on its core and sets the work limit's value from that (P6.24). The branch's worst cases, on its core, 50
 functional ticks each: a Mux with all 11 inputs on switches (2^11 sets of events) 0.57 to 0.76 ms per tick; a ring of
 six NOR latches, one 18-member loop with 8 events, 4.0 to 4.3 ms; the ring with four pulsing set inputs 4.2 to 4.4 ms.
 
@@ -1251,110 +1251,110 @@ to state:
 Plan 2's fixes to the engine (rebuilds keep state and fabricate no edge; an open S, R or T reads Inactive; the priority
 walk) are on the branch this plan starts from, before it starts, so they are not in the list.
 
-### 4.16 The four-state code (P5.32, on this branch)
+### 4.16 The four-state code (P6.32, on this branch)
 
 The rulings of §3.4 and §6 change the code on this branch, not plan 6: the status folds take the tag rule (`22b799047`);
 the kernels read both ways and the blanket failure path goes (`506c9cda7`); combinational outputs start Unknown
 (`cf0938d5a`). The tests that pinned the old rules were changed with them (`testTFlipFlopUnknownInput`,
 `testUnknownDataHoldsWithoutEdge`, `testNullPredecessor`; `TestStatusOps` checks 84 passed; `TestElementLogic` 362 and
 `TestElementLogicErrors` 16 passed at the fold commit). The trace goldens that moved were regenerated and classified as
-P5.38. The full suite was green at 242 of 242 at `bab15ac4c` and after the sampling commits.
+P6.38. The full suite was green at 242 of 242 at `bab15ac4c` and after the sampling commits.
 
-Still open under this step: the warnings of §7 (P5.37); the preset and clear release at an edge (P5.30d); the invalid
-element's display (P5.43). The mutation check of each audit finding's test, broken once and shown to fail, was run on
-2026-11-11 (P5.32a).
+Still open under this step: the warnings of §7 (P6.37); the preset and clear release at an edge (P6.30d); the invalid
+element's display (P6.43). The mutation check of each audit finding's test, broken once and shown to fail, was run on
+2026-11-11 (P6.32a).
 
 ## 5. Steps and slices
 
 | Row | Step | Slice |
 |---|---|---|
-| P5.1 | The trace walks in the test library behind an engine; plan 1's goldens unchanged (§4.1) | 1 |
-| P5.2 | The spec, in the developer guide (§4.2) | 1 |
-| P5.2a | The spec's input limits ("at most 11 inputs", "at most 5") checked against the generator's cap, the wiring and the editor; an 8-data Mux's editor limit (§4.2) | 1 |
-| P5.3 | The random circuits and their walks (§4.3) | 2 |
-| P5.3a | The random circuits: wireless nodes on three labels, Tx and Rx by mode (§4.3) | 2 |
-| P5.3b | The random circuits: the eight building-block ICs (§4.3) | 2 |
-| P5.3c | The random circuits: memory clocks from their own outputs and from inputs (§4.3) | 2 |
-| P5.3d | The random circuits: ripple chains past the round budget (§4.3) | 2 |
-| P5.3e | The temporal and edit walks, the failure report (§4.3) | 2 |
-| P5.3f | The random circuits' three checks whose mutants were never re-run: wireless receivers, memory clocks' own outputs, ripple chains (§4.3) | 2 |
-| P5.3g | P5.3e's history sentence about the 25 µs grid, which has no evidence (§4.3) | 2 |
-| P5.63 | The oracle's random-circuit walk on the reference: `makeRandomCircuit` and `randomCircuitWalk` drive master only, so the walk runs on the reference too (§4.3) | 2 |
-| P5.4 | The reference: reading the circuit, flattening, aliases, wireless, two drivers, IC boundaries (§4.4) | 2 |
-| P5.4a | The reference: flattening ICs from their definitions, pins from its own reader (§4.4) | 2 |
-| P5.4b | The reference: an empty wireless label is no channel (§2.2; §3.5, K15; P5.D34) | 2 |
-| P5.4c | The reference: an unconnected IC input read from its inner input element, without the loader (§2.13; §3.5, K16) | 2 |
-| P5.4d | The reference netlist: a nested IC built with its ports (§4.4) | 2 |
-| P5.4e | The reference's IC definitions keep their elements' keyed parameters, a truth table's included (§4.4) | 2 |
-| P5.4f | An embedded IC, its definition stored in the `.panda` file, flattened by the reference rather than read as an error (§4.4) | 2 |
-| P5.4g | The second `.panda` reader: the format it covers, its independence from the loader, the IC and wireless cases (§4.4) | 2 |
-| P5.62 | `PandaFile.cpp` repeats the app's pin order (`serialId`, `precedes`), each commented "as the app orders pins": the reader's order is checked against the app's (§4.4) | 2 |
-| P5.4h | Which bytes define an IC: the bytes each instance was built from, or the bytes the document holds now (§4.4) | 2 |
-| P5.4i | The reference's error set: reader limits and driver conflicts through one `recordError`, and the warning numbers (§4.4) | 2 |
-| P5.4j | App defects found by reading P5.4f's analysis, none run: blob renames, shared base names, copies beneath a blob (§4.4) | 2 |
-| P5.5 | The kernels checked three ways (§4.5) | 2 |
-| P5.5a | The tag rule in the kernel checks, computed apart from `readBothWays` (§4.5; §3.5, K20) | 2 |
-| P5.5b | The kernels not yet checked against `master` or the sweep: the sequential kernels on memory, the mux, demux and truth tables (§4.5) | 2 |
-| P5.6 | The reference: rounds by cause, memory, loops, pulses and divergent Unknowns, trips, the budget (§4.4) | 2 |
-| P5.6a | Hand-written tests §4.4 lacks: the possible rise, a tag change, a trip and an unsettled cone, an unconnected IC input (§3.5, K22) | 2 |
-| P5.6b | A zero-delay loop's event: its inputs Unknown in A, or together (§2.7; §3.8, K25) | 2 |
-| P5.6c | The rules P5.6 left untested: pulses due at a trip, the state's pulses, a loop branching on a divergent input (§2.8, §2.9) | 2 |
-| P5.6d | How an Unknown on a way counts toward a pulse (§2.8) | 2 |
-| P5.6e | A D flip-flop element and the gate-built one disagree when one cause moves their data and raises their clock (§2.6, §4.4) | 2 |
-| P5.6f | How each kind of Unknown is read, and what judges it: standing, value, or mark (§2.3, §2.8, §4.6, §4.10) | 2 |
-| P5.6g | Holes where an Unknown that stands for a level gives a different level downstream than its completion (§2.3, §4.4) | 2 |
-| P5.48 | Reading: a node inside an IC has no delay, since the caller names only the top level's delays (§4.4) | A |
-| P5.49 | Reading: with A alone, a loop's end is one in every order, and it is the fallback's end (§2.7, §2.8) | A |
-| P5.50 | Reading: an untimed change is seeded at the time the last tick reached (§2.12) | A |
-| P5.51 | Reading: a publication pending at a mode switch is kept and lands at its time, in both modes (§2.14) | A |
-| P5.52 | Reading: a clock a rebuild adds starts at its waveform's level at the current time (§2.11) | A |
-| P5.53 | Reading: a memory node whose input count changes keeps its id and output count (§2.14) | A |
-| P5.54 | Reading: a new node in a zero-delay loop starts at what the passes give it (§2.14) | A |
-| P5.55 | Reading: the round budget stops the instant; its due publications land at the next instant's start (§2.9) | A |
-| P5.56 | Reading: "warned once" is once per run, at its first trip | A |
-| P5.57 | Reading: a trip's Unknown is read as plain, not divergent | A |
-| P5.58 | Reading: a divergent input that did not change takes its levels only where the node has an event or a pulse (§2.5) | A |
-| P5.59 | Reading: a covering mark crosses delays and gates and stays while the slot keeps its Unknown (§2.8) | A |
-| P5.60 | `testLevel1JkComponentResetsAndHoldsAndRacesToSet`: the set reads Unknown under the literal §2.7 (§4.4) | A |
-| P5.61 | `testGateBuiltCounterRacesAtItsFirstEdge`: the gate-built counter reads Unknown on clean pulses (§4.4) | A |
-| P5.7 | The reference: clocks, ticks, delays and ties, settles, copies (§4.4) | 2 |
-| P5.7a | A clock's delay as a phase, in the reference's clock (§2.11; §3.5, K18; §3.7, R8; P5.D36) | 2 |
-| P5.7b | A hand-written test for §2.12: a source seeded back to its published level drops its pending publication (§3.5, K22) | 2 |
-| P5.7c | Whether a tie merge from an old Unknown needs its pulse (§2.10) | 2 |
-| P5.7d | The questions P5.7 and P5.8 raised, ruled and stated in §2 (§2.10 to §2.14) | 2 |
-| P5.7e | P5.7's "no covering rule fails its test", which reads as a surviving covering-rule mutant that the row does not name (§2.10) | 2 |
-| P5.7f | The clock's phase rule (P5.7a) in the engine and the editor: `ClockTiming::reset`, the display, `TestClock::testResetClock` (§2.11) | 2 |
-| P5.8 | The reference: rebuilds, an IC's state, the mode switch (§4.4) | 2 |
-| P5.46 | A clock's next edge is `reference + node.half`, so a rebuild that changes the frequency keeps the old reference (`Tests/Common/ReferenceSimulator.cpp`) | 2 |
-| P5.47 | `atMostInFlatOrder` makes Error incomparable with Unknown, which the spec's rule that a tag changes no order rules out (`Tests/Common/ReferenceKernels.cpp`) | 2 |
-| P5.8a | Hand-written tests for §2.14: a new combinational node at a rebuild, a morphed node (§3.5, K22) | 2 |
-| P5.8b | The reference: an unlock's flip reaches its readers before an edge due at its time (§2.11) | 2 |
-| P5.8c | The five items that change `keyOf` and §2.14's survival rule, each separately (§2.14) | 2 |
-| P5.9 | The exact rounds, on random feedback circuits with ICs, on every run (§4.6) | 3 |
-| P5.10 | The every-order oracles, four draws, and the detector (§4.7) | 3 |
-| P5.10a | The delayed every-order draw's pass criterion for its nine unsound outputs in three circuits (§4.7) | 3 |
-| P5.11 | Memory over every order (§4.8) | 3 |
-| P5.11a | Memory over every order with non-levels among the patterns (§4.8; §3.5, K21) | 3 |
-| P5.12 | The levels an Unknown stands for, at the loop settles that start from or read one (§4.9) | 3 |
-| P5.13 | The exact oracle with delays (§4.10) | 4 |
-| P5.13a | P5.13's probe citation, `b28bb61ad`, is not on this branch, and the probe is gone (§4.10) | 4 |
-| P5.14 | The spec's traces, pinned; the causes file; the examples walked (§4.11) | 4 |
-| P5.15 | The list of differences from `master`'s engine (§4.15) | 4 |
-| P5.16 | Every step of every shipped walk against every order, each loop settle checked, in CI (§4.12) | 5 |
-| P5.17 | The five values at step 87 of the 8-bit stack pointer's walk, decoded (§4.13) | 5 |
-| P5.18 | Larger and more numerous loops at the work limit (§4.14) | 5 |
-| P5.19 | The developer guide's section on the oracles and how to run them; the tests' README | 5 |
-| P5.19a | The 2026-11-04 validation table's verdicts for P5.6 to P5.24, which say "reference not built" and are stale (§7) | 5 |
-| P5.20 | Algorithm B's termination with Error values: proven in the spec, asserted in the reference (§7) | 5 |
-| P5.21 | No subset mask wider than its type (§7) | 5 |
-| P5.22 | Each cap at its exact value (§7) | 5 |
-| P5.23 | The search over subsets against every order past seven events (§7) | 5 |
-| P5.24 | The work limit's value, 2^18 member evaluations, provisional (§7) | 5 |
-| P5.25 | Whether the spec needs the covering rule (§7): decided, needed | done |
-| P5.25a | The covering rule in the spec and the reference (§2.10) | 4 |
-| P5.26 | The every-order walks' run time on a release build (§7) | 5 |
-| P5.27 | The reset source in the reference, its draws and its tests, with plan 6's element type (§7) | 6 (carried) |
-| A | The four-state rulings and their code, on this branch (§3.4, §4.16, §6): P5.28 to P5.32, P5.36 to P5.43 | A |
+| P6.1 | The trace walks in the test library behind an engine; plan 1's goldens unchanged (§4.1) | 1 |
+| P6.2 | The spec, in the developer guide (§4.2) | 1 |
+| P6.2a | The spec's input limits ("at most 11 inputs", "at most 5") checked against the generator's cap, the wiring and the editor; an 8-data Mux's editor limit (§4.2) | 1 |
+| P6.3 | The random circuits and their walks (§4.3) | 2 |
+| P6.3a | The random circuits: wireless nodes on three labels, Tx and Rx by mode (§4.3) | 2 |
+| P6.3b | The random circuits: the eight building-block ICs (§4.3) | 2 |
+| P6.3c | The random circuits: memory clocks from their own outputs and from inputs (§4.3) | 2 |
+| P6.3d | The random circuits: ripple chains past the round budget (§4.3) | 2 |
+| P6.3e | The temporal and edit walks, the failure report (§4.3) | 2 |
+| P6.3f | The random circuits' three checks whose mutants were never re-run: wireless receivers, memory clocks' own outputs, ripple chains (§4.3) | 2 |
+| P6.3g | P6.3e's history sentence about the 25 µs grid, which has no evidence (§4.3) | 2 |
+| P6.63 | The oracle's random-circuit walk on the reference: `makeRandomCircuit` and `randomCircuitWalk` drive master only, so the walk runs on the reference too (§4.3) | 2 |
+| P6.4 | The reference: reading the circuit, flattening, aliases, wireless, two drivers, IC boundaries (§4.4) | 2 |
+| P6.4a | The reference: flattening ICs from their definitions, pins from its own reader (§4.4) | 2 |
+| P6.4b | The reference: an empty wireless label is no channel (§2.2; §3.5, K15; P6.D34) | 2 |
+| P6.4c | The reference: an unconnected IC input read from its inner input element, without the loader (§2.13; §3.5, K16) | 2 |
+| P6.4d | The reference netlist: a nested IC built with its ports (§4.4) | 2 |
+| P6.4e | The reference's IC definitions keep their elements' keyed parameters, a truth table's included (§4.4) | 2 |
+| P6.4f | An embedded IC, its definition stored in the `.panda` file, flattened by the reference rather than read as an error (§4.4) | 2 |
+| P6.4g | The second `.panda` reader: the format it covers, its independence from the loader, the IC and wireless cases (§4.4) | 2 |
+| P6.62 | `PandaFile.cpp` repeats the app's pin order (`serialId`, `precedes`), each commented "as the app orders pins": the reader's order is checked against the app's (§4.4) | 2 |
+| P6.4h | Which bytes define an IC: the bytes each instance was built from, or the bytes the document holds now (§4.4) | 2 |
+| P6.4i | The reference's error set: reader limits and driver conflicts through one `recordError`, and the warning numbers (§4.4) | 2 |
+| P6.4j | App defects found by reading P6.4f's analysis, none run: blob renames, shared base names, copies beneath a blob (§4.4) | 2 |
+| P6.5 | The kernels checked three ways (§4.5) | 2 |
+| P6.5a | The tag rule in the kernel checks, computed apart from `readBothWays` (§4.5; §3.5, K20) | 2 |
+| P6.5b | The kernels not yet checked against `master` or the sweep: the sequential kernels on memory, the mux, demux and truth tables (§4.5) | 2 |
+| P6.6 | The reference: rounds by cause, memory, loops, pulses and divergent Unknowns, trips, the budget (§4.4) | 2 |
+| P6.6a | Hand-written tests §4.4 lacks: the possible rise, a tag change, a trip and an unsettled cone, an unconnected IC input (§3.5, K22) | 2 |
+| P6.6b | A zero-delay loop's event: its inputs Unknown in A, or together (§2.7; §3.8, K25) | 2 |
+| P6.6c | The rules P6.6 left untested: pulses due at a trip, the state's pulses, a loop branching on a divergent input (§2.8, §2.9) | 2 |
+| P6.6d | How an Unknown on a way counts toward a pulse (§2.8) | 2 |
+| P6.6e | A D flip-flop element and the gate-built one disagree when one cause moves their data and raises their clock (§2.6, §4.4) | 2 |
+| P6.6f | How each kind of Unknown is read, and what judges it: standing, value, or mark (§2.3, §2.8, §4.6, §4.10) | 2 |
+| P6.6g | Holes where an Unknown that stands for a level gives a different level downstream than its completion (§2.3, §4.4) | 2 |
+| P6.48 | Reading: a node inside an IC has no delay, since the caller names only the top level's delays (§4.4) | A |
+| P6.49 | Reading: with A alone, a loop's end is one in every order, and it is the fallback's end (§2.7, §2.8) | A |
+| P6.50 | Reading: an untimed change is seeded at the time the last tick reached (§2.12) | A |
+| P6.51 | Reading: a publication pending at a mode switch is kept and lands at its time, in both modes (§2.14) | A |
+| P6.52 | Reading: a clock a rebuild adds starts at its waveform's level at the current time (§2.11) | A |
+| P6.53 | Reading: a memory node whose input count changes keeps its id and output count (§2.14) | A |
+| P6.54 | Reading: a new node in a zero-delay loop starts at what the passes give it (§2.14) | A |
+| P6.55 | Reading: the round budget stops the instant; its due publications land at the next instant's start (§2.9) | A |
+| P6.56 | Reading: "warned once" is once per run, at its first trip | A |
+| P6.57 | Reading: a trip's Unknown is read as plain, not divergent | A |
+| P6.58 | Reading: a divergent input that did not change takes its levels only where the node has an event or a pulse (§2.5) | A |
+| P6.59 | Reading: a covering mark crosses delays and gates and stays while the slot keeps its Unknown (§2.8) | A |
+| P6.60 | `testLevel1JkComponentResetsAndHoldsAndRacesToSet`: the set reads Unknown under the literal §2.7 (§4.4) | A |
+| P6.61 | `testGateBuiltCounterRacesAtItsFirstEdge`: the gate-built counter reads Unknown on clean pulses (§4.4) | A |
+| P6.7 | The reference: clocks, ticks, delays and ties, settles, copies (§4.4) | 2 |
+| P6.7a | A clock's delay as a phase, in the reference's clock (§2.11; §3.5, K18; §3.7, R8; P6.D36) | 2 |
+| P6.7b | A hand-written test for §2.12: a source seeded back to its published level drops its pending publication (§3.5, K22) | 2 |
+| P6.7c | Whether a tie merge from an old Unknown needs its pulse (§2.10) | 2 |
+| P6.7d | The questions P6.7 and P6.8 raised, ruled and stated in §2 (§2.10 to §2.14) | 2 |
+| P6.7e | P6.7's "no covering rule fails its test", which reads as a surviving covering-rule mutant that the row does not name (§2.10) | 2 |
+| P6.7f | The clock's phase rule (P6.7a) in the engine and the editor: `ClockTiming::reset`, the display, `TestClock::testResetClock` (§2.11) | 2 |
+| P6.8 | The reference: rebuilds, an IC's state, the mode switch (§4.4) | 2 |
+| P6.46 | A clock's next edge is `reference + node.half`, so a rebuild that changes the frequency keeps the old reference (`Tests/Common/ReferenceSimulator.cpp`) | 2 |
+| P6.47 | `atMostInFlatOrder` makes Error incomparable with Unknown, which the spec's rule that a tag changes no order rules out (`Tests/Common/ReferenceKernels.cpp`) | 2 |
+| P6.8a | Hand-written tests for §2.14: a new combinational node at a rebuild, a morphed node (§3.5, K22) | 2 |
+| P6.8b | The reference: an unlock's flip reaches its readers before an edge due at its time (§2.11) | 2 |
+| P6.8c | The five items that change `keyOf` and §2.14's survival rule, each separately (§2.14) | 2 |
+| P6.9 | The exact rounds, on random feedback circuits with ICs, on every run (§4.6) | 3 |
+| P6.10 | The every-order oracles, four draws, and the detector (§4.7) | 3 |
+| P6.10a | The delayed every-order draw's pass criterion for its nine unsound outputs in three circuits (§4.7) | 3 |
+| P6.11 | Memory over every order (§4.8) | 3 |
+| P6.11a | Memory over every order with non-levels among the patterns (§4.8; §3.5, K21) | 3 |
+| P6.12 | The levels an Unknown stands for, at the loop settles that start from or read one (§4.9) | 3 |
+| P6.13 | The exact oracle with delays (§4.10) | 4 |
+| P6.13a | P6.13's probe citation, `b28bb61ad`, is not on this branch, and the probe is gone (§4.10) | 4 |
+| P6.14 | The spec's traces, pinned; the causes file; the examples walked (§4.11) | 4 |
+| P6.15 | The list of differences from `master`'s engine (§4.15) | 4 |
+| P6.16 | Every step of every shipped walk against every order, each loop settle checked, in CI (§4.12) | 5 |
+| P6.17 | The five values at step 87 of the 8-bit stack pointer's walk, decoded (§4.13) | 5 |
+| P6.18 | Larger and more numerous loops at the work limit (§4.14) | 5 |
+| P6.19 | The developer guide's section on the oracles and how to run them; the tests' README | 5 |
+| P6.19a | The 2026-11-04 validation table's verdicts for P6.6 to P6.24, which say "reference not built" and are stale (§7) | 5 |
+| P6.20 | Algorithm B's termination with Error values: proven in the spec, asserted in the reference (§7) | 5 |
+| P6.21 | No subset mask wider than its type (§7) | 5 |
+| P6.22 | Each cap at its exact value (§7) | 5 |
+| P6.23 | The search over subsets against every order past seven events (§7) | 5 |
+| P6.24 | The work limit's value, 2^18 member evaluations, provisional (§7) | 5 |
+| P6.25 | Whether the spec needs the covering rule (§7): decided, needed | done |
+| P6.25a | The covering rule in the spec and the reference (§2.10) | 4 |
+| P6.26 | The every-order walks' run time on a release build (§7) | 5 |
+| P6.27 | The reset source in the reference, its draws and its tests, with plan 6's element type (§7) | 6 (carried) |
+| A | The four-state rulings and their code, on this branch (§3.4, §4.16, §6): P6.28 to P6.32, P6.36 to P6.43 | A |
 
 Slice A is the rulings' rows. They ran on this branch between the rows of slices 2 and 3, in the order the ledger's log
 records, and each has its own check. The slice rule (the plans' rules, §3) applies to the slices numbered above; the
@@ -1362,297 +1362,297 @@ rulings are not a stretch of their own, since each landed with its own commit an
 
 | Row | Step | Slice |
 |---|---|---|
-| P5.28 | Ruling 1, decided: Error is a tag on Unknown; the tag rule for two causes (P5.36) (§2.0, §7) | A |
-| P5.28a | Whether a change between Unknown and Error is an event (§3.5, K11) | A |
-| P5.29 | Ruling 2, decided: primitives declare their forbidden rows; constructions are checked on valid rows (§2.0, §7); the check itself | A |
-| P5.29a | A T flip-flop toggled from Q = ~Q = 1 reads Unknown, as a JK does (§3.5, K8) | A |
-| P5.30 | Ruling 3, decided: Unknown where data changes in an edge's round, for flip-flops (§2.0, §2.6, §7) | A |
-| P5.30a | The latch case of ruling 3 (§2.6) | A |
-| P5.30b | The stack memory's generate-mode failure: the loop timing (§3.3, §6 P5.D29) | A |
-| P5.30b1 | Dropped (P5.D30): the narrow fix for the loop timing, with the §2.7 ternary settle (P5.D29, §3.3) | A |
-| P5.30b2 | Validate the narrow fix against the stack's generate test (N7, §3.3) | A |
-| P5.30b3 | A non-converging loop inside an IC: no warning, and the top level's sweeps stop (§3.5, K13) | A |
-| P5.30b4 | Memory writes its history in each pass of a feedback settle (§3.5, K14; §3.3, X8) | A |
-| P5.30b5 | Memory fed by memory responds a tick late, held by the fixed-point skip (§3.6) | A |
-| P5.30b6 | The engine fix for the loop timing, derived from and checked against the reference's rounds and loops; replaces P5.30b1 (§3.6, R3; P5.D30) | A |
-| P5.30c | The memory sample refresh, a second defect found in P5.30b (§3.3) | A |
-| P5.30d | The preset and clear release at an edge, and both released together (§2.6, §3.5, K7) | A |
-| P5.30e | Ruling 3 at a possible edge or close (§3.5, K1 to K3) | A |
-| P5.30f | Ruling 3 with data going from a level to Unknown (§3.5, K4 to K6) | A |
-| P5.30g | An SR latch released from S = R = 1 in one update reads Unknown (§3.5, K9) | A |
-| P5.30h | Per-kind tests of the edge rule: T, JK, SR (§3.5, K17) | A |
-| P5.30i | Ruling 3's stimulus-level check for the latch, L5, which P5.30a's test list lacks (§2.6) | A |
-| P5.31 | The spec amended for the algebra: §2.0 as the rules, §2.1 and §2.3 for the tag, §2.2's open-input clause (§2.0, §6) | A |
-| P5.31a | The spec amended for the rulings of 2026-11-09 (§3.6, P5.D30 to P5.D34) and of 2026-11-11: the clock's phase and what the outputs show (§3.7, P5.D36, P5.D37) | A |
-| P5.31b | The guide's "Four-State Logic" section and `CLAUDE.md`'s code evidence describe the strict input path P5.32 removed | A |
-| P5.32 | The code for the algebra: the folds, the kernels, the blanket failure path and the start (§4.16) | A |
-| P5.32a | A mutation check of each audit finding's test (§3.4) | A |
-| P5.32c | The unit tests the mutation check found missing: F4 on the D and T, F10, F3a, F3b and F9 (§3.4) | A |
-| P5.32b | A restart starts each kernel afresh, so it fabricates no edge (§3.5, K12) | A |
-| P5.33 | Check: how often ruling 3 fires in functional runs (§2.12, P5.D12) | A |
-| P5.34 | Check: how often ruling 3 fires in temporal runs with delays (§4.3) | A |
-| P5.35 | Ruling on a setup window for temporal mode (§2.0): the user's, after P5.34's count | A |
-| P5.36 | Ruling, decided: the tag of a result with two causes is Unknown first (§2.0, §2.3, §7) | A |
-| P5.36a | The tag of a result where some reading is out of domain (§3.5, K10) | A |
-| P5.37 | Warnings W1 (a hidden conflict), W2 (an unconnected required input) and W3 (a receiver with no transmitter in its scope), in the spec and the reference (§7, P5.D28, P5.D34) | A |
-| P5.38 | Golden movement from the kernels' rules: the trace and pixel goldens, classified (§4.16) | A |
-| P5.38a | P5.38's other trace goldens, traced one by one rather than attributed to one mechanism (§4.16) | A |
-| P5.39 | Check: is the ring counter's tick-5 Unknown an oscillating loop or a defect (§7) | A |
-| P5.40 | Ruling, decided: keep Unknown at power-on, §2.4 (§6 P5.D5, §3.4) | A |
-| P5.40a | Comments that still state the start P5.40 removed (§3.5, K24) | A |
-| P5.41 | The full suite after the power-on ruling: the JK and feedback classes fixed (§4.16) | A |
-| P5.42 | The counters get a reset input (§6 P5.D27) | A |
-| P5.42a | Mutation check for the counters' power-on tests (§4.16) | A |
-| P5.42b | Generate mode's six non-counter classes: differential vectors warm up (§4.16) | A |
-| P5.42c | P5.42a's mutants, rebuilt and shown to fail (§4.16) | A |
-| P5.42d | Generate mode for the SV tests and P5.42b's warm-up fix, checked in a workflow and not only a developer's run (§4.16) | A |
-| P5.44 | The SystemVerilog export starts a feedback gate at 0, where the engine starts it Unknown (K23) | A |
-| P5.45 | The SystemVerilog export seeds Mux and Demux outputs to 0, against its own comment | A |
-| P5.43 | The invalid element's display: `Element::isValid` colours its downstream wires Error; the spec does not say what it outputs (§3.4) | A |
-| P5.43a | An output shows Unknown and Error apart from 0 and 1, by a mark over its picture (§2.16; §3.5, K19; §3.7, R9; P5.D37) | A |
-| P5.43b | The marks P5.43a left: the LED, the segment display and the sound outputs at Unknown and Error (§2.16) | A |
-| P5.43c | The Debian i386 job's atlases for the antialiased mark rows, and a custom picture on slot 18 at Unknown, under the mark (§2.16) | A |
+| P6.28 | Ruling 1, decided: Error is a tag on Unknown; the tag rule for two causes (P6.36) (§2.0, §7) | A |
+| P6.28a | Whether a change between Unknown and Error is an event (§3.5, K11) | A |
+| P6.29 | Ruling 2, decided: primitives declare their forbidden rows; constructions are checked on valid rows (§2.0, §7); the check itself | A |
+| P6.29a | A T flip-flop toggled from Q = ~Q = 1 reads Unknown, as a JK does (§3.5, K8) | A |
+| P6.30 | Ruling 3, decided: Unknown where data changes in an edge's round, for flip-flops (§2.0, §2.6, §7) | A |
+| P6.30a | The latch case of ruling 3 (§2.6) | A |
+| P6.30b | The stack memory's generate-mode failure: the loop timing (§3.3, §6 P6.D29) | A |
+| P6.30b1 | Dropped (P6.D30): the narrow fix for the loop timing, with the §2.7 ternary settle (P6.D29, §3.3) | A |
+| P6.30b2 | Validate the narrow fix against the stack's generate test (N7, §3.3) | A |
+| P6.30b3 | A non-converging loop inside an IC: no warning, and the top level's sweeps stop (§3.5, K13) | A |
+| P6.30b4 | Memory writes its history in each pass of a feedback settle (§3.5, K14; §3.3, X8) | A |
+| P6.30b5 | Memory fed by memory responds a tick late, held by the fixed-point skip (§3.6) | A |
+| P6.30b6 | The engine fix for the loop timing, derived from and checked against the reference's rounds and loops; replaces P6.30b1 (§3.6, R3; P6.D30) | A |
+| P6.30c | The memory sample refresh, a second defect found in P6.30b (§3.3) | A |
+| P6.30d | The preset and clear release at an edge, and both released together (§2.6, §3.5, K7) | A |
+| P6.30e | Ruling 3 at a possible edge or close (§3.5, K1 to K3) | A |
+| P6.30f | Ruling 3 with data going from a level to Unknown (§3.5, K4 to K6) | A |
+| P6.30g | An SR latch released from S = R = 1 in one update reads Unknown (§3.5, K9) | A |
+| P6.30h | Per-kind tests of the edge rule: T, JK, SR (§3.5, K17) | A |
+| P6.30i | Ruling 3's stimulus-level check for the latch, L5, which P6.30a's test list lacks (§2.6) | A |
+| P6.31 | The spec amended for the algebra: §2.0 as the rules, §2.1 and §2.3 for the tag, §2.2's open-input clause (§2.0, §6) | A |
+| P6.31a | The spec amended for the rulings of 2026-11-09 (§3.6, P6.D30 to P6.D34) and of 2026-11-11: the clock's phase and what the outputs show (§3.7, P6.D36, P6.D37) | A |
+| P6.31b | The guide's "Four-State Logic" section and `CLAUDE.md`'s code evidence describe the strict input path P6.32 removed | A |
+| P6.32 | The code for the algebra: the folds, the kernels, the blanket failure path and the start (§4.16) | A |
+| P6.32a | A mutation check of each audit finding's test (§3.4) | A |
+| P6.32c | The unit tests the mutation check found missing: F4 on the D and T, F10, F3a, F3b and F9 (§3.4) | A |
+| P6.32b | A restart starts each kernel afresh, so it fabricates no edge (§3.5, K12) | A |
+| P6.33 | Check: how often ruling 3 fires in functional runs (§2.12, P6.D12) | A |
+| P6.34 | Check: how often ruling 3 fires in temporal runs with delays (§4.3) | A |
+| P6.35 | Ruling on a setup window for temporal mode (§2.0): the user's, after P6.34's count | A |
+| P6.36 | Ruling, decided: the tag of a result with two causes is Unknown first (§2.0, §2.3, §7) | A |
+| P6.36a | The tag of a result where some reading is out of domain (§3.5, K10) | A |
+| P6.37 | Warnings W1 (a hidden conflict), W2 (an unconnected required input) and W3 (a receiver with no transmitter in its scope), in the spec and the reference (§7, P6.D28, P6.D34) | A |
+| P6.38 | Golden movement from the kernels' rules: the trace and pixel goldens, classified (§4.16) | A |
+| P6.38a | P6.38's other trace goldens, traced one by one rather than attributed to one mechanism (§4.16) | A |
+| P6.39 | Check: is the ring counter's tick-5 Unknown an oscillating loop or a defect (§7) | A |
+| P6.40 | Ruling, decided: keep Unknown at power-on, §2.4 (§6 P6.D5, §3.4) | A |
+| P6.40a | Comments that still state the start P6.40 removed (§3.5, K24) | A |
+| P6.41 | The full suite after the power-on ruling: the JK and feedback classes fixed (§4.16) | A |
+| P6.42 | The counters get a reset input (§6 P6.D27) | A |
+| P6.42a | Mutation check for the counters' power-on tests (§4.16) | A |
+| P6.42b | Generate mode's six non-counter classes: differential vectors warm up (§4.16) | A |
+| P6.42c | P6.42a's mutants, rebuilt and shown to fail (§4.16) | A |
+| P6.42d | Generate mode for the SV tests and P6.42b's warm-up fix, checked in a workflow and not only a developer's run (§4.16) | A |
+| P6.44 | The SystemVerilog export starts a feedback gate at 0, where the engine starts it Unknown (K23) | A |
+| P6.45 | The SystemVerilog export seeds Mux and Demux outputs to 0, against its own comment | A |
+| P6.43 | The invalid element's display: `Element::isValid` colours its downstream wires Error; the spec does not say what it outputs (§3.4) | A |
+| P6.43a | An output shows Unknown and Error apart from 0 and 1, by a mark over its picture (§2.16; §3.5, K19; §3.7, R9; P6.D37) | A |
+| P6.43b | The marks P6.43a left: the LED, the segment display and the sound outputs at Unknown and Error (§2.16) | A |
+| P6.43c | The Debian i386 job's atlases for the antialiased mark rows, and a custom picture on slot 18 at Unknown, under the mark (§2.16) | A |
 
 ## 6. Decisions
 
 Each ends with its basis: measured or tested (a run backs it), read (the code, with nothing run), or a ruling (the
 user's choice between workable options).
 
-- **P5.D1. One spec for both modes, and the simulation split by layer:** the semantics and their oracles (this plan),
+- **P6.D1. One spec for both modes, and the simulation split by layer:** the semantics and their oracles (this plan),
   the core (plan 6), temporal mode in the application (plan 7). Functional mode is the spec with every delay zero and
   the clocks on wall time. The spec starts from the rules of `temporal-engine` with its review's corrections and the
   amendments since, each re-examined here, and the core is written once, data-oriented, with no object engine first.
   Basis: the user's rulings of 2026-10-04 (the corrected rules, written once) and 2026-10-21 (the split by layer, with
   the restart's write-up).
-- **P5.D2. The spec is a section of the developer guide, written before the reference;** a rule changes there first,
+- **P6.D2. The spec is a section of the developer guide, written before the reference;** a rule changes there first,
   then in the oracles, the reference and the core. Basis: read (the developer guide is where `master` documents its
   engine and its four-state logic); the plans' rule that the semantics come before the code (`PLAN_rules.md`, §2).
-- **P5.D3. A test-only reference simulator, itself checked against exact oracles written apart from it,** not a
+- **P6.D3. A test-only reference simulator, itself checked against exact oracles written apart from it,** not a
   second engine in the product. Basis: measured on the branch (the reference shared three of the core's pulse-model
   defects, which the lockstep could not see; an exact-rounds oracle written apart found 94 unsound outputs in 1,500
   random feedback circuits, and checking every order of every step of the 102 shipped walks found 6,522 contradicted
   values in 18 of them); the user's ruling of 2026-10-04.
-- **P5.D4. Rounds read by cause, as §2.5 to §2.8 state them:** where the orders of independent changes disagree the
+- **P6.D4. Rounds read by cause, as §2.5 to §2.8 state them:** where the orders of independent changes disagree the
   result is Unknown, a simultaneous latch release included; nothing depends on evaluation order or canvas placement;
   pulses move at will; memory and loops take every value of a pulsing input; a merged Unknown stays divergent until the
   instant ends; a temporal tie publishes its merge. Basis: measured on the branch (§3.1 on 104 circuits; §3.2 for the
   pulse model, with the price of §2.15); the user's rulings of 2026-10-16 and 2026-10-20.
-- **P5.D5. Combinational nodes power on Unknown;** sources, clocks and memory as before. Basis: measured on the
+- **P6.D5. Combinational nodes power on Unknown;** sources, clocks and memory as before. Basis: measured on the
   branch (21 of 104 circuits tripped, oscillated or stayed Unknown under the old start; Unknown removed every power-on
   trip and oscillation without changing a component); VHDL and Verilog start at Unknown; the user's ruling of
-  2026-10-16, and the user's ruling of 2026-11-03 that keeps it (P5.D26).
-- **P5.D6. Every kernel reads a non-level both ways:** Unknown where a reading is Unknown or an Unknown input decides
+  2026-10-16, and the user's ruling of 2026-11-03 that keeps it (P6.D26).
+- **P6.D6. Every kernel reads a non-level both ways:** Unknown where a reading is Unknown or an Unknown input decides
   the disagreement, else Error. Basis: tested on the branch (the sweep of §4.5 found the old combiner and two Mux and
   Demux shapes non-monotone; under this rule only the kept clock's pairs remain); the user's rulings of 2026-10-16 and
-  2026-10-20. Its tag form is P5.D23, and its blanket-failure part is P5.D22.
-- **P5.D7. Junctions, IC pins and wireless links alias the slot that drives them,** inside loops too. Basis: measured
+  2026-10-20. Its tag form is P6.D23, and its blanket-failure part is P6.D22.
+- **P6.D7. Junctions, IC pins and wireless links alias the slot that drives them,** inside loops too. Basis: measured
   on the branch (a junction or an IC pin that cost a delta step let the drawing decide a race); the user's ruling of
   2026-10-16.
-- **P5.D8. A net with more than one driver reads Error and warns:** a Tx label duplicated by a file or a paste, an Rx
+- **P6.D8. A net with more than one driver reads Error and warns:** a Tx label duplicated by a file or a paste, an Rx
   that a wire also reaches, two wires into an input. Basis: read (a duplicated label and an input reached by two wires
   were one fault under two rules; the review of `temporal-engine` found four places that resolved wireless channels and
   disagreed); the user's ruling of 2026-10-16. Plan 8 makes the exporters refuse such a net.
-- **P5.D9. An instant trips only when its rounds repeat a state,** the memory that cycled storing Unknown, the state
+- **P6.D9. An instant trips only when its rounds repeat a state,** the memory that cycled storing Unknown, the state
   including the round's pulses; a budget of 1,000 rounds with its own warning. Basis: measured on the branch (without
   the pulses in the state, a transparent latch passing its own pulse back ran all 1,000 rounds and ended at 0 where
   every order latches 1; with them it tripped at round 3; under the old cap, flip-flops sampled a cone that had not
   settled); the user's ruling of 2026-10-16.
-- **P5.D10. Memory stores what every order of its input changes agrees on,** Unknown where they disagree, an input
+- **P6.D10. Memory stores what every order of its input changes agrees on,** Unknown where they disagree, an input
   that may pulse taking every value at every step. Basis: measured on the branch (data changing at a flip-flop's edge
   got three answers from the core's parts; every order changed 17 shipped circuits under the walk and none when one
   input changes at a time); the user's rulings of 2026-10-16 and 2026-10-20.
-- **P5.D11. A zero-delay loop follows every order of its events, within a work limit** named apart from the round
+- **P6.D11. A zero-delay loop follows every order of its events, within a work limit** named apart from the round
   budget, with counted fallbacks past it. Basis: measured on the branch with temporary checks (the search over subsets
   equalled the permutations at six and seven events on every tick of 20 random loops, and agreed with the old subset
   merge on about 106,000 values; the shipped examples' loop settles having two to five events, except the three counters' (§4.14), which the second tier answers);
-  the user's ruling of 2026-10-19. The limit's value is provisional (P5.24), and eight events and more are
-  unchecked against permutations (P5.23). The engine does not yet follow it (§2.7, §3.3).
-- **P5.D12. Time-ordered ticks:** a functional tick runs user changes and clock edges in time order, each distinct
+  the user's ruling of 2026-10-19. The limit's value is provisional (P6.24), and eight events and more are
+  unchecked against permutations (P6.23). The engine does not yet follow it (§2.7, §3.3).
+- **P6.D12. Time-ordered ticks:** a functional tick runs user changes and clock edges in time order, each distinct
   time an instant; a temporal tick runs the user's changes first. Basis: measured on the branch (the trips after
   power-on were setup violations from a click and a clock edge in one tick; `master` toggles each due clock at most
   once per tick, so a clock above 500 Hz runs slow); the user's ruling of 2026-10-16.
-- **P5.D13. In temporal mode clocks are event sources in simulated time;** the speed only maps simulated time to wall
+- **P6.D13. In temporal mode clocks are event sources in simulated time;** the speed only maps simulated time to wall
   time. Basis: measured on `temporal-engine` (a 1 kHz clock into a T flip-flop: 100 transitions at normal speed, none
   at 1 ns per tick); the user's ruling of 2026-10-03/04.
-- **P5.D14. A settle's hold moves a locked temporal clock's phase,** as it does every clock's. Basis: tested on the
+- **P6.D14. A settle's hold moves a locked temporal clock's phase,** as it does every clock's. Basis: tested on the
   branch (a clock locked across a settle and unlocked after a rebuild matches a never-locked twin); the user's ruling
   of 2026-10-17.
-- **P5.D15. An unlock drops the missed edges:** the clock shows the level its schedule gives. Replaying them was
+- **P6.D15. An unlock drops the missed edges:** the clock shows the level its schedule gives. Replaying them was
   rejected (a 1 kHz clock locked for an hour owes 7.2 million), and so was a pause, which would shift only the locked
   clock and change temporal mode. Basis: tested on the branch against a never-locked twin, after an odd and an even
   count of missed edges; the user's ruling of 2026-10-17.
-- **P5.D16. A mode switch keeps every value,** Unknown included, and seeds nothing. Basis: measured on
+- **P6.D16. A mode switch keeps every value,** Unknown included, and seeds nothing. Basis: measured on
   `temporal-engine` (a mode switch reset the circuit, and so did visiting another tab afterwards); the user's ruling of
   2026-10-16.
-- **P5.D17. An unconnected IC input reads the level of the input element it stands for;** a clock pin, required,
+- **P6.D17. An unconnected IC input reads the level of the input element it stands for;** a clock pin, required,
   reads Unknown. Basis: tested on the branch (the switch, button and rotary boundaries; ten scene goldens changed, a
   connected clock pin's default from Error to Unknown); read (copying the declared default instead would leave an
   unconnected switch pin Unknown, since switches declare none); the user's ruling of 2026-10-19.
-- **P5.D18. A power-on reset source,** Active through the power-on instant in functional mode and for its width in
+- **P6.D18. A power-on reset source,** Active through the power-on instant in functional mode and for its width in
   temporal mode, not asserted again by a rebuild. Basis: measured on the branch (two shipped counters stayed Unknown
   for good after an all-off power-on) and read (Logisim and Digital break a latch's symmetry at random or by their
   settle order; Digital adds a reset gate); defining every power-on state instead was rejected (§3.1); the user's
   ruling of 2026-10-16. Plan 6 lands the element whole.
-- **P5.D19. Rebuilds and power-on fabricate no edge:** survivors keep their outputs and state, a new combinational
+- **P6.D19. Rebuilds and power-on fabricate no edge:** survivors keep their outputs and state, a new combinational
   node takes its result, a fresh memory node samples without an edge. Basis: tested on the branch (the review's shrunk
   gate fabricated an edge in temporal mode; its test, turned round, passes on the branch's core and reference); among
   the amended rules the user approved on 2026-10-16.
-- **P5.D20. Tests for what the evidence did not reach,** each built here: the exact oracle with delays, before
+- **P6.D20. Tests for what the evidence did not reach,** each built here: the exact oracle with delays, before
   temporal mode is offered; the search over the levels an Unknown stands for; every order of the walk steps where more
   than seven inputs change; random circuits with ICs; the decoded case; larger loops at the work limit; and the
   every-order walks in CI on a release build, in a workflow started by hand on the pushed branch if they are too slow for every push. Basis: the pulse
   analysis's own list of what its evidence did not reach (§3.2); the user's ruling of 2026-10-20; the release build at
   the user's word of 2026-10-21 ("as long as it built on release mode it should be fine to run them in CI").
-- **P5.D21. A clock reaching a divergent Unknown may have seen an edge,** so its memory node stores Unknown (§2.10).
+- **P6.D21. A clock reaching a divergent Unknown may have seen an edge,** so its memory node stores Unknown (§2.10).
   Basis: the exact oracle with delays, run as a probe on the branch (its findings in `b28bb61ad` on `gpu-canvas`),
   found the core and the reference holding where the flip-flop may be 0 or 1 (§4.10); the user's "yes" of 2026-10-21.
-- **P5.D22. One algebra, read both ways (§2.0).** Every node computes the function of its inputs that every
+- **P6.D22. One algebra, read both ways (§2.0).** Every node computes the function of its inputs that every
   completion of its Unknown inputs agrees on; an open input reads its default; the out-of-domain combinations output
-  Unknown; no node fails as a whole. It extends P5.D6 to the open inputs of §2.2 and makes the two readings of an
+  Unknown; no node fails as a whole. It extends P6.D6 to the open inputs of §2.2 and makes the two readings of an
   uncertain edge the same rule as data. Basis: read (the gate tables of IEEE 1164 and Kleene's logic, and the
   standards' disagreement on edges) and the user's agreement to the single algebra on 2026-11-03, which also covers the
-  clock reading that §2.0 states (a clock that goes Unknown then Active). Decided 2026-11-03: the spec amendment (P5.31)
-  and the code (P5.32) follow it.
-- **P5.D23. Error is a tag on Unknown; the tag of a result with two causes is Unknown first** (P5.28, P5.36). An
+  clock reading that §2.0 states (a clock that goes Unknown then Active). Decided 2026-11-03: the spec amendment (P6.31)
+  and the code (P6.32) follow it.
+- **P6.D23. Error is a tag on Unknown; the tag of a result with two causes is Unknown first** (P6.28, P6.36). An
   Error stays on a result only where every deciding input carries it. Basis: a ruling of 2026-11-03 (the user's
-  choice B for the tag, and choice 1 for the two-cause rule); the single algebra (P5.D22). Consequence: an AND of an
+  choice B for the tag, and choice 1 for the two-cause rule); the single algebra (P6.D22). Consequence: an AND of an
   Error and an Active is Unknown with the tag, where `master` and §2.3's earlier text gave Error.
-- **P5.D24. A primitive's table declares its forbidden rows as Unknown; constructions are checked on the valid rows
-  only** (P5.29). Basis: read (textbook and datasheet practice: S = R = 1 is forbidden; a JK's preset-and-clear state
+- **P6.D24. A primitive's table declares its forbidden rows as Unknown; constructions are checked on the valid rows
+  only** (P6.29). Basis: read (textbook and datasheet practice: S = R = 1 is forbidden; a JK's preset-and-clear state
   is indeterminate; a physical race depends on delays a zero-delay netlist does not have); the user's "yes" of
   2026-11-03. The alternative, that every row of a construction defines the primitive, was rejected because a forbidden
   row would then depend on which build was written.
-- **P5.D25. Unknown where data changes in an edge's round, for flip-flops and latches** (P5.30, P5.30a). The stored
+- **P6.D25. Unknown where data changes in an edge's round, for flip-flops and latches** (P6.30, P6.30a). The stored
   value is Unknown where the old and new data give different levels, as a real flip-flop gives on a setup violation.
   Basis: the user's choice A of 2026-11-03. Measured: the flip-flop change moved 16 trace goldens, memory elements only
   (`819c68eb1`); the latch change moved 49 entries of `elements.txt`, all level to Unknown. CLAUDE.md's setup and hold
   line says so (`9c335aa42`). The preset and clear release at an edge (§2.6) is part of the same ruling and is not
-  built (P5.30d).
-- **P5.D26. Combinational outputs power on Unknown (§2.4),** the rule P5.D5 states. Basis: the user's ruling of
-  2026-11-03 (P5.40: keep Unknown; the settle-friendly start was the alternative, not taken). Consequences the branch
+  built (P6.30d).
+- **P6.D26. Combinational outputs power on Unknown (§2.4),** the rule P6.D5 states. Basis: the user's ruling of
+  2026-11-03 (P6.40: keep Unknown; the settle-friendly start was the alternative, not taken). Consequences the branch
   handled: the JK fixture resets by its asynchronous clear (`45bbe1b2a`); the ring oscillator tests drive the ring
-  (`8329317e6`); the counters got a reset input (P5.D27). The settle budget was checked and is not the cause of the
-  JK and feedback failures (P5.41).
-- **P5.D27. The two counters get a synchronous reset input** (`level5_up_down_counter_4bit`,
+  (`8329317e6`); the counters got a reset input (P6.D27). The settle budget was checked and is not the cause of the
+  JK and feedback failures (P6.41).
+- **P6.D27. The two counters get a synchronous reset input** (`level5_up_down_counter_4bit`,
   `level5_modulo_counter_4bit`). Basis: the user's choice (b) of 2026-11-03 among three: test power-on Unknown and seed
   the state, add a reset input, or seed the state in the fixtures. Cascades: the counters' embedding circuits are
   regenerated (the CPU levels), and no other IC embeds them. The reset is gated into each D path; the SV harness
   clocks the reset preamble, since a synchronous reset needs an edge (`71b44c626`).
-- **P5.D28. Warnings** (P5.37): W1, a hidden conflict (a tagged Unknown decides a node and a plain Unknown decides it
+- **P6.D28. Warnings** (P6.37): W1, a hidden conflict (a tagged Unknown decides a node and a plain Unknown decides it
   too), raised dynamically, once per node per build; W2, an unconnected required input, raised statically at the build,
   not for an optional input. Basis: the user's ruling of 2026-11-03 (a dynamic warning; W2 yes).
-- **P5.D29. The narrow fix for the stack's loop timing (P5.30b): a round barrier with the §2.7 ternary settle for loops
+- **P6.D29. The narrow fix for the stack's loop timing (P6.30b): a round barrier with the §2.7 ternary settle for loops
   whose inputs changed, up to five events, with its known gaps (§3.3).** Chosen by the user on 2026-11-04 (option 1 of
   two; the barrier alone was rejected, N2 to N5). Status: chosen, not built, not validated for the stack's test (N7).
-  It overlaps P6.5 and P6.14, which the user accepted. Basis: measured by probes (N1 to N5); the spec's §2.5, §2.7 and
-  §2.15. Superseded on 2026-11-09 by P5.D30: N7 refutes the design as probed.
-- **P5.D30. The reference first, then the engine fix that matches it (P5.30b).** The reference's rounds by cause and
-  ternary loops (P5.6, P5.7) decide the disputed values (N7's goldens, P5.30c's six, the step-9 Unknown), and the engine
+  It overlaps P7.5 and P7.14, which the user accepted. Basis: measured by probes (N1 to N5); the spec's §2.5, §2.7 and
+  §2.15. Superseded on 2026-11-09 by P6.D30: N7 refutes the design as probed.
+- **P6.D30. The reference first, then the engine fix that matches it (P6.30b).** The reference's rounds by cause and
+  ternary loops (P6.6, P6.7) decide the disputed values (N7's goldens, P6.30c's six, the step-9 Unknown), and the engine
   change for the stack's loop timing is derived from and checked against them. Basis: the user's ruling of 2026-11-09
   (the most proper of the open options); measured by probe (§3.6, R3: the stack's ICs are file-backed, and N7's step 9
   is both overrides released together at an edge, which §2.6 reads Unknown).
-- **P5.D31. A clock that goes Unknown then Active may rise (§2.0).** Basis: the user's ruling of 2026-11-09, confirming
+- **P6.D31. A clock that goes Unknown then Active may rise (§2.0).** Basis: the user's ruling of 2026-11-09, confirming
   the single algebra's reading (open decision 4); tested (§3.6, R4: the "no edge" reading breaks the flat order, and
   HEAD already reads both ways).
-- **P5.D32. The tag is decided by the inputs only (P5.36a):** an out-of-domain reading is an untagged Unknown, so a tagged
+- **P6.D32. The tag is decided by the inputs only (P6.36a):** an out-of-domain reading is an untagged Unknown, so a tagged
   input that alone decides between it and a level tags the result. Basis: the user's ruling of 2026-11-09; tested
   (§3.6, R5; HEAD gives these values).
-- **P5.D33. A tag change is no event (P5.28a):** its readers recompute their tags; no edge, sample, race or pulse.
+- **P6.D33. A tag change is no event (P6.28a):** its readers recompute their tags; no edge, sample, race or pulse.
   Basis: the user's ruling of 2026-11-09; tested (§3.6, R6).
-- **P5.D34. An empty wireless label is no channel; a receiver with no transmitter in its scope warns (W3, P5.4b).**
+- **P6.D34. An empty wireless label is no channel; a receiver with no transmitter in its scope warns (W3, P6.4b).**
   Basis: the user's ruling of 2026-11-09; read (the app's every wireless path skips an empty label; a receiver's input
   is optional, so W2 does not cover it, §3.6, R7).
-- **P5.D35. `9f168bd01` (the latch close) is kept, and the docs commits of 2026-11-04 are folded into one.** Basis: the
+- **P6.D35. `9f168bd01` (the latch close) is kept, and the docs commits of 2026-11-04 are folded into one.** Basis: the
   user's ruling of 2026-11-09 (open decisions 1 and 2); read and checked (§3.6, R1 and R2).
-- **P5.D36. A clock's delay is a phase (P5.7a):** HIGH at t when `(t - d · P) mod P < P / 2`, powering on at that
+- **P6.D36. A clock's delay is a phase (P6.7a):** HIGH at t when `(t - d · P) mod P < P / 2`, powering on at that
   level, its edges the changes after time 0. The stored value is kept, and the editor shows its reduction. Basis: the
   user's ruling of 2026-11-11 (open decision 1); tested (§3.7, R8: HEAD is a phase shift only for -0.5 < d ≤ 0, and
   the narrowed range fixes neither end of the editor's own range).
-- **P5.D37. An output shows Unknown and Error apart from 0 and 1, by a mark (P5.43a):** a multi-input LED shows its code
+- **P6.D37. An output shows Unknown and Error apart from 0 and 1, by a mark (P6.43a):** a multi-input LED shows its code
   only when every input is a level, a segment display each segment by its own value, and a sound output plays on
   Active only (§2.16). Basis: the user's ruling of 2026-11-11 (open decision 2); tested (§3.7, R9: the LED's colours
   include the wires' Unknown and Error hues, and HEAD's multi-input LED shows codes its inputs do not give).
 
 ## 7. Claims to check and open questions
 
-- **Algorithm B's termination with Error values** (P5.20) was argued on the branch, not proven. The proof the spec
+- **Algorithm B's termination with Error values** (P6.20) was argued on the branch, not proven. The proof the spec
   states: A starts from a state that the old inputs hold fixed and lowers the changing inputs to Unknown, so with
   monotone kernels each member moves at most once, down to Unknown; B raises them to their new values from A's fixed
   point, so each member moves at most once, up from Unknown. Its premise, monotone kernels in the flat order, is what
   the sweep of §4.5 checks; the reference asserts that no member moves twice within A or within B.
-- **No subset mask wider than its type** (P5.21): `1 << count` above 31 is undefined, and on the branch nothing bounded
+- **No subset mask wider than its type** (P6.21): `1 << count` above 31 is undefined, and on the branch nothing bounded
   the count but the cost. A settle whose events the work limit could never cover goes to the next tier before any mask
   is formed, asserted.
-- **Each cap at its exact value** (P5.22): the round budget, the loop's work limit and its tier's own limit, the four
+- **Each cap at its exact value** (P6.22): the round budget, the loop's work limit and its tier's own limit, the four
   inputs that move at will, and the exact oracle's 64 rounds and 2^17 states, each tested one below, at and one above.
   Random transients rarely meet a cap exactly, and plan 6's lockstep does not compare work counters.
-- **The search over subsets against every order past seven events** (P5.23): checked at six and seven events only, on
+- **The search over subsets against every order past seven events** (P6.23): checked at six and seven events only, on
   the branch, since the reference's permutations stop there; past seven, sampled orders.
-- **The work limit's value** (P5.24): 2^18 member evaluations is provisional; the Johnson, ring and modulo counters' settles exceed it under A then B per event, and the second tier answers them. Plan 6 times
+- **The work limit's value** (P6.24): 2^18 member evaluations is provisional; the Johnson, ring and modulo counters' settles exceed it under A then B per event, and the second tier answers them. Plan 6 times
   the loops of §4.14 on its core; if the limit moves, it moves in the spec first.
-- **A covering rule for a delayed node's pending level under a divergent change** (P5.25): decided, the rules need
+- **A covering rule for a delayed node's pending level under a divergent change** (P6.25): decided, the rules need
   it; the exact oracle with delays found it missing on the branch (§4.10), and the spec takes the rule of §2.10. The
-  covering rule's implementation is P5.25a, not built.
-- **The every-order walks' run time on the reference** (P5.26), measured on a release build, which decides whether
+  covering rule's implementation is P6.25a, not built.
+- **The every-order walks' run time on the reference** (P6.26), measured on a release build, which decides whether
   they run on every push or in a workflow started by hand; if the reference is too slow even for that, a reference that visits
   only the units that read a change is measured against the current one, slot by slot, before it replaces it.
-- **The reset source in the reference** (P5.27): its reading, its draws in the random circuits and its tests land with
+- **The reset source in the reference** (P6.27): its reading, its draws in the random circuits and its tests land with
   plan 6's element type; the spec states its rule now.
-- **Ruling 1 (P5.28): decided, Error is a tag on Unknown** (§2.0): the user's choice B on 2026-11-03. Its two-cause
-  rule is P5.36. The code is P5.32.
-- **Ruling 2 (P5.29): decided, the table declares its forbidden rows** (§2.0): the user's "yes" on 2026-11-03. Open:
+- **Ruling 1 (P6.28): decided, Error is a tag on Unknown** (§2.0): the user's choice B on 2026-11-03. Its two-cause
+  rule is P6.36. The code is P6.32.
+- **Ruling 2 (P6.29): decided, the table declares its forbidden rows** (§2.0): the user's "yes" on 2026-11-03. Open:
   the construction check on the valid rows, which needs the valid-row builds and is not written.
-- **Ruling 3 (P5.30): decided, Unknown where data changes in an edge's round** (§2.0, §2.6): the user's choice A on
-  2026-11-03. Open: the latch's stimulus-level check (P5.30a, L5), the preset and clear case (P5.30d), and the Unknown
-  enable (P5.30a, L8).
-- **The stack memory's generate-mode failure (P5.30b): open.** The reference comes first (P5.D30); until the engine fix
+- **Ruling 3 (P6.30): decided, Unknown where data changes in an edge's round** (§2.0, §2.6): the user's choice A on
+  2026-11-03. Open: the latch's stimulus-level check (P6.30a, L5), the preset and clear case (P6.30d), and the Unknown
+  enable (P6.30a, L8).
+- **The stack memory's generate-mode failure (P6.30b): open.** The reference comes first (P6.D30); until the engine fix
   lands, `StackMemoryInterface` fails in generate mode (91 of 92 classes pass) and the failure is recorded here, not
   removed. The narrow fix as probed (N7, 2026-11-04) does not pass the stack's test and changes 27 goldens, so it is
   refuted as designed; its step-9 Unknown is the spec's answer (§3.6, R3), and the other 26 goldens wait for the
-  reference. A memory node fed by another responds a tick late, held by the fixed-point skip (P5.30b5, §3.6). The
-  stale sample (P5.30c) is a second defect. Its clean prototype changes six trace goldens (`level3_register_1bit`, `level4_ram_4x1`, `level4_ram_8x1`, `level5_program_counter_4bit`,
+  reference. A memory node fed by another responds a tick late, held by the fixed-point skip (P6.30b5, §3.6). The
+  stale sample (P6.30c) is a second defect. Its clean prototype changes six trace goldens (`level3_register_1bit`, `level4_ram_4x1`, `level4_ram_8x1`, `level5_program_counter_4bit`,
   `level6_program_counter_8bit_arithmetic`, `level7_cpu_program_counter_8bit`) in the full suite, so "no other class
   fails" does not hold for it; the validation patch with a clock-refresh control is not run.
-- **Ruled: the tag of a result with two causes (P5.36, decided 2026-11-03: Unknown first).** The value is Unknown in
+- **Ruled: the tag of a result with two causes (P6.36, decided 2026-11-03: Unknown first).** The value is Unknown in
   every such case. A deciding input is an Unknown whose reading as Active or as Inactive changes the result. A result
   carries the tag Error only if every deciding input carries it: an Error with an Active gives Error, an Error with a
   plain Unknown gives a plain Unknown, and an Error that does not decide (AND of an Error and an Inactive) gives
   Inactive, untagged. The ranking is the one of decision 1 (Unknown first). Where the tag is dropped while a tagged input
   decides the result, the warning W1 of §2.0 names the node, so a conflict hidden behind another unknown is still
   reported.
-- **Setup window for temporal mode (P5.35):** whether a near miss within a delay is an Unknown (§2.0). Not decided. It
-  waits for P5.34's count, and if a window is added, the spec states it first (P5.D2).
-- **Ring counter (P5.39):** `level4_ring_counter_4bit` reads all Unknown at tick 5 and the flag register
+- **Setup window for temporal mode (P6.35):** whether a near miss within a delay is an Unknown (§2.0). Not decided. It
+  waits for P6.34's count, and if a window is added, the spec states it first (P6.D2).
+- **Ring counter (P6.39):** `level4_ring_counter_4bit` reads all Unknown at tick 5 and the flag register
   (`level7_flag_register`) at ticks 0 to 2, after both were defined. Whether that is an oscillating combinational loop
   (Kleene's Unknown, correct) or Unknown re-entering stored state (a defect) is not checked. A defect is fixed in the
   core, not the golden.
-- **The invalid element's display (P5.43):** `Element::isValid` colours downstream wires Error and the spec says nothing
+- **The invalid element's display (P6.43):** `Element::isValid` colours downstream wires Error and the spec says nothing
   about an invalid element's outputs. Either the spec states the rule for the display or the display follows §2.0's
   "no node fails as a whole".
-- **The JK and SR out-of-domain outputs and the counters' reset:** decided (§2.0, P5.D27); their mutation checks are
-  P5.32a and P5.42a.
-- **Warnings (§2.0, P5.D28, P5.D34):** W1, W2 and W3 (a receiver with no transmitter) are decided; their checks and
-  code are P5.37.
-- **The corner-case review's rulings (§3.5): decided 2026-11-09 (§3.6):** the out-of-domain tag (P5.D32), the tag change
-  (P5.D33), the empty label and W3 (P5.D34). The review's defects (P5.30d to P5.30g, P5.29a, P5.32b, P5.30b3) have
-  proposed fixes there, none built. The spec section of the developer guide takes the rulings of 2026-11-09 (P5.31a).
+- **The JK and SR out-of-domain outputs and the counters' reset:** decided (§2.0, P6.D27); their mutation checks are
+  P6.32a and P6.42a.
+- **Warnings (§2.0, P6.D28, P6.D34):** W1, W2 and W3 (a receiver with no transmitter) are decided; their checks and
+  code are P6.37.
+- **The corner-case review's rulings (§3.5): decided 2026-11-09 (§3.6):** the out-of-domain tag (P6.D32), the tag change
+  (P6.D33), the empty label and W3 (P6.D34). The review's defects (P6.30d to P6.30g, P6.29a, P6.32b, P6.30b3) have
+  proposed fixes there, none built. The spec section of the developer guide takes the rulings of 2026-11-09 (P6.31a).
 
 ## 8. Risks
 
 | Risk | Mitigation |
 |---|---|
 | The reference and plan 6's core share a misreading of the spec | The oracles, written apart from both and exhaustive where they can be; the traces with every difference named; the `temporal-engine` review's measured cases as tests |
-| Gate-built latches change for users: a simultaneous release reads Unknown, gates power on Unknown | Certain; the two counters got a reset input (P5.42); the examples get a reset source or an enable (plan 6); the release notes |
+| Gate-built latches change for users: a simultaneous release reads Unknown, gates power on Unknown | Certain; the two counters got a reset input (P6.42); the examples get a reset source or an enable (plan 6); the release notes |
 | Unknown where independent changes race: a waveform column changing a clock and its data, an MCP batch, a function hazard into a latch | Certain; the release notes and the developer guide (plans 6 and 7) |
 | Reading by cause costs more where independent changes meet | Bounded per node (2^11 readings) and per loop (the work limit); timed on plan 6's core |
-| The stack's generate-mode test fails until the loop timing lands | Recorded as failing (§3.3, §7), not hidden; the narrow fix (P5.D29) was refuted by N7, and P5.D30 (the reference first) replaces it |
-| Algorithm B does not terminate with Error values, or a subset mask overflows | The proof and its assertion (P5.20); the tier before any mask (P5.21) |
-| A cap is off by one | Each cap tested at its exact value (P5.22) |
+| The stack's generate-mode test fails until the loop timing lands | Recorded as failing (§3.3, §7), not hidden; the narrow fix (P6.D29) was refuted by N7, and P6.D30 (the reference first) replaces it |
+| Algorithm B does not terminate with Error values, or a subset mask overflows | The proof and its assertion (P6.20); the tier before any mask (P6.21) |
+| A cap is off by one | Each cap tested at its exact value (P6.22) |
 | A zero-delay ring of more than about 500 memory nodes spends the round budget every instant | The budget bounds each instant; a deadline between instants bounds a tick in both modes (plan 6), which times the worst single instants |
-| The reference is too slow for the every-order walks | The workflow started by hand; a faster reference only once it equals the current one slot by slot (P5.26) |
+| The reference is too slow for the every-order walks | The workflow started by hand; a faster reference only once it equals the current one slot by slot (P6.26) |
 | A test of a loop or an oscillator hangs on a mutant | Every such test has a timeout |
 | A later fix on an earlier plan's branch, or on the plan in progress, moves a trace golden | The causes check fails until the fix's commit updates the file (§4.11) |
-| A ruling's test passes without pinning its rule | Each audit finding's test broken once (P5.32a); the preset and clear case (P5.30d) before the change is claimed |
+| A ruling's test passes without pinning its rule | Each audit finding's test broken once (P6.32a); the preset and clear case (P6.30d) before the change is claimed |
 
 ## 9. What other plans take from plan 5
 
@@ -1660,11 +1660,11 @@ user's choice between workable options).
   on the random circuits, the exact rounds from the core's state, the kernel checks on its own kernels, the every-order
   walks); the spec's trace goldens, which the core must match, and the causes file and the list of differences, which
   its switch matches and its release notes take; the random circuits, for its lockstep and its fuzzer; the hand-written
-  cases, run in lockstep; the reset source in the reference (P5.27); each logic type's delay for the reference to
-  read; the timing that sets the work limit (P5.24). The two counters' reset input is done on this branch (P5.42), so
+  cases, run in lockstep; the reset source in the reference (P6.27); each logic type's delay for the reference to
+  read; the timing that sets the work limit (P6.24). The two counters' reset input is done on this branch (P6.42), so
   plan 6 does not take it. The round barrier and the ternary loop settle are plan 6's core work too. The narrow fix
-  (P5.D29) was chosen on 2026-11-04 and refuted by N7 before it was built; P5.D30 replaces it, and this branch builds
-  the reference's rounds first. Plan 6's P6.5 and P6.14 overlap the loop timing. The clock's phase (P5.D36), which
+  (P6.D29) was chosen on 2026-11-04 and refuted by N7 before it was built; P6.D30 replaces it, and this branch builds
+  the reference's rounds first. Plan 6's P7.5 and P7.14 overlap the loop timing. The clock's phase (P6.D36), which
   its clock follows, with `TestClock::testResetClock` and the editor's display of a delay beyond ±0.5.
 - **Plan 7:** the exact oracle with delays, which agrees with the reference before temporal mode is offered; the
   examples' lessons: a free-running ring needs an enable (its ring oscillator is saved with the enable off), and the

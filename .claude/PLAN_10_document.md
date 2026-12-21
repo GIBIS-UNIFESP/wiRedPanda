@@ -31,7 +31,7 @@ after which the element is a plain class. It draws what `master` draws, and plan
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing". This
   file states plan 9's own: every behaviour Qt carries for items today is implemented in the editor before the flag or
   base class that carries it goes; a replacement runs beside what it replaces until plan 1's goldens pass on both; a
-  layer rule is enforced from the landing where its layer's code is clean. Its decisions are numbered P9.D1 on.
+  layer rule is enforced from the landing where its layer's code is clean. Its decisions are numbered P10.D1 on.
 
 ## 1. Where `master` stands
 
@@ -69,7 +69,7 @@ four IC-preview signals and `openTruthTableRequested` to the session or the cont
   `GraphicElement::snapToGrid()` (8 px, rounded in floating point): the drag, the nudge, align and distribute, the
   rotate's redo, the flip, the palette and clone drops, the add without a drag, paste and duplicate, the split's node,
   and MCP's `create_element`, `move_element` and `instantiate_ic`. A load keeps a file's positions until plan 4 snaps
-  on load (its P4.12).
+  on load (its P5.12).
 - **Click selection and drag live in three places.** Qt's default item handlers carry the plain selection: the scene's
   interaction declines element clicks, so `QGraphicsScene` reaches the element; a press on an unselected item selects it
   alone, a release without movement selects the item alone, and an empty click clears. The drag is `SceneInteraction`'s
@@ -117,8 +117,8 @@ rest are this plan's (§2.3).
 
 `GraphicsView` zooms on a ladder of 1.25^n for n from −9 to +7, with the wheel and the keyboard; plan 2 makes the wheel
 keep the point under the cursor. It pans with the middle button and with Space, fits the selection when there is one and otherwise the circuit,
-snapped down to a step (it reads the selection through `scene()->selectedItems()`, which P9.15's item flags off empties,
-so zoom-to-selection reads the session's selection before P9.15), and keeps the old view's `CacheBackground` (set in
+snapped down to a step (it reads the selection through `scene()->selectedItems()`, which P10.13's item flags off empties,
+so zoom-to-selection reads the session's selection before P10.13), and keeps the old view's `CacheBackground` (set in
 `App/Scene/GraphicsView.cpp`), or drops it by name in §2.11 with the reason; and sizes its scroll ranges as `resizeScene` computes them. Wire antialiasing is adaptive: it turns off while a
 paint pass is over its 50 ms budget and comes back when the canvas has been idle (300 ms after a pass, 3 s after a
 flip); each wire reports activity to the scene and asks it whether to antialias. Elements use Qt's device-coordinate
@@ -147,7 +147,7 @@ pixel off); any transform that is not a scale or a quarter turn re-renders it on
 | model | `Document`, `Element`, type descriptors, `Parameters`, `Port`, `Connection`, registries, `ICRegistry`, commands, serializers, code generators, indices, the simulation core and its suspend count; declares `BodyMeasure` | QtCore, QtGui, the Sentry helpers (the document's command push leaves a breadcrumb, as `Scene::receiveCommand` does) |
 | presentation | presenters (implementing `BodyMeasure`), assets, label layout, styles, the theme's attributes, the sprite key and cache | model, QtSvg |
 | editor | `EditorSession`, `CanvasController`, neutral events, clipboard, shortcuts, routing | model, presentation |
-| render | `RenderBackend`, the CPU backend, the wire, port and label painters, the label index (the element painter stays in presentation, with the `BodyPainter` it installs: plan 3, P3.14) | model, presentation, editor (overlay state) |
+| render | `RenderBackend`, the CPU backend, the wire, port and label painters, the label index (the element painter stays in presentation, with the `BodyPainter` it installs: plan 3, P4.3) | model, presentation, editor (overlay state) |
 | canvas | `CanvasView`, the inline editor widget, cursors | editor, render, QtWidgets |
 | app | widgets, `ThemeManager`, `SimulationRunner`, `AudioService`, MCP, BeWavedDolphin | everything, QtMultimedia |
 
@@ -217,8 +217,8 @@ callers hold become ids here (§2.14).
 
 ### 2.5 Ports, wires and labels as plain objects
 
-Drawn and hit-tested by one layer item each, over spatial grids (P9.D8), with ports and labels drawn above every element
-(P9.D10), which matches the hit test, already ranking ports over bodies; the change shows only where elements overlap.
+Drawn and hit-tested by one layer item each, over spatial grids (P10.D4), with ports and labels drawn above every element
+(P10.D6), which matches the hit test, already ranking ports over bodies; the change shows only where elements overlap.
 
 - **Ports:** a port layer (z 0.5) over a point grid with a clamped edge cell, the theme's port style read when drawn.
   Removing the port's item type makes every check of it fail to compile, so none survives unnoticed. Callers that
@@ -236,7 +236,7 @@ Drawn and hit-tested by one layer item each, over spatial grids (P9.D8), with po
 - **Labels** are data of their element, drawn by a label layer (z 0.6, above ports): whether shown, the box from the
   label metrics, and the label's scene transform (anchor, its own turn, 90° for the IC, and a counter-orientation that
   keeps a rotating element's label upright). Plan 3 hands over the box as the label's child item lays it out (its
-  P3.D11); the layer, which draws the text itself, measures it by this metric instead, as plan 3's §3.9 had it: the
+  P4.D5); the layer, which draws the text itself, measures it by this metric instead, as plan 3's §3.9 had it: the
   box is, per line, the sum of the advances by `ceil(QFontMetricsF::height())`; text with a combining mark is measured
   laid out, since HarfBuzz inserts a dotted circle (U+25CC) for a broken syllable; the drawn area pads half a line
   height above and below and a quarter on each side; Text's bounds take the label's box. `QStaticText` is not used,
@@ -290,9 +290,9 @@ document's circuit and truth-table changes; the session's selection and status m
 IC open, file drop, IC preview and truth-table edit requests; the audio service's mute). A coverage test drives every
 kind of change and checks it was reported, and each bulk scope asserts one begin and end pair (on the branch five of
 the eight, paste among them, were in no test). The IC reload's test checks the bulk change only: what the reload's
-undo restores is plan 4's, tested there (its P4.5 and P4.6).
+undo restores is plan 4's, tested there (its P5.5 and P5.6).
 The elements showing one picture file take a new version of it together and report their changes in no fixed order
-(plan 3's P3.16b keeps them as a set per file): a listener must not depend on the order in which they report.
+(plan 3's P4.5b keeps them as a set per file): a listener must not depend on the order in which they report.
 Plan 10's renderer and a pixel-changing change that does not notify are why: one funnel and the coverage test are its
 mitigation.
 
@@ -300,7 +300,7 @@ mitigation.
 
 `EditorSession`, one per document tab, holds the selection (elements and wires, a batch API, `selectionChanged`), the
 highlight derived from the selected elements, hover, the view toggles as a visibility predicate that renderers and hit
-tests read (P9.D3, replacing `VisibilityManager`'s `setVisible`), the wire being routed (P9.D5), the paste offset and
+tests read (P10.D2, replacing `VisibilityManager`'s `setVisible`), the wire being routed (P10.D3), the paste offset and
 the status messages. Qt's click-selection and drag handlers move into the interaction code first, beside its Shift
 toggle, clone drag and the drag plan 2 moved there, with the same rules on the session's selection; then
 `ItemIsSelectable` goes off (`ItemIsMovable` went with plan 2's P2.42), the element's `sceneEvent` goes, and its Qt
@@ -314,13 +314,13 @@ count (which the scene holds until this step), the undo stack, the context direc
 modified and autosave flags, the bounds and the spatial indices (a curve grid for wires, a point grid for ports, a
 cell grid for elements; the label index belongs to the renderers, since label bounds depend on fonts), each covering
 whatever its items span: Qt's BSP index covers the scene rect, which only the interactive paths widen, and puts every
-item outside it into its border cells (plan 2's P2.89, P9.31). A stacking sequence, assigned on insertion (file order on
+item outside it into its border cells (plan 2's P2.89, P10.15). A stacking sequence, assigned on insertion (file order on
 load, the top on paste, and on an undo's restore the place its id gives among its kind, P2.D13), reproduces the order
 plan 2 leaves. Queries replace `QGraphicsScene::items`: `hitTest(pos, mask, visible)` with today's priority, slop and
 wire widths, `itemsIn(rect)`, `itemsIn(path)` (an element's rectangle or a wire's shape against the path) and
 `visibleElements(rect)`. Commands depend on the document only. File tags are named constants of the same values
 (`FileTag::Connection` 65538, `FileTag::Element` 65539), replacing the item type enums. An inventory of `Scene`'s
-callers, by group (document or session), is taken when this step starts (P9.D9), and the callers move group by group,
+callers, by group (document or session), is taken when this step starts (P10.D5), and the callers move group by group,
 each move checked by the compiler; the tab creates its simulation runner, or a test helper does for a bare document.
 
 ### 2.10 The controller
@@ -337,7 +337,7 @@ command's exception at the boundary (`guardedSlot`, as `Scene::undo()`, `redo()`
 and leave the stack unchanged; the moved sites' rows in the exception inventory move with them, in the same commit. The wire being routed is an anchor port and a free end, drawn as an
 overlay; completing it is one command that adds the wire, and detaching an end is a preview until release, then one
 command; the model, the simulation and autosave never see a half-connected wire. Snapping is controller and command
-policy (P9.D6), as plan 2 left it (P2.D12): the controller snaps drag, drop, nudge and paste targets to 8 px through the
+policy (P11.D1), as plan 2 left it (P2.D12): the controller snaps drag, drop, nudge and paste targets to 8 px through the
 one snapping helper; the rotate's redo, the flip, align and distribute, and MCP's creation, move and IC placement snap
 explicitly; a load, an undo and a redo restore exact positions, and `setPos` stores what it is given. The overlay state
 the renderers read is data: the selection rectangle, the wire being routed, the hovered port, hover chips, the drag's
@@ -347,7 +347,7 @@ ones.
 
 ### 2.11 The new view
 
-`CanvasView`, a `QAbstractScrollArea` (P9.D2), keeps `GraphicsView`'s public surface: zoom in and out, reset, zoom to
+`CanvasView`, a `QAbstractScrollArea` (P12.D1), keeps `GraphicsView`'s public surface: zoom in and out, reset, zoom to
 fit, the can-zoom queries, `zoomChanged`, `setFastMode`, the viewport transform, `mapToScene`, `mapFromScene`,
 `centerOn`, `fitInView`, `ensureVisible`, the scroll bars and `transform().m11()`; the zoom ladder with the anchor under
 the mouse, zoom to fit snapped down to a step, middle-button and Space panning, wheel zoom, and scroll ranges as
@@ -363,11 +363,11 @@ requests.
 ### 2.12 The CPU backend
 
 `WirePainter` draws the wires in order (the highlight halo, then the selection or status pen, from the theme it is
-handed) with `master`'s adaptive antialiasing (P9.D13); the click target is stroked at a hit width of 3 (5 for Error)
+handed) with `master`'s adaptive antialiasing (P12.D6); the click target is stroked at a hit width of 3 (5 for Error)
 with the stroker's default caps and joins. `PortPainter` draws an input circle or an output triangle, the status pen, a
 brush or the hover highlight, glyphs within the hit square. `LabelPainter` draws in the label font and the theme's
 label colour at the label's scene transform, with the label index. `ElementPainter` draws the selection while selected,
-then the body or its sprite (P9.D12), in the theme handed; the background and the grid; dirty rectangles from the
+then the body or its sprite (P12.D5), in the theme handed; the background and the grid; dirty rectangles from the
 listener and from the runner's changed slots (plan 6), which name the ports and wires whose status changed,
 scrolling by blit, culling by the view rectangle. Two modes:
 interactive, with sprites, and export, vectors only, for PDF through `QPrinter`, images, the clipboard image, MCP
@@ -392,14 +392,14 @@ At pixel ratios above 1 a picture's raster was seen to depend on where its origi
 origin's place within a period of the ratio (its numerator in device pixels: 2 at 2, 3 at 1.5, 5 at 1.25); a ratio
 whose reduced denominator exceeds 8 (1.1, 1.3, 1.7, ...) had no usable period and drew bodies as vectors. In
 instructions per pan the period keys cost +5.2% and +2.7% (fresh and warm) at 1.25, within 1% at 1.5 and 2, and about
-three times (+206%, +215%) at 1.1. The decision (P9.D11) is to place a sprite by its device phase alone and redraw the
+three times (+206%, +215%) at 1.1. The decision (P12.D4) is to place a sprite by its device phase alone and redraw the
 glows without blur filters, on a premise never checked: that only pictures with a blur filter change with their place
 on the logical grid. Its evidence: with sprites placed the old way, one blurred picture (the constant 1) failed the
 body snapshots at 1.25, and a synthetic blurred glow failed at 1.25, 1.5 and 2; nothing was rendered at 1.1. Six
 element types' pictures use blur filters (clock, LED, switch, constant 1, buzzer, audio box), and the same filters
 render differently before Qt 6.8.
 
-So a probe comes first (P9.13): every picture at positions that share a device-pixel phase but sit differently on the
+So a probe comes first (P12.3): every picture at positions that share a device-pixel phase but sit differently on the
 logical grid, at 1.1, 1.25, 1.5 and 2, with and without the filters, and once with the ratio applied as a plain scale.
 The glows are redrawn only if the probe shows the filters are the cause and no rendering route keeps the pictures as
 they are; the user sees the redrawn pictures before they land. Otherwise the sprites stay keyed by period, the probe's
@@ -408,11 +408,11 @@ most what the branch measured.
 
 ### 2.14 The cut
 
-In buildable steps (P9.D7): the new view and the CPU backend beside the old view behind a developer switch, the tests
+In buildable steps (P12.D3): the new view and the CPU backend beside the old view behind a developer switch, the tests
 and plan 1's goldens run on both; the callers switched (`WorkSpace`, `MainWindow`, the minimap, the scene-to-interface
 binder, the selection image, BeWavedDolphin, the IC preview, MCP, the exporter); the view-bound tests migrated; the old
 view, the layer items, the proxy editor, the `Scene` adapter and its `QGraphicsScene` deleted; and last, `Element` drops
-`QGraphicsObject` and `QObject` (P9.D4): its only base holds its id, and the pointers to elements that callers held
+`QGraphicsObject` and `QObject` (P12.D2): its only base holds its id, and the pointers to elements that callers held
 through `QObject` become ids. The element's geometry API keeps the names callers use (`pos`, `setPos`, `moveBy`, `x`,
 `y`, `rotation`, `setRotation`, `boundingRect`, `sceneBoundingRect`, `sceneTransform` composed as `QTransform` did,
 `mapToScene`, `mapFromScene`; `scene()` becomes `document()`); its body shape is plan 3's value (`BodyShape { QRectF body;
@@ -423,19 +423,19 @@ this plan only checks that the document path still installs it. A `Port` holds i
 asked), default status, required and visible flags, connections, owner, local placement and its slot in the core's
 state; a `Connection` its two ports, its curve, visibility and id, and exists only when both ends are attached.
 `status()` keeps its name on both and reads plan 6's core through the port's slot, the arrays the renderers read
-(P6.D1); the statuses plan 6's runner publishes into the old ports and wires go with them.
+(P7.D1); the statuses plan 6's runner publishes into the old ports and wires go with them.
 
 ### 2.15 Documentation, measurement and the manual pass
 
 The developer guide describes the layers, the document, the session, the controller, the view and the backends; the
 build documents the include check. The CPU backend is measured after the plan against `master` on plan 1's fixtures
-(a pan, a zoom, a status change, a load's first frames), since it may be slower than today (P9.25). A pass by hand
+(a pan, a zoom, a status change, a load's first frames), since it may be slower than today (P12.10). A pass by hand
 covers what this plan changes: palette drag, wire drag, the rubber band, the property editor, themes, high DPI at 1.25
 and 1.5, many tabs, the large fixtures, tours and exercises, right-to-left layouts.
 
 ## 3. Pitfalls
 
-- **A double-click that Qt delivers as a press** is plan 3's dispatch rule (§3.13), which the controller keeps (P9.17)
+- **A double-click that Qt delivers as a press** is plan 3's dispatch rule (§3.13), which the controller keeps (P11.1)
   and plan 3's `TestInputElements` slots check on both views: the scene records which item last held the mouse after
   each press, and a double-click on another element is a press that operates it.
 - **Turning a labelled Text element** left stale entries in Qt's item index until a later change fixed them; the
@@ -443,7 +443,7 @@ and 1.5, many tabs, the large fixtures, tours and exercises, right-to-left layou
 - **A load re-indexed every item twice**, through two scene resizes. Related and unchecked since: in July 2026 a profile
   of the `master` of the time found the first paint of the 8,000-element circuit still inside Qt's BSP index rebuild at
   full CPU 90 seconds after launch; plan 1's P1.23 measured it (about 40 s in `insertItem`), and plan 2's P2.38 again (20.4 s, quadratic in the spanning
-  wires), so P9.27 is closed as answered; P9.25 measures against those figures.
+  wires), so P12.13 is closed as answered; P12.10 measures against those figures.
 - **Emulating Qt has limits,** listed in the tests while the old scene lasts: an item takes a press by
   `QGraphicsItem`'s rule; there is no modal panel; Qt's record of the button-down item is not updated while a wire holds
   the mouse; a constructed press for a double-click on another item is not spontaneous; a double-click after the
@@ -462,95 +462,95 @@ and 1.5, many tabs, the large fixtures, tours and exercises, right-to-left layou
 
 | Row | Step | Slice |
 |---|---|---|
-| P9.1 | The layer targets, the include check with its test and break checks, and per-layer precompiled headers (§2.1, §2.2) | 1 |
-| P9.2 | The untangling of the layers' crossings (§2.3) | 1 |
-| P9.3 | Orientation as one transform; the element re-routes on its own position and transform changes (§2.4) | 2 |
-| P9.4 | The circuit's bounds from the registry, every reader moved (§2.4) | 2 |
-| P9.5 | Ports as plain objects in a port layer (§2.5) | 3 |
-| P9.6 | Wires as plain objects in a wire layer, the curve grid, the selection API (§2.5) | 3 |
-| P9.7 | Labels as data drawn by a label layer (§2.5) | 3 |
-| P9.8 | Neutral events (§2.6) | 4 |
-| P9.9 | Neutral queries (§2.6) | 4 |
-| P9.10 | One change funnel, the document listener, the coverage test and every bulk scope's test (§2.7) | 4 |
-| P9.11 | The painters out of the layer items; presentation state off ports and wires (§2.12) | 5 |
-| P9.12 | The sprite cache; bodies as sprites in a view and vectors in exports; Qt's device cache gone (§2.12) | 5 |
-| P9.13 | The sprite probe at 1.1, 1.25, 1.5 and 2, and what it decides (§2.13) | 5 |
-| P9.14 | The inventory of `Scene`'s callers by group (§2.9) | 6 |
-| P9.15 | The editing session; Qt's click selection and drag in the interaction code, then the item flags off (§2.8) | 6 |
-| P9.16 | The document; the commands on it; `Scene`'s callers migrated by group (§2.9) | 7 |
-| P9.17 | The controller: the state machines, routing as an overlay, snapping as policy, overlay state as data (§2.10) | 8 |
-| P9.18 | Controller tests in place of view-driven ones (§2.10) | 8 |
-| P9.19 | The new view and the CPU backend beside the old view, the goldens on both (§2.11, §2.14) | 9 |
-| P9.20 | The callers switched to the new view (§2.14) | 9 |
-| P9.21 | The view-bound tests migrated (§2.14) | 9 |
-| P9.22 | The old view, the layer items, the proxy editor and the scene deleted (§2.14) | 10 |
-| P9.23 | `Element` a plain class; pointers to elements become ids (§2.14) | 10 |
-| P9.30 | Keep a port's `pos()` and `scenePos()` and a wire's `path()`, with their meanings, when ports and wires leave the item tree (§2.14) | 10 |
-| P9.31 | The document's spatial indices independent of a scene rect (§2.9) | 7 |
-| P9.32 | The fuzz harnesses moved to the document, session and controller entry points; their regression inputs replayed through them; each harness's run before its slice finishes (§2.9, §2.10) | 8 |
-| P9.24 | The developer guide and the build documents (§2.15) | 10 |
-| P9.25 | The CPU backend measured against `master` (§2.15) | after |
-| P9.26 | The manual pass (§2.15) | after |
+| P10.1 | The layer targets, the include check with its test and break checks, and per-layer precompiled headers (§2.1, §2.2) | 1 |
+| P10.2 | The untangling of the layers' crossings (§2.3) | 1 |
+| P10.3 | Orientation as one transform; the element re-routes on its own position and transform changes (§2.4) | 2 |
+| P10.4 | The circuit's bounds from the registry, every reader moved (§2.4) | 2 |
+| P10.5 | Ports as plain objects in a port layer (§2.5) | 3 |
+| P10.6 | Wires as plain objects in a wire layer, the curve grid, the selection API (§2.5) | 3 |
+| P10.7 | Labels as data drawn by a label layer (§2.5) | 3 |
+| P10.8 | Neutral events (§2.6) | 4 |
+| P10.9 | Neutral queries (§2.6) | 4 |
+| P10.10 | One change funnel, the document listener, the coverage test and every bulk scope's test (§2.7) | 4 |
+| P10.11 | The painters out of the layer items; presentation state off ports and wires (§2.12) | 5 |
+| P12.2 | The sprite cache; bodies as sprites in a view and vectors in exports; Qt's device cache gone (§2.12) | 5 |
+| P12.3 | The sprite probe at 1.1, 1.25, 1.5 and 2, and what it decides (§2.13) | 5 |
+| P10.12 | The inventory of `Scene`'s callers by group (§2.9) | 6 |
+| P10.13 | The editing session; Qt's click selection and drag in the interaction code, then the item flags off (§2.8) | 6 |
+| P10.14 | The document; the commands on it; `Scene`'s callers migrated by group (§2.9) | 7 |
+| P11.1 | The controller: the state machines, routing as an overlay, snapping as policy, overlay state as data (§2.10) | 8 |
+| P11.2 | Controller tests in place of view-driven ones (§2.10) | 8 |
+| P12.4 | The new view and the CPU backend beside the old view, the goldens on both (§2.11, §2.14) | 9 |
+| P12.5 | The callers switched to the new view (§2.14) | 9 |
+| P12.6 | The view-bound tests migrated (§2.14) | 9 |
+| P12.7 | The old view, the layer items, the proxy editor and the scene deleted (§2.14) | 10 |
+| P12.8 | `Element` a plain class; pointers to elements become ids (§2.14) | 10 |
+| P12.12 | Keep a port's `pos()` and `scenePos()` and a wire's `path()`, with their meanings, when ports and wires leave the item tree (§2.14) | 10 |
+| P10.15 | The document's spatial indices independent of a scene rect (§2.9) | 7 |
+| P11.3 | The fuzz harnesses moved to the document, session and controller entry points; their regression inputs replayed through them; each harness's run before its slice finishes (§2.9, §2.10) | 8 |
+| P12.9 | The developer guide and the build documents (§2.15) | 10 |
+| P12.10 | The CPU backend measured against `master` (§2.15) | after |
+| P12.11 | The manual pass (§2.15) | after |
 
-The checks and open questions of §6 are rows too (P9.27 to P9.29), and the rows added on the stacked branches: P9.30 and P9.31 (in the steps table above) and P9.32, the harnesses' move.
+The checks and open questions of §6 are rows too (P12.13 to P10.17), and the rows added on the stacked branches: P12.12 and P10.15 (in the steps table above) and P11.3, the harnesses' move.
 
 ## 5. Decisions
 
 Each ends with its basis: measured or tested (a run backs it), read (the code, with nothing run), or a ruling (the
 user's choice between workable options).
 
-- **P9.D1. Full layering, enforced by build targets:** six layers, each allowed only earlier layers and its own Qt
+- **P10.D1. Full layering, enforced by build targets:** six layers, each allowed only earlier layers and its own Qt
   modules, each with an include check and a precompiled header of its own. Basis: read on `master` (§1.3: a split
   alone would reject nothing) and on the branch (layering described and not built was not kept); the user's ruling of
   2026-10-03/04.
-- **P9.D2. A new view on `QAbstractScrollArea`,** with the old view's surface, its viewport the rendering backend's
+- **P12.D1. A new view on `QAbstractScrollArea`,** with the old view's surface, its viewport the rendering backend's
   widget. Basis: measured in the spikes: with the scroll bars still, a `QRhiWidget` as a scroll area's viewport beside both
   bars and a label cost 1.6 to 2.8 ms per frame of panning; panning through the scroll bar, which repaints as it moves,
   cost 15.1 to 15.9 ms, and a scroll-bar update alone about 10 ms. The texture widget adds 0 to 3 ms over a raster
   viewport (7.5 to 10.4 ms per scroll-bar repaint in a raster window, same VM), so the scroll bar's repaint, not the
   `QRhiWidget`, is the cost; the viewport filter must hand paint and resize to a GPU viewport;
   the user's ruling of 2026-10-03/04.
-- **P9.D3. What a view toggle hides is session state:** a visibility predicate that renderers and hit tests read.
+- **P10.D2. What a view toggle hides is session state:** a visibility predicate that renderers and hit tests read.
   Basis: read on `master` (the visibility manager calls `setVisible` on items); the user's ruling of 2026-10-03/04.
-- **P9.D4. The element is a plain class** once the old view goes, its only base holding its id. Basis: read on
+- **P12.D2. The element is a plain class** once the old view goes, its only base holding its id. Basis: read on
   `master` (click selection, multi-element drag, the selection list and change notifications come from Qt's item
   handlers and flags, so each is implemented in the editor before the flags go off, pinned by plan 1's pointer and
   wire-geometry goldens); the user's ruling of 2026-10-03/04.
-- **P9.D5. The wire being routed is session state;** the model holds only attached wires, and completing a wire is one
+- **P10.D3. The wire being routed is session state;** the model holds only attached wires, and completing a wire is one
   command. Basis: read on `master` (routing adds a half-connected wire that the model, the simulation and autosave
   see); the user's ruling of 2026-10-03/04.
-- **P9.D6. Snapping is editor and command policy; a position stores exactly.** Plan 2 made it so on `master`'s scene
+- **P11.D1. Snapping is editor and command policy; a position stores exactly.** Plan 2 made it so on `master`'s scene
   (P2.42, P2.D12: the position-change hook no longer snaps, every edit that decides a place snaps, an undo restores
   exactly); the controller keeps that rule. Basis: read on `master`; the user's rulings of 2026-10-03/04 and 2026-10-22.
-- **P9.D7. The old and the new view side by side, then the old deleted.** Basis: the plans' rules (§2: a replacement
+- **P12.D3. The old and the new view side by side, then the old deleted.** Basis: the plans' rules (§2: a replacement
   runs beside what it replaces until proven); the user's ruling of 2026-10-03/04.
-- **P9.D8. Ports, wires and labels as plain objects, from the intent of the prototype on `perf/load-hotspots`,** drawn
+- **P10.D4. Ports, wires and labels as plain objects, from the intent of the prototype on `perf/load-hotspots`,** drawn
   and hit-tested by layer items over spatial grids, with its element geometry. Basis: tested on the branch, where the
   review found three defects and a missing test, each fixed with a test (§2.5); the user's ruling of 2026-10-04.
-- **P9.D9. `Scene` is split by its callers, not renamed,** each caller moved to the document or the session by group,
+- **P10.D5. `Scene` is split by its callers, not renamed,** each caller moved to the document or the session by group,
   checked by the compiler, from an inventory taken where it is used. Basis: measured on `master` (§1.1's counts); the
   user's ruling of 2026-10-04.
-- **P9.D10. Ports and labels above every element,** in both backends, matching the hit test. Basis: read on `master`
+- **P10.D6. Ports and labels above every element,** in both backends, matching the hit test. Basis: read on `master`
   (an element's ports and label are child items drawn just after its body, so a later element hides them; the change
   shows only where elements overlap; a per-element order would need depth and an alpha cut-off on the GPU); the user's
   ruling of 2026-10-04.
-- **P9.D11. Sprites at every pixel ratio, the glows redrawn without blur filters,** **unverified:** a probe first
+- **P12.D4. Sprites at every pixel ratio, the glows redrawn without blur filters,** **unverified:** a probe first
   (§2.13), the glows redrawn only if it shows the filters are the cause, and the user sees them before they land.
   Basis: the user's ruling of 2026-10-20, on an unmeasured premise; the user's "ok, i'll wait" of 2026-10-21 for the
   pictures.
-- **P9.D12. The renderers draw the selection;** a picture's key leaves it out, so one drawing serves a selected and an
+- **P12.D5. The renderers draw the selection;** a picture's key leaves it out, so one drawing serves a selected and an
   unselected element. Basis: tested on the branch (every body state by orientation by theme: one key per drawing and one
   drawing per key); the user's ruling of 2026-10-03/04.
-- **P9.D13. The CPU backend keeps `master`'s adaptive wire antialiasing;** the GPU's 4× multisampling is plan 10's.
+- **P12.D6. The CPU backend keeps `master`'s adaptive wire antialiasing;** the GPU's 4× multisampling is plan 10's.
   Basis: read on `master` (§1.4); the user's acceptance of 2026-10-03/04.
 
 ## 6. Claims to check and open questions
 
-- **Whether today's `master` still pays Qt's BSP index rebuild after a load** (P9.27), as the July 2026 profile found:
-  plan 1's probe answers it, and the plain-object layers and the deleted scene are measured against it (P9.25).
-- **What the user sees new** (P9.28): ports and labels above every element where elements overlap, and the redrawn
+- **Whether today's `master` still pays Qt's BSP index rebuild after a load** (P12.13), as the July 2026 profile found:
+  plan 1's probe answers it, and the plain-object layers and the deleted scene are measured against it (P12.10).
+- **What the user sees new** (P10.16): ports and labels above every element where elements overlap, and the redrawn
   glows if the probe leads to them, shown to the user before their slices are finished.
-- **The model's notification path for plan 10** (P9.29): whether the listener's events (element, wire, port, label,
+- **The model's notification path for plan 10** (P10.17): whether the listener's events (element, wire, port, label,
   theme, bulk scopes) are enough for a GPU mirror with stable slots and dirty ranges, checked against plan 10's mirror
   before this plan's listener is final.
 
@@ -565,7 +565,7 @@ user's choice between workable options).
 | A pixel-changing change that does not notify | One change funnel; a coverage test over every change |
 | A moved or renamed class takes its strings into a new translation context | Contexts kept on purpose; the translatable-strings golden |
 | Load and paint stay as slow as `master`'s until the model-cost round | The round, right after this plan, measures load and the CPU backend's painting on this plan's model and cuts what the measurement shows; plan 10's GPU removes the paint cost |
-| The CPU backend is slower than today | Measured after the plan (P9.25) |
+| The CPU backend is slower than today | Measured after the plan (P12.10) |
 | The sprite rule rests on an unchecked premise | The probe first; period keys until it settles (§2.13) |
 
 ## 8. What other plans take from plan 9

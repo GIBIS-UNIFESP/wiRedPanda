@@ -385,7 +385,7 @@ probes in `TestICRegistry` hold it: three report the same bytes and expect no st
 one expects the returned file to reach the instance with one step. Shown to fail: with the comparison disabled, three
 fail; with the directory watch disabled, the fourth fails. An existing probe, `TestICInline`'s C5, called the handler on
 an unchanged file and expected a step; it now changes the file first. Placed here as the watcher's own fault; the undo
-of a reload (P4.5) and its reopen (P4.6) stay in plan 4.
+of a reload (P5.5) and its reopen (P5.6) stay in plan 4.
 
 ### 2.33 The combinational fill's undo keeps the columns it added
 
@@ -673,7 +673,7 @@ On `master` a picture that does not load (its file gone, or not an image) throws
 switch's toggle or a key, the simulation's refresh, an undo or redo through `QUndoStack`, the property editor's picker.
 On Linux the throw reaches `Application::notify()`; on macOS it cannot pass Qt's frames and ends the application
 (§12). The element draws the type's first default meanwhile, whatever the slot: a switch turned on draws its off
-picture. Brought in from plan 3's rule (P3.D6), as a fix to `master` (P2.50): the slot shows its own default and keeps
+picture. Brought in from plan 3's rule (P4.D2), as a fix to `master` (P2.50): the slot shows its own default and keeps
 its path, and the change, refresh or restore goes on, so an undo steps the stack. Opening a file still reports it,
 once the element's state has picked the picture it shows (a switch saved on reports its on picture), and the open
 fails as on `master`. The picker refuses a file that does not load before anything changes, with a warning: the
@@ -976,7 +976,7 @@ so a net of n wires costs n²/2 refreshes on a load, a delete's undo and a destr
 moves neither the port nor the other wires. Fix: attach, detach and `setRequired()` re-derive the port's status only;
 `updateConnections()` stays for a port that moved; the wire's setters build its own geometry. Tests: two hundred wires
 on one output, each refreshed when its own ends are set and never by the others; the setters build the path. The 20 s
-the first command after loading the 8,000-element circuit waits is Qt's BSP index rebuild, plan 9's (P9.27).
+the first command after loading the 8,000-element circuit waits is Qt's BSP index rebuild, plan 9's (P12.13).
 
 ### 7.9 A clone drag's hot spot is held inside the ghost image before it becomes an int
 
@@ -1215,7 +1215,7 @@ user's choice between workable options).
   command again, which then passes (a failed path is not loaded twice) and steps. In the application on Linux the
   throw reaches `Application::notify()`, which reports it; on macOS it cannot pass `QUndoStack`'s frames and ends the
   application (seen on CI through P2.16's test, P2.50). A restore whose picture is the one already drawn does not
-  load it and does not throw. Plan 3's rule (P3.D6: the slot shows its default and the restore goes on), which also
+  load it and does not throw. Plan 3's rule (P4.D2: the slot shows its default and the restore goes on), which also
   steps the stack, is brought into plan 2 by the user's choice, 2026-10-24, as §3.17 (P2.50).
 - **The priority walk's fix against plan 1's traces** (§5.3): measured first; with traces changed, the user decides
   (P2.36).
@@ -1235,7 +1235,7 @@ user's choice between workable options).
   pictures; the morph's undo; the property command, moved onto the schema; the Tx rule and MCP's validation, held once
   in the schema; the lock's tooltip; the display's bounds; the IC's turning centre; the Text's hint; the trigger
   placeholder's case; and the buzzer's teardown order (§2.6), whose audio service replaces the element subclasses that
-  hold it; a custom picture that no longer loads shows its slot's default (§3.17, plan 3's P3.D6), and that rule also
+  hold it; a custom picture that no longer loads shows its slot's default (§3.17, plan 3's P4.D2), and that rule also
   ends `master`'s undo that throws without stepping the stack (§12); and, in the serialization it moves into the
   descriptors, a trigger loaded as the key sequence saved (§2.19), and a load that drops a wire whose ports the file
   does not hold (§2.29), which the descriptors' load keeps. Its editor and display fixes from the review of this branch are kept too (§3.18 to

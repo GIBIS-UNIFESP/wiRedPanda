@@ -9,7 +9,7 @@ every commit of the item. Every status change gets a dated line in the log.
 
 **Branch:** `09a-model-cost`, from `09-editor` once plan 9 has landed; not created yet.
 
-**Open decisions:** none yet; MC.11 is settled with plan 10's P10.19 if an optimisation changes the listener's events.
+**Open decisions:** none yet; MC.11 is settled with plan 10's P14.19 if an optimisation changes the listener's events.
 
 Each row's notes say how its check is shown to fail; "as on the prototype" marks a break `perf/load-hotspots` ran and
 saw fail.
@@ -27,7 +27,7 @@ saw fail.
 | MC.9 | The measurement after: every phase against the baseline, each of the 37 accounted for (§2.7) | todo | | Re-derived with its drop, not needed, or dropped as too small. Cites MC.12's rendering baseline beside the phase counts |
 | MC.12 | The rendering baseline at the round's end (`Scripts/profile_probe.sh baseline`: run and runfit on clocked_2000, combinational_1000, ic_heavy), recorded in `.claude/RENDERING_BASELINE.md` (PLAN_rules §3) | todo | | Its own check: the three runs recorded against the round's start; a run whose settle is not measured is shown to be rejected |
 | MC.10 | Whether the new model still pays the spikes' costs: the rubber band's 158 ms, the clock's 70 ms (§6) | todo | | Answered by MC.3 before anything is optimised |
-| MC.11 | Whether an optimisation changes what the listener reports (§6) | todo | | Settled with plan 10's P10.19 before plan 10 starts; the coverage test stays green |
+| MC.11 | Whether an optimisation changes what the listener reports (§6) | todo | | Settled with plan 10's P14.19 before plan 10 starts; the coverage test stays green |
 
 ## Log
 

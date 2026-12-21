@@ -18,7 +18,7 @@ with the CPU backend on Mesa and on Metal.
   state as data, the document listener, the sprite key and cache with the rule for fractional pixel ratios, the ports
   holding their slots in the core, and the CPU backend as the fallback and the parity reference); the model-cost round
   (the model as it leaves it, with the listener's events settled for the mirror, MC.11, and the probe's selection and
-  move phases); plan 6 (the interface through which the renderers read the core's status arrays, P6.D1, and the runner's
+  move phases); plan 6 (the interface through which the renderers read the core's status arrays, P7.D1, and the runner's
   changed slots); the Qt floor's plan, since `QRhiWidget` first appeared in Qt 6.7; plan 3 (the appearance key and the
   presenters its sprites draw from); plan 1 (the wire-pixel goldens, the CPU reference its parity renders build on, and
   the probe that times a load and its first frames).
@@ -32,7 +32,7 @@ with the CPU backend on Mesa and on Metal.
   frame is measured on a settled, attached capture, blocking on the presented frame, never by frame rate; nothing CI
   renders may need Metal 3 or an Apple GPU family; a parity test fails instead of skipping where the job requires a
   backend; and Automatic picks the GPU only once every layer passes its parity renders. Its decisions are numbered
-  P10.D1 on.
+  P14.D1 on.
 
 ## 1. Where `master` stands, and what was measured
 
@@ -174,7 +174,7 @@ replaces the viewport through plan 9's `viewportReplaced`.
 The host's first step checks real input on it: the mouse, palette drag and drop, cursors, tooltips, the overlays above
 it (tours, exercises, the floating minimap, the inline editor), and high DPI. It also settles two questions no spike
 answered: whether the host widget must stay alive across tab switches, and whether adding or removing a window's only
-texture widget on a tab switch recreates the native window (P10.20).
+texture widget on a tab switch recreates the native window (P14.20).
 
 ### 2.2 The mirror
 
@@ -201,7 +201,7 @@ One status byte per wire and per port, gathered into a per-instance attribute (a
 ports on the 8,000-element circuit); colours come from a style table in a uniform buffer indexed by status and flags,
 rebuilt on a theme change. The gather reads the core's status arrays through plan 6's interface, at the slots plan 9's
 ports hold, taking the changed slots of each of the runner's publications, which name the ports and wires whose status
-changed (P10.D9).
+changed (P14.D9).
 
 ### 2.5 Ports
 
@@ -212,10 +212,10 @@ plan 9's port painter draws them. Ports are drawn above every element (plan 9's 
 ### 2.6 Elements and sprites
 
 Two quads per element, the selection and then the body, with the rectangle, the transform, the sprite rectangle and a
-selected flag; the renderer draws the selection (P10.D7). Sprites per picture key per zoom level at device size, in
+selected flag; the renderer draws the selection (P14.D7). Sprites per picture key per zoom level at device size, in
 atlas textures with texels 1:1 at quarter turns, from plan 3's presenters and plan 9's sprite key, under plan 9's rule
-for fractional pixel ratios (the rule its sprite probe, P9.13, settles). A zoom step re-renders the visible sprites
-under a per-frame budget, the previous level scaled meanwhile (P10.D5); eviction is least recently used. Every class of
+for fractional pixel ratios (the rule its sprite probe, P12.3, settles). A zoom step re-renders the visible sprites
+under a per-frame budget, the previous level scaled meanwhile (P14.D5); eviction is least recently used. Every class of
 picture key is covered (pictures, bodies drawn in code, displays, ICs, custom appearances), and the atlases' memory is
 measured on the IC-heavy and the 20,000-element circuits.
 
@@ -233,7 +233,7 @@ stacking order, each its selection and then its body; the ports; the labels; the
 
 ### 2.9 Frames and the lifecycle
 
-4× multisampling through `QRhiWidget::setSampleCount` (P10.D4). Frames on mirror changes, coalesced and paced by the
+4× multisampling through `QRhiWidget::setSampleCount` (P14.D4). Frames on mirror changes, coalesced and paced by the
 simulation's display rate. A hidden tab releases its GPU resources and its mirror (a rebuild costs about 30 ms on the
 8,000-element circuit), one renderer per window on the visible tab. Device loss and `releaseResources` rebuild from the
 mirror. A pipeline or shader failure switches that view to the CPU backend, after which a test resizes the window and
@@ -242,17 +242,17 @@ checks that the minimap's view rectangle still follows it.
 ### 2.10 The setting, the probe and the override
 
 A setting with three values, Automatic, Hardware and Software, and an environment override. Automatic, the default
-everywhere (macOS included, P10.D3), means the GPU when a startup probe creates a `QRhi` on the platform's default API
+everywhere (macOS included, P14.D3), means the GPU when a startup probe creates a `QRhi` on the platform's default API
 (Direct3D 11, Metal or OpenGL; Vulkan selectable) whose adapter is not a CPU device, and builds the pipelines; else the
-CPU backend. Until every layer passes its parity renders (P10.12), the setting is not offered, Automatic picks the CPU
+CPU backend. Until every layer passes its parity renders (P14.12), the setting is not offered, Automatic picks the CPU
 backend, and the GPU is reached by the override alone. Crash reports are tagged with the graphics API, the adapter and
 the backend. Where the setting is offered (`master`'s View menu holds the theme and fast mode) is shown to the user
-(P10.25).
+(P14.25).
 
 ### 2.11 Shaders
 
 Background, wire, port, sprite, glyph and solid shaders through `qt_add_shaders`, compiled at build time, with no
-committed `.qsb` (P10.D6).
+committed `.qsb` (P14.D6).
 
 ### 2.12 Build and packaging
 
@@ -281,9 +281,9 @@ the hosted runners' paravirtual device (§1.4). Nothing CI renders may need Meta
 ### 2.14 Budgets and measurement
 
 Measured on real hardware, on Linux and Windows, after the plan: pan, zoom and recolouring every wire under 3 ms of
-CPU; an ordinary drag frame under 6 ms; the first frame of the 8,000-element circuit under 100 ms (P10.17). CPU per
+CPU; an ordinary drag frame under 6 ms; the first frame of the 8,000-element circuit under 100 ms (P14.17). CPU per
 frame on a settled, attached capture, blocking on the presented frame. macOS is not measured (no machine): its default
-rests on the probe, the fallback and the crash tags (P10.D3).
+rests on the probe, the fallback and the crash tags (P14.D3).
 
 ### 2.15 Documentation and the manual pass
 
@@ -317,31 +317,31 @@ values and the fallback. Release notes are written at the release.
 
 | Row | Step | Slice |
 |---|---|---|
-| P10.1 | Build plumbing: the option, the shaders, CI's modules, the dev container, packaging, the documents' lines; the renderer's and the widget's shells in the GPU target (§2.1, §2.11, §2.12) | 1 |
-| P10.2 | The render pass, the pipelines and bindings; the offscreen and Null test harness, failing where CI requires a backend (§2.13) | 1 |
-| P10.3 | The host as the view's viewport, with its real-input check and the two tab-switch questions (§2.1) | 2 |
-| P10.4 | The per-tab lifecycle: one renderer per window on the visible tab; a hidden tab releases its resources (§2.9) | 2 |
-| P10.5 | The startup probe, the setting with its override (Automatic still the CPU), and the fallback (§2.10) | 2 |
-| P10.6 | The mirror: slots, the free list, dirty ranges, the listener's changes, the dirty-marking and from-scratch tests (§2.2) | 3 |
-| P10.7 | Wires: the curve in the shader, the status gather, the style table, selection, the halo, the wire being routed, the long-wire threshold, parity renders (§2.3, §2.4) | 3 |
-| P10.8 | Ports, with parity renders (§2.5) | 4 |
-| P10.9 | Elements: the selection and body quads, sprite atlases per zoom level, the budgeted re-render, eviction, every picture-key class, memory on the IC-heavy and 20,000-element circuits, parity renders (§2.6) | 5 |
-| P10.10 | Labels: shaping, the glyph atlas, right-to-left and CJK, parity renders (§2.7) | 6 |
-| P10.11 | The background shader and the overlays, in the shared draw order, parity renders (§2.8) | 6 |
-| P10.12 | Automatic picks the GPU, every layer passing its parity renders (§2.10) | 7 |
-| P10.13 | Device loss, pipeline and shader failure with the minimap check, the Sentry tags (§2.9, §2.10) | 7 |
-| P10.14 | The GPU target's include rules enforced (§2.1) | 7 |
-| P10.15 | The build documents and the developer guide (§2.15) | 7 |
-| P10.16 | The manual pass (§2.15) | after |
+| P14.1 | Build plumbing: the option, the shaders, CI's modules, the dev container, packaging, the documents' lines; the renderer's and the widget's shells in the GPU target (§2.1, §2.11, §2.12) | 1 |
+| P14.2 | The render pass, the pipelines and bindings; the offscreen and Null test harness, failing where CI requires a backend (§2.13) | 1 |
+| P14.3 | The host as the view's viewport, with its real-input check and the two tab-switch questions (§2.1) | 2 |
+| P14.4 | The per-tab lifecycle: one renderer per window on the visible tab; a hidden tab releases its resources (§2.9) | 2 |
+| P14.5 | The startup probe, the setting with its override (Automatic still the CPU), and the fallback (§2.10) | 2 |
+| P14.6 | The mirror: slots, the free list, dirty ranges, the listener's changes, the dirty-marking and from-scratch tests (§2.2) | 3 |
+| P14.7 | Wires: the curve in the shader, the status gather, the style table, selection, the halo, the wire being routed, the long-wire threshold, parity renders (§2.3, §2.4) | 3 |
+| P14.8 | Ports, with parity renders (§2.5) | 4 |
+| P14.9 | Elements: the selection and body quads, sprite atlases per zoom level, the budgeted re-render, eviction, every picture-key class, memory on the IC-heavy and 20,000-element circuits, parity renders (§2.6) | 5 |
+| P14.10 | Labels: shaping, the glyph atlas, right-to-left and CJK, parity renders (§2.7) | 6 |
+| P14.11 | The background shader and the overlays, in the shared draw order, parity renders (§2.8) | 6 |
+| P14.12 | Automatic picks the GPU, every layer passing its parity renders (§2.10) | 7 |
+| P14.13 | Device loss, pipeline and shader failure with the minimap check, the Sentry tags (§2.9, §2.10) | 7 |
+| P14.14 | The GPU target's include rules enforced (§2.1) | 7 |
+| P14.15 | The build documents and the developer guide (§2.15) | 7 |
+| P14.16 | The manual pass (§2.15) | after |
 
-The budgets, the checks and the open questions of §6 are rows too (P10.17 to P10.25).
+The budgets, the checks and the open questions of §6 are rows too (P14.17 to P14.25).
 
 ## 5. Decisions
 
 Each ends with its basis: measured or tested (a run backs it), read (the code, with nothing run), or a ruling (the
 user's choice between workable options).
 
-- **P10.D1. A `QRhiWidget` as the view's viewport;** `createWindowContainer` rejected. Basis: measured in the spikes
+- **P14.D1. A `QRhiWidget` as the view's viewport;** `createWindowContainer` rejected. Basis: measured in the spikes
   (the `QRhiWidget` cost 1.6 to 2.8 ms per frame of panning beside scroll bars, and the overlays above it and drag and
   drop worked; a window container broke both; an OpenGL widget as the old view's viewport kept the CPU stroking and was
   slower than raster, 1,289 ms of CPU against 358 with every wire recoloured); the user's ruling of 2026-10-04. Qt
@@ -353,57 +353,57 @@ user's choice between workable options).
   fallback is needed either way; the spike's `DrawTriangles` node drew one zig-zag strip for a cause never found; and
   Qt Quick and QML would be new runtime libraries in every package, where `QRhi` and `QRhiWidget` are in Qt Gui and Qt
   Widgets. The user's ruling of 2026-10-28 ("lets keep it").
-- **P10.D2. The GPU preferred, behind an Automatic setting** (Automatic, Hardware, Software), Automatic the default
+- **P14.D2. The GPU preferred, behind an Automatic setting** (Automatic, Hardware, Software), Automatic the default
   everywhere. Basis: measured on one Linux machine with a virtual GPU (§1.1: 69.5% of 5.96 billion instructions in
   stroking polylines; a full rebuild of the dense window 400 to 1,900 ms on the raster engine; a GPU scene graph
   holding the whole scene 1.0 ms of CPU per frame, 1.2 ms with everything recoloured); the user's ruling of
   2026-10-03/04, the GPU chosen on 2026-10-03.
-- **P10.D3. macOS gets the GPU default without a speed measurement.** **Unverified for speed:** no Mac was measured.
+- **P14.D3. macOS gets the GPU default without a speed measurement.** **Unverified for speed:** no Mac was measured.
   The output is checked on the hosted runners' paravirtual Metal device (run 39637751948), so the parity renders run on
   Metal; the startup probe and the CPU fallback cover a failure, and crash reports carry the API, the adapter and the
   backend. Basis: measured for output; the user's ruling of 2026-10-03/04, made knowing the speed was unmeasured.
-- **P10.D4. Wires with 4× multisampling on the GPU;** the CPU backend keeps `master`'s adaptive antialiasing (plan 9).
+- **P14.D4. Wires with 4× multisampling on the GPU;** the CPU backend keeps `master`'s adaptive antialiasing (plan 9).
   Basis: measured on the synthetic Qt Quick prototype (§1.1: 4.4% of a core against 25%, and sixteen times the wire
   geometry at no measurable cost); the user's acceptance of 2026-10-03/04.
-- **P10.D5. Far zoom-out through sprites per zoom level,** a zoom step re-rendering the visible sprites under a
+- **P14.D5. Far zoom-out through sprites per zoom level,** a zoom step re-rendering the visible sprites under a
   per-frame budget, the previous level scaled meanwhile, with eviction; the atlas churn is measured with the plan.
   Basis: the user's ruling of 2026-10-03/04.
-- **P10.D6. Shaders through `qt_add_shaders`, no committed `.qsb`:** compiled at build time, so Qt's shader tools are
+- **P14.D6. Shaders through `qt_add_shaders`, no committed `.qsb`:** compiled at build time, so Qt's shader tools are
   needed only to build and no binary shader enters the repository. Basis: the user's ruling of 2026-10-03/04.
-- **P10.D7. The renderer draws the selection;** a picture's key leaves it out, so one sprite serves a selected and an
+- **P14.D7. The renderer draws the selection;** a picture's key leaves it out, so one sprite serves a selected and an
   unselected element. Basis: tested on the branch (every body state by orientation by theme: one key per drawing and
   one drawing per key); the user's ruling of 2026-10-03/04.
-- **P10.D8. Qt 6.8 for the whole project,** raised by its own plan before this one (`QRhiWidget` needs 6.7);
+- **P14.D8. Qt 6.8 for the whole project,** raised by its own plan before this one (`QRhiWidget` needs 6.7);
   users of distributions with an older Qt install it with the documented aqt recipe. Basis: read (Qt 6.8 or later
   ships in Debian 13, Ubuntu 25.04 and later, Fedora, Alpine and Arch; Ubuntu 22.04 and 24.04 and Debian 12 ship
   6.4.2 or older; no maintained distribution ships 6.7, whose support Qt ended in March 2025); the user's rulings of
   2026-10-14 (one floor for the whole project rather than for GPU builds only) and 2026-10-21 (6.8, not 6.7).
-- **P10.D9. The renderers read the core's status arrays through an interface plan 6 defines,** at the slots plan 9's
+- **P14.D9. The renderers read the core's status arrays through an interface plan 6 defines,** at the slots plan 9's
   ports hold, taking the changed slots the runner publishes. Basis: the user's agreement of 2026-10-20 for the
   interface; read for the rest (plan 6's core and runner and plan 9's ports land before this plan starts, since the
   plans run one at a time, in their order, by the user's ruling of 2026-10-21).
 
 ## 6. Claims to check and open questions
 
-- **The budgets** (P10.17), measured on real hardware on Linux and Windows: pan, zoom and recolouring every wire under 3
+- **The budgets** (P14.17), measured on real hardware on Linux and Windows: pan, zoom and recolouring every wire under 3
   ms of CPU, an ordinary drag frame under 6 ms, the 8,000-element circuit's first frame under 100 ms.
-- **The macOS speed** (P10.18): unmeasured, with no machine; the output is checked on CI's Metal device.
-- **Whether plan 9's listener is enough for the mirror** (P10.19): stable slots and dirty ranges from its events.
-  Plan 9's P9.29 settles it against this plan's mirror (§2.2) before plan 9's listener is final, and the model-cost
+- **The macOS speed** (P14.18): unmeasured, with no machine; the output is checked on CI's Metal device.
+- **Whether plan 9's listener is enough for the mirror** (P14.19): stable slots and dirty ranges from its events.
+  Plan 9's P10.17 settles it against this plan's mirror (§2.2) before plan 9's listener is final, and the model-cost
   round's MC.11 again for an optimisation that changes the listener's events, both before this plan starts; the
-  mirror's coverage test (P10.6) confirms the answer.
-- **The host across tab switches** (P10.20): whether the host widget must stay alive across tab switches, and whether
+  mirror's coverage test (P14.6) confirms the answer.
+- **The host across tab switches** (P14.20): whether the host widget must stay alive across tab switches, and whether
   adding or removing a window's only texture widget recreates the native window; the first step settles both.
-- **The long-wire threshold** (P10.21): the length above which a wire takes the 129-sample strip, set from the parity
+- **The long-wire threshold** (P14.21): the length above which a wire takes the 129-sample strip, set from the parity
   renders.
-- **What fast mode does on the GPU** (P10.22): on `master` it turns off antialiasing, text antialiasing and smooth
+- **What fast mode does on the GPU** (P14.22): on `master` it turns off antialiasing, text antialiasing and smooth
   pixmap scaling; on the GPU, whether it turns multisampling off or does nothing, decided once the budgets show what a
   frame costs.
-- **The atlases' memory and churn** (P10.23): on the IC-heavy and 20,000-element circuits, and zooming over many custom
+- **The atlases' memory and churn** (P14.23): on the IC-heavy and 20,000-element circuits, and zooming over many custom
   bodies.
-- **The GPU path on real drivers** (P10.24): a manual pass on Linux, Windows and a Mac where one is at hand, beside the
+- **The GPU path on real drivers** (P14.24): a manual pass on Linux, Windows and a Mac where one is at hand, beside the
   parity renders on llvmpipe and Metal.
-- **What the user sees new** (P10.25): wires multisampled at every zoom, the setting and where it is offered, shown to
+- **What the user sees new** (P14.25): wires multisampled at every zoom, the setting and where it is offered, shown to
   the user before Automatic picks the GPU.
 
 ## 7. Risks
@@ -437,5 +437,5 @@ and the floor as the branch raised it. A hash is its branch's, kept read-only.
 | The Qt Quick canvas's two caches (56.9% to 31.5% of a core) | `qtquick-rewrite`: `6e688df50` |
 | The Qt Quick canvas's blind 16 ms repaint poll removed | `qtquick-rewrite`: `ba187e9d4` |
 | The Qt floor raised to 6.7 on the branch, its documents and CI, which the 6.8 floor's plan follows | `gpu-canvas`: `c4b545131` |
-| The Qt Quick item hosted whole, its renderer cost against the `QRhiWidget` renderer's wires alone (P10.D1) | `gpu-canvas`: `33502fe25`, `.claude/DESIGN_frames.md` ('Hosting' and 'R2') |
+| The Qt Quick item hosted whole, its renderer cost against the `QRhiWidget` renderer's wires alone (P14.D1) | `gpu-canvas`: `33502fe25`, `.claude/DESIGN_frames.md` ('Hosting' and 'R2') |
 | Metal on the hosted macOS runners | GitHub Actions run 39637751948 |
