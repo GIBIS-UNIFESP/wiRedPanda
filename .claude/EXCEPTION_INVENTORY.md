@@ -353,3 +353,22 @@ It does not cover a command the body pushes, directly or through the scene: that
 | `App/UI/WorkspaceManager.cpp:440` | `WorkspaceManager::saveFile()` | Stays |
 | `App/UI/WorkspaceManager.cpp:483` | `WorkspaceManager::saveFileAs()` | Stays |
 | `App/UI/WorkspaceManager.cpp:527` | `WorkspaceManager::reloadFile()` | Stays |
+
+## Undo macros
+
+Every `beginMacro()` on the undo stack, its end and what it pushes. A throw from a push that reaches
+`Scene::pushCommand()` through `Scene::receiveCommand()` is caught there by `guardedSlot()`, so the macro's end still runs;
+`MCP/Server/Handlers/ElementHandler.cpp` pushes with `pushCommand()` directly and closes its macro in a scope guard. The
+calls that are not pushes were checked directly: none of them has a throw site in this inventory. Lines at the tip.
+
+| Site | Macro | Pushes inside (through `receiveCommand()` unless noted) | Open after a throw? |
+|---|---|---|---|
+| `App/Scene/ClipboardManager.cpp:182` to `:194` | `Paste` | `RegisterBlobCommand` per blob; `AddItemsCommand` from `addItems()` | No |
+| `App/Scene/ICRegistry.cpp:320` to `:324` | `Add embedded IC` | `RegisterBlobCommand`, `AddItemsCommand` | No |
+| `App/Scene/PropertyShortcutHandler.cpp:44` to `:125` | `Cycle element properties` (port sizes, clock, buzzer, colour) | `ChangePortSizeCommand`; `UpdateCommand` from `applyWithUndo()` | No |
+| `App/Scene/PropertyShortcutHandler.cpp:145` to `:202` | `Cycle element properties` (port sizes, colour) | `ChangePortSizeCommand`; `UpdateCommand` from `applyWithUndo()` | No |
+| `App/Scene/PropertyShortcutHandler.cpp:221` to `:242` | `Morph elements` | `MorphCommand` | No |
+| `App/Scene/PropertyShortcutHandler.cpp:251` to `:269` | `Morph elements` | `MorphCommand` | No |
+| `App/Scene/Workspace.cpp:946` to `:953` | `Remove embedded IC` | `DeleteItemsCommand`, `RemoveBlobCommand` | No |
+| `App/UI/ElementEditor.cpp:745` to `:752` | `Change wireless mode` | `SetPropertyCommand` from `setProperty()`; `DeleteItemsCommand` | No |
+| `MCP/Server/Handlers/ElementHandler.cpp:620` to `:625` | `Change wireless mode` | `UpdateCommand`, `DeleteItemsCommand` through `pushCommand()` | No: a scope guard ends the macro |
