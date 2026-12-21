@@ -6,7 +6,7 @@ No disposition record exists for this review, so the remaining findings are open
 
 ## Summary
 
-- 33 of 51 findings are open. Removed: 18 fixed on the stack (DESCRIPTOR-1, EDIT-2, DESCRIPTOR-3, BUILD-3, DESCRIPTOR-4, PARAMS-2, PLAIN-1, PLAN-4, TESTS-1, TESTS-6, BUILD-1, GOLDENS-1, HIST-02, PLAN-1, GOLDENS-2, HIST-05, HIST-08, TESTS-7).
+- 29 of 51 findings are open. Removed: 22 fixed on the stack (DESCRIPTOR-1, EDIT-2, DESCRIPTOR-3, BUILD-3, DESCRIPTOR-4, PARAMS-2, PLAIN-1, PLAN-4, TESTS-1, TESTS-6, BUILD-1, GOLDENS-1, HIST-02, PLAN-1, GOLDENS-2, HIST-05, HIST-08, TESTS-7, BUILD-4, PLAN-7, GOLDENS-5, TESTS-5).
 
 ## Open findings
 
@@ -96,20 +96,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** 02c:MCP/Server/Handlers/ElementHandler.cpp already did everything the notes announce. It refused a colour not among the five kColors (:68), a frequency through acceptsFrequency (:79, the buzzer's rule isfinite && > 0, the clock's own), a delay outside [-1, 1] (:88), a volume outside [0, 1] (:124), a wireless mode outside 0..2 (:155) and a duplicate Tx label through refusal() (:161-166). refusal() ran before any setter ("Every value is checked before any is set", :484), and the request was one UpdateCommand from a snapshot taken first (:497, :643), rotation and appearance included. The 02c schema already bounded the commands' volume to [0, 1] (1666-1667, 1868-1869). The 02c..03 schema diff only removes the Element object's frequency minimum and delay bounds, drops "audio", adds wireless_mode, adds the commands' colour enum and removes frequency's exclusiveMinimum. P3.19a-c's own rows describe moving the checks into keyed properties and apply(), not new client-visible refusals. So "Before, the volume was not bounded and the frequency had a minimum of 0 instead of its rule" (RELEASE_NOTES.md:180-181) and the all-or-nothing/one-step item (:184-185) describe no client-visible change. The plan 3 section is the same at 05-semantics.
 - **Corrected fix:** State the real schema changes: the commands' colour enum, frequency's exclusiveMinimum dropped (the element's rule decides, as before), and wireless_mode in list_elements' Element. Drop the "Before, ..." sentence and the one-step/all-or-nothing item, or mark them as unchanged behaviour.
 
-### BUILD-4 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `CLAUDE.md:263`, commit `704104c33`
-- **Quote:** // Immediate combinational logic with 4-state Status (And::updateLogic)
-- **Problem:** The project guide's 'Code Evidence' block still cites `And::updateLogic`. 704104c33 removed the And class: the gate's logic is now `KernelLogicDetail::andGate()` in App/Simulation/KernelLogic.cpp, which calls `element.simUpdateInputsAllowUnknown()` and `element.setOutputValue(...)`. The branch edited the clock lines of the same block (3d657d8a0: `ClockTiming::update`, `halfPeriodOf(element)`) but left the AND lines describing code that no longer exists.
-- **Evidence:** 03:CLAUDE.md:263 as quoted.
-  `git show 03:App/Simulation/KernelLogic.cpp` lines 18-24 hold `void andGate(Element &element) { if (!element.simUpdateInputsAllowUnknown()) return; element.setOutputValue(StatusOps::statusAndAll(element.simInputs())); }`.
-  `git grep 'And::updateLogic' 03 -- App` finds nothing.
-  `git log -S 'void andGate' 02c..03` → 704104c33.
-- **At the tip:** 05-semantics:CLAUDE.md:263 is unchanged.
-- **Fix:** Cite `KernelLogic.cpp`'s `andGate()` and quote its body: `element.simUpdateInputsAllowUnknown()` and `element.setOutputValue(...)`.
-- **Verifier:** 03:CLAUDE.md:263 reads `// Immediate combinational logic with 4-state Status (And::updateLogic)`, followed by bare `simUpdateInputsAllowUnknown()` and `setOutputValue(...)` calls. `git grep 'And::updateLogic\|class And\b' 03 -- App` finds nothing; at 02c the code was App/Element/GraphicElements/And.cpp:50. At 03 the logic is `KernelLogicDetail::andGate(Element &element)` in App/Simulation/KernelLogic.cpp, at about lines 18-24, and it calls `element.simUpdateInputsAllowUnknown()` and `element.setOutputValue(StatusOps::statusAndAll(element.simInputs()))`. The branch did edit this block: `git diff 02c 03 -- CLAUDE.md` adds the `ClockTiming::update` and `halfPeriodOf(element)` lines, through 3d657d8a0. The AND lines were left as they were. 05-semantics:CLAUDE.md:263 is unchanged.
-- **Corrected fix:** Cite `KernelLogicDetail::andGate` (App/Simulation/KernelLogic.cpp) and quote its body with the `element.` receivers. Do it in the commit that deleted And's class (704104c33), or in 3d657d8a0 next to the clock edit.
-
 ### BUILD-5 (confirmed; low; test; at the tip: live)
 
 - **Where:** `Tests/Unit/Factory/TestElementFactory.cpp:447`, commit `704104c33`
@@ -172,17 +158,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Pin the Node case in both themes (add(ElementType::Node, nodeStates(), true), which adds Node_dark.png and a 'T Node_dark' block). Alternatively, add a presenter test that draws a Tx node in Dark and checks the indicator's pixel colour against the Dark theme's connection colours. Break it once by having the overlay read ThemeAttributes of the Light theme.
 - **Verifier:** TestElementBodySnapshot.cpp:387 at 03 reads `add(ElementType::Node, nodeStates());`. themed defaults to false, and only the six memory types pass true (lines 380-383), so themesOf() pins Node in Light only. drawBody() calls element->paint(), which reaches NodePresenter::paintOverlay (PicturePresenters.cpp:328-353 at 03). paintOverlay picks `context.theme.m_connection*`, and those colours differ between the themes: Light (140,140,140), darkGreen, green; Dark (160,160,160), (65,150,130), (115,255,220) (ThemeManager.cpp:159-161 and 204-206). 4ec68fc80 and the P3.13d row name 'the colours come from the theme drawn in' as a deliberate difference. None of the fifteen mutations listed there makes the indicator read another theme. I searched every test at 03 that uses Theme::Dark for WirelessMode or ElementType::Node and found: TestElementBodySnapshot (Node not themed); TestMainWindowGui (testThemeSwitching has no node, and the node in testChangeDelay is not drawn); TestScene (its wireless tests set no theme). TestElementPainter's theme tests draw only a DFlipFlop. So nothing checks the new behaviour. At 05-semantics line 438 is still `add(ElementType::Node, nodeStates());`, and the only later change to the harness is b78c7ee63.
 - **Corrected fix:** Pin Node in both themes: `add(ElementType::Node, nodeStates(), true)`. This regenerates Node_dark.png and adds the 'T Node_dark' block, and the commit names that cause. Break it once: make NodePresenter::paintOverlay take its colours from attributes of Theme::Light (or from ThemeManager's current theme) and show that it fails. Alternatively, extend TestElementPainter::testAnElementIsDrawnWhollyInTheThemeHanded with a Tx node carrying Active, drawn in each theme while the other is current.
-
-### GOLDENS-5 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `Tests/Fuzz/README.md:21`, commit `4b04c3809`
-- **Quote:** | `fuzz_old_format`  | `FuzzOldFormat.cpp`   | The pre-4.1 flat binary path (`Element::loadOldFormat`) and its per-version / per-element-type branches. |
-- **Problem:** The rename edited this row from `GraphicElement::loadOldFormat` to `Element::loadOldFormat`, but no such member exists. The function is `ElementSerializer::loadOldFormat`, and it was `GraphicElementSerializer::loadOldFormat` at 02c. The rename carried a wrong owner forward instead of naming the real one.
-- **Evidence:** `git grep -n loadOldFormat 03-element-types -- App` gives only ElementSerializer.cpp:245/367 and ElementSerializer.h:75 (`static void loadOldFormat(Element &element, ...)` in class ElementSerializer). At 02c: GraphicElementSerializer.cpp:240 `void GraphicElementSerializer::loadOldFormat(...)`. `git diff 02c-exception-boundaries 03-element-types -- Tests/Fuzz/README.md` shows the line rewritten to `Element::loadOldFormat`.
-- **At the tip:** 05-semantics:Tests/Fuzz/README.md:21 still reads `Element::loadOldFormat`.
-- **Fix:** Name `ElementSerializer::loadOldFormat` in the row, in 4b04c3809, where the line was rewritten.
-- **Verifier:** `git show 4b04c3809 -- Tests/Fuzz/README.md` rewrites row 21 from `GraphicElement::loadOldFormat` to `Element::loadOldFormat`. `git grep -n loadOldFormat 03-element-types -- App MCP` finds only ElementSerializer.cpp:245/367 and ElementSerializer.h:75 (`static void loadOldFormat(Element &element, ...)` in class ElementSerializer). No Element member has that name. The wrong owner was already wrong at 02c: the function was GraphicElementSerializer::loadOldFormat (GraphicElementSerializer.cpp:240), not a GraphicElement member. The rename touched the line and carried the error forward instead of naming the real owner. At 05-semantics, README.md:21 still reads `Element::loadOldFormat` and the function is still ElementSerializer::loadOldFormat. Aside: the same rename left ElementSerializer.h:5 reading 'reads/writes a Element'.
-- **Corrected fix:** In 4b04c3809, where the row was rewritten, name `ElementSerializer::loadOldFormat`, then restack the later branches.
 
 ### HIST-04 (confirmed; low; build-ci; at the tip: live)
 
@@ -348,17 +323,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** Ledger line 233 at 03 reads: "The four debug-only failures (TestElementPresenters, TestICUnit, TestCommands, TestScene) are left as found: none touches a parameter, and none was checked against the commit before." The P3.23h done row explains them in prose only (two NaN tests a debug Qt's QTransform sanitizes, and two linear-growth timings past the 300 s watchdog). PLAN_rules.md:69 at 03 says "Nothing in prose only. An open item, a user choice or an unchecked claim written anywhere gets a ledger row". `git grep -i 'sanitizes|debug build only|debug-only|four debug' 05-semantics -- '.claude/*.md'` finds only these two lines in LEDGER_03, so no later ledger gives the failures a row.
 - **Corrected fix:** Add a row (a P3.23h sub-row or P3.30) for the four debug-only failures. Run each in a debug build at 04ce6db9d~1 and on 02c to show whether plan 3 introduced it, then record the cause or the fix.
 
-### PLAN-7 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `CLAUDE.md:263`, commit `704104c33`
-- **Quote:** // Immediate combinational logic with 4-state Status (And::updateLogic)
-- **Problem:** CLAUDE.md's "Code Evidence" still names And::updateLogic and quotes `setOutputValue(StatusOps::statusAndAll(simInputs()))`. P3.23b deleted the And class: the AND logic is now `andGate(Element &)` in App/Simulation/KernelLogic.cpp, calling `element.setOutputValue(...)`. Plan 3 updated the clock snippet in the same block (3d657d8a0, `ClockTiming::update`) but left this one stale.
-- **Evidence:** `git grep -n 'And::updateLogic' 03-element-types -- App` finds nothing. 03-element-types:App/Simulation/KernelLogic.cpp:18-24 has `void andGate(Element &element)` and `element.setOutputValue(StatusOps::statusAndAll(element.simInputs()));`. App/Element/GraphicElements/And.cpp holds only the descriptor. `git diff 02c-exception-boundaries 03-element-types -- CLAUDE.md` rewrites the clock snippet's comment and code and leaves the And line.
-- **At the tip:** 05-semantics:CLAUDE.md:263 still reads "(And::updateLogic)".
-- **Fix:** Name the current site, `andGate()` in KernelLogic.cpp, and quote its code with the `element.` receiver, in the same change that made the gates plain elements (704104c33).
-- **Verifier:** 03:CLAUDE.md:263 reads `// Immediate combinational logic with 4-state Status (And::updateLogic)`, and :267 quotes `setOutputValue(StatusOps::statusAndAll(simInputs()));`. `git grep 'And::updateLogic' 03 -- App` finds nothing. 03:App/Simulation/KernelLogic.cpp has `void andGate(Element &element)` calling `element.setOutputValue(StatusOps::statusAndAll(element.simInputs()));`. The And class went in 704104c33 ("the gates, the constants and the line are plain elements"). Plan 3 edited CLAUDE.md in 3d657d8a0 for the clock snippet and left this one. 05-semantics:CLAUDE.md:263 is unchanged; 03..05 touches only the sequential-element lines.
-- **Corrected fix:** Name andGate() in App/Simulation/KernelLogic.cpp and quote it with the element. receivers (`element.simUpdateInputsAllowUnknown()`, `element.setOutputValue(StatusOps::statusAndAll(element.simInputs()))`), in 704104c33.
-
 ### PLAN-8 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `Tests/Unit/Factory/TestElementFactory.cpp:447`, commit `704104c33`
@@ -455,16 +419,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Evidence:** At 03, App/ has no AudioOutputElement. Ledger P3.23e3 (4b66eea00): "Buzzer, AudioBox and `AudioOutputElement` … The three classes gone." git grep at 05-semantics still finds the comment at TestScene.h:150 and the slot name at TestScene.h:152 and TestScene.cpp:2791.
 - **Fix:** Say "every audio output type (Buzzer and AudioBox)" and "AudioService's per-document mute", and rename the slot to something like testMuteSilencesEveryAudioOutput in the header, the source and any caller.
 - **Verifier:** TestScene.h:150 at 03 reads exactly "Scene::mute() must silence every AudioOutputElement subclass (Buzzer and AudioBox),". The slot testMuteSilencesAllAudioOutputElements is at TestScene.h:152 and TestScene.cpp:2791. 4b66eea00 removed AudioOutputElement (git log -S 'class AudioOutputElement'). The test builds plain Elements and checks AudioService::playback()->muted. Scene::mute still exists (Scene.cpp:1165), so only the class name is stale. All three locations are unchanged at 05-semantics. Renaming the slot is optional; the stale class name in the comment is the defect.
-
-### TESTS-5 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `Tests/Unit/Scene/TestSceneUndoredo.cpp:1441`, commit `04ce6db9d`
-- **Quote:** // Set to Tx mode (hides output port) — connection not deleted by setWirelessMode
-- **Problem:** These comments say setWirelessMode hides the port. That method is gone: the mode is ParamId::Wireless, set through WirelessNode::setMode or a SetPropertyCommand, and the node's port follows from parameterChanged(). TestElementEditor.cpp:1033 makes the same claim ("setWirelessMode() hides the port but doesn't delete the connection itself; wirelessModeChanged()'s …").
-- **Evidence:** At 03, App/ defines no setWirelessMode; the only remaining mention is a comment at App/UI/ElementEditor.cpp:673. Commit 04ce6db9d removed the Node accessor. git grep at 05-semantics finds TestSceneUndoredo.cpp:1443 (moved from 1441) and TestElementEditor.cpp:1033.
-- **Fix:** Name WirelessNode::setMode (or setting ParamId::Wireless) as what hides the port in both comments.
-- **Verifier:** TestSceneUndoredo.cpp:1441 at 03 reads "Set to Tx mode (hides output port) — connection not deleted by setWirelessMode", and the next line calls WirelessNode::setMode(*nodeElm, WirelessMode::Tx). TestElementEditor.cpp:1033 reads "setWirelessMode() hides the port but doesn't delete the connection itself". No setWirelessMode definition remains in App/; App/UI/ElementEditor.cpp:673 carries the same stale name in a comment, which should be fixed too. At 05-semantics the comments are at TestSceneUndoredo.cpp:1443 and TestElementEditor.cpp:1033.
-- **Corrected fix:** Name WirelessNode::setMode (ParamId::Wireless) in both test comments, and in App/UI/ElementEditor.cpp:673's comment.
 
 ### HIST-03 (partly; medium; bug; at the tip: live)
 
