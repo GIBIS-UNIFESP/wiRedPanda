@@ -2,7 +2,6 @@
 
 ## Findings
 
-20. **Release-notes behaviour list.** Blocked on your approval (EB.23).
 
 ## Open items
 
