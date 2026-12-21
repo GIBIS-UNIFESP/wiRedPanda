@@ -329,3 +329,44 @@ What this adds to the options:
   against 8.26 GB today. Not built or measured.
 - **The 11.4 MB not attributed** needs a different probe. The candidates are the per-element and per-wire parent-child
   lists and the nested ICs' internal containers.
+
+## Sharing the internals across copies
+
+Question: can N copies of one IC share one expanded structure, so that N copies cost about one copy (83 MB) plus a small
+per-copy part?
+
+Measured facts that decide it:
+
+- **Internals are not changed by anything outside the simulator.** Within `App/`, the internal elements are read by the
+  simulator, the code generators, `IC.cpp` (destruction, save and restore of simulation state) and `ICLoader` (load only).
+  No editor, preview or MCP path writes to them. The only per-instance change is simulation state.
+- **The simulation state of one simulated copy is 9,991 statuses, 40 KB** (`saveSimState()` of a CPU copy after three
+  simulated updates).
+- **The simulation adds 1.81 MB per simulated copy** (heap after start minus heap after load). Most of it is the per-element
+  simulation vectors (about 180 B each, 6,504 elements), not the values.
+- **Simulation vectors are not allocated on load.** An unsimulated copy costs what the load costs.
+- `ICDefinition` already shares the parsed bytes by path and content, so the natural key for a shared expansion exists.
+
+Design:
+
+1. **One expanded structure per definition, shared by every copy** of that file (and by nested uses of it). This is the
+   83 MB, paid once. An unsimulated copy then costs its `IC` object, about 1.2 KB.
+2. **Per-copy simulation state, kept outside the shared elements.** Two ways to get there:
+   - *Swap:* before an IC's internal update, restore that copy's state into the shared elements; after it, save it back.
+     The seam exists: `saveSimState()` and `restoreSimState()` already serialize the whole subtree, which BeWavedDolphin
+     relies on to leave a circuit as it found it. Cost: one save and one restore per element per tick, about the same as
+     the element updates themselves. Lowest churn.
+   - *Frame:* the kernels read and write a per-copy state array indexed by element, not the element's own vectors. Best
+     CPU. Touches every element type's kernel, so it is the larger change.
+3. **Per-copy state with flat arrays** brings a simulated copy to the 40 KB of values, not 1.8 MB.
+
+Estimates, not built:
+
+| Copies | Today, simulated | Shared structure, swap (1.8 MB per copy) | Shared, flat state (40 KB per copy) |
+|---|---|---|---|
+| 1 | 85 MB | 85 MB | 83 MB |
+| 100 | 8.26 GB | about 265 MB | about 87 MB |
+
+Checks before building: confirm that everything the simulation changes per copy is inside `saveSimState()` (the clock's
+timing, the audio box's playback, and the port status used for validity), and that no code path writes to an instance's
+internal elements outside the simulator.
