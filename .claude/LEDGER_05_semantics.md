@@ -357,7 +357,7 @@ One row per ledger item, in ledger order. Verdicts: **confirmed** (the claim rep
 - 2026-11-03: P5.42a done: the reset-edge mutants and the gating mutant fail the counter tests; mutants reverted, classes
   pass again (12, 8).
 - 2026-11-03: P5.30 flip-flops done in `f2cee1f5b` (the kernel rule, its unit test and the sequential expectation) and
-  `819c68eb1` (17 trace goldens, memory elements only). The first attempt substituted the current input, which the D kernel
+  `819c68eb1` (16 trace goldens, memory elements only). The first attempt substituted the current input, which the D kernel
   never reads; the test caught it, and the fix makes the sampled history Unknown. The full suite is 242 of 242 at
   `bf1fd93eb7`. Generate mode: 91 of 92, `StackMemoryInterface` fails (P5.30b).
 - 2026-11-03: P5.30b investigated end to end (plan §3.3): the cause is loop timing, not ruling 3. Pass 2 (V1 to V8), pass 3
