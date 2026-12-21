@@ -62,23 +62,6 @@ No disposition record exists for this review, so the remaining findings are open
 
   A lighter fix is ICPreviewCache::forget(definition), called from ICRegistry::reloadFile; that alone still reads the disk on hover. Either way, correct ICPreviewCache.h:24 and plan §2.3. Add probes: a nested change after a hover renders again; a nested file that returns after a null preview, once the outer instance reloads, renders a non-null preview.
 
-### HIST-7 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `App/Scene/ICRegistry.cpp:125`, commit `81636b9ba`
-- **Quote:** fix(ic): a document keeps a copy of each file-backed IC's definition, with the hash of its file
-
-  On open, the copy stands for the file while the file is unchanged or gone; a file changed since the save loads over it as a reload, so the undo of that reload returns to the copy. The goldens of documents holding file-backed ICs gain the copies.
-- **Problem:** 81636b9ba's message omits most of its diff:
-  - The new `fileCopies` metadata entry, a format extension (Serialization.cpp:858 `metadata["fileCopies"] = copyBytes;`).
-  - The move of the reload body out of ICRegistry::onFileChanged into a new ICRegistry::reloadFile.
-  - The rewrite of TestDanglingPointer::bug7 to check reloadFile instead of onFileChanged.
-  - The removal of the two reopen QEXPECT_FAIL marks (D6).
-  Separately, code commits 6d41176f7 and 2b1a19761 edit the ledger, setting their own rows P4.2 and P4.3 to `done` with mutation notes, without saying so. The record commits eb82a9827 and 256c90078 that follow are titled as if they did that.
-- **Evidence:** `git show 81636b9ba -- Tests/Unit/Simulation/TestDanglingPointer.cpp` shows `+QVERIFY2(onChanged.contains("reloadFile(")`. `git show 81636b9ba -- App/Scene/ICRegistry.cpp` shows `+void ICRegistry::reloadFile(const QString &filePath)`. The 81636b9ba Tests diff removes two `QEXPECT_FAIL("", "a reopened document brings the file's new definition back", Continue);`. `git show 6d41176f7 -- .claude/LEDGER_04_ics_and_format.md` shows `-| P4.2 | ... | todo |` and `+| P4.2 | ... | done |`; 2b1a19761 does the same for P4.3.
-- **At the tip:** The commit history is unchanged at 05-semantics.
-- **Fix:** Name the `fileCopies` entry, the reloadFile extraction, the TestDanglingPointer change and the removed marks in 81636b9ba's message. Move the P4.2 and P4.3 row edits from the code commits into their record commits, or name them in the code commits' messages.
-- **Verifier:** 81636b9ba's message is three sentences. Its diff adds the `fileCopies` metadata entry (Serialization.cpp: `if (metadata.contains("fileCopies"))` and `metadata["fileCopies"] = copyBytes;`). It extracts `void ICRegistry::reloadFile(const QString &filePath)` and adds `reloadChangedFileCopies`. It rewrites TestDanglingPointer to check `onChanged.contains("reloadFile(")`, a hunk moved here by F-03. It removes two `QEXPECT_FAIL("", "a reopened document brings the file's new definition back", Continue);`. The message names none of these. Separately, 6d41176f7 and 2b1a19761 each change the ledger (P4.2 and P4.3 `todo`->`done`, with mutation notes); their messages do not say so, and their record commits eb82a9827 and 256c90078 only add the hash. The ledger records the F-03 hunk move but not the message gap.
-
 ### PLAN-11 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `.claude/PLAN_04_ics_and_format.md:179`
