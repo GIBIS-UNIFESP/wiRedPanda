@@ -395,3 +395,8 @@ void IC::retranslate()
         setToolTip(QString());
     }
 }
+
+void IC::setLoadedBlob(const QByteArray &blob)
+{
+    m_loadedBlobSnapshot = blob;
+}

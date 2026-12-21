@@ -70,6 +70,9 @@ public:
     /// Loads the IC from in-memory blob bytes (full .panda file format).
     void loadFromBlob(const QByteArray &blob, const QString &contextDir);
 
+    /// Records \a blob as the bytes the definition holds, for a rollback that restored it without loading them.
+    void setLoadedBlob(const QByteArray &blob);
+
     void loadFromDrop(const QString &fileName, const QString &contextDir) override;
 
     const QString &file() const { return m_file; }

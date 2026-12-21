@@ -864,7 +864,7 @@ void WorkSpace::onChildICBlobSaved(int icElementId, const QByteArray &blob)
             updated.append(target);
         }
     } catch (...) {
-        ICRegistry::rollbackElements(updated, oldData, &m_scene);
+        ICRegistry::rollbackCaptured(updated, oldData, &m_scene, oldBlob);
         m_scene.icRegistry()->setBlob(targetBlobName, oldBlob);
         throw;
     }

@@ -589,3 +589,12 @@ QByteArray ICRegistry::captureSnapshot(const QList<GraphicElement *> &targets)
     }
     return data;
 }
+
+void ICRegistry::rollbackCaptured(const QList<GraphicElement *> &elements, const QByteArray &snapshot, Scene *scene,
+                                  const QByteArray &blob)
+{
+    rollbackElements(elements, snapshot, scene);
+    for (auto *elm : elements) {
+        static_cast<IC *>(elm)->setLoadedBlob(blob);
+    }
+}

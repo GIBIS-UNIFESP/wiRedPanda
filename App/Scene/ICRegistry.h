@@ -109,6 +109,10 @@ public:
     static void rollbackElements(const QList<GraphicElement *> &elements, const QByteArray &snapshot,
                                  Scene *scene);
 
+    /// Restores \a elements as rollbackElements() does, then records \a blob as the bytes each restored IC holds.
+    static void rollbackCaptured(const QList<GraphicElement *> &elements, const QByteArray &snapshot, Scene *scene,
+                                 const QByteArray &blob);
+
 signals:
     /// Emitted when an IC definition file changes on disk and its cached definition is invalidated.
     void definitionChanged(const QString &filePath);
