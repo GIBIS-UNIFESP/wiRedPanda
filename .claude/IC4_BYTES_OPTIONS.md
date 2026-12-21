@@ -305,7 +305,7 @@ each, kept alive), then add the terms that the loaded copy has and standalone el
 | `Mux` | 1,109 | 8,138 B | 9.0 MB | 11% |
 | `DFlipFlop` | 792 | 10,458 B | 8.3 MB | 10% |
 | `And` | 874 | 6,751 B | 5.9 MB | 7% |
-| Other gates and I/O types | 1,209 | 4,400 to 6,762 B | 2.5 MB | 3% |
+| Other gates and I/O types (`Not`, `Or`, `Nor`, `Xor`, `InputVcc`, `InputGnd`) | 419 | 4,400 to 6,762 B | 2.5 MB | 3% |
 | Element ports beyond the type's default count | 1,516 | 1,094 B | 1.7 MB | 2% |
 | Connection sets (`Port::m_connectionSet`) | 18,472 connected ports | 611 B | 11.3 MB | 13% |
 | Wires: connection objects, then their geometry once attached | 12,086 | 890 B + 87 B | 11.8 MB | 14% |
