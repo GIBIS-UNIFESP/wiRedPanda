@@ -6,7 +6,7 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 
 ## Summary
 
-- 44 of 57 findings are open. Removed: 1 superseded (ELEMENTS-5); 12 fixed (IC-1, IC-3, IC-6, IC-7, ELEMENTS-2, ELEMENTS-3, ELEMENTS-4, COMMANDS-7, ESCAPES-3, INVENTORY-3, INVENTORY-4, INVENTORY-5).
+- 40 of 57 findings are open. Removed: 1 superseded (ELEMENTS-5); 12 fixed (IC-1, IC-3, IC-6, IC-7, ELEMENTS-2, ELEMENTS-3, ELEMENTS-4, COMMANDS-7, ESCAPES-3, INVENTORY-3, INVENTORY-4, INVENTORY-5); 4 fixed on the stack (PLAN-6, PLAN-7, PLAN-8, PLAN-9).
 
 ## Open findings
 
@@ -569,37 +569,6 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 - **Fix:** Name the actual base, `9bcc3310f`. Re-map 927dc3b83, 141c90949 and the inventory's `141c90949` to their on-branch copies (2f6eb8df0, 71cda4843), or say that they are earlier copies.
 - **Verifier:** `git merge-base 02b-qt-ceiling 02c-exception-boundaries` gives 9bcc3310f, which is also 02b-qt-ceiling's tip. `--is-ancestor` fails for 9ae31e413, 927dc3b83 and 141c90949. All three have commit date 2026-10-31 21:31:00, and their on-branch copies are 259d452ae, 2f6eb8df0 and 71cda4843. `git log -L11,11` shows that 3628b1815 last changed line 11 (d558089a1 to 9ae31e413). The five restack commits after it (e4641708c, 41b61fd29, bd254861b, 0ad211d50, e001091ad) and c740be374 left it alone. The 02 and 02a ledgers' Branch lines name ancestors (919300571, 9f9472faf). EXCEPTION_INVENTORY.md line 13 reads "run on `141c90949`". The ledger is unchanged at 05-semantics, and the tip's inventory still has that line.
 
-### PLAN-6 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/EXCEPTION_INVENTORY.md:6`, commit `1bd9ebd74`
-- **Quote:** 135 `throw` sites (124 `PANDACEPTION`s, 11 bare rethrows, one `std::runtime_error`) in 85 functions, 42 `catch` sites
-- **Problem:** The breakdown does not add up: 124 + 11 + 1 = 136, not 135. The base has 123 PANDACEPTION sites. The 2026-10-30 audit says this count was recounted with the check's script.
-- **Evidence:** I loaded the script's `source_sites()`/`code_lines()` with ROOT set to exported trees and classified each throw line. At 141c90949 (the base the inventory names) and at 02b-qt-ceiling, both give throw 135 = PANDACEPTION 123 + rethrow 11 + runtime_error 1, catch 42 (21 App, 21 MCP), and guardedSlot 83. Counting PANDACEPTION( tokens across code lines gives 123, with no line holding two.
-- **At the tip:** 05-semantics:.claude/EXCEPTION_INVENTORY.md line 6 still says 124.
-- **Fix:** Change the text to "123 `PANDACEPTION`s".
-- **Verifier:** Line 6 at 02c reads "135 `throw` sites (124 `PANDACEPTION`s, 11 bare rethrows, one `std::runtime_error`)", and 124 + 11 + 1 = 136. I loaded the script's own source_sites()/code_lines() against exported trees and classified each throw line. At both 141c90949 and 02b-qt-ceiling I get throw 135 = PANDACEPTION 123 + rethrow 11 + runtime_error 1, and catch 42 (21 App, 21 MCP). A token count over the code lines also gives 123, so no line holds two. The finding attributes the error to the wrong commit. `git log -S` shows it entered in 4e8efa2df (EB.1 begun); 1bd9ebd74, the audit that claims a recount by the script, kept it. Line 6 at 05-semantics still says 124.
-- **Corrected fix:** Change the text to "123 `PANDACEPTION`s". Note that the error came in with 4e8efa2df and that the audit 1bd9ebd74 did not catch it.
-
-### PLAN-7 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/PLAN_02c_exception_boundaries.md:7`, commit `15b58a821`
-- **Quote:** rule (§5). It comes right after the Qt 6.8 floor, before plan 3.
-- **Problem:** Commit 15b58a821 (2026-10-28) put the Qt ceiling between the floor and this plan. It updated the "Depends on" and "Branch and ledger" lines but left this sentence, and §4 (line 69) still asks for a test "that fails on the floor's branch first". This plan follows the ceiling (PLAN_rules §1: 3 floor, 4 ceiling, 5 exception boundaries; its branch forks from 02b-qt-ceiling), so the test's baseline is the ceiling's branch. EB.3 and EB.4 inherit the wording ("failed on the floor's branch").
-- **Evidence:** `git show 15b58a821 -- .claude/PLAN_02c_exception_boundaries.md` changes only the two lines "Depends on: the Qt 6.8 floor" to "the Qt ceiling" and "02b-exception-boundaries ... 02a-qt-floor" to "02c-exception-boundaries ... 02b-qt-ceiling". PLAN_rules.md lines 20-22 order the floor, then the ceiling, then exception boundaries. Plan line 69: "One slice per fix, each with a test that fails on the floor's branch first."
-- **At the tip:** 05-semantics' plan file is unchanged (lines 7 and 69).
-- **Fix:** Change line 7 to "It comes after the Qt ceiling, before plan 3" and §4 to "fails on the ceiling's branch first". Line 9 already reads "Depends on: the Qt ceiling". In EB.3 and EB.4, name the branch the tests were actually run on.
-- **Verifier:** Plan line 7 at 02c reads "It comes right after the Qt 6.8 floor, before plan 3." Line 9 reads "Depends on: the Qt ceiling, landed", and PLAN_rules §1 orders 3 floor, 4 ceiling, 5 exception boundaries. `git show 15b58a821` changes only the Depends-on and Branch lines of this plan. Line 69 still reads "each with a test that fails on the floor's branch first", although the branch forks from 02b-qt-ceiling (9bcc3310f). EB.D1's "right after the Qt floor" quotes a dated ruling and can stay. The fix's suggestion for EB.3 and EB.4 (name the branch the tests actually ran on) cannot be checked statically: whether those tests were run on 02a-qt-floor is not recorded anywhere I can read. So only lines 7 and 69 are certain defects. The plan is unchanged at 05-semantics.
-
-### PLAN-8 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/PLAN_02c_exception_boundaries.md:113`, commit `77b993645`
-- **Quote:** ## 8. Decisions
-- **Problem:** The plan's §8 defines only EB.D1 to EB.D3. EB.D4 to EB.D7 appear only as ledger rows, so the plan says nothing about decisions that shape its rule: dropping and rethrowing a failed snapshot (D5), the copies' cost (D6), and where a dropped push is caught (D7). Plan 2 records its later decisions in its plan (P2.D1 to P2.D13 in PLAN_02 §8). The ledger has no row for EB.D1, although PLAN_rules §2-§3 require a row for every user choice and the log cites "the user's ruling (EB.D1)".
-- **Evidence:** `grep -n 'EB.D'` on the plan finds only D1, D2 and D3 (lines 118-125). Ledger rows: EB.D2, EB.D3, EB.D5, EB.D6, EB.D7 and EB.D4 (lines 33-38); EB.D1 appears only in log line 42. PLAN_02_master_fixes.md has `- **P2.D1.` through `- **P2.D13.` at lines 927-982. PLAN_rules.md: "The ledger has a row for every item, and for every open item, user choice and unchecked claim".
-- **At the tip:** Unchanged at 05-semantics.
-- **Fix:** Add EB.D4 to EB.D7, with their bases (the user's rulings and dates), to the plan's §8. Add a done EB.D1 row to the ledger.
-- **Verifier:** `grep -o 'EB\.D[0-9]*'` on the plan finds only D1, D2 and D3. The ledger has rows for D2, D3, D5, D6, D7 and D4 (lines 33-38); EB.D1 appears only in log line 42. The sibling plans hold their later decisions in their plan files: PLAN_02a has QF.D1 to D7, with ledger rows for QF.D1 and D5 to D7, and PLAN_02 has P2.D1 to D13. That supports the claim that the convention is to add later decisions to the plan's §8. PLAN_rules line 104 requires a ledger row for every user choice, and EB.D1 is a ruling with no row. The decisions are still recorded in the ledger rows, so this is a consistency defect, not lost information, and the low severity fits. Unchanged at 05-semantics.
-
 ### UIREPORT-8 (confirmed; low; bug; at the tip: live)
 
 - **Where:** `App/Scene/Workspace.cpp:894`, commit `2ad7347eb`
@@ -700,18 +669,6 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 - **Fix:** Match on the whole comment-stripped text with re.finditer and map each match's offset to its line, so a split `catch\s*\(` is found. Allow `guardedSlot\s*(?:<[^;{]*>)?\s*\(`. Add .hpp/.cc/.cxx/.mm/.inl to SOURCE_SUFFIXES. Collect rows with a Counter and fail on any site listed more than once.
 - **Verifier:** Three of the five cases reproduce on a copy, each with exit 0 and "The inventory holds every site: 124 throw, 53 catch, 94 guardedSlot": `catch` with its `(` on the next line, `Application::guardedSlot<QObject>(nullptr, [] {});` (guardedSlot is `template <typename Body> static void guardedSlot(...)` in Application.h), and a duplicated row (the sets dedupe it). The new .hpp file is also not scanned, but no .hpp/.cc/.mm/.inl file exists under App/ or MCP/Server and the project uses .cpp/.h, so that case is hypothetical. The split-PANDACEPTION case is overstated. A PANDACEPTION is always thrown where it is built, so its `throw` keyword is matched on its own line. My mutation `throw\n PANDACEPTION\n ("x");` was reported at the `throw` line. A split PANDACEPTION is therefore still found, only possibly one or two lines from the PANDACEPTION. None of these forms occurs in the tree today. The real, actionable gaps are the split `catch`, the template-argument guardedSlot, and duplicate rows. The script is unchanged at 05-semantics.
 - **Corrected fix:** Match each pattern over the whole comment-stripped text (re.finditer, offset mapped to a line) so that `catch\s*\(` across a newline is found. Use `\bguardedSlot\s*(?:<[^;{]*>)?\s*\(`. Collect rows with a Counter and fail on any site listed twice. Adding suffixes is optional, since the tree uses only .cpp/.h. No change is needed for PANDACEPTION, whose `throw` is always matched.
-
-### PLAN-9 (partly; low; doc; at the tip: live)
-
-- **Where:** `.claude/PLAN_02c_exception_boundaries.md:21`, commit `77b993645`
-- **Quote:** Counted 2026-10-24 on `02-master-fixes` (EB.1 recounts on its branch): 123 `throw` sites in 25 files, nearly all
-  `PANDACEPTION`; 17 `catch` sites; 88 uses of `guardedSlot()`.
-- **Problem:** §1's counts were wrong when they were taken, not merely stale. §9 (line 129) says they differ because they were "taken on `02-master-fixes` before plan 2 landed". In fact, MCP/Server alone has 21 catch sites in every tree checked, more than §1's total of 17, so the count left out MCP/Server although §2 and §3 cover it. 123 is the number of PANDACEPTION sites alone, so "123 throw sites ... nearly all PANDACEPTION" leaves out the rethrows and the runtime_error. 88 counts guardedSlot mentions in comments; there are 83 code sites. The ledger's "Counts of §1 recounted here" does not record the difference in method.
-- **Evidence:** I ran the check script's `source_sites()` on exported trees. At 77b993645 ("docs: add the exception boundaries' plan, after the Qt floor", 2026-10-24): throw 131 lines (123 PANDACEPTION, 7 rethrows, 1 runtime_error) in 27 files; catch 37 (16 App, 21 MCP); guardedSlot 83. Raw grep in that tree: `grep -rnE '\bcatch\s*\(' App` gives 17, and `grep -rn guardedSlot App` gives 88 (comments included). MCP/Server has 21 catches at 141c90949, at 02b-qt-ceiling and at the tip.
-- **At the tip:** Plan lines 21 and 129 are unchanged at 05-semantics.
-- **Fix:** In §9, or in EB.1's notes, record that §1's counts were App-only for catches, included comments for guardedSlot(), and counted only PANDACEPTIONs. Or restate §1 with the same script's counts (131/37/83 at 77b993645).
-- **Verifier:** The defect is real. §1 (plan line 21) gives 17 catch sites, but MCP/Server alone has 21 catches in every tree I checked (master 8f59a74aa, 77b993645, 141c90949, 02b-qt-ceiling), so §1 left out MCP/Server even though the plan's scope covers it. Its 123 "throw sites" equals the number of PANDACEPTION sites at 77b993645 (the script gives 131 throws there: 123 PANDACEPTION, 7 rethrows, 1 runtime_error). Its 88 guardedSlot uses matches a raw grep that includes comments (`grep -rn guardedSlot App` = 88), while the script counts 83 code sites. Two points are overstated. First, §9 (line 129) only says the counts were "taken on `02-master-fixes` before plan 2 landed"; it does not explicitly attribute the difference to that. Second, part of the evidence did not reproduce: at 77b993645 `grep -rnE '\bcatch\s*\(' App` gives 18, not 17, and the script gives 16 App catches. The exact 10-24 tree is not recoverable, since 77b993645 is a restacked copy with 108 commits since master. The MCP argument holds in every tree, though, so the method difference stands. Unchanged at 05-semantics.
-- **Corrected fix:** In §9 or in EB.1's notes, record that §1's counts were taken by a different method: catches in App/ only, guardedSlot() mentions including comments, and throws counted as PANDACEPTIONs. Then give the script's recount at the base (135/42/83 at 02b-qt-ceiling, which the inventory already holds) rather than attributing the difference to plan 2.
 
 ### UIREPORT-9 (partly; low; bug; at the tip: live)
 
