@@ -3,22 +3,27 @@
 One definition per IC file or embedded blob, parsed once and shared by its instances through an interface the model
 declares; the IC preview rendered once per definition, on first hover; pin names derived from the circuit, in the
 pins and the file header alike, never saved in the interface language; and the undo of a reload brought by a changed
-IC file restoring the old definition, which the document keeps as a copy, so a save and a reopen keep it. The
-additions to what a document holds extend the current format; nothing replaces it.
+IC file restoring the old definition, which the document keeps as a copy, so a save and a reopen keep it. Then what an
+IC instance is becomes its model's alone: the definition decoded once at parse, so an instance's ports come from it;
+the reference a parameter of the schema, so the IC's own serialization goes; the definitions in the document's
+registry; undo snapshots naming a definition instead of carrying its files. The internal elements stay only for the
+old engine, until plan 7, and the exporters, until plan 8, which deletes them. The additions to what a document holds
+extend the current format; nothing replaces it.
 
-- **Depends on:** plans 1 to 3, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
+- **Depends on:** plans 1 to 4, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
   plans run one at a time, in their order (the plans' rules, §1): plan 1's goldens, the payload goldens above all, where
-  a format change shows first; plan 3's one element class, with the descriptors and the untranslated source names an
-  IC's pins read; plan 2's fixes in the loader, registry, preview and IC controller, which this plan keeps, each test
-  green (its §4.1 and §4.2: a loaded IC keeps no tooltip after a language change, embed and extract act on every
-  selected IC as one step; its §2.20 to §2.24: a preview scaled before it is rounded and rendered only when shown, an
-  IC's load taking its ports' keys from the load's record, an embedded IC that fails to load leaving no undo macro
-  open).
-- **Lands before:** plan 6, whose reference simulator reads its definitions, then plan 7, whose netlist builder
-  compiles each IC definition once.
-- **Branch and ledger:** `04-ics-and-format`, from `03-element-types` once plan 3 has landed, in slices (the plans'
-  rules, §1 and §3).
-  `LEDGER_04_ics_and_format.md` has a row for every step, check and open question below.
+  a format change shows first, and the memory probe (P1.51); plan 3's descriptors, the schema whose parameter the
+  reference becomes and the untranslated source names an IC's pins read; plan 4's IC footprint presenter; plan 2's
+  fixes in the loader, registry, preview and IC controller, which this plan keeps, each test green (its §4.1 and
+  §4.2: a loaded IC keeps no tooltip after a language change, embed and extract act on every selected IC as one step;
+  its §2.20 to §2.24: a preview scaled before it is rounded and rendered only when shown, an IC's load taking its
+  ports' keys from the load's record, an embedded IC that fails to load leaving no undo macro open).
+- **Lands before:** plan 6, whose reference simulator reads its format with a reader of its own, then plan 7, whose
+  netlist builder compiles each decoded definition once, then plan 8, which deletes the internal elements with their
+  last reader.
+- **Branch and ledger:** `05-ics-and-format`, from `04-element-presentation` once plan 4 has landed, in slices (the
+  plans' rules, §1 and §3); its first slices were done as plan 4 on `04-ics-and-format`.
+  `LEDGER_05_ics_and_format.md` has a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing"; the
   format rule is the plans' rules' §2: older files read as before, a file the application writes reads back and saves
   again byte for byte, and each extension is tested by reading files written before it. This file states plan 5's own
@@ -116,7 +121,9 @@ inflated element records, shared as `std::shared_ptr<const ICDefinition>`. Each 
 the records through one parse path for files and bytes. A process-wide cache, on the main thread only (asserted;
 nothing loads an IC off it), is bounded by use and by memory, never by a count of definitions, which says nothing of
 their size: every definition an instance holds is found through a weak reference, so nothing in use is parsed twice
-or evicted, and memory is what the open documents use, once; definitions no instance holds any longer stay under a
+or evicted; the parse is shared, while each instance's own internal elements are not, and cost what they cost until
+plan 8 deletes them (82.6 MB per loaded copy of the 16-bit CPU, measured on plan 5's first tip); definitions no
+instance holds any longer stay under a
 budget in bytes, each charged its size, the least recently released going first and one larger than the budget not
 kept. The budget is measured, the largest bundled ICs' parse against their memory (P5.10); should re-parsing on a
 reopen prove cheap, released definitions are not kept at all. A file is keyed by its absolute
@@ -125,7 +132,7 @@ loader reads a scene's kept bytes through `ICFileCache`, an interface declared b
 `ICRegistry`; the scene gives it to each IC as the IC is added, and the IC drops it on any scene change, so the loader
 no longer casts its scene, no element file includes the registry, and the loader no longer includes `Scene.h`. The
 registry's own comments described a definition cache it never held, and are corrected. The definitions move into the
-document's registry when the instances lose their internal elements (§2.7); until then, the process-wide cache.
+document's registry once the reference is a parameter (§2.7); until then, the process-wide cache.
 
 - **Translations.** The file is read through a callback the loader passes, so "Error opening file: %1" stays in
   `ICLoader`'s translation context; throwing it from the definition would orphan its translations and change the
@@ -169,7 +176,7 @@ large, of unusable geometry or that no longer builds (an IC file it holds since 
 is not built again. A theme change drops every preview, since wires, ports and labels are drawn in the theme's colours
 (the background is fixed). The preview's guard against non-finite bounds checks the origin too: once each element gives
 one rect, a one-element circuit at a NaN position keeps a finite size and passed a guard that checked only the size. The
-preview's renderer moves to the application in plan 9.
+preview's renderer moves to the application in plan 10.
 
 Tests: loading renders none (plan 2's `TestICUnit::testAPreviewRendersOnlyWhenShown`, kept); the first ask renders and
 keeps; file and blob instances share; a reload asks for its own; one blob in two directories has two; no circuit, an
@@ -226,22 +233,55 @@ back and saves again byte for byte. Tests: each of the four cases on open; the u
 keeps the restored definition and its wire; the backward-compatibility files and plan 1's payload goldens read as
 before, with the payload goldens of documents holding file-backed ICs changed by this cause.
 
-### 2.7 When the instances lose their internal elements
+### 2.7 An instance is its reference: the definition decoded, the reference a parameter
 
-The instances' internal elements go when nothing reads them: plan 7's switch removes the simulation's use, and the
-exporters walk them until plan 8 moves the exporters to plan 7's netlist builder, so deleting them is plan 8's last
-step, plan 8 landing after plan 7. With them go the IC's own `save()` and `loadState()`: the definition reference
-becomes a parameter read through the registry, and the definitions move into the document's registry. Tests that edit
-an instance's internals (a label or blob reload inside an inline IC, moving an internal element) are rewritten then,
-and IC tests read the designed circuit from the definition. Plan 5 leaves the reference and the IC's serialization as
-they are and states this hand-over in its ledger (P5.11).
+On the branch's tip (`05-semantics`), `IC::load()` resolves the reference (a blob, the document's copy, or the file)
+and calls `ICLoader::loadFromBlob()` or `loadFile()`, which acquire the shared definition and then build the
+instance's internal elements (`deserializeAndLoad()`, then `processLoadedItems()`), and the IC's own ports come out of
+that build: the pin order from the deserialised elements (`PinOrder::loadedOrder`), the pin names from the proxy nodes
+(`pinNamesOf()` over the internal inputs), the preview's element count from the same list, and the files a snapshot
+carries from what the build read (`ICLoader::recordFilesRead`). The definition holds the records as bytes, the
+metadata and the blob registry, nothing decoded. So the instance's model depends on building what only the old engine
+and the exporters read. This section makes it independent of them, in four steps.
 
-Most of an IC-heavy circuit's load is these elements: on the IC-heavy fixture, building each instance's own about 1.2 G
-of 2.89 G instructions and deleting them 390 M (§2.2's measure), against 115 M for the parse a shared definition saves.
+- **The definition decoded once, at parse (P5.D6).** Beside the raw records, which stay for the bytes and
+  serialization, the definition holds what an instance and the netlist builder read: the pins in their order (§2.9),
+  each with its name (§2.4), required flag and level (§2.8); each element's kind, ports, parameters and levels; the
+  element count the preview reads; and the nested files the definition read. Plan 7's builder compiles from this form
+  and never walks an instance. Decoding the records into elements costs about 350 M instructions on the IC-heavy load
+  (§2.2) when each instance does it; done once per definition it is paid once per file. Its cost on the IC-heavy
+  fixture's load, once per definition, is measured before it lands (P5.20).
+- **The reference a parameter (P5.11).** The IC's definition reference becomes a parameter of plan 3's schema, read
+  through the registry, so the IC's own `save()` and `load()` go and the serializer writes it as every keyed parameter
+  is written. The bytes do not change: the parameter writes the same `name` key, older files' `fileName` and
+  `blobName` stay reading branches, and snapshots keep `files`, pinned by plan 1's payload and backward-compatibility
+  goldens; a parameter that wrote another key fails the payload golden. The instance's ports come from the decoded
+  definition, not from the build; the port-map keys a load re-registers, because a load recreates the ports, follow
+  the parameter's change. Building the internal elements becomes the IC's reaction to the reference's change
+  (`parameterChanged()`), kept for their two readers, with the skip that leaves them standing when an undo restores
+  the same blob or file.
+- **The definitions in the document's registry (P5.11).** The process-wide cache of §2.2 serves the parse; a document
+  holds the definitions its instances use, beside its copies (§2.6), so a definition's life is its document's and a
+  reload, an undo and a save each read the one the document holds.
+- **Undo snapshots name definitions (P5.21).** A snapshot of an IC carries every file its circuit read
+  (`IC::save()`'s `files`), and `UpdateBlobCommand` serializes every copy of a blob, so a blob edit over N copies
+  stores the definition's files N times: 78 KB per copy of the 16-bit CPU, measured. A snapshot holds each file once,
+  keyed by name, as the document's copies already are (`Workspace::fileCopiesOf`), and the reader takes one entry per
+  file; the payload keeps its `files` key. A move or a wire stores no IC bytes and a deleted IC stores one copy, so
+  the measure first is the undo stack's growth over 100 blob edits of 100 copies, before and after.
+
+Tests that edit an instance's internals (a label or blob reload inside an inline IC, moving an internal element), and
+the ten test files that read them on this plan's first tip (`TestICInline`, `TestIc`, `TestSimulation`,
+`TestCommands`, `TestComponents`, the unit `TestIC`, `TestICRegistry`, `TestElementHandler`, and the fuzz helpers
+`FuzzCircuitDir.h` and `FuzzICRegistry.cpp`, which count a definition's size through an instance), read the designed
+circuit from the decoded definition instead, so plan 8 deletes the internal elements with no test left reading them.
+Their last readers are then the old engine, until plan 7's switch, and the exporters, until plan 8 moves them onto the
+builder; most of an IC-heavy circuit's load is these elements (building each instance's own about 1.2 G of 2.89 G
+instructions and deleting them 390 M, §2.2's measure), which only plan 8 removes.
 
 That paste, the IC reload, `UpdateBlobCommand`'s undo and redo and a load from a blob are each one bulk change is
-plan 9's test (its P10.10): `master`'s scene has no bulk notifications, and the document listener that reports them is
-plan 9's, which lands after this plan.
+plan 10's test (its P10.10): `master`'s scene has no bulk notifications, and the document listener that reports them
+is plan 10's, which lands after this plan.
 
 ### 2.8 How an IC's boundary reads
 
@@ -284,9 +324,14 @@ with the migration taken after the snap.
 | P5.5 | The reload's undo restores the definition in memory (§2.5) | 4 |
 | P5.6 | The document's copies of file-backed definitions, with their hash, and the four cases on open (§2.6) | 4 |
 | P5.12 | The pin order saved in every file, migrated from positions; every element snapped on load (§2.9) | 3 |
-| P5.7 | The developer guide's IC and format sections; the release notes' list of format changes | 4 |
+| P5.20 | The definition decoded once at parse; instances' ports from it (§2.7) | 5 |
+| P5.11 | The reference a parameter of the schema, the IC's own `save()` and `load()` gone, the internal elements built as the reference's reaction; the definitions in the document's registry (§2.7) | 5 |
+| P5.21 | Undo snapshots holding each definition's files once, the growth measured first (§2.7) | 5 |
+| P5.22 | The ten test files that read the internal elements moved onto the decoded definition (§2.7) | 5 |
+| P5.7 | The developer guide's IC and format sections; the release notes' list of format changes | last |
 
-The checks and the hand-over of §2.7 and §5 are rows too (P5.8 to P5.11).
+The checks of §5 are rows too (P5.8 to P5.10). P5.11 was first the hand-over of this work to plan 8; the stack's
+split by concern (the rules' §5) made it this plan's, with P5.20 to P5.22.
 
 ## 4. Decisions
 
@@ -317,6 +362,14 @@ user's choice between workable options).
   measured on `01-characterization` (the off-grid elements; the pin orders under a snap and its control); the user's
   rulings of 2026-10-22 (every operation on the grid; the recommendation over snapping only files of the current
   version).
+- **P5.D6. The shared definition holds, decoded once at parse, what an instance and the netlist builder read,** with
+  the raw records kept for the bytes and serialization (§2.7). Basis: measured (decoding records into elements is
+  about 350 M instructions per IC-heavy load when each instance does it, §2.2); read on `05-semantics` (an instance's
+  ports came out of building its internal elements); the user's decision of 2026-12-21 ("decide now").
+- **P5.D7. What an IC instance is, its model's alone, is this plan's:** the reference a parameter, the definitions in
+  the document's registry and the undo snapshots naming them land here, while the internal elements stay for their
+  two readers and go with the last, in plan 8. Basis: the user's approval of the stack split by concern, 2026-12-21,
+  which moved this work from plan 8's last step (its former P8.15 and P8.D10) to here.
 
 ## 5. Claims to check and open questions
 
@@ -337,14 +390,19 @@ user's choice between workable options).
 | A cached definition goes stale | A file's definition keyed by its bytes, so a changed file gets its own (§2.2) |
 | Keying by bytes slows a load of many instances | Measured on the IC-heavy fixture first (P5.10); the metadata key, with its blind spots stated, if the profile shows it |
 | A restored definition is lost by a save | The document's copy (§2.6), tested through a save and a reopen |
+| The reference as a parameter changes an IC's bytes in a file or a snapshot | The same `name` key and `files` map; plan 1's payload and backward-compatibility goldens; a parameter writing another key fails them |
+| The decoded definition and the built internal elements disagree on a pin | The instance's ports from the decoded definition, the old engine and the exporters reading the built elements until plans 7 and 8; plan 1's IC preview and port-layout goldens, and plan 7's lockstep, compare them |
 
 ## 7. What other plans take from plan 5
 
-- **Plan 6:** the definitions its reference simulator reads; the boundary rule of §2.8 is its own.
-- **Plan 7:** the shared definitions, which its netlist builder compiles once each into node ranges, so no IC reaches
+- **Plan 6:** the format its reference simulator's own reader reads (the saved pin order, §2.9, and the format fixes
+  of §1.2), never this plan's decoder, which plan 7's core shares; the boundary rule of §2.8 is its own.
+- **Plan 7:** the decoded definitions, which its netlist builder compiles once each into node ranges, so no IC reaches
   the scene's simulation; and the check of P5.9.
-- **Plan 8:** the definitions its exporters read through the netlist builder; the hand-over of §2.7, its last step.
-- **Plan 9:** the preview's renderer, which moves to the application; the registry's reach into the scene and the
+- **Plan 8:** the decoded definitions its exporters read through the netlist builder; the internal elements, which
+  only the exporters still read after plan 7, and their build on the reference's change, which its last step deletes.
+- **Plan 9:** the decoded definition, which reads the delay parameter it adds to each element.
+- **Plan 10:** the preview's renderer, which moves to the application; the registry's reach into the scene and the
   simulation, untangled there; and the bulk-change test of paste, the IC reload and the blob loads (§2.7).
 
 ## 8. The branch's work, as evidence
