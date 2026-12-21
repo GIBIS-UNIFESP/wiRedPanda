@@ -6,7 +6,7 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 
 ## Summary
 
-- 17 of 57 findings are open. Removed: 2 superseded (ELEMENTS-5, UIREPORT-11); 12 fixed (IC-1, IC-3, IC-6, IC-7, ELEMENTS-2, ELEMENTS-3, ELEMENTS-4, COMMANDS-7, ESCAPES-3, INVENTORY-3, INVENTORY-4, INVENTORY-5); 11 fixed on the stack (PLAN-5, PLAN-6, PLAN-7, PLAN-8, PLAN-9, INVENTORY-1, UIREPORT-7, INVENTORY-6, HIST-3, HIST-4, UIREPORT-10); 15 fixed on the stack (COMMANDS-1, COMMANDS-2, COMMANDS-3, COMMANDS-5, ESCAPES-1, ESCAPES-2, ESCAPES-4, ELEMENTS-1, UIREPORT-1, UIREPORT-2, UIREPORT-3, UIREPORT-4, UIREPORT-5, UIREPORT-8, UIREPORT-9).
+- 15 of 57 findings are open. Removed: 3 superseded (ELEMENTS-5, UIREPORT-11, COMMANDS-6); 12 fixed (IC-1, IC-3, IC-6, IC-7, ELEMENTS-2, ELEMENTS-3, ELEMENTS-4, COMMANDS-7, ESCAPES-3, INVENTORY-3, INVENTORY-4, INVENTORY-5); 11 fixed on the stack (PLAN-5, PLAN-6, PLAN-7, PLAN-8, PLAN-9, INVENTORY-1, UIREPORT-7, INVENTORY-6, HIST-3, HIST-4, UIREPORT-10); 1 fixed on the stack (UIREPORT-6); 15 fixed on the stack (COMMANDS-1, COMMANDS-2, COMMANDS-3, COMMANDS-5, ESCAPES-1, ESCAPES-2, ESCAPES-4, ELEMENTS-1, UIREPORT-1, UIREPORT-2, UIREPORT-3, UIREPORT-4, UIREPORT-5, UIREPORT-8, UIREPORT-9).
 
 ## Open findings
 
@@ -43,23 +43,6 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
 - **Verifier:** I re-ran the check: I exported App, MCP/Server, the script and the inventory at each of the 21 commits in f780a8620^..02c-exception-boundaries and ran `python3 -I Scripts/check_exception_inventory.py`. f780a8620 through 7d72bdf75 (12 commits) exit 1 with 164 lines of output; the first is "App/BeWavedDolphin/DolphinFile.cpp:46: a throw site the inventory's 'Throw sites' table does not hold". 3628b1815, e4641708c, 41b61fd29, bd254861b and 0ad211d50 exit 1 with 64 lines (first: ICRegistry.cpp:155). b11a69787 and e001091ad exit 1 with 44 lines (first: Commands.cpp:1745 catch). Only 9ca21e8ca and c740be374 exit 0, with "124 throw, 53 catch, 94 guardedSlot". 3628b1815's message names only the rendering baseline, yet it changes 102 lines of EXCEPTION_INVENTORY.md. The rule it breaks is CLAUDE.md:156 at 02c, not EXCEPTION_INVENTORY.md:13 as the finding says; the quote itself is exact. These commits are unchanged ancestors of 05-semantics. The ledger's 2026-11-01 line records only the Simulation.cpp case, which was folded into its commits; it does not cover these.
 - **Corrected fix:** Rewrite the history so that each re-line lands in the commit that wrote or moved the row, as the 2026-11-01 Simulation.cpp case was folded into 22d243091 and its successors. Then every commit from f780a8620 on passes the check, and 3628b1815 keeps only its baseline row and ledger lines. Cite the rule's location as CLAUDE.md:156.
 
-### UIREPORT-6 (confirmed; medium; test; at the tip: live)
-
-- **Where:** `Tests/Integration/TestMainWindowGui.cpp:489`, commit `bebdce8a8`
-- **Quote:** const auto opens = [&](const char *entry, const std::function<void()> &open) {
-          try {
-              open();
-          } catch (const std::exception &e) {
-              QFAIL(qPrintable(QString("opening from %1 threw: %2").arg(entry, e.what())));
-          }
-          QVERIFY2(tabs->count() == tabCount, entry);
-      };
-- **Problem:** None of EB.6's '...ReportsIt' tests checks that a report is made. The suite runs with Application::interactiveMode = false, so handleException shows nothing, and the tests only check 'no throw' and 'no tab/element added'. A fix that swallowed the error (try {} catch (...) {} instead of guardedSlot) passes all of them. That is the silent failure the plan's §10 lists as a risk ('A fix turns a report into silence'), and the one the EB.8 audit closed for the drop test by counting shown message boxes. Affected: testOpeningAFileThatDoesNotReadFromEachEntryReportsIt (bebdce8a8), testPastingAClipboardThatDoesNotReadReportsIt (bf1882f9a), testAddingAnICWhoseFileIsGoneFromThePaletteReportsIt (d698a8220), testOpeningASubCircuitThatDoesNotReadReportsIt (c5d900fd9), TestScene::testContextMenuPasteOfAClipboardThatDoesNotReadReportsIt (bf1882f9a), and testSavingASubCircuitItsParentCannotTakeLeavesItUnsaved (2ad7347eb).
-- **Evidence:** Tests/Common/TestUtils.cpp:100 `Application::interactiveMode = false;   // Suppress UI dialogs in tests`. App/Core/Application.cpp:133-153: the QMessageBox is created only `if (Application::interactiveMode)`. None of the listed test bodies (git show bebdce8a8/bf1882f9a/d698a8220/c5d900fd9/2ad7347eb -- Tests/) sets interactiveMode or counts QMessageBox. By contrast, TestScene::testDropThatDoesNotReadIsReported (2cf0ed98a) sets interactiveMode = true and `QCOMPARE(reports().size(), 1)`. Ledger EB.8 notes the audit added that check because of a 'failure swallowed' mutant.
-- **At the tip:** At 05-semantics the bodies of testOpeningAFileThatDoesNotReadFromEachEntryReportsIt and testOpeningASubCircuitThatDoesNotReadReportsIt contain no interactiveMode or QMessageBox check.
-- **Fix:** In each test, set Application::interactiveMode = true under a scope guard and expect exactly one visible QMessageBox per entry (closing boxes between entries), using the reports() helper from testDropThatDoesNotReadIsReported. Then show that each test fails when guardedSlot is replaced by a catch that only swallows.
-- **Verifier:** Tests/Common/TestUtils.cpp:100 sets `Application::interactiveMode = false;`. Application::handleException (02c Application.cpp:131-153) creates the QMessageBox only when interactiveMode is true; otherwise it does nothing but Sentry, which is not compiled into tests. I read the bodies at 02c: TestMainWindowGui.cpp:490-524 (open from each entry), :526-548 (paste), :550-570 (palette), :2308-2332 (sub-circuit open), :2334-2381 (sub-circuit save), and TestScene.cpp:3409ff (context-menu paste). They check only that nothing threw and that tab, element or undo counts are unchanged. None sets interactiveMode or counts message boxes. A guardedSlot replaced by `try {...} catch (...) {}` would pass every one of them. The sub-circuit save test checks that the tab stays dirty, which a swallowing catch also leaves true. The plan's §10 risk row 'A fix turns a report into silence' (plan.md:137) is the case left untested. Only the drop test (2cf0ed98a, after the EB.8 audit) uses interactiveMode = true and counts reports. At 05-semantics, the grep finds `interactiveMode = true` only at :3901 (the existing drop or other test), not in these bodies. The fix is right: interactive mode under a scope guard, count the shown QMessageBoxes, and break each test once with a swallowing catch.
-
 ### COMMANDS-4 (confirmed; low; bug; at the tip: live)
 
 - **Where:** `App/Scene/Scene.cpp:671`
@@ -77,22 +60,6 @@ Findings fixed on `02c-exception-boundaries` (commits f1774d1668 through 67e08b1
   Reachability: COMMANDS-2's push drop runs after an Undo. AddItemsCommand::redo can also drop (:435).
 
   At the tip: Scene.cpp:701-707 is unchanged. Severity is low. Fixing COMMANDS-2 removes the main push-drop source.
-
-### COMMANDS-6 (confirmed; low; test; at the tip: live)
-
-- **Where:** `Tests/Unit/Commands/TestCommands.cpp:2139`
-- **Quote:** scene->receiveCommand(labelChange("x"));
-- **Problem:** EB.13's tests are named for a report (testAPushThatDropsIsReportedAndPushCommandThrowsIt, testInlineLabelEditorReportsAPushThatDrops), but none of them checks that a report happened. They check only that nothing was thrown and that the undo count did not change. A receiveCommand() that swallowed the kept failure without reporting it (e.g. try { pushCommand(cmd); } catch (...) {}) passes all three. The ledger's shown-to-fail list covers receiveCommand() throwing and pushCommand() reporting, not a silent swallow. They also do not check the scene (COMMANDS-2).
-- **Evidence:** TestCommands.cpp:2138-2143 (try/receiveCommand/QFAIL on throw, then QCOMPARE count). TestScene.cpp:1531-1537 (emit returnPressed, QCOMPARE count, contains). TestScene::testDropThatDoesNotReadIsReported (TestScene.cpp:3629-3665) already shows the pattern for checking a report: Application::interactiveMode = true, count visible QMessageBoxes, QCOMPARE(reports().size(), 1).
-- **At the tip:** 05-semantics TestCommands.cpp:2138-2147 is unchanged.
-- **Fix:** Turn on Application::interactiveMode in these tests, expect exactly one visible report after receiveCommand() / returnPressed, and close it, as testDropThatDoesNotReadIsReported does. Also check the element's label (COMMANDS-2).
-- **Verifier:** The three tests do not check a report. TestCommands.cpp:2138-2146 has try { receiveCommand } with QFAIL on a throw, then QCOMPARE(count). TestScene's testInlineLabelEditorReportsAPushThatDrops emits returnPressed and checks count and contains. TestElementHandler checks only the throw and the count.
-
-  Application::handleException (Application.cpp:131-153) shows a QMessageBox only when interactiveMode is true. With interactiveMode off, as in these tests, a report has no observable effect. A receiveCommand() that swallowed the failure silently would pass all three.
-
-  EB.13's shown-to-fail list is "receiveCommand() throwing (two), pushCommand() reporting (one), the handler pushing through receiveCommand() (one)". It does not include a silent swallow. TestScene::testDropThatDoesNotReadIsReported (TestScene.cpp:3613-3646) shows the pattern that does check a report: interactiveMode = true, then count the visible boxes.
-
-  At the tip: 05-semantics TestCommands.cpp:2138-2147 is unchanged.
 
 ### HIST-2 (confirmed; low; doc; at the tip: live)
 
