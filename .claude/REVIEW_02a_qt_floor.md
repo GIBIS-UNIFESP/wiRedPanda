@@ -6,15 +6,15 @@ Their "at the tip" labels describe the branch at review time.
 
 ## Summary
 
-- 3 of 54 findings are open: XPLAN-1 and USERDOCS-7 need the user's decision (USERDOCS-7's contradiction is resolved on
-  the stack; its MSVC wording and the Qt SVG check remain), and HASHES-1 (found 2026-12-18 while disposing of the rest)
-  needs the user's approval of a scripted re-map. HASHES-1 is not in the review's 53.
-- Removed: 1 refuted (CI-4), 2 fixed on a later branch (USERDOCS-6, XPLAN-5), 48 completed on the stack.
+- 2 of 54 findings are open: XPLAN-1 needs the user's ruling on the lost picture (its plan text is corrected on the
+  stack), and HASHES-1 (found 2026-12-18 while disposing of the rest) needs the user's approval of a scripted re-map.
+  HASHES-1 is not in the review's 53.
+- Removed: 1 refuted (CI-4), 2 fixed on a later branch (USERDOCS-6, XPLAN-5), 49 completed on the stack.
 - The rendering baseline re-measurements (QF.7, QC.6) stay blocked on the probe's clock check, as their ledger rows say.
 
 ## Open findings
 
-### XPLAN-1 (partly; medium; plan; at the tip: live)
+### XPLAN-1 (partly; medium; plan; the plan text is corrected on the stack, the ruling on the lost picture is open)
 
 - **Where:** `.claude/PLAN_02b_qt_ceiling.md:43`
 - **Quote:** Both drop into the scene, which accepts their formats in `dragEnterEvent` and `dragMoveEvent` ... | Users lose the picture over the palette and outside the window, where `QDrag` showed it | Both drags end in the scene; the scene's picture shows the drop's result, which `QDrag`'s did not |
@@ -24,18 +24,6 @@ Their "at the tip" labels describe the branch at review time.
 - **Fix:** Add the trash and drop-zone drags to §1.2 and the §7 risks. Then either keep a QDrag picture for drags that start over the palette (for example, set one and clear it when the scene takes over), or have TrashButton and ICDropZone draw the picture too. Otherwise record the loss as accepted, with the user's ruling and a ledger row.
 - **Verifier:** The quotes are exact (02a-qt-floor:.claude/PLAN_02b_qt_ceiling.md:43-44, :67, :122), and the code claims check out. TrashButton.cpp:22-29 accepts MimeType::DragDrop. ICDropZone.cpp:21-36 and 82-95 read DragDrop and accept the opposite-type IC drop. MainWindowUI.cpp:395, 407, 442 and 450 put both trash buttons and both drop zones in the IC palette tab ('ic'). ElementLabel.cpp:156 sets DragDrop. At 05-semantics, ElementLabel.cpp:141-142 gives QDrag no picture, and `git grep DragPreview 05-semantics -- App` matches only ElementLabel, ClipboardManager, DragPreview and Scene. So '§1.2 Both drop into the scene' is false for IC drags, and the §7 mitigation ('Both drags end in the scene') does not hold for drags that end on a trash button or a drop zone. The finding overstates one thing: it says the decision was made without this case. The plan does record the loss: §2.1 says 'Outside the scene there is no picture (the palette, ...)', and §7's risk is 'Users lose the picture over the palette'. Those widgets are in the palette. What is wrong is the stated reach of the drags and the mitigation, not a loss nobody noticed. Note also that the ICDropZone shows its own hint overlay while an IC is dragged over it (ICDropZone.cpp:88-94), so there is some feedback there, though not on the trash buttons. The plan text is unchanged at the tip (`git diff 02a-qt-floor 05-semantics -- PLAN_02b` touches only §5 and §6), and LEDGER_02b's QC.1 row does not mention these drags.
 - **Corrected fix:** Correct §1.2 to say the palette's drag also ends on the IC trash buttons (removal) and on the opposite IC drop zone (embed or extract). In §7, change the mitigation to say these drags lose their picture for their whole length; the drop zone's hint overlay partly makes up for it, and the trash buttons show nothing. Then either take the user's ruling to accept that, with a LEDGER_02b row, or add a QC row that gives the palette drags a picture outside the scene (for example, have TrashButton and ICDropZone draw DragPreview::current() while a drag is over them).
-
-### USERDOCS-7 (partly; low; doc; at the tip: live)
-
-- **Where:** `DEVELOPER_GUIDE.md:136`
-- **Quote:** 1. Install [Qt 6.9.3](https://www.qt.io/download) with Multimedia and SVG modules.
-- **Problem:** The Windows step names Multimedia and SVG. Every other install path in the repo selects Multimedia and Image Formats: BUILD.md's aqt recipes, CI, the Windows release in deploy.yml, and BUILD.md's Windows component list after f28065cf2. Image Formats is missing here, so a Windows contributor gets a different module set from the one CI tests and the release ships. Status at the tip: the Windows step (`DEVELOPER_GUIDE.md:155`) now names Multimedia, Image Formats and SVG, so the missing Image Formats is fixed. The Qt 6.9 module table on the Qt wiki lists Qt SVG as an add-on, which contradicts the earlier unverified claim that it is in the base install; the Windows installer's own labels are not checked.
-- **Evidence:** 02a-qt-floor:BUILD.md:27 and :41 use `-m qtmultimedia qtimageformats`, and deploy.yml:137 uses `modules: qtmultimedia qtimageformats debug_info`. f28065cf2's message: "The three build documents now name what to select ...: the MSVC 2022 64-bit build, Qt Multimedia and Qt Image Formats, the modules the Linux and macOS recipes install."
-- **At the tip:** 05-semantics:DEVELOPER_GUIDE.md:154 reads "Install [Qt 6.12.0](...) with Multimedia and SVG modules.", which disagrees with BUILD.md's Windows text at the tip.
-- **Fix:** Name the same components as BUILD.md: the MSVC 2022 64-bit build, Qt Multimedia and Qt Image Formats.
-- **Verifier:** The quote is exact at 02a-qt-floor:DEVELOPER_GUIDE.md:136, and 74b20a4f9 edited that line (6.2+ to 6.9.3) without changing the module list. At 02a-qt-floor, BUILD.md's Windows section is still the installer screenshot (lines 5-6), so the disagreement the finding cites, with BUILD.md's named Windows components, does not exist yet. It begins with f28065cf2 (on 02b), which named 'the MSVC 2022 64-bit build, Qt Multimedia and Qt Image Formats' in the three BUILD files only (its --stat touches only those three files). 1295a5fe6 then edited this exact DEVELOPER_GUIDE line to 6.12.0 and kept 'Multimedia and SVG'. At 02a-qt-floor the line differs only from the aqt recipes and deploy.yml on Image Formats, which is not a build requirement. The real contradiction is introduced by f28065cf2, so that is where the fix belongs. The claim that Qt SVG is not a separately selectable installer component is unverified (no installer or network here). It still stands at tip: 05-semantics:DEVELOPER_GUIDE.md:154 'Install [Qt 6.12.0](https://www.qt.io/download) with Multimedia and SVG modules.' against 05-semantics:BUILD.md:5-6.
-- **Corrected fix:** Fold into f28065cf2 (02b, QC.2c): make DEVELOPER_GUIDE.md's Windows step 1 name what BUILD.md names, 'the MSVC 2022 64-bit build and, under Additional Libraries, Qt Multimedia and Qt Image Formats'.
-- **Stack status (2026-12-19):** the commit "docs: BUILD.md names the Windows installer's components instead of a screenshot" (02b) made DEVELOPER_GUIDE.md name the components BUILD.md names, so the contradiction is gone on 05. Still open: the guide does not name the MSVC 2022 64-bit build, and whether Qt SVG is a separate installer component is unverified (no installer or network here).
 
 ### HASHES-1 (found 2026-12-18 while disposing of the findings above; stale citations; medium; plan; at the tip: live)
 
