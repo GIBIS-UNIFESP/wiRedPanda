@@ -87,9 +87,15 @@ for a drag that has none (QC.12, checked on a macOS run).
 Every place §1.3 names moves to 6.12.1 in one commit, with what 6.12 needs: its deprecations under CI's `-Werror`, any
 golden it changes, the claims of §1.3's comments read again on 6.12, and the architectures `aqt list-qt` gives for
 6.12 on each release platform. CI installs Qt through a pinned commit of aqtinstall (QC.D4) until a release reads Qt
-6.11 and later's Windows x64 repository (QC.8). The runs a push does not start are dispatched on the branch's tip,
-each at the user's go-ahead: the WebAssembly build (QC.2f), the release build as a dry run (QC.2g), and the fresh
-distro workflow (QC.2h).
+6.11 and later's Windows x64 repository (QC.8). Two runs a push does not start are dispatched on the branch's tip
+(the user's go-ahead of 2026-12-21): the release build as a dry run (QC.2g), whose six upload and publish steps run
+only on a `release` event, and the fresh distro workflow (QC.2h). The WebAssembly build (QC.2f) cannot be dispatched:
+`wasm.yml` runs only on a push to the `wasm` branch, whose last two steps commit the build to `site` and start the
+site's deployment, and GitHub dispatches a workflow only when the default branch's copy declares `workflow_dispatch`,
+which `master`'s does not. So the WebAssembly build joins ordinary CI (QC.14): `wasm.yml` runs on the pushes and pull
+requests `build.yml` runs on, with the same paths ignored, and its two publishing steps run only on the `wasm`
+branch. A shipped target is then built on every C++ change, not first on the day it is published, and QC.2f closes on
+the branch's own push.
 
 ### 2.3 The macOS floor
 
@@ -117,7 +123,8 @@ name it (QC.10). A Mac below 14.4 keeps the release it has. A macOS release buil
 | QC.2 | Qt 6.12: CI, the releases, the documents' recipes, the dev container, `CLAUDE.md`, and what 6.12 needs in the code (§2.2) | 2 |
 | QC.9 | Qt 6.12.1 in place of 6.12.0 everywhere QC.2 named it (§2.2) | 2 |
 | QC.10 | The macOS floor, 14.4: the deployment target, `LSMinimumSystemVersion`, the update checker, the READMEs (§2.3) | 2 |
-| QC.2f | The WebAssembly build dispatched on the tip (§2.2) | 2 |
+| QC.14 | The WebAssembly build in ordinary CI, its publishing steps only on the `wasm` branch (§2.2) | 2 |
+| QC.2f | The WebAssembly build green on the tip, by QC.14's job (§2.2) | 2 |
 | QC.2g | The release build dispatched on the tip as a dry run (§2.2) | 2 |
 | QC.2h | The fresh distro workflow dispatched on the tip (§2.2) | 2 |
 | QC.11 | A macOS release build's minimum read back as 14.4 (§2.3) | 2 |

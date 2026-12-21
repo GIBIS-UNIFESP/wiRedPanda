@@ -10,11 +10,15 @@ every commit of the item. Every status change gets a dated log line.
 **Branch:** `02b-qt-ceiling`, from `02a-qt-floor`.
 
 **Open decisions:** QC.7 (the user's ruling on the palette drag's picture over the IC trash buttons and drop zones).
-QC.2b is dropped: the user changes `master`'s required checks by hand in GitHub when the stack is merged. QC.2f,
-QC.2g and QC.2h each wait on the user's go-ahead for a dispatched run.
+QC.2b is dropped: the user changes `master`'s required checks by hand in GitHub when the stack is merged. QC.2g and
+QC.2h are dispatched at the user's go-ahead of 2026-12-21 (todo); QC.2f closes by QC.14's job. All three run on one
+tree: once QC.14 is on the branch, it is pushed once, which runs the WebAssembly job, and QC.2g and QC.2h are
+dispatched on that tip (the user's choice of 2026-12-21, "Wait for QC.14"; the remote branch is behind the local one
+until then).
 
 **Not landed.** Blocked besides: QC.6 on plan 1's P1.53 (the rendering baseline's circuit without a clock), QC.8 on
-an aqtinstall release, QC.11 and QC.12 on a macOS run. QC.13, each commit built and tested on its own, is todo.
+an aqtinstall release, QC.11 and QC.12 on a macOS run, QC.2f on QC.14. Todo: QC.2g and QC.2h, QC.13 (each commit
+built and tested on its own) and QC.14 (the WebAssembly build in ordinary CI).
 
 | ID | Item | Status | Commits | Notes |
 |---|---|---|---|---|
@@ -35,10 +39,11 @@ an aqtinstall release, QC.11 and QC.12 on a macOS run. QC.13, each commit built 
 | QC.9 | Qt 6.12.1 in place of 6.12.0 in CI, the releases, the documents and the dev container (the plan's §7 risk row, "6.12.1 is taken when it ships") | done | `2a70b1c4b5` | "build: use Qt 6.12.1" makes the move in all of them; the risk row's condition is met by it. |
 | QC.10 | The macOS floor: `CMAKE_OSX_DEPLOYMENT_TARGET` 14.4 set before `project()`, `LSMinimumSystemVersion` in `Info.plist.in`, the update checker offers no release below it (`macOsMeetsFloor()`), and the README's line names it (COMPLETE-1) | done | `e69973c7bd` | `TestUpdateChecker::testMacOsFloor` passes and fails when the floor is broken; the release notes name it. |
 | QC.11 | `vtool -show-build` on a macOS release build confirms the binary's minimum is 14.4 (COMPLETE-1) | blocked | | Needs a macOS build: the release workflow's macOS runner, or a local build on macOS 14.4 or later. |
-| QC.2f | The WebAssembly build (`wasm.yml`) on Qt 6.12.1 `wasm_multithread`, Emscripten 5.0.5 and zlib built under `EMSCRIPTEN` has not run on this configuration (COMPLETE-2) | blocked | | Needs the user's go-ahead to run it without publishing: a `workflow_dispatch` run, or a local build. A push to `wasm` publishes the site, so that branch is not pushed. |
-| QC.2g | The release build (`deploy.yml`, Qt 6.12.1 with `debug_info`) has not run on this branch (BUILD-1) | blocked | | Needs the user's go-ahead for a dispatched dry run. Its upload and Sentry steps run only on `release`. |
-| QC.2h | `fresh-deps.yml` on this branch's tip, its run ID recorded here (PLAN-2) | blocked | | Needs the user's go-ahead to dispatch it. QC.2a's fresh-distro run is not on this branch. |
+| QC.2f | The WebAssembly build (`wasm.yml`) on Qt 6.12.1 `wasm_multithread`, Emscripten 5.0.5 and zlib built under `EMSCRIPTEN` has not run on this configuration (COMPLETE-2) | blocked | | Blocked on QC.14. A push to `wasm` publishes the site, so that branch is not pushed, and the `workflow_dispatch` run once offered here cannot be made: `wasm.yml` declares no `workflow_dispatch` on `master`, which GitHub requires before dispatching it on another branch (read 2026-12-21). Ruled by the user on 2026-12-21 ("go with your rec"): the build joins ordinary CI (QC.14), and this row closes on that job's green run at the tip, its run ID recorded here |
+| QC.2g | The release build (`deploy.yml`, Qt 6.12.1 with `debug_info`) has not run on this branch (BUILD-1) | todo | | The user's go-ahead of 2026-12-21 ("go with your rec"): dispatched on the tip with a version input (`gh workflow run deploy.yml --ref 02b-qt-ceiling -f version=<the CMake version>`), its run ID recorded here. Its six upload and publish steps (the Sentry uploads and `softprops/action-gh-release`, on Linux and Windows) run only when `github.event_name == 'release'` (read 2026-12-21), so a dispatched run uploads nothing |
+| QC.2h | `fresh-deps.yml` on this branch's tip, its run ID recorded here (PLAN-2) | todo | | The user's go-ahead of 2026-12-21 ("go with your rec"): dispatched on the tip (`gh workflow run fresh-deps.yml --ref 02b-qt-ceiling`), its run ID recorded here. It publishes nothing. QC.2a's fresh-distro run is not on this branch, and the run of 2026-10-29 (40804113131) was on a branch since rewritten |
 | QC.12 | The palette's and the copy-drag's `QDrag` pictures show no marker on macOS's Qt 6.12 (DRAG-3): each `QDrag` gets a 1x1 transparent pixmap, so the Cocoa backend draws no default one | blocked | | Needs a macOS run on Qt 6.12. |
+| QC.14 | The WebAssembly build in ordinary CI: `wasm.yml` runs on the pushes and pull requests `build.yml` runs on, with the same paths ignored, and its two publishing steps ("Commit to site branch", "Trigger site deployment workflow") only on the `wasm` branch (§2.2) | todo | | Ruled by the user on 2026-12-21 ("go with your rec"), for QC.2f, whose run could not be dispatched. Shown to fail: a push to this branch runs the job, which builds and lists both publishing steps as skipped. The guard is broken once on a probe branch only with its condition naming that branch, `git push --dry-run` in place of the push and the deployment's `curl` echoed, and the steps then run; never with the real push, which would publish the site |
 | QC.13 | Every commit of `02b-qt-ceiling` that changes code built on its own and the suite run on it (the plans' rules, §3), at the stack's restack | todo | | The user's ruling of 2026-12-21, "we should bring back the compile/test all commits when doing this new stack"; the branch was checked at its tip only until then. A commit that fails is fixed by a fold, and the commits after it are built and tested again; each commit's result is recorded here by subject |
 
 ## Log
@@ -103,3 +108,8 @@ an aqtinstall release, QC.11 and QC.12 on a macOS run. QC.13, each commit built 
   jobs, and `ubuntu-24.04 Qt6.8.3` by its image). Documentation only.
 - 2026-12-21: QC.6 waits on P1.53's fix, which the user ruled ("go with (b)"): each baseline circuit checked by the
   kind it is declared. Documentation only.
+- 2026-12-21: the dispatched runs ruled by the user ("go with your rec"). QC.2g and QC.2h go ahead (todo): the release
+  dry run uploads nothing, its six upload and publish steps guarded by the `release` event, and the fresh distro
+  workflow publishes nothing. QC.2f's dispatch cannot be made (`master`'s `wasm.yml` declares no `workflow_dispatch`),
+  so the WebAssembly build joins ordinary CI with its publishing steps kept to the `wasm` branch (QC.14, todo), and
+  QC.2f closes on that job. Documentation only.
