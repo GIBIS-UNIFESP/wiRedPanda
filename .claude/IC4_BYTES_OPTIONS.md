@@ -252,3 +252,44 @@ Internal elements are never drawn, so the `QGraphicsObject` base and the port gr
 simulator and code generators can use the element objects. Option 2b (lazy graphics) therefore saves little: the
 objects that remain are still graphics objects. The saving that matters is 2a, a graphics-free element type for
 internal use, which is a change to the element hierarchy and needs its own plan.
+
+## Many copies: 8.26 GB for 100 CPU instances
+
+Measured on relwithdebinfo, heap in use after loading `N` copies of `level9_cpu_16bit_risc.panda`:
+
+| Copies | Heap |
+|---|---|
+| 10 | 829 MB |
+| 50 | 4.13 GB |
+| 100 | 8.26 GB |
+
+The cost is linear: 83 MB per copy, each copy building its own 6,842-element expansion.
+
+What is and is not in the 83 MB per copy:
+
+- **File bytes are not the cost.** One copy holds 339 `filesRead()` maps and 545 entries: 432 KB logical, 346 KB of
+  distinct buffers. That is 0.4%, as the earlier IC-4 measurement said. The massif attribution that put about 38 MB under
+  `IC::loadFile` and `loadState` came from a nearest-frame heuristic and is not reliable.
+- **The object graph is about 13 MB, measured by `sizeof`:** 6,504 `Element` × 928 B, 338 `IC` × 1,208 B, 24,120 ports ×
+  168 B, 12,086 connections × 208 B. Even removing every other byte, keeping these objects per copy caps the saving near
+  16%.
+- **The graphics layer is most of the rest.** The top-level massif sites, which are direct children and reliable: port
+  graphics items 10.4 MB, connection graphics items 5.2 MB, label items 3.4 MB, and brushes and pens 8.6 MB. That is about
+  28 MB, a third of the copy, and it is graphics that internal elements never draw.
+- **About 40 MB per copy is not yet attributed.** It is heap behind the element classes and their containers. Resolving
+  it needs an allocation count by type, not the nearest-frame heuristic.
+
+Options, with 100 copies as the target:
+
+| Option | Per copy | 100 copies | Status |
+|---|---|---|---|
+| Tier 1 (connection set, theme brushes) | 63 MB | about 6.3 GB | measured on 10 copies: 629.6 MB |
+| Drop the graphics layer from internal elements | about 35 MB (estimate: 83 MB less the 28 MB graphics sites and the 0 to 2 MB of label-free savings) | about 3.5 GB | estimate, not built |
+| Share the expanded structure per definition; each copy keeps only its state | under 1 MB (estimate; the per-element state layout is not designed) | under 100 MB | estimate, not built |
+
+The third option is the only one that bounds the case: once the element objects are shared, the per-copy cost is the
+simulation state, not the 6,842 objects. It changes how the simulator, the code generators, IC save and the undo
+snapshots read internal elements. The second option is a partial step toward it and needs most of the same refactor.
+
+Recommendation: land Tier 1 now (it is measured and small), then plan the shared structure as its own change. Before
+planning it, resolve the 40 MB remainder with an allocation count by type.
