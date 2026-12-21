@@ -6,8 +6,7 @@
 
 ## Open items
 
-- **EB.21 (COMMANDS-5):** `abandon()` asserts on a record that a drop left diverged from the scene. Blocked on your decision.
 - **EB.22 (IC-5):** the `files` entry travels with paste and clone drags as well as undo snapshots. `SerializationContext.h` now says so, but no ledger records the decision. Blocked on your ruling: keep paste and clone reading the carried files, or restrict them to undo and redo snapshots.
 - **`.claude/REVIEW_02c_exception_boundaries.md`, checked against this branch (2026-12-21):**
-  - Still live at the 05 tip: COMMANDS-4 (`Scene::pushCommand()` still pushes without a check, `App/Scene/Scene.cpp:716`); IC-4 (`ICLoader.cpp:160` records and `IC.cpp:92` serializes each instance's bytes; needs the heaptrack run the review names); IC-5 (see EB.22).
+  - COMMANDS-4 is closed (its live part, the stale Undo and Redo actions, is fixed at `1b6ed259d3`; the push-drop premise is stale). Still live at the 05 tip: IC-4 (`ICLoader.cpp:160` records and `IC.cpp:92` serializes each instance's bytes; the review asks for a heaptrack run, which is not installed here); IC-5 (see EB.22).
   - Hash-only: PLAN-1, PLAN-2, PLAN-3, HIST-5, HIST-6, HIST-7.
