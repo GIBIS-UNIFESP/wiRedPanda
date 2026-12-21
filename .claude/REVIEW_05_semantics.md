@@ -6,7 +6,7 @@ No disposition record exists for this review, so the remaining findings are open
 
 ## Summary
 
-- 147 of 153 findings are open. Removed: 6 refuted (TESTS-2, TESTS-5, TODO-A-4, TODO-B-3, SPEC-11, TODO-A-17).
+- 145 of 153 findings are open. Removed: 6 refuted (TESTS-2, TESTS-5, TODO-A-4, TODO-B-3, SPEC-11, TODO-A-17); 2 fixed on the stack (TESTS-9, ENGINE-4; the log line is corrected in 7652b84c90).
 
 ## Open findings
 
@@ -695,15 +695,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** `git log -1 --format='%h %p %s' 819c68eb1` gives `819c68eb1 f2cee1f5b regenerate the trace goldens for the edge-round rule`, and its --stat shows 16 golden .txt files only. f2cee1f5b's stat holds the kernel and unit tests only, so at f2cee1f5b the trace class compares the old goldens. That breaks PLAN_rules.md:93 ("The application works after every commit") and :116-118 (a fix to an unlanded commit of the plan in progress is folded into it). d5a3721ba (parent b9b552162) corrects comments in SystemVerilogCodeGen.cpp and ElementSimState.h that went stale when cf0938d5a removed the reset/initVectors coercion (cf0938d5a's ElementSimState.cpp hunk). The finding is incomplete: 779db7659 (counter reset inputs) is followed by separate regenerations 917cdde1e and bab15ac4c in the same way, and the style wrap commits 5980e47b4, 932c820e2, 25ffe5d09 and 4f30c9d5b look like fixups of the test commits just before them. I did not verify those hunk by hunk.
 - **Corrected fix:** Fold 819c68eb1 into f2cee1f5b and d5a3721ba into cf0938d5a. Check 917cdde1e and bab15ac4c against 779db7659, and the four style commits against the commits they wrap, then fold the same way. Run the tree check against a backup, then re-map the ledger hashes (P5.30 and every row or log line citing the folded commits).
 
-### ENGINE-4 (confirmed; low; doc; done work; at the tip: live)
-
-- **Where:** `.claude/LEDGER_05_semantics.md:118`
-- **Quote:** Unit test `testDataChangeAtEdgeReadsUnknown` (mutant fails it); 17 trace goldens regenerated.
-- **Problem:** The P5.30 row still says 17 regenerated trace goldens. 819c68eb1 changes 16 files, as the validation table's own row says. The row was never corrected.
-- **Evidence:** `git show --stat 819c68eb1`: 16 files changed. Ledger line 207 (validation): "commit `819c68eb1` changes 16 trace golden files, not 17".
-- **Fix:** Correct P5.30's notes to 16.
-- **Verifier:** Ledger line 118 reads "17 trace goldens regenerated". `git show --stat 819c68eb1` lists 16 files. The validation row (line 207) and the 2026-11-04 log (line 365: "P5.30 says 17 goldens but the commit changes 16") both record the miscount. The log says plan §6 was corrected, but the row itself still says 17.
-
 ### ENGINE-6 (confirmed; low; doc; done work; at the tip: live)
 
 - **Where:** `.claude/PLAN_05_semantics.md:1258`
@@ -1165,15 +1156,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Evidence:** Parsing every `| P5.` row's Commits cell: bab15ac4c maps to [] while 779db7659, 71b44c626 and 917cdde1e map to ['P5.42']. `git show --stat bab15ac4c` lists the eight counter goldens.
 - **Fix:** Add `bab15ac4c` to P5.42's Commits column.
 - **Verifier:** The ledger's rule (lines 7-8) says "The Commits column lists every commit of the item." P5.42's Commits cell (line 153) is `cf0938d5a`, `779db7659`, `71b44c626`, `917cdde1e`. bab15ac4c ("regenerate the up-down and modulo counter snapshot goldens for the reset input", 8 counter goldens: IcPreview, SavedPayload, SceneSnapshot and trace) appears in the ledger only in log lines 324 and 326, not in any row. The validation row 226 repeats the same four hashes.
-
-### TESTS-9 (confirmed; low; doc; done work; at the tip: live)
-
-- **Where:** `.claude/LEDGER_05_semantics.md:118`, commit `819c68eb1`
-- **Quote:** P5.30 notes: "Unit test `testDataChangeAtEdgeReadsUnknown` (mutant fails it); 17 trace goldens regenerated."; log line 334: "`819c68eb1` (17 trace goldens, memory elements only)"
-- **Problem:** 819c68eb1 regenerated 16 trace goldens (15 component traces plus elements.txt), not 17. P5.D25 in the plan says 16. The ledger row and the log disagree with the commit and the plan.
-- **Evidence:** `git show --stat 819c68eb1` gives 16 files changed. plan.md P5.D25: "the flip-flop change moved 16 trace goldens, memory elements only (`819c68eb1`)".
-- **Fix:** Change 17 to 16 in P5.30's notes and in the 2026-11-03 log line.
-- **Verifier:** `git show --stat 819c68eb1` gives 16 files changed: 15 Components traces plus elements.txt. Plan line 1477 (P5.D25) and §3.3 F4 ("the 16 goldens the ruling-3 commits changed") say 16. Ledger P5.30 (line 118) and log line 334 say "17 trace goldens".
 
 ### TESTS-10 (confirmed; low; doc; done work; at the tip: live)
 
@@ -1661,7 +1643,7 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** The log line (ledger:430-431) is wrong. P5.6a's four tests (testClockUnknownThenActiveMayRise, testTagChangeIsNoEvent, testTripLets..., testUnconnectedIcInput...) include no out-of-domain tag case. testMemoryOutOfDomainRowsAreUnknown (TestReferenceKernels.cpp:242-268) uses Active/Inactive only. TestStatusOps' mux Error-select case (line 482) is a 2-input, in-domain mux. The finding overstates the gap: P5.32c (ledger:139) already tracks 'an Error select on the mux and demux ... out of range' and says it 'Overlaps P5.36a's out-of-domain test for the mux, demux and JK'. What no row but P5.36a covers is the SR (S Error, R 1 at a rise, EE) and JK out-of-domain tag.
 - **Corrected fix:** Correct the log line. Keep P5.36a open for the SR and JK out-of-domain tag (reference and engine), shown to fail with the tag dropped. Point to P5.32c for the mux and demux out-of-range cases, so one row owns each case.
 
-### LEDGER-16 (partly; low; doc; done work; at the tip: live)
+### LEDGER-16 (partly; low; doc; done work; the 17-vs-16 golden count is corrected on the stack, the P5.4a count note is not)
 
 - **Where:** `.claude/LEDGER_05_semantics.md:118`
 - **Quote:** Unit test `testDataChangeAtEdgeReadsUnknown` (mutant fails it); 17 trace goldens regenerated.
