@@ -1,8 +1,9 @@
 # The plans' shared rules
 
 The rules every plan file shares: the plans and their order (§1), the principles each inherits (§2), how each works
-(§3), and what is kept as evidence (§4). A plan file states only the rules that are its own. What applies to any work
-on this code base, the build's and the tests' pitfalls among it, is in `CLAUDE.md`, under "Building and testing".
+(§3), what is kept as evidence (§4), and how the plans were renumbered when the stack was split by concern (§5). A plan
+file states only the rules that are its own. What applies to any work on this code base, the build's and the tests'
+pitfalls among it, is in `CLAUDE.md`, under "Building and testing".
 
 The plans restart the work of the `gpu-canvas` branch from `master`. That branch set out to reach three outcomes in one
 plan: a canvas drawn on the GPU, whose cost does not grow with the circuit; a model that does not know how it is drawn
@@ -20,15 +21,18 @@ below, each recreated from `master` by intent, and kept the branch as evidence.
 | 3 | The Qt 6.8 floor | `PLAN_02a_qt_floor.md` | `02a-qt-floor` |
 | 4 | The Qt ceiling: Qt 6.12 | `PLAN_02b_qt_ceiling.md` | `02b-qt-ceiling` |
 | 5 | Exception boundaries | `PLAN_02c_exception_boundaries.md` | `02c-exception-boundaries` |
-| 6 | Element types as data | `PLAN_03_element_types.md` | `03-element-types` |
-| 7 | ICs and the document format | `PLAN_04_ics_and_format.md` | `04-ics-and-format` |
-| 8 | Simulation semantics and its oracles | `PLAN_05_semantics.md` | `05-semantics` |
-| 9 | The simulation core | `PLAN_06_core.md` | `06-core` |
-| 10 | Temporal mode in the application | `PLAN_07_temporal_mode.md` | `07-temporal-mode` |
+| 6 | The element model | `PLAN_03_element_model.md` | `03-element-model` |
+| 7 | Element presentation | `PLAN_04_element_presentation.md` | `04-element-presentation` |
+| 8 | ICs and the document format | `PLAN_05_ics_and_format.md` | `05-ics-and-format` |
+| 9 | Simulation semantics and its oracles | `PLAN_06_semantics.md` | `06-semantics` |
+| 10 | The simulation core | `PLAN_07_core.md` | `07-core` |
 | 11 | Export fidelity | `PLAN_08_export.md` | `08-export` |
-| 12 | Editor architecture | `PLAN_09_editor.md` | `09-editor` |
-| 13 | The model-cost round | `PLAN_09a_model_cost.md` | `09a-model-cost` |
-| 14 | GPU canvas | `PLAN_10_gpu_canvas.md` | `10-gpu-canvas` |
+| 12 | Temporal mode in the application | `PLAN_09_temporal_mode.md` | `09-temporal-mode` |
+| 13 | The document | `PLAN_10_document.md` | `10-document` |
+| 14 | The controller | `PLAN_11_controller.md` | `11-controller` |
+| 15 | The view and the CPU backend | `PLAN_12_view.md` | `12-view` |
+| 16 | The model-cost round | `PLAN_13_model_cost.md` | `13-model-cost` |
+| 17 | GPU canvas | `PLAN_14_gpu_canvas.md` | `14-gpu-canvas` |
 
 Each has a ledger beside it (`LEDGER_<same suffix>.md`). The plans run one at a time, in this order, each starting once
 the one before it has landed; no plan runs beside another, so no plan carries a rule for whichever of two lands first
@@ -41,8 +45,8 @@ the table once that plan is finished, `01-characterization` from `00-plans`. A p
 finished: every row done, dropped, or carried (its status names the later step that closes it, e.g. `carried (to P8.15)`;
 a carried row closes when that step lands, and the later plan's ledger holds it), every slice checked (§3). "`master`" in the plans names the code the stack starts
 from, `master` as `00-plans` branched from it, whose behaviour plan 1 pins; a later plan builds on the branches before
-it. The branch names carry their plan's number, the floor, the ceiling, the exception boundaries and the round a letter
-after the plan they follow, so the branches sort in their order.
+it. The branch names carry their plan's number, the floor, the ceiling and the exception boundaries a letter after
+plan 2, which they follow, so the branches sort in their order.
 
 On `gpu-canvas`, rendering, the editor, the element model, the simulation, temporal mode, both exporters and the file
 format shared one branch and one order of phases, so an open question in one area held up the rest, and no part of it
@@ -55,9 +59,12 @@ was ever finished.
   both implemented the same faulty rules for pulses and for Unknowns merged from orders that disagree, so the comparison
   found nothing; an exact oracle written apart from both found 94 unsound outputs in 1,500 random feedback circuits and
   6,522 contradicted slots in the walks of 102 shipped circuits.
-- **The semantics before the code.** Plan 5 writes the simulation's spec, its oracles and the reference before plan 6
+- **The semantics before the code.** Plan 6 writes the simulation's spec, its oracles and the reference before plan 7
   writes the core. On the branch the rules were amended three times after the core was written (2026-10-16, -19 and
-  -20), and each amendment had to be carried into code already written.
+  -20), and each amendment had to be carried into code already written. A refactor is checked against plan 1's
+  goldens, which pin `master`'s behaviour exactly; a change to the semantics is checked against plan 6's spec. So plans
+  3 to 5, which change no simulation behaviour, come before the spec, and the spec is written once, on the model its
+  reference reads, directly before the first code that changes the semantics.
 - **Measure, then decide.** A claim is checked before a decision rests on it, and a decision says what evidence it has;
   one that rests on an observation stays unverified, with a ledger row, until a measurement backs it. A count is taken
   where a plan acts on it: on the branch the plan starts from (`master` for plan 1). On the branch the decision to redraw the glows without blur filters rested on
@@ -66,7 +73,11 @@ was ever finished.
   six defects said to be on `master` that were the branch's own, a count of affected types, and a count taken on the
   branch instead of `master`).
 - **One concern at a time, finished.** Each plan holds one concern and is finished before the next starts, each of its
-  commits leaving the application working.
+  commits leaving the application working. A concern is held by one plan: its structural changes are made there, later
+  plans read it, and no plan keeps something alive for a later one. What only old code reads goes with its last
+  reader. A plan that opens a disagreement (a switch after which two parts follow different rules) is followed directly
+  by the plan that closes it. On the first order of these plans an IC's structure was spread over five plans, two rows
+  carried to a third, and a rule against a release held a disagreement open across a plan in between (§5).
 - **Nothing in prose only.** An open item, a user choice or an unchecked claim written anywhere gets a ledger row in the
   same change, and every code commit is listed in its row (a record commit is named in the log). On 2026-10-20 an audit of the branch's ledger gave 19 items the
   row they lacked and found 41 code commits that no row listed.
