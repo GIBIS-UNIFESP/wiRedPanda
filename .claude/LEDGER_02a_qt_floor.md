@@ -10,7 +10,8 @@ every commit of the item. Every status change gets a dated line in the log.
 **Branch:** `02a-qt-floor`, created 2026-10-28 from `02-master-fixes` at `f73422ab7` (its pre-rewrite base); the base is now `02-master-fixes` at `2fc2d7859`, rebased at each restack. One slice, split on 2026-12-19 into four commits plus a closing docs commit (the log has the restructure), so the one-commit rule the branch was created under no longer holds.
 
 **Open decisions:** QF.7 waits on plan 1's P1.53, the user's ruling on how the rendering baseline's circuit without a
-clock passes the probe's check; the floor does not land until its baseline runs. QF.13 is todo, after P1.50b.
+clock passes the probe's check; the floor does not land until its baseline runs. QF.13 is todo, after P1.50b, and
+QF.14, each commit built and tested on its own, is todo.
 
 Each row's notes say how its check is shown to fail; "as on the branch" marks a break `gpu-canvas` ran and saw fail.
 
@@ -29,6 +30,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | QF.11 | The Qt cutoff, `QT_DISABLE_DEPRECATED_BEFORE`, raised from 6.2 to 6.8 with the three test calls to `setActiveWindow()` replaced, as the `QT_WARNING` pragmas and comments in those tests suggest | done | `66e2d735f5` | Raised: `QT_DISABLE_DEPRECATED_BEFORE` is `0x060800`, the three test calls are `activateWindow()` with a wait, and `ElementLabel.cpp`'s two `pixmap(Qt::ReturnByValue)` calls are `pixmap()`, as the plan's decision 1 says. The 2026-12-18 decision to keep the cutoff at 6.2 is withdrawn: the user ruled it wrong on 2026-12-19. The code commit's suite passed 227 of 227. |
 | QF.12 | `FileUtils::commitWhenWritten()` and its test (P2.D9): kept on every Qt; its comments state the rule, not Qt 6.7 (§1.3) | done | `a1a29cfdb8` | Kept under P2.D9, plan 2's ruling. The comments gave Qt 6.7 as the reason, below the floor; they now state the rule. Qt 6.8.2, 6.8.3 and 6.9.3 refuse that commit themselves (P2.34), so the helper is defence in depth. |
 | QF.13 | The masks of the blurred pictures in plan 1's body goldens (P1.50b) removed, every supported Qt rendering the blur filters alike (§8) | todo | | Added 2026-12-21 with P1.50b, which takes the body goldens on `master`, where Qt below 6.8 renders the blur differently. Once P1.50b lands, the restack rewrites the floor's code commit (`66e2d735f5`) to remove those masks, naming the goldens it unmasks. Shown to fail: the six blurred types' goldens unmasked on a Qt 6.7.3 build differ, and pass on 6.8.3 |
+| QF.14 | Each of the floor's four commits (tests, code, documents and recipes, CI) built on its own and the suite run on it (the plans' rules, §3), at the stack's restack | todo | | The user's ruling of 2026-12-21, "we should bring back the compile/test all commits when doing this new stack"; the slice was checked at its tip only until then. The documents commit changes no code and is not built. A commit that fails is fixed by a fold |
 
 ## Log
 
@@ -61,4 +63,8 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-12-21: the stack's validation. QF.11 lists its commit (`66e2d735f5`, the code commit); QF.13 added with plan 1's
   P1.50b; the header names QF.7's block (plan 1's P1.53). The plan's text says one slice of four commits, as the
   restructure of 2026-12-19 left it, and cites the buzzer's comment where `master` has it (`Buzzer.h:39`).
+  Documentation only.
+- 2026-12-21: the user's ruling, "we should bring back the compile/test all commits when doing this new stack": the
+  rules' §3 builds every commit that changes code on its own and runs the suite on it, at writing and at every
+  rewrite. QF.14 added for the slice's commits, and the plan's §4 no longer checks only the slice's tip.
   Documentation only.

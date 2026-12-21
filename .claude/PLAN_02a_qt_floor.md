@@ -246,7 +246,8 @@ macOS desktop architecture for 6.9.3, with `qtmultimedia` and `qtimageformats` a
 
 One slice: the floor is one number, and each part needs the others (CI's apt jobs on `ubuntu:24.04` fail once CMake
 asks for 6.8; the guards are dead only once it does). Its four commits, split on 2026-12-19 (the ledger's log), are
-the tests, the code, the documents and recipes, and CI, in that order, so only the slice's tip is checked as a whole.
+the tests, the code, the documents and recipes, and CI, in that order, each built and tested on its own (the plans'
+rules, §3; QF.14).
 Since a push never runs the fresh distro workflow, it is started by hand on the pushed branch (`gh workflow run
 fresh-deps.yml --ref 02a-qt-floor`), and the plan lands only on its green run as well as the push's.
 

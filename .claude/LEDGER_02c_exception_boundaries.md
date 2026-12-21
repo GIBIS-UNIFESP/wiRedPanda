@@ -10,9 +10,8 @@ status change gets a dated line in the log.
 
 **Branch:** `02c-exception-boundaries`, created 2026-10-29 from `02b-qt-ceiling` at `e64edd798` (its base now, rebased at each restack).
 
-**Open decisions:** EB.24, a per-commit build of two restacked commits, waits on the user's go-ahead: the plans'
-rules (§3) leave out building the commits a rebase rewrites one by one, so the user rules whether it runs or is
-dropped. The plan does not land before.
+**Open decisions:** none. EB.24, every commit of the branch built and tested on its own, is todo since the user's
+ruling of 2026-12-21; the plan does not land before.
 
 | ID | Item | Status | Commits | Notes |
 |---|---|---|---|---|
@@ -39,7 +38,7 @@ dropped. The plan does not land before.
 | EB.21 | COMMANDS-5 (review): `abandon()` asserts on a record that a drop left diverged from the scene | done | `b8b2ab6534` | Decided 2026-12-21 by the user ("go with your rec"): once a drop has happened, the failure is kept for undo or redo to throw, and before any drop it stays an assertion. The record of the choice follows. The review's options: keep the assertion only for records that cannot diverge, or let the commands after a drop report rather than assert. |
 | EB.22 | IC-5 (review): the `files` entry travels with paste and clone drags as well as undo snapshots | done | | Decided 2026-12-21 by the user: paste and clone keep restoring from the IC files the clipboard carries, so a paste does not fail or change when its file is deleted or edited after the copy. The carried files can be older than the file on disk at paste time; `SerializationContext.h` already says paste reads them. No code change. |
 | EB.23 | Release-notes behaviour list (the restructure plan's finding 20) | done | `0bebc41178` | Approved by the user on 2026-12-21. The 02c section of `.claude/RELEASE_NOTES.md` lists the user-visible behaviour: the reported failures (EB.5, EB.6, EB.8, EB.13), the undo and redo actions (EB.21, COMMANDS-4), the trash (EB.10), IC content on undo (EB.D4), the failed trash move, and the autosave report (EB.7). |
-| EB.24 | Per-commit compile of `fdb1c4675f` and `c50b6adf8e` (the restructure plan's finding 1) | blocked | `fdb1c4675f`, `c50b6adf8e` | Blocked on the user's go-ahead: per-commit builds are outside the rule the user set. Statically, both commits use `PANDACEPTION_WITH_CONTEXT` where the fix needs it. |
+| EB.24 | Every commit of `02c-exception-boundaries` that changes code built on its own and the suite run on it (the plans' rules, §3), first the two that did not build alone, "a save writes the bytes an IC holds when its file is gone" and "a sub-circuit the circuit does not hold is reported, not dropped" (the restructure plan's finding 1) | todo | `fdb1c4675f`, `c50b6adf8e` | The user's ruling of 2026-12-21, "we should bring back the compile/test all commits when doing this new stack", which settles the go-ahead this row was blocked on and widens it to the branch. Statically, both commits use `PANDACEPTION_WITH_CONTEXT` where the fix needs it (`FileUtils` is a namespace, with no `tr()`). A commit that fails is fixed by a fold, and the commits after it are built and tested again |
 | EB.D1 | A plan of its own, right after the Qt ceiling, before plan 3 (§8) | done | | Decided 2026-10-24 by the user ("could we make that a 2.5 plan?", then "after the qt floor is fine, go ahead"); QC.D1 (2026-10-28) put the ceiling between the floor and this plan |
 | EB.D2 | How the rule is kept (§5) | done | | Decided 2026-10-28 by the user: the inventory checked in CI against the sources, and a test through Qt's frame per fixed site; no `noexcept`, since `notify()` stays the last-resort reporter |
 | EB.D3 | What an AudioBox restored with its sound gone plays (§4) | done | | Decided 2026-10-28 by the user: its default sound, the path kept, as P2.50's pictures and plan 3's P3.D5 |
@@ -158,3 +157,7 @@ dropped. The plan does not land before.
   checks of the restacked stack are in the same pass.
 - 2026-12-21: the stack's validation. EB.11 and EB.12, whose commits EB.20 moved to `02-master-fixes`, point to plan
   2's rows that now hold them (P2.133, P2.134); the header names EB.24 as the user's to rule. Documentation only.
+- 2026-12-21: the user's ruling, "we should bring back the compile/test all commits when doing this new stack": the
+  rules' §3 builds every commit that changes code on its own and runs the suite on it, at writing and at every
+  rewrite. EB.24, blocked on that go-ahead, is todo and covers every commit of the branch, the two that did not
+  build alone first. Documentation only.

@@ -15,7 +15,7 @@ cannot close before the ceiling lands: the user rules whether it is dropped (a r
 or carried to a step after plan 14. QC.2f, QC.2g and QC.2h each wait on the user's go-ahead for a dispatched run.
 
 **Not landed.** Blocked besides: QC.6 on plan 1's P1.53 (the rendering baseline's circuit without a clock), QC.8 on
-an aqtinstall release, QC.11 and QC.12 on a macOS run.
+an aqtinstall release, QC.11 and QC.12 on a macOS run. QC.13, each commit built and tested on its own, is todo.
 
 | ID | Item | Status | Commits | Notes |
 |---|---|---|---|---|
@@ -40,6 +40,7 @@ an aqtinstall release, QC.11 and QC.12 on a macOS run.
 | QC.2g | The release build (`deploy.yml`, Qt 6.12.1 with `debug_info`) has not run on this branch (BUILD-1) | blocked | | Needs the user's go-ahead for a dispatched dry run. Its upload and Sentry steps run only on `release`. |
 | QC.2h | `fresh-deps.yml` on this branch's tip, its run ID recorded here (PLAN-2) | blocked | | Needs the user's go-ahead to dispatch it. QC.2a's fresh-distro run is not on this branch. |
 | QC.12 | The palette's and the copy-drag's `QDrag` pictures show no marker on macOS's Qt 6.12 (DRAG-3): each `QDrag` gets a 1x1 transparent pixmap, so the Cocoa backend draws no default one | blocked | | Needs a macOS run on Qt 6.12. |
+| QC.13 | Every commit of `02b-qt-ceiling` that changes code built on its own and the suite run on it (the plans' rules, §3), at the stack's restack | todo | | The user's ruling of 2026-12-21, "we should bring back the compile/test all commits when doing this new stack"; the branch was checked at its tip only until then. A commit that fails is fixed by a fold, and the commits after it are built and tested again; each commit's result is recorded here by subject |
 
 ## Log
 
@@ -94,3 +95,6 @@ an aqtinstall release, QC.11 and QC.12 on a macOS run.
   QC.11), the drags' transparent picture (QC.12), aqtinstall's return to a release (QC.8) and the dispatched runs
   (QC.2f to QC.2h), each in its step table. The header names every row that keeps the plan from landing, and QC.2b's
   conflict with the rules' §1 as the user's to rule. Documentation only.
+- 2026-12-21: the user's ruling, "we should bring back the compile/test all commits when doing this new stack": the
+  rules' §3 builds every commit that changes code on its own and runs the suite on it, at writing and at every
+  rewrite. QC.13 added for this branch's commits. Documentation only.

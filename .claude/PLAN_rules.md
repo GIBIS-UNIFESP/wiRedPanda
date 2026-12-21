@@ -127,7 +127,7 @@ was ever finished.
   on its branch by hand (`gh workflow run fresh-deps.yml --ref <branch>`).
 - **Each commit correct from its first line; a landed plan is rewritten only with every later branch rebased onto it.** A fix to a commit of the plan in progress
   is folded into that commit, whenever needed and without asking (the user's word of 2026-10-23), by an autosquash
-  rebase of that plan's branch; the commits it rewrites are not built one by one (the user's word of 2026-10-23). On
+  rebase of that plan's branch; every commit it rewrites is built and tested again, as the next rule says. On
   `gpu-canvas` hand-resolved conflicts left a brace as `>}` and a blank line that a fix had removed, which no conflict
   marker showed. So after the fold the tip's tree is compared with a backup branch's, and the backup is then deleted
   without asking (the user's word of 2026-10-23). A plan that has landed is rewritten too when work belongs to it: a
@@ -135,14 +135,19 @@ was ever finished.
   a commit of its own, and every later branch is rebased onto it, its tree checked and its ledgers' hashes re-mapped
   (the user's words of 2026-10-30, "whats wrong with making that fix in plan 2? just rebase the branches that come
   after", and 2026-10-31).
-- **Checked before it lands.** Locally a change is built as far as its mutation runs need (each new check broken
-  once); the whole suite and the rest are CI's, since a failure there costs only a fold and a push (the user's words
-  of 2026-11-01, "why not leave tip check to ci?" and "restacking every branch isnt an issue at all"). That includes
-  compiling each source alone, outside a unity batch and without the precompiled header, which CI's Build workflow
-  does on every C++ change in its no-unity/PCH job, as do the sanitizer builds when they run (`CLAUDE.md`, "Building
-  and testing"; the user's words of 2026-11-01, "doesnt ci already handles that too?"). The commits before the tip
-  are not checked one by one (the user's word of 2026-10-23). The push runs CI, which covers Qt 6.8 and 6.12, the
-  sanitizers and Apple clang, and a plan lands only on a green run. On `gpu-canvas` each phase was written without
+- **Checked before it lands.** Every commit of the stack that changes code is built locally on its own and the suite
+  run on it, not only the tip: when it is written, and again whenever a fold or a restack rewrites it (the user's
+  ruling of 2026-12-21, "we should bring back the compile/test all commits when doing this new stack", which reverses
+  the tip-only checks of 2026-10-23 and 2026-11-01). It holds from the migration to the new stack on, not for work on
+  the old branches before it, such as the reviews' fixes, which keep the tip-only checks (the user, 2026-12-21: "we
+  arent doing per-commit rule before the migration"). A commit that changes only documents is not built. The build is
+  the relwithdebinfo preset, with GCC (`CLAUDE.md`, "Building and testing"); a failure is fixed in the commit that has
+  it, by a fold, and the commits after it are built and tested again. Each new check is broken once, by its mutation
+  run. What a local GCC build does not cover is CI's: compiling each source alone, outside a unity batch and without
+  the precompiled header, which CI's Build workflow does on every C++ change in its no-unity/PCH job, as do the
+  sanitizer builds when they run (`CLAUDE.md`, "Building and testing"; the user's words of 2026-11-01, "doesnt ci
+  already handles that too?"). The push runs CI, which covers Qt 6.8 and 6.12, the sanitizers and Apple clang, and a
+  plan lands only on a green run. On `gpu-canvas` each phase was written without
   building it and built at its gate, which then found what the writing had missed: a debug gate passed a null
   dereference that GCC reports only at `-O2`, Qt 6.7.3's defects showed only once a gate ran it, and includes that a
   unity batch or the precompiled header supplied stayed hidden until a change shifted the batches.

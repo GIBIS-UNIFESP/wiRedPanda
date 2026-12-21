@@ -14,8 +14,8 @@ every commit of the item. Every status change gets a dated line in the log.
 it); P1.53, how the baseline's circuit without a clock passes the probe's check, which every plan's baseline row waits
 on.
 
-**Not landed:** P1.46 waits on a CI run carrying its two fixes; P1.47 on a test or a recorded decision; P1.50b, P1.51
-and P1.53 are todo.
+**Not landed:** P1.46 waits on a CI run carrying its two fixes; P1.47 on a test or a recorded decision; P1.50b, P1.51,
+P1.53 and P1.54 are todo.
 
 Each row's notes say how its check is shown to fail; "as on the branch" marks a break `gpu-canvas` ran and saw fail.
 
@@ -83,6 +83,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P1.51 | The memory probe, run with the rendering baseline (§4.8) | todo | | Its first form was a temporary diff on `05-semantics` (2026-12-21), reverted. Shown to fail by a probe that loads the copies but reports the first copy's heap only |
 | P1.52 | What memory each plan must reach: the gates per copy offered on 2026-12-21 (§8) | todo | | The user's to set; until then each plan's end records the figures and no plan fails on them |
 | P1.53 | The rendering baseline runs to its end on all three circuits (§4.7) | todo | | Since the run phases require a clock (2026-12-14, the log), `combinational_1000`, which has none by §4.7's choice, fails both phases and `Scripts/profile_probe.sh baseline` exits 1, so no plan's end can record its baseline (QF.7 and QC.6 are blocked on it). Fixed in the commit that wrote the check: the clock check holds only for a circuit with a clock, or the circuit at rest is checked another way (its frames drawn, nothing flipped); which, the user rules, as QF.7 asks. Shown to fail: the baseline run on all three circuits, exiting 0, and the clock check still failing `clocked_2000` with its clock removed |
+| P1.54 | Every commit of `01-characterization` that changes code built on its own and the suite run on it (the plans' rules, §3), at the restack that moves P1.50's commit here (P3.31) | todo | | The user's ruling of 2026-12-21, "we should bring back the compile/test all commits when doing this new stack"; the branch was checked at its tip only until then. A commit that fails is fixed by a fold, and the commits after it are built and tested again; each commit's result is recorded here by subject |
 
 ## Log
 
@@ -265,3 +266,6 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   fixes) and P1.47 to `todo` (`open` is no status); P1.53 added, the baseline that cannot finish on
   `combinational_1000` since the clock check, which QF.7 and QC.6 were blocked on with no row here; P1.50b names the
   rows that remove its masks (P2.92a, QF.13). Documentation only.
+- 2026-12-21: the user's ruling, "we should bring back the compile/test all commits when doing this new stack": the
+  rules' §3 builds every commit that changes code on its own and runs the suite on it, at writing and at every
+  rewrite. P1.54 added for this branch's commits. Documentation only.

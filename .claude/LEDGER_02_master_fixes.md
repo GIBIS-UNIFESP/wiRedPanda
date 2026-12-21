@@ -18,8 +18,9 @@ redundant call removed here (2026-10-25). P2.50 is settled (brought in, 2026-10-
 settled (2026-10-28).
 
 **Not landed.** Plan 2 lands when every row is closed on a CI run of the rebuilt branch. Open: P2.110 to P2.130 and
-P2.131 (`doing`, each open until that run), P2.132 (`doing`, its test first), P2.92a and P2.135 (`todo`). Plans 2a to 6
-sit on this branch meanwhile, and the restack after them (P3.31 and on) carries these rows' commits as they stand.
+P2.131 (`doing`, each open until that run), P2.132 (`doing`, its test first), P2.92a, P2.135 and P2.136 (`todo`).
+Plans 2a to 6 sit on this branch meanwhile, and the restack after them (P3.31 and on) carries these rows' commits as
+they stand.
 
 Each row's notes say how its test is shown to fail; "as on the branch" marks a break `gpu-canvas` ran and saw fail.
 
@@ -165,6 +166,7 @@ Each row's notes say how its test is shown to fail; "as on the branch" marks a b
 | P2.133 | Four of `deserialize()`'s stream-error messages show a bare `%2` where the stream's status belongs (§3.24) | done | `2316b1b7a1` | Was plan 2c's EB.11 (found 2026-10-29 by EB.6's canvas-menu paste test), moved to this branch by EB.20 (2026-12-20: on `master`, so the move stands); the row moved with it on 2026-12-21. The three reachable messages' tests compare the whole message |
 | P2.134 | `SceneDropHandler::addFromMimeData()` leaks the payload it owns when its header or payload does not read (§7.13) | done | `22ab116a5f` | Was plan 2c's EB.12 (found 2026-10-29 reading EB.6's palette path), moved to this branch by EB.20 (2026-12-20); the row moved with it on 2026-12-21. A test drives a payload that does not read |
 | P2.135 | Set Length and Auto Crop change a waveform's length with no undo step (§2.45) | todo | | Was AU.40, open with no owner; a defect on `master` found later is this plan's (§1, "New defects"). Both through `SetLengthCommand`, the columns a shrink drops kept through undo as P2.105's are. Shown to fail: each action's undo leaves the length on `master` |
+| P2.136 | Every commit of `02-master-fixes` that changes code built on its own and the suite run on it (the plans' rules, §3), at the stack's restack | todo | | The user's ruling of 2026-12-21, "we should bring back the compile/test all commits when doing this new stack"; the branch was checked at its tip only until then. A commit that fails is fixed by a fold, and the commits after it are built and tested again; each commit's result is recorded here by subject |
 | P2.D4 | The reworded P2.D4 confirmed by the user | done | | Ruled 2026-10-28 by the user: a refusal is said where the label is set, as reworded with P2.18; duplicates from a file or a paste are reported where they arrive, naming each channel, as P2.D4 first said (P2.88) |
 
 ## The audit of plan 2 (2026-10-27)
@@ -587,3 +589,6 @@ application code, and every later commit changes only `Tests/Fuzz/` and `.claude
   the index kept only past 16 wires. The header says what keeps the plan from landing, and the citations of files that
   no longer exist (the scratch probes, the fuzz rounds' raw inputs, `full-pass.md`, `refold-result.md`) say so.
   Documentation only.
+- 2026-12-21: the user's ruling, "we should bring back the compile/test all commits when doing this new stack": the
+  rules' §3 builds every commit that changes code on its own and runs the suite on it, at writing and at every
+  rewrite. P2.136 added for this branch's commits. Documentation only.

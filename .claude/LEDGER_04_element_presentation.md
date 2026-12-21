@@ -71,5 +71,5 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   Documentation only.
 - 2026-12-21: P4.11 added: the memory probe at the plan's end, beside P4.8's baseline (the rules' §3 now runs both).
 - 2026-12-21: the stack's validation. The restack's check follows the rules' §3 (the tip's tree, conflict markers,
-  the ancestry pair by pair, CI at the tip; no commit before the tip built), and the header and the plan's steps name
-  this plan's restack and end-of-plan rows. Documentation only.
+  the ancestry pair by pair, every commit that changes code built and tested on its own, CI at the tip), and the
+  header and the plan's steps name this plan's restack and end-of-plan rows. Documentation only.
