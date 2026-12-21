@@ -6,95 +6,9 @@ No disposition record exists for this review, so the remaining findings are open
 
 ## Summary
 
-- 25 of 51 findings are open. Removed: 26 fixed on the stack (DESCRIPTOR-1, EDIT-2, DESCRIPTOR-3, BUILD-3, DESCRIPTOR-4, PARAMS-2, PLAIN-1, PLAN-4, TESTS-1, TESTS-6, BUILD-1, GOLDENS-1, HIST-02, PLAN-1, GOLDENS-2, HIST-05, HIST-08, TESTS-7, BUILD-4, PLAN-7, GOLDENS-5, TESTS-5, PLAIN-2, TESTS-2, TESTS-3, PARAMS-4).
+- 19 of 51 findings are open. Removed: 26 fixed on the stack (DESCRIPTOR-1, EDIT-2, DESCRIPTOR-3, BUILD-3, DESCRIPTOR-4, PARAMS-2, PLAIN-1, PLAN-4, TESTS-1, TESTS-6, BUILD-1, GOLDENS-1, HIST-02, PLAN-1, GOLDENS-2, HIST-05, HIST-08, TESTS-7, BUILD-4, PLAN-7, GOLDENS-5, TESTS-5, PLAIN-2, TESTS-2, TESTS-3, PARAMS-4); 6 fixed on the stack since (BUILD-2, HIST-01, PLAN-3, BUILD-6, PARAMS-3, PERF-1).
 
 ## Open findings
-
-### BUILD-2 (confirmed; medium; build-ci; at the tip: live)
-
-- **Where:** `.claude/EXCEPTION_INVENTORY.md:268`, commit `25901d224`
-- **Quote:** -| `App/Scene/ICRegistry.cpp:104` | `ICRegistry::onFileChanged()` | Stays |
-  +| `App/Scene/ICRegistry.cpp:96` | `ICRegistry::onFileChanged()` | Stays |
-- **Problem:** The exception inventory is out of step with the code at 145 of the branch's 158 commits, from 25901d224 to bbd294572. CI's Exception inventory check would fail at any of them. The inventory was put right only by two appended docs commits at the end (ec8ce477c, 0cc247005). They were not folded into the commits that moved the rows. This differs from the branch's own practice: the ledger's 2026-10-30 entry folds P3.9a's rows into its commit, "the check run at every tip from here". It also differs from how d1a82755d's row was handled.
-
-  How the windows build up:
-  - 25901d224, whose message says "The exception inventory's rows follow the lines", moves the ICRegistry rows back from 104/155 to 96/126, while the site stays at 104.
-  - From b6d0f855a the Commands.cpp catch rows are stale as well.
-  - From d3ce33474, 22 BeWavedDolphin guardedSlot rows are stale, each one line off.
-
-  The ledger does not record these windows.
-- **Evidence:** I exported App, MCP/Server, .claude/EXCEPTION_INVENTORY.md and Scripts/check_exception_inventory.py at each commit of `git rev-list 02c-exception-boundaries..03-element-types` and ran `python3 Scripts/check_exception_inventory.py` (summary in .../BUILD/inv_hist2.txt):
-  - Commits 1–11: OK.
-  - From 25901d224: fails on `App/Scene/ICRegistry.cpp:104: a guardedSlot site the inventory's ... table does not hold` and `ICRegistry.cpp:96: ... but no guardedSlot site is there`.
-  - From b6d0f855a: Commands.cpp catch rows at 434/458/638/655/... while the sites are at 431/455/634/651/...
-  - From d3ce33474: BeWavedDolphin.cpp rows 339...1051 while the sites are at 338...1050; 68 errors at 04ce6db9d.
-  - ec8ce477c: still fails (BeWavedDolphin, Commands).
-  - 0cc247005 and 590ac9737: OK.
-
-  `git show 25901d224 -- .claude/EXCEPTION_INVENTORY.md` shows the rows changed from 104 to 96. The tip (03) and 05-semantics both pass.
-- **At the tip:** The tree passes at 03 and at 05-semantics (124 throw, 53 catch, 94 guardedSlot). The broken intermediate commits are ancestors of 05-semantics.
-- **Fix:** Rewrite the history so that each commit carries its own inventory rows: fold ec8ce477c's ICRegistry rows into 25901d224, and fold 0cc247005's Commands and BeWavedDolphin rows into the commits that moved those lines (from b6d0f855a and d3ce33474 on). Then run the check at every commit of the restack, not only at the tip.
-- **Verifier:** I exported App, MCP/Server, .claude/EXCEPTION_INVENTORY.md and Scripts/check_exception_inventory.py at each of the 158 commits and ran that commit's own checker. Results are in /tmp/claude-1000/s/255042384893/scratchpad/types-review/BUILD-verify/inv_summary.txt and inv_out.txt.
-  - Commits 1-11: rc=0.
-  - Commits 12 (25901d224) to 156 (bbd294572): rc=1, which is 145 commits.
-  - Commits 157 (0cc247005) and 158: rc=0.
-
-  At 25901d224: `ICRegistry.cpp:104: a guardedSlot site the inventory's ... table does not hold` and `ICRegistry.cpp:96: ... no guardedSlot site is there`. Its diff moves the WATCH row from `:104` to `:96`, although its message says "The exception inventory's rows follow the lines".
-
-  The reviewer's per-window details are slightly off:
-  - At b6d0f855a the stale Commands catch rows are 1116/1458/1745/1767, with the sites at 1113/1451/1738/1760.
-  - Rows 638/655 (sites 637/654) go stale from cf73bde76.
-  - Rows 434/458 (sites 432/456) go stale from f1933e17d, which takes it to 18 errors.
-  - From d3ce33474 it is 25 BeWavedDolphin guardedSlot sites (50 lines), not 22.
-
-  The failure also contradicts two records on the branch. The ledger's 2026-10-30 entry (LEDGER_03:137-139) says P3.9a's rows were folded into its commit and "the check run at every tip from here". ec8ce477c's message says "the checker passes again", yet ec8ce477c still fails with 66 error lines on Commands.cpp and BeWavedDolphin.cpp. No ledger row records these windows. All of these commits are ancestors of 05-semantics, and the tree passes at 03 and 05.
-- **Corrected fix:** In the restack, give each commit the inventory rows for the lines it leaves:
-  - Fold ec8ce477c's ICRegistry rows into 25901d224.
-  - Fold 0cc247005's Commands.cpp rows into the commits that shift those lines: b6d0f855a for 1113/1451/1738/1760, cf73bde76 for 637/654, f1933e17d for 432/456.
-  - Fold 0cc247005's BeWavedDolphin rows into d3ce33474.
-  Then run Scripts/check_exception_inventory.py at every commit of the restack. Drop the false "the checker passes again" from ec8ce477c's message, or let that commit vanish in the fold.
-
-### HIST-01 (confirmed; medium; build-ci; at the tip: live)
-
-- **Where:** `.claude/EXCEPTION_INVENTORY.md:268`, commit `25901d224`
-- **Quote:** | `App/Scene/ICRegistry.cpp:96` | `ICRegistry::onFileChanged()` | Stays |
-- **Problem:** The exception inventory is out of step with the sources at all 68 code commits from 25901d224 to 04ce6db9d, so CI's Exception inventory check fails at each of them. The rows are put right only by two docs commits appended at the end: ec8ce477c (ICRegistry) and 0cc247005 (BeWavedDolphin's guardedSlot rows and Commands.cpp's catch rows).
-
-  Several messages claim the rows moved when they did not:
-  - 25901d224: "The exception inventory's rows follow the lines". It actually set the ICRegistry rows to :96 while the site is at :104.
-  - cf73bde76: "six command catches moved in the same commit".
-  - d3ce33474 moved BeWavedDolphin.cpp up a line and re-lined its throw and catch rows, but not its 25 guardedSlot rows.
-
-  The ledger's 2026-10-30 note says the inventory was folded into P3.9a and "the check run at every tip from here". No ledger line records the two re-line commits.
-- **Evidence:** I ran `python3 -I Scripts/check_exception_inventory.py` on each commit's exported tree (App, MCP/Server, the inventory, the script):
-  - rc=0 at only 13 of 158 commits: the docs commits up to 5ca57178e, 0cc247005 and 590ac9737.
-  - rc=1 at every code commit from 25901d224 to 04ce6db9d (68 commits).
-
-  First appearance of each mismatch:
-  - 25901d224: `App/Scene/ICRegistry.cpp:104: a guardedSlot site the inventory ... does not hold` and `ICRegistry.cpp:96: in the inventory ... but no guardedSlot site is there`. `git grep -n guardedSlot 25901d224 -- App/Scene/ICRegistry.cpp` gives `:104`, while the inventory at 25901d224, lines 36 and 268, names `ICRegistry.cpp:96`. At 5ca57178e both name :104.
-  - b6d0f855a: Commands.cpp catch rows at 1116/1458/1745/1767, the sites at 1113/1451/1738/1760.
-  - d3ce33474: `BeWavedDolphin.cpp:338 ... 783` guardedSlot sites not held.
-
-  All of these disappear only at 0cc247005 ("docs: re-line the exception inventory's BeWavedDolphin and Commands rows after the restack onto plan 2's P2.105"). ec8ce477c's message says the restack "put five ICRegistry rows back at the lines they had before the watch fix".
-- **At the tip:** The tree at 05-semantics passes the check (124 throw, 53 catch, 94 guardedSlot), but the 68 failing commits are unchanged in its history.
-- **Fix:** Fold ec8ce477c and 0cc247005 into the commits that moved the lines, so each commit's rows match its own tree: ICRegistry rows into 25901d224; Commands.cpp catch rows into b6d0f855a, 42045874b, cf73bde76, 32e97a298, 73b437f80, f1933e17d, d3ce33474, 4072e1617 and 04ce6db9d; BeWavedDolphin guardedSlot rows into d3ce33474. Then re-run the checker on every commit of the restack, not only the tip.
-- **Verifier:** I ran Scripts/check_exception_inventory.py on every commit's exported tree. The scratch dir is not a git repo, so ROOT falls back to the exported tree. rc=0 at 13 commits: bab0c5ad3 through 3831de4b0, which include the code commits 3021f6309, 4b04c3809, edc85fb14 and 5ca57178e, plus 0cc247005 and 590ac9737. rc=1 at all 68 code commits from 25901d224 to 04ce6db9d. The reviewer's 'docs commits up to 5ca57178e' is loose wording; the count is right. New mismatches first appear exactly at the commits the reviewer lists: 25901d224 (ICRegistry, 2 lines); b6d0f855a, 42045874b, cf73bde76, 32e97a298, 73b437f80, f1933e17d, 4072e1617 and 04ce6db9d (Commands.cpp); d3ce33474 (8 Commands.cpp lines plus 50 BeWavedDolphin.cpp lines). Message claims: 25901d224's inventory diff turns `ICRegistry.cpp:104` into `:96` (both the WATCH prose and the guardedSlot row), while `git grep guardedSlot 25901d224 -- App/Scene/ICRegistry.cpp` gives :104. Its message still says 'The exception inventory's rows follow the lines.' cf73bde76's message says 'six command catches moved in the same commit', but its inventory diff touches no Commands.cpp row (0 lines; only the ElementAppearance, Demux and IC rows). The ledger's L139 note promises the check at every tip only. Neither ec8ce477c nor 0cc247005 is cited anywhere in the ledger.
-- **Corrected fix:** Fold ec8ce477c's ICRegistry rows into 25901d224. Fold 0cc247005's Commands.cpp catch rows into b6d0f855a, 42045874b, cf73bde76, 32e97a298, 73b437f80, f1933e17d, d3ce33474, 4072e1617 and 04ce6db9d (each takes the rows its own tree needs), and its BeWavedDolphin guardedSlot rows into d3ce33474. Then run the checker on every commit of the restack, not only the tip, and drop the two docs commits.
-
-### PLAN-3 (confirmed; medium; doc; at the tip: live)
-
-- **Where:** `.claude/RELEASE_NOTES.md:177`
-- **Quote:** - **Values are checked against each property's range** (P3.19a, P3.19c): a volume within [0, 1], a delay within
-    [-1, 1], a wireless mode within [0, 2], an LED's or display's colour among the five names (White, Red, Green, Blue,
-    Purple), and a frequency by the element's own rule (a clock's must give a half-period of at least a microsecond, a
-    buzzer's must be finite and positive). Before, the volume was not bounded and the frequency had a minimum of 0
-    instead of its rule.
-- **Problem:** The MCP section announces changes that an MCP client cannot see, because 02c already behaved this way. At 02c, set_element_properties already refused a volume outside [0, 1], a delay outside [-1, 1] and a colour not among the five names, and it refused a frequency through the element's own rule (acceptsFrequency). The command schema already bounded the volume to [0, 1]. Every value was already checked before any was set, and the request was already one UpdateCommand. The only real schema changes are to the reported Element object (frequency's minimum gone, wireless_mode added) and the commands' colour enum. The release-notes rule asks for true, user-facing items, so "Before, the volume was not bounded..." and "A request's property writes are one undo step and all or nothing (P3.19b)" (line 184) misinform users.
-- **Evidence:** 02c-exception-boundaries:MCP/Server/Handlers/ElementHandler.cpp:68 `!kColors.contains(params.value("color").toString())`; :79 `if (!element.acceptsFrequency(params.value("frequency").toDouble()))`; :88 delay `< -1.0 ... > 1.0`; :124 `(params.value("volume").toDouble() < 0.0) || (params.value("volume").toDouble() > 1.0)`. In handleSetElementProperties at 02c: "Every value is checked before any is set, so a refused request changes nothing" (refusal() before any setter), then a single `scene->pushCommand(new UpdateCommand({element}, oldData, scene))`. 02c-exception-boundaries:MCP/schema-mcp.json:1666-1667 and 1868-1869 give the volume `"minimum": 0, "maximum": 1` in both commands. `git diff 02c-exception-boundaries 03-element-types -- MCP/schema-mcp.json` shows only the Element object's frequency/delay bounds, "audio", wireless_mode, and the commands' colour enum, frequency exclusiveMinimum and audio.
-- **At the tip:** The plan 3 section of RELEASE_NOTES.md is the same at 05-semantics (only plan 4's heading follows it).
-- **Fix:** Restate the MCP items as the changes that really happened: the schema's colour enum, the frequency's exclusive minimum dropped from the schema (the element's rule decides, as before), and wireless_mode reported in list_elements. Drop the "Before, ..." sentence and the all-or-nothing/one-step item, or say they are unchanged.
-- **Verifier:** 02c:MCP/Server/Handlers/ElementHandler.cpp already did everything the notes announce. It refused a colour not among the five kColors (:68), a frequency through acceptsFrequency (:79, the buzzer's rule isfinite && > 0, the clock's own), a delay outside [-1, 1] (:88), a volume outside [0, 1] (:124), a wireless mode outside 0..2 (:155) and a duplicate Tx label through refusal() (:161-166). refusal() ran before any setter ("Every value is checked before any is set", :484), and the request was one UpdateCommand from a snapshot taken first (:497, :643), rotation and appearance included. The 02c schema already bounded the commands' volume to [0, 1] (1666-1667, 1868-1869). The 02c..03 schema diff only removes the Element object's frequency minimum and delay bounds, drops "audio", adds wireless_mode, adds the commands' colour enum and removes frequency's exclusiveMinimum. P3.19a-c's own rows describe moving the checks into keyed properties and apply(), not new client-visible refusals. So "Before, the volume was not bounded and the frequency had a minimum of 0 instead of its rule" (RELEASE_NOTES.md:180-181) and the all-or-nothing/one-step item (:184-185) describe no client-visible change. The plan 3 section is the same at 05-semantics.
-- **Corrected fix:** State the real schema changes: the commands' colour enum, frequency's exclusiveMinimum dropped (the element's rule decides, as before), and wireless_mode in list_elements' Element. Drop the "Before, ..." sentence and the one-step/all-or-nothing item, or mark them as unchanged behaviour.
 
 ### BUILD-5 (confirmed; low; test; at the tip: live)
 
@@ -113,18 +27,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Drop `ownClass` and require `KernelLogic::of(kind)` for every kind that is not a source, None or Instance. Rewrite the comment without the transitional clause and the P3.23 reference.
 - **Verifier:** 03:Tests/Unit/Factory/TestElementFactory.cpp:447-448 still says "or, until its family's subclass goes (P3.23), a subclass that computes it". Line 460 computes `ownClass` and line 465 is `QVERIFY2(KernelLogic::of(kind) || ownClass, key);`. `git grep -nE 'public Element([ ,{]|$)' 03 -- App MCP Tests` finds only App/Element/IC.h:31 and a test-local CountingNode in TestParameters.cpp, which the factory never builds. IC's kernel is Instance, which takes the other branch at line 462. So `ownClass` can never decide the result at 03. The ledger marks P3.23 done (row 79; 2026-11-02 entry "P3.23h done (04ce6db9d); P3.23 done"). The dead disjunct would let a future factory type with its own Q_OBJECT subclass pass without KernelLogic. The comment also carries a plan ID and a transitional clause. Lines 447, 460 and 465 are unchanged at 05-semantics.
 - **Corrected fix:** Remove `ownClass` (line 460) and make line 465 `QVERIFY2(KernelLogic::of(kind), key);`. Rewrite the comment as "A kind updateLogic() computes has its logic (KernelLogic); a source drives its outputs itself...", without the P3.23 clause. Break it once on purpose (a non-source kind's logic dropped) to show it fails. Fold this into the commit that removed the last plain-element subclass (04ce6db9d or the P3.23 closing commit).
-
-### BUILD-6 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `Tests/Unit/Scene/TestScene.h:150`, commit `4b66eea00`
-- **Quote:** // Scene::mute() must silence every AudioOutputElement subclass (Buzzer and AudioBox),
-- **Problem:** 4b66eea00 deleted AudioOutputElement, Buzzer and AudioBox as classes: they are now plain elements played by AudioService. This test's comment and its slot name (testMuteSilencesAllAudioOutputElements, TestScene.cpp:2791) still describe subclasses of a class that no longer exists. It is the only remaining reference to the class in App, MCP, Tests and Scripts.
-- **Evidence:** `git grep -n 'AudioOutputElement' 03-element-types -- App MCP Tests Scripts` finds only TestScene.h:150, TestScene.h:152 and TestScene.cpp:2791.
-  `git log --diff-filter=D 02c..03 -- App/Element/GraphicElements/AudioOutputElement.h` → 4b66eea00.
-- **At the tip:** 05-semantics:Tests/Unit/Scene/TestScene.h:150 is unchanged.
-- **Fix:** Say "every audio element (a buzzer and an audio box)" in the comment, and rename the slot to match, for example testMuteSilencesEveryAudioElement.
-- **Verifier:** `git grep -n AudioOutputElement 03 -- App MCP Tests Scripts` finds only Tests/Unit/Scene/TestScene.h:150, TestScene.h:152 and TestScene.cpp:2791. The comment reads "Scene::mute() must silence every AudioOutputElement subclass (Buzzer and AudioBox)", and the slot is testMuteSilencesAllAudioOutputElements. The class was deleted in 4b66eea00 (`git log --diff-filter=D ... AudioOutputElement.h`). The test body at 03 already builds both through ElementFactory::buildElement(ElementType::Buzzer/AudioBox) and checks AudioService::instance().playback(...)->muted, so only the comment and the name are stale. The same three hits remain at 05-semantics. Renaming the slot affects nothing registered: the runner and CTest key on class names, not slots.
-- **Corrected fix:** In 4b66eea00, reword the comment to "Scene::mute() must silence every audio element (a buzzer and an audio box)". Optionally rename the slot to match, for example testMuteSilencesEveryAudioElement, in both TestScene.h and TestScene.cpp.
 
 ### DESCRIPTOR-2 (confirmed; low; bug; at the tip: live)
 
@@ -228,30 +130,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Reword both comments to say what the code does: a number that does not read as its kind is dropped, where the old int loaders (Node, rotary) and the delay loader took it as 0. The result is the same on a fresh element. Name the Node and rotary cases in P3.10 next to the delay.
 - **Verifier:** The quote is exact. At 03-element-types:App/Element/ElementSerializer.cpp:274-284, fromVariant() returns std::nullopt when `stored.toInt(&ok)` or `toDouble(&ok)` fails, and loadParameters (lines 350-352) then skips setParam, so the element keeps its current value. ElementSerializer.h:66-69 makes the same 'as the old loaders read it' claim. I read the old loaders at 02c-exception-boundaries and they do something else. Node.cpp:202 `const int raw = map.value("wirelessMode", 0).toInt();` followed by setWirelessMode(...) turns an unreadable value into 0, which is None. InputRotary.cpp:349-350 `if (map.contains("currentPort")) { m_currentPort = map.value("currentPort").toInt(); }` sets 0. Clock.cpp's `if (!ok) { delayValue = 0.0; }` followed by setDelay sets 0. So all three old int and delay loaders took the value as 0 rather than dropping it. The ledger's P3.10 row names only one case: 'A file number that does not read as one is dropped where the clock's delay read as 0'. Node and rotary are not mentioned. TestParameters.cpp:624-628 at 03 asserts the new behaviour on a live rotary (set to 1, load "first", still 1), where the old loader would have given 0. On a fresh element the result is identical (the defaults are None and 0), so no file load changes. This is a wording defect only. `git log 03-element-types..05-semantics -- App/Element/ElementSerializer.cpp App/Element/ElementSerializer.h` is empty.
 - **Corrected fix:** Reword both the .cpp comment and the .h \details to state the live rule without claiming it matches the old loaders: a number that does not read as its spec's kind is dropped, keeping the element's value; on a fresh element this matches the old loaders, which read it as 0. Name the node's wireless mode and the rotary's selection next to the clock's delay in P3.10's dropped-behaviour sentence.
-
-### PARAMS-3 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `Tests/Fuzz/FuzzRoundTrip.cpp:70`, commit `e70eadaf9`
-- **Quote:** /// Returns whether \a a and \a b are the same value, a NaN the same as a NaN: a volume takes any value, and a file can
-  /// hold a NaN one, which reads back as itself.
-- **Problem:** e70eadaf9 made the volume's spec refuse a value that is not finite, so a file's NaN volume now loads as the default. Every other double parameter (the clock's frequency and delay, the buzzer's frequency) also refuses non-finite values. No element can hold a NaN any more, so this comment is false and the NaN branch of sameValue() is dead. The harness comment was written in 40f56dd26 and was not updated when e70eadaf9 changed the rule.
-- **Evidence:** App/Element/AudioOutput.cpp:38-41 at 03: `// A volume that is not finite is refused, leaving the volume as it was: a file's loads as the default` and `return std::isfinite(volume) ? std::optional<ParamValue>(volumeTaken(volume)) : std::nullopt;`. TestParameters.cpp:645-653 asserts that infinity and NaN from a file load as the default. The clock's frequency and delay (Clock.cpp:55-59, 69-72) and the buzzer's frequency (Buzzer.cpp:47-49) refuse non-finite values too.
-- **At the tip:** The text is unchanged at FuzzRoundTrip.cpp:70 at 05-semantics.
-- **Fix:** Either remove the NaN special case and compare with `a == b`, or reword the comment to state the live constraint: no parameter takes a non-finite value, and the NaN case only guards a future spec that would. Rerun the harness smoke test (`-runs=1`) after the change.
-- **Verifier:** The quote at 03-element-types:Tests/Fuzz/FuzzRoundTrip.cpp:70-71 is exact. There are five double parameters at 03, and every one refuses a non-finite value in its accept function: the volume (AudioOutput.cpp:30-44, `std::isfinite(volume) ? ... : std::nullopt`, used by both Buzzer and AudioBox), the buzzer's frequency (Buzzer.cpp:48, `std::isfinite(frequency) && (frequency > 0.0)`), the clock's frequency (Clock.cpp:55-59, `std::isfinite(frequency) && ...`) and the clock's delay (Clock.cpp:69-74, `if (!std::isfinite(delay)) return std::nullopt;`). Element::setParam (Element.cpp:194-217) always applies accept, and every loader path goes through it: loadParameters, readBeforeMap and readOlderKeys. restoreParam bypasses accept, but its only callers are updatePortsProperties (which uses accept's own result), resetSimState (spec defaults) and the rotary's Position. None of these produces a NaN double. So no element can hold a NaN. The comment's 'a volume takes any value ... reads back as itself' is false, and the NaN branch of sameValue() is dead. e70eadaf9 introduced the refusal and its test (TestParameters.cpp:645-653), but it did not touch FuzzRoundTrip.cpp. The ledger only records the harness's NaN handling as of P3.10 ('a NaN volume equal to itself'), which was true then. It records no open row for this. The comment is unchanged at 05-semantics:FuzzRoundTrip.cpp:70.
-- **Corrected fix:** Preferred fix: remove sameValue() and compare with `a == b`, since no parameter takes a non-finite value. Then rebuild the harness in the fuzzer preset and run its `-runs=1` smoke test, as CLAUDE.md requires for a changed harness. If the guard is kept as a safety net, reword the comment to the live constraint: every double parameter's accept refuses a non-finite value, so this case only guards a future spec that might not.
-
-### PERF-1 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `App/Scene/SceneItemRegistry.h:95`
-- **Quote:** /// The registered items of each kind in id order, for nextOfKind().
-      std::map<int, ItemWithId *> m_elementsInIdOrder;
-- **Problem:** a749785bf made m_elementsInIdOrder the source of Scene::unsortedElements() through the new elementsInIdOrder(). Its size, compared with m_countedElements, now decides whether the registry or the scene walk gives the element list. The member's comment still says the map exists only for nextOfKind(). Someone editing the order map's upkeep (forgetOrder, registerItem) would not learn from the comment that Scene::elements() and unsortedElements() now depend on it, or that a release build has no check of that order.
-- **Evidence:** git show a749785bf -- App/Scene/SceneItemRegistry.h adds elementsInIdOrder(), which reads m_elementsInIdOrder, but leaves the member's comment unchanged. 03-element-types:App/Scene/SceneItemRegistry.cpp:43-54 builds the list from m_elementsInIdOrder and returns std::nullopt when its size differs from m_countedElements. 03-element-types:App/Scene/Scene.cpp:382-399 (unsortedElements) uses that list and checks it against elementsByStacking() only under Q_ASSERT, so in debug builds alone.
-- **At the tip:** git log --oneline 03-element-types..05-semantics -- App/Scene/SceneItemRegistry.h prints nothing, so the comment is unchanged at 05-semantics.
-- **Fix:** Name both users in the comment, for example: "The registered items of each kind in id order: nextOfKind() restacks by it, and elementsInIdOrder() gives Scene::unsortedElements() the elements in stacking order from it."
-- **Verifier:** The quote is exact. 03-element-types:App/Scene/SceneItemRegistry.h:95-96 reads "/// The registered items of each kind in id order, for nextOfKind()." above "std::map<int, ItemWithId *> m_elementsInIdOrder;". `git show a749785bf -- App/Scene/SceneItemRegistry.h` shows the commit adding only the includes and the elementsInIdOrder() declaration (header line 55). It leaves the member comment as it was. SceneItemRegistry.cpp:43-54 at 03-element-types builds the list from m_elementsInIdOrder and returns std::nullopt when its size differs from m_countedElements.size(). Scene.cpp's unsortedElements() uses that list, so Scene::elements() does too, and it checks the order against elementsByStacking() only through Q_ASSERT. That check runs in debug builds only, as its own comment says. The member therefore has a second user, the scene's element list, which its comment does not name. The finding is minor and the comment is incomplete rather than false, but it breaks the rule that comments state live constraints. The ledger's P3.9j row records a749785bf as done and does not mention the comment. At the tip, `git log --oneline 03-element-types..05-semantics -- App/Scene/SceneItemRegistry.h App/Scene/SceneItemRegistry.cpp` prints nothing, and 05-semantics:App/Scene/SceneItemRegistry.h still holds "for nextOfKind()", so the finding is live. The proposed fix is sound. A shorter version that keeps the stacking claim where it lives (Scene::unsortedElements() and restack()) would also do: "for nextOfKind() and elementsInIdOrder(), the scene's element list".
-- **Corrected fix:** Change the comment at SceneItemRegistry.h:95 to name both readers, for example: "/// The registered items of each kind in id order: nextOfKind() reads them, and elementsInIdOrder() gives Scene::unsortedElements() the elements from them, so this order must match the scene's stacking (Scene::restack())."
 
 ### PLAN-2 (confirmed; low; doc; at the tip: live)
 
