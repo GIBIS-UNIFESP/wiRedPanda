@@ -6,7 +6,7 @@ No disposition record exists for this review, so the remaining findings are open
 
 ## Summary
 
-- 143 of 153 findings are open. Removed: 6 refuted (TESTS-2, TESTS-5, TODO-A-4, TODO-B-3, SPEC-11, TODO-A-17); 4 fixed on the stack (TESTS-9, ENGINE-4, TESTS-11, TESTS-12).
+- 142 of 153 findings are open. Removed: 6 refuted (TESTS-2, TESTS-5, TODO-A-4, TODO-B-3, SPEC-11, TODO-A-17); 5 fixed on the stack (TESTS-9, ENGINE-4, TESTS-11, TESTS-12, ENGINE-8).
 
 ## Open findings
 
@@ -712,18 +712,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Evidence:** SystemVerilogCodeGen.cpp:768: `m_stream << "reg " << varName2 << " = " << highLow(port->status()) << ";"`. Simulation::pushVisualStatuses (Simulation.cpp:240-250) sets port statuses from each tick for the top-level `elements` only.
 - **Fix:** State in the comment and in K23 that the seed is the live status at export (0 inside ICs). Plan 8's P8.D1 (unseeded loops) removes it; keep K23 pointing there.
 - **Verifier:** SystemVerilogCodeGen.cpp:64-73 at 05-semantics says "the generated module starts it at 0 where the engine starts it Unknown". Line 768 seeds with `highLow(port->status())`, the port's live status. Simulation::updatePort (Simulation.cpp:288) is the only simulation writer of OutputPort status, and pushVisualStatuses walks m_sortedElements, the top-level elements. Grepping setStatus( under App/ finds no writer for an IC's internal ports apart from ICLoader at load time. The export emits IC modules from prototypeIC->internalElements() (line 317, 406-415), so their seeds are fixed at load, while a top-level feedback gate's seed is its live level at export. Plan K23 (line 796) also states the seed only as the power-on value. This is a doc inaccuracy; plan 8 owns the behaviour.
-
-### ENGINE-8 (partly; low; doc; done work; the header comment and the test name are fixed on the stack, the descriptors' kernelState comments and the test's body comment are not)
-
-- **Where:** `Tests/Unit/Elements/TestSequentialLogic.h:38`
-- **Quote:** // A flip-flop's kernel history (Element::kernelState()): an edge latches the data of the evaluation before, the
-      // power-on history is its descriptor's, and a reset, a save and a restore carry it
-      void testDFlipFlopLatchesTheDBeforeTheEdge();
-- **Problem:** Both clauses are stale. Since 506c9cda7 a fresh node takes its history from its inputs, not the descriptor. Since f2cee1f5b an edge whose data changed stores Unknown, which is what the test named testDFlipFlopLatchesTheDBeforeTheEdge now asserts (QCOMPARE Unknown at line 683). The descriptors also still call their kernelState "history at power-on" (DFlipFlop.cpp:52-53 `// Its kernel's history at power-on: last clock, last D` with {Inactive, Active}). The fresh rule overwrites those values on the first evaluation, so they only size the history.
-- **Evidence:** git show 05-semantics:Tests/Unit/Elements/TestSequentialLogic.cpp lines 661-692. KernelLogic.cpp:179-184 (`if (element.takeKernelFresh()) { ... kept[k++] = inputs.at(source); }`).
-- **Fix:** Rename the test (e.g. testDFlipFlopDataChangingAtTheEdgeIsUnknown) and rewrite the header comment. Reword the descriptors' kernelState comments: the size and placeholder of the history, which a fresh node takes from its inputs.
-- **Verifier:** Header lines 38-39 are quoted exactly. 506c9cda7 renamed the next two slots but kept the comment, and f2cee1f5b made the test assert Unknown at the changed edge (TestSequentialLogic.cpp:683-684) while keeping its name. runMemory (KernelLogic.cpp:179-184) overwrites every history entry on a fresh node, and DFlipFlop.cpp:52 still says "history at power-on". The finding misses two points. The comment at header lines 30-31 ("the latches keep none") has been stale since 9f168bd01: DLatch.cpp:24-25 has a two-entry history. And the descriptor values are not only a size: Element::restoreSimState (Element.cpp:993) clears the fresh flag unconditionally, and saveSimState does not save it, so a state saved before a node's first evaluation restores the descriptor's placeholder as real history.
-- **Corrected fix:** Rename the test and rewrite both header comments (lines 30-31 and 38-39). Reword the descriptors' kernelState comments: a placeholder that a fresh node replaces from its inputs. Either save and restore the fresh flag with the history, or state that a restored never-evaluated node takes the placeholder. Give that its own ledger row with a test that fails.
 
 ### HIST-BUILD-11 (confirmed; low; history; done work; at the tip: live)
 
