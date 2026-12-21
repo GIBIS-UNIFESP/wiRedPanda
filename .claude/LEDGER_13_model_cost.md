@@ -1,13 +1,13 @@
-# Ledger: the model-cost round
+# Ledger: plan 13, the model-cost round
 
-Tracks the items of `.claude/PLAN_09a_model_cost.md`. The plan says what and why; this file says where each item stands.
+Tracks the items of `.claude/PLAN_13_model_cost.md`. The plan says what and why; this file says where each item stands.
 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`MC.4a`, `MC.4b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
 every commit of the item. Every status change gets a dated line in the log.
 
-**Branch:** `09a-model-cost`, from `09-editor` once plan 9 has landed; not created yet.
+**Branch:** `13-model-cost`, from `12-view` once plan 12 has landed; not created yet.
 
 **Open decisions:** none yet; MC.11 is settled with plan 14's P14.19 if an optimisation changes the listener's events.
 
@@ -18,7 +18,7 @@ saw fail.
 |---|---|---|---|---|
 | MC.1 | Callgrind modes scoped to the load and to start-up, every profiling run with an isolated configuration and no update check (§2.1) | todo | | Shown to fail: a run without the isolated configuration shows the update check in the load's profile (4.8% on the prototype) |
 | MC.2 | The probe's phases: rubber bands, select all, a click selection, one and many elements moved, the clock dragged, a wire drag, on the named fixtures (§2.1) | todo | | Shown to fail: a phase whose rubber band covers nothing, or whose move the snap swallows, fails its own state assertion |
-| MC.3 | The baseline: every phase counted on `master` as plan 9 leaves it, every one of the 37 looked for in the profiles (§2.2) | todo | | The counts in the log; each of the 37 marked found, gone, or moved to the code that replaced it |
+| MC.3 | The baseline: every phase counted on `master` as plan 12 leaves it, every one of the 37 looked for in the profiles (§2.2) | todo | | The counts in the log; each of the 37 marked found, gone, or moved to the code that replaced it |
 | MC.4 | Selection's costs (§2.3) | todo | | Each change with its measured drop; the selection tests and plan 1's pointer goldens unchanged. Shown to fail: each cache's key with each field dropped in turn (one at a time), and the old per-item path put back |
 | MC.5 | Move's costs: one element, many, the clock, a wire drag (§2.3) | todo | | Each change with its measured drop; the listener's coverage test and plan 1's geometry goldens unchanged. Shown to fail: each cache's key with each field dropped in turn; the old per-item path put back |
 | MC.6 | Load's costs (§2.4) | todo | | Each change with its measured drop; plan 1's payload goldens and the backward-compatibility files unchanged. Shown to fail: each cache's key with each field dropped in turn; the old per-item path put back |
@@ -32,3 +32,6 @@ saw fail.
 ## Log
 
 - 2026-10-21: the plan file and this ledger written on `gpu-canvas`, every row `todo`.
+- 2026-12-21: the stack split by concern, at the user's approval: the round, plan 9a before, is plan 13, from
+  `12-view`, after plans 10 to 12, which split the editor plan; its references to that plan name the one of the three
+  each means. Documentation only.
