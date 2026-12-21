@@ -215,6 +215,17 @@ that ships it (EB.D2, EB.3). Each item names the ledger row it comes from.
 - **An error that used to escape into Qt's own code is caught and reported where it happens.** On macOS such an error
   ended the application; it no longer does (§2 of the plan).
 - **An AudioBox restored with its sound gone plays its default sound**, keeping the sound's path (EB.3, EB.D3).
+- **An edit that cannot be applied is reported where the user acted**, not thrown into Qt's event loop: a paste or drop
+  whose data does not read, an element or sub-circuit that is gone, or an undo step that cannot be applied (EB.5,
+  EB.6, EB.8, EB.13). The step changes nothing, and the scene stays as it was.
+- **Undo and Redo stay in step with the history** after a step that cannot be applied, so their menu items show the
+  step that is really there (EB.21, COMMANDS-4).
+- **Removing an IC file from the palette moves it to the trash**, and undo takes it back out (EB.10).
+- **An IC restored by undo whose file has since been deleted loads the content its undo snapshot carries** (EB.D4).
+  Reopening the circuit still reports the file as missing.
+- **A failed trash move is reported and the IC file stays on disk.** If undo cannot take an IC file back out of the
+  trash, it says so, and the restored sub-circuits load whatever is at the file's path now (EB.10).
+- **An autosave that fails is reported once**, and the next change or timer tick tries again (EB.7).
 
 ### For contributors
 
