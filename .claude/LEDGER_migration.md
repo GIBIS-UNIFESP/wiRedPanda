@@ -9,9 +9,9 @@ Status: `todo`, `doing`, `done`, `blocked`, `dropped`.
 
 | ID | Item | Status | Notes |
 |---|---|---|---|
-| MG.0 | The old tips tagged; the local suite's baseline on `master` known, so a commit's failure is its own | doing | The tags are in. Earlier logs show `TestLanguageManager` failing at the tips, which kept the GUI tests from running |
+| MG.0 | The old tips tagged; the local suite's baseline on `master` known, so a commit's failure is its own | done | `master`'s code (`83a5d1cec5`), relwithdebinfo, GCC 15, Qt 6.9.3: 216 of 216 pass, no warning. The `TestLanguageManager` failure of earlier logs is not `master`'s |
 | MG.1 | Every document of `.claude/` on `00-plans`, recreated from `master` | done | `EXCEPTION_INVENTORY.md` stays with the code from plan 2c on (the rules' §1) |
-| MG.2 | `01-characterization`, with P1.50b, P1.51 and P1.53 | todo | 19 commits change code |
+| MG.2 | `01-characterization`, with P1.50b, P1.51 and P1.53 | doing | 19 commits change code |
 | MG.2a | `02-master-fixes`, with P2.92a | todo | 124 commits change code |
 | MG.2b | `02a-qt-floor`, with QF.13 | todo | 4 commits change code |
 | MG.2c | `02b-qt-ceiling`, with QC.14; pushed once, QC.2g and QC.2h dispatched on that tip | todo | 3 commits change code |
@@ -27,3 +27,4 @@ Status: `todo`, `doing`, `done`, `blocked`, `dropped`.
 - 2026-12-21: the migration approved by the user, with every commit recreated by hand and built in the main checkout.
   MG.1: `00-plans` made again from `master` `f404b5285e` with the redraft's documents, the validation's record beside
   them; the document changes that sat on the plans' own branches are in the files as the redraft left them.
+- 2026-12-21: MG.0 done: `master`'s suite passes whole here. MG.2 begun.
