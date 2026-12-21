@@ -191,9 +191,9 @@ or transform, both through `ItemSendsGeometryChanges`. Shown by `TestScene::test
 `TestSceneSnapshot::testWireGeometryAfterEdit` keeps the wires following. Undoing the same paste grew faster than
 the paste in a probe and is linear in the GUI, where a paste fits the scene rect and a pass of the event loop polishes
 and indexes the items before an undo can come (P2.59). `--mcp` gives neither: its edits never fit the scene rect, so
-Qt's index of a circuit beyond 640x480 puts every item outside in the border leaves (P2.89, plan 9's: fitting the
+Qt's index of a circuit beyond 640x480 puts every item outside in the border leaves (P2.89, plan 10's: fitting the
 rect after every command costs a walk of the circuit each, and MCP adds and removes one item a request, which stays
-near linear; plan 9's indices do not depend on a scene rect), and it runs every request a client wrote at once in one
+near linear; plan 10's indices do not depend on a scene rect), and it runs every request a client wrote at once in one
 pass, so a removal searches Qt's lists of items not yet polished or indexed (P2.90). Fix of P2.90: the requests go
 through one queue on every platform, one per pass, through a queued call that comes after whatever Qt queued while the
 previous request ran; the end of input quits once the queue is empty. Tests: a call queued as the first of two
@@ -238,8 +238,10 @@ counting the points a render draws: on master's code GCC's build draws five, at 
 `QList::removeAll()`, each scanning the port's whole list, so wiring one output to n inputs, moving those wires and
 deleting them cost n squared; an IC's reload does all three with the wires of a clock or bus fanned out inside it
 (P2.66, found by `fuzz_ic_registry`'s coverage rounds). Fix: a set beside the list for membership, the list keeping
-its order and each wire once, so a removal stops where the wire is found. Shown by `TestPort::testFanOutGrowsLinearly`,
-its fan-out and spread timed in turn within each run, so that a load which comes and goes falls on both.
+its order and each wire once, so a removal stops where the wire is found. A port keeps the set only past 16 wires and
+drops it when it falls back to 16: a short list costs less to scan than a set costs to hold, which plan 1's memory
+probe counts per copy. Shown by `TestPort::testFanOutGrowsLinearly`, its fan-out and spread timed in turn within each
+run, so that a load which comes and goes falls on both.
 
 ### 2.19 A trigger whose text does not parse back is lost on the next load
 
@@ -317,7 +319,8 @@ family's name, and the memory elements' pin letters named Noto Sans: each text i
 a font. The pin letters, kept upright on a rotated or flipped element by counter-orienting each `<text>`, are marked
 `class="label"`, which that counter-orientation now reaches too. Shown by
 `TestGraphicElement::testBundledPicturesDrawTheirTextAsOutlines`: no bundled SVG holds a text element; the latch's
-rotate and flip tests show the letters still counter-oriented.
+rotate and flip tests show the letters still counter-oriented. Plan 1's body goldens, taken on `master`, mask the
+memory pictures' text, which differs by platform there (P1.50b); this commit removes those masks (P2.92a).
 
 ### 2.27 Tests print the warnings they provoke instead of expecting them
 
@@ -397,7 +400,7 @@ it. The columns a shrink drops keep their values through undo: their cells are s
 restored once undo has set the old length back. Shown to fail:
 `TestBewavedDolphinGui::testUndoCombinationalRevertsColumnGrowth` keeps four columns where two were; `testUndoCombinationalRestoresColumnsItDrops` checks that a value in a dropped column
 comes back on undo.
-The Set Length action is not an undo step either; it is not changed here.
+The Set Length action is not an undo step either; §2.45 makes it one.
 
 ### 2.34 A registration over a name in use gives back the blob it replaced
 
@@ -442,14 +445,14 @@ on the Windows runner, the only place it can: the first test with the POSIX rena
 
 A waveform's selected-row highlight went to the element at the row's index, not to the element that owns the row, so a
 selection showed the wrong element. The fix highlights the owning element. Its selection check comes from `068deda74`,
-on master; a later commit fixed another site. Found by the review of this branch (`full-pass.md`, round 4) as a standalone
+on master; a later commit fixed another site. Found by the review of this branch (`full-pass.md`, gone, round 4) as a standalone
 commit, `f8a80b635`. Open until built and tested on the rebuilt branch.
 
 ### 2.38 A key typed into a focused scene widget is text
 
 The inline label editor took a key typed into it as a trigger (`9c873f569`), and a space typed into a
 focused scene widget panned the view. Both are fixed in one commit: a key typed into a focused widget is text, not a
-trigger or a pan (folded into this commit). Both come from the review of this branch (`full-pass.md`): the key handling is a repair of
+trigger or a pan (folded into this commit). Both come from the review of this branch (`full-pass.md`, gone): the key handling is a repair of
 an earlier commit, and the space fix shares this commit. Open until built and tested on the rebuilt branch.
 
 ### 2.39 The MCP stderr drain reads a line past the stream limit
@@ -483,7 +486,14 @@ test commit `ca6d9ca41`; the test body predates the branch (`ceafac997`). Open u
 The header above the fuzz regressions names each input and the check that reaches it, with no bug IDs or fuzzer names.
 Standalone test commit `ebdcbe4e2`; six removed lines predate the branch (`7b0f11dfd`). Open until built and tested.
 
-## 3. In code plan 3 rewrites
+### 2.45 Set Length and Auto Crop change a waveform's length with no undo step
+
+BeWavedDolphin's Set Length action and its Auto Crop call `setLength()` directly, so the waveform's length changes with
+no undo step, while §2.33's combinational fill changes it through `SetLengthCommand` (P2.135, found by §2.33's review as
+AU.40). Fix: both push a `SetLengthCommand`, the columns a shrink drops kept through undo as §2.33's are. Tests: each is
+one undo step whose undo restores the length, and a value in a dropped column comes back; each fails on `master`.
+
+## 3. In code plans 3 and 4 rewrite
 
 ### 3.1 SR and T flip-flops ignore every input while one input is open
 
@@ -673,7 +683,7 @@ On `master` a picture that does not load (its file gone, or not an image) throws
 switch's toggle or a key, the simulation's refresh, an undo or redo through `QUndoStack`, the property editor's picker.
 On Linux the throw reaches `Application::notify()`; on macOS it cannot pass Qt's frames and ends the application
 (§12). The element draws the type's first default meanwhile, whatever the slot: a switch turned on draws its off
-picture. Brought in from plan 3's rule (P4.D2), as a fix to `master` (P2.50): the slot shows its own default and keeps
+picture. Brought in from plan 4's rule (P4.D2), as a fix to `master` (P2.50): the slot shows its own default and keeps
 its path, and the change, refresh or restore goes on, so an undo steps the stack. Opening a file still reports it,
 once the element's state has picked the picture it shows (a switch saved on reports its on picture), and the open
 fails as on `master`. The picker refuses a file that does not load before anything changes, with a warning: the
@@ -720,6 +730,14 @@ A morph's shortcut selected the morphed element by its position, not by its id. 
 The MCP tool `set_input_value` was not one undo step, while a click on the switch is. Every input operation is one undo step by the branch's own rule (§3.6); the MCP path was the one site the rule
 missed. The removed `setOn` line predates the branch. Standalone commit `b2916fac8`. Open until built and tested.
 
+### 3.24 A stream error names its status
+
+Four of `deserialize()`'s stream-error messages showed a bare `%2` where the stream's status belongs: the position, a
+number, came first, and `QString::arg(qint64, int)` took the status as a field width. Fix: the numbers formatted with
+`QString::number()`, as every other message with several arguments is. Test: the three reachable messages compared
+whole. Found by plan 2c's canvas-menu paste test (its EB.6, then EB.11) and moved here, since `master` has it (EB.20;
+P2.133).
+
 ## 4. In code plan 5 rewrites
 
 ### 4.1 An IC's tooltip comes back after a language change
@@ -755,6 +773,14 @@ An extraction converts the embedded instances to file-backed ones, and the file 
 to that file never reached the instances. The fix watches the file. The missing watch predates the branch (01's
 `extractToFile` never calls `watchFile`). Standalone commit `496a23ce4`. Open until built and tested on the rebuilt
 branch.
+
+### 4.5 A rollback that restores an embedded sub-circuit records the bytes it restored
+
+When a save of an embedded sub-circuit fails, `ICRegistry::rollbackElements()` restores each IC from a snapshot without
+loading the blob, so the IC's record of the bytes it loaded (`m_loadedBlobSnapshot`, on `master`) still holds the blob
+the failed save loaded, and a later load of that blob skips the reload it needs. Fix: the rollback records the restored
+blob on each IC it rolls back (P2.132). Its commit has no test yet: one that fails on `master` first, a failed save
+rolled back and the blob loaded again reaching its instances, comes before the row closes.
 
 ## 5. In code plan 7 rewrites
 
@@ -863,7 +889,7 @@ file could name a different Tx than the simulation reads. They take the Tx by th
 is a repair of the first-Tx rule's own commit on this branch (review item SIM-CODEGEN-3), not a standalone fix. Commit
 `fb69d2f0e`. Open until built and tested on the rebuilt branch.
 
-## 7. In code plan 9 rewrites
+## 7. In code plans 10 to 12 rewrite
 
 ### 7.1 The wheel zoom does not keep the point under the cursor
 
@@ -976,7 +1002,7 @@ so a net of n wires costs n²/2 refreshes on a load, a delete's undo and a destr
 moves neither the port nor the other wires. Fix: attach, detach and `setRequired()` re-derive the port's status only;
 `updateConnections()` stays for a port that moved; the wire's setters build its own geometry. Tests: two hundred wires
 on one output, each refreshed when its own ends are set and never by the others; the setters build the path. The 20 s
-the first command after loading the 8,000-element circuit waits is Qt's BSP index rebuild, plan 9's (P12.13).
+the first command after loading the 8,000-element circuit waits is Qt's BSP index rebuild, plan 12's (P12.13).
 
 ### 7.9 A clone drag's hot spot is held inside the ghost image before it becomes an int
 
@@ -986,7 +1012,7 @@ on the rebuilt branch.
 ### 7.10 A zoom keeps the point it pivots on still
 
 The wheel zoom of §7.1 pivots on the point under the cursor, and a zoom through `zoomToLevel` did not keep that point
-still. The review's view unit found it (QC.4a in `refold-result.md`). The fix is its own commit, `7a8558a69`, on
+still. The review's view unit found it (QC.4a in `refold-result.md`, gone). The fix is its own commit, `7a8558a69`, on
 `zoomToLevel`. Its golden is the view behaviours (`Tests/Integration/GraphicsView/behaviours.txt`), listed in §9. Open
 until built and tested on the rebuilt branch.
 
@@ -996,6 +1022,20 @@ A resize of the scene did not keep the view where it was. The review's view unit
 fix is its own commit, `5cb430735`, which changes the scene's resize and the drop handling, with tests in `TestScene` and
 `TestSceneDropHandler` and the view behaviours' golden (`Tests/Integration/GraphicsView/behaviours.txt`). Open until
 built and tested on the rebuilt branch.
+
+### 7.12 Each port converts its theme colours into a brush and a pen of its own
+
+A port turned its theme colour into a `QBrush` and a `QPen` whenever its status changed, so every port held its own
+pair: on one copy of `level9_cpu_16bit_risc`, 8.7 MB of the 85.4 MB the copy's items took (plan 1's memory probe). Fix:
+the theme holds the brushes and pens, converted once per theme, and a port copies them, sharing their storage
+(P2.131). `TestThemeManager` reads the theme's port values as colours.
+
+### 7.13 A dropped payload that does not read leaks
+
+`SceneDropHandler::addFromMimeData()` armed the guard that deletes the payload it owns only after reading the payload,
+so a header or payload that did not read leaked it. Fix: the guard armed first. Test: a drop whose payload does not
+read leaves nothing behind. Found by plan 2c reading its palette path (EB.12) and moved here, since `master` has it
+(EB.20; P2.134).
 
 ## 8. Not plan 2's
 
@@ -1048,6 +1088,7 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.77 | A preview rendered when shown (§2.24) | P1.14 | none (the 77 preview goldens unchanged) |
 | P2.79 | A variable for every gate in SystemVerilog (§2.25) | the helpers only | twelve new goldens, the flat exports' (`testSystemVerilogExportFlat`); the translated And's two exports (`and_gate.sv.txt`, `and_gate.tr.sv.txt`), its And through a variable; the 76 others unchanged |
 | P2.92 | The label font a family the platform has, and pictures without text (§2.26) | the helpers only | none |
+| P2.92a | The body goldens' masks of the memory pictures' text removed (§2.26) | P1.50b | the body goldens of the six memory types, unmasked |
 | P2.93 | Tests expecting the warnings they provoke (§2.27) | the helpers only | none |
 | P2.94 | Serialization tests reaching what they test (§2.28) | the helpers only | none |
 | P2.95 | A load dropping a wire it cannot attach (§2.29) | the helpers only | none |
@@ -1056,6 +1097,8 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.104 | An IC file's change report with the same bytes, and a file deleted and made again (§2.32) | the helpers only | none recorded |
 | P2.105 | The combinational fill's undo keeps the columns it added (§2.33) | the helpers only | none |
 | P2.106 | A registration over a name in use loses that name's blob on undo (§2.34) | the helpers only | none |
+| P2.109 | A save on Windows while Qt's file watcher reads the target (§2.36) | the helpers only | none |
+| P2.135 | Set Length and Auto Crop as undo steps (§2.45) | the helpers only | none |
 | P2.39 | The MCP client's 64 KiB line limit (its ledger row) | the helpers only | none |
 | P2.100 | The palette's search tab themes its memory labels (its ledger row) | the helpers only | none recorded |
 | P2.101 | A message from `PANDACEPTION_WITH_CONTEXT()` reaches the catalogs (its ledger row) | the helpers only | the strings golden: thirty-seven pairs |
@@ -1080,8 +1123,10 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.23 | An empty Text's hint (§3.15) | the helpers only | none expected |
 | P2.49 | The trigger placeholder's case (§3.16) | the helpers only | none expected |
 | P2.50 | A picture that no longer loads (§3.17) | P1.10 | the strings golden's two picker strings |
+| P2.133 | A stream error names its status (§3.24) | the helpers only | none |
 | P2.24 | An IC's tooltip (§4.1) | the helpers only | none expected |
 | P2.44 | Embed and extract on every selected IC (§4.2) | the helpers only | none expected |
+| P2.132 | A rollback records the bytes it restored (§4.5) | the helpers only | none |
 | P2.25 | The rebuild's edge (§5.1) | P1.13, P1.20 | plan 1's fast-path test and the two `TestCommands` tests of §5.1, reworked |
 | P2.25a | A rebuild keeps the outputs (§5.1) | P2.25 | none expected |
 | P2.82 | A paused rebuild's resume shifts the clocks (§5.1) | P2.25 | none expected |
@@ -1121,6 +1166,8 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.128 | Successor lists linear in each source's wires (§5.4) | the helpers only | none |
 | P2.129 | A zoom keeps the point it pivots on still (§7.10) | the helpers only | `behaviours.txt` (GraphicsView) |
 | P2.130 | Resizing the scene keeps the view where it is (§7.11) | the helpers only | `behaviours.txt` (GraphicsView) |
+| P2.131 | The theme's port brushes and pens converted once (§7.12) | the helpers only | none |
+| P2.134 | A dropped payload that does not read is deleted (§7.13) | the helpers only | none |
 
 "None expected" means the branch saw no golden change, or the fix touches nothing a golden prints; the fix's commit
 says what changed.
@@ -1215,7 +1262,7 @@ user's choice between workable options).
   command again, which then passes (a failed path is not loaded twice) and steps. In the application on Linux the
   throw reaches `Application::notify()`, which reports it; on macOS it cannot pass `QUndoStack`'s frames and ends the
   application (seen on CI through P2.16's test, P2.50). A restore whose picture is the one already drawn does not
-  load it and does not throw. Plan 3's rule (P4.D2: the slot shows its default and the restore goes on), which also
+  load it and does not throw. Plan 4's rule (P4.D2: the slot shows its default and the restore goes on), which also
   steps the stack, is brought into plan 2 by the user's choice, 2026-10-24, as §3.17 (P2.50).
 - **The priority walk's fix against plan 1's traces** (§5.3): measured first; with traces changed, the user decides
   (P2.36).
@@ -1225,43 +1272,48 @@ user's choice between workable options).
   duplicates from a file or a paste are reported where they arrive (P2.88).
 - **P2.59, a paste's undo** (its row): settled by the user, 2026-10-28: pinned by a growth test, the removal before
   Qt indexes measured where the application can reach it. Measured: linear in the GUI, quadratic in `--mcp` from a
-  batch run in one pass (P2.90, fixed); the scene rect MCP never fits is plan 9's (P2.89, the user's ruling of
+  batch run in one pass (P2.90, fixed); the scene rect MCP never fits is plan 10's (P2.89, the user's ruling of
   2026-10-28).
 
 ## 13. What other plans take from plan 2
 
-- **Plan 3** keeps §3's fixes as it rebuilds the element types: the open-input defaults and the maximum port counts in
-  each descriptor; the undoable AudioBox, trigger and input operations; no appearance where none is drawn; the themed
-  pictures; the morph's undo; the property command, moved onto the schema; the Tx rule and MCP's validation, held once
-  in the schema; the lock's tooltip; the display's bounds; the IC's turning centre; the Text's hint; the trigger
-  placeholder's case; and the buzzer's teardown order (§2.6), whose audio service replaces the element subclasses that
-  hold it; a custom picture that no longer loads shows its slot's default (§3.17, plan 3's P4.D2), and that rule also
-  ends `master`'s undo that throws without stepping the stack (§12); and, in the serialization it moves into the
-  descriptors, a trigger loaded as the key sequence saved (§2.19), and a load that drops a wire whose ports the file
-  does not hold (§2.29), which the descriptors' load keeps. Its editor and display fixes from the review of this branch are kept too (§3.18 to
-  §3.23): the lock box's tristate, the editor's undo and redo refill, the dial's bounds, the placeholders' language, the
-  morph's shortcut by id, and `set_input_value`'s one undo step.
+- **Plan 3** keeps §3's model fixes as it rebuilds the element types: the open-input defaults and the maximum port
+  counts in each descriptor; the undoable AudioBox, trigger and input operations; no appearance where none is drawn;
+  the morph's undo; the property command, moved onto the schema; the Tx rule and MCP's validation, held once in the
+  schema; the lock's tooltip; the trigger placeholder's case; and the buzzer's teardown order (§2.6), whose audio
+  service replaces the element subclasses that hold it; and, in the serialization it moves into the descriptors, a
+  trigger loaded as the key sequence saved (§2.19), and a load that drops a wire whose ports the file does not hold
+  (§2.29), which the descriptors' load keeps. Its editor fixes from the review of this branch are kept too (§3.18,
+  §3.19, §3.21 to §3.23): the lock box's tristate, the editor's undo and redo refill, the placeholders' language, the
+  morph's shortcut by id, and `set_input_value`'s one undo step; and a stream error that names its status (§3.24).
+- **Plan 4** keeps §3's presentation fixes as it moves how an element looks out of the element: the themed pictures
+  (§3.7); the display's bounds (§3.13) and the dial's (§3.20); the IC's turning centre (§3.14), in its footprint
+  presenter; the Text's hint (§3.15); and a custom picture that no longer loads showing its slot's default (§3.17, its
+  P4.D2), a rule that also ends `master`'s undo that throws without stepping the stack (§12).
 - **Plan 5** keeps the IC's tooltip and the embed and extract on every selected IC, fixes the three defects of §8
   that change the format, and adds the saved pin order with snapping on load. In the loader, registry and preview it
   rewrites, it keeps §2's fixes there: an IC's preview scaled before it is rounded (§2.20), rendered only when shown
   (§2.21, §2.24), an IC's load taking its ports' keys from the record the load keeps (§2.22), and an embedded IC that
   fails to load leaving no undo macro open (§2.23); the IC file watch's unchanged bytes and file made again (§2.32),
   which keep the reload's undo; and a registration over a name in use keeping that name's blob on undo (§2.34). Its embed and extract fixes from the
-  review are kept as well: an extraction reloads from the bytes it wrote (§4.3), and the file it writes is watched (§4.4).
+  review are kept as well: an extraction reloads from the bytes it wrote (§4.3), and the file it writes is watched (§4.4);
+  and a rollback records the bytes it restored (§4.5).
 - **Plan 6** lists `master`'s Rx override, the slow clock and the tick engine's contradiction among its differences
   from `master`.
 - **Plan 7** keeps the clocks across a rebuild and a connected input on its wire; its condensation replaces the walk. It keeps the successor lists linear in each source's wires (§5.4).
-- **Plan 9** keeps the combinational fill's undo restoring both the columns it adds and the ones a shrink drops (§2.33),
-  since BeWavedDolphin's temporal sweeps build on that fill.
 - **Plan 8** keeps the truth tables' regs, the untranslated names, the Tx resolution and a variable for every gate,
   the module linear in the circuit's depth (§2.25), then refuses two drivers. It keeps the generators' Tx taken by the simulation's position order (§6.4).
-- **Plan 9** keeps the wheel zoom, the topmost hit, the empty-scene error, the circuit's bounds, the selection in id
-  order, the snapping rule with its exact undo, and the restored stacking place; and §2's fixes in the clipboard,
-  commands, ports and rendering it rewrites: a paste that reads everything before its macro opens (§2.13), no move
+- **Plan 9** keeps the combinational fill's undo restoring both the columns it adds and the ones a shrink drops (§2.33),
+  since BeWavedDolphin's temporal sweeps build on that fill, and Set Length and Auto Crop as undo steps (§2.45).
+- **Plans 10 to 12** keep the wheel zoom, the topmost hit, the empty-scene error, the circuit's bounds, the selection
+  in id order, the snapping rule with its exact undo, and the restored stacking place; and §2's fixes in the clipboard,
+  commands, ports and rendering they rewrite: a paste that reads everything before its macro opens (§2.13), no move
   walking every port (§2.14), commands deduplicating in linear time (§2.15), snapping and rendering past `int`'s range
   computed in floating point (§2.16, §2.17), and a port's wires attached and detached in time linear in its fan-out
-  (§2.18), each with its test, the timing tests' ratios included. It keeps the clone drag's hot spot held inside the ghost image
-  before it becomes an `int` (§7.9), and the zoom's pivot and the scene's resize keeping the view (§7.10, §7.11).
+  (§2.18), each with its test, the timing tests' ratios included. They keep the clone drag's hot spot held inside the
+  ghost image before it becomes an `int` (§7.9), the zoom's pivot and the scene's resize keeping the view (§7.10,
+  §7.11), the theme's port brushes and pens converted once (§7.12), which plan 12's painters take from the theme they
+  are handed, and a dropped payload that does not read deleted (§7.13), which plan 11's controller takes with the drops.
 - **The Qt 6.8 floor's plan** follows this plan.
 
 ## 14. The branch's fixes, as evidence
@@ -1291,9 +1343,9 @@ writes its own on `master`. A hash is the branch's, kept read-only.
 | An IC's tooltip | `a56ccae91` | `TestICUnit::testLoadedIcKeepsNoToolTipAfterRetranslate` |
 | SystemVerilog truth tables | `4d7cec84e` | `TestSystemVerilogExport::testTruthTablesExportAsTheirOwnRegs` |
 | Untranslated names | `bea9b2e95`, `e187dad16`, `736d79a2e` | the generators' unit tests under the tagging translator; `TestPort`'s and `TestGraphicElement`'s source-name tests; `TestIC`'s display pins under a translator |
-| MCP's empty-scene error | `fc780d437` (with plan 9's bounds work) | `TestFileHandler::testHandleExportImageRejectsEmptyCircuit` |
+| MCP's empty-scene error | `fc780d437` (with plan 10's bounds work) | `TestFileHandler::testHandleExportImageRejectsEmptyCircuit` |
 | The wheel zoom | `675f7bbe5`, `2966a6c33` | `testWheelKeepsCursorPoint`, `testWheelNearSceneEdgeKeepsViewInsideSceneRect` |
-| A connected input keeps its wire; the topmost port | `990fb896f` (inside plan 9's port layer) | `TestPort::testSettingTheDefaultLeavesAConnectedInputOnItsWire`; the pointer golden |
+| A connected input keeps its wire; the topmost port | `990fb896f` (inside plan 10's port layer) | `TestPort::testSettingTheDefaultLeavesAConnectedInputOnItsWire`; the pointer golden |
 | An MCP client closing the connection | `5cdf5cebb` | a clean window asks on close; one marked disconnected does not |
 | An Rx reached both ways | `32b37643a`, `f9dbff955` on `temporal-engine` | each exporter's Rx test |
 

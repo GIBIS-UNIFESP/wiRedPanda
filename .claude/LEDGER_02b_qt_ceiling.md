@@ -9,7 +9,13 @@ every commit of the item. Every status change gets a dated log line.
 
 **Branch:** `02b-qt-ceiling`, from `02a-qt-floor`.
 
-**Open decisions:** QC.7 (the user's ruling on the palette drag's picture over the IC trash buttons and drop zones). The ceiling's own rows are done; QC.2b waits on the merge of the plans' branches into `master`, the user's action.
+**Open decisions:** QC.7 (the user's ruling on the palette drag's picture over the IC trash buttons and drop zones).
+QC.2b waits on the merge of the plans' branches into `master`, which the plans' rules (§1) put after the stack, so it
+cannot close before the ceiling lands: the user rules whether it is dropped (a repository setting outside the stack)
+or carried to a step after plan 14. QC.2f, QC.2g and QC.2h each wait on the user's go-ahead for a dispatched run.
+
+**Not landed.** Blocked besides: QC.6 on plan 1's P1.53 (the rendering baseline's circuit without a clock), QC.8 on
+an aqtinstall release, QC.11 and QC.12 on a macOS run.
 
 | ID | Item | Status | Commits | Notes |
 |---|---|---|---|---|
@@ -84,3 +90,7 @@ every commit of the item. Every status change gets a dated log line.
 - 2026-12-19: QC.2f, QC.2g, QC.2h and QC.12 added, `blocked`: their runs have not been made, and each needs the user's go-ahead (CI dispatches, and a macOS run).
 - 2026-12-19: QC.1's ghost for an IC is the IC the drop builds, at its size with its ports; an IC that does not load has no ghost, and its drop reports it.
 - 2026-12-20: QC.2a moved to `02-master-fixes` as AU.41 (`34fc93899b`): the fix sits below 02a now. The Qt 6.12.1 commit is split into the bump and the macOS floor, and the docs are squashed into this commit, per `.claude/RESTRUCTURE_02b_qt_ceiling.md`.
+- 2026-12-21: the stack's validation. The plan's text says 6.12.1 (QC.9), and gains the macOS floor (§2.3, QC.10 and
+  QC.11), the drags' transparent picture (QC.12), aqtinstall's return to a release (QC.8) and the dispatched runs
+  (QC.2f to QC.2h), each in its step table. The header names every row that keeps the plan from landing, and QC.2b's
+  conflict with the rules' §1 as the user's to rule. Documentation only.

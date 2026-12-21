@@ -1,10 +1,11 @@
 # The Qt ceiling: Qt 6.12
 
-The project builds, tests and ships Qt 6.9.3; this plan moves it to Qt 6.12.0, the newest release and the long-term
+The project builds, tests and ships Qt 6.9.3; this plan moves it to Qt 6.12.1, the newest release and the long-term
 support version after 6.8. What held it back was issue #367: from Qt 6.10, on GNOME's Wayland session with Mutter
 before 50.2, no picture follows the cursor while an element is dragged. Ubuntu 26.04 LTS ships Mutter 50.1 and has no
 fix scheduled, so the plan first takes the drag's picture out of the compositor's hands: the scene draws it. Then Qt
-6.12.0 everywhere the project names a Qt it uses: CI, the releases, the documents' recipes, the dev container.
+6.12.1 everywhere the project names a Qt it uses: CI, the releases, the documents' recipes, the dev container; and
+macOS 14.4, the oldest macOS Qt 6.12 supports, as the project's.
 
 - **Depends on:** the Qt 6.8 floor's plan, landed, since the plans run one at a time, in their order (the plans'
   rules, §1). The floor sets the oldest Qt the project accepts; this plan the Qt it uses (QC.D1).
@@ -78,11 +79,25 @@ over the IC trash buttons and drop zones the palette's drag has none for its who
 A prototype (`probe/drag-ghost`, `b459df797`) drew the picture at screen size under the cursor; on this machine with Qt
 6.10.2, `QDrag`'s picture showed nothing and the scene's followed the cursor.
 
-### 2.2 Qt 6.12.0
+Each `QDrag` is then handed a 1x1 transparent picture, since on macOS Qt 6.12's Cocoa backend draws a default marker
+for a drag that has none (QC.12, checked on a macOS run).
 
-Every place §1.3 names moves to 6.12.0 in one commit, with what 6.12 needs: its deprecations under CI's `-Werror`, any
+### 2.2 Qt 6.12.1
+
+Every place §1.3 names moves to 6.12.1 in one commit, with what 6.12 needs: its deprecations under CI's `-Werror`, any
 golden it changes, the claims of §1.3's comments read again on 6.12, and the architectures `aqt list-qt` gives for
-6.12.0 on each release platform.
+6.12 on each release platform. CI installs Qt through a pinned commit of aqtinstall (QC.D4) until a release reads Qt
+6.11 and later's Windows x64 repository (QC.8). The runs a push does not start are dispatched on the branch's tip,
+each at the user's go-ahead: the WebAssembly build (QC.2f), the release build as a dry run (QC.2g), and the fresh
+distro workflow (QC.2h).
+
+### 2.3 The macOS floor
+
+Qt 6.12 supports macOS 14.4 and later (its `QT_SUPPORTED_MIN_MACOS_VERSION`), so the project's macOS floor is 14.4:
+`CMAKE_OSX_DEPLOYMENT_TARGET` is set to it before `project()`, `Info.plist.in` gives it as `LSMinimumSystemVersion`,
+the update checker offers no release to a Mac below it (`macOsMeetsFloor()`), and the READMEs and the release notes
+name it (QC.10). A Mac below 14.4 keeps the release it has. A macOS release build's minimum is read back with `vtool
+-show-build` (QC.11).
 
 ## 3. Pitfalls
 
@@ -92,14 +107,22 @@ golden it changes, the claims of §1.3's comments read again on 6.12, and the ar
   hit tests) must not see it, or must be shown not to matter for the length of a drag.
 - **A static `QPixmap` aborts before the application exists.** The prototype's first build did; the picture's storage
   is created on first use.
-- **CI's Qt is not the local Qt.** Each new check is broken once locally on 6.12.0; the suite is CI's.
+- **CI's Qt is not the local Qt.** Each new check is broken once locally on 6.12; the suite is CI's.
 
 ## 4. Steps
 
 | Row | Step | Slice |
 |---|---|---|
 | QC.1 | The scene draws the drag's picture: `DragPreview`, the ghost at the element's size and drop position, both drags, its tests (§2.1) | 1 |
-| QC.2 | Qt 6.12.0: CI, the releases, the documents' recipes, the dev container, `CLAUDE.md`, and what 6.12 needs in the code (§2.2) | 2 |
+| QC.2 | Qt 6.12: CI, the releases, the documents' recipes, the dev container, `CLAUDE.md`, and what 6.12 needs in the code (§2.2) | 2 |
+| QC.9 | Qt 6.12.1 in place of 6.12.0 everywhere QC.2 named it (§2.2) | 2 |
+| QC.10 | The macOS floor, 14.4: the deployment target, `LSMinimumSystemVersion`, the update checker, the READMEs (§2.3) | 2 |
+| QC.2f | The WebAssembly build dispatched on the tip (§2.2) | 2 |
+| QC.2g | The release build dispatched on the tip as a dry run (§2.2) | 2 |
+| QC.2h | The fresh distro workflow dispatched on the tip (§2.2) | 2 |
+| QC.11 | A macOS release build's minimum read back as 14.4 (§2.3) | 2 |
+| QC.12 | No default drag marker on macOS's Qt 6.12, checked on a macOS run (§2.1) | 2 |
+| QC.8 | CI back on an aqtinstall release once one reads Qt 6.11 and later's Windows x64 repository (§2.2) | after 2 |
 | QC.3 | Issue #367's resolution: what the issue is told, the user's to post (§6) | after 2 |
 
 ## 5. Decisions
@@ -110,9 +133,10 @@ golden it changes, the claims of §1.3's comments read again on 6.12, and the ar
   them needs Mutter's version from GNOME Shell over D-Bus, which a distribution's patch makes wrong, and Weston cannot
   be detected. Basis: the user's rulings of 2026-10-28 ("prototype that fix now", then "we can land it now"); tested
   in the prototype.
-- **QC.D3. Qt 6.12.0, the newest release.** It is the long-term support version after 6.8 (since 6.8, every fourth
-  minor version), released 2026-09-30. Basis: the user's ruling of 2026-10-28 ("bump the Qt version we are using to
-  the latest"); read (Qt's "Qt Releases", qtbase's `v6.12.0` tag).
+- **QC.D3. Qt 6.12, at its newest patch release (6.12.1).** It is the long-term support version after 6.8 (since 6.8,
+  every fourth minor version), released 2026-09-30, and its first patch release replaced 6.12.0 when it shipped
+  (QC.9). Basis: the user's ruling of 2026-10-28 ("bump the Qt version we are using to the latest"); read (Qt's "Qt
+  Releases", qtbase's `v6.12.0` tag).
 - **QC.D4. CI installs Qt with a pinned commit of aqtinstall's master.** Its latest release, 3.3.0 (2025-06-02),
   fails to read Qt 6.11 and later's Windows x64 repository, which Qt split by compiler; master's "Support Qt 6.11+ for
   Windows x64" (2026-03-01) reads it. Every `install-qt-action` step takes commit `076e1659807d` in place of 3.3.0, one
@@ -137,12 +161,14 @@ golden it changes, the claims of §1.3's comments read again on 6.12, and the ar
 | Risk | Mitigation |
 |---|---|
 | Users lose the picture over the palette, over the IC trash buttons and drop zones, and outside the window, where `QDrag` showed it | The scene's picture shows the drop's result, which `QDrag`'s did not, wherever the drop is in the scene; over the IC trash buttons and drop zones the drag has no picture for its whole length (the drop zone's hint overlay partly makes up for it), and the user rules on accepting that (LEDGER_02b) |
-| Qt 6.12.0, a `.0` release, carries regressions | Its suite runs on every CI platform before the plan lands; 6.12.1 is taken when it ships |
+| A Qt release carries regressions | Its suite runs on every CI platform before the plan lands; 6.12.1 replaced the `.0` release when it shipped (QC.9), and a later patch release is taken the same way |
+| Macs below 14.4 lose the updates | The update checker offers them none rather than a build that does not start; the READMEs and the release notes name the floor (QC.10) |
 | A golden changes with Qt's rendering | Each changed golden is read before it is regenerated |
 
 ## 8. What other plans take from it
 
-The exception boundaries' plan and plans 3 to 10 build on Qt 6.12; plan 14's `QRhiWidget` gets the LTS release.
+The exception boundaries' plan and plans 3 to 14 build on Qt 6.12, and on macOS from 14.4; plan 14's `QRhiWidget`
+gets the LTS release.
 
 ## 9. Evidence
 

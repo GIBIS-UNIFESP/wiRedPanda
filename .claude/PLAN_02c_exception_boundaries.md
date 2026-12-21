@@ -159,5 +159,5 @@ user's choice between workable options).
 
 ## 11. What other plans take from it
 
-- **Plans 3 to 10:** the rule of §2, and each fix pinned by its test. Plan 3's schema and audio service (P3.D5) keep
-  the AudioBox fix; plan 9's editor keeps the commands' guarantee.
+- **Plans 3 to 14:** the rule of §2, and each fix pinned by its test. Plan 3's schema and audio service (P3.D5) keep
+  the AudioBox fix; plans 10 and 11, the document, the session and the controller, keep the commands' guarantee.

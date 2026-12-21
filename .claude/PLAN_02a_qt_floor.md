@@ -1,19 +1,19 @@
 # The Qt 6.8 floor
 
-The project's minimum Qt goes from 6.2 to 6.8, for every build, in one small commit of its own. `QRhiWidget`,
+The project's minimum Qt goes from 6.2 to 6.8, for every build, in one small slice of its own. `QRhiWidget`,
 which plan 14's GPU canvas draws in, first appeared in Qt 6.7, and the user kept one floor for the whole project rather
 than one for GPU builds only; the floor is 6.8, not 6.7, since no maintained distribution ships 6.7, Qt's support for
-6.7 has ended, and 6.8 is a long-term-support release that CI already builds as its oldest Qt. The commit raises
+6.7 has ended, and 6.8 is a long-term-support release that CI already builds as its oldest Qt. The slice raises
 the number CMake asks for, removes the code that exists only for Qt older than 6.8, says 6.8 in every document that
 names a minimum, and makes the documented way to install Qt on an older distribution work. It adds no CI build: the
 6.8.3 jobs and the i386 job's 6.8.2 already test the floor. It comes right after plan 2.
 
 - **Depends on:** plan 2, landed, since the plans run one at a time, in their order (the plans' rules, §1); and plan
-  1's translatable-strings target (plan 1's §3.13), whose Qt 6.7 condition this commit removes.
+  1's translatable-strings target (plan 1's §3.13), whose Qt 6.7 condition this plan removes.
 - **Lands before:** the Qt ceiling's plan, the exception boundaries' plan, then plan 3. The order is 1, 2, this
   floor, the ceiling, the exception boundaries, 3 to 12, the model-cost round (13), then 14; plan 14 needs the floor for
   `QRhiWidget`.
-- **Branch and ledger:** `02a-qt-floor`, from `02-master-fixes` once plan 2 has landed; one slice of one commit (§4).
+- **Branch and ledger:** `02a-qt-floor`, from `02-master-fixes` once plan 2 has landed; one slice of four commits (§4).
   `LEDGER_02a_qt_floor.md` has a row for every step, check and open question below.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing". This
   file states the floor's own: the floor is one number, so every place that names a minimum Qt says 6.8, and every
@@ -64,9 +64,9 @@ Read on `master`, every Qt version check in `App/` and `Tests/` but the 6.12 one
 - `CMakeLists.txt:451`: the `lupdate` options' 6.7 check (§1.1).
 - `App/UI/LanguageManager.cpp:77`: a comment that Qt's own dialog strings stay English "on Qt 6.2..6.8", where
   `MERGE_QT_TRANSLATIONS` is not available.
-- Comments that name a Qt below 6.8 and guard nothing: `App/Core/AudioService.h:80` (the buzzer's order, which Qt 6.8.3
-  still needs, so it stays) and `App/IO/VersionInfo.h:82` (the UTF-8 default that Qt 6.6 changed, a fact, not a
-  workaround). Neither is a guard the floor makes dead.
+- Comments that name a Qt below 6.8 and guard nothing: `App/Element/GraphicElements/Buzzer.h:39` (the buzzer's order,
+  which Qt 6.8.3 still needs, so it stays; plan 3 moves it into its audio service) and `App/IO/VersionInfo.h:82` (the
+  UTF-8 default that Qt 6.6 changed, a fact, not a workaround). Neither is a guard the floor makes dead.
 
 ### 1.3 The guards that stay
 
@@ -76,8 +76,8 @@ not about a guard, and stay as they are.
 
 Comments that name a Qt below 6.8 and stay, because each states a live constraint, not a release the floor dropped:
 
-- The buzzer's sink touches its source device as it is destroyed on Qt 6.7.3 and 6.8.3 (`App/Core/AudioService.h`),
-  so the buzzer's workaround stays.
+- The buzzer's sink touches its source device as it is destroyed on Qt 6.7.3 and 6.8.3
+  (`App/Element/GraphicElements/Buzzer.h`), so the buzzer's workaround stays.
 - `FileUtils::commitWhenWritten()` and its test stay on every Qt (plan 2's rule, P2.D9: no commit after a failed
   write). Their comments state that rule, not a Qt version (`App/IO/FileUtils.h`,
   `Tests/Unit/Serialization/TestFileUtils.cpp`). Qt 6.8.2, 6.8.3 and 6.9.3 refuse that commit themselves (P2.34), so
@@ -138,7 +138,7 @@ install Qt with the aqt recipe, as they would under a 6.7 floor. Qt's standard s
 6.8 is a long-term-support release, supported until 2029-10-08. The released AppImage, ZIP and DMG bundle their Qt
 (6.9.3), so users of the releases are not affected.
 
-## 2. What the commit changes
+## 2. What the slice changes
 
 The branch raised the floor to 6.7 in one commit (`c4b545131`), and ran each CI job's steps in local containers; the
 recipe, the documents' structure and the fresh distro jobs below are its work, with 6.8 for 6.7 and the 6.8 guards
@@ -179,7 +179,7 @@ linguist tools are found.
   `CONTRIBUTING.md`'s quick start install Qt by the same recipe, then the build tools. The aqt paragraph of `BUILD.md`
   installs CMake 3.27 or later with `pip install 'cmake>=3.27'`, the apt CMake of Ubuntu 22.04 (3.22.1) and Debian 12
   (3.25.1) being older.
-- Release notes are written at the release, not in this commit; the `.ts` catalogs are untouched, since no
+- Release notes are written at the release, not in this slice; the `.ts` catalogs are untouched, since no
   translatable string changes.
 
 ### 2.4 The aqt recipe
@@ -244,10 +244,11 @@ macOS desktop architecture for 6.9.3, with `qtmultimedia` and `qtimageformats` a
 
 ## 4. Steps
 
-One commit: the floor is one number, and each part needs the others (CI's apt jobs on `ubuntu:24.04` fail once CMake
-asks for 6.8; the guards are dead only once it does). Since a push never runs the fresh distro workflow, it is started
-by hand on the pushed branch (`gh workflow run fresh-deps.yml --ref 02a-qt-floor`), and the plan lands only on its
-green run as well as the push's.
+One slice: the floor is one number, and each part needs the others (CI's apt jobs on `ubuntu:24.04` fail once CMake
+asks for 6.8; the guards are dead only once it does). Its four commits, split on 2026-12-19 (the ledger's log), are
+the tests, the code, the documents and recipes, and CI, in that order, so only the slice's tip is checked as a whole.
+Since a push never runs the fresh distro workflow, it is started by hand on the pushed branch (`gh workflow run
+fresh-deps.yml --ref 02a-qt-floor`), and the plan lands only on its green run as well as the push's.
 
 | Row | Step | Slice |
 |---|---|---|
@@ -256,6 +257,7 @@ green run as well as the push's.
 | QF.3 | The documents, in three languages (§2.3) | 1 |
 | QF.4 | The aqt recipe (§2.4) | 1 |
 | QF.5 | CI: the matrix's comment on the floor, the fresh distro jobs on images whose Qt meets the floor, the aqt job with its `ldd` check (§2.5) | 1 |
+| QF.13 | The masks of the blurred pictures in plan 1's body goldens (P1.50b) removed, now that every supported Qt renders the blur filters alike (§8) | 1 |
 
 The check of §6 is a row too (QF.6).
 
@@ -268,7 +270,7 @@ user's choice between workable options).
   with the aqt recipe; the releases bundle their own. 6.7, the first with `QRhiWidget`, was weighed and rejected: no
   maintained distribution ships it, so a 6.8 floor loses no user a 6.7 floor keeps; Qt's support for 6.7 ended in
   March 2025, while 6.8 is supported until 2029; and CI's oldest Qt is already 6.8, so 6.7 would have needed a CI
-  build of its own, and blur masks in plan 3's body goldens. Basis: read (the
+  build of its own, and blur masks in plan 1's body goldens (P1.50) kept. Basis: read (the
   distributions' Qt and Qt's support dates, §1.7); the user's rulings of 2026-10-14 (one floor for the whole project,
   not one for GPU builds only) and 2026-10-21 (6.8: "go with 6.8").
 - **QF.D2. Right after plan 2, before plan 3**, with a plan file and a ledger of its own. Basis: the user's choice,
@@ -309,8 +311,9 @@ user's choice between workable options).
 
 ## 8. What other plans take from it
 
-- **The exception boundaries and plans 3 to 10:** a floor CI already tests, so no plan meets a Qt older than 6.8:
-  the blur filters render alike on every supported Qt, and plan 3's body goldens need no masks for an older one.
+- **The exception boundaries and plans 3 to 14:** a floor CI already tests, so no plan meets a Qt older than 6.8:
+  the blur filters render alike on every supported Qt, and this plan removes the masks plan 1's body goldens (P1.50b)
+  keep for an older one.
 - **Plan 14:** `QRhiWidget` on every build. `QRhi` is used through `Qt::GuiPrivate` and `<rhi/qrhi.h>`; its private
   headers come in `qt6-base-private-dev` (Debian, Ubuntu) and `qt6-qtbase-private-devel` (Fedora), and aqt and Arch's
   `qt6-base` include them, so the apt lines that gain the private headers are plan 14's change, when it first uses
