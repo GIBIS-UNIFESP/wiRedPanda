@@ -9,19 +9,23 @@ where a ruling or an audit finding needs it (the user's ruling, 2026-11-03: the 
 plan 7. Where the four-state rulings and the audit's findings land is in §3.4 and §4.16; the one open engine question
 the branch has not closed, the loop timing behind the stack memory's generate-mode failure, is in §3.3.
 
-- **Depends on:** plans 1 to 4, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
+- **Depends on:** plans 1 to 5, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
   plans run one at a time, in their order (the plans' rules, §1): plan 1's simulation traces (every logic type, the six
   fixtures, the 73 IC components and the two perf circuits) and its test readers, which return a port's `Status`, so a
-  test tells a non-level from 0; plan 2's fixes, which `master`'s traces hold before this plan starts; plan 3's one
-  element class, whose descriptors, ports and typed parameters the reference reads in one place; and plan 5's shared IC
-  definitions, which the reference flattens, so it never reads an instance's internal elements, which plan 8's last step
-  deletes.
+  test tells a non-level from 0; plan 2's fixes, which `master`'s traces hold before this plan starts; plan 3's
+  descriptors, ports and typed parameters, which the reference reads in one place, on plan 4's one element class; and
+  plan 5's format (the saved pin order, the format fixes of its §1.2), which the reference's own reader (`PandaFile`)
+  reads to flatten each IC from its definition, so it never reads an instance's internal elements, which plan 8's last
+  step deletes, nor shares plan 5's decoder with plan 7's core. Plans 3 to 5 change no simulation behaviour, so the
+  spec is written on the model the reference reads, directly before the core that changes the semantics (the plans'
+  rules, §2).
 - **Lands before:** plan 7, whose core implements the spec and is checked against the reference and the oracles; then
-  plan 9, which offers temporal mode once the exact oracle with delays agrees with the reference; and plan 8, whose
-  differential compares the exports with plan 7's core, which runs in lockstep with the reference.
+  plan 8, whose differential compares the exports with plan 7's core, which runs in lockstep with the reference; and
+  plan 9, which offers temporal mode once the exact oracle with delays agrees with the reference.
 - **Branch and ledger:** `05-semantics`, from `04-ics-and-format` at `36433e9da` (plan 5's final record; the branch was
-  first cut from `85c69ada8` and rebased when plan 5 was rewritten), in slices (the plans' rules, §1 and §3).
-  `LEDGER_05_semantics.md` has a row for every step, check and open question below. Status lives there; this file says
+  first cut from `85c69ada8` and rebased when plan 5 was rewritten), in slices (the plans' rules, §1 and §3);
+  `06-semantics`, from `05-ics-and-format`, once the stack is restructured (the rules' §5).
+  `LEDGER_06_semantics.md` has a row for every step, check and open question below. Status lives there; this file says
   what and why.
 - **Rules every plan shares** are the plans' rules (`PLAN_rules.md`) and `CLAUDE.md`'s "Building and testing"; their
   first principle, ground truth first, is this plan's subject. This file states plan 6's own: the spec comes before the
@@ -535,7 +539,7 @@ recorded as failing, not hidden (§7).
 | C2 | The SV golden is an independent oracle | It is generated from the engine | Refuted: it is the engine's output, and iverilog's result depends on expression form. |
 | C3 | Ruling 3 is wrong | It may be wrong for loops and direct changes alike | Partly refuted: correct for direct changes; wrong for loop-driven changes under the current engine. |
 | C4 | Loop timing is the only cause | Other causes may exist | Supported for the stack: rule-off passes; the phased variant removes every stack firing. |
-| C5 | Ordering alone (a registered-output-aware sort) fixes it | A sort change may remove the feedback | Refuted: 25 feedback nodes before and after; the failure is unchanged (`p530-regout-prototype.patch`). |
+| C5 | Ordering alone (a registered-output-aware sort) fixes it | A sort change may remove the feedback | Refuted: 25 feedback nodes before and after; the failure is unchanged (`p530-regout-prototype.patch`, gone). |
 | C6 | The phased variant is a candidate fix | It may leave other goldens alone | Refuted: 20 goldens change; it needs §2.7 first. |
 | C7 | A flip-flop-only deferral suffices | The select comes from an IC output, not a flip-flop | Inferred, not tested: a narrowing to flip-flop slave outputs would miss an IC output. |
 
@@ -636,7 +640,7 @@ Validation of this design (2026-11-04, probes only, no code changed):
 | N4 | HEAD's golden is itself a tie-break | Verified: HEAD's 0 1 is the second-first order. The spec value there is Unknown, so the golden encodes an order too. |
 | N5 | Ternary A-then-B gives the spec's value on the same gates | Verified: Unknown on both outputs. |
 | N6 | The earlier ternary prototype implements §2.7 | Refuted as evidence: its 22-golden result did not produce N5's Unknown on this row, and the cause was missing source and clock events (its flags were cleared before phase 2). The 22 goldens do not measure §2.7. |
-| N7 | The narrow fix fixes the stack's generate test | Refuted for the probe (2026-11-04): `level6_stack_memory_interface` in generate mode reads 1,623 "not a level" (HEAD 226) and still fails the sequential testbench. The probe also changes 27 `TestSimulationTraceSnapshot` goldens, among them the level-1 D flip-flop (step 9: `U U` for `0 1`), the SR latch and the JK flip-flop, and `TestLevel1JKFlipFlop` fails 6 of 11. The probe is one order of events with simultaneous A-then-B, so it is weaker than §2.7; whether the step-9 Unknown is the spec's answer (a race) or a probe defect is not yet established. Probe in `/var/tmp/wiredpanda-scratch/n7-tree` (detached worktree, uncommitted). |
+| N7 | The narrow fix fixes the stack's generate test | Refuted for the probe (2026-11-04): `level6_stack_memory_interface` in generate mode reads 1,623 "not a level" (HEAD 226) and still fails the sequential testbench. The probe also changes 27 `TestSimulationTraceSnapshot` goldens, among them the level-1 D flip-flop (step 9: `U U` for `0 1`), the SR latch and the JK flip-flop, and `TestLevel1JKFlipFlop` fails 6 of 11. The probe is one order of events with simultaneous A-then-B, so it is weaker than §2.7; whether the step-9 Unknown is the spec's answer (a race) or a probe defect is not yet established. Probe in `/var/tmp/wiredpanda-scratch/n7-tree` (detached worktree, uncommitted; gone). |
 
 What the pass establishes: the barrier alone publishes a race as one of two sweep orders, so it trades the stack's
 failure for arbitrary goldens. The spec's value for a raced latch is Unknown, which needs the ternary settle, so the
@@ -653,10 +657,11 @@ top-level one; the fallback is counted in no counter yet.
 the one that matches them; the narrow fix as designed is not built (N7 refutes it as probed). N7's step-9 Unknown is the
 spec's answer (§3.6, R3). Keeping HEAD and recording the failing test remains the interim until the fix lands.
 
-Scratch patches and logs for these probes are in `/var/tmp/wiredpanda-scratch/`: `p530-sample-refresh-prototype.patch`
-(P6.30c), `p530-phased-round-prototype.patch`, `p530-loop-deferral-prototype.patch`, `p530-regout-prototype.patch` (the
-variants of F5 and C5), and `validate-p5300a-latch-close-candidate.patch`, `validate-p5308c-refresh-prototype-with-probes.patch`
-and `validate-p5307b-ternary-ab-with-probes.patch` (the validations of P6.30a, P6.30c and N5 to N7).
+Scratch patches and logs for these probes were in `/var/tmp/wiredpanda-scratch/`, and are all gone (checked
+2026-12-21): `p530-sample-refresh-prototype.patch` (P6.30c), `p530-phased-round-prototype.patch`,
+`p530-loop-deferral-prototype.patch`, `p530-regout-prototype.patch` (the variants of F5 and C5), and
+`validate-p5300a-latch-close-candidate.patch`, `validate-p5308c-refresh-prototype-with-probes.patch` and
+`validate-p5307b-ternary-ab-with-probes.patch` (the validations of P6.30a, P6.30c and N5 to N7).
 
 ### 3.4 The four-state audit (2026-11-03)
 
@@ -731,9 +736,9 @@ were not run: the reference has no kernels for T, JK, SR, mux, demux or truth ta
 The review read the four-state code on this branch (`KernelLogic.cpp`, `StatusOps.h`, `ElementSimState`, the restart
 and rebuild paths of `Simulation.cpp`, `ICSimulation.cpp`) and the reference's wiring (`ReferenceNetlist.cpp`) against
 §2, rule by rule, and listed each corner case a rule names or implies. Each case the code could get wrong was run as a
-throwaway probe at `6e4e71c48`, in the scratch worktree (`/var/tmp/wiredpanda-scratch/n7-tree`, debug build), and
-reverted; the probes are saved as `/var/tmp/wiredpanda-scratch/corner-case-probes.patch`. Q and ~Q are written as a pair
-(`01` is Q low); a stored state before a step comes first.
+throwaway probe at `6e4e71c48`, in the scratch worktree (`/var/tmp/wiredpanda-scratch/n7-tree`, debug build; gone),
+and reverted; the probes were saved as `/var/tmp/wiredpanda-scratch/corner-case-probes.patch` (gone). Q and ~Q are
+written as a pair (`01` is Q low); a stored state before a step comes first.
 
 | # | Corner case | Spec | HEAD (probe) | Row |
 |---|---|---|---|---|
@@ -813,7 +818,7 @@ on the port and unlit on its picture.
 The user took the most proper option for each of the ledger's seven open decisions on 2026-11-09, churn and cost not
 counting, and asked for each to be validated adversarially. Each ruling was challenged, and the case that would refute
 it was run as a probe at `6e4e71c48` in the scratch worktree (debug build), saved as
-`/var/tmp/wiredpanda-scratch/rulings-validation-probes.patch` and reverted.
+`/var/tmp/wiredpanda-scratch/rulings-validation-probes.patch` (gone) and reverted.
 
 | # | Ruling | Challenge | Evidence | Outcome |
 |---|---|---|---|---|
@@ -1002,10 +1007,11 @@ reason, not a measured result.
 
 Test code in `Tests/Common` that implements the spec by definition, written to be read, not to be fast:
 
-- It reads the elements (plan 3's one element class, its descriptors and typed parameters), ports and wires directly,
-  in one place, flattening ICs from the definitions plan 5 shares and mapping their pins itself, so an error of plan
-  7's netlist builder cannot be shared. It finds the zero-delay loops with Kosaraju's
-  algorithm (plan 7's core uses Tarjan's) and has its own cycle finder for the rounds' repeated states.
+- It reads the elements (plan 4's one element class, plan 3's descriptors and typed parameters), ports and wires
+  directly, in one place, flattening ICs from their definitions read by its own reader (below), not plan 5's decoded
+  ones, and mapping their pins itself, so an error of plan 5's decoder or plan 7's netlist builder cannot be shared.
+  It finds the zero-delay loops with Kosaraju's algorithm (plan 7's core uses Tarjan's) and has its own cycle finder
+  for the rounds' repeated states.
 - In every round it visits every unit, not only those whose inputs changed; a node has at most one pending
   publication, which a newer result supersedes (the inertial delay), so it needs no event queue, and no priorities
   order anything.
@@ -1666,13 +1672,13 @@ user's choice between workable options).
   (P6.D29) was chosen on 2026-11-04 and refuted by N7 before it was built; P6.D30 replaces it, and this branch builds
   the reference's rounds first. Plan 7's P7.5 and P7.14 overlap the loop timing. The clock's phase (P6.D36), which
   its clock follows, with `TestClock::testResetClock` and the editor's display of a delay beyond ±0.5.
-- **Plan 9:** the exact oracle with delays, which agrees with the reference before temporal mode is offered; the
-  examples' lessons: a free-running ring needs an enable (its ring oscillator is saved with the enable off), and the
-  first JK's inner flip-flop oscillated under a 5 ns delay from a Not's start value.
 - **Plan 8:** the spec's start, which the SystemVerilog export follows (gates in loops unseeded), and the two drivers
   that read Error, which the exporters refuse; its differential compares with plan 7's core, which runs in lockstep
   with the reference. The generate-mode differential vectors come from the engine's own outputs (§3.3, F1), so plan 8
   needs an independent expectation before it can judge a loop-driven circuit.
+- **Plan 9:** the exact oracle with delays, which agrees with the reference before temporal mode is offered; the
+  examples' lessons: a free-running ring needs an enable (its ring oscillator is saved with the enable off), and the
+  first JK's inner flip-flop oscillated under a 5 ns delay from a Not's start value.
 
 ## 10. The branch's work, as evidence
 

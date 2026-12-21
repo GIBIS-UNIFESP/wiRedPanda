@@ -1,6 +1,6 @@
 # Ledger: plan 6, simulation semantics and its oracles
 
-Tracks the items of `.claude/PLAN_05_semantics.md`. The plan says what and why; this file says where each item stands.
+Tracks the items of `.claude/PLAN_06_semantics.md`. The plan says what and why; this file says where each item stands.
 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`P6.6a`, `P6.6b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
@@ -10,6 +10,7 @@ every commit of the item. Every status change gets a dated line in the log. Long
 
 **Branch:** `05-semantics`, from `04-ics-and-format` (plan 5's final record), 145 commits above it. The
 earlier base `85c69ada8` is no longer an ancestor after plan 5's rewrite; the log records the switch by subject.
+After the restructure: `06-semantics`, from `05-ics-and-format` (the rules' §5).
 
 **Open decisions (for the user):**
 
@@ -21,8 +22,10 @@ earlier base `85c69ada8` is no longer an ancestor after plan 5's rewrite; the lo
 2. P6.6e: a D flip-flop element and the shipped gate-built `level1_d_flip_flop` disagree when one cause moves their
    data (row P6.6e). Waits on your ruling.
 3. P6.4f: an embedded IC is not flattened by the reference (row P6.4f). Waits on your ruling.
-4. P6.42d: generate mode for the SV tests (row P6.42d). Waits on your ruling.
-5. P6.13a: P6.13's citation `b28bb61ad` is not on `05-semantics` (row P6.13a). Waits on your ruling.
+4. P6.13a: P6.13's citation `b28bb61ad` is not on `05-semantics` (row P6.13a). Waits on your ruling.
+5. P6.35: a setup window for temporal mode, after P6.34's count (row P6.35). Waits on your ruling.
+
+P6.42d, which was item 4, was decided as package C on 2026-12-13 (its row); it stays todo until its moves land.
 
 **Ruled 2026-11-11.** The two open decisions of the corner-case review's second pass (plan §3.5, K18 and K19), each the
 most proper option, validated (plan §3.7, R8 and R9; §6, P6.D36 and P6.D37):
@@ -498,3 +501,9 @@ One row per ledger item, in ledger order. Verdicts: **confirmed** (the claim rep
 - 2026-12-20: P6.36a stays `todo`. The SR Q-high case is now at the App level (`testSRFlipFlopNotPermittedWithQHighIsUnknown`); the reference test `testMemoryOutOfDomainRowsAreUnknown` still drives Q low only (RESTRUCTURE_05 items 34 and 43).
 - 2026-12-20: the reference's SR row with Q high is in `testMemoryOutOfDomainRowsAreUnknown` (`487745d573`), so the stored-Q-high case exists at both levels. Both check Unknown, not the Error tag, which is the row's open question.
 - 2026-12-20: P6.63 added: the reference's random-circuit walk, deferred (RESTRUCTURE_05 item 15). P6.62's note: `testPinOrderFallsBackToPositions` covers the positional-order case for inputs (item 21).
+- 2026-12-21: the stack split by concern, at the user's approval: this plan, plan 5 before, becomes plan 6, lands
+  before plan 7 and then plan 8 (exports) before plan 9 (temporal mode), and reads plan 5's format with its own
+  reader. Every ID in this file renumbered by the rules' §5; a log entry's file names are as they were.
+  Documentation only.
+- 2026-12-21: the stack's validation. The plan's citations of scratch files mark the gone ones; the open decisions
+  drop P6.42d, decided as package C on 2026-12-13, and add P6.35, which was missing. Documentation only.
