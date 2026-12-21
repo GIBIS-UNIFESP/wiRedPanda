@@ -61,7 +61,7 @@ Every circuit in `Examples`, the IC components, `Tests/Fixtures` and the perf fi
 id, each port with its name, default status, required flag and live status, its position in the element and in the
 scene, and the wires reached through their ports, never through the scene's items. Of a port's and a wire's `QGraphicsItem` API the dumps read only a port's `pos()`,
 `scenePos()` and `transform()` (the turn of its arrow on an element whose graphic stays upright) and, for §3.2, a wire's
-`path()`; when plan 9 takes ports and wires out of the item tree it keeps
+`path()`; when plans 10 and 12 take ports and wires out of the item tree they keep
 accessors with those meanings, so the goldens hold (§9). The picture each element shows is recorded by size, source
 and whether an oriented variant replaces the base picture, not by pixels (P1.D2). A second test fails on a golden whose
 circuit is gone.
@@ -253,6 +253,37 @@ The payload golden is where a serialization change shows first: on the branch, t
 and perf fixtures all changed with a fix that made the file header name an IC's pins as the loaded IC does, and 54
 changed back with the next fix, which keeps the names the sub-circuit gives the pins across a reload (plan 5).
 
+### 3.15 Element bodies
+
+Before plan 4's presenters replace painting, goldens pin every type in all sixteen orientations and every picture state:
+gates at 2 and 8 inputs, on and off, every LED colour and code, display colours and segment patterns, every rotary
+count, Mux, Demux and truth-table counts, node modes and signal colours, audio playing, a custom PNG and SVG, an IC from
+a file and embedded. A text golden holds the bounds, pivot, whole item transform (rotation and flips), picture and
+drawing children; one PNG atlas per type holds unselected and selected rows; memory types in both themes; about 4.5 MB
+in all. Rows the port-layout golden already pins (gate counts 3 to 7) stay out of the atlases, and so do the ports and
+the label, which the port-layout and label goldens pin: on `master` both are child items of the element.
+
+They were first taken at plan 3's start, on `03-element-types`, after plan 2 and the Qt floor; taken here, on
+`master`, they mask what those plans later make alike, and each plan's change removes its mask, named by its cause.
+
+- The memory pictures' letters are text on `master`, which FreeType, Core Text and DirectWrite rasterize differently,
+  so each `<text>` is masked by its own glyph ink (each drawn alone, upright at its transformed centre, dilated by
+  2 px), as the branch did; plan 2 draws them as outlines (P2.92), alike on every platform, and removes the masks. A
+  Text's cell is its picture, and all of it but the picture's inside, inset by the selection's corner radius and 2 px,
+  is masked: its bounds hold its hint and its label, so the selection outline over them falls where the font puts it,
+  on any side of the picture. Checked by tripling the hint's and the labels' font with the hint painted, against
+  goldens made at the normal size.
+- Debian's 32-bit x86 Qt rasterises with x87 floating point, which rounds one antialiased pixel per Mux and Demux cell
+  (their round-joined corner) apart from every 64-bit build, the same Qt 6.8.2 on amd64 included. Those atlases have
+  their own goldens in `BodySnapshot/i386/`, read only there and compared as exactly; a check keeps each one a case's
+  atlas that still differs from the shared one. Shared goldens are regenerated on a 64-bit platform.
+- Pictures with a blur filter (`feGaussianBlur`: the clock, LED, switch, constant 1 and buzzer cases on the branch)
+  render alike from Qt 6.8 on. Before 6.8 they differ by up to 12 per channel, so they are masked on a Qt before 6.8,
+  as the branch, whose CI ran 6.7.3, did; the Qt floor's plan removes the masks.
+- Setting input statuses directly and then orienting re-lays the ports and resets unwired inputs to their defaults, so
+  the displays were first pinned unlit; the goldens wire a VCC or GND to each input instead.
+- Audio is pinned playing with its input wired, or `refresh()` stops it.
+
 ## 4. The tools
 
 ### 4.1 The element count, kept by the item registry
@@ -387,6 +418,23 @@ frames of a circuit at rest) and `ic_heavy`, each phase in its own valgrind proc
 the machine's load. The counts go to `.claude/RENDERING_BASELINE.md`, a row per plan's end with its commit, Qt and
 compiler; plan 1's row is taken here, every later plan's at its own end, a row in its ledger (`PLAN_rules.md` §3).
 
+### 4.8 The memory probe, run with the rendering baseline
+
+No plan owned memory until 2026-12-21, when a probe on `05-semantics` measured an IC's cost per copy for the first
+time: 82.6 MB loaded and 84.3 MB simulated per copy of `level9_cpu_16bit_risc`, against 39,964 bytes of simulation
+state, so the cost is the object graph each copy builds, not its state (`.claude/PROPOSAL_shared_structure_stack.md`
+§0). A test slot labelled `perf`, behind `WIREDPANDA_PERF_PROBE` as §4.3's probe is, loads N copies of the IC
+components that cost most (`level9_cpu_16bit_risc`, `level9_single_cycle_cpu_8bit`, `level9_multi_cycle_cpu_8bit`) at
+N = 1, 10, 50 and 100, rendering on, and reports for each the heap in use (`mallinfo2()`, its `uordblks` and `hblkhd`,
+so it runs on Linux only), loaded and after a simulated second, the state per copy and the bytes an undo snapshot of
+one copy holds. Until P1.52 sets the gates it asserts only what holds on any machine: the heap grows with N, and each
+copy's figure and its state are above zero; never absolute bytes, as timing tests do (`CLAUDE.md`).
+`Scripts/profile_probe.sh baseline` runs it with the rendering baseline, and its figures go in the same row of
+`.claude/RENDERING_BASELINE.md`, so every plan's end records both. The plans where the figure should fall are plan 2
+(the port's wire index past 16 wires and the theme's brushes and pens: 84.3 to 64.6 MB simulated per copy, measured),
+plan 8 (the internal elements gone) and plan 10 (ports, wires and labels plain objects); what each must reach is the
+user's to set (P1.52).
+
 ## 5. Steps and slices
 
 Each step is a ledger row; a slice is a stretch of steps checked as one, then pushed (the plans' rules, §3).
@@ -429,9 +477,12 @@ Each step is a ledger row; a slice is a stretch of steps checked as one, then pu
 | P1.43 | Both failed-request tests, on macOS 15.8.2 (§4.6) | 5 |
 | P1.44 | The Windows ccache step, on an image without `unzip` (§4.6) | 5 |
 | P1.45 | The GUI suite fails the job off Linux (§4.6) | 5 |
+| P1.50 | Element bodies (§3.15) | 6 |
+| P1.51 | The memory probe, run with the rendering baseline (§4.8) | 6 |
 
-The checks of §8 are rows too (P1.21 to P1.23); the fixes of §4.6 are numbered after the ledger's other rows, each in
-the slice whose CI it opened or whose push it came with.
+The checks of §8 are rows too (P1.21 to P1.23, P1.52); the fixes of §4.6 are numbered after the ledger's other rows,
+each in the slice whose CI it opened or whose push it came with. P1.50 was plan 3's P3.2, and P1.50 and P1.51 came with
+the stack's split by concern (the rules' §5), after the plan had landed: slice 6 is the restructure's.
 
 ## 6. Decisions
 
@@ -475,8 +526,12 @@ user's choice between workable options).
   ("what i want to track (that is the endgoal of those 10 plans) is the rendering ... a script that opens for example
   clocked_2000.panda and simulates it for a specific amount of ticks", "i want it done in one of the first plans so
   that we can then run it in the end of each plan to track IR").
+- **P1.D9. Memory is measured with the rendering baseline, at every plan's end** (§4.8): the heap in use per copy of
+  the costliest IC components, and the marginal per copy. Basis: measured on `05-semantics` (an IC's copy costs about
+  2,100 times its simulation state); the user's approval of the stack split by concern, 2026-12-21, which puts every
+  golden and baseline in plan 1.
 
->## 7. Risks
+## 7. Risks
 
 | Risk | Mitigation |
 |---|---|
@@ -498,23 +553,37 @@ user's choice between workable options).
   the 8,000-element circuit still inside Qt's BSP index rebuild (`QGraphicsSceneBspTree`) at full CPU 90 seconds after
   launch; whether today's `master` still pays that was not measured. The probe times the load and its first frames, and
   the result is recorded (P1.23).
+- **What memory each plan must reach.** The proposal of 2026-12-21 (`PROPOSAL_shared_structure_stack.md`, P1) offered
+  gates per copy of the 16-bit CPU: about 20 MB lower after plan 2 (measured since: 19.7 MB), at most 1 MB marginal
+  per copy once the core simulates from compiled definitions, and at most 100 MB simulated for 100 copies once the
+  internal elements are gone. The proposal predates the export plan's move to follow the core: plan 7's switch keeps
+  every instance's internal elements for the exporters (its P7.D9), about 80 MB a copy, so the 1 MB marginal can hold
+  from plan 8 on, or from plan 7 only if the user takes its P7.38 (internal elements built only when an exporter
+  asks). The user has not set them (P1.52).
 
 ## 9. What other plans take from plan 1
 
 - **Plan 2:** each fix's golden diff, named; the defects §3.3, §3.4, §3.8, §3.9, §3.11 and §3.12 pin as they are, and
   the SR and T defaults (P1.4, P1.6, P1.13); expectations the test readers turn from 0 to a non-level where `master` is
-  wrong.
-- **Plan 3:** the scene snapshot, port layout, labels, editor and MCP goldens through the rebuild of the element types;
-  the payload goldens for byte-identical files. Plan 3's own body goldens are its own.
-- **Plan 5:** the payload goldens, where a format change shows first; the IC previews.
+  wrong; the body goldens' masks of the memory pictures' text, which P2.92's commit removes once their letters are
+  outlines (P2.92a).
+- **The Qt floor's plan:** the body goldens' masks of the blurred pictures below Qt 6.8, which the floor's commit
+  removes (QF.13).
+- **Plan 3:** the scene snapshot, port layout, labels, editor and MCP goldens through the element model's rebuild; the
+  payload goldens for byte-identical files.
+- **Plan 4:** the body goldens (§3.15), which its presenters must reproduce.
+- **Plan 5:** the payload goldens, where a format change shows first; the IC previews; the memory probe's undo
+  snapshot per copy.
 - **Plan 6:** the traces, each difference from them named by its cause; the test readers.
 - **Plan 7:** the traces at the switch; the probe for the performance measured after it lands.
-- **Plan 8:** the generated-code goldens.
-- **Plan 9:** the pointer, wire-geometry, stacking, view and wire-pixel goldens, run on the old and the new view; the
-  dumps read a port's `pos()`, `scenePos()` and `transform()` and a wire's `path()`, which plan 9 keeps with those meanings when ports
-  and wires leave the item tree.
-- **Plan 13 (the model-cost round):** the perf fixtures and the probe harness, to which it adds its selection, move,
-  clock and wire-drag phases; the payload, pointer, wire-geometry and wire-pixel goldens its optimisations keep.
+- **Plan 8:** the generated-code goldens; the memory probe, where the internal elements' deletion shows.
+- **Plans 10 to 12:** the pointer, wire-geometry, stacking, view and wire-pixel goldens, run on the old and the new
+  view; the dumps read a port's `pos()`, `scenePos()` and `transform()` and a wire's `path()`, which plan 10 keeps with
+  those meanings when ports and wires leave the item tree, and plan 12 when the cut makes them plain classes; the memory
+  probe, where ports, wires and labels as plain objects show.
+- **Plan 13 (the model-cost round):** the perf fixtures, the probe harness and the memory probe, to which it adds its
+  selection, move, clock and wire-drag phases; the payload, pointer, wire-geometry and wire-pixel goldens its
+  optimisations keep.
 - **Plan 14:** the wire-pixel goldens as the CPU reference its parity renders compare with.
 
 ## 10. The branch's goldens, as evidence
