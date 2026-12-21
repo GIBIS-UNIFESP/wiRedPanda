@@ -6,7 +6,7 @@ No disposition record exists for this review, so the remaining findings are open
 
 ## Summary
 
-- 48 of 51 findings are open. Removed: 3 fixed on the stack (DESCRIPTOR-1, EDIT-2, DESCRIPTOR-3).
+- 41 of 51 findings are open. Removed: 10 fixed on the stack (DESCRIPTOR-1, EDIT-2, DESCRIPTOR-3, BUILD-3, DESCRIPTOR-4, PARAMS-2, PLAIN-1, PLAN-4, TESTS-1, TESTS-6).
 
 ## Open findings
 
@@ -162,25 +162,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** 02c:MCP/Server/Handlers/ElementHandler.cpp already did everything the notes announce. It refused a colour not among the five kColors (:68), a frequency through acceptsFrequency (:79, the buzzer's rule isfinite && > 0, the clock's own), a delay outside [-1, 1] (:88), a volume outside [0, 1] (:124), a wireless mode outside 0..2 (:155) and a duplicate Tx label through refusal() (:161-166). refusal() ran before any setter ("Every value is checked before any is set", :484), and the request was one UpdateCommand from a snapshot taken first (:497, :643), rotation and appearance included. The 02c schema already bounded the commands' volume to [0, 1] (1666-1667, 1868-1869). The 02c..03 schema diff only removes the Element object's frequency minimum and delay bounds, drops "audio", adds wireless_mode, adds the commands' colour enum and removes frequency's exclusiveMinimum. P3.19a-c's own rows describe moving the checks into keyed properties and apply(), not new client-visible refusals. So "Before, the volume was not bounded and the frequency had a minimum of 0 instead of its rule" (RELEASE_NOTES.md:180-181) and the all-or-nothing/one-step item (:184-185) describe no client-visible change. The plan 3 section is the same at 05-semantics.
 - **Corrected fix:** State the real schema changes: the commands' colour enum, frequency's exclusiveMinimum dropped (the element's rule decides, as before), and wireless_mode in list_elements' Element. Drop the "Before, ..." sentence and the one-step/all-or-nothing item, or mark them as unchanged behaviour.
 
-### BUILD-3 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `App/Element/ElementSerializer.cpp:44`, commit `4b04c3809`
-- **Quote:** // readPortList() and removePortFromMap() are static members (not file-local helpers) so their
-  // load-error PANDACEPTION throws extract under the ElementSerializer tr context.
-- **Problem:** The rename's search-and-replace turned "GraphicElementSerializer tr context" into "ElementSerializer tr context" in two comments: here and at line 611 ("PANDACEPTION throw extracts under the ElementSerializer tr context."). The class deliberately keeps Q_DECLARE_TR_FUNCTIONS(GraphicElementSerializer), so its catalogs keep their translations. Its strings therefore extract and translate under "GraphicElementSerializer", not "ElementSerializer". The comments now state the wrong context, and someone who trusts them could 'fix' the macro and lose 14 translated messages.
-- **Evidence:** 03:App/Element/ElementSerializer.h:43: `Q_DECLARE_TR_FUNCTIONS(GraphicElementSerializer)`.
-  02c:App/Element/GraphicElementSerializer.cpp:40 and :478: "...extract under the GraphicElementSerializer tr context."
-  `git log -S 'extract under the ElementSerializer tr context' 02c..03` → 4b04c3809.
-  lupdate over 03's sources puts all 14 throws under `GraphicElementSerializer`, which matches the golden.
-- **At the tip:** 05-semantics:App/Element/ElementSerializer.cpp:44 and :611 are unchanged.
-- **Fix:** In 4b04c3809, keep "GraphicElementSerializer tr context" in both comments, or say "under the class's tr context (GraphicElementSerializer)".
-- **Verifier:** Both comments read as quoted:
-  - 03:App/Element/ElementSerializer.cpp:44: "...extract under the ElementSerializer tr context."
-  - 03:App/Element/ElementSerializer.cpp:611: "PANDACEPTION throw extracts under the ElementSerializer tr context."
-
-  The context is set by 03:App/Element/ElementSerializer.h:43, `Q_DECLARE_TR_FUNCTIONS(GraphicElementSerializer)`, and the header's own comment at :39-42 says the strings extract under "GraphicElementSerializer". The golden at 03 has 14 `GraphicElementSerializer` lines and 0 `ElementSerializer` lines. At 02c the same comments (GraphicElementSerializer.cpp:40, :478) named GraphicElementSerializer. `git log -S 'extract under the ElementSerializer tr context' 02c..03` points to 4b04c3809. Both lines are unchanged at 05-semantics. The header states the real context next to the macro, which lowers the risk, but the .cpp comments still name a context that does not exist.
-- **Corrected fix:** Change both comments (ElementSerializer.cpp:44 and :611) to say "the class's tr context (GraphicElementSerializer)". Make the change in 4b04c3809, where the wording first appeared.
-
 ### BUILD-4 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `CLAUDE.md:263`, commit `704104c33`
@@ -235,21 +216,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Use `.arg(ElementFactory::translatedName(type))` (or m_newType) and add a test that the undo text names the target type.
 - **Verifier:** At 03-element-types, App/Scene/Commands.cpp:1088 reads `setText(tr("Morph %1 elements to %2").arg(elements.size()).arg(elements.constFirst()->translatedName()));`. Here `elements` is the list of old elements (ElementsCommand(elements, ...)), and the target type is the `type` parameter stored in `m_newType(type)`. So %2 names the type being replaced, not the type the elements become. At 02c, line 1056 used `.arg(elements.constFirst()->objectName())`, the old element's name as well, so the bug predates the branch; 25901d224 rewrote the line and kept the wrong source. A static `ElementFactory::translatedName(const ElementType type)` exists (ElementFactory.h:67). No ledger or plan row records the defect; PLAN_03:319 only lists the morph's undo text among the readers moved to translatedName(). The same line is at 05-semantics, Commands.cpp:1089. This is a pre-existing defect, not one the refactor introduced.
 - **Corrected fix:** Change the line to `setText(tr("Morph %1 elements to %2").arg(elements.size()).arg(ElementFactory::translatedName(type)));`, which keeps the tr() context and string unchanged. Add a test that morphs And to Or and checks that the command's text() names Or.
-
-### DESCRIPTOR-4 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `App/Element/ElementTypeDescriptor.cpp:10`, commit `72534ddf6`
-- **Quote:** // QMap (not QHash): registrations happen via static-inline lambdas in each
-      // element's .cpp translation unit before QApplication::exec() runs, and
-      // iteration order over this registry is otherwise unspecified between
-      // runs/platforms unless insertion order is preserved — some serialization
-      // paths rely on that.
-- **Problem:** The comment describes an order and a dependency that do not exist. QMap iterates in key order and never keeps insertion order. registry() is private, and no code iterates it: of(), add() and has() are its only users, so no serialization path relies on its order. The comment predates the branch (ElementMetadata.cpp at 02c); 72534ddf6 carried it into the new descriptor file unchanged.
-- **Evidence:** `git grep -n "registry()" 03-element-types -- App` lists only ElementTypeDescriptor.cpp:8 (definition), :22 (add), :27 (of), :42 (has) and the private declaration at ElementTypeDescriptor.h:214. No other code reaches the map. The same comment text is in `git show 02c-exception-boundaries:App/Element/ElementMetadata.cpp`, lines 10-15.
-- **At the tip:** Unchanged at 05-semantics, ElementTypeDescriptor.cpp:10-15.
-- **Fix:** State the live constraint instead, for example: a node-based map, so the descriptor references elements hold (Element::m_descriptor) stay valid as types are added; registered single-threaded at start-up.
-- **Verifier:** At 03-element-types, ElementTypeDescriptor.cpp:10-15 says the QMap is used because insertion order must be preserved for 'some serialization paths'. A QMap iterates in key order and never in insertion order. `git grep -n "registry()" 03-element-types -- App MCP Tests` finds the descriptor registry's definition (:8), add (:22), of (:27) and has (:42), plus the private declaration at ElementTypeDescriptor.h:214. The other hits belong to the presenter registry in App/Presentation/ElementPresenter.cpp. Nothing iterates the map. At 02c the comment was the same (ElementMetadata.cpp:10-15) and had the same three users, so the comment predates the branch and 72534ddf6 carried it over unchanged. The real constraint is different: Element holds `const ElementTypeDescriptor &m_descriptor` (Element.h:841), and `of()` returns `reg[type]`. Node-based storage keeps those references valid when later add() calls insert other types, and a QHash would not guarantee that on rehash. The text is unchanged at 05-semantics, ElementTypeDescriptor.cpp:10-15.
-- **Corrected fix:** Replace the comment with the live constraint: a node-based map, because elements keep references to their descriptor (Element::m_descriptor, returned by of()) and inserting another type must not move existing entries; filled single-threaded by the types' static registrations at start-up, then only read.
 
 ### EDIT-1 (confirmed; low; behaviour; at the tip: live)
 
@@ -361,7 +327,7 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** 3d8c16258, 11f7685b4 and 2ca08484e are ancestors of neither 03-element-types nor 02c-exception-boundaries. On the branch, the commit with 3d8c16258's subject ('docs: record P3.25, the guide read again and the release notes drafted') is a85e40cb9. The ledger at L97 still calls 3d8c16258 'its place on this branch'. 2ca08484e is explicitly marked as held by no branch, so that one is fine. 11f7685b4's subject ('docs: record the exception boundaries rebased onto P2.97 and P2.98...') is c35e048de on 02c. The merge base with 02c, and 02c's tip, is c740be374. The header L11 states the base as `11f7685b4` as a current fact, and so does the creation log L107. L40's 'against the base 11f7685b4' is a measurement citation and may stand. This contradicts L248's 'every hash cited re-mapped in every commit and message'. The 05-semantics copy has the same lines: no diff, 4 matching lines.
 - **Corrected fix:** Re-map 3d8c16258 to a85e40cb9 at L97. At L11 give the current base c740be374. At L107, either re-map 11f7685b4 to c35e048de or say it was the base at creation, before the restacks.
 
-### PARAMS-1 (confirmed; low; doc; at the tip: live)
+### PARAMS-1 (partly; low; doc; the .cpp and .h comments are reworded on the stack, the P3.10 sentence is not)
 
 - **Where:** `App/Element/ElementSerializer.cpp:274`, commit `40f56dd26`
 - **Quote:** /// Returns \a stored, a file's value, as \a spec's kind, as the old loaders read it: nothing for a number that does not
@@ -381,17 +347,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Reword both comments to say what the code does: a number that does not read as its kind is dropped, where the old int loaders (Node, rotary) and the delay loader took it as 0. The result is the same on a fresh element. Name the Node and rotary cases in P3.10 next to the delay.
 - **Verifier:** The quote is exact. At 03-element-types:App/Element/ElementSerializer.cpp:274-284, fromVariant() returns std::nullopt when `stored.toInt(&ok)` or `toDouble(&ok)` fails, and loadParameters (lines 350-352) then skips setParam, so the element keeps its current value. ElementSerializer.h:66-69 makes the same 'as the old loaders read it' claim. I read the old loaders at 02c-exception-boundaries and they do something else. Node.cpp:202 `const int raw = map.value("wirelessMode", 0).toInt();` followed by setWirelessMode(...) turns an unreadable value into 0, which is None. InputRotary.cpp:349-350 `if (map.contains("currentPort")) { m_currentPort = map.value("currentPort").toInt(); }` sets 0. Clock.cpp's `if (!ok) { delayValue = 0.0; }` followed by setDelay sets 0. So all three old int and delay loaders took the value as 0 rather than dropping it. The ledger's P3.10 row names only one case: 'A file number that does not read as one is dropped where the clock's delay read as 0'. Node and rotary are not mentioned. TestParameters.cpp:624-628 at 03 asserts the new behaviour on a live rotary (set to 1, load "first", still 1), where the old loader would have given 0. On a fresh element the result is identical (the defaults are None and 0), so no file load changes. This is a wording defect only. `git log 03-element-types..05-semantics -- App/Element/ElementSerializer.cpp App/Element/ElementSerializer.h` is empty.
 - **Corrected fix:** Reword both the .cpp comment and the .h \details to state the live rule without claiming it matches the old loaders: a number that does not read as its spec's kind is dropped, keeping the element's value; on a fresh element this matches the old loaders, which read it as 0. Name the node's wireless mode and the rotary's selection next to the clock's delay in P3.10's dropped-behaviour sentence.
-
-### PARAMS-2 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `App/Element/ElementSerializer.h:70`, commit `d3ce33474`
-- **Quote:** * the descriptor's readOlderKeys and loaded follow.
-- **Problem:** loadParameters()'s documentation names the descriptor's `loaded` hook, which 40f56dd26 added. The hook no longer exists at 03-element-types: d3ce33474 removed the field without updating this doc. The every-load rule is now `showSourceLevels()` on types that have a sourceLevel.
-- **Evidence:** `git log -G 'std::function<void\(Element &element\)> loaded' 02c-exception-boundaries..03-element-types -- App/Element/ElementTypeDescriptor.h` lists 40f56dd26 (which added it) and d3ce33474 (which removed it). `git grep -n '\bloaded\b' 03-element-types -- App/Element/ElementTypeDescriptor.h` finds no such member. ElementSerializer.cpp:359-362 at 03 ends loadParameters with `if (descriptor.sourceLevel) { element.showSourceLevels(); }`.
-- **At the tip:** The line is still at ElementSerializer.h:70 at 05-semantics.
-- **Fix:** Replace 'readOlderKeys and loaded follow' with 'readOlderKeys follows, and an input type (sourceLevel) drives its levels on its outputs'.
-- **Verifier:** At 40f56dd26, ElementTypeDescriptor.h:71 has `std::function<void(Element &element)> loaded{};`, and ElementSerializer.cpp:345-346 calls it. d3ce33474 removes that member (`-    std::function<void(Element &element)> loaded{};`), and its commit message says 'the descriptor's loaded hook, with no type left using it, goes'. At 03-element-types, `git grep -w loaded` on ElementTypeDescriptor.h finds nothing, while ElementSerializer.h:70 still reads ' * the descriptor's readOlderKeys and loaded follow.' loadParameters actually ends with `if (descriptor.sourceLevel) { element.showSourceLevels(); }` (ElementSerializer.cpp:358-361). The same stale text is at 05-semantics:ElementSerializer.h:70.
-- **Corrected fix:** Replace 'the descriptor's readOlderKeys and loaded follow' with 'the descriptor's readOlderKeys follows; then, whatever the version, an input type (one with a sourceLevel) shows its levels on its outputs (Element::showSourceLevels())'.
 
 ### PARAMS-3 (confirmed; low; doc; at the tip: live)
 
@@ -436,23 +391,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** The quote is exact. 03-element-types:App/Scene/SceneItemRegistry.h:95-96 reads "/// The registered items of each kind in id order, for nextOfKind()." above "std::map<int, ItemWithId *> m_elementsInIdOrder;". `git show a749785bf -- App/Scene/SceneItemRegistry.h` shows the commit adding only the includes and the elementsInIdOrder() declaration (header line 55). It leaves the member comment as it was. SceneItemRegistry.cpp:43-54 at 03-element-types builds the list from m_elementsInIdOrder and returns std::nullopt when its size differs from m_countedElements.size(). Scene.cpp's unsortedElements() uses that list, so Scene::elements() does too, and it checks the order against elementsByStacking() only through Q_ASSERT. That check runs in debug builds only, as its own comment says. The member therefore has a second user, the scene's element list, which its comment does not name. The finding is minor and the comment is incomplete rather than false, but it breaks the rule that comments state live constraints. The ledger's P3.9j row records a749785bf as done and does not mention the comment. At the tip, `git log --oneline 03-element-types..05-semantics -- App/Scene/SceneItemRegistry.h App/Scene/SceneItemRegistry.cpp` prints nothing, and 05-semantics:App/Scene/SceneItemRegistry.h still holds "for nextOfKind()", so the finding is live. The proposed fix is sound. A shorter version that keeps the stacking claim where it lives (Scene::unsortedElements() and restack()) would also do: "for nextOfKind() and elementsInIdOrder(), the scene's element list".
 - **Corrected fix:** Change the comment at SceneItemRegistry.h:95 to name both readers, for example: "/// The registered items of each kind in id order: nextOfKind() reads them, and elementsInIdOrder() gives Scene::unsortedElements() the elements from them, so this order must match the scene's stacking (Scene::restack())."
 
-### PLAIN-1 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `App/Element/Element.h:47`, commit `04ce6db9d`
-- **Quote:** * \brief Abstract base class for all graphical circuit elements in wiRedPanda.
-   ...
-   * circuit element must implement.  Concrete subclasses cover gates, flip-flops,
-   * I/O elements, integrated circuits, and all other element types.
-   ...
-   * - Polymorphic hooks for clock frequency, audio, color, and truth-table
-   *   features that only a subset of elements support.
-- **Problem:** Element's class documentation still describes the model this unit removed. It says concrete subclasses cover gates, flip-flops, I/O elements and every other type, and that the base has polymorphic hooks for frequency, audio, colour and truth table. After this unit every type except IC is a plain Element defined by its descriptor. 04ce6db9d deleted the colour/frequency/audio/volume/delay/wireless accessors and has-flags; callers now use offersParam()/param<T>()/setParam(). The file brief at line 5 ('Abstract base class for all graphical circuit elements.') is also wrong: Element is instantiated directly ('new Element(constraints.type)', 'Element andGate{ElementType::And};' in tests). The ledger's P3.25 fixed the same claims in DEVELOPER_GUIDE.md but not in the header.
-- **Evidence:** git show 03-element-types:App/Element/Element.h | grep -n 'Abstract base class\|Concrete subclasses\|Polymorphic hooks' -> 5, 47, 51, 61. git grep -n 'updateLogic() override' 03-element-types -- App -> only App/Element/IC.h:112, so IC is the only subclass left. git show --format= 04ce6db9d -- App/Element/Element.h removes 'void setColor(const QString &color);', 'bool hasColors() const;', 'void setWirelessMode(WirelessMode mode);' and 'bool hasWirelessMode() const;'. The ledger (P3.25, and the 2026-11-01 log line 214) records fixing these claims in the guide only. The same text is at 05-semantics:App/Element/Element.h lines 5, 47, 51 and 61.
-- **At the tip:** Unchanged at 05-semantics (App/Element/Element.h:47-62).
-- **Fix:** Rewrite the brief and details: Element is the one concrete element class, each type is defined by its ElementTypeDescriptor (ports, kernel, parameters, appearance), IC is the only subclass, and type-specific features are parameters reached through offersParam()/param<T>()/setParam(). Drop the 'Polymorphic hooks' bullet and fix the line-5 file brief.
-- **Verifier:** The quotes match 03-element-types:App/Element/Element.h exactly, at lines 5, 47, 51-52 and 61-62. `git grep ': public Element'` at 03-element-types finds only App/Element/IC.h:31, so IC is the one subclass left. `git show 04ce6db9d -- App/Element/Element.h` removes setColor, hasColors, setWirelessMode, hasWirelessMode, setAudio and setVolume. That commit is an ancestor of 03-element-types. The ledger fixed the same claims only in DEVELOPER_GUIDE.md: P3.25 at line 95, and the log at line 214 says the guide's 'abstract base' was 'untrue since before plan 3'. No row covers the header. One nuance: the 'Abstract' wording was already wrong before plan 3, as ledger line 214 says. The 'concrete subclasses cover gates, flip-flops...' and 'Polymorphic hooks for ... audio, color' claims became wrong in this plan. A related stale comment the reviewer missed is Element.h:535: 'a clock's override gives its frequency'. No clock override exists. Clock.cpp:83 sets descriptor.genericProperties, and Element::genericProperties (Element.cpp:704-706) calls the descriptor's function. At 05-semantics, Element.h lines 5, 47, 51 and 61 are unchanged.
-- **Corrected fix:** Rewrite the line-5 file brief and the class brief and details. Element is the one concrete element class, and each type is its ElementTypeDescriptor: ports, kernel, parameters, appearance slots and genericProperties. IC is the only subclass. Type-specific settings are parameters reached through offersParam(), param<T>() and setParam(). Drop the 'Polymorphic hooks' bullet. Also reword Element.h:535 to say that a type's descriptor supplies the text: an LED's colour, a clock's frequency.
-
 ### PLAIN-2 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `App/UI/ElementEditor.cpp:301`, commit `04ce6db9d`
@@ -481,18 +419,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Add 3617c558a to the Commits column of the row whose tests it sorts (or to a sub-row of the audit), and name it in the 2026-10-31 audit line.
 - **Verifier:** 3617c558a ("build: put plan 3's tests in sorted order", CMakeLists.txt 10 and CMakeSources.cmake 8) is an ancestor of 03. I checked every non-docs commit in 02c..03 against the ledger text, and it is the only one the ledger never names. The audit line lists "test list order" among fixes "folded into their rows", but this one stayed a separate commit. The line number is wrong: the quote is at LEDGER_03_element_types.md:168 (the 2026-10-31 audit log line), not line 71. The ledger is the same at 05-semantics.
 - **Corrected fix:** Add 3617c558a to the Commits column of the row the audit folded test list order into, and name it in the 2026-10-31 audit line (ledger line 168).
-
-### PLAN-4 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `.claude/RELEASE_NOTES.md:172`
-- **Quote:** (an input Active plays), mute is per tab, and a pause works as before. **Not yet confirmed by ear**:
-    the manual pass (P3.24) still has to hear every audio element, including a frequency change while playing.
-- **Problem:** The release notes still say the audio has not been confirmed by ear, but P3.24 is done: the ledger records every audio element heard "all as expected", the frequency change while playing included, which is how P2.102 was found and fixed. The draft was never brought up to date after P3.24, even in the 2026-12-10 rewrite that rebuilt the notes "from the commit that drafted it".
-- **Evidence:** LEDGER_03 row P3.24: status `done`, "The audio done 2026-11-02 with P2.102 in, each heard by the user or captured from the sink's monitor". Log: "2026-11-02: P3.24's audio done by the second session's pass, all as expected." and "2026-11-02: P3.24 done". P3.25's row: "playback in one service (P3.21, marked not yet heard until P3.24)".
-- **At the tip:** Same text at 05-semantics.
-- **Fix:** Drop the "Not yet confirmed by ear" sentence. If useful, note that the manual pass heard every audio element, and that P2.102's tail fix is in plan 2's notes.
-- **Verifier:** RELEASE_NOTES.md:172-173 at 03 says "Not yet confirmed by ear: the manual pass (P3.24) still has to hear every audio element". The P3.24 row is `done`. The log has "2026-11-02: P3.24's audio done by the second session's pass, all as expected" and "2026-11-02: P3.24 done", and the frequency change while playing was heard, which is how P2.102 was found. The notes were written in 1b2a20d40 (P3.25), before P3.24 was done, and the 2026-12-10 rewrite (ledger lines 245-247) took this plan's section "from the commit that drafted it" without updating it. The text is unchanged at 05-semantics.
-- **Corrected fix:** Drop the "Not yet confirmed by ear" sentence. Optionally say that the manual pass heard every audio element.
 
 ### PLAN-5 (confirmed; low; doc; at the tip: live)
 
@@ -599,19 +525,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Verifier:** Both copies exist at 03-element-types. App/Presentation/PicturePresenters.cpp:180-183 has `return element.param<bool>(ParamId::On) ? 1 : 0;`. App/Element/InputLevel.cpp:32-35 has levelSlot with the same body, installed as `descriptor.shownSlot` for InputButton, InputSwitch and Clock. Element::applyAppearance (Element.cpp:481) uses it to choose the slot a custom picture replaces. PLAN_rules.md:95 says 'Each rule lives in one place'. d3ce33474 added levelSlot after f2243f633 had already added the presenter's copy. The ledger rows P3.12c and P3.16b do not mention the duplication. Presentation may read the model, and Element::descriptor() is public (Element.h:166), so the presenter can call the model's rule directly. Both copies are still present at 05-semantics, at PicturePresenters.cpp:302-305 and InputLevel.cpp:32-35. Severity is low: this is a single-source-of-truth rule, and there is no divergence yet.
 - **Corrected fix:** Have LevelPresenter::pictureSlot() return `element.descriptor().shownSlot(element)`, or InputLevel::levelSlot(element). Do not take the reviewer's alternative of making the base ElementPresenter::pictureSlot() call shownSlot whenever a descriptor has one. The LED's shownSlot computes the slot from the current inputs, while its presenter deliberately shows ParamId::Lit, the slot from its last refresh (P3.12c). Routing the LED through shownSlot would change that behaviour.
 
-### TESTS-1 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `Tests/Unit/Elements/TestElement.h:40`, commit `04ce6db9d`
-- **Quote:** // previousColor()/nextColor()/colorNameToIndex()'s fallback branches, for an element type
-      // that never overrides color() (e.g. And, whose base color() always returns "")
-  ...
-      // Base setColor()/setAudio()/setVolume()/setFrequency()/setDelay() no-ops, and the
-- **Problem:** The comments on two slots of the renamed test class describe APIs this branch removed. The colour-cycle test (testColourCycleStartsAtWhiteFromANameOutsideIt) now drives ElementColour::previous/next/indexOf. testATypeHasNoneOfTheParametersOnlyOthersHave now checks offersParam/setParam refusing a parameter outside the type's schema; there are no base setters left to be no-ops, and no color() override.
-- **Evidence:** At 03, App/ and MCP/ have no previousColor, nextColor, colorNameToIndex, setColor(, setAudio(, setVolume(, setFrequency( or setDelay( on Element. Commit 04ce6db9d (P3.23h, "the base's parameter accessors go") removed them. git grep at 05-semantics still finds both comments at TestElement.h:40 and :48.
-- **Fix:** Reword both comments in terms of the code they describe: ElementColour::previous/next/indexOf for a name outside the cycle, and Element::offersParam()/setParam() refusing a parameter the type's schema lacks.
-- **Verifier:** At 03-element-types, TestElement.h:40-41 and :48-49 match the quote exactly. TestElement.cpp's testColourCycleStartsAtWhiteFromANameOutsideIt drives ElementColour::previous/next. testATypeHasNoneOfTheParametersOnlyOthersHave checks hasParam/offersParam, plus setParam refusing in release builds. No previousColor, nextColor or colorNameToIndex exists in App/ or MCP/ at 03; at 02c they were GraphicElement.cpp:504/:595. Commit 04ce6db9d removed them (git log -S). The base set*() setters are gone too: the only App hits for setColor/setVolume/setFrequency are QPalette, the audio sink and ToneGenerator. blobName() still exists, so that half of the second comment holds. The ledger records nothing on these comments. Both lines are unchanged at 05-semantics (TestElement.h:40 and :48).
-- **Corrected fix:** Reword both comments as proposed. Also consider renaming the slot testColorNameToIndexUnknownColorDefaultsToZero, which still names colorNameToIndex; its body calls ElementColour::indexOf.
-
 ### TESTS-3 (confirmed; low; doc; at the tip: live)
 
 - **Where:** `Tests/Unit/Elements/TestAudioBox.cpp:217`, commit `04ce6db9d`
@@ -646,17 +559,6 @@ No disposition record exists for this review, so the remaining findings are open
 - **Fix:** Name WirelessNode::setMode (or setting ParamId::Wireless) as what hides the port in both comments.
 - **Verifier:** TestSceneUndoredo.cpp:1441 at 03 reads "Set to Tx mode (hides output port) — connection not deleted by setWirelessMode", and the next line calls WirelessNode::setMode(*nodeElm, WirelessMode::Tx). TestElementEditor.cpp:1033 reads "setWirelessMode() hides the port but doesn't delete the connection itself". No setWirelessMode definition remains in App/; App/UI/ElementEditor.cpp:673 carries the same stale name in a comment, which should be fixed too. At 05-semantics the comments are at TestSceneUndoredo.cpp:1443 and TestElementEditor.cpp:1033.
 - **Corrected fix:** Name WirelessNode::setMode (ParamId::Wireless) in both test comments, and in App/UI/ElementEditor.cpp:673's comment.
-
-### TESTS-6 (confirmed; low; doc; at the tip: live)
-
-- **Where:** `Tests/Unit/Commands/TestCommands.cpp:782`, commit `04ce6db9d`
-- **Quote:** // reachable here — no two current element types share hasDelay().)
-      ...
-      // Use a non-default volume (the default is 0.5) so this genuinely proves the carry-over rather
-- **Problem:** testMorphPreservesVolume's comment names hasDelay(), which this branch removed: the check is now offersParam(ParamId::Delay). It also says the default volume is 0.5, but the buzzer the test builds defaults to AudioOutput::kBuzzerVolume = 0.35 (the audio box's default is kBoxVolume). The test still works, because 0.25 differs from both defaults, but the stated reason is wrong. The 0.5 may predate this branch; the hasDelay() name is this branch's.
-- **Evidence:** At 03, App/Element/Element.h has no hasDelay (only hasTruthTable at :330). Ledger P3.23h (04ce6db9d) removed the base accessors. App/Element/AudioOutput.h:24 has `inline constexpr double kBuzzerVolume = 0.35;`, and ledger P3.29 says "the buzzer's default 0.35". git grep at 05-semantics finds the hasDelay() comment at TestCommands.cpp:762.
-- **Fix:** Say "no two current element types both offer ParamId::Delay" and "the buzzer's default is AudioOutput::kBuzzerVolume (0.35)".
-- **Verifier:** TestCommands.cpp:782 at 03 reads "no two current element types share hasDelay().)". This branch rewrote that comment in b6d0f855a, keeping hasDelay(), and 04ce6db9d then removed Element::hasDelay (git log -S 'bool hasDelay() const'). The test checks offersParam(ParamId::Volume). The "default is 0.5" text predates the branch: at 02c, Buzzer.h:27-30 already had kDefaultVolume = 0.35f, as the finding allows. At 03, AudioOutput.h has kBuzzerVolume = 0.35 and kBoxVolume = 0.5. Both lines are present at 05-semantics (TestCommands.cpp:762 and :767).
 
 ### HIST-03 (partly; medium; bug; at the tip: live)
 
