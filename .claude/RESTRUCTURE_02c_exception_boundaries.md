@@ -10,4 +10,4 @@
 - **EB.22 (IC-5):** the `files` entry travels with paste and clone drags as well as undo snapshots. `SerializationContext.h` now says so, but no ledger records the decision. Blocked on your ruling: keep paste and clone reading the carried files, or restrict them to undo and redo snapshots.
 - **`.claude/REVIEW_02c_exception_boundaries.md`, checked against this branch (2026-12-21):**
   - Still live at the 05 tip: COMMANDS-4 (`Scene::pushCommand()` still pushes without a check, `App/Scene/Scene.cpp:716`); IC-4 (`ICLoader.cpp:160` records and `IC.cpp:92` serializes each instance's bytes; needs the heaptrack run the review names); IC-5 (see EB.22).
-  - Hash-only, deferred to the final stale-hash sweep (needs approval): PLAN-1, PLAN-2, PLAN-3, HIST-5, HIST-6, HIST-7.
+  - Hash-only: PLAN-1, PLAN-2, PLAN-3, HIST-5, HIST-6, HIST-7.
