@@ -183,3 +183,31 @@ Read-only, none merged. A hash a plan cites is on the branch it names.
 - `qtquick-rewrite` and `qtquick-rewrite-v2`: the interface rewritten in Qt Quick, out of scope, but for one lesson its
   canvas taught: drawn on the GPU, yet rebuilding every element's cache key, bounds and port positions on the CPU each
   frame, it first cost 54% more CPU than the widgets view on a 2,000-element circuit.
+
+## 5. The renumbering of 2026-12-21
+
+The plans were first numbered 1 to 10, with three plans after plan 2 and a round after plan 9. Their order put an IC's
+structure in five plans, a plan between the core's switch and the exporters' move, element presentation in the element
+model's plan, and the document, the controller and the view in one plan. On 2026-12-21 the user approved the stack
+split by concern (`.claude/PROPOSAL_stack_from_scratch.md`) and its renumbering, every ID with it. Commit messages,
+records, reviews and code comments written before it keep the old IDs; this map resolves them.
+
+| Old plan | New plan | Rows | Decisions |
+|---|---|---|---|
+| 1, 2, 2a, 2b, 2c | unchanged | unchanged | unchanged |
+| 3, element types | 03, the element model | P3.n stays P3.n, except the rows below | P3.Dn stays, except the decisions below |
+| 3 | 1 | P3.2 to P1.50 | |
+| 3 | 04, element presentation | P3.12 to P4.1, P3.13 to P4.2, P3.14 to P4.3, P3.15 to P4.4, P3.16 to P4.5, P3.23 to P4.7, P3.27 to P4.8, P3.28 to P4.9; in part, P3.20 to P4.6 and P3.25 to P4.10 | P3.D4 to P4.D1, P3.D6 to P4.D2, P3.D9 to P4.D3, P3.D10 to P4.D4, P3.D11 to P4.D5 |
+| 4, ICs and the format | 05 | P4.n to P5.n | P4.Dn to P5.Dn |
+| 5, semantics | 06 | P5.n to P6.n | P5.Dn to P6.Dn |
+| 6, the core | 07 | P6.n to P7.n | P6.Dn to P7.Dn |
+| 7, temporal mode | 09 | P7.n to P9.n | P7.Dn to P9.Dn |
+| 8, export | 08 | P8.n stays, except P8.12 to P9.18 | P8.Dn stays, except P8.D3 to P9.D6 and P8.D4 to P9.D7 |
+| 9, the editor | 10, the document | P9.1 to P9.11 to P10.1 to P10.11, P9.14 to P10.12, P9.15 to P10.13, P9.16 to P10.14, P9.31 to P10.15, P9.28 to P10.16, P9.29 to P10.17 | P9.D1 to P10.D1, P9.D3 to P10.D2, P9.D5 to P10.D3, P9.D8 to P10.D4, P9.D9 to P10.D5, P9.D10 to P10.D6 |
+| 9 | 11, the controller | P9.17 to P11.1, P9.18 to P11.2, P9.32 to P11.3 | P9.D6 to P11.D1 |
+| 9 | 12, the view | P9.12 to P12.2, P9.13 to P12.3, P9.19 to P9.26 to P12.4 to P12.11, P9.30 to P12.12, P9.27 to P12.13 | P9.D2 to P12.D1, P9.D4 to P12.D2, P9.D7 to P12.D3, P9.D11 to P12.D4, P9.D12 to P12.D5, P9.D13 to P12.D6 |
+| 9a, the model-cost round | 13 | `MC` unchanged | `MC` unchanged |
+| 10, the GPU canvas | 14 | P10.n to P14.n | P10.Dn to P14.Dn |
+
+A sub-ID keeps its suffix (P3.12b to P4.1b). P9.11 was two things: presentation state off ports and wires, which is
+P10.11, and the painters out of the layer items, which is P12.1.
