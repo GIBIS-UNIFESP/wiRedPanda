@@ -40,7 +40,8 @@ public:
     /// Invalidates a cached definition (e.g., after file change).
     void invalidate(const QString &filePath);
 
-    /// Registers a file for watching. Called when an IC element is added to the scene.
+    /// Registers a file for watching, and caches its bytes to tell a change from a report of the same bytes. Called when
+    /// an IC element is added to the scene.
     void watchFile(const QString &filePath);
 
     /// Finds all IC elements in the scene that reference \a fileName.

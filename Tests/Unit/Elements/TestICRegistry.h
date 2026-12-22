@@ -43,4 +43,9 @@ private slots:
     void testMakeBlobSelfContainedWarnsWhenDependencyFileUnreadable();
 
     void testRenameBlobSkipsSiblingBlobPredatingMetadata();
+
+    // What a report of a watched file does to the instances and the undo stack
+    void testReportOfUnchangedBytesChangesNothing_data();
+    void testReportOfUnchangedBytesChangesNothing();
+    void testRenameOverAWatchedFileReloadsItsInstanceOnce();
 };
