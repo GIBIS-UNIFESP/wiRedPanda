@@ -18,8 +18,9 @@
  * Each snapping path acts on four elements off the grid and is undone and redone, the elements' places after each step
  * in Tests/Integration/SnapPaths. The paths are the six aligns, two distributes, four rotations and flips, a move, two
  * nudges, a drag, a drop from the palette, a paste, a duplicate, a clone drop, an add without a drag, a split's node,
- * and the MCP's create_element, move_element and instantiate_ic, which run through the handlers on a main window.
- * Paste reads the system clipboard, so the class holds the clipboard resource lock.
+ * and the MCP's create_element, move_element and instantiate_ic, which run through the handlers on a main window. The
+ * property kinds each type offers the editor have a golden of their own. Paste reads the system clipboard, so the class
+ * holds the clipboard resource lock.
  */
 class TestSceneSnapshot : public QObject
 {
@@ -37,6 +38,7 @@ private slots:
     void testSnapPathsMatchGolden_data();
     void testSnapPathsMatchGolden();
     void testEverySnapPathGoldenHasAPath();
+    void testPropertyKindsMatchGolden();
 
 private:
     Theme m_previousTheme = Theme::System;

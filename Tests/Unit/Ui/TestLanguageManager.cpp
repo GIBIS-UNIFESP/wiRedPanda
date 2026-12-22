@@ -3,14 +3,19 @@
 
 #include "Tests/Unit/Ui/TestLanguageManager.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QLibraryInfo>
+#include <QSet>
 #include <QSignalSpy>
 #include <QTranslator>
+#include <QXmlStreamReader>
 
 #include "App/Core/Settings.h"
 #include "App/UI/LanguageManager.h"
+#include "Tests/Common/Goldens.h"
 #include "Tests/Common/TestUtils.h"
 
 void TestLanguageManager::testAvailableLanguages()
@@ -144,4 +149,56 @@ void TestLanguageManager::testFlagIconFallsBackToDefaultForUnknownLanguage()
 {
     LanguageManager manager;
     QCOMPARE(manager.flagIcon("zz"), QStringLiteral(":/Interface/Locale/default.svg"));
+}
+
+void TestLanguageManager::testTranslatableStringsMatchGolden()
+{
+    // Every (context, source) pair the translatable_strings_lupdate target extracts into the build directory, sorted
+    // and unique. The target is not built by default, so the test skips until it has run, unless the variable that CI
+    // sets on the job that extracts the strings makes its absence a failure.
+    const QString catalog = QCoreApplication::applicationDirPath() + "/translatable_strings.ts";
+    if (!QFile::exists(catalog)) {
+        const QString missing = "translatable_strings.ts is missing: build the translatable_strings_lupdate target first";
+        if (!qEnvironmentVariableIsEmpty("WIREDPANDA_REQUIRE_STRINGS_CATALOG")) {
+            QFAIL(qPrintable(missing));
+        }
+        QSKIP(qPrintable(missing));
+    }
+    // A catalog older than this binary predates the strings the binary was built with: a string changed since the
+    // catalog was extracted would otherwise be compared as if it were current.
+    QVERIFY2(QFileInfo(catalog).lastModified() >= QFileInfo(QCoreApplication::applicationFilePath()).lastModified(),
+             "translatable_strings.ts is older than this test binary: rebuild translatable_strings_lupdate");
+
+    QFile file(catalog);
+    QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(QString("Could not open %1").arg(catalog)));
+
+    QSet<QString> pairs;
+    QString context;
+    QXmlStreamReader xml(&file);
+    while (!xml.atEnd()) {
+        xml.readNext();
+        if (!xml.isStartElement()) {
+            continue;
+        }
+        if (xml.name() == QLatin1String("name")) {
+            context = xml.readElementText();
+        } else if (xml.name() == QLatin1String("source")) {
+            // A source may span lines or end in spaces; both are escaped so each pair stays on one
+            // line of the golden, with no trailing whitespace.
+            QString text = xml.readElementText().replace('\n', QLatin1String("\\n"));
+            QString spaces;
+            while (text.endsWith(' ')) {
+                text.chop(1);
+                spaces += QLatin1String("\\s");
+            }
+            pairs.insert(context + '\t' + text + spaces);
+        }
+    }
+    QVERIFY2(!xml.hasError(), qPrintable(xml.errorString()));
+
+    QStringList lines(pairs.cbegin(), pairs.cend());
+    lines.sort();
+    const QString golden = QString(QUOTE(CURRENTDIR)) + "/Integration/TranslatableStrings/strings.txt";
+    const QString mismatch = TestUtils::compareWithGolden(golden, lines.join('\n') + '\n');
+    QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
 }

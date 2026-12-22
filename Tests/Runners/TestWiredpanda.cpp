@@ -104,12 +104,14 @@
 #include "Tests/Integration/TestFiles.h"
 #include "Tests/Integration/TestIc.h"
 #include "Tests/Integration/TestICInline.h"
+#include "Tests/Integration/TestIcPreviewSnapshot.h"
 #include "Tests/Integration/TestLabelSnapshot.h"
 #include "Tests/Integration/TestMainWindowGui.h"
 #include "Tests/Integration/TestPointerSnapshot.h"
 #include "Tests/Integration/TestPortLayoutSnapshot.h"
 #include "Tests/Integration/TestSceneSnapshot.h"
 #include "Tests/Integration/TestSimulation.h"
+#include "Tests/Integration/TestSimulationTraceSnapshot.h"
 #include "Tests/Integration/TestStackingSnapshot.h"
 #include "Tests/Integration/TestSystemVerilogExport.h"
 #include "Tests/Integration/TestWirePixelSnapshot.h"
@@ -349,15 +351,17 @@ int main(int argc, char **argv)
         {"TestFiles", []() -> QObject * { return new TestFiles; }},
         {"TestIC", []() -> QObject * { return new TestIC; }},
         {"TestICInline", []() -> QObject * { return new TestICInline; }},
+        {"TestIcPreviewSnapshot", []() -> QObject * { return new TestIcPreviewSnapshot; }},
         {"TestLabelSnapshot", []() -> QObject * { return new TestLabelSnapshot; }},
         {"TestMainWindowGui", []() -> QObject * { return new TestMainWindowGui; }},
         {"TestPointerSnapshot", []() -> QObject * { return new TestPointerSnapshot; }},
         {"TestPortLayoutSnapshot", []() -> QObject * { return new TestPortLayoutSnapshot; }},
         {"TestSceneSnapshot", []() -> QObject * { return new TestSceneSnapshot; }},
-        {"TestStackingSnapshot", []() -> QObject * { return new TestStackingSnapshot; }},
-        {"TestWirePixelSnapshot", []() -> QObject * { return new TestWirePixelSnapshot; }},
         {"TestSimulation", []() -> QObject * { return new TestSimulation; }},
+        {"TestSimulationTraceSnapshot", []() -> QObject * { return new TestSimulationTraceSnapshot; }},
+        {"TestStackingSnapshot", []() -> QObject * { return new TestStackingSnapshot; }},
         {"TestSystemVerilogExport", []() -> QObject * { return new TestSystemVerilogExport; }},
+        {"TestWirePixelSnapshot", []() -> QObject * { return new TestWirePixelSnapshot; }},
         {"TestWorkspace", []() -> QObject * { return new TestWorkspace; }},
         {"TestWorkspaceFileops", []() -> QObject * { return new TestWorkspaceFileops; }},
         {"TestIcons", []() -> QObject * { return new TestIcons; }},
