@@ -1031,6 +1031,59 @@ void TestBewavedDolphinGui::testSetClockWaveDisabledWithoutSelectionC9()
     QVERIFY(!action->isEnabled());
 }
 
+void TestBewavedDolphinGui::testSelectingARowSelectsTheElementThatOwnsIt()
+{
+    // A row is one port, so a multi-port input owns several rows and an element's index is not a row index: each row of
+    // the rotary selects the rotary, and the row after them the switch. An output's row selects nothing.
+    WorkSpace ws;
+    auto *scene = ws.scene();
+    auto *rotary = new InputRotary();
+    rotary->setLabel("Dial");
+    auto *sw = new InputSwitch();
+    sw->setLabel("Pick");
+    scene->addItem(rotary);
+    scene->addItem(sw);
+    scene->addItem(new Led());
+
+    std::unique_ptr<BewavedDolphin> dolphin(createDolphin(&ws));
+    const QList<QList<QGraphicsItem *>> owners{{rotary}, {rotary}, {sw}, {}};
+    QCOMPARE(dolphin->model()->rowCount(), owners.size());
+
+    for (int row = 0; row < owners.size(); ++row) {
+        selectCells(dolphin.get(), row, 0, row, 0);
+        QVERIFY2(scene->selectedItems() == owners.at(row), qPrintable(QString("row %1").arg(row)));
+    }
+
+    // Cells of several rows select the owner of each
+    selectCells(dolphin.get(), 1, 0, 3, 1);
+    QCOMPARE(scene->selectedItems().size(), 2);
+}
+
+void TestBewavedDolphinGui::testSelectingARowOfAChangedCircuitSelectsNothing_data()
+{
+    QTest::addColumn<bool>("input");
+
+    QTest::newRow("an input deleted") << true;
+    QTest::newRow("an output deleted") << false;
+}
+
+void TestBewavedDolphinGui::testSelectingARowOfAChangedCircuitSelectsNothing()
+{
+    // An MCP client can delete an element while the waveform window is open: the row descriptors then name an element
+    // that is gone, and selecting a row must not reach it.
+    QFETCH(bool, input);
+
+    auto ws = createAndCircuit();
+    auto *scene = ws->scene();
+    std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
+    GraphicElement *deleted = input ? static_cast<GraphicElement *>(dolphin->inputElements().constFirst())
+                                    : dolphin->outputElements().constFirst();
+    scene->receiveCommand(new DeleteItemsCommand({deleted}, scene));
+
+    selectCells(dolphin.get(), 0, 0, 1, 0);
+    QVERIFY(scene->selectedItems().isEmpty());
+}
+
 void TestBewavedDolphinGui::testZoomScaleTrackingA26()
 {
     // Zoom In/Out is a horizontal "time stretch": a discrete level (m_zoomLevel, 0..6)

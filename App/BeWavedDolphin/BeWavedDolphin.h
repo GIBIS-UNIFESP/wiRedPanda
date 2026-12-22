@@ -185,7 +185,8 @@ private:
     /// Returns \c false if any element in m_inputs/m_outputs was deleted from the live scene
     /// since prepare() snapshotted them (e.g. via the main canvas or an MCP client — neither
     /// path is blocked by this window's modality, which only affects interactive GUI input).
-    /// run()/saveToTxt() must check this before dereferencing those pointers via sweep().
+    /// run()/saveToTxt() must check this before dereferencing those pointers via sweep(), and
+    /// on_tableView_selectionChanged() before it selects a row's element.
     bool elementsStillLive() const;
 
     // --- Signal Table Management ---

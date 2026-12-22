@@ -89,6 +89,9 @@ private slots:
 
     // Regression: C9 — actionSetClockWave gated on a non-empty selection
     void testSetClockWaveDisabledWithoutSelectionC9();
+    void testSelectingARowSelectsTheElementThatOwnsIt();
+    void testSelectingARowOfAChangedCircuitSelectsNothing_data();
+    void testSelectingARowOfAChangedCircuitSelectsNothing();
 
     // Regression: A26 — Zoom In/Out scales column width only (m_zoomLevel); Fit Screen
     // scales all metrics uniformly (m_fitScale) and must not crash on degenerate geometry
