@@ -85,8 +85,9 @@ jobs:
         git config --global user.name "Rodrigo Torres"
         git config --global user.email "5768540+darktorres@users.noreply.github.com"
 
-        # Checkout the site branch
-        git checkout site
+        # Start from the current tip: site may have moved on during the build
+        git fetch origin site
+        git checkout -B site origin/site
 
         # Copy only the necessary WASM files to the public folder
         mkdir -p ./public/wasm
@@ -105,8 +106,12 @@ jobs:
         git add ./public/wasm/
         git commit -m "Deploy WASM files"
 
-        # Push changes to the site branch
-        git push origin site
+        # Push to the site branch, rebasing if another workflow pushed in the meantime
+        for attempt in 1 2 3 4 5; do
+          if git push origin site; then exit 0; fi
+          git pull --rebase origin site
+        done
+        exit 1
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

@@ -45,7 +45,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data/latest-release.json
           git diff --cached --quiet || git commit -m "chore: update latest release data"
-          git push
+
+          # Rebase if another workflow pushed to site in the meantime
+          for attempt in 1 2 3 4 5; do
+            if git push origin site; then exit 0; fi
+            git pull --rebase origin site
+          done
+          exit 1
 
       - name: Trigger site rebuild
         # The push above authenticates as GITHUB_TOKEN, which GitHub excludes from triggering
