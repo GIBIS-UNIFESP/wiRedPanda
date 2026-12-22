@@ -17,7 +17,6 @@
 #include <QMimeData>
 #include <QPointer>
 #include <QPolygon>
-#include <QScrollBar>
 #include <QSet>
 #include <QUrl>
 
@@ -839,17 +838,14 @@ constexpr qreal kSceneRectMargin = 100.0;
 
 /**
  * \brief Sets \a scene's rect to \a rect, the scene point at \a view's viewport corner staying there.
- * \details The scroll bars' values do not say where the view is while Qt centres a rect smaller than the viewport,
- * and a right-to-left view counts from the other end; the drift is in whole pixels, as the scroll position is.
+ * \details The scroll bars' values do not say where the view is while Qt centres a rect smaller than the viewport, so
+ * the view scrolls by how far the point drifted.
  */
 void setSceneRectKeepingView(QGraphicsScene *scene, QGraphicsView *view, const QRectF &rect)
 {
     const QPointF corner = view->mapToScene(QPoint(0, 0));
     scene->setSceneRect(rect);
-    const QPointF drift = view->viewportTransform().map(corner);
-    const int direction = view->isRightToLeft() ? -1 : 1;
-    view->horizontalScrollBar()->setValue(view->horizontalScrollBar()->value() + (direction * qRound(drift.x())));
-    view->verticalScrollBar()->setValue(view->verticalScrollBar()->value() + qRound(drift.y()));
+    GraphicsView::scrollByDrift(view, view->viewportTransform().map(corner));
 }
 } // namespace
 

@@ -253,11 +253,19 @@ void GraphicsView::zoomToLevel(const int level, const QPoint pivot)
     setTransform(QTransform::fromScale(scaleFactor, scaleFactor));
     m_zoomLevel = level;
 
-    const QPointF drift = viewportTransform().map(pinned) - QPointF(pivot);
-    const int direction = isRightToLeft() ? -1 : 1;
-    horizontalScrollBar()->setValue(horizontalScrollBar()->value() + (direction * qRound(drift.x())));
-    verticalScrollBar()->setValue(verticalScrollBar()->value() + qRound(drift.y()));
+    scrollByDrift(this, viewportTransform().map(pinned) - QPointF(pivot));
     emit zoomChanged();
+}
+
+void GraphicsView::scrollByDrift(QGraphicsView *view, const QPointF &drift)
+{
+    // Bounded in floating point, before it is converted to int
+    const auto scroll = [](QScrollBar *bar, const qreal pixels) {
+        const qreal value = bar->value() + std::round(pixels);
+        bar->setValue(static_cast<int>(qBound<qreal>(bar->minimum(), value, bar->maximum())));
+    };
+    scroll(view->horizontalScrollBar(), view->isRightToLeft() ? -drift.x() : drift.x());
+    scroll(view->verticalScrollBar(), drift.y());
 }
 
 void GraphicsView::zoomToFit()

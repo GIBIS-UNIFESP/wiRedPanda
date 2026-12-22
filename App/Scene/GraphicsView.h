@@ -8,6 +8,7 @@
 #pragma once
 
 #include <QGraphicsView>
+#include <QPointF>
 
 /**
  * \class GraphicsView
@@ -54,6 +55,15 @@ public:
 
     /// Decreases the view magnification by one zoom step.
     void zoomOut();
+
+    // --- Scrolling ---
+
+    /**
+     * \brief Scrolls \a view by \a drift, how far a scene point it keeps still moved, in viewport pixels.
+     * \details By whole pixels, as the scroll position is, and to the end of the range for a drift past it: an element
+     * may be at any finite position, so \a drift need not fit in an int. A right-to-left view counts from the other end.
+     */
+    static void scrollByDrift(QGraphicsView *view, const QPointF &drift);
 
     // --- Settings ---
 

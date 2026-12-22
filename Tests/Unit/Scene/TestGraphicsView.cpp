@@ -12,6 +12,7 @@
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QLineF>
+#include <QList>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QResizeEvent>
@@ -541,6 +542,43 @@ void TestGraphicsView::testZoomKeepsItsPivotPastTheSceneRect()
             QVERIFY2(moved < 2.0, qPrintable(message(moved)));
         }
     }
+}
+
+void TestGraphicsView::testResizedSceneScrollsTowardsAPointPastIntRange()
+{
+    // A file may hold an element at any finite position. The view centres a scene rect around one alone; once the rect
+    // also holds the origin, the view scrolls to it, and int's range ends the scroll bars far short of it
+    WorkSpace workspace;
+    GraphicsView *view = workspace.view();
+    workspace.scene()->setSceneRect(QRectF(1e12, 1e12, 100, 100));
+    layOutView(view);
+    workspace.scene()->setSceneRect(QRectF(1e12, 1e12, 100, 100));
+    QVERIFY2(view->mapToScene(QPoint(0, 0)).x() > 9e11, "the view shows the far rect");
+
+    workspace.scene()->growSceneOver(QRectF(0, 0, 100, 100));
+    for (const QScrollBar *bar : {view->horizontalScrollBar(), view->verticalScrollBar()}) {
+        QVERIFY(bar->minimum() < bar->maximum());
+        QCOMPARE(bar->value(), bar->maximum());
+    }
+}
+
+void TestGraphicsView::testZoomAtTheEndOfTheScrollRangeStaysThere()
+{
+    // Zooming in on the last point the scroll bars reach would scroll past int's range: the view stays at that end, as
+    // near the point as the bars go at the new scale
+    WorkSpace workspace;
+    GraphicsView *view = workspace.view();
+    workspace.scene()->setSceneRect(QRectF(0, 0, 1e12, 1e12));
+    layOutView(view);
+    const QList<QScrollBar *> bars{view->horizontalScrollBar(), view->verticalScrollBar()};
+    for (QScrollBar *bar : bars) {
+        bar->setValue(bar->maximum());
+        QVERIFY(bar->value() > 2'000'000'000);
+    }
+
+    view->zoomIn();
+    const QPointF corner = view->mapToScene(QPoint(0, 0));
+    QVERIFY2((corner.x() > 1.7e9) && (corner.y() > 1.7e9), qPrintable(QString("%1,%2").arg(corner.x()).arg(corner.y())));
 }
 
 void TestGraphicsView::testSpaceInAFocusedSceneWidgetIsTextNotPan()
