@@ -74,7 +74,7 @@ const t = useTranslations(locale);
 </style>
 
 <script>
-  import { writeStorage } from '../lib/storage';
+  import { readStorage, writeStorage } from '../lib/storage';
 
   class ThemeToggle extends HTMLElement {
     #button: HTMLButtonElement | null = null;
@@ -86,8 +86,7 @@ const t = useTranslations(locale);
         if (!this.#button?.contains(event.target as Node)) return;
         const isDark = document.documentElement.classList.toggle('dark');
         writeStorage('localStorage', 'theme', isDark ? 'dark' : 'light');
-        // The header has one toggle for wide screens and one for narrow ones
-        document.querySelectorAll<ThemeToggle>('theme-toggle').forEach((toggle) => toggle.update());
+        updateToggles();
       });
     }
 
@@ -102,5 +101,20 @@ const t = useTranslations(locale);
     }
   }
 
+  // The header has one toggle for wide screens and one for narrow ones
+  function updateToggles() {
+    document.querySelectorAll<ThemeToggle>('theme-toggle').forEach((toggle) => toggle.update());
+  }
+
+  // The choice may change in another tab, or in the API docs before coming back here
+  function applySavedTheme() {
+    const saved = readStorage('localStorage', 'theme');
+    if (!saved) return;
+    document.documentElement.classList.toggle('dark', saved === 'dark');
+    updateToggles();
+  }
+
   customElements.define('theme-toggle', ThemeToggle);
+  window.addEventListener('storage', applySavedTheme);
+  window.addEventListener('pageshow', applySavedTheme);
 </script>

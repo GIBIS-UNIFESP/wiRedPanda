@@ -57,7 +57,8 @@ WARN_LOGFILE           =
 #---------------------------------------------------------------------------
 # Input
 #---------------------------------------------------------------------------
-INPUT                  = master-src/App \
+INPUT                  = api-docs/mainpage.md \
+                         master-src/App \
                          master-src/MCP/Server
 FILE_PATTERNS          = *.h \
                          *.cpp
@@ -70,7 +71,7 @@ EXCLUDE_PATTERNS       = */moc_* \
 EXCLUDE_SYMBOLS        =
 EXAMPLE_PATH           =
 IMAGE_PATH             =
-USE_MDFILE_AS_MAINPAGE =
+USE_MDFILE_AS_MAINPAGE = api-docs/mainpage.md
 
 #---------------------------------------------------------------------------
 # Source browsing
@@ -98,9 +99,10 @@ HTML_HEADER            = doxygen-header.html
 HTML_FOOTER            = doxygen-footer.html
 HTML_EXTRA_STYLESHEET  = doxygen-awesome-css/doxygen-awesome.css \
                          doxygen-awesome-css/doxygen-awesome-sidebar-only.css \
-                         doxygen-awesome-css/doxygen-awesome-sidebar-only-darkmode-toggle.css \
                          doxygen-custom.css
-HTML_EXTRA_FILES       = doxygen-awesome-css/doxygen-awesome-darkmode-toggle.js \
+HTML_EXTRA_FILES       = api-docs/theme.js \
+                         node_modules/@fontsource-variable/moderustic/files/moderustic-latin-wght-normal.woff2 \
+                         node_modules/@fontsource-variable/moderustic/files/moderustic-latin-ext-wght-normal.woff2 \
                          doxygen-awesome-css/doxygen-awesome-fragment-copy-button.js \
                          doxygen-awesome-css/doxygen-awesome-interactive-toc.js \
                          doxygen-awesome-css/doxygen-awesome-paragraph-link.js \

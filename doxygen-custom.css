@@ -4,15 +4,36 @@
  *
  * Brand palette:
  *   --color-brand-blue:       #134074
- *   --color-brand-light-blue: #2da6f4
+ *   --accent:                 #134074 light, #2da6f4 dark
  *   --color-brand-red:        #bd2812
  *   --color-bg-light:         #f0ece4
  *   --color-bg-dark:          #1a1a2e
  *   --color-bg-darker:        #111118
  */
 
-/* ── Google Fonts (Moderustic) ─────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Moderustic:wght@300..800&display=swap');
+/* ── Font (the files are listed in Doxyfile, from @fontsource-variable) ───────── */
+@font-face {
+  font-family: 'Moderustic';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('moderustic-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Moderustic';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('moderustic-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* ── Light mode ────────────────────────────────────────────────────────────── */
 html {
@@ -30,6 +51,8 @@ html {
   /* Page background */
   --page-background-color: #f0ece4;
   --page-foreground-color: #1f2937; /* gray-800 */
+
+  --page-secondary-foreground-color: #4b5563; /* gray-600 */
 
   /* Sidebar */
   --side-nav-background: #e8e4dc;
@@ -58,6 +81,8 @@ html.dark-mode {
   /* Page background */
   --page-background-color: #1a1a2e;
   --page-foreground-color: #e5e7eb; /* gray-200 */
+
+  --page-secondary-foreground-color: #9ca3af; /* gray-400 */
 
   /* Sidebar */
   --side-nav-background: #111118;
@@ -98,7 +123,7 @@ html.dark-mode {
   z-index: 100;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.5rem;
   height: 3.5rem;
   padding: 0 1.5rem;
   font-family: var(--font-family);
@@ -128,7 +153,7 @@ html.dark-mode #site-header-bar a {
 }
 
 #site-header-bar a:hover {
-  color: #2da6f4;
+  color: var(--primary-color);
 }
 
 #site-header-bar .header-logo {
@@ -137,6 +162,7 @@ html.dark-mode #site-header-bar a {
   gap: 0.5rem;
   font-size: 1.1rem;
   letter-spacing: -0.02em;
+  margin-right: auto;
 }
 
 #site-header-bar .header-logo img {
@@ -181,13 +207,85 @@ html.dark-mode #site-header-bar nav a:hover {
 }
 
 #site-header-bar nav a.active {
-  color: #2da6f4;
+  color: var(--primary-color);
   background: rgba(0, 0, 0, 0.05);
 }
 
 html.dark-mode #site-header-bar nav a.active {
-  color: #2da6f4;
+  color: var(--primary-color);
   background: rgba(255, 255, 255, 0.05);
+}
+
+#site-header-bar svg {
+  display: block;
+}
+
+#theme-toggle,
+.header-menu summary {
+  padding: 0.375rem;
+  color: #4b5563;
+  background: none;
+  border: 0;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+html.dark-mode #theme-toggle,
+html.dark-mode .header-menu summary {
+  color: #d1d5db;
+}
+
+#theme-toggle:hover,
+.header-menu summary:hover {
+  background: rgba(128, 128, 128, 0.15);
+}
+
+html:not(.dark-mode) .icon-sun,
+html.dark-mode .icon-moon {
+  display: none !important;
+}
+
+/* ── Header menu on narrow screens ─────────────────────────────────────────── */
+.header-menu {
+  display: none;
+}
+
+.header-menu summary {
+  list-style: none;
+}
+
+.header-menu summary::-webkit-details-marker,
+.header-menu summary::before {
+  display: none;
+}
+
+@media screen and (max-width: 767px) {
+  #site-header-bar {
+    padding: 0 1rem;
+  }
+
+  #site-header-bar .header-links {
+    display: none;
+  }
+
+  .header-menu {
+    display: block;
+  }
+
+  #site-header-bar .header-menu nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    max-height: calc(100vh - 3.5rem);
+    padding: 0.75rem 1rem;
+    overflow-y: auto;
+    background: var(--page-background-color);
+    border-bottom: 1px solid var(--separator-color);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  }
 }
 
 /* ── Custom footer ─────────────────────────────────────────────────────────── */
@@ -199,7 +297,7 @@ html.dark-mode #site-header-bar nav a.active {
   padding: 1.25rem 1.5rem;
   font-family: var(--font-family);
   font-size: 0.875rem;
-  color: #6b7280;
+  color: #4b5563;
   background: #f3f4f6;
   border-top: 1px solid rgba(0, 0, 0, 0.05);
 }

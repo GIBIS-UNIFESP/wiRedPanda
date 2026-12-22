@@ -30,6 +30,12 @@ git worktree remove --force master-src 2>/dev/null || true
 rm -rf master-src
 git worktree add --detach master-src origin/master
 
+# doxygen-custom.css uses the font files from this package.
+if [ ! -d node_modules/@fontsource-variable/moderustic ]; then
+  echo "Run npm install first." >&2
+  exit 1
+fi
+
 echo "==> doxygen"
 doxygen Doxyfile
 
