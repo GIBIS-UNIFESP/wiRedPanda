@@ -4,7 +4,9 @@
 #include "Tests/Unit/Ui/TestMinimapWidget.h"
 
 #include <QGraphicsRectItem>
+#include <QImage>
 #include <QSignalSpy>
+#include <QtMath>
 
 #include "App/Core/ThemeManager.h"
 #include "App/Scene/Scene.h"
@@ -336,6 +338,97 @@ void TestMinimapWidget::testSizeHint()
     WorkSpace workspace;
     MinimapWidget minimap(workspace.scene(), workspace.view());
     QCOMPARE(minimap.sizeHint(), QSize(200, 150));
+}
+
+namespace {
+
+/// A minimap on a screen with the given scale, whatever the scale of the real screen is.
+class ScaledMinimap : public MinimapWidget
+{
+public:
+    ScaledMinimap(Scene *scene, GraphicsView *view, const qreal screenScale)
+        : MinimapWidget(scene, view)
+        , m_screenScale(screenScale)
+    {
+    }
+
+protected:
+    int metric(const PaintDeviceMetric metric) const override
+    {
+        switch (metric) {
+        case PdmDevicePixelRatio:
+            return qCeil(m_screenScale);
+        case PdmDevicePixelRatioScaled:
+            return qRound(m_screenScale * devicePixelRatioFScale());
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+        case PdmDevicePixelRatioF_EncodedA:
+        case PdmDevicePixelRatioF_EncodedB:
+            return encodeMetricF(metric, m_screenScale);
+#endif
+        default:
+            return MinimapWidget::metric(metric);
+        }
+    }
+
+private:
+    qreal m_screenScale;
+};
+
+} // namespace
+
+void TestMinimapWidget::testPaintEventShowsWholeSceneAtAnyScreenScale_data()
+{
+    QTest::addColumn<qreal>("screenScale");
+    QTest::newRow("100%") << 1.0;
+    QTest::newRow("150%") << 1.5;
+    QTest::newRow("200%") << 2.0;
+}
+
+void TestMinimapWidget::testPaintEventShowsWholeSceneAtAnyScreenScale()
+{
+    // Regression: the cached image has the screen's resolution, but was copied from as if it
+    // had the widget's. On a scaled screen only its top-left part was shown, enlarged, so the
+    // circuit didn't match the frame of the visible area.
+    QFETCH(const qreal, screenScale);
+
+    WorkSpace workspace;
+    workspace.scene()->setSceneRect(QRectF(0, 0, 8000, 6000));
+    const QRectF itemRect(5000, 3500, 1500, 1200);
+    auto *rectItem = new QGraphicsRectItem(itemRect);
+    rectItem->setPen(Qt::NoPen);
+    rectItem->setBrush(Qt::red);
+    workspace.scene()->addItem(rectItem);
+
+    ScaledMinimap minimap(workspace.scene(), workspace.view(), screenScale);
+    QCOMPARE(minimap.devicePixelRatioF(), screenScale);
+
+    QImage image((QSizeF(minimap.size()) * screenScale).toSize(), QImage::Format_RGB32);
+    image.setDevicePixelRatio(screenScale);
+    image.fill(Qt::black);
+    minimap.render(&image);
+
+    // Where the red pixels are, in widget coordinates
+    QRect red;
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            if (image.pixelColor(x, y) == QColor(Qt::red)) {
+                red |= QRect(x, y, 1, 1);
+            }
+        }
+    }
+    QVERIFY(!red.isEmpty());
+
+    QRectF src;
+    double scale = 0.0, dx = 0.0, dy = 0.0, usedW = 0.0, usedH = 0.0;
+    QVERIFY(minimap.computeTransform(src, scale, dx, dy, usedW, usedH));
+    const QRectF expected(QPointF(dx, dy) + (itemRect.topLeft() - src.topLeft()) * scale, itemRect.size() * scale);
+
+    const QRectF actual(QPointF(red.topLeft()) / screenScale, QSizeF(red.size()) / screenScale);
+    QVERIFY2(qAbs(actual.left() - expected.left()) <= 1.5 && qAbs(actual.top() - expected.top()) <= 1.5
+                 && qAbs(actual.right() - expected.right()) <= 1.5 && qAbs(actual.bottom() - expected.bottom()) <= 1.5,
+             qPrintable(QString("item drawn at %1,%2 %3x%4, expected %5,%6 %7x%8")
+                            .arg(actual.x()).arg(actual.y()).arg(actual.width()).arg(actual.height())
+                            .arg(expected.x()).arg(expected.y()).arg(expected.width()).arg(expected.height())));
 }
 
 void TestMinimapWidget::testPaintEventNoOpWithoutSceneOrView()

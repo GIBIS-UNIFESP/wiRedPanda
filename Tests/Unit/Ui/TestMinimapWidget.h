@@ -42,6 +42,8 @@ private slots:
 
     void testSizeHint();
     void testPaintEventNoOpWithoutSceneOrView();
+    void testPaintEventShowsWholeSceneAtAnyScreenScale_data();
+    void testPaintEventShowsWholeSceneAtAnyScreenScale();
     void testCursorForResizeModeMapsEachModeToExpectedCursor();
 
     // Mouse press

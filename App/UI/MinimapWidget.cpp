@@ -95,7 +95,8 @@ void MinimapWidget::paintEvent(QPaintEvent * /*event*/)
 
     // Draw the cached pixmap at the computed offset so the minimap content
     // aligns with the widget's mapping and avoids letterbox misalignment.
-    painter.drawPixmap(QRectF(dx, dy, usedW, usedH), m_cache, QRectF(0, 0, usedW, usedH));
+    // The source rectangle is in the pixmap's own pixels, of which there are more on a scaled screen.
+    painter.drawPixmap(QRectF(dx, dy, usedW, usedH), m_cache, QRectF(m_cache.rect()));
 
     // Draw viewport rectangle in minimap coordinates
     const QRectF visible = m_view->mapToScene(m_view->viewport()->rect()).boundingRect();
