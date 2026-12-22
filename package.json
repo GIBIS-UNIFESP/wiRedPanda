@@ -3,11 +3,11 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "dev": "NODE_OPTIONS='--disable-warning=DEP0205' astro dev",
-    "build": "NODE_OPTIONS='--disable-warning=DEP0205' astro build",
-    "preview": "NODE_OPTIONS='--disable-warning=DEP0205' astro preview",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "docs": "bash scripts/build-docs.sh",
-    "check": "NODE_OPTIONS='--disable-warning=DEP0205' astro check",
+    "check": "astro check",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -20,12 +20,14 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@fontsource-variable/moderustic": "5.3.1",
     "astro": "7.5.3",
     "astro-icon": "1.2.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@astrojs/sitemap": "3.7.8",
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@iconify-json/circle-flags": "1.2.15",
     "@playwright/test": "1.66.1",

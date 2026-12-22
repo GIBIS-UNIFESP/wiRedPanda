@@ -31,3 +31,7 @@ public/api/
 # browser tests
 test-results/
 playwright-report/
+
+# tool caches
+.mypy_cache/
+.ruff_cache/
