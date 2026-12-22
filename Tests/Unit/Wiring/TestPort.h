@@ -34,4 +34,9 @@ private slots:
     void testInputPortIsValidRequiredVsOptionalUnconnected();
     void testOutputPortIsValidAlwaysTrueRegardlessOfConnections();
     void testHoverEnterAndLeaveChangeBrush();
+
+    // A port attaches, detaches and drops its wires in time linear in them, through an index kept past a limit.
+    void testFanOutGrowsLinearly_data();
+    void testFanOutGrowsLinearly();
+    void testConnectionIndexAcrossTheLimit();
 };

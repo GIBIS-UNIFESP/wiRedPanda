@@ -17,6 +17,7 @@
 #include <QBrush>
 #include <QGraphicsPathItem>
 #include <QPen>
+#include <QSet>
 
 #include "App/Core/Enums.h"
 
@@ -229,6 +230,9 @@ protected:
     /// so unlike Connection this never needs to fall back to the item's real pen).
     QPen m_currentPen;
     QList<Connection *> m_connections;
+    /// The wires in m_connections, kept only once the port has more than kIndexedWireCount of them (Port.cpp), so
+    /// attaching one finds whether it is already there without searching a long list. Empty means no index.
+    QSet<Connection *> m_connectionSet;
     QString m_name;
     QString m_sourceName;
     Status m_defaultStatus = Status::Unknown;

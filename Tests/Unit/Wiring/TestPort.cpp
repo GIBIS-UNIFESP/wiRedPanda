@@ -4,7 +4,14 @@
 #include "Tests/Unit/Wiring/TestPort.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <limits>
 #include <memory>
+#include <utility>
+#include <vector>
+
+#include <QList>
+#include <QString>
 
 #include "App/Core/ThemeManager.h"
 #include "App/Element/GraphicElements/And.h"
@@ -265,4 +272,144 @@ void TestPort::testHoverEnterAndLeaveChangeBrush()
 
     port.hoverLeave();
     QCOMPARE(port.brush(), statusBrush);
+}
+
+void TestPort::testFanOutGrowsLinearly_data()
+{
+    QTest::addColumn<bool>("deletePort");
+
+    QTest::newRow("its wires deleted") << false;
+    QTest::newRow("the port deleted") << true;
+}
+
+void TestPort::testFanOutGrowsLinearly()
+{
+    // Wiring one output to n inputs, moving those wires to a second output and deleting them, what an IC's reload does
+    // with a clock or bus that drives thousands of gates inside it, must stay linear in n; so must deleting an output
+    // with its n wires, timed by itself, as the wiring before it would hide its growth. The same wires spread over n
+    // outputs, one each, do the same work with lists of one, so the fan-out is timed against them: how that ratio grows
+    // from 250 wires to 64,000, against a bound of 6. The sizes are far apart so that a loaded runner's noise stays well
+    // under the quadratic growth. Ratios of the thread's CPU time (TestUtils::ThreadCpuTimer), each the best of nine
+    // runs, the fan-out and the spread timed in turn within each run, so that a load which comes and goes falls on both.
+    QFETCH(const bool, deletePort);
+
+    const auto timeOnce = [deletePort](const int n, const bool fanOut) {
+        const int sourceCount = fanOut ? 1 : n;
+        std::vector<std::unique_ptr<OutputPort>> sources;
+        std::vector<std::unique_ptr<OutputPort>> targets;
+        std::vector<std::unique_ptr<InputPort>> inputs;
+        for (int i = 0; i < sourceCount; ++i) {
+            sources.push_back(std::make_unique<OutputPort>());
+            targets.push_back(std::make_unique<OutputPort>());
+        }
+        for (int i = 0; i < n; ++i) {
+            inputs.push_back(std::make_unique<InputPort>());
+        }
+        QList<Connection *> conns;
+        conns.reserve(n);
+
+        TestUtils::ThreadCpuTimer timer;
+        timer.start();
+        for (int i = 0; i < n; ++i) {
+            auto *conn = new Connection();
+            conn->setStartPort(sources[static_cast<std::size_t>(fanOut ? 0 : i)].get());
+            conn->setEndPort(inputs[static_cast<std::size_t>(i)].get());
+            conns.append(conn);
+        }
+        for (int i = 0; i < n; ++i) {
+            conns[i]->setStartPort(targets[static_cast<std::size_t>(fanOut ? 0 : i)].get());
+        }
+        const bool moved = sources.front()->connections().isEmpty()
+                        && (targets.front()->connections().size() == (fanOut ? n : 1));
+        if (deletePort) {
+            timer.start();
+            targets.clear();
+        } else {
+            qDeleteAll(conns);
+        }
+        const qint64 elapsed = timer.elapsed();
+
+        const bool gone = std::all_of(inputs.cbegin(), inputs.cend(), [](const auto &input) {
+            return input->connections().isEmpty();
+        });
+        return (moved && gone) ? elapsed : qint64(0);
+    };
+    // The best fan-out and the best spread of n wires, timed in turn
+    const auto bestTimes = [&timeOnce](const int n) {
+        std::pair<qint64, qint64> best{std::numeric_limits<qint64>::max(), std::numeric_limits<qint64>::max()};
+        for (int run = 0; run < 9; ++run) {
+            const qint64 fanOut = timeOnce(n, true);
+            const qint64 spread = timeOnce(n, false);
+            if ((fanOut == 0) || (spread == 0)) {
+                return std::pair<qint64, qint64>{0, 0};
+            }
+            best = {std::min(best.first, fanOut), std::min(best.second, spread)};
+        }
+        return best;
+    };
+
+    const auto [smallFanOut, smallSpread] = bestTimes(250);
+    const auto [largeFanOut, largeSpread] = bestTimes(64000);
+    QVERIFY2((smallFanOut > 0) && (largeFanOut > 0) && (smallSpread > 0) && (largeSpread > 0),
+             "a port lost or kept a wire");
+    const double growth = (static_cast<double>(largeFanOut) / static_cast<double>(largeSpread))
+                        / (static_cast<double>(smallFanOut) / static_cast<double>(smallSpread));
+    qInfo() << "growth" << growth;
+    QVERIFY2(growth < 6.0, qPrintable(QString("against the same wires one per port, one port's wires took %1 times as "
+                                              "long at 256 times the wires").arg(growth)));
+}
+
+void TestPort::testConnectionIndexAcrossTheLimit()
+{
+    // A port keeps its wires in a list and indexes them only past a limit (Port.cpp). Wires attached twice keep one
+    // entry, and removing wires from anywhere, down past the limit and back up, keeps the list, its order, the index
+    // and the connections in step on either side of it.
+    OutputPort source;
+    std::vector<std::unique_ptr<InputPort>> inputs;
+    QList<Connection *> conns;
+    for (int i = 0; i < 40; ++i) {
+        inputs.push_back(std::make_unique<InputPort>());
+        auto *conn = new Connection();
+        conn->setStartPort(&source);
+        conn->setEndPort(inputs.back().get());
+        conns.append(conn);
+    }
+    QCOMPARE(source.connections(), conns);
+
+    source.attachConnection(conns[0]);
+    source.attachConnection(conns[39]);
+    QCOMPARE(source.connections(), conns);
+
+    QList<Connection *> left = conns;
+    for (const int index : {20, 0, 39}) {
+        source.detachConnection(conns[index]);
+        left.removeOne(conns[index]);
+        QCOMPARE(source.connections(), left);
+        QVERIFY(conns[index]->startPort() == nullptr);
+    }
+
+    // Down past the limit, where the index is dropped: wires 30 to 38 stay
+    for (int i = 1; i < 30; ++i) {
+        source.detachConnection(conns[i]);
+    }
+    left = conns.mid(30, 9);
+    QCOMPARE(source.connections(), left);
+    source.attachConnection(conns[30]);
+    QCOMPARE(source.connections(), left);
+
+    // Up past it again, where the index is rebuilt from the list: every wire back, the duplicates adding nothing
+    for (int i = 0; i < 40; ++i) {
+        source.attachConnection(conns[i]);
+    }
+    left += conns.mid(0, 30);
+    left += conns[39];
+    QCOMPARE(source.connections(), left);
+
+    // And every wire out again, the last of them from the index
+    for (int i = 39; i >= 0; --i) {
+        source.detachConnection(conns[i]);
+        QCOMPARE(source.connections().size(), i);
+    }
+
+    qDeleteAll(conns);
 }
