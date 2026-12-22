@@ -548,6 +548,33 @@ void TestSerialization::testNonDefaultValuesRoundTrip()
     QCOMPARE(loadedClock->frequency(), 2.0);
 }
 
+void TestSerialization::testTriggerLoadsAsSaved_data()
+{
+    QTest::addColumn<QKeySequence>("trigger");
+
+    QTest::newRow("a letter") << QKeySequence(Qt::Key_A);
+    QTest::newRow("a space") << QKeySequence(Qt::Key_Space);
+    // The editor does not take it, but a file can hold it. Its text is empty, so a load through the text drops it.
+    QTest::newRow("a key with no text") << QKeySequence(Qt::Key_unknown);
+}
+
+void TestSerialization::testTriggerLoadsAsSaved()
+{
+    QFETCH(QKeySequence, trigger);
+
+    WorkSpace workspace1;
+    auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
+    workspace1.scene()->addItem(sw);
+    sw->setTrigger(trigger);
+    QCOMPARE(sw->trigger(), trigger);
+
+    WorkSpace workspace2;
+    loadFromMemory(workspace2, saveToMemory(workspace1));
+    const auto elements = workspace2.scene()->elements();
+    QCOMPARE(elements.size(), 1);
+    QCOMPARE(elements.constFirst()->trigger(), trigger);
+}
+
 void TestSerialization::testElementSnapshotUsesPandaStreamVersion()
 {
     // An undo splices a snapshot after a panda header and reads it back at the version the header sets. A trigger's

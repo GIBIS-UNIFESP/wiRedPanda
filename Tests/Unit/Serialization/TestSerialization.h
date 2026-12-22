@@ -37,6 +37,8 @@ private slots:
     void testImplausibleCompressedSizeRejected();
     void testSlimFormatElidesDefaults();
     void testNonDefaultValuesRoundTrip();
+    void testTriggerLoadsAsSaved_data();
+    void testTriggerLoadsAsSaved();
     void testElementSnapshotUsesPandaStreamVersion();
     void testDolphinFilenamePreserved();
     void testSceneRectPreserved();
