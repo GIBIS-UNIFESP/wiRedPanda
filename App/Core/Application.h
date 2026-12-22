@@ -75,6 +75,11 @@ public:
     /// \reimp Dispatches \a event to \a receiver, catching and reporting exceptions.
     bool notify(QObject *receiver, QEvent *event) override;
 
+#ifdef Q_OS_WASM
+    /// \reimp Keeps the keyboard focus of an opening QMessageBox on its default button.
+    bool eventFilter(QObject *watched, QEvent *event) override;
+#endif
+
     /// When false, suppresses informational dialogs (e.g. version-mismatch warnings).
     /// Stays false in BOTH MCP modes: an automated session can't dismiss a
     /// QMessageBox. Visual concerns are governed by renderingEnabled instead.
