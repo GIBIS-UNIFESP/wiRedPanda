@@ -644,18 +644,20 @@ void BewavedDolphin::on_actionCombinational_triggered()
     Application::guardedSlot(this, [this] {
         sentryBreadcrumb("waveform", QStringLiteral("Combinational mode"));
         const int truthTableSize = static_cast<int>((std::min)(static_cast<double>(SignalModel::kMaxColumns), std::pow(2, m_inputPorts)));
+        const auto before = SetGridCommand::capture(*m_model, m_inputPorts);
         setLength(truthTableSize, false);
 
         qCDebug(zero) << "Setting the signal according to its columns and clock period.";
-        const auto [cells, oldValues] = snapshotCells(allCellIndexes(m_inputPorts, m_model->columnCount()));
-
         DolphinEdits::combinational(*m_model, m_inputPorts, m_model->columnCount());
 
         qCDebug(zero) << "Running simulation.";
-        m_undoStack.push(new SetCellsCommand(m_model, cells, oldValues, [this] {
-            m_edited = true;
-            run();
-        }));
+        m_undoStack.push(new SetGridCommand(
+            m_model, m_inputPorts, before,
+            [this](const int length) { setLength(length, false); },
+            [this] {
+                m_edited = true;
+                run();
+            }));
     });
 }
 

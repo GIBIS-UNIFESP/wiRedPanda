@@ -204,7 +204,7 @@ private:
     std::pair<QList<QPair<int, int>>, QList<int>> snapshotCells(const QModelIndexList &indexes) const;
 
     /// Returns every (row, col) index in the rectangular range [0, rows) x [0, cols), for
-    /// snapshotting a whole-grid edit (clear, combinational fill) with snapshotCells().
+    /// snapshotting a whole-grid edit (clear) with snapshotCells().
     QModelIndexList allCellIndexes(int rows, int cols) const;
     /// Applies the current zoom factor to the table's row/column sizes and font.
     void applyZoom();

@@ -17,8 +17,8 @@ class SignalModel;
 
 /**
  * \class SetCellsCommand
- * \brief Generic undo command for any DolphinEdits mutation (Set 0/1, Invert, Clear,
- * clock/combinational fill, and the value-filling half of a length increase).
+ * \brief Generic undo command for a DolphinEdits mutation that keeps the simulation's length (Set 0/1, Invert, Clear,
+ * clock fill); SetGridCommand is for one that sets it.
  *
  * \details Mirrors the main Scene's UpdateCommand: the caller applies the edit *before*
  * constructing this command, so the constructor captures the post-edit ("new") values
@@ -45,5 +45,44 @@ private:
     QList<QPair<int, int>> m_cells;
     QList<int> m_oldValues;
     QList<int> m_newValues;
+    std::function<void()> m_onApplied;
+};
+
+/**
+ * \class SetGridCommand
+ * \brief Undo command for an edit that sets the simulation's length and its input values together (the combinational
+ * fill).
+ *
+ * \details The caller captures the grid, applies the edit, and then constructs this command, which captures the grid
+ * the edit left. Undo and redo each set one of the two lengths and then its values, so the columns an edit adds go with
+ * its undo, and those it drops come back with their values. \a setLength changes the length without running the
+ * simulation; \a onApplied is invoked after both redo() and undo(), as SetCellsCommand's is.
+ */
+class SetGridCommand : public QUndoCommand
+{
+public:
+    /// The grid's length and its input rows' values, row by row.
+    struct Grid {
+        int columns = 0;
+        QList<int> inputValues;
+    };
+
+    /// Returns \a model's length and the values of its first \a inputRows rows.
+    static Grid capture(const SignalModel &model, int inputRows);
+
+    SetGridCommand(SignalModel *model, int inputRows, const Grid &before, std::function<void(int)> setLength,
+                   std::function<void()> onApplied, QUndoCommand *parent = nullptr);
+
+    void redo() override;
+    void undo() override;
+
+private:
+    void apply(const Grid &grid);
+
+    SignalModel *m_model;
+    int m_inputRows;
+    Grid m_before;
+    Grid m_after;
+    std::function<void(int)> m_setLength;
     std::function<void()> m_onApplied;
 };

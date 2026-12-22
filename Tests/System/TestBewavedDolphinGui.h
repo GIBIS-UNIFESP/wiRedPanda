@@ -128,6 +128,7 @@ private slots:
     void testUndoRedoInvert();
     void testUndoRedoClear();
     void testUndoRedoSetClockWave();
+    void testUndoRedoCombinational_data();
     void testUndoRedoCombinational();
     void testUndoRedoDoubleClickToggle();
     void testUndoRedoMultipleOperationsRestoresOriginalState();

@@ -1450,29 +1450,60 @@ void TestBewavedDolphinGui::testUndoRedoSetClockWave()
     }
 }
 
+void TestBewavedDolphinGui::testUndoRedoCombinational_data()
+{
+    QTest::addColumn<int>("columns");
+
+    // The AND's truth table is four columns long
+    QTest::newRow("the fill adds columns") << 2;
+    QTest::newRow("the fill keeps the length") << 4;
+    QTest::newRow("the fill drops columns") << 32;
+}
+
 void TestBewavedDolphinGui::testUndoRedoCombinational()
 {
+    // The fill sets the grid's length and its values as one step: the undo gives back both, with the values of the
+    // columns the fill dropped, and the redo fills again.
+    QFETCH(int, columns);
+
     auto ws = createAndCircuit();
     std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
-    auto *model = dolphin->model();
-    int inputCount = static_cast<int>(dolphin->inputElements().size());
-    int outputRow = inputCount;
+    dolphin->setLength(columns, false);
+    const auto *model = dolphin->model();
+    const auto grid = [model] {
+        QStringList rows;
+        for (int row = 0; row < model->rowCount(); ++row) {
+            QString cells;
+            for (int col = 0; col < model->columnCount(); ++col) {
+                cells += model->index(row, col).data().toString();
+            }
+            rows << cells;
+        }
+        return rows;
+    };
+    // Both inputs on in the last column, so the output is on there too; the first input alone in the one before
+    dolphin->setCellValue(0, columns - 1, 1);
+    dolphin->setCellValue(1, columns - 1, 1);
+    dolphin->setCellValue(0, columns - 2, 1);
+    dolphin->run();
+    const QStringList before = grid();
+    const QString zeros(columns - 2, '0');
+    QCOMPARE(before, QStringList({zeros + "11", zeros + "01", zeros + "01"}));
 
     auto *action = dolphin->findChild<QAction *>("actionCombinational");
     QVERIFY(action);
     action->trigger();
+    const QStringList filled{"0101", "0011", "0001"};
+    QCOMPARE(grid(), filled);
+    QCOMPARE(dolphin->m_undoStack.count(), 1);
 
-    QCOMPARE(model->index(outputRow, 3).data().toInt(), 1);
-
-    dolphin->m_undoStack.undo();
-
-    // The value grid must revert to the pre-combinational (all-zero, freshly-created)
-    // state across every input cell -- setLength() itself grew the column count and
-    // isn't undone here (out of scope), but the value fill it exposed must be.
-    for (int col = 0; col < model->columnCount(); ++col) {
-        for (int row = 0; row < inputCount; ++row) {
-            QCOMPARE(model->index(row, col).data().toInt(), 0);
-        }
+    for (int pass = 0; pass < 2; ++pass) {
+        dolphin->m_undoStack.undo();
+        QCOMPARE(grid(), before);
+        QCOMPARE(dolphin->length(), columns);
+        dolphin->m_undoStack.redo();
+        QCOMPARE(grid(), filled);
+        QCOMPARE(dolphin->length(), 4);
     }
 }
 
