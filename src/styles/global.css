@@ -13,7 +13,6 @@
 @theme {
   /* Brand colors */
   --color-brand-blue: #134074;
-  --color-brand-light-blue: #2da6f4;
   --color-brand-red: #bd2812;
 
   /* Light mode background colors */
@@ -24,9 +23,24 @@
   --color-bg-dark: #1a1a2e;
   --color-bg-darker: #111118;
   --color-bg-card: rgb(17 17 24 / 60%);
+}
 
-  /* Font family */
-  --font-sans: 'Moderustic', 'Helvetica', sans-serif;
+/* Values that depend on the theme, or that Astro defines */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-moderustic);
+}
+
+/* Colors by purpose. Each has a contrast of at least 4.5:1 on its backgrounds. */
+:root {
+  --accent: #134074; /* links, buttons and the current page in the menu */
+  --muted: #4b5563; /* secondary text */
+}
+
+.dark {
+  --accent: #2da6f4;
+  --muted: #9ca3af;
 }
 
 /* Base styles */
@@ -49,6 +63,7 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    overflow-wrap: break-word;
     transition:
       background-color 0.3s ease,
       color 0.3s ease;
@@ -66,6 +81,13 @@
 
   a {
     @apply transition-colors duration-200;
+  }
+
+  /* Split long words in headings on narrow screens, by the rules of the page's language */
+  h1,
+  h2,
+  h3 {
+    hyphens: auto;
   }
 }
 

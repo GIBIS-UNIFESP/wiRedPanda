@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import { getAllLocales, defaultLocale } from '../src/i18n/locales';
 
@@ -338,4 +339,85 @@ test.describe('404 page', () => {
     await page.goto('missing/');
     await expect(page.locator('not-found-text')).toHaveAttribute('lang', 'es');
   });
+});
+
+test.describe('every page', () => {
+  test('uses only its own files and links without redirects', async ({ page, request }) => {
+    const outside = new Set<string>();
+    page.on('request', (sent) => {
+      const { protocol, hostname } = new URL(sent.url());
+      const isExpected = ['127.0.0.1', 'cloud.umami.is'].includes(hostname);
+      if (protocol.startsWith('http') && !isExpected) outside.add(hostname);
+    });
+    const links = new Set<string>();
+    for (const path of [
+      '',
+      'about/',
+      'download/',
+      'de/',
+      'de/about/',
+      'de/download/',
+      'missing/',
+    ]) {
+      await page.goto(path);
+      const found = await page
+        .locator('a[href^="/"]')
+        .evaluateAll((anchors) => anchors.map((a) => (a as HTMLAnchorElement).pathname));
+      found.forEach((link) => links.add(link));
+    }
+    expect([...outside]).toEqual([]);
+    for (const link of links) {
+      if (link.includes('/api/')) continue; // Only there after `npm run docs`
+      const response = await request.head(link, { maxRedirects: 0 });
+      expect(response.status(), link).toBe(200);
+    }
+  });
+
+  test('uses the bundled font', async ({ page }) => {
+    await page.goto('about/');
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((font) => font.status === 'loaded').length;
+    });
+    expect(loaded).toBeGreaterThan(0);
+  });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`has no accessibility problems in ${colorScheme} mode`, async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'One browser is enough for the rules');
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      for (const path of ['', 'about/', 'download/', 'missing/']) {
+        await page.goto(path);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        const problems = violations.flatMap(({ id, nodes }) =>
+          nodes.map((node) => `${id}: ${node.html}`)
+        );
+        expect(problems, path).toEqual([]);
+      }
+    });
+  }
+
+  for (const path of ['', 'about/', 'download/']) {
+    test(`/${path} fits narrow screens in every language`, async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'One browser is enough for the layout');
+      test.setTimeout(120_000);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const locale of getAllLocales()) {
+        await page.goto(locale === defaultLocale ? path : `${locale}/${path}`);
+        for (const width of [320, 390, 768, 1280]) {
+          await page.setViewportSize({ width, height: 700 });
+          const extra = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+          );
+          const where = `${locale} at ${String(width)}px`;
+          expect(extra, where).toBeLessThanOrEqual(0);
+          const name = await page.locator('site-header a').first().boundingBox();
+          const flag = await langButton(page).boundingBox();
+          const overlap =
+            name && flag && name.x < flag.x + flag.width && flag.x < name.x + name.width;
+          expect(overlap, `the logo and the language menu overlap, ${where}`).toBe(false);
+        }
+      }
+    });
+  }
 });

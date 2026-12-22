@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { getImage } from 'astro:assets';
+import { Font, fontData, getImage } from 'astro:assets';
 
 import '../styles/global.css';
 
@@ -28,6 +28,9 @@ const { pageTitle, standalone = false } = Astro.props;
 
 const ogScreenshot = await getImage({ src: ogScreenshotSource, width: 1200, format: 'webp' });
 
+// Every page has Latin letters, so that file is worth loading early. It's the first in astro.config.ts.
+const latinFont = fontData['--font-moderustic']?.[0]?.src[0]?.url;
+
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 const htmlLang = getHtmlLang(locale);
@@ -39,14 +42,7 @@ const origin = Astro.site?.origin ?? '';
 <html lang={htmlLang} dir={localeDir}>
   <head>
     <meta charset="utf-8" />
-    <!-- Preconnect hints are non-blocking; starting the connection here lets the
-         font CSS and woff2 files begin loading as early as possible. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Theme init: must run before any rendering to avoid FOUC.
-         Placed BEFORE the font stylesheet so that a slow fonts.googleapis.com
-         response cannot block this script (a pending CSS load before an inline
-         script defers its execution per the HTML spec). -->
+    <!-- Theme init: must run before the first paint, or the wrong theme flashes -->
     <script is:inline>
       (function () {
         var stored = null;
@@ -60,11 +56,10 @@ const origin = Astro.site?.origin ?? '';
         document.documentElement.classList.toggle('dark', isDark);
       })();
     </script>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Moderustic:wght@300..800&display=swap"
-    />
+    <Font cssVariable="--font-moderustic" />
+    {latinFont && <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />}
     <link rel="icon" type="image/x-icon" href={`${import.meta.env.BASE_URL}wpanda.ico`} />
+    <link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap-index.xml`} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={t('meta.description')} />

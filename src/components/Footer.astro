@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { getLocaleFromUrl, useTranslations } from '../i18n';
 
+import { links } from '../lib/links';
 import unifespLogo from '../images/unifesp_white.png';
 import gibisLogo from '../images/gibis.webp';
 
@@ -12,7 +13,7 @@ const t = useTranslations(locale);
 <footer class="bg-gray-100 dark:bg-bg-darker">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
     <a
-      href="https://www.unifesp.br/"
+      href={links.unifesp}
       target="_blank"
       rel="noopener noreferrer"
       class="hover:opacity-80 transition-opacity duration-200"
@@ -25,7 +26,7 @@ const t = useTranslations(locale);
       />
     </a>
 
-    <span class="text-gray-500 dark:text-gray-400 text-sm">
+    <span class="text-muted text-sm">
       {t('footer.copyright')} &copy; <span id="footer-year">{new Date().getFullYear()}</span>
     </span>
     <script is:inline>
@@ -36,7 +37,7 @@ const t = useTranslations(locale);
     </script>
 
     <a
-      href="https://github.com/GIBIS-UNIFESP"
+      href={links.organization}
       target="_blank"
       rel="noopener noreferrer"
       class="hover:opacity-80 transition-opacity duration-200"
