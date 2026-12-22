@@ -3,6 +3,7 @@
 
 #include "Tests/Unit/Elements/TestIC.h"
 
+#include <algorithm>
 #include <limits>
 #include <memory>
 
@@ -458,8 +459,18 @@ void TestICUnit::testLeaveEventSchedulesHide()
     QVERIFY2(popup.m_hideTimer.isActive(), "leaving the popup must arm the delayed hide");
 }
 
+void TestICUnit::testReloadWithFewerPortsEvictsStalePortMapKeys_data()
+{
+    QTest::addColumn<bool>("oldFormat");
+
+    QTest::newRow("current format") << false;
+    QTest::newRow("2.4 format") << true;
+}
+
 void TestICUnit::testReloadWithFewerPortsEvictsStalePortMapKeys()
 {
+    QFETCH(bool, oldFormat);
+
     // Fuzz-hardening (surfaced by libFuzzer, see TestSerialization's bugB_ic_blob_shrink
     // fixture): if a re-load's sub-circuit reference resolves to fewer ports than the IC
     // currently has, IC::load() must evict the now-dangling portMap keys rather than leave
@@ -502,28 +513,42 @@ void TestICUnit::testReloadWithFewerPortsEvictsStalePortMapKeys()
     // IC's current port count, using Qt's own QMap/QList serialization -- wire-compatible with
     // readBoundedMetadata()/readPortList()'s manual readers), then the IC-specific "name" map
     // pointing at the smaller sub-circuit.
+    // An old-format stream (before 4.1) holds the same as a flat sequence, each port under its pointer.
     QByteArray data;
     QDataStream writeStream(&data, QIODevice::WriteOnly);
-    writeStream << QMap<QString, QVariant>(); // properties: empty
+    if (oldFormat) {
+        writeStream << QPointF() << qreal(0) << QString(); // position, rotation, label
+        writeStream << quint64(0) << quint64(0) << quint64(0) << quint64(0); // port count bounds
+        writeStream << QKeySequence(); // trigger
+        for (const quint64 firstKey : {quint64(100), quint64(200)}) { // inputs, then outputs: pointer, name, flags
+            writeStream << quint64(2);
+            writeStream << firstKey << QString() << 0;
+            writeStream << firstKey + 1 << QString() << 0;
+        }
+        writeStream << QStringLiteral("small.panda");
+    } else {
+        writeStream << QMap<QString, QVariant>(); // properties: empty
 
-    QMap<QString, QVariant> in0, in1;
-    in0["serialId"] = QVariant::fromValue<quint64>(100);
-    in1["serialId"] = QVariant::fromValue<quint64>(101);
-    writeStream << QList<QMap<QString, QVariant>>{in0, in1};
+        QMap<QString, QVariant> in0, in1;
+        in0["serialId"] = QVariant::fromValue<quint64>(100);
+        in1["serialId"] = QVariant::fromValue<quint64>(101);
+        writeStream << QList<QMap<QString, QVariant>>{in0, in1};
 
-    QMap<QString, QVariant> out0, out1;
-    out0["serialId"] = QVariant::fromValue<quint64>(200);
-    out1["serialId"] = QVariant::fromValue<quint64>(201);
-    writeStream << QList<QMap<QString, QVariant>>{out0, out1};
+        QMap<QString, QVariant> out0, out1;
+        out0["serialId"] = QVariant::fromValue<quint64>(200);
+        out1["serialId"] = QVariant::fromValue<quint64>(201);
+        writeStream << QList<QMap<QString, QVariant>>{out0, out1};
 
-    writeStream << QList<QMap<QString, QVariant>>{}; // appearances: none (IC has no appearance slots)
+        writeStream << QList<QMap<QString, QVariant>>{}; // appearances: none (IC has no appearance slots)
 
-    QMap<QString, QVariant> icMap;
-    icMap["name"] = QStringLiteral("small.panda");
-    writeStream << icMap;
+        QMap<QString, QVariant> icMap;
+        icMap["name"] = QStringLiteral("small.panda");
+        writeStream << icMap;
+    }
 
     QHash<quint64, Port *> portMap;
-    SerializationContext context = {portMap, FormatRev::current, SerializationPurpose::PortableFile, subDir.path()};
+    SerializationContext context = {portMap, oldFormat ? Versions::V_2_4 : FormatRev::current,
+                                    SerializationPurpose::PortableFile, subDir.path()};
 
     QDataStream readStream(data);
     ic->load(readStream, context);
@@ -539,6 +564,89 @@ void TestICUnit::testReloadWithFewerPortsEvictsStalePortMapKeys()
     QVERIFY(!portMap.contains(101));
     QVERIFY(portMap.contains(200));
     QVERIFY(!portMap.contains(201));
+}
+
+void TestICUnit::testLoadGrowsLinearlyInICs()
+{
+    // IC::load() takes its ports' keys from the load's own record, not from the port map of every port loaded so far,
+    // so a circuit's n ICs among m ports cost n plus m, not n times m. An embedded IC reloaded from its unchanged blob
+    // skips its sub-circuit, leaving IC::load()'s own work, timed against port maps of 250 and 64,000 other ports:
+    // about 1 for a linear load, over 100 for a quadratic one. A ratio of the thread's CPU time
+    // (TestUtils::ThreadCpuTimer), each the best of nine runs of twenty reloads, the two maps' reloads timed in turn
+    // within each run, so that a load which comes and goes falls on both.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+
+    WorkSpace innerWorkspace;
+    CircuitBuilder innerBuilder(innerWorkspace.scene());
+    InputSwitch innerSw;
+    Led innerLed;
+    innerBuilder.add(&innerSw, &innerLed);
+    innerBuilder.connect(&innerSw, 0, &innerLed, 0);
+    const QString innerPath = dir.filePath("linear_inner.panda");
+    QCOMPARE(innerWorkspace.save(innerPath), WorkSpace::SaveOutcome::Saved);
+    QFile innerFile(innerPath);
+    QVERIFY(innerFile.open(QIODevice::ReadOnly));
+    QMap<QString, QByteArray> blobRegistry{{"linear_inner", innerFile.readAll()}};
+
+    // The IC's element: no properties, one input and one output, no appearances, then its blob's name
+    using Fields = QMap<QString, QVariant>;
+    QByteArray data;
+    QDataStream writeStream(&data, QIODevice::WriteOnly);
+    writeStream << Fields();
+    writeStream << QList<Fields>{{{"serialId", QVariant::fromValue<quint64>(1)}}};
+    writeStream << QList<Fields>{{{"serialId", QVariant::fromValue<quint64>(2)}}};
+    writeStream << QList<Fields>();
+    writeStream << Fields{{"name", "linear_inner"}};
+
+    IC ic;
+    // Loads the IC as often as asked into a map; false if a load failed or lost the IC's keys
+    const auto load = [&](QHash<quint64, Port *> &portMap, const int times) {
+        const qsizetype others = portMap.size() - (portMap.contains(1) ? 2 : 0);
+        SerializationContext context = {.portMap = portMap, .version = FormatRev::current,
+                                        .purpose = SerializationPurpose::PortableFile, .contextDir = dir.path()};
+        context.blobRegistry = &blobRegistry;
+        bool read = true;
+        for (int i = 0; i < times; ++i) {
+            QDataStream readStream(data);
+            ic.load(readStream, context);
+            read = read && (readStream.status() == QDataStream::Ok);
+        }
+        return read && (ic.inputSize() == 1) && (ic.outputSize() == 1) && (portMap.size() == others + 2)
+               && (portMap.value(1) == ic.inputPort(0)) && (portMap.value(2) == ic.outputPort(0));
+    };
+
+    // Maps of n other ports, one port under n keys: the load looks at none of them
+    InputPort other;
+    const auto mapOfOthers = [&other](const int n) {
+        QHash<quint64, Port *> portMap;
+        for (int i = 0; i < n; ++i) {
+            portMap.insert(static_cast<quint64>(1000 + i), &other);
+        }
+        return portMap;
+    };
+    QHash<quint64, Port *> fewPorts = mapOfOthers(250);
+    QHash<quint64, Port *> manyPorts = mapOfOthers(64000);
+    QVERIFY(load(fewPorts, 1)); // the first load builds the sub-circuit
+    QVERIFY(load(manyPorts, 1));
+
+    qint64 few = std::numeric_limits<qint64>::max();
+    qint64 many = std::numeric_limits<qint64>::max();
+    TestUtils::ThreadCpuTimer timer;
+    for (int run = 0; run < 9; ++run) {
+        timer.start();
+        const bool fewLoaded = load(fewPorts, 20);
+        few = std::min(few, timer.elapsed());
+        timer.start();
+        const bool manyLoaded = load(manyPorts, 20);
+        many = std::min(many, timer.elapsed());
+        QVERIFY(fewLoaded && manyLoaded);
+    }
+    QVERIFY(few > 0);
+    const double growth = static_cast<double>(many) / static_cast<double>(few);
+    qInfo() << "growth" << growth;
+    QVERIFY2(growth < 10.0,
+             qPrintable(QString("reloading an IC took %1 times as long among 256 times the ports").arg(growth)));
 }
 
 void TestICUnit::testHoverOverPortRequestsPreviewHide()

@@ -103,25 +103,23 @@ void IC::load(QDataStream &stream, SerializationContext &context)
     // registered.  Loading the sub-circuit below destroys and recreates all
     // ports, so we must re-register the new ports under the original keys
     // to keep the outer portMap valid for connection deserialization.
-    // Old format uses ptr values as keys; new format uses serialIds — we
-    // build a reverse map to find each port's key in O(1) instead of scanning.
-    QHash<Port *, quint64> reversePortMap;
-    reversePortMap.reserve(context.portMap.size());
-    for (auto it = context.portMap.constBegin(); it != context.portMap.constEnd(); ++it) {
-        reversePortMap[it.value()] = it.key();
-    }
-
-    QVector<quint64> savedInputKeys, savedOutputKeys;
-    for (auto *port : inputs()) {
-        if (auto it = reversePortMap.constFind(port); it != reversePortMap.constEnd()) {
-            savedInputKeys.append(it.value());
+    // Old format uses ptr values as keys; new format uses serialIds.  The
+    // keys come from the ones GraphicElement::load() just registered, never
+    // from a search of the whole map: it holds every port loaded so far, so a
+    // search per IC would make a load quadratic in the circuit's ICs.  A key
+    // counts while it still names its port (a later port of the same element
+    // listed under the same key takes it over).
+    const auto keysStillNaming = [&context](const QList<quint64> &keys, const auto &ports) {
+        QVector<quint64> kept;
+        for (int i = 0; i < std::min(keys.size(), ports.size()); ++i) {
+            if (context.portMap.value(keys.at(i)) == ports.at(i)) {
+                kept.append(keys.at(i));
+            }
         }
-    }
-    for (auto *port : outputs()) {
-        if (auto it = reversePortMap.constFind(port); it != reversePortMap.constEnd()) {
-            savedOutputKeys.append(it.value());
-        }
-    }
+        return kept;
+    };
+    const QVector<quint64> savedInputKeys = keysStillNaming(context.loadedInputKeys, inputs());
+    const QVector<quint64> savedOutputKeys = keysStillNaming(context.loadedOutputKeys, outputs());
 
     // Old format (V_1_2 to V_4_1): IC file path was written as a plain QString
     if ((VersionInfo::hasLabels(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {

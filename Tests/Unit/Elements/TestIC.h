@@ -45,7 +45,9 @@ private slots:
     void testLeaveEventSchedulesHide();
 
     // IC::load()'s stale-portMap-key eviction (fuzz-hardening: reload shrinks port count)
+    void testReloadWithFewerPortsEvictsStalePortMapKeys_data();
     void testReloadWithFewerPortsEvictsStalePortMapKeys();
+    void testLoadGrowsLinearlyInICs();
 
     // hoverEnterEvent()/hoverMoveEvent()'s "cursor over a port" branch
     void testHoverOverPortRequestsPreviewHide();
