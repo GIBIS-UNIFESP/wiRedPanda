@@ -151,6 +151,20 @@ void migrateByLoading(const QString &path)
     ic.loadFile(path, QFileInfo(path).absolutePath());
 }
 
+// Saves a circuit of one IC on each of \a files, which are in the directory of \a path.
+void saveICsOnFiles(const QString &path, const QStringList &files)
+{
+    const QString directory = QFileInfo(path).absolutePath();
+    WorkSpace workspace;
+    workspace.scene()->setContextDir(directory);
+    for (const QString &file : files) {
+        auto *ic = new IC;
+        ic->loadFile(file, directory);
+        workspace.scene()->addItem(ic);
+    }
+    QCOMPARE(workspace.save(path), WorkSpace::SaveOutcome::Saved);
+}
+
 // Gives \a path a modification time two seconds after \a earlier. Qt's Windows watcher compares a file's owner, group,
 // permissions and modification time, never its size, so a rewrite within one tick of the first write is no change there.
 void setTimeAfter(const QString &path, const QDateTime &earlier)
@@ -670,6 +684,87 @@ void TestICRegistry::testMigratingAFileWithoutMetadataKeepsItsWaveform()
     const auto preamble = preambleOf(path);
     QCOMPARE(preamble.version, FormatRev::current);
     QCOMPARE(preamble.metadata.value("dolphinFileName").toString(), QString("wave.dolphin"));
+}
+
+void TestICRegistry::testEmbeddingAFileEmbedsWhatEachOfItsFilesNeeds()
+{
+    // Two files that both use mid.panda, which uses leaf.panda: embedded, neither needs a file any more
+    QTemporaryDir dir;
+    const auto path = [&dir](const char *name) { return dir.filePath(name); };
+    saveSwitchesToLeds(path("leaf.panda"), 1);
+    saveICsOnFiles(path("mid.panda"), {path("leaf.panda")});
+    saveICsOnFiles(path("first.panda"), {path("mid.panda")});
+    saveICsOnFiles(path("second.panda"), {path("mid.panda")});
+    saveICsOnFiles(path("top.panda"), {path("first.panda"), path("second.panda")});
+
+    WorkSpace host;
+    host.scene()->setContextDir(dir.path());
+    QVERIFY(host.scene()->icRegistry()->createEmbeddedIC("top", fileBytes(path("top.panda")), dir.path()));
+    const QString project = path("project.panda");
+    QCOMPARE(host.save(project), WorkSpace::SaveOutcome::Saved);
+
+    // The project alone, in another directory
+    QTemporaryDir elsewhere;
+    QVERIFY(QFile::copy(project, elsewhere.filePath("project.panda")));
+    WorkSpace moved;
+    moved.load(elsewhere.filePath("project.panda"));
+    QCOMPARE(inputsOfICs(moved.scene()), QString("embedded 0, on files "));
+}
+
+void TestICRegistry::testEmbeddingAFileThatEmbedsAnICOfItsName()
+{
+    // leaf.panda, of three inputs, itself embeds a "leaf" of one
+    QTemporaryDir dir;
+    const QString inner = dir.filePath("inner.panda");
+    const QString leaf = dir.filePath("leaf.panda");
+    saveSwitchesToLeds(inner, 1);
+    WorkSpace outer;
+    outer.scene()->setContextDir(dir.path());
+    QVERIFY(outer.scene()->icRegistry()->createEmbeddedIC("leaf", fileBytes(inner), dir.path()));
+    for (int i = 0; i < 3; ++i) {
+        outer.scene()->addItem(new InputSwitch);
+    }
+    QCOMPARE(outer.save(leaf), WorkSpace::SaveOutcome::Saved);
+
+    WorkSpace host;
+    host.scene()->setContextDir(dir.path());
+    const auto *ic = host.scene()->icRegistry()->createEmbeddedIC("leaf", fileBytes(leaf), dir.path());
+    QVERIFY(ic);
+    QCOMPARE(ic->inputSize(), 3);
+}
+
+void TestICRegistry::testEmbeddingEmbedsWhatAnEmbeddedICNeeds()
+{
+    // The parent embeds "nested", which still lists a file
+    QTemporaryDir dir;
+    writeChainedPandaFile(dir.filePath("dep.panda"), {});
+    QMap<QString, QVariant> metadata;
+    Serialization::serializeBlobRegistry({{"nested", buildBlobBytes({{"fileBackedICs", QStringList("dep.panda")}})}}, metadata);
+
+    WorkSpace workspace;
+    workspace.scene()->setContextDir(dir.path());
+    ICRegistry *registry = workspace.scene()->icRegistry();
+    registry->registerBlob("parent", buildBlobBytes(metadata));
+
+    const auto embeddedIn = [](QByteArray blob) {
+        QDataStream stream(&blob, QIODevice::ReadOnly);
+        const auto preamble = Serialization::readPreamble(stream);
+        return Serialization::deserializeBlobRegistry(preamble.metadata, preamble.version);
+    };
+    const auto nested = embeddedIn(registry->blob("parent")).value("nested");
+    QCOMPARE(embeddedIn(nested).keys(), QStringList("dep"));
+}
+
+void TestICRegistry::testEmbeddingFilesThatUseEachOtherEnds()
+{
+    QTemporaryDir dir;
+    writeChainedPandaFile(dir.filePath("one.panda"), "two.panda");
+    writeChainedPandaFile(dir.filePath("two.panda"), "one.panda");
+    WorkSpace workspace;
+    workspace.scene()->setContextDir(dir.path());
+    ICRegistry *registry = workspace.scene()->icRegistry();
+    registry->registerBlob("one", fileBytes(dir.filePath("one.panda")));
+    QVERIFY(registry->hasBlob("one"));
 }
 
 void TestICRegistry::testExtractToFileThrowsWhenFileCannotBeOpened()

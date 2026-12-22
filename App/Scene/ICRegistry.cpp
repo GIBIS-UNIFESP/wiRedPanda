@@ -210,11 +210,8 @@ QByteArray ICRegistry::selfContainedBlob(const QString &name, const QByteArray &
 
 QByteArray ICRegistry::selfContainedBlob(const QString &name, const QByteArray &data, const QString &contextDir)
 {
-    QSet<QString> visited;
-    QMap<QString, QByteArray> workingBlobs;
-    workingBlobs[name] = data;
-    makeBlobSelfContained(name, visited, workingBlobs, contextDir);
-    return workingBlobs[name];
+    DependencyWalk walk{.contextDir = contextDir, .openFiles = {}, .files = {}};
+    return makeBlobSelfContained(name, data, walk);
 }
 
 void ICRegistry::removeBlob(const QString &name)
@@ -434,26 +431,19 @@ void ICRegistry::reloadTargetsAtomically(const QList<GraphicElement *> &targets,
     }
 }
 
-void ICRegistry::makeBlobSelfContained(const QString &name, QSet<QString> &visited,
-                                       QMap<QString, QByteArray> &blobs, const QString &contextDir, int depth)
+QByteArray ICRegistry::makeBlobSelfContained(const QString &name, const QByteArray &data, DependencyWalk &walk, int depth)
 {
     if (depth >= kMaxBlobNestingDepth) {
         throw PANDACEPTION("Embedded IC dependency chain exceeds the maximum nesting depth (%1) while resolving '%2'",
                            QString::number(kMaxBlobNestingDepth), name);
     }
 
-    if (visited.contains(name)) {
-        qCWarning(zero) << "Circular blob reference detected:" << name << "— skipping.";
-        return;
-    }
-    visited.insert(name);
-
-    QByteArray blobData(blobs[name]);
+    QByteArray blobData(data);
     QDataStream readStream(&blobData, QIODevice::ReadOnly);
     const auto preamble = Serialization::readPreamble(readStream);
 
     if (!VersionInfo::hasMetadata(preamble.version)) {
-        return;
+        return data;
     }
 
     auto metadata = preamble.metadata;
@@ -462,42 +452,54 @@ void ICRegistry::makeBlobSelfContained(const QString &name, QSet<QString> &visit
 
     // Recurse into already-embedded blobs to ensure they are self-contained
     for (auto it = embeddedICs.begin(); it != embeddedICs.end(); ++it) {
-        const QString &depName = it.key();
-        blobs[depName] = it.value();
-        makeBlobSelfContained(depName, visited, blobs, contextDir, depth + 1);
-        it.value() = blobs[depName];
+        const QByteArray contained = makeBlobSelfContained(it.key(), it.value(), walk, depth + 1);
+        if (contained != it.value()) {
+            it.value() = contained;
+            modified = true;
+        }
     }
 
     // Resolve file-backed IC dependencies from disk and embed them
     if (metadata.contains("fileBackedICs")) {
-        const QStringList files = Serialization::fileBackedICs(metadata);
+        QStringList files = Serialization::fileBackedICs(metadata);
+        files.removeDuplicates();
 
-        for (const QString &fileName : files) {
+        for (const QString &fileName : std::as_const(files)) {
+            const QFileInfo fi(QDir(walk.contextDir), fileName);
+            const QString path = fi.absoluteFilePath();
+
+            if (!walk.files.contains(path)) {
+                if (walk.openFiles.contains(path)) {
+                    qCWarning(zero) << "Circular IC reference detected:" << path << "— skipping.";
+                    continue;
+                }
+                if (!fi.exists()) {
+                    qCWarning(zero) << "makeBlobSelfContained: dependency" << fileName << "not found for blob" << name << "— skipping.";
+                    continue;
+                }
+
+                QFile file(path);
+                if (!file.open(QIODevice::ReadOnly)) {
+                    qCWarning(zero) << "makeBlobSelfContained: cannot open dependency" << path << "for blob" << name << "— blob will be incomplete.";
+                    continue;
+                }
+                const QByteArray fileBytes = file.readAll();
+                file.close();
+
+                // Recursively make the dep self-contained before embedding
+                walk.openFiles.insert(path);
+                walk.files.insert(path, makeBlobSelfContained(fi.baseName(), fileBytes, walk, depth + 1));
+                walk.openFiles.remove(path);
+            }
+
             // The file is embedded under its base name, or, when another circuit has that name, under its own whole
             // name, which is how its ICs name it: a load looks for the whole name first (IC::load()).
-            const QString baseName = QFileInfo(fileName).baseName();
-            const bool nameTaken = embeddedICs.contains(baseName);
-            const QString depName = nameTaken ? fileName : baseName;
-
-            QFileInfo fi(QDir(contextDir), fileName);
-            if (!fi.exists()) {
-                qCWarning(zero) << "makeBlobSelfContained: dependency" << fileName << "not found for blob" << name << "— skipping.";
-                continue;
-            }
-
-            QFile file(fi.absoluteFilePath());
-            if (!file.open(QIODevice::ReadOnly)) {
-                qCWarning(zero) << "makeBlobSelfContained: cannot open dependency" << fi.absoluteFilePath() << "for blob" << name << "— blob will be incomplete.";
-                continue;
-            }
-            QByteArray fileBytes = file.readAll();
-            file.close();
-
-            // Recursively make the dep self-contained before embedding
-            blobs[depName] = fileBytes;
-            makeBlobSelfContained(depName, visited, blobs, contextDir, depth + 1);
-            if (!nameTaken || (embeddedICs[baseName] != blobs[depName])) {
-                embeddedICs[depName] = blobs[depName];
+            const QByteArray &contained = walk.files[path];
+            const QString baseName = fi.baseName();
+            if (!embeddedICs.contains(baseName)) {
+                embeddedICs[baseName] = contained;
+            } else if (embeddedICs[baseName] != contained) {
+                embeddedICs[fileName] = contained;
             }
         }
 
@@ -506,7 +508,7 @@ void ICRegistry::makeBlobSelfContained(const QString &name, QSet<QString> &visit
     }
 
     if (!modified) {
-        return;
+        return data;
     }
 
     // Re-serialize the blob with updated metadata, preserving the elements/connections
@@ -533,7 +535,7 @@ void ICRegistry::makeBlobSelfContained(const QString &name, QSet<QString> &visit
     Serialization::writePandaHeader(writeStream);
     Serialization::writePayload(writeStream, payload);
 
-    blobs[name] = newBlob;
+    return newBlob;
 }
 
 void ICRegistry::renameBlobReference(QByteArray &blobData, const QString &oldName, const QString &newName)

@@ -10,6 +10,7 @@
 #include <functional>
 
 #include <QFileSystemWatcher>
+#include <QHash>
 #include <QMap>
 #include <QObject>
 #include <QSet>
@@ -128,18 +129,24 @@ private slots:
 
 private:
     /// Maximum recursion depth for makeBlobSelfContained()'s dependency walk. Cycle detection via
-    /// its \c visited set alone doesn't bound a long, non-cyclic chain of distinct legitimate
+    /// DependencyWalk::openFiles alone doesn't bound a long, non-cyclic chain of distinct legitimate
     /// files (A embeds B embeds C embeds ..., no repeats) — mirrors ICLoader's
     /// kMaxICNestingDepth, which exists for the identical failure mode on the file-load path.
     static constexpr int kMaxBlobNestingDepth = 16;
 
-    /// Recursively inlines all IC dependencies of blob \a name so it has no external file references.
-    /// Uses \a blobs as working storage instead of m_blobs to avoid corrupting state on failure.
-    /// File-backed dependencies are looked for in \a contextDir.
+    /// One walk of makeBlobSelfContained(). Circuits are told apart by file, never by name: circuits nested in one
+    /// another may share a name.
+    struct DependencyWalk {
+        QString contextDir;                ///< Where file-backed dependencies are looked for.
+        QSet<QString> openFiles;           ///< The files the walk is inside of; one met again depends on itself.
+        QHash<QString, QByteArray> files;  ///< Each file read so far, made self-contained: read once however often used.
+    };
+
+    /// Returns blob \a data, named \a name in messages, with every IC it depends on embedded in it, recursively, so it
+    /// has no external file references; \a data itself when there is nothing to embed.
     /// \a depth counts recursion levels from the initial call (0) and throws once it would exceed
     /// kMaxBlobNestingDepth, so a long chain of distinct dependency files can't exhaust the stack.
-    void makeBlobSelfContained(const QString &name, QSet<QString> &visited,
-                               QMap<QString, QByteArray> &blobs, const QString &contextDir, int depth = 0);
+    static QByteArray makeBlobSelfContained(const QString &name, const QByteArray &data, DependencyWalk &walk, int depth = 0);
 
     /// Renames a nested blob reference from \a oldName to \a newName inside \a blobData's metadata.
     static void renameBlobReference(QByteArray &blobData, const QString &oldName, const QString &newName);

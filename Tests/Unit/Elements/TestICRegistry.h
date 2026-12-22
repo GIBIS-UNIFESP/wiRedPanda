@@ -44,6 +44,11 @@ private slots:
     void testMigratingAFileKeepsItsFilesAndItsWaveform();
     void testMigratingAFileWithoutMetadataKeepsItsWaveform();
 
+    void testEmbeddingAFileEmbedsWhatEachOfItsFilesNeeds();
+    void testEmbeddingAFileThatEmbedsAnICOfItsName();
+    void testEmbeddingEmbedsWhatAnEmbeddedICNeeds();
+    void testEmbeddingFilesThatUseEachOtherEnds();
+
     void testExtractToFileThrowsWhenFileCannotBeOpened();
     void testExtractToFileThrowsWhenCommitFails();
 
