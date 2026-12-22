@@ -12,12 +12,14 @@ Tests for basic MCP protocol functionality
 """
 
 import asyncio
+import contextlib
 import json
+import sys
 from collections.abc import Awaitable, Callable
 
 from beartype import beartype
 
-from mcp_client.mcp_infrastructure import read_line
+from mcp_client.mcp_infrastructure import MCPInfrastructure, read_line
 
 # Import models - needed for test_invalid_json_handling
 from mcp_client.mcp_models import MCPResponse
@@ -38,6 +40,7 @@ class BasicProtocolTests(MCPTestBase):
             self.test_error_handling,
             self.test_invalid_json_handling,
             self.test_response_longer_than_the_stream_limit,
+            self.test_stderr_line_longer_than_the_stream_limit,
         ]
 
     # ==================== TEST METHODS ====================
@@ -226,3 +229,51 @@ class BasicProtocolTests(MCPTestBase):
 
         self.infrastructure.output.success("✅ Long response read whole, the next command in step")
         return await self.cleanup_circuit("Long response")
+
+    @beartype
+    async def test_stderr_line_longer_than_the_stream_limit(self) -> bool:
+        """The stderr drain reads past a line longer than asyncio's 64 KiB limit, so the server never blocks on it"""
+        print("\n=== Stderr Line Longer Than The Stream Limit Test ===")
+
+        # The child writes a line past the limit, then far more than the pipe and the reader's buffer hold: it reaches
+        # its answer on stdout only if the drain is still reading
+        child_source = (
+            "import sys\n"
+            "sys.stderr.write('x' * 100000 + '\\n')\n"
+            "sys.stderr.write(('y' * 99 + '\\n') * 20000)\n"
+            "sys.stderr.flush()\n"
+            "print('ANSWER', flush=True)\n"
+        )
+        child = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-c",
+            child_source,
+            stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        drain_owner = MCPInfrastructure(enable_validation=False)
+        drain_owner.process = child
+        # The test drives the drain the client starts, so it calls that method itself
+        drain = asyncio.create_task(drain_owner._drain_stderr())  # pylint: disable=protected-access
+        answer = b""
+        try:
+            if child.stdout is not None:
+                answer = await asyncio.wait_for(read_line(child.stdout), timeout=10.0)
+        except asyncio.TimeoutError:
+            pass
+        finally:
+            if child.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    child.kill()
+            drain.cancel()
+            await asyncio.wait([drain])
+            # Reads what a stopped drain left: wait() alone never returns while the reader holds the pipe paused
+            await child.communicate()
+
+        if answer.strip() != b"ANSWER":
+            self.report_failure("Stderr drain: the child blocked on stderr after a line longer than the stream limit")
+            return False
+
+        self.infrastructure.output.success("✅ Stderr drain read past a line longer than the stream limit")
+        return True
