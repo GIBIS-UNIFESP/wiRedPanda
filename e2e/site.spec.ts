@@ -127,8 +127,8 @@ test.describe('controls', () => {
     const page = await context.newPage();
     await page.goto('about/');
     await page.evaluate(() => (document.title = 'left'));
-    await page.getByRole('link', { name: 'Try out' }).first().click();
-    await page.waitForURL(/wasm/, { waitUntil: 'commit' });
+    // Not the web app, whose page reloads itself and can do so while Back is pressed
+    await page.goto('latest-release.json');
     await page.goBack({ waitUntil: 'commit' });
     // Only Chromium keeps the page in memory here, which is what used to break the controls
     if (browserName === 'chromium') await expect(page).toHaveTitle('left');
