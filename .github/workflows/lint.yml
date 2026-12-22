@@ -158,7 +158,7 @@ jobs:
     # workflow files, not what this gate is for - it's scoped to schema/expression
     # validity (e.g. the secrets-in-if: class of bug this gate was added to catch).
     - name: actionlint
-      uses: reviewdog/action-actionlint@baca625080939c679f32b67cc19d618524b0adc2 # v1.85.2
+      uses: reviewdog/action-actionlint@d45c560fb3782db3d1dfa463ee1922f9ece3efa5 # v1.85.3
       with:
         fail_level: error
         reporter: local
