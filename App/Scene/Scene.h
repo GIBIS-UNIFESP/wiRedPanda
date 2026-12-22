@@ -81,9 +81,9 @@ public:
     /// see resizeScene()'s isDraggingElement() branch.
     [[nodiscard]] QRectF cachedItemsBoundingRect() const;
 
-    /// Returns the area that the elements and wires cover, with their labels. Unlike
-    /// itemsBoundingRect(), it leaves out the rubber-band selection rectangle, which sits at
-    /// the origin however far away the circuit is.
+    /// The bounds of the circuit: its elements' and wires', with their children (labels, ports). The scene's
+    /// interface items are not circuit: the rubber band, which keeps its last rectangle while hidden, and the port
+    /// hover labels. Empty when the circuit is.
     [[nodiscard]] QRectF circuitBoundingRect() const;
 
     // --- Adaptive wire antialiasing ---
