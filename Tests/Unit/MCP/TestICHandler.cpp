@@ -272,6 +272,21 @@ void TestICHandler::testHandleInstantiateIcRejectsEmptyName()
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::InvalidParams);
 }
 
+void TestICHandler::testHandleInstantiateIcRejectsANonNumericPosition()
+{
+    MainWindow window;
+    ICHandler handler(&window, nullptr);
+
+    // A string would read as 0, the origin, so either coordinate is refused by name before anything else is checked
+    for (const QString &coordinate : QStringList{"x", "y"}) {
+        QJsonObject params{{"ic_name", "leaf"}, {"x", 0}, {"y", 0}};
+        params[coordinate] = "far";
+        const QJsonObject error = handler.handleCommand("instantiate_ic", params, 1)["error"].toObject();
+        QCOMPARE(error["code"].toInt(), JsonRpcError::InvalidParams);
+        QVERIFY2(error["message"].toString().contains('\'' + coordinate + '\''), qPrintable(error["message"].toString()));
+    }
+}
+
 void TestICHandler::testHandleInstantiateIcRejectsAbsolutePathWithDotDot()
 {
     MainWindow window;

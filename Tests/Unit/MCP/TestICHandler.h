@@ -30,6 +30,7 @@ private slots:
     void testHandleInstantiateIcRejectsMissingParams();
     void testHandleInstantiateIcRejectsNoScene();
     void testHandleInstantiateIcRejectsEmptyName();
+    void testHandleInstantiateIcRejectsANonNumericPosition();
     void testHandleInstantiateIcRejectsAbsolutePathWithDotDot();
     void testHandleInstantiateIcRejectsRelativeNameWithPathSeparator();
     void testHandleInstantiateIcRejectsMissingFile();
