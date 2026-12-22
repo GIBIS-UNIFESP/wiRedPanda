@@ -688,6 +688,42 @@ void TestBewavedDolphinGui::testSaveToTxtOutput()
     QVERIFY(lines[2].startsWith("0001"));
 }
 
+void TestBewavedDolphinGui::testSaveToTxtSplitsAfterTheLastInputPort()
+{
+    // One input element with two ports: the blank line between inputs and outputs follows the input rows, one per
+    // port, not the count of input elements.
+    WorkSpace ws;
+    auto *rotary = new InputRotary();
+    auto *led = new Led();
+    ws.scene()->addItem(rotary);
+    ws.scene()->addItem(led);
+    rotary->setLabel("ROT");
+    led->setLabel("OUT");
+    QCOMPARE(rotary->outputSize(), 2);
+    CircuitBuilder builder(ws.scene());
+    builder.connect(rotary, 1, led, 0);
+
+    std::unique_ptr<BewavedDolphin> dolphin(createDolphin(&ws));
+    const auto *model = dolphin->model();
+    QCOMPARE(model->rowCount(), 3);
+
+    QString output;
+    QTextStream stream(&output);
+    dolphin->saveToTxt(stream);
+    stream.flush();
+
+    const QStringList lines = output.split('\n');
+    QCOMPARE(lines.size(), 5); // two input rows, the blank line, one output row, the final newline
+    const auto endOf = [model](const int row) {
+        return QStringLiteral(" : \"%1\"").arg(model->headerData(row, Qt::Vertical).toString());
+    };
+    QVERIFY2(lines.at(0).endsWith(endOf(0)), qPrintable(output));
+    QVERIFY2(lines.at(1).endsWith(endOf(1)), qPrintable(output));
+    QVERIFY2(lines.at(2).isEmpty(), qPrintable(output));
+    QVERIFY2(lines.at(3).endsWith(endOf(2)), qPrintable(output));
+    QVERIFY2(lines.at(4).isEmpty(), qPrintable(output));
+}
+
 // ===========================================================================
 // Missing coverage
 // ===========================================================================
