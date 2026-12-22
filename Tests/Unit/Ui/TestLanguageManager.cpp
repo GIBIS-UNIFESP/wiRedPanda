@@ -5,9 +5,11 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QLibraryInfo>
+#include <QRegularExpression>
 #include <QSet>
 #include <QSignalSpy>
 #include <QTranslator>
@@ -201,4 +203,35 @@ void TestLanguageManager::testTranslatableStringsMatchGolden()
     const QString golden = QString(QUOTE(CURRENTDIR)) + "/Integration/TranslatableStrings/strings.txt";
     const QString mismatch = TestUtils::compareWithGolden(golden, lines.join('\n') + '\n');
     QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
+}
+
+void TestLanguageManager::testContextMacroMessagesAreMarkedForTranslation()
+{
+    // lupdate does not read PANDACEPTION_WITH_CONTEXT(), so a message it throws reaches the catalogs only when its site
+    // marks it with QT_TRANSLATE_NOOP(), in the context the macro translates it in.
+    static const QRegularExpression thrown(R"(throw\s+PANDACEPTION_WITH_CONTEXT\()");
+    static const QRegularExpression marked(
+        R"re(throw\s+PANDACEPTION_WITH_CONTEXT\(\s*"(\w+)",\s*QT_TRANSLATE_NOOP\(\s*"\1",)re");
+
+    int sites = 0;
+    QStringList unmarked;
+    for (const QString &folder : QStringList{"App", "MCP/Server"}) {
+        QDirIterator it(QString(QUOTE(CURRENTDIR)) + "/../" + folder, {"*.cpp", "*.h"}, QDir::Files,
+                        QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            QFile file(it.next());
+            QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(file.fileName()));
+            const QString source = QString::fromUtf8(file.readAll());
+            for (auto match = thrown.globalMatch(source); match.hasNext();) {
+                const auto start = match.next().capturedStart();
+                ++sites;
+                if (!marked.match(source, start, QRegularExpression::NormalMatch,
+                                  QRegularExpression::AnchorAtOffsetMatchOption).hasMatch()) {
+                    unmarked << QString("%1:%2").arg(it.fileName()).arg(source.left(start).count('\n') + 1);
+                }
+            }
+        }
+    }
+    QVERIFY2(sites > 0, "no site found: the scan reads the wrong place");
+    QVERIFY2(unmarked.isEmpty(), qPrintable("Not marked with QT_TRANSLATE_NOOP(): " + unmarked.join(", ")));
 }

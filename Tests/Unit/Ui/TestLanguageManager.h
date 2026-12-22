@@ -26,4 +26,5 @@ private slots:
     void testFlagIconReturnsMappedIconForKnownLanguage();
     void testFlagIconFallsBackToDefaultForUnknownLanguage();
     void testTranslatableStringsMatchGolden();
+    void testContextMacroMessagesAreMarkedForTranslation();
 };

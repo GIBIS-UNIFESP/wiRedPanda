@@ -29,8 +29,8 @@ class ConnectionSerializer
 {
     // tr context for the load-error PANDACEPTION throws. lupdate extracts the plain
     // PANDACEPTION(...) calls below under the "ConnectionSerializer" context (the
-    // tr+=PANDACEPTION alias resolves via this class scope); PANDACEPTION_WITH_CONTEXT is NOT
-    // extracted.
+    // tr+=PANDACEPTION alias resolves via this class scope); PANDACEPTION_WITH_CONTEXT needs its
+    // message marked at each site (see Common.h).
     Q_DECLARE_TR_FUNCTIONS(ConnectionSerializer)
 
 public:
