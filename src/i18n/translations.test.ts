@@ -1,13 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import en from './en';
+import en from './texts/en.json';
 import { getAllLocales, useTranslations, type TranslationKey } from './index';
 
 const keys = Object.keys(en) as TranslationKey[];
 const others = getAllLocales().filter((locale) => locale !== 'en');
 const markers = (text: string) => (text.match(/\{\w+\}|[[\]]/g) ?? []).sort();
 
+const files = import.meta.glob<Record<string, string>>('./texts/*.json', {
+  eager: true,
+  import: 'default',
+});
+
+it('there is one file for each language', () => {
+  const names = Object.keys(files).map((path) => path.replace(/^.*\/|\.json$/g, ''));
+  expect(names.sort()).toEqual(getAllLocales().sort());
+});
+
 describe.each(others)('texts in %s', (locale) => {
   const t = useTranslations(locale);
+
+  it('have the same keys as the English ones, and none is empty', () => {
+    const texts = files[`./texts/${locale}.json`] ?? {};
+    expect(Object.keys(texts).sort()).toEqual([...keys].sort());
+    expect(Object.entries(texts).filter(([, text]) => !text.trim())).toEqual([]);
+  });
 
   it('have the same placeholders and link marks as the English ones', () => {
     for (const key of keys) expect(markers(t(key)), key).toEqual(markers(en[key]));
