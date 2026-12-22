@@ -104,4 +104,8 @@ private slots:
     void testFindItemsThrowsWhenItemMissing();
     void testLoadItemsThrowsOnCountMismatch();
     void testElementsCommandElementsThrowsWhenItemMissing();
+
+    // CommandUtils::loadList() deduplicates a command's items in time linear in them, keeping their order.
+    void testLoadListKeepsFirstSeenOrder();
+    void testLoadListGrowsLinearly();
 };

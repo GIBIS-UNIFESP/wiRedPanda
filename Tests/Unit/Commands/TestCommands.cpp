@@ -3,6 +3,8 @@
 
 #include "Tests/Unit/Commands/TestCommands.h"
 
+#include <algorithm>
+#include <limits>
 #include <utility>
 
 #include <QDir>
@@ -2040,4 +2042,133 @@ void TestCommands::testUndoOfADeleteWithAPictureThatIsGoneShowsTheDefault()
     QCOMPARE(restored->externalFiles(), QStringList{png});
     const InputSwitch fresh;
     QCOMPARE(SnapshotAccess::pixmapIdentity(restored), SnapshotAccess::pixmapIdentity(&fresh));
+}
+
+void TestCommands::testLoadListKeepsFirstSeenOrder()
+{
+    // A chain of four gates: the list holds each item given once, the elements in the order given, then their wires,
+    // inputs before outputs, then the wires given that reach none of them. The far ends that are not listed are the
+    // other ids, one for each wire that reaches one.
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    QList<GraphicElement *> gates;
+    QList<Connection *> wires;
+    for (int i = 0; i < 4; ++i) {
+        gates.append(ElementFactory::buildElement(ElementType::Not));
+        scene->addItem(gates.constLast());
+        if (i > 0) {
+            wires.append(new Connection());
+            wires.constLast()->setStartPort(gates.at(i - 1)->outputPort());
+            wires.constLast()->setEndPort(gates.at(i)->inputPort());
+            scene->addItem(wires.constLast());
+        }
+    }
+
+    const QList<QGraphicsItem *> given{wires.at(2), gates.at(1), wires.at(0), gates.at(0), gates.at(1), wires.at(2)};
+    const QList<QGraphicsItem *> expected{gates.at(1), gates.at(0), wires.at(0), wires.at(1), wires.at(2)};
+    QList<int> ids;
+    QList<int> otherIds;
+    QCOMPARE(CommandUtils::loadList(given, ids, otherIds), expected);
+    QCOMPARE(ids, (QList<int>{gates.at(1)->id(), gates.at(0)->id(), wires.at(0)->id(), wires.at(1)->id(),
+                              wires.at(2)->id()}));
+    QCOMPARE(otherIds, (QList<int>{gates.at(2)->id(), gates.at(2)->id(), gates.at(3)->id()}));
+}
+
+void TestCommands::testLoadListGrowsLinearly()
+{
+    // loadList() is what every add, delete and paste command runs over its items, deduplicating them and checking each
+    // wire's far end against the ids, which must stay linear in the items. Walking thousands of scattered items grows
+    // faster than n by itself, from cache misses, so loadList() is timed against a walk of the same items, ports and
+    // wires that keeps everything: how that ratio grows from 250 elements to 32,000, 0.7 to 1.05 for a linear
+    // loadList() and 8 to 25 for a quadratic one, with up to eight copies of the test running at once. The sizes are far
+    // apart so that a loaded runner's noise stays well under the quadratic growth. Ratios of the thread's CPU time
+    // (TestUtils::ThreadCpuTimer), each the best of nine runs. The far ends' part, storeOtherIds(), is timed by itself
+    // too: a search of the ids is so quick for each one compared that loadList()'s other work would hide its growth.
+    struct Times {
+        qint64 loadList = 0;
+        qint64 storeOtherIds = 0;
+        qint64 walk = 0;
+    };
+    const auto bestTimes = [](const int n) {
+        WorkSpace workspace;
+        auto *scene = workspace.scene();
+        GraphicElement *previous = nullptr;
+        for (int i = 0; i < n; ++i) {
+            auto *notGate = ElementFactory::buildElement(ElementType::Not);
+            scene->addItem(notGate);
+            if (previous) {
+                auto *conn = new Connection();
+                conn->setStartPort(previous->outputPort());
+                conn->setEndPort(notGate->inputPort());
+                scene->addItem(conn);
+            }
+            previous = notGate;
+        }
+        const auto items = scene->items();
+
+        constexpr qint64 unset = std::numeric_limits<qint64>::max();
+        Times best{unset, unset, unset};
+        for (int run = 0; run < 9; ++run) {
+            QList<int> ids;
+            QList<int> otherIds;
+            TestUtils::ThreadCpuTimer timer;
+            timer.start();
+            const auto listed = CommandUtils::loadList(items, ids, otherIds);
+            best.loadList = std::min(best.loadList, timer.elapsed());
+            if (listed.size() != (2 * n) - 1) {
+                return Times{};
+            }
+
+            const auto wires = listed.mid(n);
+            timer.start();
+            CommandUtils::storeOtherIds(wires, ids, otherIds);
+            best.storeOtherIds = std::min(best.storeOtherIds, timer.elapsed());
+            if (!otherIds.isEmpty()) {
+                return Times{};
+            }
+
+            QList<QGraphicsItem *> walked;
+            QList<int> walkedIds;
+            timer.start();
+            for (auto *item : items) {
+                if (auto *elm = qgraphicsitem_cast<GraphicElement *>(item)) {
+                    walked.append(item);
+                    walkedIds.append(elm->id());
+                    for (auto *port : elm->inputs()) {
+                        for (auto *conn : port->connections()) {
+                            walked.append(conn);
+                        }
+                    }
+                    for (auto *port : elm->outputs()) {
+                        for (auto *conn : port->connections()) {
+                            walked.append(conn);
+                        }
+                    }
+                }
+            }
+            best.walk = std::min(best.walk, timer.elapsed());
+            if (walked.isEmpty() || walkedIds.isEmpty()) {
+                return Times{};
+            }
+        }
+        return best;
+    };
+
+    const Times small = bestTimes(250);
+    const Times large = bestTimes(32000);
+    QVERIFY2((small.walk > 0) && (large.walk > 0), "loadList() lost or added items");
+    const auto growthOf = [&small, &large](const qint64 Times::*part, const QString &name) {
+        const double growth = (static_cast<double>(large.*part) / static_cast<double>(large.walk))
+                            / (static_cast<double>(std::max<qint64>(small.*part, 1)) / static_cast<double>(small.walk));
+        // Reported on every run, so a runner's spread can be read from its logs, a pass's as well as a failure's
+        qInfo().noquote() << QString("%1 growth %2: %3 and the walk %4 %7 at 250 elements, %5 and %6 %7 at 32,000")
+                                 .arg(name).arg(growth).arg(small.*part).arg(small.walk).arg(large.*part).arg(large.walk)
+                                 .arg(TestUtils::ThreadCpuTimer::unit());
+        return growth;
+    };
+    const double loadListGrowth = growthOf(&Times::loadList, "loadList()");
+    const double storeOtherIdsGrowth = growthOf(&Times::storeOtherIds, "storeOtherIds()");
+    const QString failure("against a walk of the same items, %1 took %2 times as long at 128 times the elements");
+    QVERIFY2(loadListGrowth < 4.0, qPrintable(failure.arg("loadList()").arg(loadListGrowth)));
+    QVERIFY2(storeOtherIdsGrowth < 4.0, qPrintable(failure.arg("storeOtherIds()").arg(storeOtherIdsGrowth)));
 }
