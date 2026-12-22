@@ -25,7 +25,7 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../../Core/Application.cpp" line="150"/>
+        <location filename="../../Core/Application.cpp" line="174"/>
         <source>Error!</source>
         <translation>Eroare!</translation>
     </message>
@@ -1472,6 +1472,14 @@ Alegeți un alt nume.</translation>
     </message>
 </context>
 <context>
+    <name>FileDialogProvider</name>
+    <message>
+        <location filename="../../UI/FileDialogProvider.cpp" line="42"/>
+        <source>This isn&apos;t available in the web version yet. Please use the desktop version of wiRedPanda.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FlipCommand</name>
     <message>
         <location filename="../../Scene/Commands.cpp" line="907"/>
@@ -1664,7 +1672,7 @@ Salvați acum?</translation>
         <location filename="../../UI/ICController.cpp" line="223"/>
         <location filename="../../UI/ICController.cpp" line="286"/>
         <location filename="../../UI/ICController.cpp" line="386"/>
-        <location filename="../../UI/ICController.cpp" line="428"/>
+        <location filename="../../UI/ICController.cpp" line="446"/>
         <source>Error</source>
         <translation>Eroare</translation>
     </message>
@@ -1690,7 +1698,7 @@ Salvați acum?</translation>
     <message>
         <location filename="../../UI/ICController.cpp" line="252"/>
         <location filename="../../UI/ICController.cpp" line="329"/>
-        <location filename="../../UI/ICController.cpp" line="421"/>
+        <location filename="../../UI/ICController.cpp" line="439"/>
         <source>Panda files</source>
         <translation>Fișiere Panda</translation>
     </message>
@@ -1706,22 +1714,27 @@ Salvați acum?</translation>
         <translation>Nu există IC-uri bazate pe fișiere de încorporat.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="407"/>
+        <location filename="../../UI/ICController.cpp" line="421"/>
         <source>Embedded %1 IC(s). Circuit is now self-contained.</source>
         <translation>%1 IC(-uri) încorporate. Circuitul este acum autonom.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="409"/>
+        <location filename="../../UI/ICController.cpp" line="423"/>
+        <source>Embedded %1 IC(s). The circuit still needs these files: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../UI/ICController.cpp" line="427"/>
         <source>Embedded %1 IC(s); some file-based ICs remain.</source>
         <translation>%1 CI încorporate; unele CI bazate pe fișiere rămân.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="421"/>
+        <location filename="../../UI/ICController.cpp" line="439"/>
         <source>Select IC file to embed</source>
         <translation>Selectați fișierul IC de încorporat</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="428"/>
+        <location filename="../../UI/ICController.cpp" line="446"/>
         <source>Could not read file: %1</source>
         <translation>Fișierul nu a putut fi citit: %1</translation>
     </message>
@@ -2375,7 +2388,7 @@ Salvați acum?</translation>
         <translation>Ecran &amp;complet</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1303"/>
+        <location filename="../../UI/MainWindow.cpp" line="1305"/>
         <location filename="../../UI/MainWindowUI.cpp" line="841"/>
         <source>Mute</source>
         <translation>Mută</translation>
@@ -2401,23 +2414,23 @@ Salvați acum?</translation>
         <translation>Repornește simulația.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="652"/>
+        <location filename="../../UI/MainWindow.cpp" line="654"/>
         <location filename="../../UI/MainWindowUI.cpp" line="852"/>
         <source>Shortcuts and Tips</source>
         <translation>Scurtături și sfaturi</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="856"/>
+        <location filename="../../UI/MainWindow.cpp" line="858"/>
         <source>%1[*] — wiRedPanda %2</source>
         <translation>%1[*] — wiRedPanda %2</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1014"/>
+        <location filename="../../UI/MainWindow.cpp" line="1016"/>
         <source>New Project</source>
         <translation>Proiect nou</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="521"/>
+        <location filename="../../UI/MainWindow.cpp" line="524"/>
         <source>wiRedPanda %1
 
 This version includes automatic migration of older project files.
@@ -2436,62 +2449,62 @@ wiRedPanda %1 va lista automat toate celelalte fișiere .panda aflate în acela�
 Trebuie să salvați proiectele noi înainte de a accesa IC-uri și aspecte sau de a rula simulări beWavedDolphin.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="284"/>
+        <location filename="../../UI/MainWindow.cpp" line="288"/>
         <source>Error</source>
         <translation>Eroare</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="313"/>
+        <location filename="../../UI/MainWindow.cpp" line="317"/>
         <source>Open My Exercises Folder</source>
         <translation>Deschide Folderul Meu de Exerciții</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="314"/>
+        <location filename="../../UI/MainWindow.cpp" line="318"/>
         <source>Could not create or access a folder for custom exercises.</source>
         <translation>Nu s-a putut crea sau accesa un folder pentru exerciții personalizate.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="324"/>
+        <location filename="../../UI/MainWindow.cpp" line="328"/>
         <source>Open My Tours Folder</source>
         <translation>Deschide Folderul Meu de Tururi</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="325"/>
+        <location filename="../../UI/MainWindow.cpp" line="329"/>
         <source>Could not create or access a folder for custom tours.</source>
         <translation>Nu s-a putut crea sau accesa un folder pentru tururi personalizate.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="581"/>
+        <location filename="../../UI/MainWindow.cpp" line="583"/>
         <source>&lt;p&gt;wiRedPanda is software developed by students of the Federal University of São Paulo to help students learn about logic circuits.&lt;/p&gt;&lt;p&gt;Software version: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Creators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda is currently maintained by Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves and Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Please file a report at our GitHub page if you find a bug or want to request a new feature.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Visit our website!&lt;/a&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;wiRedPanda este un software dezvoltat de studenți ai Universității Federale din São Paulo pentru a-i ajuta pe elevi să învețe despre circuitele logice.&lt;/p&gt;&lt;p&gt;Versiune software: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Creatori:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda este întreținut în prezent de prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves și Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Vă rugăm să trimiteți un raport pe pagina noastră de GitHub dacă găsiți o eroare sau doriți să solicitați o funcție nouă.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Vizitați site-ul nostru!&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="605"/>
+        <location filename="../../UI/MainWindow.cpp" line="607"/>
         <source>Redo</source>
         <translation>Refă</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="606"/>
+        <location filename="../../UI/MainWindow.cpp" line="608"/>
         <source>Undo</source>
         <translation>Anulează</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="631"/>
+        <location filename="../../UI/MainWindow.cpp" line="633"/>
         <source>&lt;h1&gt;Keyboard Shortcuts&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Element Property Navigation&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Previous / next primary property &lt;/li&gt;&lt;li&gt; { / } : Previous / next secondary property &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Morph to previous / next element &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;General Tips&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Double-click a wire to create a node &lt;/li&gt;&lt;li&gt; Drag an element from the left panel onto the canvas to add it &lt;/li&gt;&lt;li&gt; Nudge the selection with the arrow keys (hold Shift for larger steps) &lt;/li&gt;&lt;li&gt; Drop a .panda file onto the canvas to open it &lt;/li&gt;&lt;/ul&gt;</source>
         <translation>&lt;h1&gt;Comenzi Rapide de Tastatură&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Navigare Proprietăți Element&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Proprietatea principală anterioară / următoare &lt;/li&gt;&lt;li&gt; { / } : Proprietatea secundară anterioară / următoare &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Transformă în elementul anterior / următor &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;Sfaturi Generale&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Faceți dublu clic pe un fir pentru a crea un nod &lt;/li&gt;&lt;li&gt; Trageți un element din panoul din stânga pe pânză pentru a-l adăuga &lt;/li&gt;&lt;li&gt; Deplasați selecția cu tastele săgeată (țineți apăsat Shift pentru pași mai mari) &lt;/li&gt;&lt;li&gt; Plasați un fișier .panda pe pânză pentru a-l deschide &lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="682"/>
+        <location filename="../../UI/MainWindow.cpp" line="684"/>
         <source>Are you sure?</source>
         <translation>Ești sigur?</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="681"/>
+        <location filename="../../UI/MainWindow.cpp" line="683"/>
         <source>Exit</source>
         <translation>Ieșire</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1303"/>
+        <location filename="../../UI/MainWindow.cpp" line="1305"/>
         <source>Unmute</source>
         <translation>Activează sunetul</translation>
     </message>
@@ -3068,12 +3081,12 @@ Trebuie să salvați proiectele noi înainte de a accesa IC-uri și aspecte sau 
 <context>
     <name>TrashButton</name>
     <message>
-        <location filename="../../UI/TrashButton.cpp" line="59"/>
+        <location filename="../../UI/TrashButton.cpp" line="57"/>
         <source>Remove all &quot;%1&quot; instances from the circuit?</source>
         <translation>Eliminați toate instanțele &quot;%1&quot; din circuit?</translation>
     </message>
     <message>
-        <location filename="../../UI/TrashButton.cpp" line="61"/>
+        <location filename="../../UI/TrashButton.cpp" line="59"/>
         <source>Remove this IC? Its file will be moved to the system trash and its instances deleted from the circuit.</source>
         <translation>Elimină acest CI? Fișierul său va fi mutat la coșul de gunoi al sistemului, iar instanțele sale vor fi șterse din circuit.</translation>
     </message>
@@ -3204,6 +3217,8 @@ Versiunea dvs. de wiRedPanda (%2) acceptă formatul de fișier %3.
 Vă rugăm să actualizați wiRedPanda pentru a salva modificările în acest fișier.</translation>
     </message>
     <message>
+        <location filename="../../UI/WorkspaceManager.cpp" line="200"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="225"/>
         <location filename="../../Scene/Workspace.cpp" line="263"/>
         <source>Cannot save.</source>
         <translation>Nu se poate salva.</translation>
@@ -3284,35 +3299,35 @@ O copie de siguranță a fișierului original a fost creată cu numele: %3</tran
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="74"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="134"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="271"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="276"/>
         <source>New Project</source>
         <translation>Proiect nou</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="201"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="244"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="204"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="251"/>
         <source>File saved successfully.</source>
         <translation>Fișier salvat cu succes.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="252"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="259"/>
         <source>File not saved. Close tab anyway?</source>
         <translation>Fișier nesalvat. Închide tab oricum?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="273"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="278"/>
         <source> has been modified.
 Do you want to save your changes?</source>
         <translation> a fost modificat.
 Vrei să salvezi modificările?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="317"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="321"/>
         <source>File loaded successfully.</source>
         <translation>Fișier încărcat cu succes.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="392"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
         <source>Open File</source>
         <translation>Deschide fișier</translation>
     </message>
@@ -3333,46 +3348,51 @@ Vrei să salvezi modificările?</translation>
     </message>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="177"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="230"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="392"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="426"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="471"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="237"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
         <source>Panda files</source>
         <translation>Fișiere Panda</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="228"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="235"/>
         <source>Save File (original location is read-only)</source>
         <translation>Salvează fișierul (locația originală este doar pentru citire)</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="426"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="471"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
         <source>Save File as ...</source>
         <translation>Salvează fișierul ca ...</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="526"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="532"/>
         <source>File Conflict</source>
         <translation>Conflict de fișier</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="527"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="533"/>
         <source>The file &quot;%1&quot; is already open in another tab.</source>
         <translation>Fișierul „%1” este deja deschis într-o altă filă.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="530"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="536"/>
         <source>Switch to Tab</source>
         <translation>Comută pe filă</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="604"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="610"/>
         <source>Error!</source>
         <translation>Eroare!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="701"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="709"/>
+        <source>Once your file is saved, close the tab again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../UI/WorkspaceManager.cpp" line="722"/>
         <source>Error</source>
         <translation>Eroare</translation>
     </message>

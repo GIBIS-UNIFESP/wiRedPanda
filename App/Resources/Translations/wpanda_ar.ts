@@ -25,7 +25,7 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../../Core/Application.cpp" line="150"/>
+        <location filename="../../Core/Application.cpp" line="174"/>
         <source>Error!</source>
         <translation>خطأ!</translation>
     </message>
@@ -1472,6 +1472,14 @@ Choose a different name.</source>
     </message>
 </context>
 <context>
+    <name>FileDialogProvider</name>
+    <message>
+        <location filename="../../UI/FileDialogProvider.cpp" line="42"/>
+        <source>This isn&apos;t available in the web version yet. Please use the desktop version of wiRedPanda.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FlipCommand</name>
     <message>
         <location filename="../../Scene/Commands.cpp" line="907"/>
@@ -1664,7 +1672,7 @@ Save it now?</source>
         <location filename="../../UI/ICController.cpp" line="223"/>
         <location filename="../../UI/ICController.cpp" line="286"/>
         <location filename="../../UI/ICController.cpp" line="386"/>
-        <location filename="../../UI/ICController.cpp" line="428"/>
+        <location filename="../../UI/ICController.cpp" line="446"/>
         <source>Error</source>
         <translation>خطأ</translation>
     </message>
@@ -1690,7 +1698,7 @@ Save it now?</source>
     <message>
         <location filename="../../UI/ICController.cpp" line="252"/>
         <location filename="../../UI/ICController.cpp" line="329"/>
-        <location filename="../../UI/ICController.cpp" line="421"/>
+        <location filename="../../UI/ICController.cpp" line="439"/>
         <source>Panda files</source>
         <translation>ملفات Panda</translation>
     </message>
@@ -1706,22 +1714,27 @@ Save it now?</source>
         <translation>لا توجد دوائر متكاملة قائمة على الملفات للتضمين.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="407"/>
+        <location filename="../../UI/ICController.cpp" line="421"/>
         <source>Embedded %1 IC(s). Circuit is now self-contained.</source>
         <translation>تم تضمين %1 دائرة متكاملة. الدائرة الآن مكتفية ذاتيًا.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="409"/>
+        <location filename="../../UI/ICController.cpp" line="423"/>
+        <source>Embedded %1 IC(s). The circuit still needs these files: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../UI/ICController.cpp" line="427"/>
         <source>Embedded %1 IC(s); some file-based ICs remain.</source>
         <translation>تم دمج %1 دارة متكاملة؛ لا تزال بعض الدارات المتكاملة المستندة إلى ملفات باقية.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="421"/>
+        <location filename="../../UI/ICController.cpp" line="439"/>
         <source>Select IC file to embed</source>
         <translation>اختر ملف IC للتضمين</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="428"/>
+        <location filename="../../UI/ICController.cpp" line="446"/>
         <source>Could not read file: %1</source>
         <translation>تعذرت قراءة الملف: %1</translation>
     </message>
@@ -2375,7 +2388,7 @@ Save it now?</source>
         <translation>&amp;ملء الشاشة</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1303"/>
+        <location filename="../../UI/MainWindow.cpp" line="1305"/>
         <location filename="../../UI/MainWindowUI.cpp" line="841"/>
         <source>Mute</source>
         <translation>كتم</translation>
@@ -2401,23 +2414,23 @@ Save it now?</source>
         <translation>إعادة تشغيل المحاكاة.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="652"/>
+        <location filename="../../UI/MainWindow.cpp" line="654"/>
         <location filename="../../UI/MainWindowUI.cpp" line="852"/>
         <source>Shortcuts and Tips</source>
         <translation>اختصارات ونصائح</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="856"/>
+        <location filename="../../UI/MainWindow.cpp" line="858"/>
         <source>%1[*] — wiRedPanda %2</source>
         <translation>%1[*] — wiRedPanda %2</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1014"/>
+        <location filename="../../UI/MainWindow.cpp" line="1016"/>
         <source>New Project</source>
         <translation>مشروع جديد</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="521"/>
+        <location filename="../../UI/MainWindow.cpp" line="524"/>
         <source>wiRedPanda %1
 
 This version includes automatic migration of older project files.
@@ -2436,62 +2449,62 @@ wiRedPanda %1 سيعرض تلقائياً جميع ملفات .panda الأخر�
 يجب عليك حفظ المشاريع الجديدة قبل الوصول إلى الدوائر المتكاملة والمظاهر أو تشغيل محاكاة beWavedDolphin.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="284"/>
+        <location filename="../../UI/MainWindow.cpp" line="288"/>
         <source>Error</source>
         <translation>خطأ</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="313"/>
+        <location filename="../../UI/MainWindow.cpp" line="317"/>
         <source>Open My Exercises Folder</source>
         <translation>فتح مجلد تمريناتي</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="314"/>
+        <location filename="../../UI/MainWindow.cpp" line="318"/>
         <source>Could not create or access a folder for custom exercises.</source>
         <translation>تعذّر إنشاء أو فتح مجلد للتمارين المخصصة.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="324"/>
+        <location filename="../../UI/MainWindow.cpp" line="328"/>
         <source>Open My Tours Folder</source>
         <translation>فتح مجلد جولاتي</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="325"/>
+        <location filename="../../UI/MainWindow.cpp" line="329"/>
         <source>Could not create or access a folder for custom tours.</source>
         <translation>تعذّر إنشاء أو فتح مجلد للجولات المخصصة.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="581"/>
+        <location filename="../../UI/MainWindow.cpp" line="583"/>
         <source>&lt;p&gt;wiRedPanda is software developed by students of the Federal University of São Paulo to help students learn about logic circuits.&lt;/p&gt;&lt;p&gt;Software version: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Creators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda is currently maintained by Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves and Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Please file a report at our GitHub page if you find a bug or want to request a new feature.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Visit our website!&lt;/a&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;wiRedPanda هو برنامج طوّره طلاب جامعة ساو باولو الفيدرالية لمساعدة الطلاب على تعلّم الدوائر المنطقية.&lt;/p&gt;&lt;p&gt;إصدار البرنامج: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;المبتكرون:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; يتولى صيانة wiRedPanda حاليًا الأستاذ Fábio Cappabianco، دكتوراه، وJoão Pedro M. Oliveira، وMatheus R. Esteves، وMaycon A. Santana.&lt;/p&gt;&lt;p&gt; يُرجى إرسال بلاغ على صفحتنا في GitHub إذا وجدت خطأ أو أردت طلب ميزة جديدة.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;تفضل بزيارة موقعنا الإلكتروني!&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="605"/>
+        <location filename="../../UI/MainWindow.cpp" line="607"/>
         <source>Redo</source>
         <translation>إعادة</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="606"/>
+        <location filename="../../UI/MainWindow.cpp" line="608"/>
         <source>Undo</source>
         <translation>تراجع</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="631"/>
+        <location filename="../../UI/MainWindow.cpp" line="633"/>
         <source>&lt;h1&gt;Keyboard Shortcuts&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Element Property Navigation&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Previous / next primary property &lt;/li&gt;&lt;li&gt; { / } : Previous / next secondary property &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Morph to previous / next element &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;General Tips&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Double-click a wire to create a node &lt;/li&gt;&lt;li&gt; Drag an element from the left panel onto the canvas to add it &lt;/li&gt;&lt;li&gt; Nudge the selection with the arrow keys (hold Shift for larger steps) &lt;/li&gt;&lt;li&gt; Drop a .panda file onto the canvas to open it &lt;/li&gt;&lt;/ul&gt;</source>
         <translation>&lt;h1&gt;اختصارات لوحة المفاتيح&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;التنقل بين خصائص العنصر&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : الخاصية الأساسية السابقة / التالية &lt;/li&gt;&lt;li&gt; { / } : الخاصية الثانوية السابقة / التالية &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : التحوّل إلى العنصر السابق / التالي &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;نصائح عامة&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; انقر نقراً مزدوجاً على سلك لإنشاء عقدة &lt;/li&gt;&lt;li&gt; اسحب عنصراً من اللوحة اليسرى إلى لوحة الرسم لإضافته &lt;/li&gt;&lt;li&gt; حرّك التحديد بمفاتيح الأسهم (اضغط باستمرار على Shift لخطوات أكبر) &lt;/li&gt;&lt;li&gt; أفلت ملف .panda على لوحة الرسم لفتحه &lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="682"/>
+        <location filename="../../UI/MainWindow.cpp" line="684"/>
         <source>Are you sure?</source>
         <translation>هل أنت متأكد؟</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="681"/>
+        <location filename="../../UI/MainWindow.cpp" line="683"/>
         <source>Exit</source>
         <translation>خروج</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1303"/>
+        <location filename="../../UI/MainWindow.cpp" line="1305"/>
         <source>Unmute</source>
         <translation>إلغاء الكتم</translation>
     </message>
@@ -3068,12 +3081,12 @@ wiRedPanda %1 سيعرض تلقائياً جميع ملفات .panda الأخر�
 <context>
     <name>TrashButton</name>
     <message>
-        <location filename="../../UI/TrashButton.cpp" line="59"/>
+        <location filename="../../UI/TrashButton.cpp" line="57"/>
         <source>Remove all &quot;%1&quot; instances from the circuit?</source>
         <translation>إزالة جميع مثيلات &quot;%1&quot; من الدائرة؟</translation>
     </message>
     <message>
-        <location filename="../../UI/TrashButton.cpp" line="61"/>
+        <location filename="../../UI/TrashButton.cpp" line="59"/>
         <source>Remove this IC? Its file will be moved to the system trash and its instances deleted from the circuit.</source>
         <translation>هل تريد إزالة هذه الدارة المتكاملة؟ سيُنقل ملفها إلى سلة مهملات النظام، وستُحذف نسخها من الدائرة.</translation>
     </message>
@@ -3204,6 +3217,8 @@ Please update wiRedPanda to save changes to this file.</source>
 يرجى تحديث wiRedPanda لحفظ التغييرات في هذا الملف.</translation>
     </message>
     <message>
+        <location filename="../../UI/WorkspaceManager.cpp" line="200"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="225"/>
         <location filename="../../Scene/Workspace.cpp" line="263"/>
         <source>Cannot save.</source>
         <translation>تعذّر الحفظ.</translation>
@@ -3284,35 +3299,35 @@ A backup of the original file has been created with name: %3</source>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="74"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="134"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="271"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="276"/>
         <source>New Project</source>
         <translation>مشروع جديد</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="201"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="244"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="204"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="251"/>
         <source>File saved successfully.</source>
         <translation>تم حفظ الملف بنجاح.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="252"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="259"/>
         <source>File not saved. Close tab anyway?</source>
         <translation>الملف غير محفوظ. إغلاق التبويب على أي حال؟</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="273"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="278"/>
         <source> has been modified.
 Do you want to save your changes?</source>
         <translation> تم تعديله.
 هل تريد حفظ التغييرات؟</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="317"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="321"/>
         <source>File loaded successfully.</source>
         <translation>تم تحميل الملف بنجاح.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="392"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
         <source>Open File</source>
         <translation>فتح ملف</translation>
     </message>
@@ -3333,46 +3348,51 @@ Do you want to save your changes?</source>
     </message>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="177"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="230"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="392"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="426"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="471"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="237"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
         <source>Panda files</source>
         <translation>ملفات Panda</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="228"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="235"/>
         <source>Save File (original location is read-only)</source>
         <translation>احفظ الملف (الموقع الأصلي للقراءة فقط)</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="426"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="471"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
         <source>Save File as ...</source>
         <translation>حفظ الملف باسم...</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="526"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="532"/>
         <source>File Conflict</source>
         <translation>تعارض في الملف</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="527"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="533"/>
         <source>The file &quot;%1&quot; is already open in another tab.</source>
         <translation>الملف &quot;%1&quot; مفتوح بالفعل في علامة تبويب أخرى.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="530"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="536"/>
         <source>Switch to Tab</source>
         <translation>الانتقال إلى علامة التبويب</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="604"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="610"/>
         <source>Error!</source>
         <translation>خطأ!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="701"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="709"/>
+        <source>Once your file is saved, close the tab again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../UI/WorkspaceManager.cpp" line="722"/>
         <source>Error</source>
         <translation>خطأ</translation>
     </message>

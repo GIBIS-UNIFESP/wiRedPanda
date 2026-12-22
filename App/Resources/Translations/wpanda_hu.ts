@@ -25,7 +25,7 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../../Core/Application.cpp" line="150"/>
+        <location filename="../../Core/Application.cpp" line="174"/>
         <source>Error!</source>
         <translation>Hiba!</translation>
     </message>
@@ -1472,6 +1472,14 @@ Válasszon másik nevet.</translation>
     </message>
 </context>
 <context>
+    <name>FileDialogProvider</name>
+    <message>
+        <location filename="../../UI/FileDialogProvider.cpp" line="42"/>
+        <source>This isn&apos;t available in the web version yet. Please use the desktop version of wiRedPanda.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FlipCommand</name>
     <message>
         <location filename="../../Scene/Commands.cpp" line="907"/>
@@ -1664,7 +1672,7 @@ Menti most?</translation>
         <location filename="../../UI/ICController.cpp" line="223"/>
         <location filename="../../UI/ICController.cpp" line="286"/>
         <location filename="../../UI/ICController.cpp" line="386"/>
-        <location filename="../../UI/ICController.cpp" line="428"/>
+        <location filename="../../UI/ICController.cpp" line="446"/>
         <source>Error</source>
         <translation>Hiba</translation>
     </message>
@@ -1690,7 +1698,7 @@ Menti most?</translation>
     <message>
         <location filename="../../UI/ICController.cpp" line="252"/>
         <location filename="../../UI/ICController.cpp" line="329"/>
-        <location filename="../../UI/ICController.cpp" line="421"/>
+        <location filename="../../UI/ICController.cpp" line="439"/>
         <source>Panda files</source>
         <translation>Panda fájlok</translation>
     </message>
@@ -1706,22 +1714,27 @@ Menti most?</translation>
         <translation>Nincs fájlalapú IC a beágyazáshoz.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="407"/>
+        <location filename="../../UI/ICController.cpp" line="421"/>
         <source>Embedded %1 IC(s). Circuit is now self-contained.</source>
         <translation>%1 IC beágyazva. Az áramkör mostantól önálló.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="409"/>
+        <location filename="../../UI/ICController.cpp" line="423"/>
+        <source>Embedded %1 IC(s). The circuit still needs these files: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../UI/ICController.cpp" line="427"/>
         <source>Embedded %1 IC(s); some file-based ICs remain.</source>
         <translation>%1 IC beágyazva; néhány fájlalapú IC még megmaradt.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="421"/>
+        <location filename="../../UI/ICController.cpp" line="439"/>
         <source>Select IC file to embed</source>
         <translation>Válassza ki a beágyazandó IC-fájlt</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="428"/>
+        <location filename="../../UI/ICController.cpp" line="446"/>
         <source>Could not read file: %1</source>
         <translation>A fájl nem olvasható: %1</translation>
     </message>
@@ -2360,7 +2373,7 @@ Menti most?</translation>
         <translation>&amp;Túrák</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1303"/>
+        <location filename="../../UI/MainWindow.cpp" line="1305"/>
         <location filename="../../UI/MainWindowUI.cpp" line="841"/>
         <source>Mute</source>
         <translation>Némítás</translation>
@@ -2391,7 +2404,7 @@ Menti most?</translation>
         <translation>Háttér szimuláció</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="652"/>
+        <location filename="../../UI/MainWindow.cpp" line="654"/>
         <location filename="../../UI/MainWindowUI.cpp" line="852"/>
         <source>Shortcuts and Tips</source>
         <translation>Gyorsbillentyűk és tippek</translation>
@@ -2407,12 +2420,12 @@ Menti most?</translation>
         <translation>Fordítási hibák jelentése vagy segítség a fordítások javításában a Weblate-en</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1014"/>
+        <location filename="../../UI/MainWindow.cpp" line="1016"/>
         <source>New Project</source>
         <translation>Új projekt</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="521"/>
+        <location filename="../../UI/MainWindow.cpp" line="524"/>
         <source>wiRedPanda %1
 
 This version includes automatic migration of older project files.
@@ -2431,67 +2444,67 @@ wiRedPanda %1 automatikusan felsorolja az összes többi .panda fájlt az aktuá
 Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelenésekhez, vagy futtatná a beWavedDolphin szimulációkat.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="682"/>
+        <location filename="../../UI/MainWindow.cpp" line="684"/>
         <source>Are you sure?</source>
         <translation>Biztos benne?</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="284"/>
+        <location filename="../../UI/MainWindow.cpp" line="288"/>
         <source>Error</source>
         <translation>Hiba</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="313"/>
+        <location filename="../../UI/MainWindow.cpp" line="317"/>
         <source>Open My Exercises Folder</source>
         <translation>Saját gyakorlatok mappájának megnyitása</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="314"/>
+        <location filename="../../UI/MainWindow.cpp" line="318"/>
         <source>Could not create or access a folder for custom exercises.</source>
         <translation>Nem sikerült létrehozni vagy elérni a mappát az egyéni gyakorlatokhoz.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="324"/>
+        <location filename="../../UI/MainWindow.cpp" line="328"/>
         <source>Open My Tours Folder</source>
         <translation>Saját túrák mappájának megnyitása</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="325"/>
+        <location filename="../../UI/MainWindow.cpp" line="329"/>
         <source>Could not create or access a folder for custom tours.</source>
         <translation>Nem sikerült létrehozni vagy elérni a mappát az egyéni túrákhoz.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="581"/>
+        <location filename="../../UI/MainWindow.cpp" line="583"/>
         <source>&lt;p&gt;wiRedPanda is software developed by students of the Federal University of São Paulo to help students learn about logic circuits.&lt;/p&gt;&lt;p&gt;Software version: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Creators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda is currently maintained by Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves and Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Please file a report at our GitHub page if you find a bug or want to request a new feature.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Visit our website!&lt;/a&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;A wiRedPanda a São Pauló-i Szövetségi Egyetem hallgatói által fejlesztett szoftver, amely segít a diákoknak megismerni a logikai áramköröket.&lt;/p&gt;&lt;p&gt;Szoftververzió: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Készítők:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; A wiRedPanda-t jelenleg Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves és Maycon A. Santana tartja karban.&lt;/p&gt;&lt;p&gt; Kérjük, jelentsen hibát GitHub oldalunkon, ha hibát talál, vagy új funkciót szeretne kérni.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Látogasson el weboldalunkra!&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="605"/>
+        <location filename="../../UI/MainWindow.cpp" line="607"/>
         <source>Redo</source>
         <translation>Ismétlés</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="606"/>
+        <location filename="../../UI/MainWindow.cpp" line="608"/>
         <source>Undo</source>
         <translation>Visszavonás</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="631"/>
+        <location filename="../../UI/MainWindow.cpp" line="633"/>
         <source>&lt;h1&gt;Keyboard Shortcuts&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Element Property Navigation&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Previous / next primary property &lt;/li&gt;&lt;li&gt; { / } : Previous / next secondary property &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Morph to previous / next element &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;General Tips&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Double-click a wire to create a node &lt;/li&gt;&lt;li&gt; Drag an element from the left panel onto the canvas to add it &lt;/li&gt;&lt;li&gt; Nudge the selection with the arrow keys (hold Shift for larger steps) &lt;/li&gt;&lt;li&gt; Drop a .panda file onto the canvas to open it &lt;/li&gt;&lt;/ul&gt;</source>
         <translation>&lt;h1&gt;Billentyűparancsok&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Elemtulajdonságok Navigálása&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Előző / következő elsődleges tulajdonság &lt;/li&gt;&lt;li&gt; { / } : Előző / következő másodlagos tulajdonság &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Átalakítás előző / következő elemre &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;Általános Tippek&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Kattintson duplán egy vezetékre csomópont létrehozásához &lt;/li&gt;&lt;li&gt; Húzzon egy elemet a bal oldali panelből a vászonra a hozzáadásához &lt;/li&gt;&lt;li&gt; Mozgassa a kijelölést a nyílbillentyűkkel (tartsa lenyomva a Shiftet nagyobb lépésekhez) &lt;/li&gt;&lt;li&gt; Ejtsen egy .panda fájlt a vászonra a megnyitásához &lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="681"/>
+        <location filename="../../UI/MainWindow.cpp" line="683"/>
         <source>Exit</source>
         <translation>Kilépés</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="856"/>
+        <location filename="../../UI/MainWindow.cpp" line="858"/>
         <source>%1[*] — wiRedPanda %2</source>
         <translation>%1[*] — wiRedPanda %2</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1303"/>
+        <location filename="../../UI/MainWindow.cpp" line="1305"/>
         <source>Unmute</source>
         <translation>Hang feloldása</translation>
     </message>
@@ -3068,12 +3081,12 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>TrashButton</name>
     <message>
-        <location filename="../../UI/TrashButton.cpp" line="59"/>
+        <location filename="../../UI/TrashButton.cpp" line="57"/>
         <source>Remove all &quot;%1&quot; instances from the circuit?</source>
         <translation>Eltávolítja az összes &quot;%1&quot; példányt az áramkörből?</translation>
     </message>
     <message>
-        <location filename="../../UI/TrashButton.cpp" line="61"/>
+        <location filename="../../UI/TrashButton.cpp" line="59"/>
         <source>Remove this IC? Its file will be moved to the system trash and its instances deleted from the circuit.</source>
         <translation>Eltávolítja ezt az IC-t? A fájlja a rendszer lomtárába kerül, és a példányai törlődnek az áramkörből.</translation>
     </message>
@@ -3204,6 +3217,8 @@ Az Ön wiRedPanda verziója (%2) a(z) %3 fájlformátumot támogatja.
 Kérjük, frissítse a wiRedPanda alkalmazást a fájl módosításainak mentéséhez.</translation>
     </message>
     <message>
+        <location filename="../../UI/WorkspaceManager.cpp" line="200"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="225"/>
         <location filename="../../Scene/Workspace.cpp" line="263"/>
         <source>Cannot save.</source>
         <translation>Nem lehet menteni.</translation>
@@ -3284,35 +3299,35 @@ Az eredeti fájlról biztonsági másolat készült a következő néven: %3</tr
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="74"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="134"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="271"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="276"/>
         <source>New Project</source>
         <translation>Új projekt</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="201"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="244"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="204"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="251"/>
         <source>File saved successfully.</source>
         <translation>Fájl sikeresen mentve.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="252"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="259"/>
         <source>File not saved. Close tab anyway?</source>
         <translation>A fájl nincs mentve. Bezárja a fület?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="273"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="278"/>
         <source> has been modified.
 Do you want to save your changes?</source>
         <translation> módosult.
 Menti a változtatásokat?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="317"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="321"/>
         <source>File loaded successfully.</source>
         <translation>Fájl sikeresen betöltve.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="392"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
         <source>Open File</source>
         <translation>Fájl megnyitása</translation>
     </message>
@@ -3333,46 +3348,51 @@ Menti a változtatásokat?</translation>
     </message>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="177"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="230"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="392"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="426"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="471"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="237"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
         <source>Panda files</source>
         <translation>Panda fájlok</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="228"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="235"/>
         <source>Save File (original location is read-only)</source>
         <translation>Fájl mentése (az eredeti hely csak olvasható)</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="426"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="471"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
         <source>Save File as ...</source>
         <translation>Fájl mentése másként...</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="526"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="532"/>
         <source>File Conflict</source>
         <translation>Fájlütközés</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="527"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="533"/>
         <source>The file &quot;%1&quot; is already open in another tab.</source>
         <translation>A(z) „%1” fájl már nyitva van egy másik lapon.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="530"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="536"/>
         <source>Switch to Tab</source>
         <translation>Váltás a lapra</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="604"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="610"/>
         <source>Error!</source>
         <translation>Hiba!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="701"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="709"/>
+        <source>Once your file is saved, close the tab again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../UI/WorkspaceManager.cpp" line="722"/>
         <source>Error</source>
         <translation>Hiba</translation>
     </message>
