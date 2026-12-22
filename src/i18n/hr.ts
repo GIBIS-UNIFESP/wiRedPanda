@@ -47,7 +47,7 @@ export default {
   'about.title': 'O projektu',
   'about.heading': 'O projektu',
   'about.history':
-    'Projekt je nastao 2015. godine s dr. Fábiom Cappabianco, Davijem Moralesom, Lucasom Lellisom i Rodrigom Torresom, s ciljem razvoja softvera koji će učenje logičkih sklopova učiniti lakim, 100% besplatnim i višeplatformskim. Izgrađen s naglaskom na jednostavnost korištenja, softver se danas koristi u nastavi digitalnih sklopova na UNIFESP-u, kao i u drugim sveučilišnim projektima koji poučavaju digitalnu logiku učenicima državnih škola u São José dos Campusu.',
+    'Projekt je nastao 2015. godine s dr. Fábiom Cappabianco, Davijem Moralesom, Lucasom Lellisom i Rodrigom Torresom, s ciljem razvoja softvera koji će učenje logičkih sklopova učiniti lakim, 100% besplatnim i višeplatformskim. Izgrađen s naglaskom na jednostavnost korištenja, softver se danas koristi u nastavi digitalnih sklopova na UNIFESP-u, kao i u drugim sveučilišnim projektima koji poučavaju digitalnu logiku učenicima državnih srednjih škola u São José dos Camposu.',
   'about.campusAlt': 'Kampus Unifesp',
   'about.contribute':
     'U aktivnom smo razvoju, pa ako želite prijaviti greške ili podijeliti nove ideje, otvorite raspravu na GitHubu! Uz vašu pomoć sigurno možemo poboljšati softver.',
@@ -59,12 +59,12 @@ export default {
   'download.heading': 'Preuzmi softver',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Ostale mogućnosti',
   'download.packageManagers':
     'wiRedPanda možete instalirati i putem upravitelja paketa na nekim Linux distribucijama. Ti paketi možda nisu uvijek apsolutno najnovija verzija dostupna na GitHub releases.',
-  'download.allReleases': 'Za sva izdanja, uključujući starija ili predizdanja, posjetite',
-  'download.officialGithub': 'službenu stranicu GitHub Releases',
+  'download.allReleases':
+    'Za sva izdanja, uključujući starija ili predizdanja, posjetite [službenu stranicu GitHub Releases].',
   'download.copiedToClipboard': 'Kopirano u međuspremnik!',
   'download.copyCommand': 'Kopiraj naredbu za instalaciju za {platform}',
   'download.versionText': 'Ovdje možete preuzeti binarne datoteke wiRedPanda {version} za:',

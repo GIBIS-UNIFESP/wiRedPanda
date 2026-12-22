@@ -59,13 +59,12 @@ export default {
   'download.heading': 'Lataa ohjelmisto',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Muut vaihtoehdot',
   'download.packageManagers':
     'Voit myös asentaa wiRedPandan paketinhallinnan avulla joillakin Linux-jakeluilla. Nämä paketit eivät välttämättä aina ole uusinta versiota GitHub releases -sivulla.',
   'download.allReleases':
-    'Kaikki versiot, mukaan lukien vanhemmat versiot tai esiversiot, löydät osoitteesta',
-  'download.officialGithub': 'virallinen GitHub Releases -sivu',
+    'Kaikki versiot, mukaan lukien vanhemmat versiot tai esiversiot, löydät [viralliselta GitHub Releases -sivulta].',
   'download.copiedToClipboard': 'Kopioitu leikepöydälle!',
   'download.copyCommand': 'Kopioi {platform}-asennuskomento',
   'download.versionText': 'Täältä voit ladata wiRedPanda {version} -binaaritiedostot:',

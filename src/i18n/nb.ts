@@ -36,12 +36,12 @@ export default {
   'home.feature.crossplatform.content':
     'Tilgjengelig for Windows, macOS og Linux, slik at du kan jobbe med prosjektene dine på hvilken som helst enhet.',
   'home.mission':
-    'Vi mener at teknologiutdanning skal være tilgjengelig, engasjerende og praktisk. Programvaren vår er utviklet for å forenkle lærings prosessen og la deg fokusere på det som virkelig betyr noe: å forstå og lage digitale kretser.',
+    'Vi mener at teknologiutdanning skal være tilgjengelig, engasjerende og praktisk. Programvaren vår er utviklet for å forenkle læringsprosessen og la deg fokusere på det som virkelig betyr noe: å forstå og lage digitale kretser.',
   'home.screenshot1Alt': 'Skjermbilde av wiRedPanda-kretsredigereren',
   'home.screenshot2Alt': 'Skjermbilde av en logisk kretssimulering i wiRedPanda',
   'home.demoLabel': 'wiRedPanda-demovideo',
   'home.cta':
-    'Last ned wiRedPanda nå og begynn å utforske verden av digitale kretser. Prøv alle funksjonene våre og se hvordan vi kan hjelpe deg med å nå målene dine. Allerede i bruk ved Federal University of São Paulo, og kanskje snart i klassen din for logiske kretser!',
+    'Last ned wiRedPanda nå og begynn å utforske verden av digitale kretser. Prøv alle funksjonene våre og se hvordan vi kan hjelpe deg med å nå målene dine. Allerede i bruk ved det føderale universitetet i São Paulo, og kanskje snart i klassen din for logiske kretser!',
 
   // About page
   'about.title': 'Om',
@@ -59,13 +59,12 @@ export default {
   'download.heading': 'Last ned programvaren',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Andre alternativer',
   'download.packageManagers':
     'Du kan også installere wiRedPanda ved hjelp av pakkebehandlere på noen Linux-distribusjoner. Disse pakkene er kanskje ikke alltid den absolutt nyeste versjonen som finnes på GitHub releases.',
   'download.allReleases':
-    'For alle versjoner, inkludert eldre versjoner eller forhåndsversjoner, besøk',
-  'download.officialGithub': 'den offisielle GitHub Releases-siden',
+    'For alle versjoner, inkludert eldre versjoner eller forhåndsversjoner, besøk [den offisielle GitHub Releases-siden].',
   'download.copiedToClipboard': 'Kopiert til utklippstavlen!',
   'download.copyCommand': 'Kopier installasjonskommando for {platform}',
   'download.versionText': 'Her kan du laste ned de binære filene for wiRedPanda {version} for:',

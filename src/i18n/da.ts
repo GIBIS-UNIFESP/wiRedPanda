@@ -41,13 +41,13 @@ export default {
   'home.screenshot2Alt': 'Skærmbillede af en logisk kredsløbssimulering i wiRedPanda',
   'home.demoLabel': 'wiRedPanda-demovideo',
   'home.cta':
-    'Download wiRedPanda nu og begynd at udforske verden af digitale kredsløb. Prøv alle vores funktioner og se, hvordan vi kan hjælpe dig med at nå dine mål. Allerede i brug på Federal University of São Paulo, og måske snart også i din klasse for logiske kredsløb!',
+    'Download wiRedPanda nu og begynd at udforske verden af digitale kredsløb. Prøv alle vores funktioner og se, hvordan vi kan hjælpe dig med at nå dine mål. Allerede i brug på São Paulos føderale universitet, og måske snart også i din klasse for logiske kredsløb!',
 
   // About page
   'about.title': 'Om',
   'about.heading': 'Om projektet',
   'about.history':
-    'Projektet blev født i 2015 med Dr. Fábio Cappabianco, Davi Morales, Lucas Lellis og Rodrigo Torres med det formål at have et softwareprogram, der kan gøre det nemt at lære logiske kredsløb, 100% gratis og platformsuafhængigt. Bygget til at være nemt at bruge, bruges softwaren i dag til at undervise i digitale kredsløb på UNIFESP samt i andre universitetsprojekter, der underviser gymnasieelever i digitale logik i São José dos Campos offentlige skoler.',
+    'Projektet blev født i 2015 med Dr. Fábio Cappabianco, Davi Morales, Lucas Lellis og Rodrigo Torres med det formål at have et softwareprogram, der kan gøre det nemt at lære logiske kredsløb, 100% gratis og platformsuafhængigt. Bygget til at være nemt at bruge, bruges softwaren i dag til at undervise i digitale kredsløb på UNIFESP samt i andre universitetsprojekter, der underviser gymnasieelever i digital logik i São José dos Campos offentlige skoler.',
   'about.campusAlt': 'Unifesp campus',
   'about.contribute':
     'Vi er i aktiv udvikling, så hvis du vil rapportere fejl eller dele nye idéer, åbn en diskussion på GitHub! Med din hjælp kan vi bestemt forbedre softwaren.',
@@ -59,13 +59,12 @@ export default {
   'download.heading': 'Download softwaren',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Andre muligheder',
   'download.packageManagers':
     'Du kan også installere wiRedPanda ved hjælp af pakkehåndteringer på nogle Linux-distributioner. Disse pakker er muligvis ikke altid den absolut nyeste version, der findes på GitHub releases.',
   'download.allReleases':
-    'For alle versioner, inklusive ældre versioner eller forudversioner, besøg',
-  'download.officialGithub': 'den officielle GitHub Releases-side',
+    'For alle versioner, inklusive ældre versioner eller forudversioner, besøg [den officielle GitHub Releases-side].',
   'download.copiedToClipboard': 'Kopieret til udklipsholder!',
   'download.copyCommand': 'Kopier installationskommando til {platform}',
   'download.versionText': 'Her kan du downloade de binære filer for wiRedPanda {version} til:',

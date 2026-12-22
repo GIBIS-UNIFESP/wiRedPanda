@@ -59,13 +59,12 @@ export default {
   'download.heading': 'Descarcă software-ul',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Alte opțiuni',
   'download.packageManagers':
     'Poți instala wiRedPanda și folosind manageri de pachete pe unele distribuții Linux. Aceste pachete s-ar putea să nu fie întotdeauna cea mai recentă versiune disponibilă pe GitHub releases.',
   'download.allReleases':
-    'Pentru toate versiunile, inclusiv cele mai vechi sau pre-lansări, vizitează',
-  'download.officialGithub': 'pagina oficială GitHub Releases',
+    'Pentru toate versiunile, inclusiv cele mai vechi sau pre-lansări, vizitează [pagina oficială GitHub Releases].',
   'download.copiedToClipboard': 'Copiat în clipboard!',
   'download.copyCommand': 'Copiază comanda de instalare pentru {platform}',
   'download.versionText': 'Aici poți descărca fișierele binare ale wiRedPanda {version} pentru:',

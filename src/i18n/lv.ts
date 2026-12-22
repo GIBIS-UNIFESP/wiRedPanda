@@ -59,13 +59,12 @@ export default {
   'download.heading': 'Lejupielādēt programmatūru',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Citas iespējas',
   'download.packageManagers':
     'wiRedPanda var instalēt arī, izmantojot pakotņu pārvaldniekus dažos Linux izplatījumos. Šīs pakotnes var ne vienmēr būt jaunākā versija, kas pieejama GitHub releases.',
   'download.allReleases':
-    'Visas versijas, tostarp vecākās vai pirmsizlaiduma versijas, atrodiet vietnē',
-  'download.officialGithub': 'oficiālā GitHub Releases lapa',
+    'Visas versijas, tostarp vecākās vai pirmsizlaiduma versijas, atrodiet [oficiālajā GitHub Releases lapā].',
   'download.copiedToClipboard': 'Nokopēts starpliktuvē!',
   'download.copyCommand': 'Kopēt {platform} instalācijas komandu',
   'download.versionText': 'Šeit varat lejupielādēt wiRedPanda {version} bināros failus:',

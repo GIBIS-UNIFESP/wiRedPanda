@@ -32,7 +32,7 @@ export default {
   'home.feature.analysis.title': 'Üksikasjalik analüüs',
   'home.feature.analysis.content':
     'Analüüsi oma ahelaid beWavedDolphin lainekuju simulaatoriga, tuvasta ja paranda probleeme.',
-  'home.feature.crossplatform.title': 'Mitmеplatvormne',
+  'home.feature.crossplatform.title': 'Mitmeplatvormne',
   'home.feature.crossplatform.content':
     'Saadaval Windowsi, macOSi ja Linuxi jaoks, tagades, et saad oma projektidega töötada mis tahes seadmes.',
   'home.mission':
@@ -47,7 +47,7 @@ export default {
   'about.title': 'Teave',
   'about.heading': 'Projekti kohta',
   'about.history':
-    'Projekt sündis 2015. aastal dr Fábio Cappabianco, Davi Moralese, Lucas Lellise ja Rodrigo Torresega eesmärgiga luua tarkvara, mis muudab loogiliste ahelate õppimise lihtsaks, 100% tasuta ja mitmеplatvormiliseks. Ehitatud kasutusmugavust silmas pidades, kasutatakse tarkvara täna digitaalsete ahelate õpetamiseks UNIFESPis ning teistes ülikooliprojektides, mis õpetavad digitaalset loogikat São José dos Campuse avalike koolide gümnaasiumiõpilastele.',
+    'Projekt sündis 2015. aastal dr Fábio Cappabianco, Davi Moralese, Lucas Lellise ja Rodrigo Torresega eesmärgiga luua tarkvara, mis muudab loogiliste ahelate õppimise lihtsaks, 100% tasuta ja mitmeplatvormiliseks. Ehitatud kasutusmugavust silmas pidades, kasutatakse tarkvara täna digitaalsete ahelate õpetamiseks UNIFESPis ning teistes ülikooliprojektides, mis õpetavad digitaalset loogikat São José dos Camposi avalike koolide gümnaasiumiõpilastele.',
   'about.campusAlt': 'Unifespi kampus',
   'about.contribute':
     'Oleme aktiivses arenduses, nii et kui soovid vigadest teatada või uusi ideid jagada, ava arutelu GitHubis! Sinu abiga saame tarkvara kindlasti paremaks muuta.',
@@ -59,12 +59,12 @@ export default {
   'download.heading': 'Laadi tarkvara alla',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Muud valikud',
   'download.packageManagers':
-    'Saad wiRedPanda ka installida mõne Linuxi distributsiooni paketihalduri kaudu. Need paketid ei pruugi alati olla GitHub releasesis saadaoleva absoluutse uusima versiooniga.',
-  'download.allReleases': 'Kõigi versioonide, sealhulgas vanemate või eelversioonide jaoks külasta',
-  'download.officialGithub': 'ametlikku GitHubi väljalaselehte',
+    'Saad wiRedPanda ka installida mõne Linuxi distributsiooni paketihalduri kaudu. Need paketid ei pruugi alati olla GitHub releasesis saadaolev uusim versioon.',
+  'download.allReleases':
+    'Kõigi versioonide, sealhulgas vanemate või eelversioonide jaoks külasta [ametlikku GitHubi väljalaselehte].',
   'download.copiedToClipboard': 'Kopeeritud lõikelauale!',
   'download.copyCommand': 'Kopeeri {platform} installikäsk',
   'download.versionText': 'Siit saad alla laadida wiRedPanda {version} binaarfailid järgmistele:',
@@ -77,7 +77,7 @@ export default {
   // 404 page
   '404.title': '404',
   '404.heading': 'Oih!',
-  '404.message': "Tundub, et sattusid Karnaugh kaardi 'don't care' alale, aga ärme muretse!",
+  '404.message': "Tundub, et sattusid Karnaugh kaardi 'don't care' alale, aga ära muretse!",
   '404.submessage':
     'Oleme protsessi juba lihtsustanud — mine lihtsalt tagasi avalehele ja kõik saab korda.',
   '404.backHome': 'Tagasi avalehele',

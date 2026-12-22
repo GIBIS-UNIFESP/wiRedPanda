@@ -8,7 +8,7 @@ export default {
   'nav.download': 'ดาวน์โหลด',
   'nav.tryout': 'ทดลองออนไลน์',
   'nav.github': 'GitHub',
-  'nav.githubRepo': 'GitHub Repository',
+  'nav.githubRepo': 'ที่เก็บโค้ด GitHub',
   'nav.toggleMenu': 'แสดง/ซ่อนเมนูการนำทาง',
   'nav.apiDocs': 'เอกสาร API',
 
@@ -50,19 +50,19 @@ export default {
   'about.contribute':
     'เราอยู่ในระหว่างการพัฒนาอย่างต่อเนื่อง หากต้องการรายงานบั๊กหรือแชร์ไอเดียใหม่ เปิดการสนทนาใน GitHub! ด้วยความช่วยเหลือของคุณ เราสามารถปรับปรุงซอฟต์แวร์ได้แน่นอน',
   'about.team': 'ทีม wiRedPanda',
-  'about.formerDevs': 'นักพัฒนาอดีต',
+  'about.formerDevs': 'อดีตนักพัฒนา',
 
   // Download page
   'download.title': 'ดาวน์โหลด',
   'download.heading': 'ดาวน์โหลดซอฟต์แวร์',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'ตัวเลือกอื่นๆ',
   'download.packageManagers':
     'คุณยังสามารถติดตั้ง wiRedPanda ผ่านตัวจัดการแพ็คเกจในบางดิสทริบิวชัน Linux ได้ แพ็คเกจเหล่านี้อาจไม่ใช่เวอร์ชันล่าสุดที่มีบน GitHub releases เสมอไป',
-  'download.allReleases': 'สำหรับเวอร์ชันทั้งหมด รวมถึงเวอร์ชันเก่าหรือก่อนเผยแพร่ โปรดเยี่ยมชม',
-  'download.officialGithub': 'หน้า GitHub Releases อย่างเป็นทางการ',
+  'download.allReleases':
+    'สำหรับเวอร์ชันทั้งหมด รวมถึงเวอร์ชันเก่าหรือก่อนเผยแพร่ โปรดเยี่ยมชม [หน้า GitHub Releases อย่างเป็นทางการ]',
   'download.copiedToClipboard': 'คัดลอกไปยังคลิปบอร์ดแล้ว!',
   'download.copyCommand': 'คัดลอกคำสั่งติดตั้ง {platform}',
   'download.versionText': 'คุณสามารถดาวน์โหลดไฟล์ไบนารี wiRedPanda {version} ได้ที่นี่:',

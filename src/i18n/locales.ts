@@ -206,6 +206,10 @@ export function getLocalePath(path: string, locale: Locale): string {
   if (!cleanPath.startsWith('/')) {
     cleanPath = '/' + cleanPath;
   }
+  // The pages are served with a trailing slash; without it, each visit is redirected
+  if (!cleanPath.endsWith('/')) {
+    cleanPath += '/';
+  }
 
   // Build the localized path
   if (locale === defaultLocale) {

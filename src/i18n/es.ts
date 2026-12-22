@@ -59,13 +59,12 @@ export default {
   'download.heading': 'Descargar el software',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Otras Opciones',
   'download.packageManagers':
     'También puedes instalar wiRedPanda usando gestores de paquetes en algunas distribuciones de Linux. Estos paquetes pueden no ser siempre la versión más reciente disponible en las releases de GitHub.',
   'download.allReleases':
-    'Para todas las versiones, incluyendo versiones antiguas o pre-lanzamientos, visita la',
-  'download.officialGithub': 'página oficial de Releases en GitHub',
+    'Para todas las versiones, incluyendo versiones antiguas o pre-lanzamientos, visita la [página oficial de Releases en GitHub].',
   'download.copiedToClipboard': '¡Copiado al portapapeles!',
   'download.copyCommand': 'Copiar comando de instalación para {platform}',
   'download.versionText':

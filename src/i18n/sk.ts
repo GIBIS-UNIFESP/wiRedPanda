@@ -59,20 +59,20 @@ export default {
   'download.heading': 'Stiahnuť softvér',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Ďalšie možnosti',
   'download.packageManagers':
     'wiRedPanda môžete nainštalovať aj pomocou správcov balíkov v niektorých distribúciách Linuxu. Tieto balíky nemusia vždy zodpovedať najnovšej verzii dostupnej na GitHub releases.',
-  'download.allReleases': 'Pre všetky verzie, vrátane starších alebo predbežných, navštívte',
-  'download.officialGithub': 'oficiálnu stránku GitHub Releases',
+  'download.allReleases':
+    'Pre všetky verzie, vrátane starších alebo predbežných, navštívte [oficiálnu stránku GitHub Releases].',
   'download.copiedToClipboard': 'Skopírované do schránky!',
   'download.copyCommand': 'Kopírovať inštalačný príkaz pre {platform}',
   'download.versionText': 'Tu si môžete stiahnuť binárne súbory wiRedPanda {version} pre:',
   'download.x86_64': 'x86_64',
   'download.arm64': 'ARM64',
   'download.universal': 'Univerzálny',
-  'download.platformArch': 'Arch-based',
-  'download.platformDebian': 'Debian-based',
+  'download.platformArch': 'Založené na Archu',
+  'download.platformDebian': 'Založené na Debiane',
 
   // 404 page
   '404.title': '404',

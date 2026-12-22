@@ -46,7 +46,7 @@ export default {
   'about.title': 'אודות',
   'about.heading': 'אודות הפרויקט',
   'about.history':
-    'הפרויקט נולד ב-2015 עם ד"ר Fábio Cappabianco, Davi Morales, Lucas Lellis ו-Rodrigo Torres, במטרה לפתח תוכנה המסוגלת להפוך את לימוד המעגלים הלוגיים לקל, חינמי ב-100% ורב-פלטפורמי. בנוי על עקרון קלות השימוש, התוכנה משמשת כיום להוראת מעגלים דיגיטליים ב-UNIFESP, כמו גם בפרויקטים אוניברסיטאיים אחרים המלמדים לוגיקה דיגיטלית לתלמידי תיכון בבתי ספר ציבוריים ב-São José dos Campos.',
+    'הפרויקט נולד ב-2015 עם ד"ר Fábio Cappabianco, Davi Morales, Lucas Lellis ו-Rodrigo Torres, במטרה לפתח תוכנה המסוגלת להפוך את לימוד המעגלים הלוגיים לקל, חינמי ב-100% ורב-פלטפורמי. בנויה על עקרון קלות השימוש, התוכנה משמשת כיום להוראת מעגלים דיגיטליים ב-UNIFESP, כמו גם בפרויקטים אוניברסיטאיים אחרים המלמדים לוגיקה דיגיטלית לתלמידי תיכון בבתי ספר ציבוריים ב-São José dos Campos.',
   'about.campusAlt': 'קמפוס Unifesp',
   'about.contribute':
     'אנו בפיתוח פעיל, אז אם ברצונך לדווח על באגים או לשתף רעיונות חדשים, פתח דיון ב-GitHub! בעזרתך נוכל בוודאי לשפר את התוכנה.',
@@ -58,15 +58,15 @@ export default {
   'download.heading': 'הורד את התוכנה',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'אפשרויות נוספות',
   'download.packageManagers':
     'ניתן גם להתקין את wiRedPanda באמצעות מנהלי חבילות בחלק מהפצות Linux. חבילות אלה עשויות שלא להיות תמיד הגרסה העדכנית ביותר הזמינה ב-GitHub releases.',
-  'download.allReleases': 'לכל הגרסאות, כולל גרסאות ישנות יותר או טרום-שחרור, בקר ב-',
-  'download.officialGithub': 'דף GitHub Releases הרשמי',
+  'download.allReleases':
+    'לכל הגרסאות, כולל גרסאות ישנות יותר או טרום-שחרור, בקר ב[דף GitHub Releases הרשמי].',
   'download.copiedToClipboard': 'הועתק ללוח!',
   'download.copyCommand': 'העתק פקודת התקנה עבור {platform}',
-  'download.versionText': 'כאן תוכל להוריד את קבצי הבינארי של wiRedPanda {version} עבור:',
+  'download.versionText': 'כאן תוכל להוריד את הקבצים הבינאריים של wiRedPanda {version} עבור:',
   'download.x86_64': 'x86_64',
   'download.arm64': 'ARM64',
   'download.universal': 'אוניברסלי',

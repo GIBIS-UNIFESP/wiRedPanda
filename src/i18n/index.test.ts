@@ -74,7 +74,7 @@ describe('getLocalePath', () => {
   });
 
   it('nested path for default locale', () => {
-    expect(getLocalePath('/about', 'en')).toBe('/about');
+    expect(getLocalePath('/about', 'en')).toBe('/about/');
   });
 
   it('root for pt-br', () => {
@@ -82,32 +82,36 @@ describe('getLocalePath', () => {
   });
 
   it('nested path for pt-br', () => {
-    expect(getLocalePath('/about', 'pt-br')).toBe('/pt-br/about');
+    expect(getLocalePath('/about', 'pt-br')).toBe('/pt-br/about/');
   });
 
   it('nested path for de', () => {
-    expect(getLocalePath('/about', 'de')).toBe('/de/about');
+    expect(getLocalePath('/about', 'de')).toBe('/de/about/');
   });
 
   it('strips existing locale prefix when switching to default', () => {
-    expect(getLocalePath('/pt-br/about', 'en')).toBe('/about');
+    expect(getLocalePath('/pt-br/about', 'en')).toBe('/about/');
   });
 
   it('switches locale prefix from pt-br to es', () => {
-    expect(getLocalePath('/pt-br/about', 'es')).toBe('/es/about');
+    expect(getLocalePath('/pt-br/about', 'es')).toBe('/es/about/');
+  });
+
+  it('keeps a trailing slash that is already there', () => {
+    expect(getLocalePath('/about/', 'de')).toBe('/de/about/');
   });
 
   it('normalises path without leading slash', () => {
-    expect(getLocalePath('about', 'en')).toBe('/about');
+    expect(getLocalePath('about', 'en')).toBe('/about/');
   });
 
   it('normalises path without leading slash for non-default locale', () => {
-    expect(getLocalePath('about', 'fr')).toBe('/fr/about');
+    expect(getLocalePath('about', 'fr')).toBe('/fr/about/');
   });
 
   it('does not strip locale prefix from a path that merely starts with the same letters', () => {
     // '/design' starts with '/de' but is not a locale-prefixed path
-    expect(getLocalePath('/design', 'en')).toBe('/design');
+    expect(getLocalePath('/design', 'en')).toBe('/design/');
   });
 });
 

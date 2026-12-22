@@ -21,7 +21,7 @@ export default {
   // Home page
   'home.title': 'Pradžia',
   'home.intro':
-    'wiRedPanda yra galingas ir intuityvus įrankis, sukurtas padėti studentams, dėstytojams ir entuziastams skaitmeniniu schemų mokymosi kelionėje. Su patogiu sąsaja ir pažangiomis funkcijomis wiRedPanda paverčia schemų supratimo ir kūrimo procesą interaktyvia ir įtraukia patirtimi.',
+    'wiRedPanda yra galingas ir intuityvus įrankis, sukurtas padėti studentams, dėstytojams ir entuziastams skaitmeninių schemų mokymosi kelionėje. Su patogia sąsaja ir pažangiomis funkcijomis wiRedPanda paverčia schemų supratimo ir kūrimo procesą interaktyvia ir įtraukia patirtimi.',
   'home.mainFeatures': 'Pagrindinės funkcijos',
   'home.feature.simulation.title': 'Realaus laiko simuliacija',
   'home.feature.simulation.content':
@@ -47,7 +47,7 @@ export default {
   'about.title': 'Apie',
   'about.heading': 'Apie projektą',
   'about.history':
-    'Projektas gimė 2015 m. su Dr. Fábio Cappabianco, Davi Morales, Lucas Lellis ir Rodrigo Torres, siekiant sukurti programinę įrangą, galinčią padaryti loginių schemų mokymąsi paprastu, 100% nemokamu ir daugelio platformų. Sukurtas atsižvelgiant į naudojimo paprastumą, šiandien programinė įranga naudojama skaitmeninių schemų mokymui UNIFESP universitete ir kituose universitetiniuose projektuose, kuriuose mokoma skaitmeninės logikos São José dos Campos viešųjų mokyklų vidurinių klasių mokiniams.',
+    'Projektas gimė 2015 m. su Dr. Fábio Cappabianco, Davi Morales, Lucas Lellis ir Rodrigo Torres, siekiant sukurti programinę įrangą, galinčią padaryti loginių schemų mokymąsi paprastu, 100% nemokamu ir daugelio platformų. Sukurta atsižvelgiant į naudojimo paprastumą, šiandien programinė įranga naudojama skaitmeninių schemų mokymui UNIFESP universitete ir kituose universitetiniuose projektuose, kuriuose mokoma skaitmeninės logikos São José dos Campos viešųjų mokyklų vidurinių klasių mokiniams.',
   'about.campusAlt': 'Unifesp miestelis',
   'about.contribute':
     'Mes aktyviai kuriame, todėl jei norite pranešti apie klaidas ar pasidalinti naujomis idėjomis, atidarykite diskusiją GitHub platformoje! Su jūsų pagalba tikrai galime patobulinti programinę įrangą.',
@@ -59,12 +59,12 @@ export default {
   'download.heading': 'Atsisiųsti programinę įrangą',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Kiti pasirinkimai',
   'download.packageManagers':
     'Taip pat galite įdiegti wiRedPanda naudodami paketų tvarkytuvus kai kuriose Linux distribucijose. Šie paketai ne visada gali būti absoliučiai naujausia versija, esanti GitHub releases.',
-  'download.allReleases': 'Visų versijų, įskaitant senesnes ar išankstines versijas, ieškokite',
-  'download.officialGithub': 'oficialiame GitHub Releases puslapyje',
+  'download.allReleases':
+    'Visų versijų, įskaitant senesnes ar išankstines versijas, ieškokite [oficialiame GitHub Releases puslapyje].',
   'download.copiedToClipboard': 'Nukopijuota į iškarpinę!',
   'download.copyCommand': 'Kopijuoti {platform} diegimo komandą',
   'download.versionText': 'Čia galite atsisiųsti wiRedPanda {version} dvejetainius failus:',

@@ -58,12 +58,12 @@ export default {
   'download.heading': '소프트웨어 다운로드',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': '기타 옵션',
   'download.packageManagers':
     '일부 Linux 배포판의 패키지 관리자를 통해 wiRedPanda를 설치할 수도 있습니다. 이러한 패키지는 GitHub releases의 최신 버전과 다를 수 있습니다.',
-  'download.allReleases': '이전 버전이나 사전 릴리즈를 포함한 모든 릴리즈는',
-  'download.officialGithub': '공식 GitHub Releases 페이지에서 확인하세요',
+  'download.allReleases':
+    '이전 버전이나 사전 릴리즈를 포함한 모든 릴리즈는 [공식 GitHub Releases 페이지]에서 확인하세요.',
   'download.copiedToClipboard': '클립보드에 복사되었습니다!',
   'download.copyCommand': '{platform} 설치 명령어 복사',
   'download.versionText': '여기에서 wiRedPanda {version}의 바이너리 파일을 다운로드할 수 있습니다:',

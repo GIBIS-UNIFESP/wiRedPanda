@@ -47,7 +47,7 @@ export default {
   'about.title': 'Chi siamo',
   'about.heading': 'Il progetto',
   'about.history':
-    "Il progetto è nato nel 2015 con il Dr. Fábio Cappabianco, Davi Morales, Lucas Lellis e Rodrigo Torres, con l'obiettivo di sviluppare un software capace di rendere lo studio dei circuiti logici semplice, 100% gratuito e multipiattaforma. Sviluppato con un'attenzione particolare alla facilità d'uso, oggi il software viene utilizzato per insegnare circuiti digitali presso la UNIFESP, oltre che in altri progetti universitari che insegnano la logica digitale agli studenti delle scuole secondarie di São José dos Campos.",
+    "Il progetto è nato nel 2015 con il Dr. Fábio Cappabianco, Davi Morales, Lucas Lellis e Rodrigo Torres, con l'obiettivo di sviluppare un software capace di rendere lo studio dei circuiti logici semplice, 100% gratuito e multipiattaforma. Sviluppato con un'attenzione particolare alla facilità d'uso, oggi il software viene utilizzato per insegnare circuiti digitali presso la UNIFESP, oltre che in altri progetti universitari che insegnano la logica digitale agli studenti delle scuole superiori pubbliche di São José dos Campos.",
   'about.campusAlt': 'Campus Unifesp',
   'about.contribute':
     'Siamo in sviluppo attivo, quindi se vuoi segnalare bug o condividere nuove idee, apri una discussione su GitHub! Con il tuo aiuto possiamo sicuramente migliorare il software.',
@@ -59,13 +59,12 @@ export default {
   'download.heading': 'Scarica il software',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Altre opzioni',
   'download.packageManagers':
     "Puoi anche installare wiRedPanda tramite i gestori di pacchetti di alcune distribuzioni Linux. Questi pacchetti potrebbero non essere sempre l'ultima versione disponibile su GitHub releases.",
   'download.allReleases':
-    'Per tutte le versioni, incluse quelle precedenti o le pre-release, visita la',
-  'download.officialGithub': 'pagina ufficiale GitHub Releases',
+    'Per tutte le versioni, incluse quelle precedenti o le pre-release, visita la [pagina ufficiale GitHub Releases].',
   'download.copiedToClipboard': 'Copiato negli appunti!',
   'download.copyCommand': 'Copia il comando di installazione per {platform}',
   'download.versionText': 'Qui puoi scaricare i binari di wiRedPanda versione {version} per:',

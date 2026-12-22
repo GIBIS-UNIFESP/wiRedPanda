@@ -59,13 +59,12 @@ export default {
   'download.heading': 'Tải xuống phần mềm',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Tùy chọn khác',
   'download.packageManagers':
     'Bạn cũng có thể cài đặt wiRedPanda bằng trình quản lý gói trên một số bản phân phối Linux. Các gói này có thể không phải là phiên bản mới nhất tuyệt đối trên GitHub releases.',
   'download.allReleases':
-    'Để xem tất cả phiên bản, bao gồm cả cũ hơn hoặc tiền phát hành, hãy truy cập',
-  'download.officialGithub': 'trang GitHub Releases chính thức',
+    'Để xem tất cả phiên bản, bao gồm cả cũ hơn hoặc tiền phát hành, hãy truy cập [trang GitHub Releases chính thức].',
   'download.copiedToClipboard': 'Đã sao chép vào clipboard!',
   'download.copyCommand': 'Sao chép lệnh cài đặt {platform}',
   'download.versionText': 'Tại đây bạn có thể tải xuống tệp nhị phân wiRedPanda {version} cho:',

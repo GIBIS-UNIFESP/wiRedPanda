@@ -56,12 +56,12 @@ export default {
   'download.heading': '下载软件',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': '其他选项',
   'download.packageManagers':
     '您也可以通过某些 Linux 发行版的包管理器安装 wiRedPanda。这些包可能并非始终是 GitHub releases 上的最新版本。',
-  'download.allReleases': '如需所有版本，包括旧版本或预发布版本，请访问',
-  'download.officialGithub': 'GitHub 官方 Releases 页面',
+  'download.allReleases':
+    '如需所有版本，包括旧版本或预发布版本，请访问 [GitHub 官方 Releases 页面]。',
   'download.copiedToClipboard': '已复制到剪贴板！',
   'download.copyCommand': '复制 {platform} 安装命令',
   'download.versionText': '您可以在此下载 wiRedPanda {version} 版本的二进制文件：',

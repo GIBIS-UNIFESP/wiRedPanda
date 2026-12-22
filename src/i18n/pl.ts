@@ -47,7 +47,7 @@ export default {
   'about.title': 'O projekcie',
   'about.heading': 'O projekcie',
   'about.history':
-    'Projekt powstał w 2015 roku z inicjatywy Dr. Fábio Cappabianco, Davi Moralesa, Lucasa Lellisa i Rodrigo Torresa, z celem stworzenia oprogramowania zdolnego uczynić naukę układów logicznych łatwą, w 100% bezpłatną i wieloplatformową. Zbudowany z myślą o prostocie użytkowania, dziś oprogramowanie jest używane do nauczania układów cyfrowych na UNIFESP, a także w innych projektach akademickich nauczających logiki cyfrowej uczniów szkół ponadpodstawowych w szkołach publicznych São José dos Campos.',
+    'Projekt powstał w 2015 roku z inicjatywy Dr. Fábio Cappabianco, Davi Moralesa, Lucasa Lellisa i Rodrigo Torresa, z celem stworzenia oprogramowania zdolnego uczynić naukę układów logicznych łatwą, w 100% bezpłatną i wieloplatformową. Zbudowane z myślą o prostocie użytkowania, dziś oprogramowanie jest używane do nauczania układów cyfrowych na UNIFESP, a także w innych projektach akademickich nauczających logiki cyfrowej uczniów szkół ponadpodstawowych w szkołach publicznych São José dos Campos.',
   'about.campusAlt': 'Kampus Unifesp',
   'about.contribute':
     'Jesteśmy w aktywnym rozwoju, więc jeśli chcesz zgłosić błędy lub podzielić się nowymi pomysłami, otwórz dyskusję na GitHubie! Z twoją pomocą z pewnością możemy ulepszyć oprogramowanie.',
@@ -59,12 +59,12 @@ export default {
   'download.heading': 'Pobierz oprogramowanie',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Inne opcje',
   'download.packageManagers':
     'Możesz też zainstalować wiRedPanda przy użyciu menedżerów pakietów w niektórych dystrybucjach Linuksa. Pakiety te mogą nie zawsze być w absolutnie najnowszej wersji dostępnej na GitHub releases.',
-  'download.allReleases': 'Wszystkie wersje, w tym starsze lub wstępne, znajdziesz na',
-  'download.officialGithub': 'oficjalnej stronie GitHub Releases',
+  'download.allReleases':
+    'Wszystkie wersje, w tym starsze lub wstępne, znajdziesz na [oficjalnej stronie GitHub Releases].',
   'download.copiedToClipboard': 'Skopiowano do schowka!',
   'download.copyCommand': 'Kopiuj polecenie instalacji dla {platform}',
   'download.versionText': 'Tutaj możesz pobrać pliki binarne wiRedPanda w wersji {version} dla:',

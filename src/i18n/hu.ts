@@ -21,11 +21,11 @@ export default {
   // Home page
   'home.title': 'Főoldal',
   'home.intro':
-    'A wiRedPanda egy hatékony és intuitív eszköz, amelyet azért terveztek, hogy segítsen a diákoknak, tanároknak és hobbiistáknak a digitális áramkörök megismerésének útján. Felhasználóbarát felületével és fejlett funkcióival a wiRedPanda az áramkörök megértésének és létrehozásának folyamatát interaktív és lebilincselő élménnyé változtatja.',
+    'A wiRedPanda egy hatékony és intuitív eszköz, amelyet azért terveztek, hogy segítsen a diákoknak, tanároknak és hobbistáknak a digitális áramkörök megismerésének útján. Felhasználóbarát felületével és fejlett funkcióival a wiRedPanda az áramkörök megértésének és létrehozásának folyamatát interaktív és lebilincselő élménnyé változtatja.',
   'home.mainFeatures': 'Főbb funkciók',
   'home.feature.simulation.title': 'Valós idejű szimuláció',
   'home.feature.simulation.content':
-    'Látd, ahogy az áramköreid azonnal életre kelnek, miközben beállításokat végzel és különböző konfigurációkkal kísérletezel.',
+    'Lásd, ahogy az áramköreid azonnal életre kelnek, miközben beállításokat végzel és különböző konfigurációkkal kísérletezel.',
   'home.feature.interface.title': 'Intuitív kezelőfelület',
   'home.feature.interface.content':
     'Húzd és ejtsd az elemeket, csatlakoztass vezetékeket, és egyszerűen és hatékonyan építsd fel áramköreidet.',
@@ -34,14 +34,14 @@ export default {
     'Elemezd áramköreidet a beWavedDolphin hullámforma-szimulátorral, azonosítsd és javítsd ki a problémákat.',
   'home.feature.crossplatform.title': 'Platformfüggetlen',
   'home.feature.crossplatform.content':
-    'Windows, macOS és Linux rendszeren is elérhető, így bármilyen eszközön dolgozhatod a projektjeiden.',
+    'Windows, macOS és Linux rendszeren is elérhető, így bármilyen eszközön dolgozhatsz a projektjeiden.',
   'home.mission':
     'Úgy gondoljuk, hogy a technológiai oktatásnak elérhetőnek, lebilincselőnek és gyakorlatiasnak kell lennie. Szoftverünket azért fejlesztettük ki, hogy leegyszerűsítse a tanulási folyamatot, és lehetővé tegye számodra, hogy arra összpontosíts, ami igazán fontos: a digitális áramkörök megértése és létrehozása.',
   'home.screenshot1Alt': 'Képernyőkép a wiRedPanda áramköri szerkesztőjéről',
   'home.screenshot2Alt': 'Képernyőkép egy logikai áramkör szimulációjáról a wiRedPandában',
   'home.demoLabel': 'wiRedPanda bemutató videó',
   'home.cta':
-    'Töltsd le a wiRedPandát most, és kezdj el ismerkedni a digitális áramkörök világával. Próbáld ki az összes funkciónkat, és nézd meg, hogyan segíthetünk céljaik elérésében. Már használják a São Pauló-i Szövetségi Egyetemen, és talán hamarosan a logikai áramkörök tantárgyán is!',
+    'Töltsd le a wiRedPandát most, és kezdj el ismerkedni a digitális áramkörök világával. Próbáld ki az összes funkciónkat, és nézd meg, hogyan segíthetünk céljaid elérésében. Már használják a São Pauló-i Szövetségi Egyetemen, és talán hamarosan a logikai áramkörök tantárgyadon is!',
 
   // About page
   'about.title': 'Névjegy',
@@ -59,13 +59,12 @@ export default {
   'download.heading': 'Szoftver letöltése',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Egyéb lehetőségek',
   'download.packageManagers':
     'A wiRedPandát egyes Linux disztribúciók csomagkezelőjével is telepítheted. Ezek a csomagok nem feltétlenül a GitHub releases-en elérhető legfrissebb verziót tartalmazzák.',
   'download.allReleases':
-    'Az összes verzióért, beleértve a régebbi vagy előzetes kiadásokat is, látogasd meg',
-  'download.officialGithub': 'a hivatalos GitHub Releases oldalt',
+    'Az összes verzióért, beleértve a régebbi vagy előzetes kiadásokat is, látogasd meg [a hivatalos GitHub Releases oldalt].',
   'download.copiedToClipboard': 'Vágólapra másolva!',
   'download.copyCommand': '{platform} telepítési parancs másolása',
   'download.versionText':

@@ -59,12 +59,12 @@ export default {
   'download.heading': 'Изтеглете софтуера',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Други опции',
   'download.packageManagers':
     'Можете също да инсталирате wiRedPanda чрез мениджъри на пакети в някои Linux дистрибуции. Тези пакети може не винаги да са последната версия, налична в GitHub releases.',
-  'download.allReleases': 'За всички версии, включително по-стари или предварителни, посетете',
-  'download.officialGithub': 'официалната страница GitHub Releases',
+  'download.allReleases':
+    'За всички версии, включително по-стари или предварителни, посетете [официалната страница GitHub Releases].',
   'download.copiedToClipboard': 'Копирано в клипборда!',
   'download.copyCommand': 'Копиране на командата за инсталиране на {platform}',
   'download.versionText':

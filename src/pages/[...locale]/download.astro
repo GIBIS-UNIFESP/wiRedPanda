@@ -3,6 +3,7 @@ import { Icon } from 'astro-icon/components';
 import Base from '../../layouts/Base.astro';
 import DownloadPlatform from '../../components/DownloadPlatform.astro';
 import { getStaticLocalePaths, useTranslations, type Locale } from '../../i18n';
+import { links } from '../../lib/links';
 import releaseData from '../../data/latest-release.json';
 
 export function getStaticPaths() {
@@ -11,10 +12,6 @@ export function getStaticPaths() {
 
 const { locale } = Astro.props as { locale: Locale };
 const t = useTranslations(locale);
-
-const GITHUB_REPO_OWNER = 'GIBIS-UNIFESP';
-const GITHUB_REPO_NAME = 'wiRedPanda';
-const GITHUB_RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/releases`;
 
 const archInstallCommand = 'yay -S wiredpanda';
 const debianInstallCommand = 'sudo apt-get install wiredpanda';
@@ -32,12 +29,16 @@ const chips: DownloadChip[] = [
   { id: 'linux-arm64-link', href: releaseData.linuxArm64, label: t('download.arm64') },
   { id: 'macos-universal-link', href: releaseData.macosUniversal, label: t('download.universal') },
 ];
+// The link is marked with [brackets] in the text, so each language can place it where it belongs
+const releasesText = t('download.allReleases').split(/[[\]]/);
 const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
 ---
 
 <Base pageTitle={t('download.title')}>
   <section class="max-w-4xl mx-auto px-6 pt-24 pb-16 text-center">
-    <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-6">{t('download.heading')}</h1>
+    <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-6">
+      {t('download.heading')}
+    </h1>
 
     <p class="text-gray-600 dark:text-gray-300 mb-8">
       {t('download.versionText').replace('{version}', releaseData.version)}
@@ -52,7 +53,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
             id={chipById['windows-x64-link']!.id}
             data-download="Windows-x64"
             class:list={['arch-chip', { 'disabled-chip': !chipById['windows-x64-link']!.href }]}
-            href={chipById['windows-x64-link']!.href ?? GITHUB_RELEASES_PAGE_URL}
+            href={chipById['windows-x64-link']!.href ?? links.releases}
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={chipById['windows-x64-link']!.href ? undefined : 'true'}
@@ -63,7 +64,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
             id={chipById['windows-arm64-link']!.id}
             data-download="Windows-arm64"
             class:list={['arch-chip', { 'disabled-chip': !chipById['windows-arm64-link']!.href }]}
-            href={chipById['windows-arm64-link']!.href ?? GITHUB_RELEASES_PAGE_URL}
+            href={chipById['windows-arm64-link']!.href ?? links.releases}
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={chipById['windows-arm64-link']!.href ? undefined : 'true'}
@@ -80,7 +81,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
             id={chipById['linux-x64-link']!.id}
             data-download="Linux-x64"
             class:list={['arch-chip', { 'disabled-chip': !chipById['linux-x64-link']!.href }]}
-            href={chipById['linux-x64-link']!.href ?? GITHUB_RELEASES_PAGE_URL}
+            href={chipById['linux-x64-link']!.href ?? links.releases}
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={chipById['linux-x64-link']!.href ? undefined : 'true'}
@@ -91,7 +92,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
             id={chipById['linux-arm64-link']!.id}
             data-download="Linux-arm64"
             class:list={['arch-chip', { 'disabled-chip': !chipById['linux-arm64-link']!.href }]}
-            href={chipById['linux-arm64-link']!.href ?? GITHUB_RELEASES_PAGE_URL}
+            href={chipById['linux-arm64-link']!.href ?? links.releases}
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={chipById['linux-arm64-link']!.href ? undefined : 'true'}
@@ -108,7 +109,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
             id={chipById['macos-universal-link']!.id}
             data-download="macOS"
             class:list={['arch-chip', { 'disabled-chip': !chipById['macos-universal-link']!.href }]}
-            href={chipById['macos-universal-link']!.href ?? GITHUB_RELEASES_PAGE_URL}
+            href={chipById['macos-universal-link']!.href ?? links.releases}
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={chipById['macos-universal-link']!.href ? undefined : 'true'}
@@ -119,7 +120,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
       </div>
     </div>
 
-    <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
       {t('download.otherOptions')}
     </h2>
     <p class="text-gray-600 dark:text-gray-300 mb-6">{t('download.packageManagers')}</p>
@@ -129,27 +130,27 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
         platform="arch"
         platformName={t('download.platformArch')}
         installCommand={archInstallCommand}
-        copyLabel={t('download.copyCommand').replace('{platform}', t('download.platformArch'))}
+        copyLabel={t('download.copyCommand').replace('{platform}', 'Arch')}
       />
       <DownloadPlatform
         platform="debian"
         platformName={t('download.platformDebian')}
         installCommand={debianInstallCommand}
-        copyLabel={t('download.copyCommand').replace('{platform}', t('download.platformDebian'))}
+        copyLabel={t('download.copyCommand').replace('{platform}', 'Debian')}
       />
     </div>
 
     <p class="text-gray-600 dark:text-gray-300">
-      {t('download.allReleases')}{' '}
+      {releasesText[0]}
       <a
-        href={GITHUB_RELEASES_PAGE_URL}
+        href={links.releases}
         target="_blank"
         rel="noopener noreferrer"
-        class="text-brand-light-blue underline"
+        class="text-accent underline"
       >
-        {t('download.officialGithub')}
+        {releasesText[1]}
       </a>
-      {'.'}
+      {releasesText[2]}
     </p>
   </section>
 
@@ -231,7 +232,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
     font-size: 0.75rem;
     font-weight: 600;
     border: 1px solid var(--color-brand-blue, #134074);
-    color: var(--color-brand-light-blue, #2da6f4);
+    color: var(--accent);
     transition:
       background-color 0.15s,
       color 0.15s;

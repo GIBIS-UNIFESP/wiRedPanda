@@ -59,12 +59,12 @@ export default {
   'download.heading': 'Unduh perangkat lunak',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Opsi lainnya',
   'download.packageManagers':
     'Anda juga dapat menginstal wiRedPanda menggunakan manajer paket di beberapa distribusi Linux. Paket-paket ini mungkin tidak selalu merupakan versi terbaru yang tersedia di GitHub releases.',
-  'download.allReleases': 'Untuk semua rilis, termasuk versi lama atau pra-rilis, kunjungi',
-  'download.officialGithub': 'halaman resmi GitHub Releases',
+  'download.allReleases':
+    'Untuk semua rilis, termasuk versi lama atau pra-rilis, kunjungi [halaman resmi GitHub Releases].',
   'download.copiedToClipboard': 'Disalin ke clipboard!',
   'download.copyCommand': 'Salin perintah instalasi {platform}',
   'download.versionText': 'Di sini Anda dapat mengunduh file biner wiRedPanda {version} untuk:',

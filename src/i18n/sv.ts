@@ -38,7 +38,7 @@ export default {
   'home.mission':
     'Vi tror att teknologiutbildning ska vara tillgänglig, engagerande och praktisk. Vår programvara har utvecklats för att förenkla inlärningsprocessen och låta dig fokusera på det som verkligen spelar roll: att förstå och skapa digitala kretsar.',
   'home.screenshot1Alt': 'Skärmbild av wiRedPanda-kretsredigeraren',
-  'home.screenshot2Alt': 'Skärmbild av en logikkretsimulering i wiRedPanda',
+  'home.screenshot2Alt': 'Skärmbild av en logikkretssimulering i wiRedPanda',
   'home.demoLabel': 'wiRedPanda demonstrationsvideo',
   'home.cta':
     'Ladda ner wiRedPanda nu och börja utforska världen av digitala kretsar. Prova alla våra funktioner och se hur vi kan hjälpa dig att nå dina mål. Redan i bruk vid Federala universitetet i São Paulo, och kanske snart även i din kurs i logikkretsar!',
@@ -59,13 +59,12 @@ export default {
   'download.heading': 'Ladda ner programvaran',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Andra alternativ',
   'download.packageManagers':
     'Du kan också installera wiRedPanda via pakethanterare på vissa Linux-distributioner. Dessa paket kanske inte alltid är den absolut senaste versionen som finns på GitHub releases.',
   'download.allReleases':
-    'För alla versioner, inklusive äldre versioner eller förhandsversioner, besök',
-  'download.officialGithub': 'den officiella GitHub Releases-sidan',
+    'För alla versioner, inklusive äldre versioner eller förhandsversioner, besök [den officiella GitHub Releases-sidan].',
   'download.copiedToClipboard': 'Kopierat till urklipp!',
   'download.copyCommand': 'Kopiera installationskommando för {platform}',
   'download.versionText': 'Här kan du ladda ner binärfilerna för wiRedPanda {version} för:',

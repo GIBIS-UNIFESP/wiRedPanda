@@ -59,12 +59,12 @@ export default {
   'download.heading': 'সফটওয়্যার ডাউনলোড করুন',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'অন্যান্য বিকল্প',
   'download.packageManagers':
     'আপনি কিছু Linux ডিস্ট্রিবিউশনে প্যাকেজ ম্যানেজার ব্যবহার করেও wiRedPanda ইনস্টল করতে পারেন। এই প্যাকেজগুলি সর্বদা GitHub releases-এ পাওয়া সর্বশেষ সংস্করণ নাও হতে পারে।',
-  'download.allReleases': 'পুরানো বা প্রি-রিলিজ সহ সমস্ত রিলিজের জন্য, দেখুন',
-  'download.officialGithub': 'অফিসিয়াল GitHub Releases পেজ',
+  'download.allReleases':
+    'পুরানো বা প্রি-রিলিজ সহ সমস্ত রিলিজের জন্য, [অফিসিয়াল GitHub Releases পেজ] দেখুন।',
   'download.copiedToClipboard': 'ক্লিপবোর্ডে কপি করা হয়েছে!',
   'download.copyCommand': '{platform} ইনস্টল কমান্ড কপি করুন',
   'download.versionText': 'এখানে আপনি wiRedPanda {version}-এর বাইনারি ফাইল ডাউনলোড করতে পারবেন:',

@@ -7,7 +7,7 @@ export default {
   'nav.home': 'خانه',
   'nav.about': 'درباره',
   'nav.download': 'دانلود',
-  'nav.tryout': 'امتحان آنلاین',
+  'nav.tryout': 'آنلاین امتحان کنید',
   'nav.github': 'GitHub',
   'nav.githubRepo': 'مخزن GitHub',
   'nav.toggleMenu': 'نمایش/پنهان کردن منوی ناوبری',
@@ -59,12 +59,12 @@ export default {
   'download.heading': 'دانلود نرم‌افزار',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'گزینه‌های دیگر',
   'download.packageManagers':
     'می‌توانید wiRedPanda را با استفاده از مدیریت بسته برخی توزیع‌های Linux هم نصب کنید. این بسته‌ها ممکن است همیشه آخرین نسخه موجود در GitHub releases نباشند.',
-  'download.allReleases': 'برای تمام نسخه‌ها، از جمله نسخه‌های قدیمی‌تر یا پیش‌انتشار، از',
-  'download.officialGithub': 'صفحه رسمی GitHub Releases بازدید کنید',
+  'download.allReleases':
+    'برای تمام نسخه‌ها، از جمله نسخه‌های قدیمی‌تر یا پیش‌انتشار، از [صفحه رسمی GitHub Releases] بازدید کنید.',
   'download.copiedToClipboard': 'در حافظه موقت کپی شد!',
   'download.copyCommand': 'کپی دستور نصب برای {platform}',
   'download.versionText':

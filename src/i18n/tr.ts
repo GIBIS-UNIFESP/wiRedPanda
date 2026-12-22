@@ -59,12 +59,12 @@ export default {
   'download.heading': 'Yazılımı İndir',
   'download.windows': 'Windows',
   'download.linux': 'Linux',
-  'download.macos': 'Mac OS',
+  'download.macos': 'macOS',
   'download.otherOptions': 'Diğer Seçenekler',
   'download.packageManagers':
     "wiRedPanda'yı bazı Linux dağıtımlarında paket yöneticileri aracılığıyla da yükleyebilirsiniz. Bu paketler GitHub releases'taki en güncel sürüm olmayabilir.",
-  'download.allReleases': 'Eski sürümler veya ön sürümler dahil tüm sürümler için',
-  'download.officialGithub': 'resmi GitHub Releases sayfasını ziyaret edin',
+  'download.allReleases':
+    'Eski sürümler veya ön sürümler dahil tüm sürümler için [resmi GitHub Releases sayfasını] ziyaret edin.',
   'download.copiedToClipboard': 'Panoya kopyalandı!',
   'download.copyCommand': '{platform} kurulum komutunu kopyala',
   'download.versionText':
