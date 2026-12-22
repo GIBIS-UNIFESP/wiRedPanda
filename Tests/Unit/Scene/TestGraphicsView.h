@@ -47,6 +47,8 @@ private slots:
     // A view that follows a point no scroll bar reaches goes to the end nearest it.
     void testResizedSceneScrollsTowardsAPointPastIntRange();
     void testZoomAtTheEndOfTheScrollRangeStaysThere();
+    void testPanAtTheEndsOfTheScrollRangeStaysThere();
+    void testZoomToFitOfACircuitWiderThanADoubleHolds();
 
     // A widget in the scene that holds the keyboard gets the space as text.
     void testSpaceInAFocusedSceneWidgetIsTextNotPan();

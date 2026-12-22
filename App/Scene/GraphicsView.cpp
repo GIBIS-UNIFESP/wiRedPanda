@@ -22,6 +22,13 @@ namespace {
 // stay useful when tiny, so we allow far more zoom-out than in.
 constexpr int kMaxViewZoomLevel = 7;   ///< 1.25^7 ≈ 4.8× — close enough to wire small ports/pins.
 constexpr int kMinViewZoomLevel = -9;  ///< 0.8^9 ≈ 0.13× — below this the grid dots merge.
+
+/// Moves \a bar by \a pixels, no further than its end: bounded in floating point, before it is converted to int.
+void scrollBarBy(QScrollBar *bar, const qreal pixels)
+{
+    const qreal value = bar->value() + std::round(pixels);
+    bar->setValue(static_cast<int>(qBound<qreal>(bar->minimum(), value, bar->maximum())));
+}
 } // namespace
 
 GraphicsView::GraphicsView(QWidget *parent)
@@ -116,8 +123,8 @@ void GraphicsView::mouseMoveEvent(QMouseEvent *event)
     if (m_pan || m_space) {
         // Subtract delta from scroll values: moving right decreases scrollbar value
         // because scene coordinates grow leftward as the view scrolls right
-        horizontalScrollBar()->setValue(horizontalScrollBar()->value() - (event->pos().x() - m_panStartX));
-        verticalScrollBar()->setValue(verticalScrollBar()->value() - (event->pos().y() - m_panStartY));
+        scrollBarBy(horizontalScrollBar(), m_panStartX - event->pos().x());
+        scrollBarBy(verticalScrollBar(), m_panStartY - event->pos().y());
         // Update the anchor each frame so the next delta is relative to this position
         m_panStartX = event->pos().x();
         m_panStartY = event->pos().y();
@@ -259,13 +266,8 @@ void GraphicsView::zoomToLevel(const int level, const QPoint pivot)
 
 void GraphicsView::scrollByDrift(QGraphicsView *view, const QPointF &drift)
 {
-    // Bounded in floating point, before it is converted to int
-    const auto scroll = [](QScrollBar *bar, const qreal pixels) {
-        const qreal value = bar->value() + std::round(pixels);
-        bar->setValue(static_cast<int>(qBound<qreal>(bar->minimum(), value, bar->maximum())));
-    };
-    scroll(view->horizontalScrollBar(), view->isRightToLeft() ? -drift.x() : drift.x());
-    scroll(view->verticalScrollBar(), drift.y());
+    scrollBarBy(view->horizontalScrollBar(), view->isRightToLeft() ? -drift.x() : drift.x());
+    scrollBarBy(view->verticalScrollBar(), drift.y());
 }
 
 void GraphicsView::zoomToFit()
@@ -335,7 +337,9 @@ void GraphicsView::fitTarget(QRectF target, const int maxLevel)
     // those methods enforce.
     fitInView(target, Qt::KeepAspectRatio);
     const double fitScale = transform().m11();
-    const int level = qBound(kMinViewZoomLevel, static_cast<int>(std::floor(std::log(fitScale) / std::log(1.25))), maxLevel);
+    // Bounded before it is converted to int: a circuit wider than a double holds fits at no scale, a level of -infinity.
+    const double fitLevel = std::floor(std::log(fitScale) / std::log(1.25));
+    const int level = static_cast<int>(qBound<double>(kMinViewZoomLevel, fitLevel, maxLevel));
 
     resetTransform();
     const double scaleFactor = std::pow(1.25, level);

@@ -581,6 +581,43 @@ void TestGraphicsView::testZoomAtTheEndOfTheScrollRangeStaysThere()
     QVERIFY2((corner.x() > 1.7e9) && (corner.y() > 1.7e9), qPrintable(QString("%1,%2").arg(corner.x()).arg(corner.y())));
 }
 
+void TestGraphicsView::testPanAtTheEndsOfTheScrollRangeStaysThere()
+{
+    // A drag that would pan past int's range stops at the scroll bars' end, and does not jump to the other one
+    WorkSpace workspace;
+    GraphicsView *view = workspace.view();
+    workspace.scene()->setSceneRect(QRectF(-1e12, -1e12, 2e12, 2e12));
+    layOutView(view);
+    const QList<QScrollBar *> bars{view->horizontalScrollBar(), view->verticalScrollBar()};
+    const auto drag = [view](const QPoint &from, const QPoint &to) {
+        const auto send = [view](const QEvent::Type type, const QPoint &pos, const Qt::MouseButton button, const Qt::MouseButtons held) {
+            QMouseEvent event(type, pos, view->viewport()->mapToGlobal(pos), button, held, Qt::NoModifier);
+            QCoreApplication::sendEvent(view->viewport(), &event);
+        };
+        send(QEvent::MouseButtonPress, from, Qt::MiddleButton, Qt::MiddleButton);
+        send(QEvent::MouseMove, to, Qt::NoButton, Qt::MiddleButton);
+        send(QEvent::MouseButtonRelease, to, Qt::MiddleButton, Qt::NoButton);
+    };
+
+    for (QScrollBar *bar : bars) {
+        QVERIFY(bar->maximum() > 2'000'000'000);
+        QVERIFY(bar->minimum() < -2'000'000'000);
+        bar->setValue(bar->maximum());
+    }
+    drag(QPoint(400, 300), QPoint(-4000, -4000));
+    for (const QScrollBar *bar : bars) {
+        QCOMPARE(bar->value(), bar->maximum());
+    }
+
+    for (QScrollBar *bar : bars) {
+        bar->setValue(bar->minimum());
+    }
+    drag(QPoint(400, 300), QPoint(4000, 4000));
+    for (const QScrollBar *bar : bars) {
+        QCOMPARE(bar->value(), bar->minimum());
+    }
+}
+
 void TestGraphicsView::testSpaceInAFocusedSceneWidgetIsTextNotPan()
 {
     // A label being edited is a widget in the scene that takes the keyboard: its space is text, and the view does not
@@ -622,6 +659,24 @@ void TestGraphicsView::testZoomToFitIgnoresARubberBandOutsideTheCircuit()
     };
 
     QCOMPARE(fittedZoom(true), fittedZoom(false));
+}
+
+void TestGraphicsView::testZoomToFitOfACircuitWiderThanADoubleHolds()
+{
+    // Two elements a file may hold, further apart than a double reaches: no scale fits them, so the view takes its
+    // smallest
+    WorkSpace workspace;
+    GraphicsView *view = workspace.view();
+    layOutView(view);
+    for (const qreal x : {-1.5e308, 1.5e308}) {
+        auto *node = ElementFactory::buildElement(ElementType::Node);
+        node->setPos(x, 0);
+        workspace.scene()->addItem(node);
+    }
+
+    view->zoomToFit();
+    QVERIFY2(!view->canZoomOut(), qPrintable(QString::number(view->transform().m11())));
+    QVERIFY(view->canZoomIn());
 }
 
 void TestGraphicsView::testZoomToFitWithNoSceneIsNoOp()
