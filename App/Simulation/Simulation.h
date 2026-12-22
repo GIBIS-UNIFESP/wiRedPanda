@@ -126,7 +126,7 @@ public:
     /// Must be called after buildConnectionGraph() so wireless always wins, and before sort().
     static void connectWirelessElements(const QVector<GraphicElement *> &elements);
 
-    /// Builds a label→element map for wireless Tx nodes. First Tx per label wins.
+    /// Builds a label→element map for wireless Tx nodes. Per label, the Tx first by position (Y, then X) wins.
     static QHash<QString, GraphicElement *> buildTxMap(const QVector<GraphicElement *> &elements);
 
     /// Builds a successor adjacency list from connection graph + wireless Tx→Rx edges.

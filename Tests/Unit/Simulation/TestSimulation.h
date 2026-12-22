@@ -38,6 +38,10 @@ private slots:
 
     void testAGivenTimeSourceStepsTheClocks();
 
+    /// With two Tx nodes on a channel, the simulation and the generators take the one first by position (Y, then X).
+    void testTheFirstTxOnAChannelIsTheOneFirstByPosition_data();
+    void testTheFirstTxOnAChannelIsTheOneFirstByPosition();
+
     /// A rebuild after a structural edit keeps each clock's level and phase; a restart starts them afresh.
     void testRebuildKeepsClockLevel();
 

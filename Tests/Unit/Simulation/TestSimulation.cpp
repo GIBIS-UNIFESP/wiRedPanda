@@ -19,6 +19,7 @@
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/JKFlipFlop.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Element/GraphicElements/Node.h"
 #include "App/Element/GraphicElements/Nor.h"
 #include "App/Element/IC.h"
 #include "App/Scene/Commands.h"
@@ -502,6 +503,36 @@ void TestSimulationUnit::testAGivenTimeSourceStepsTheClocks()
         now += std::chrono::seconds(10);
         sim->start();
         QCOMPARE(flipsOver(600, sim, now, {clock}), Flips({{1, 501}}));
+    }
+}
+
+void TestSimulationUnit::testTheFirstTxOnAChannelIsTheOneFirstByPosition_data()
+{
+    QTest::addColumn<QPointF>("firstPos");
+    QTest::addColumn<QPointF>("secondPos");
+    // The first by Y is the second by X, so a rule that looks at X alone takes the other
+    QTest::newRow("above") << QPointF(100, 0) << QPointF(0, 100);
+    QTest::newRow("same height, to the left") << QPointF(0, 100) << QPointF(100, 100);
+}
+
+void TestSimulationUnit::testTheFirstTxOnAChannelIsTheOneFirstByPosition()
+{
+    // The simulation and the generators take the same Tx whatever order the elements are listed in
+    QFETCH(QPointF, firstPos);
+    QFETCH(QPointF, secondPos);
+
+    Node first;
+    Node second;
+    for (Node *node : {&first, &second}) {
+        node->setLabel("CH");
+        node->setWirelessMode(WirelessMode::Tx);
+    }
+    first.setPos(firstPos);
+    second.setPos(secondPos);
+
+    for (const auto &elements : {QVector<GraphicElement *>{&first, &second}, QVector<GraphicElement *>{&second, &first}}) {
+        QCOMPARE(Simulation::buildTxMap(elements).value("CH"), static_cast<GraphicElement *>(&first));
+        QCOMPARE(Scene::wirelessTxInputPorts(elements).value("CH"), first.inputPort(0));
     }
 }
 

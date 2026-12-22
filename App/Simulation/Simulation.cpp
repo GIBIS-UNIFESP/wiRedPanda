@@ -22,6 +22,19 @@
 
 using namespace std::chrono_literals;
 
+namespace {
+/// Whether \a a comes before \a b in the position order the simulation sorts its items by: Y, then X. buildTxMap()
+/// takes a channel's first Tx in that order, and Scene::wirelessTxInputPorts() takes it through buildTxMap(), so the
+/// generators follow the Tx the simulation drives whatever stacking order the scene returns.
+bool precedesByPosition(const QGraphicsItem *a, const QGraphicsItem *b)
+{
+    if (qFuzzyCompare(a->y(), b->y())) {
+        return a->x() < b->x();
+    }
+    return a->y() < b->y();
+}
+} // namespace
+
 Simulation::Simulation(SimulationHost *host, QObject *parent)
     : QObject(parent)
     , m_host(host)
@@ -441,11 +454,7 @@ bool Simulation::initialize()
         if (!a || !b) {
             return a != nullptr;
         }
-        // Sort by Y coordinate first, then X coordinate for consistent 2D ordering
-        if (qFuzzyCompare(a->y(), b->y())) {
-            return a->x() < b->x();
-        }
-        return a->y() < b->y();
+        return precedesByPosition(a, b);
     });
 
     // A scene with only one item is the scene border/background rectangle;
@@ -586,10 +595,14 @@ QHash<QString, GraphicElement *> Simulation::buildTxMap(const QVector<GraphicEle
 {
     QHash<QString, GraphicElement *> txMap;
     for (auto *elm : std::as_const(elements)) {
-        if (elm->wirelessMode() == WirelessMode::Tx && !elm->label().isEmpty()) {
-            if (!txMap.contains(elm->label())) {
-                txMap.insert(elm->label(), elm);
-            }
+        if (elm->wirelessMode() != WirelessMode::Tx || elm->label().isEmpty()) {
+            continue;
+        }
+        const auto found = txMap.find(elm->label());
+        if (found == txMap.end()) {
+            txMap.insert(elm->label(), elm);
+        } else if (precedesByPosition(elm, *found)) {
+            *found = elm;
         }
     }
     return txMap;
