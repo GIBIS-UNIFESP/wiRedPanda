@@ -3991,6 +3991,23 @@ void TestMainWindowGui::testActionsAreNoOpsWithNoCurrentTab()
     QCOMPARE(window->currentTab(), nullptr);
 }
 
+void TestMainWindowGui::testOpenedFilesAreShownWhole()
+{
+    std::unique_ptr<MainWindow> window(createMW());
+    window->resize(1000, 700);
+
+    const auto files = QDir(TestUtils::examplesDir()).entryList({"*.panda"}, QDir::Files);
+    QVERIFY(!files.isEmpty());
+    for (const QString &file : files) {
+        window->loadPandaFile(TestUtils::examplesDir() + file);
+
+        const auto *view = window->currentTab()->view();
+        const QRect circuit = view->mapFromScene(window->currentTab()->scene()->circuitBoundingRect()).boundingRect();
+        QVERIFY2(view->viewport()->rect().contains(circuit), qPrintable(file));
+        QVERIFY2(view->transform().m11() <= 1.0, qPrintable(file));
+    }
+}
+
 void TestMainWindowGui::testAlignDistributeFlipZoomToFitActionsWithTab()
 {
     std::unique_ptr<MainWindow> window(createMW());

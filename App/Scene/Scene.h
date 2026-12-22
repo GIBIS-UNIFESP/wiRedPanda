@@ -80,6 +80,11 @@ public:
     /// see resizeScene()'s isDraggingElement() branch.
     [[nodiscard]] QRectF cachedItemsBoundingRect() const;
 
+    /// Returns the area that the elements and wires cover, with their labels. Unlike
+    /// itemsBoundingRect(), it leaves out the rubber-band selection rectangle, which sits at
+    /// the origin however far away the circuit is.
+    [[nodiscard]] QRectF circuitBoundingRect() const;
+
     // --- Adaptive wire antialiasing ---
     //
     // Antialiased wire strokes cost ~5x the raster time of plain ones, and on a large clocked

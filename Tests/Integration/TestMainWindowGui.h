@@ -233,6 +233,7 @@ private slots:
     void testWidgetAndDolphinHostAccessors();
     void testActionsAreNoOpsWithNoCurrentTab();
     void testAlignDistributeFlipZoomToFitActionsWithTab();
+    void testOpenedFilesAreShownWhole();
     void testExerciseOverlayDetachesAndReattachesAcrossTabSwitch();
     void testExportWrapperMethodsDelegateToController();
     void testRetranslateUiHandlesInlineIcAndElementsAndEngines();

@@ -226,18 +226,53 @@ void GraphicsView::zoomToFit()
     }
 
     // Fit the current selection if there is one (zoom-to-selection); otherwise the whole circuit.
-    QRectF target;
     const auto selected = scene()->selectedItems();
-    if (!selected.isEmpty()) {
-        for (auto *item : selected) {
-            target |= item->sceneBoundingRect();
-        }
-    } else if (auto *scene_ = qobject_cast<Scene *>(scene())) {
-        target = scene_->cachedItemsBoundingRect();
-    } else {
-        target = scene()->itemsBoundingRect();
+    if (selected.isEmpty()) {
+        fitTarget(circuitRect(), kMaxViewZoomLevel);
+        return;
     }
 
+    QRectF target;
+    for (auto *item : selected) {
+        target |= item->sceneBoundingRect();
+    }
+    fitTarget(target, kMaxViewZoomLevel);
+}
+
+void GraphicsView::showWholeCircuit()
+{
+    if (!scene()) {
+        return;
+    }
+
+    m_showWholeCircuitWhenShown = !isVisible();
+    if (!m_showWholeCircuitWhenShown) {
+        fitTarget(circuitRect(), 0);
+    }
+}
+
+void GraphicsView::showEvent(QShowEvent *event)
+{
+    QGraphicsView::showEvent(event);
+
+    if (m_showWholeCircuitWhenShown) {
+        // Queued, because the window may still be giving its widgets their sizes
+        QMetaObject::invokeMethod(this, [this] {
+            if (m_showWholeCircuitWhenShown) {
+                showWholeCircuit();
+            }
+        }, Qt::QueuedConnection);
+    }
+}
+
+QRectF GraphicsView::circuitRect() const
+{
+    const auto *scene_ = qobject_cast<Scene *>(scene());
+    return scene_ ? scene_->circuitBoundingRect() : scene()->itemsBoundingRect();
+}
+
+void GraphicsView::fitTarget(QRectF target, const int maxLevel)
+{
     if (!target.isValid() || target.isEmpty()) {
         return;
     }
@@ -251,12 +286,19 @@ void GraphicsView::zoomToFit()
     // those methods enforce.
     fitInView(target, Qt::KeepAspectRatio);
     const double fitScale = transform().m11();
-    const int level = qBound(kMinViewZoomLevel, static_cast<int>(std::floor(std::log(fitScale) / std::log(1.25))), kMaxViewZoomLevel);
+    const int level = qBound(kMinViewZoomLevel, static_cast<int>(std::floor(std::log(fitScale) / std::log(1.25))), maxLevel);
 
     resetTransform();
     const double scaleFactor = std::pow(1.25, level);
     scale(scaleFactor, scaleFactor);
     m_zoomLevel = level;
+
+    // The view can't scroll past the scene rect, so make sure that there is room to centre the
+    // target. The margin keeps the scrollbars usable: see Scene::resizeScene().
+    constexpr qreal margin = 100.0;
+    QRectF visible(QPointF(), QSizeF(viewport()->size()) / scaleFactor);
+    visible.moveCenter(target.center());
+    scene()->setSceneRect(scene()->sceneRect().united(visible.adjusted(-margin, -margin, margin, margin)));
     centerOn(target.center());
 
     sentryBreadcrumb("ui", QStringLiteral("Zoom to fit: level %1").arg(m_zoomLevel));

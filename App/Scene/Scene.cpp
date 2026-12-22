@@ -541,6 +541,27 @@ QRectF Scene::cachedItemsBoundingRect() const
     return m_cachedItemsBoundingRect;
 }
 
+QRectF Scene::circuitBoundingRect() const
+{
+    QRectF bounds;
+    const auto addToBounds = [&bounds](const QGraphicsItem *item) {
+        bounds |= item->sceneBoundingRect();
+        bounds |= item->mapRectToScene(item->childrenBoundingRect());
+    };
+
+    for (const auto *element : unsortedElements()) {
+        addToBounds(element);
+    }
+    for (const auto *connection : connections()) {
+        // A wire without a path yet would count as being at the origin
+        if (!connection->path().isEmpty()) {
+            addToBounds(connection);
+        }
+    }
+
+    return bounds;
+}
+
 bool Scene::wireAntialiasingEnabled() const
 {
     return m_wireAntialiasing;

@@ -35,4 +35,11 @@ private slots:
     void testZoomToFitFitsSelectionOnly();
     void testZoomToFitWithPlainSceneUsesItemsBoundingRect();
     void testZoomToFitWithEmptySceneIsNoOp();
+    void testZoomToFitIgnoresTheOrigin();
+
+    // showWholeCircuit(): run when a file is opened.
+    void testShowWholeCircuitZoomsOutAndCentres();
+    void testShowWholeCircuitNeverEnlarges();
+    void testShowWholeCircuitWaitsUntilShown();
+    void testShowWholeCircuitWithNoSceneIsNoOp();
 };

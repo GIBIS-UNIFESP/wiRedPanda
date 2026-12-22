@@ -44,6 +44,11 @@ public:
     /// (canZoomIn()/zoomIn()/zoomOut()) stays consistent.
     void zoomToFit();
 
+    /// Shows the whole circuit, for when a file has just been opened. Like zoomToFit(), but never
+    /// enlarges it above 1:1. If the view isn't visible yet, its size isn't known, so this
+    /// waits until it is shown.
+    void showWholeCircuit();
+
     /// Increases the view magnification by one zoom step.
     void zoomIn();
 
@@ -65,7 +70,8 @@ signals:
 protected:
     // --- Event handlers ---
 
-    /// \reimp
+    /// \reimp Runs a showWholeCircuit() that was waiting for the view to be shown.
+    void showEvent(QShowEvent *event) override;
     /// \reimp Times each pass and feeds Scene::recordWirePaintPass() so wire
     /// antialiasing can adapt to the measured paint workload (see Scene).
     void paintEvent(QPaintEvent *event) override;
@@ -87,8 +93,15 @@ protected:
     int m_zoomLevel = 0;        ///< Current zoom step (0 = 1:1, positive = zoomed in).
 
 private:
+    /// Fits \a target in the view, with a zoom level of at most \a maxLevel.
+    void fitTarget(QRectF target, int maxLevel);
+
+    /// Returns the area that the whole circuit covers.
+    QRectF circuitRect() const;
+
     // --- Members ---
 
+    bool m_showWholeCircuitWhenShown = false; ///< True while showWholeCircuit() waits for the view to be shown.
     bool m_pan = false;    ///< True while the user is middle-click or space-drag panning.
     bool m_space = false;  ///< True while the space bar is held (enables pan mode).
     int m_panStartX = 0;   ///< Mouse X at the start of the current pan gesture.

@@ -17,6 +17,29 @@
 #include "App/Scene/Workspace.h"
 #include "Tests/Common/TestUtils.h"
 
+namespace {
+
+void addSwitchAndLed(Scene *scene, const QPointF switchPos, const QPointF ledPos)
+{
+    auto *inputSwitch = new InputSwitch();
+    inputSwitch->setPos(switchPos);
+    scene->addItem(inputSwitch);
+    auto *led = new Led();
+    led->setPos(ledPos);
+    scene->addItem(led);
+}
+
+/// Whether the whole circuit is in view, and in the middle of it.
+bool circuitIsCentred(WorkSpace &workspace)
+{
+    const auto *view = workspace.view();
+    const QRect circuit = view->mapFromScene(workspace.scene()->circuitBoundingRect()).boundingRect();
+    const QRect viewport = view->viewport()->rect();
+    return viewport.contains(circuit) && (circuit.center() - viewport.center()).manhattanLength() <= 6;
+}
+
+} // namespace
+
 void TestGraphicsView::testZoomMinimumLimit()
 {
     WorkSpace workspace;
@@ -250,4 +273,81 @@ void TestGraphicsView::testZoomToFitWithEmptySceneIsNoOp()
 
     QCOMPARE(zoomSpy.count(), 0);
     QCOMPARE(view.transform().m11(), 1.0);
+}
+
+void TestGraphicsView::testZoomToFitIgnoresTheOrigin()
+{
+    WorkSpace workspace;
+    workspace.resize(800, 600);
+    workspace.show();
+    addSwitchAndLed(workspace.scene(), {20000, 20000}, {20200, 20100});
+
+    workspace.view()->zoomToFit();
+
+    // Regression: the hidden selection rectangle at (0, 0) counted as part of the circuit, so
+    // one far from there was shown tiny, in a corner.
+    QVERIFY(workspace.view()->transform().m11() > 1.0);
+    QVERIFY(circuitIsCentred(workspace));
+}
+
+void TestGraphicsView::testShowWholeCircuitZoomsOutAndCentres()
+{
+    WorkSpace workspace;
+    workspace.resize(800, 600);
+    workspace.show();
+    addSwitchAndLed(workspace.scene(), {-500, 300}, {2500, 2300});
+
+    workspace.view()->showWholeCircuit();
+    QVERIFY(workspace.view()->transform().m11() < 1.0);
+    QVERIFY(circuitIsCentred(workspace));
+
+    // The first click tightens the scene rect, which must not move the view
+    workspace.scene()->resizeScene();
+    QVERIFY(circuitIsCentred(workspace));
+}
+
+void TestGraphicsView::testShowWholeCircuitNeverEnlarges()
+{
+    WorkSpace workspace;
+    workspace.resize(800, 600);
+    workspace.show();
+    addSwitchAndLed(workspace.scene(), {3000, 3000}, {3100, 3000});
+
+    workspace.view()->showWholeCircuit();
+    QCOMPARE(workspace.view()->transform().m11(), 1.0);
+    QVERIFY(circuitIsCentred(workspace));
+}
+
+void TestGraphicsView::testShowWholeCircuitWaitsUntilShown()
+{
+    // Files from the command line or the last session load before the window is shown, when the
+    // view doesn't have its real size yet.
+    WorkSpace workspace;
+    addSwitchAndLed(workspace.scene(), {0, 0}, {3000, 2000});
+    QSignalSpy zoomSpy(workspace.view(), &GraphicsView::zoomChanged);
+
+    workspace.view()->showWholeCircuit();
+    QCOMPARE(zoomSpy.count(), 0);
+
+    workspace.resize(1000, 700);
+    workspace.show();
+    QTRY_COMPARE(zoomSpy.count(), 1);
+    QVERIFY(circuitIsCentred(workspace));
+
+    // Only the first time: coming back to the tab keeps the user's zoom
+    workspace.view()->zoomIn();
+    const QTransform zoomed = workspace.view()->transform();
+    workspace.hide();
+    workspace.show();
+    QCoreApplication::processEvents();
+    QCOMPARE(workspace.view()->transform(), zoomed);
+}
+
+void TestGraphicsView::testShowWholeCircuitWithNoSceneIsNoOp()
+{
+    GraphicsView view;
+    QSignalSpy zoomSpy(&view, &GraphicsView::zoomChanged);
+    view.show();
+    view.showWholeCircuit();
+    QCOMPARE(zoomSpy.count(), 0);
 }

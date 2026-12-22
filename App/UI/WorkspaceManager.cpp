@@ -316,6 +316,7 @@ void WorkspaceManager::loadPandaFile(const QString &fileName)
     // Tighten the scene rect to the loaded items immediately so subsequent
     // interactions (selection, drag release) don't cause a viewport jump.
     m_currentTab->scene()->resizeScene();
+    m_currentTab->view()->showWholeCircuit();
     m_host.palette()->updateICList(icListFile());
     m_host.palette()->updateEmbeddedICList(m_currentTab->scene());
     m_host.showStatusMessage(tr("File loaded successfully."), 4000);
@@ -345,6 +346,7 @@ void WorkspaceManager::openICInTab(const QString &blobName, int icElementId, con
     // Tighten the scene rect to the loaded items immediately so subsequent
     // interactions (selection, drag release) don't cause a viewport jump.
     m_currentTab->scene()->resizeScene();
+    m_currentTab->view()->showWholeCircuit();
 
     // Hide management buttons for inline tabs (they use currentFile/currentDir which are empty)
     m_host.setICButtonsVisible(false);
