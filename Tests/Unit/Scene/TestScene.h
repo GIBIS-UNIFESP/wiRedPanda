@@ -96,6 +96,7 @@ private slots:
     void testDuplicateWithNoSelectionIsNoOp();
     void testPasteLegacyUnversionedBlobRegistryFormat();
     void testPasteClipboardLegacyItemFormat();
+    void testNoItemMakesEveryMoveWalkTheScene();
 
     // Whatever acts on a selection acts in id order
     void testSelectionAccessorsAnswerInIdOrder();

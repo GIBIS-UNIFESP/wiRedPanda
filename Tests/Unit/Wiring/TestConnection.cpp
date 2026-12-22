@@ -11,11 +11,13 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyleOptionGraphicsItem>
+#include <QTemporaryDir>
 
 #include "App/Core/Application.h"
 #include "App/Core/ThemeManager.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
+#include "App/Element/GraphicElements/Led.h"
 #include "App/Scene/Workspace.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
@@ -324,4 +326,39 @@ void TestConnection::testSettingThePortsPlacesTheWire()
     QVERIFY(!path.isEmpty());
     QCOMPARE(path.pointAtPercent(0), source->outputPort()->scenePos());
     QCOMPARE(path.pointAtPercent(1), sink->inputPort(1)->scenePos());
+}
+
+void TestConnection::testAPictureOfAnotherSizeReroutesTheWiresOfARotatedElement()
+{
+    // A new picture moves the transform origin to its centre. For a rotated element that moves its ports in the scene,
+    // so the wires attached to them must be re-routed; only a change the element hears of does that.
+    const TestUtils::ScopedRendering rendering;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *source = new And();
+    auto *sink = new Led();
+    sink->setPos(160, 48);
+    scene->addItem(source);
+    scene->addItem(sink);
+    source->setRotation(90);
+
+    auto *wire = new Connection();
+    wire->setStartPort(source->outputPort());
+    wire->setEndPort(sink->inputPort());
+    scene->addItem(wire);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QImage wide(96, 48, QImage::Format_ARGB32);
+    wide.fill(Qt::red);
+    const QString picture = dir.filePath("wide.png");
+    QVERIFY(wide.save(picture, "PNG"));
+    const QPointF before = source->outputPort()->scenePos();
+    source->setAppearance(false, picture);
+    QVERIFY2(source->outputPort()->scenePos() != before, "the picture did not move the port, so the test shows nothing");
+
+    const QPainterPath path = wire->path();
+    QVERIFY(!path.isEmpty());
+    QCOMPARE(path.pointAtPercent(0), source->outputPort()->scenePos());
+    QCOMPARE(path.pointAtPercent(1), sink->inputPort()->scenePos());
 }
