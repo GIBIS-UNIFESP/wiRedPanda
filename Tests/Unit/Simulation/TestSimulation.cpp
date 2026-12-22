@@ -16,6 +16,7 @@
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/JKFlipFlop.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Simulation/Simulation.h"
@@ -38,6 +39,38 @@ public:
     bool m_muted = false;
 };
 } // namespace
+
+namespace TestSimulationHelpers {
+
+/// For each clock, the ticks on which it flipped.
+using Flips = QList<QList<int>>;
+
+/// Updates \a sim \a ticks times, \a now, the time it reads, a millisecond later each time, and returns the ticks, from
+/// 1, on which each of \a clocks flipped.
+Flips flipsOver(const int ticks, Simulation *sim, std::chrono::steady_clock::time_point &now, const QList<const Clock *> &clocks)
+{
+    Flips flips(clocks.size());
+    QList<bool> levels;
+    for (const auto *clock : clocks) {
+        levels.append(clock->isOn(0));
+    }
+    for (int tick = 1; tick <= ticks; ++tick) {
+        now += std::chrono::milliseconds(1);
+        sim->update();
+        for (int index = 0; index < static_cast<int>(clocks.size()); ++index) {
+            if (clocks.at(index)->isOn(0) != levels.at(index)) {
+                levels[index] = !levels.at(index);
+                flips[index].append(tick);
+            }
+        }
+    }
+    return flips;
+}
+
+} // namespace TestSimulationHelpers
+
+using TestSimulationHelpers::Flips;
+using TestSimulationHelpers::flipsOver;
 
 void TestSimulationUnit::testSimulationWithNoElements()
 {
@@ -411,20 +444,6 @@ void TestSimulationUnit::testAGivenTimeSourceStepsTheClocks()
 
         std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
         sim->setTimeSource([&now] { return now; });
-        // The ticks, a millisecond each, on which the clock flips
-        const auto flipsOver = [&](const int ticks) {
-            QList<int> flips;
-            bool level = clock->isOn(0);
-            for (int tick = 1; tick <= ticks; ++tick) {
-                now += std::chrono::milliseconds(1);
-                sim->update();
-                if (clock->isOn(0) != level) {
-                    level = clock->isOn(0);
-                    flips.append(tick);
-                }
-            }
-            return flips;
-        };
 
         // Started at once, or built first as an edit while stopped builds it: either way the clock starts high
         if (initializedFirst) {
@@ -433,13 +452,127 @@ void TestSimulationUnit::testAGivenTimeSourceStepsTheClocks()
         }
         sim->start();
         QVERIFY(clock->isOn(0));
-        QCOMPARE(flipsOver(2000), QList<int>({501, 1001, 1501}));
+        QCOMPARE(flipsOver(2000, sim, now, {clock}), Flips({{501, 1001, 1501}}));
 
         // Ten seconds stopped move the phase with them: the half period run before the stop counts, so the clock
         // flips on the first tick after the start and again 500 ms later
         sim->stop();
         now += std::chrono::seconds(10);
         sim->start();
-        QCOMPARE(flipsOver(600), QList<int>({1, 501}));
+        QCOMPARE(flipsOver(600, sim, now, {clock}), Flips({{1, 501}}));
     }
+}
+
+void TestSimulationUnit::testRebuildKeepsClockLevel()
+{
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *sim = scene->simulation();
+    auto *clock = new Clock();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{clock}, scene));
+
+    std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
+    sim->setTimeSource([&now] { return now; });
+    sim->start();
+    QCOMPARE(flipsOver(600, sim, now, {clock}), Flips({{501}}));
+    QVERIFY(!clock->isOn(0));
+
+    // A structural edit elsewhere rebuilds the simulation, the command pausing it meanwhile: the clock stays low and
+    // flips when it would have, 1000 ticks from the start, and the clock the edit adds starts high
+    auto *added = new Clock();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{added}, scene));
+    QVERIFY(!clock->isOn(0));
+    QVERIFY(added->isOn(0));
+    QCOMPARE(flipsOver(1000, sim, now, {clock, added}), Flips({{401, 901}, {501}}));
+
+    // So does a rebuild on a tick of the running simulation
+    sim->invalidate();
+    QCOMPARE(flipsOver(600, sim, now, {clock, added}), Flips({{401}, {1, 501}}));
+
+    // A restart starts every clock afresh, on its first tick
+    sim->restart();
+    QCOMPARE(flipsOver(600, sim, now, {clock, added}), Flips({{502}, {1, 502}}));
+
+    // While paused, on the resume
+    sim->stop();
+    now += std::chrono::seconds(2);
+    sim->restart();
+    now += std::chrono::seconds(1);
+    sim->start();
+    QVERIFY(clock->isOn(0));
+    QCOMPARE(flipsOver(600, sim, now, {clock, added}), Flips({{501}, {501}}));
+
+    // Once: the next rebuild keeps them again
+    sim->invalidate();
+    QCOMPARE(flipsOver(600, sim, now, {clock, added}), Flips({{401}, {401}}));
+    sim->stop();
+}
+
+void TestSimulationUnit::testRebuildWhileStoppedKeepsClockPhase_data()
+{
+    QTest::addColumn<bool>("started");
+    QTest::addColumn<bool>("rebuiltBeforeStart");
+
+    QTest::newRow("paused, rebuilt by the start") << true << false;
+    QTest::newRow("paused, rebuilt by an update while stopped") << true << true;
+    QTest::newRow("never started, rebuilt by the start") << false << false;
+    QTest::newRow("never started, rebuilt by an update while stopped") << false << true;
+}
+
+void TestSimulationUnit::testRebuildWhileStoppedKeepsClockPhase()
+{
+    QFETCH(bool, started);
+    QFETCH(bool, rebuiltBeforeStart);
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *sim = scene->simulation();
+    auto *clock = new Clock();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{clock}, scene));
+
+    std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
+    sim->setTimeSource([&now] { return now; });
+    if (started) {
+        sim->start();
+        QCOMPARE(flipsOver(200, sim, now, {clock}), Flips({{}}));
+        sim->stop();
+    } else {
+        sim->update();
+    }
+    QVERIFY(clock->isOn(0));
+
+    // Three seconds stopped, with an edit in them: neither the clock the simulation keeps nor the one the edit adds
+    // catches up on them, a flip a tick, and the kept one goes on from where it stopped
+    now += std::chrono::seconds(2);
+    auto *added = new Clock();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{added}, scene));
+    if (rebuiltBeforeStart) {
+        sim->update();
+    }
+    now += std::chrono::seconds(1);
+    sim->start();
+    QVERIFY(clock->isOn(0));
+    QVERIFY(added->isOn(0));
+    QCOMPARE(flipsOver(600, sim, now, {clock, added}), Flips({{started ? 301 : 501}, {501}}));
+    sim->stop();
+}
+
+void TestSimulationUnit::testStartWhileRunningKeepsClockPhase()
+{
+    // The MCP server's "start" can reach a simulation that already runs
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *sim = scene->simulation();
+    auto *clock = new Clock();
+    scene->addItem(clock);
+
+    std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
+    sim->setTimeSource([&now] { return now; });
+    sim->start();
+    QCOMPARE(flipsOver(600, sim, now, {clock}), Flips({{501}}));
+
+    sim->start();
+    QVERIFY(!clock->isOn(0));
+    QCOMPARE(flipsOver(600, sim, now, {clock}), Flips({{401}}));
+    sim->stop();
 }

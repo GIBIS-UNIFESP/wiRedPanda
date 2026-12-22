@@ -37,4 +37,14 @@ private slots:
     void testBlockerCyclePreservesClockLevel();
 
     void testAGivenTimeSourceStepsTheClocks();
+
+    /// A rebuild after a structural edit keeps each clock's level and phase; a restart starts them afresh.
+    void testRebuildKeepsClockLevel();
+
+    /// A rebuild made while the simulation is stopped moves the clocks by the time stopped, as a plain resume does.
+    void testRebuildWhileStoppedKeepsClockPhase_data();
+    void testRebuildWhileStoppedKeepsClockPhase();
+
+    /// Starting a running simulation again leaves its clocks alone.
+    void testStartWhileRunningKeepsClockPhase();
 };

@@ -68,8 +68,8 @@ void Clock::updateClock(std::chrono::steady_clock::time_point globalTime)
     const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(globalTime - m_startTime);
 
     // A gap this large means the wall clock jumped far ahead without an intervening
-    // Simulation::stop()/start() cycle (which already resyncs via resetClock() — see its call
-    // site) — e.g. the OS suspended the process while the simulation's QTimer stayed "active".
+    // Simulation::stop()/start() cycle (which moves the phase with the pause, see
+    // shiftClock()) — e.g. the OS suspended the process while the simulation's QTimer stayed "active".
     // Left to the single-step path below, replaying the backlog would toggle once per
     // subsequent 1 ms tick until caught up: for a long gap, a burst of thousands of rapid,
     // unrealistic toggles feeding into any connected sequential logic. Resync immediately
@@ -229,6 +229,7 @@ void Clock::resetClock(std::chrono::steady_clock::time_point globalTime)
     const auto delayMicroseconds = static_cast<std::chrono::microseconds::rep>(-m_delay * static_cast<double>(fullPeriod.count()));
     m_startTime = globalTime;
     m_startTime -= std::chrono::microseconds(delayMicroseconds);
+    m_hasPhase = true;
 }
 
 void Clock::shiftClock(std::chrono::steady_clock::duration pause)

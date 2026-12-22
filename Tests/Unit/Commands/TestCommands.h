@@ -35,7 +35,7 @@ private slots:
     void testMorphPreservesVolume();
     void testMorphCommandUndoPreservesConnectionAddedWhileMorphed();
     void testUpdateCommand();
-    void testUpdateCommandPreservesClockPhase();
+    void testUpdateCommandPropertyEditDoesNotRebuild();
     void testUpdateCommandWirelessLabelRewiresChannel();
     void testUpdateCommandNonWirelessNodeEditKeepsFastPath();
 
