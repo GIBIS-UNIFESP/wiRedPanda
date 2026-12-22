@@ -783,3 +783,35 @@ void TestICRegistry::testExtractingOverAFileReloadsEveryInstanceOfIt()
     QCOMPARE(f.ic->inputSize(), 1);
     QCOMPARE(QFileInfo(f.ic->file()), QFileInfo(f.path));
 }
+
+void TestICRegistry::testAChangeToAnExtractedFileReachesItsInstance()
+{
+    // After an extraction the instance is on the new file, so a change made to that file from outside the application
+    // must reach it.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString twoPath = dir.filePath("two.panda");
+    saveSwitchesToLeds(twoPath, 2);
+    const QString onePath = dir.filePath("one.panda");
+    saveSwitchesToLeds(onePath, 1);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    IC *ic = scene->icRegistry()->createEmbeddedIC("two", fileBytes(twoPath), dir.path());
+    QVERIFY(ic);
+    const QString path = dir.filePath("extracted.panda");
+    QCOMPARE(scene->icRegistry()->extractToFile("two", path), 1);
+    QCOMPARE(ic->inputSize(), 2);
+
+    // Written in place, as an outside editor may
+    const QDateTime extractedAt = QFileInfo(path).lastModified();
+    const QByteArray oneBytes = fileBytes(onePath);
+    QFile edited(path);
+    QVERIFY(edited.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    QCOMPARE(edited.write(oneBytes), oneBytes.size());
+    edited.close();
+    setTimeAfter(path, extractedAt);
+    QVERIFY2(TestUtils::waitFor([&] { return ic->inputSize() == 1; }),
+             "a change to the extracted file must reach the instance");
+}

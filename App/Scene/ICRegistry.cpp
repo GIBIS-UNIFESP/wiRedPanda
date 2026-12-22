@@ -366,7 +366,8 @@ int ICRegistry::extractToFile(const QString &blobName, const QString &filePath, 
     }
 
     // The file now holds new bytes. Drop any cached copy of the old ones, or the reload below reads them.
-    invalidate(QFileInfo(filePath).absoluteFilePath());
+    const QString absolutePath = QFileInfo(filePath).absoluteFilePath();
+    invalidate(absolutePath);
 
     // Convert all embedded ICs with this blobName to file-backed
     const auto extracted = findICsByBlobName(blobName);
@@ -384,6 +385,8 @@ int ICRegistry::extractToFile(const QString &blobName, const QString &filePath, 
 
     const QString fileDir = QFileInfo(filePath).absolutePath();
     reloadTargetsAtomically(targets, oldData, [&](IC *ic) { ic->loadFile(filePath, fileDir); });
+    // The extracted ICs are on the file now, so later changes to it must reach them
+    watchFile(absolutePath);
 
     removeBlob(blobName);
 
