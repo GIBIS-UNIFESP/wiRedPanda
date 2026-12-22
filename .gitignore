@@ -27,3 +27,7 @@ pnpm-debug.log*
 docs/
 master-src/
 public/api/
+
+# browser tests
+test-results/
+playwright-report/
