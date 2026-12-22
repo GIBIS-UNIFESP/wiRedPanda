@@ -4,8 +4,11 @@
 #include "Tests/Unit/Elements/TestGraphicElement.h"
 
 #include <QCoreApplication>
+#include <QFontDatabase>
+#include <QFontInfo>
 #include <QGraphicsProxyWidget>
 #include <QGraphicsSceneMouseEvent>
+#include <QGraphicsSimpleTextItem>
 #include <QLineEdit>
 #include <QPainter>
 #include <QPixmap>
@@ -267,6 +270,25 @@ void TestGraphicElement::testTextEmptyStateHintFollowsALanguageChange()
     element->retranslate();
     QCOMPARE(text->m_emptyHint->text(), english);
     QCOMPARE(text->toolTip(), englishName);
+}
+
+void TestGraphicElement::testLabelFontIsAFamilyThePlatformHas()
+{
+    // A label asks for a family the platform has under that name: one it lacks is matched through Qt's table of family
+    // aliases, which Qt builds on first use (costly on macOS, where "Sans Serif" is no family)
+    And gate;
+    gate.setLabel("label");
+    const QGraphicsSimpleTextItem *label = nullptr;
+    for (auto *child : gate.childItems()) {
+        if (auto *text = qgraphicsitem_cast<QGraphicsSimpleTextItem *>(child); text && (text->text() == "label")) {
+            label = text;
+        }
+    }
+    QVERIFY(label);
+    const QFont font = label->font();
+    QVERIFY2(QFontDatabase::families().contains(font.family()), qPrintable(font.family()));
+    QCOMPARE(QFontInfo(font).family(), font.family());
+    QVERIFY(font.bold());
 }
 
 void TestGraphicElement::testSceneEventSwallowsCtrlClickPress()
