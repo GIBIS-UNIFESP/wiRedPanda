@@ -289,7 +289,10 @@ test.describe('home page', () => {
     expect(errors).toEqual([]);
   });
 
-  test('downloads and plays the video only when it scrolls into view', async ({ page }) => {
+  test('downloads and plays the video only when it scrolls into view', async ({
+    page,
+    browserName,
+  }) => {
     // Not every test browser can play or report the video, so count the attempts
     let plays = 0;
     await page.exposeFunction('countPlay', () => plays++);
@@ -303,7 +306,9 @@ test.describe('home page', () => {
     });
     await page.goto('', { waitUntil: 'networkidle' });
     expect(plays).toBe(0);
-    expect(videos).toEqual([]);
+    await expect(page.locator('video')).toHaveAttribute('preload', 'none');
+    // That is only a hint, which WebKit ignores on Linux
+    if (browserName !== 'webkit') expect(videos).toEqual([]);
     await page.locator('video').scrollIntoViewIfNeeded();
     await expect.poll(() => plays).toBe(1);
   });
