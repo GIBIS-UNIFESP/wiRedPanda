@@ -4,10 +4,12 @@
 #include "App/Element/ICLoader.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <QDataStream>
 #include <QFile>
 #include <QHash>
+#include <QMap>
 #include <QPixmap>
 #include <QSaveFile>
 #include <QScopeGuard>
@@ -101,15 +103,66 @@ thread_local int s_icLoadDepth = 0;
 // back on a picture or a sound that does not load as the preview's read does (SerializationContext).
 thread_local bool s_readingForPreview = false;
 
+// The bytes a snapshot's IC, and those nested in it, are built from where a file is gone (ICLoader::RestoreScope).
+thread_local const QMap<QString, QByteArray> *s_keptFiles = nullptr;
+
+// The files read so far for the ICs nested in the one being loaded; null outside a load.
+thread_local QMap<QString, QByteArray> *s_nestedFiles = nullptr;
+
+/// Runs \a load, which loads \a ic, and gives the bytes of the files nested in it to the registry of its scene, or
+/// leaves them with the IC until it reaches one. An IC nested in another adds its files to the outer one's.
+template<typename Load>
+void collectNestedFiles(IC &ic, QMap<QString, QByteArray> &destination, Load load)
+{
+    if (s_nestedFiles) {
+        load();
+        return;
+    }
+
+    QMap<QString, QByteArray> files;
+    {
+        s_nestedFiles = &files;
+        const auto guard = qScopeGuard([] { s_nestedFiles = nullptr; });
+        load();
+    }
+    if (auto *scene = qobject_cast<Scene *>(ic.scene())) {
+        scene->icRegistry()->keepFiles(files);
+        files.clear();
+    }
+    destination = files;
+}
+
 } // anonymous namespace
 
+ICLoader::RestoreScope::RestoreScope(const QMap<QString, QByteArray> *keptFiles)
+    : m_outer(std::exchange(s_keptFiles, keptFiles))
+{
+}
+
+ICLoader::RestoreScope::~RestoreScope()
+{
+    s_keptFiles = m_outer;
+}
+
 void ICLoader::loadFile(IC &ic, const QString &fileName, const QString &contextDir)
+{
+    // The files nested in the outermost IC are collected; its own is kept by the registry's cache
+    auto *collected = s_nestedFiles;
+    collectNestedFiles(ic, ic.m_nestedFiles, [&] { readFile(ic, fileName, contextDir, collected); });
+}
+
+void ICLoader::readFile(IC &ic, const QString &fileName, const QString &contextDir, QMap<QString, QByteArray> *collected)
 {
     qCDebug(zero) << "Reading IC.";
 
     QFileInfo fileInfo(ExternalFilePath::resolve(fileName, contextDir));
 
     if (!fileInfo.exists() || !fileInfo.isFile()) {
+        if (s_keptFiles && s_keptFiles->contains(fileInfo.absoluteFilePath())) {
+            loadFileBytes(ic, fileInfo, s_keptFiles->value(fileInfo.absoluteFilePath()));
+            qCDebug(zero) << "Finished reading IC (its file is gone).";
+            return;
+        }
         throw PANDACEPTION("%1 not found.", fileInfo.absoluteFilePath());
     }
 
@@ -132,7 +185,7 @@ void ICLoader::loadFile(IC &ic, const QString &fileName, const QString &contextD
     // loadFileDirectly() mirrors deserializeAndLoad()'s parse-first, reset-after shape:
     // a failed parse (corrupt file, missing dependency, circular reference) propagates
     // without ever leaving m_sortedInternalElements pointing at freed elements.
-    loadFileDirectly(ic, fileInfo);
+    loadFileDirectly(ic, fileInfo, collected);
     ic.m_file = fileInfo.absoluteFilePath();
 
     qCDebug(zero) << "Finished reading IC.";
@@ -148,7 +201,7 @@ void ICLoader::loadFileBytes(IC &ic, const QFileInfo &fileInfo, const QByteArray
     }
 }
 
-void ICLoader::loadFileDirectly(IC &ic, const QFileInfo &fileInfo)
+void ICLoader::loadFileDirectly(IC &ic, const QFileInfo &fileInfo, QMap<QString, QByteArray> *collected)
 {
     // Depth cap: shares s_icLoadDepth/kMaxICNestingDepth with deserializeAndLoad() rather than
     // using a separate counter, so a chain that mixes file-backed and embedded-blob hops can't
@@ -178,8 +231,13 @@ void ICLoader::loadFileDirectly(IC &ic, const QFileInfo &fileInfo)
     if (!file.open(QIODevice::ReadOnly)) {
         throw PANDACEPTION("Error opening file: %1", file.errorString());
     }
+    const QByteArray bytes = file.readAll();
+    file.close(); // must be closed before QSaveFile can write on Windows (mandatory file locking)
+    if (collected) {
+        collected->insert(fileInfo.absoluteFilePath(), bytes);
+    }
 
-    QDataStream stream(&file);
+    QDataStream stream(bytes);
     auto preamble = Serialization::readPreamble(stream);
     auto fileRegistry = Serialization::deserializeBlobRegistry(preamble.metadata, preamble.version);
 
@@ -187,11 +245,10 @@ void ICLoader::loadFileDirectly(IC &ic, const QFileInfo &fileInfo)
     SerializationContext subCtx = {.portMap = portMap, .version = preamble.version, .purpose = SerializationPurpose::PortableFile, .contextDir = fileInfo.absolutePath()};
     subCtx.blobRegistry = fileRegistry.isEmpty() ? nullptr : &fileRegistry;
     subCtx.fileBackedICs = Serialization::fileBackedICs(preamble.metadata);
-    subCtx.fallBackOnFailedFiles = s_readingForPreview;
+    subCtx.fallBackOnFailedFiles = s_readingForPreview || s_keptFiles;
     QDataStream elementsStream(&preamble.remainingPayload, QIODevice::ReadOnly);
     elementsStream.setVersion(QDataStream::Qt_5_12);
     QList<QGraphicsItem *> items = Serialization::deserialize(elementsStream, subCtx);
-    file.close(); // must be closed before QSaveFile can write on Windows (mandatory file locking)
 
     // Cleans up whatever is still in `items` if an exception unwinds through
     // migrateFile()/processLoadedItems() below. processLoadedItems() drains
@@ -369,7 +426,7 @@ void ICLoader::deserializeAndLoad(IC &ic, const QByteArray &bytes, const QString
     SerializationContext subCtx = {.portMap = portMap, .version = preamble.version, .purpose = SerializationPurpose::PortableFile, .contextDir = contextDir};
     subCtx.blobRegistry = blobRegistry.isEmpty() ? nullptr : &blobRegistry;
     subCtx.fileBackedICs = Serialization::fileBackedICs(preamble.metadata);
-    subCtx.fallBackOnFailedFiles = s_readingForPreview;
+    subCtx.fallBackOnFailedFiles = s_readingForPreview || s_keptFiles;
     QDataStream elementsStream(&preamble.remainingPayload, QIODevice::ReadOnly);
     elementsStream.setVersion(QDataStream::Qt_5_12);
     QList<QGraphicsItem *> items = Serialization::deserialize(elementsStream, subCtx);
@@ -463,7 +520,7 @@ void ICLoader::loadFromBlob(IC &ic, const QByteArray &blob, const QString &conte
 {
     qCDebug(zero) << "Loading IC from blob.";
 
-    deserializeAndLoad(ic, blob, contextDir);
+    collectNestedFiles(ic, ic.m_nestedFiles, [&] { deserializeAndLoad(ic, blob, contextDir); });
     ic.m_file.clear(); // switching to blob-backed, no file association
 
     qCDebug(zero) << "Finished loading IC from blob.";

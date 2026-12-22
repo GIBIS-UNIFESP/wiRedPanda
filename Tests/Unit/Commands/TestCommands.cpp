@@ -2127,6 +2127,96 @@ void TestCommands::testUndoOfADeleteWithAnICFileThatIsGoneRestoresTheIC()
     QCOMPARE(restored->inputSize(), 1);
 }
 
+void TestCommands::testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC_data()
+{
+    QTest::addColumn<QStringList>("gone");
+    QTest::addColumn<bool>("loadedInScene");
+
+    QTest::newRow("the nested circuit") << QStringList{"mid.panda"} << false;
+    QTest::newRow("the circuit two levels down") << QStringList{"leaf.panda"} << false;
+    QTest::newRow("a sound two levels down") << QStringList{"custom.wav"} << false;
+    QTest::newRow("every file") << QStringList{"custom.wav", "leaf.panda", "mid.panda", "top.panda"} << false;
+    QTest::newRow("every file, the IC loaded in the scene")
+        << QStringList{"custom.wav", "leaf.panda", "mid.panda", "top.panda"} << true;
+}
+
+void TestCommands::testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC()
+{
+    // An IC is on a file whose circuit holds an IC on another, and so on down: whichever of the files is gone, an undo
+    // and a redo build the IC as it was
+    QFETCH(QStringList, gone);
+    QFETCH(bool, loadedInScene);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString sound = dir.filePath("custom.wav");
+    QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, sound));
+    QVERIFY(QFile::setPermissions(sound, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+    {
+        WorkSpace leaf;
+        auto *audioBox = new AudioBox();
+        audioBox->setAudio(sound);
+        leaf.scene()->addItem(audioBox);
+        leaf.scene()->addItem(new Node());
+        leaf.scene()->addItem(new InputSwitch());
+        QCOMPARE(leaf.save(dir.filePath("leaf.panda")), WorkSpace::SaveOutcome::Saved);
+    }
+    const auto saveCircuitOn = [&dir](const QString &nested, const QString &fileName) {
+        WorkSpace workspace;
+        workspace.scene()->setContextDir(dir.path());
+        auto *ic = new IC();
+        ic->loadFile(nested, dir.path());
+        workspace.scene()->addItem(ic);
+        workspace.scene()->addItem(new InputSwitch());
+        return workspace.save(dir.filePath(fileName));
+    };
+    QCOMPARE(saveCircuitOn("leaf.panda", "mid.panda"), WorkSpace::SaveOutcome::Saved);
+    QCOMPARE(saveCircuitOn("mid.panda", "top.panda"), WorkSpace::SaveOutcome::Saved);
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    auto *ic = new IC();
+    if (!loadedInScene) {
+        ic->loadFile("top.panda", dir.path());
+    }
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{ic}, scene));
+    if (loadedInScene) {
+        ic->loadFile("top.panda", dir.path());
+    }
+
+    // The circuits nested in an IC, outermost first, as the number of elements each holds
+    const auto nesting = [scene] {
+        QList<qsizetype> sizes;
+        const GraphicElement *circuit = scene->elements().value(0);
+        while (circuit) {
+            const auto elements = static_cast<const IC *>(circuit)->internalElements();
+            sizes.append(elements.size());
+            const auto next = std::find_if(elements.cbegin(), elements.cend(), [](const GraphicElement *element) {
+                return element->elementType() == ElementType::IC;
+            });
+            circuit = (next != elements.cend()) ? *next : nullptr;
+        }
+        return sizes;
+    };
+    const QList<qsizetype> before = nesting();
+    QCOMPARE(before.size(), 3);
+
+    scene->receiveCommand(new DeleteItemsCommand(QList<QGraphicsItem *>{ic}, scene));
+    for (const QString &fileName : std::as_const(gone)) {
+        QVERIFY(QFile::remove(dir.filePath(fileName)));
+    }
+
+    for (int round = 0; round < 2; ++round) {
+        scene->undoStack()->undo();
+        QCOMPARE(scene->undoStack()->index(), 1);
+        QCOMPARE(scene->elements().size(), 1);
+        QCOMPARE(static_cast<IC *>(scene->elements().constFirst())->file(), dir.filePath("top.panda"));
+        QCOMPARE(nesting(), before);
+        scene->undoStack()->redo();
+        QCOMPARE(scene->elements().size(), 0);
+    }
+}
+
 void TestCommands::testLoadListKeepsFirstSeenOrder()
 {
     // A chain of four gates: the list holds each item given once, the elements in the order given, then their wires,

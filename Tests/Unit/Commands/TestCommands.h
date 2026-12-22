@@ -74,6 +74,8 @@ private slots:
     void testUndoOfADeleteWithASoundThatIsGoneKeepsItsPath();
     void testUndoOfASoundThatIsGoneKeepsItsPath();
     void testUndoOfADeleteWithAnICFileThatIsGoneRestoresTheIC();
+    void testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC_data();
+    void testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC();
 
     // SetPropertyCommand: one property of elements, its values before and after, merged within an edit session
     void testSetPropertyCommandUndoesEachElementsValue();

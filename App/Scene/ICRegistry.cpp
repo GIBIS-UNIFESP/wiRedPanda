@@ -45,6 +45,7 @@ const QByteArray &ICRegistry::cachedFileBytes(const QString &filePath)
         QFile file(filePath);
         if (file.open(QIODevice::ReadOnly)) {
             m_fileCache[filePath] = file.readAll();
+            m_keptFiles[filePath] = m_fileCache[filePath];
         } else {
             // Do NOT insert into m_fileCache on failure: QMap::operator[] would
             // default-construct and permanently cache an empty entry, silently
@@ -56,6 +57,16 @@ const QByteArray &ICRegistry::cachedFileBytes(const QString &filePath)
         }
     }
     return m_fileCache[filePath];
+}
+
+void ICRegistry::keepFiles(const QMap<QString, QByteArray> &files)
+{
+    for (auto it = files.cbegin(); it != files.cend(); ++it) {
+        // The bytes held already stay when they are the same, so ICs on one file share them
+        if (auto &kept = m_keptFiles[it.key()]; kept != it.value()) {
+            kept = it.value();
+        }
+    }
 }
 
 void ICRegistry::invalidate(const QString &filePath)

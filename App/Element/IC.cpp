@@ -4,6 +4,7 @@
 #include "App/Element/IC.h"
 
 #include <algorithm>
+#include <optional>
 
 #include <QFileInfo>
 #include <QGraphicsSceneMouseEvent>
@@ -147,6 +148,12 @@ void IC::load(QDataStream &stream, SerializationContext &context)
             throw PANDACEPTION("IC load: no IC name present in serialized data");
         }
 
+        // A snapshot's IC, and those nested in it, are built from the bytes the scene keeps where a file is gone
+        std::optional<ICLoader::RestoreScope> restore;
+        if ((context.purpose == SerializationPurpose::InMemorySnapshot) && context.keptFiles) {
+            restore.emplace(context.keptFiles);
+        }
+
         // Resolve: try exact name first (embedded blob names may contain dots),
         // then, in a circuit made self-contained, baseName ("chain_c.panda", whose
         // file it embeds under "chain_c"). An IC the circuit lists as on its file, and
@@ -184,16 +191,7 @@ void IC::load(QDataStream &stream, SerializationContext &context)
             // so a name that resolves to neither a blob nor a file (e.g. an unrelated rename
             // elsewhere in the registry) throws cleanly without leaving m_file holding a
             // bogus non-path string.
-            // In a snapshot, an IC whose file is gone is built from the bytes the scene keeps
-            // of it: an undo restores what was there, and must not throw inside QUndoStack.
-            const QFileInfo fileInfo(ExternalFilePath::resolve(name, context.contextDir));
-            const bool kept = (context.purpose == SerializationPurpose::InMemorySnapshot) && context.keptFiles
-                           && !fileInfo.exists() && context.keptFiles->contains(fileInfo.absoluteFilePath());
-            if (kept) {
-                ICLoader::loadFileBytes(*this, fileInfo, context.keptFiles->value(fileInfo.absoluteFilePath()));
-            } else {
-                loadFile(name, context.contextDir);
-            }
+            loadFile(name, context.contextDir);
         }
     }
 

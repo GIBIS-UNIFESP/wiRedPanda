@@ -153,6 +153,7 @@ void Scene::addItem(QGraphicsItem *item)
             if (!ic->file().isEmpty()) {
                 m_icRegistry.watchFile(ic->file());
             }
+            m_icRegistry.keepFiles(ic->takeNestedFiles());
             connect(ic, &IC::requestOpenSubCircuit, this, &Scene::icOpenRequested);
             connect(ic, &IC::previewRequested, this, &Scene::icPreviewRequested);
             connect(ic, &IC::previewMoved, this, &Scene::icPreviewMoved);

@@ -37,8 +37,11 @@ public:
 
     /// Returns cached file bytes, reading from disk on first access. Returns empty on failure.
     const QByteArray &cachedFileBytes(const QString &filePath);
-    /// Returns the bytes kept of each file read so far, by absolute path. They stay when the file is deleted.
-    const QMap<QString, QByteArray> &keptFiles() const { return m_fileCache; }
+    /// Returns the bytes last read of each file an IC of the scene is built from, the files nested in its own included,
+    /// by absolute path. They stay when the file is deleted.
+    const QMap<QString, QByteArray> &keptFiles() const { return m_keptFiles; }
+    /// Keeps \a files, the bytes by absolute path that an IC was built from, for keptFiles().
+    void keepFiles(const QMap<QString, QByteArray> &files);
 
     /// Invalidates a cached definition (e.g., after file change).
     void invalidate(const QString &filePath);
@@ -161,6 +164,7 @@ private:
 
     Scene *m_scene;                          ///< Owning scene.
     QMap<QString, QByteArray> m_fileCache;   ///< Cached file reads for file-backed ICs (path → bytes).
+    QMap<QString, QByteArray> m_keptFiles;   ///< See keptFiles(). Unlike the cache, never read for a file that exists.
     QSet<QString> m_absentFiles;             ///< Watched IC files that are deleted; their directories are watched for their return.
     QMap<QString, QByteArray> m_blobs;       ///< Embedded IC blob storage (name → .panda bytes).
     QFileSystemWatcher m_fileWatcher;        ///< Watches IC source files for external modifications.

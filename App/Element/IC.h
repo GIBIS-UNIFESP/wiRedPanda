@@ -7,7 +7,10 @@
 
 #pragma once
 
+#include <utility>
+
 #include <QByteArray>
+#include <QMap>
 #include <QPixmap>
 #include <QPoint>
 #include <QSet>
@@ -73,6 +76,10 @@ public:
     void loadFromDrop(const QString &fileName, const QString &contextDir) override;
 
     const QString &file() const { return m_file; }
+
+    /// Returns the bytes of the files nested in the circuit loaded last, by absolute path, and lets them go. An IC in a
+    /// scene has given them to the scene's registry already (ICRegistry::keepFiles()).
+    QMap<QString, QByteArray> takeNestedFiles() { return std::exchange(m_nestedFiles, {}); }
 
     /// Name shown in the hover preview header: the blob name for embedded ICs,
     /// otherwise the file's base name with extension.  Empty if neither is set.
@@ -184,6 +191,7 @@ private:
 
     QString m_file;
     QString m_blobName;
+    QMap<QString, QByteArray> m_nestedFiles; ///< See takeNestedFiles().
     /// Whether a sub-circuit has been loaded, from a file or a blob.
     bool m_loaded = false;
     /// Bytes last successfully loaded via loadFromBlob(), so IC::load() can skip re-loading
