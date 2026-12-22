@@ -875,22 +875,22 @@ void TestInputElements::testRotaryClickThroughAZoomedViewIsOneUndoableCommand()
     QCOMPARE(rotary->outputValue(), 0);
 }
 
-void TestInputElements::testPressGoingToTheSwitchHoldingTheMouseIsRecorded()
+void TestInputElements::testMiddlePressLeavesTheSwitchNotHoldingTheMouse()
 {
-    // A middle press on a switch makes it hold the mouse, so Qt gives it a left press made away from it, which toggles it
+    // Only a left press makes an element hold the mouse (Qt keeps another button's press on an item only when the item
+    // is movable, and the scene drags elements itself), so a left press made away from a switch after a middle press on
+    // it toggles nothing and records nothing
     Scene scene;
     auto *inputSwitch = new InputSwitch;
     scene.addItem(inputSwitch);
 
     const QRectF bounds = inputSwitch->sceneBoundingRect();
     TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, bounds.center(), Qt::MiddleButton);
-    QCOMPARE(scene.mouseGrabberItem(), inputSwitch);
+    QCOMPARE(scene.mouseGrabberItem(), nullptr);
     TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, bounds.bottomRight() + QPointF(200, 200));
 
-    QVERIFY(inputSwitch->isOn());
-    QCOMPARE(scene.undoStack()->count(), 1);
-    scene.undoStack()->undo();
     QVERIFY(!inputSwitch->isOn());
+    QCOMPARE(scene.undoStack()->count(), 0);
 }
 
 void TestInputElements::testTriggerKeyIsOneUndoableCommandKeepingTheSelection()

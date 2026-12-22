@@ -8,7 +8,6 @@
 #include <QFileInfo>
 #include <QJsonArray>
 
-#include "App/Core/Constants.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
@@ -153,9 +152,7 @@ QJsonObject ICHandler::handleInstantiateIC(const QJsonObject &params, const QJso
                                    requestId, JsonRpcError::InvalidParams);
     }
 
-    const int snap = Constants::gridSize / 2;
-    int x = qRound(params.value("x").toDouble() / snap) * snap;
-    int y = qRound(params.value("y").toDouble() / snap) * snap;
+    const QPointF pos = GraphicElement::snapToGrid({params.value("x").toDouble(), params.value("y").toDouble()});
     QString label = params.value("label").toString(icName);
 
     return tryCommand([&]() -> QJsonObject { // LCOV_EXCL_LINE -- pattern 45: gcov misattributes this multi-line lambda-taking call's entry; the lambda body below is genuinely covered
@@ -210,7 +207,7 @@ QJsonObject ICHandler::handleInstantiateIC(const QJsonObject &params, const QJso
             scene->receiveCommand(new AddItemsCommand({icPtr}, scene));
         }
 
-        icPtr->setPos(x, y);
+        icPtr->setPos(pos);
         icPtr->setLabel(label);
 
         const QRectF bounds = icPtr->boundingRect();
@@ -220,7 +217,7 @@ QJsonObject ICHandler::handleInstantiateIC(const QJsonObject &params, const QJso
         result["ic_name"] = icName;
         result["filename"] = icFileName;
         result["label"] = label;
-        result["position"] = QJsonObject{{"x", x}, {"y", y}};
+        result["position"] = QJsonObject{{"x", pos.x()}, {"y", pos.y()}};
         result["input_count"] = icPtr->inputSize();
         result["output_count"] = icPtr->outputSize();
         result["width"] = bounds.width();

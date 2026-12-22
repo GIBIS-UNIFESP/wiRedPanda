@@ -52,7 +52,7 @@ void TestSceneDropHandler::testHandleCloneDragClonesSelectionAtOffsetPosition()
     SceneDropHandler handler(scene);
 
     // Positions/offset are multiples of the grid snap unit (Constants::gridSize / 2 == 8) so
-    // GraphicElement::itemChange()'s grid snap doesn't perturb the expected result below.
+    // the drop's grid snap doesn't perturb the expected result below.
     auto *gate = new And();
     gate->setPos(48, 48);
     scene->addItem(gate);

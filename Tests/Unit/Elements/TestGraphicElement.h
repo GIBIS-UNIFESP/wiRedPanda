@@ -54,4 +54,7 @@ private slots:
 
     // retranslate()'s translated-name/tooltip/port-name refresh
     void testRetranslateUpdatesTranslatedNameToolTipAndPortName();
+
+    // snapToGrid() rounds in floating point
+    void testSnapToGridKeepsAPositionBeyondIntRange();
 };

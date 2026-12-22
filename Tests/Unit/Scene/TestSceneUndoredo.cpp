@@ -563,8 +563,8 @@ void TestSceneUndoredo::testAlignRightUsesSceneEdgeNotBarePos()
 
     scene.alignRight();
 
-    // GraphicElement::setPos() always snaps to the scene's 8px grid (itemChange()'s
-    // ItemPositionChange case), and the two elements' right-edge-to-pos() offsets differ here
+    // An alignment snaps each element it moves to the scene's 8px half grid
+    // (GraphicElement::snapToGrid()), and the two elements' right-edge-to-pos() offsets differ here
     // (ports sit exactly on the nominal left/right pixmap edges and overhang them by their
     // radius, so a differently-sized custom pixmap shifts that offset) -- the computed delta
     // isn't always an exact multiple of 8, so the moved element's edge lands within one grid
