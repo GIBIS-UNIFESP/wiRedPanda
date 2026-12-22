@@ -32,6 +32,8 @@ ICRegistry::ICRegistry(Scene *scene)
 {
     connect(&m_fileWatcher, &QFileSystemWatcher::fileChanged,
             this, &ICRegistry::onFileChanged, Qt::QueuedConnection);
+    connect(&m_fileWatcher, &QFileSystemWatcher::directoryChanged,
+            this, &ICRegistry::onDirectoryChanged, Qt::QueuedConnection);
 }
 
 const QByteArray &ICRegistry::cachedFileBytes(const QString &filePath)
@@ -108,12 +110,22 @@ void ICRegistry::onFileChanged(const QString &filePath)
             return;
         }
 
-        // Invalidate the cached definition so it's rebuilt on next access
-        invalidate(filePath);
+        if (QFileInfo::exists(filePath)) {
+            // Invalidate the cached definition so it's rebuilt on next access
+            invalidate(filePath);
 
-        // Re-add the watch (some OS remove it after a file change event)
-        if (!m_fileWatcher.files().contains(filePath) && QFileInfo::exists(filePath)) {
-            m_fileWatcher.addPath(filePath);
+            // Re-add the watch (some OS remove it after a file change event)
+            if (!m_fileWatcher.files().contains(filePath)) {
+                m_fileWatcher.addPath(filePath);
+            }
+        } else {
+            // A deleted file takes its watch with it, so its directory is watched for the file's return. The cached
+            // bytes stay: the instances still show them, and a file back with the same bytes changes nothing.
+            m_absentFiles.insert(filePath);
+            const QString directory = QFileInfo(filePath).absolutePath();
+            if (!m_fileWatcher.directories().contains(directory)) {
+                m_fileWatcher.addPath(directory);
+            }
         }
 
         // Reload all IC instances referencing this file
@@ -144,6 +156,28 @@ void ICRegistry::onFileChanged(const QString &filePath)
 
         emit definitionChanged(filePath);
     });
+}
+
+void ICRegistry::onDirectoryChanged(const QString &directory)
+{
+    bool stillAbsent = false;
+    const auto absentFiles = m_absentFiles;
+    for (const auto &path : absentFiles) {
+        if (QFileInfo(path).absolutePath() != directory) {
+            continue;
+        }
+        if (QFileInfo::exists(path)) {
+            // Reloaded in a queued call of its own, guarded like any file change
+            m_absentFiles.remove(path);
+            QMetaObject::invokeMethod(this, [this, path] { onFileChanged(path); }, Qt::QueuedConnection);
+        } else {
+            stillAbsent = true;
+        }
+    }
+
+    if (!stillAbsent) {
+        m_fileWatcher.removePath(directory);
+    }
 }
 
 // --- Embedded IC blob storage ---

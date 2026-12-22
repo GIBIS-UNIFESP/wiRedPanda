@@ -48,4 +48,6 @@ private slots:
     void testReportOfUnchangedBytesChangesNothing_data();
     void testReportOfUnchangedBytesChangesNothing();
     void testRenameOverAWatchedFileReloadsItsInstanceOnce();
+    void testAFileMadeAgainReachesItsInstance_data();
+    void testAFileMadeAgainReachesItsInstance();
 };

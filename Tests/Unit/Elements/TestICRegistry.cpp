@@ -3,6 +3,7 @@
 
 #include "Tests/Unit/Elements/TestICRegistry.h"
 
+#include <QCoreApplication>
 #include <QDataStream>
 #include <QDateTime>
 #include <QFile>
@@ -703,4 +704,52 @@ void TestICRegistry::testRenameOverAWatchedFileReloadsItsInstanceOnce()
              "the rename over the file must reach the instance");
     reportChanged(f.registry, f.path); // however many times the watcher reports it
     QCOMPARE(f.undoStack->count(), 1);
+}
+
+void TestICRegistry::testAFileMadeAgainReachesItsInstance_data()
+{
+    QTest::addColumn<int>("inputs");
+    QTest::addColumn<int>("steps");
+
+    QTest::newRow("with another circuit") << 1 << 1;
+    QTest::newRow("with the same circuit") << 2 << 0;
+}
+
+void TestICRegistry::testAFileMadeAgainReachesItsInstance()
+{
+    // The file is deleted, then made again: the instance keeps its circuit meanwhile, and the new file reaches it.
+    QFETCH(int, inputs);
+    QFETCH(int, steps);
+
+    FileICScene f;
+    const QString other = f.dir.filePath("other.panda");
+    QVERIFY(QFile::copy(f.path, other));
+    if (inputs != 2) {
+        QVERIFY(QFile::remove(other));
+        saveSwitchesToLeds(other, inputs);
+    }
+
+    QSignalSpy definitionChangedSpy(f.registry, &ICRegistry::definitionChanged);
+    QVERIFY(QFile::remove(f.path));
+    QVERIFY(definitionChangedSpy.wait());
+    QCOMPARE(f.ic->inputSize(), 2);
+    QCOMPARE(f.undoStack->count(), 0);
+
+    QVERIFY(QFile::rename(other, f.path));
+    if (steps == 0) {
+        // Nothing to wait for: the directory is reported here, and the reload it queues runs
+        QVERIFY(QMetaObject::invokeMethod(f.registry, "onDirectoryChanged", Qt::DirectConnection,
+                                          Q_ARG(QString, QFileInfo(f.path).absolutePath())));
+        QCoreApplication::processEvents();
+    } else {
+        QVERIFY2(TestUtils::waitFor([&] { return f.ic->inputSize() == inputs; }), "the new file must reach the instance");
+    }
+    QCOMPARE(f.ic->inputSize(), inputs);
+    QCOMPARE(f.undoStack->count(), steps);
+
+    // The watch is back: a later change reaches the instance too
+    saveSwitchesToLeds(f.path, 3);
+    setTimeAfter(f.path, QFileInfo(f.path).lastModified().addSecs(2));
+    QVERIFY(TestUtils::waitFor([&] { return f.ic->inputSize() == 3; }));
+    QCOMPARE(f.undoStack->count(), steps + 1);
 }
