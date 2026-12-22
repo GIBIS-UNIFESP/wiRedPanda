@@ -3,11 +3,16 @@
 
 #include "Tests/Unit/Ui/TestElementPalette.h"
 
+#include <QFile>
+#include <QFileInfo>
+#include <QImage>
 #include <QLabel>
 #include <QMainWindow>
+#include <QMap>
 #include <QTabWidget>
 #include <QTemporaryDir>
 
+#include "App/Core/ThemeManager.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementLabel.h"
 #include "App/UI/ElementPalette.h"
@@ -219,4 +224,49 @@ void TestElementPalette::testSearchThirdPassMatchesByIcFullFileName()
     ui.lineEditSearch->setText(QStringLiteral("panda"));
 
     QVERIFY2(!icSearchLabel->isHidden(), "the third-pass file-name match must surface widget.panda");
+}
+
+void TestElementPalette::testEveryLabelFollowsTheTheme()
+{
+    // After a change of theme every label of a type shows the type's picture in the new theme, in its own tab and in
+    // the search tab, which holds a label of every type. An IC's label keeps its own picture.
+    const TestUtils::ScopedThemeOverride restoreTheme;
+    ThemeManager::setTheme(Theme::Light);
+
+    QMainWindow window;
+    MainWindowUi ui;
+    ui.setupUi(&window);
+    ElementPalette palette(&ui);
+    palette.populate();
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    for (const QString &name : QStringList{"current.panda", "widget.panda"}) {
+        QFile file(dir.filePath(name));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+    }
+    palette.updateICList(QFileInfo(dir.filePath("current.panda")));
+
+    QMap<const ElementLabel *, QImage> light;
+    const auto labels = ui.tabElements->findChildren<ElementLabel *>();
+    for (const auto *label : labels) {
+        light[label] = label->pixmap().toImage();
+    }
+
+    ThemeManager::setTheme(Theme::Dark);
+    palette.updateTheme();
+
+    int changed = 0;
+    int ofICs = 0;
+    for (const auto *label : labels) {
+        const QImage picture = label->pixmap().toImage();
+        if (label->elementType() == ElementType::IC) {
+            ++ofICs;
+            QVERIFY2(picture == light.value(label), "an IC's label must keep its picture");
+            continue;
+        }
+        QVERIFY2(picture == ElementFactory::pixmap(label->elementType()).toImage(), qPrintable(label->objectName()));
+        changed += (picture != light.value(label)) ? 1 : 0;
+    }
+    QCOMPARE(ofICs, 2); // the IC tab's and the search tab's
+    QVERIFY2(changed >= 2, "the test needs a type whose picture depends on the theme, in both tabs");
 }
