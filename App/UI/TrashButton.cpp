@@ -49,10 +49,8 @@ void TrashButton::dropEvent(QDropEvent *event)
 
         const auto payload = readDragDropPayload(stream);
 
-        QMessageBox msgBox;
-        msgBox.setParent(this);
+        QMessageBox msgBox(this);
         msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-        msgBox.setWindowModality(Qt::WindowModal);
         msgBox.setDefaultButton(QMessageBox::No);
 
         if (payload.isEmbedded) {
