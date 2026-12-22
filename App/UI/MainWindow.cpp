@@ -491,9 +491,9 @@ void MainWindow::on_actionExit_triggered()
     });
 }
 
-void MainWindow::save(const QString &fileName)
+bool MainWindow::save(const QString &fileName)
 {
-    m_workspaceManager->save(fileName);
+    return m_workspaceManager->save(fileName) == WorkspaceManager::SaveResult::Saved;
 }
 
 void MainWindow::show()

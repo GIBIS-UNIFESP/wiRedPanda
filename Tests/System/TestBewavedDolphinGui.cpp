@@ -97,7 +97,7 @@ public:
     QDir currentDir() const override { return m_currentDir; }
     QString dolphinFileName() override { return m_dolphinFileName; }
     void setDolphinFileName(const QString &fileName) override { m_dolphinFileName = fileName; }
-    void save(const QString &) override { ++saveCount; }
+    bool save(const QString &) override { return ++saveCount > 0; }
 };
 
 static BewavedDolphin *createDolphin(WorkSpace *ws)

@@ -113,7 +113,13 @@ QJsonObject FileHandler::handleSaveCircuit(const QJsonObject &params, const QJso
     }
 
     return tryCommand([&] { // LCOV_EXCL_LINE -- pattern 45: gcov misattributes this multi-line lambda-taking call's entry; the lambda body below is genuinely covered
-        m_mainWindow->save(filename);
+        if (!m_mainWindow->save(filename)) {
+            const auto *tab = m_mainWindow->currentTab();
+            return createErrorResponse(tab && tab->isFromNewerVersion()
+                                           ? "Circuit not saved: it comes from a newer version of wiRedPanda"
+                                           : "Circuit not saved",
+                                       requestId, JsonRpcError::FileError);
+        }
         return createSuccessResponse(QJsonObject(), requestId);
     }, "save circuit", requestId);
 }

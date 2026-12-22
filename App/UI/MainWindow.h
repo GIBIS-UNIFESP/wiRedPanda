@@ -80,8 +80,9 @@ public:
     /**
      * \brief Saves the current circuit to \a fileName (or prompts if empty).
      * \param fileName Absolute path; empty triggers a Save-As dialog.
+     * \return Whether the circuit was saved: not when the user cancels, or when it comes from a newer version.
      */
-    void save(const QString &fileName = {}) override;
+    bool save(const QString &fileName = {}) override;
 
     /**
      * \brief Loads a .panda circuit file into the current or a new tab.

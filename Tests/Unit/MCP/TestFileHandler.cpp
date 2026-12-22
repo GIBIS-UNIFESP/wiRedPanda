@@ -4,6 +4,7 @@
 #include "Tests/Unit/MCP/TestFileHandler.h"
 
 #include <QCoreApplication>
+#include <QDataStream>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -19,6 +20,7 @@
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/GraphicElements/Node.h"
+#include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -173,6 +175,39 @@ void TestFileHandler::testHandleSaveCircuitSavesRealFile()
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
     QVERIFY(QFile::exists(path));
     QVERIFY(QFileInfo(path).size() > 0);
+}
+
+void TestFileHandler::testHandleSaveCircuitReportsARefusedSave()
+{
+    // A circuit from a newer version is never saved: the client is told so, and no file is written
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString newer = dir.filePath("newer.panda");
+    {
+        QByteArray payload;
+        QDataStream payloadStream(&payload, QIODevice::WriteOnly);
+        payloadStream.setVersion(QDataStream::Qt_5_12);
+        payloadStream << QMap<QString, QVariant>();
+
+        QFile file(newer);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QDataStream stream(&file);
+        stream.setVersion(QDataStream::Qt_5_12);
+        stream << Serialization::MAGIC_HEADER_CIRCUIT;
+        stream << quint32(1) << 999; // QVersionNumber(999)
+        Serialization::writePayload(stream, payload);
+    }
+
+    MainWindow window;
+    FileHandler handler(&window, nullptr);
+    QVERIFY(handler.handleCommand("load_circuit", {{"filename", newer}}, 1).contains("result"));
+    QVERIFY(window.currentTab()->isFromNewerVersion());
+
+    const QString path = dir.filePath("copy.panda");
+    const QJsonObject response = handler.handleCommand("save_circuit", {{"filename", path}}, 1);
+    QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
+    QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::FileError);
+    QVERIFY(!QFile::exists(path));
 }
 
 void TestFileHandler::testHandleNewCircuitRejectsNoMainWindow()

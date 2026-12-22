@@ -21,6 +21,7 @@ private slots:
     void testHandleSaveCircuitRejectsWrongExtension();
     void testHandleSaveCircuitRejectsNoMainWindow();
     void testHandleSaveCircuitSavesRealFile();
+    void testHandleSaveCircuitReportsARefusedSave();
 
     void testHandleNewCircuitRejectsNoMainWindow();
     void testHandleNewCircuitCreatesRealTab();

@@ -37,6 +37,6 @@ public:
     /// Links \a fileName as the circuit's associated .dolphin file.
     virtual void setDolphinFileName(const QString &fileName) = 0;
 
-    /// Saves the host's current circuit to \a fileName (empty = its current path).
-    virtual void save(const QString &fileName) = 0;
+    /// Saves the host's current circuit to \a fileName (empty = its current path). Returns whether it was saved.
+    virtual bool save(const QString &fileName) = 0;
 };
