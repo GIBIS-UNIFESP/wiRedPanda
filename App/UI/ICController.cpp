@@ -404,7 +404,25 @@ void ICController::makeSelfContained()
         // read error or a cancelled prompt the loop breaks early, so report the partial result
         // honestly (or stay quiet if nothing was embedded — the error/cancel already spoke).
         if (completed) {
-            m_host.showStatusMessage(tr("Embedded %1 IC(s). Circuit is now self-contained.").arg(totalEmbedded), 4000);
+            // Only ICs can be embedded: images, sounds and the waveform stay separate files.
+            QStringList separateFiles;
+            for (auto *elm : scene->elements()) {
+                const QStringList paths = elm->externalFiles();
+                for (const QString &path : paths) {
+                    separateFiles << QFileInfo(path).fileName();
+                }
+            }
+            if (!tab->dolphinFileName().isEmpty()) {
+                separateFiles << QFileInfo(tab->dolphinFileName()).fileName();
+            }
+            separateFiles.removeDuplicates();
+
+            if (separateFiles.isEmpty()) {
+                m_host.showStatusMessage(tr("Embedded %1 IC(s). Circuit is now self-contained.").arg(totalEmbedded), 4000);
+            } else {
+                m_host.showStatusMessage(tr("Embedded %1 IC(s). The circuit still needs these files: %2")
+                                             .arg(QString::number(totalEmbedded), separateFiles.join(", ")), 8000);
+            }
         } else if (totalEmbedded > 0) {
             m_host.showStatusMessage(tr("Embedded %1 IC(s); some file-based ICs remain.").arg(totalEmbedded), 4000);
         }
