@@ -172,7 +172,6 @@ jobs:
       shell: bash
       # The job that extracts the strings requires its catalog, so the golden cannot skip there.
       env:
-        QT_FORCE_STDERR_LOGGING: 1
         WIREDPANDA_REQUIRE_STRINGS_CATALOG: ${{ (runner.os == 'Linux' && runner.arch == 'X64' && matrix.qt == '6.9.3' && matrix.cmake_args == '') && '1' || '' }}
       run: |
         if [ "$RUNNER_OS" = "Linux" ]; then ulimit -c unlimited; fi
@@ -191,8 +190,6 @@ jobs:
     - name: Test (GUI, headless)
       if: runner.os == 'Linux'
       timeout-minutes: 10
-      env:
-        QT_FORCE_STDERR_LOGGING: 1
       run: |
         ulimit -c unlimited
         ctest --preset release -V -L gui -FS non_gui_complete
@@ -214,7 +211,6 @@ jobs:
       if: runner.os != 'Linux'
       timeout-minutes: 10
       env:
-        QT_FORCE_STDERR_LOGGING: 1
         QT_QPA_PLATFORM: offscreen
       run: |
         ctest --preset release -V -L gui -FS non_gui_complete
@@ -361,7 +357,7 @@ jobs:
           cmake -S /src -B /work -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build /work
           cd /work
-          export QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1
+          export QT_QPA_PLATFORM=offscreen
           # core_pattern (see the host-side comment above this docker run
           # invocation) is already configured before this container started --
           # only the cores/ subdirectory it resolves into needs creating here.
