@@ -284,6 +284,10 @@ public:
     [[nodiscard]] static SetPropertyCommand *apply(const QList<GraphicElement *> &elements, ElementProperty property,
                                                    const QVariant &value, Scene *scene, int session = -1);
 
+    /// As apply(), with a value of its own for each of \a elements, in \a values.
+    [[nodiscard]] static SetPropertyCommand *applyEach(const QList<GraphicElement *> &elements, ElementProperty property,
+                                                       const QVariantList &values, Scene *scene, int session = -1);
+
     /// Returns whether \a element has \a property.
     static bool appliesTo(const GraphicElement &element, ElementProperty property);
 

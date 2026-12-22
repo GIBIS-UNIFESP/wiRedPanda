@@ -676,16 +676,23 @@ void SetPropertyCommand::write(GraphicElement &element, const ElementProperty pr
 SetPropertyCommand *SetPropertyCommand::apply(const QList<GraphicElement *> &elements, const ElementProperty property,
                                               const QVariant &value, Scene *scene, const int session)
 {
+    return applyEach(elements, property, QVariantList(elements.size(), value), scene, session);
+}
+
+SetPropertyCommand *SetPropertyCommand::applyEach(const QList<GraphicElement *> &elements, const ElementProperty property,
+                                                  const QVariantList &values, Scene *scene, const int session)
+{
     QList<GraphicElement *> reached;
     QVariantList before;
     QVariantList after;
-    for (auto *element : elements) {
+    for (qsizetype i = 0; i < elements.size(); ++i) {
+        auto *element = elements.at(i);
         if (!appliesTo(*element, property)) {
             continue;
         }
         reached.append(element);
         before.append(read(*element, property));
-        write(*element, property, value);
+        write(*element, property, values.at(i));
         after.append(read(*element, property));
     }
 

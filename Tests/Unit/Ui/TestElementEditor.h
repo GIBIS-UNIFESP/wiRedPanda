@@ -67,6 +67,7 @@ private slots:
     // A refused label warns when the field is left, not while it is typed
     void testTypingPastAnotherTxsLabelDoesNotWarn();
     void testLeavingTheFieldOnAnotherTxsLabelWarnsAndRestoresIt();
+    void testARefusedTxLabelTakesBackWhatWasTypedBeforeIt();
     void testTabLeavingARefusedTxLabelWarns();
     void testLeavingTheFieldOnASharedLabelDoesNotWarn();
 

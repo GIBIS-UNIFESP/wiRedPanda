@@ -631,6 +631,7 @@ void ElementEditor::setProperty(const ElementProperty property, const QVariant &
 void ElementEditor::endEditSession()
 {
     ++m_editSession;
+    m_labelsBefore.clear();
 }
 
 QString ElementEditor::duplicateTxLabel(const std::optional<QString> &label, const std::optional<WirelessMode> mode) const
@@ -663,7 +664,23 @@ void ElementEditor::labelChanged(const QString &label)
     if (!editable() || (label == m_manyLabels) || !duplicateTxLabel(label, std::nullopt).isEmpty()) {
         return;
     }
+    if (m_labelsBefore.isEmpty()) {
+        for (const auto *elm : std::as_const(m_elements)) {
+            m_labelsBefore.append(elm->label());
+        }
+    }
     setProperty(ElementProperty::Label, label, true);
+}
+
+void ElementEditor::takeBackLabel()
+{
+    if (!editable() || (m_labelsBefore.size() != m_elements.size())) {
+        return;
+    }
+    // A change of the session back to the labels before merges with its step, which then is none
+    if (auto *command = SetPropertyCommand::applyEach(m_elements, ElementProperty::Label, m_labelsBefore, m_scene, m_editSession)) {
+        m_scene->receiveCommand(command);
+    }
 }
 
 void ElementEditor::labelEditingFinished()
@@ -677,6 +694,7 @@ void ElementEditor::labelEditingFinished()
                                       [&first](const GraphicElement *elm) { return elm->label() == first; });
         const bool kept = same ? (label == first) : (label == m_manyLabels);
         if (const QString duplicate = kept ? QString() : duplicateTxLabel(label, std::nullopt); !duplicate.isEmpty()) {
+            takeBackLabel();
             warnDuplicateTxLabel(duplicate);
         }
     }

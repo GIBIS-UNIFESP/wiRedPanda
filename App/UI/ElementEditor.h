@@ -132,7 +132,11 @@ private:
     void defaultAppearance();
     /// Slot: the user changed the label field.
     void labelChanged(const QString &label);
-    /// Slot: the user left the label field; warns when its edited text is refused, and ends the edit session.
+    /// Gives each selected element the label it had before the edit session: what was typed on the way to a refused label
+    /// is no edit.
+    void takeBackLabel();
+    /// Slot: the user left the label field; when its edited text is refused, takes back what was typed before it and
+    /// warns. Ends the edit session.
     void labelEditingFinished();
     /// Slot: the user picked a colour.
     void colorChanged();
@@ -177,6 +181,8 @@ private:
     QList<GraphicElement *> m_elements;          ///< Currently selected elements being edited.
     SelectionCapabilities m_caps;                ///< Merged capability flags of the current selection.
     int m_editSession = 0;                       ///< The edit session whose steps merge (SetPropertyCommand).
+    /// Each selected element's label before the edit session changed it, for takeBackLabel(); empty until it does.
+    QVariantList m_labelsBefore;
 
     // Placeholder strings for multi-selection display, set by translatePlaceholders()
     QString m_manyAudios;

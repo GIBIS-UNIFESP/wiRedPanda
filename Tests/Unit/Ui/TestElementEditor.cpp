@@ -1338,6 +1338,54 @@ void TestElementEditor::testLeavingTheFieldOnAnotherTxsLabelWarnsAndRestoresIt()
     QCOMPARE(workspace.scene()->undoStack()->count(), commands);
 }
 
+void TestElementEditor::testARefusedTxLabelTakesBackWhatWasTypedBeforeIt()
+{
+    // "bus1" is another Tx's channel: "b", "bu" and "bus" were set on the way to it, and leaving the field on the refused
+    // label puts back each node's own label, with no undo step left
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const auto addNode = [scene](const QString &label, const WirelessMode mode) {
+        auto *node = new Node();
+        node->setWirelessMode(mode);
+        node->setLabel(label);
+        scene->addItem(node);
+        return node;
+    };
+    addNode("bus1", WirelessMode::Tx);
+    auto *second = addNode("y", WirelessMode::Tx);
+    auto *third = addNode("z", WirelessMode::Rx);
+
+    ElementEditor editor(&workspace);
+    editor.setScene(scene);
+    scene->clearSelection();
+    second->setSelected(true);
+    third->setSelected(true);
+    const int commands = scene->undoStack()->count();
+
+    auto *lineEdit = editor.findChild<QLineEdit *>("lineEditElementLabel");
+    QVERIFY(lineEdit);
+    auto dismisser = TestUtils::AutoDismisser::acceptMessageBox();
+    lineEdit->selectAll();
+    QTest::keyClicks(lineEdit, "bus");
+    QCOMPARE(second->label(), QString("bus"));
+    QTest::keyClicks(lineEdit, "1");
+    QTest::keyClick(lineEdit, Qt::Key_Return);
+
+    QCOMPARE(dismisser.dismissCount(), 1);
+    QCOMPARE(second->label(), QString("y"));
+    QCOMPARE(third->label(), QString("z"));
+    QCOMPARE(scene->undoStack()->count(), commands);
+
+    // The next label typed is a step of its own, undone to the label before it
+    lineEdit->selectAll();
+    QTest::keyClicks(lineEdit, "ok");
+    QTest::keyClick(lineEdit, Qt::Key_Return);
+    QCOMPARE(second->label(), QString("ok"));
+    scene->undoStack()->undo();
+    QCOMPARE(second->label(), QString("y"));
+    QCOMPARE(third->label(), QString("z"));
+}
+
 void TestElementEditor::testTabLeavingARefusedTxLabelWarns()
 {
     // Tab moves the selection to the other element while the label field keeps the focus, so no editingFinished comes;
