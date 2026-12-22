@@ -72,6 +72,7 @@ class MCPTestRunner:
         self.validate_truth_table = self.circuit_builder.validate_truth_table
         self.validate_sequential_state_table = self.circuit_builder.validate_sequential_state_table
         self.verify_output_value = self.validation.verify_output_value
+        self.read_output_status = self.validation.read_output_status
         self.verify_connection_exists = self.validation.verify_connection_exists
 
     @property
