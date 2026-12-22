@@ -180,6 +180,7 @@ void ICLoader::loadFileDirectly(IC &ic, const QFileInfo &fileInfo)
     QHash<quint64, Port *> portMap;
     SerializationContext subCtx = {.portMap = portMap, .version = preamble.version, .purpose = SerializationPurpose::PortableFile, .contextDir = fileInfo.absolutePath()};
     subCtx.blobRegistry = fileRegistry.isEmpty() ? nullptr : &fileRegistry;
+    subCtx.fileBackedICs = Serialization::fileBackedICs(preamble.metadata);
     subCtx.fallBackOnFailedFiles = s_readingForPreview;
     QDataStream elementsStream(&preamble.remainingPayload, QIODevice::ReadOnly);
     elementsStream.setVersion(QDataStream::Qt_5_12);
@@ -353,6 +354,7 @@ void ICLoader::deserializeAndLoad(IC &ic, const QByteArray &bytes, const QString
     QHash<quint64, Port *> portMap;
     SerializationContext subCtx = {.portMap = portMap, .version = preamble.version, .purpose = SerializationPurpose::PortableFile, .contextDir = contextDir};
     subCtx.blobRegistry = blobRegistry.isEmpty() ? nullptr : &blobRegistry;
+    subCtx.fileBackedICs = Serialization::fileBackedICs(preamble.metadata);
     subCtx.fallBackOnFailedFiles = s_readingForPreview;
     QDataStream elementsStream(&preamble.remainingPayload, QIODevice::ReadOnly);
     elementsStream.setVersion(QDataStream::Qt_5_12);
@@ -429,6 +431,7 @@ void ICLoader::renderPreview(IC &ic)
         QHash<quint64, Port *> portMap;
         SerializationContext context = {.portMap = portMap, .version = preamble.version, .purpose = SerializationPurpose::PortableFile, .contextDir = ic.m_previewContextDir};
         context.blobRegistry = blobRegistry.isEmpty() ? nullptr : &blobRegistry;
+        context.fileBackedICs = Serialization::fileBackedICs(preamble.metadata);
         context.fallBackOnFailedFiles = true;
         QDataStream elementsStream(&preamble.remainingPayload, QIODevice::ReadOnly);
         elementsStream.setVersion(QDataStream::Qt_5_12);

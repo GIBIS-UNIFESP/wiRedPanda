@@ -35,6 +35,12 @@ private slots:
     void testAFailedEmbedKeepsTheBlobOfItsName();
     void testARollbackRebuildsAnEmbeddedICFromTheRegistry();
 
+    // A file-backed IC beside an embedded one of its file's name, "leaf" and leaf.panda, stays on its own circuit
+    void testUndoKeepsAFileBackedICBesideABlobOfItsName();
+    void testReopeningKeepsAFileBackedICBesideABlobOfItsName();
+    void testEmbeddingKeepsAFileBackedICBesideABlobOfItsName();
+    void testSavingATabKeepsAFileBackedICBesideABlobOfItsName();
+
     void testExtractToFileThrowsWhenFileCannotBeOpened();
     void testExtractToFileThrowsWhenCommitFails();
 

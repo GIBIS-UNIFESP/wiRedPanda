@@ -72,6 +72,9 @@ struct SerializationContext {
     int nextLocalId = 1;
     /// Blob registry for resolving embedded IC blobNames during deserialization.
     QMap<QString, QByteArray> *blobRegistry = nullptr;
+    /// The files a circuit's metadata lists its ICs as on (its "fileBackedICs"): each is loaded from its file, even beside
+    /// a blob of the file's base name. A circuit made self-contained lists none, and there the blob stands for the file.
+    QStringList fileBackedICs = {};
     /// The keys under which GraphicElement::load() last registered an element's input ports in portMap, in port order,
     /// so IC::load() finds its own ports' keys without searching the whole map.
     QList<quint64> loadedInputKeys = {};

@@ -809,6 +809,11 @@ Serialization::Preamble Serialization::readPreamble(QDataStream &stream)
     return result;
 }
 
+QStringList Serialization::fileBackedICs(const QMap<QString, QVariant> &metadata)
+{
+    return metadata.value("fileBackedICs").toStringList();
+}
+
 QMap<QString, QByteArray> Serialization::deserializeBlobRegistry(const QMap<QString, QVariant> &metadata,
                                                                   const QVersionNumber &fileVersion)
 {
@@ -934,7 +939,7 @@ void Serialization::copyPandaFile(const QFileInfo &srcPath, const QFileInfo &des
         return;
     }
 
-    const QStringList icFiles = preamble.metadata.value("fileBackedICs").toStringList();
+    const QStringList icFiles = fileBackedICs(preamble.metadata);
     for (const QString &icFile : icFiles) {
         const QFileInfo icSrc(QDir(srcPath.absolutePath()), icFile);
         const QFileInfo icDest(QDir(destPath.absolutePath()), icFile);

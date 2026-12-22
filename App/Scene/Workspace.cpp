@@ -274,13 +274,15 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
         // Inline-IC tabs serialize to a blob and emit a signal instead of writing to disk.
         const QString contextDir = m_scene.contextDir();
 
-        // Embed any file-backed ICs so the blob is self-contained
+        // Embed any file-backed ICs so the blob is self-contained: each file once, under
+        // its base name, or a name made from it when a blob of another circuit has that
+        auto *registry = m_scene.icRegistry();
+        QHash<QString, QString> blobNameOfFile;
         for (auto *elm : m_scene.elements()) {
             if (elm->elementType() == ElementType::IC && !elm->isEmbedded()) {
                 auto *ic = static_cast<IC *>(elm);
                 const QString icFile = ic->file();
-                const QString baseName = QFileInfo(icFile).baseName();
-                if (!m_scene.icRegistry()->hasBlob(baseName)) {
+                if (!blobNameOfFile.contains(icFile)) {
                     QFileInfo fi(QDir(contextDir), icFile);
                     QFile f(fi.absoluteFilePath());
                     // setBlobName() below marks the IC embedded unconditionally; if the
@@ -292,7 +294,12 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
                     if (!fi.exists() || !f.open(QIODevice::ReadOnly)) {
                         throw PANDACEPTION("Cannot save: sub-circuit \"%1\" could not be read to embed it.", icFile);
                     }
-                    m_scene.icRegistry()->registerBlob(baseName, f.readAll());
+                    const QString baseName = fi.baseName();
+                    const QByteArray contained = registry->selfContainedBlob(baseName, f.readAll());
+                    const bool embedded = registry->hasBlob(baseName) && (registry->blob(baseName) == contained);
+                    const QString blobName = embedded ? baseName : registry->uniqueBlobName(baseName);
+                    registry->setBlob(blobName, contained);
+                    blobNameOfFile.insert(icFile, blobName);
                 }
                 // Switch the IC to blob-backed for serialization; do NOT call
                 // loadFromBlob. The IC already has its internal state loaded
@@ -300,7 +307,7 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
                 // would only destroy and rebuild ports — which cascade-deletes
                 // every scene wire connected to the IC (silent data loss) and
                 // races the simulation tick when play is running (H2-shape crash).
-                ic->setBlobName(baseName);
+                ic->setBlobName(blobNameOfFile.value(icFile));
             }
         }
 
@@ -586,6 +593,7 @@ void WorkSpace::load(QDataStream &stream, const QVersionNumber &version, const Q
     }
     auto context = m_scene.deserializationContext(portMap, version, SerializationPurpose::PortableFile);
     context.contextDir = contextDir;
+    context.fileBackedICs = Serialization::fileBackedICs(metadata);
     const auto items = Serialization::deserialize(payloadStream, context);
     qCDebug(zero) << "Finished loading items.";
 
@@ -794,6 +802,7 @@ void WorkSpace::loadFromBlob(const QByteArray &blob, WorkSpace *parent, int icEl
     QHash<quint64, Port *> portMap;
     auto context = m_scene.deserializationContext(portMap, preamble.version, SerializationPurpose::PortableFile);
     context.contextDir = parentContextDir;
+    context.fileBackedICs = Serialization::fileBackedICs(preamble.metadata);
     QDataStream elementsStream(&preamble.remainingPayload, QIODevice::ReadOnly);
     elementsStream.setVersion(QDataStream::Qt_5_12);
     const auto items = Serialization::deserialize(elementsStream, context);

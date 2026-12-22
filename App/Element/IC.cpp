@@ -148,10 +148,14 @@ void IC::load(QDataStream &stream, SerializationContext &context)
         }
 
         // Resolve: try exact name first (embedded blob names may contain dots),
-        // then baseName (file-backed "chain_c.panda" with registry key "chain_c")
+        // then, in a circuit made self-contained, baseName ("chain_c.panda", whose
+        // file it embeds under "chain_c"). An IC the circuit lists as on its file, and
+        // one in a snapshot, which names an embedded IC's blob exactly, is on the file:
+        // a blob of the same base name is another circuit.
         const QString baseName = QFileInfo(name).baseName();
         const bool exactMatch = context.blobRegistry && context.blobRegistry->contains(name);
-        const bool baseMatch = !exactMatch && context.blobRegistry && context.blobRegistry->contains(baseName);
+        const bool standsForFile = (context.purpose == SerializationPurpose::PortableFile) && !context.fileBackedICs.contains(name);
+        const bool baseMatch = !exactMatch && standsForFile && context.blobRegistry && context.blobRegistry->contains(baseName);
 
         if (exactMatch) {
             const QByteArray blobBytes = context.blobRegistry->value(name);

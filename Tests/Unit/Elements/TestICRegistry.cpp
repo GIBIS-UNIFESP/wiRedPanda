@@ -159,6 +159,43 @@ struct FileICScene {
         scene->addItem(ic);
     }
 };
+
+// A saved project of two ICs: one embedded as "leaf", of one input, and one on the file leaf.panda, of two.
+struct SameNameScene {
+    QTemporaryDir dir;
+    QString leaf = dir.filePath("leaf.panda");
+    QString project = dir.filePath("project.panda");
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    IC *fileBacked = new IC;
+
+    SameNameScene()
+    {
+        const QString other = dir.filePath("other.panda");
+        saveSwitchesToLeds(other, 1);
+        saveSwitchesToLeds(leaf, 2);
+        scene->setContextDir(dir.path());
+        scene->icRegistry()->createEmbeddedIC("leaf", fileBytes(other), dir.path());
+        fileBacked->loadFile(leaf, dir.path());
+        scene->addItem(fileBacked);
+        workspace.save(project);
+    }
+};
+
+// The input counts of \a scene's ICs, the embedded ones' and the file-backed ones' apart, each in ascending order.
+QString inputsOfICs(const Scene *scene)
+{
+    QStringList embedded;
+    QStringList onFiles;
+    for (auto *elm : scene->elements()) {
+        if (elm->elementType() == ElementType::IC) {
+            (elm->isEmbedded() ? embedded : onFiles).append(QString::number(elm->inputSize()));
+        }
+    }
+    embedded.sort();
+    onFiles.sort();
+    return QString("embedded %1, on files %2").arg(embedded.join(' '), onFiles.join(' '));
+}
 } // namespace
 
 void TestICRegistry::testICRegistration()
@@ -486,6 +523,83 @@ void TestICRegistry::testARollbackRebuildsAnEmbeddedICFromTheRegistry()
     ICRegistry::rollbackElements({ic}, snapshot, scene);
     QCOMPARE(ic->inputSize(), 1);
     QCOMPARE(ic->blobName(), QString("leaf"));
+}
+
+void TestICRegistry::testUndoKeepsAFileBackedICBesideABlobOfItsName()
+{
+    SameNameScene f;
+    f.scene->receiveCommand(new DeleteItemsCommand({f.fileBacked}, f.scene));
+    QCOMPARE(inputsOfICs(f.scene), QString("embedded 1, on files "));
+    f.scene->undoStack()->undo();
+    QCOMPARE(inputsOfICs(f.scene), QString("embedded 1, on files 2"));
+}
+
+void TestICRegistry::testReopeningKeepsAFileBackedICBesideABlobOfItsName()
+{
+    SameNameScene f;
+    WorkSpace reopened;
+    reopened.load(f.project);
+    QCOMPARE(inputsOfICs(reopened.scene()), QString("embedded 1, on files 2"));
+
+    // An IC on the project's file reads both too, from the file and, once in a scene, from the bytes kept of it
+    const auto inputsOfInnerICs = [](const IC &ic) {
+        QStringList inputs;
+        for (auto *elm : ic.internalElements()) {
+            if (elm->elementType() == ElementType::IC) {
+                inputs.append(QString::number(elm->inputSize()));
+            }
+        }
+        inputs.sort();
+        return inputs.join(' ');
+    };
+    WorkSpace host;
+    auto *ic = new IC;
+    ic->loadFile(f.project, f.dir.path());
+    QCOMPARE(inputsOfInnerICs(*ic), QString("1 2"));
+    host.scene()->addItem(ic);
+    ic->loadFile(f.project, f.dir.path());
+    QCOMPARE(inputsOfInnerICs(*ic), QString("1 2"));
+}
+
+void TestICRegistry::testEmbeddingKeepsAFileBackedICBesideABlobOfItsName()
+{
+    // The project embedded in another: its blob holds both circuits, and no longer needs the file
+    SameNameScene f;
+    WorkSpace host;
+    host.scene()->setContextDir(f.dir.path());
+    QVERIFY(host.scene()->icRegistry()->createEmbeddedIC("project", fileBytes(f.project), f.dir.path()));
+    QVERIFY(QFile::remove(f.leaf));
+
+    WorkSpace tab;
+    tab.loadFromBlob(host.scene()->icRegistry()->blob("project"), nullptr, 0, f.dir.path());
+    QCOMPARE(inputsOfICs(tab.scene()), QString("embedded 1 2, on files "));
+}
+
+void TestICRegistry::testSavingATabKeepsAFileBackedICBesideABlobOfItsName()
+{
+    // A tab open on a circuit that embeds a "leaf", given two ICs on leaf.panda. Its save embeds their file once
+    SameNameScene f;
+    WorkSpace nested;
+    nested.scene()->icRegistry()->createEmbeddedIC("leaf", fileBytes(f.dir.filePath("other.panda")), f.dir.path());
+    const QString nestedFile = f.dir.filePath("nested.panda");
+    QCOMPARE(nested.save(nestedFile), WorkSpace::SaveOutcome::Saved);
+    auto *parentIC = f.scene->icRegistry()->createEmbeddedIC("nested", fileBytes(nestedFile), f.dir.path());
+
+    WorkSpace tab;
+    tab.loadFromBlob(f.scene->icRegistry()->blob("nested"), &f.workspace, parentIC->id(), f.dir.path());
+    for (int i = 0; i < 2; ++i) {
+        auto *added = new IC;
+        added->loadFile(f.leaf, f.dir.path());
+        tab.scene()->addItem(added);
+    }
+    QSignalSpy saved(&tab, &WorkSpace::icBlobSaved);
+    QCOMPARE(tab.save(QString()), WorkSpace::SaveOutcome::Saved);
+    QCOMPARE(saved.size(), 1);
+    QCOMPARE(tab.scene()->icRegistry()->blobMap().size(), 2);
+
+    WorkSpace reopened;
+    reopened.loadFromBlob(saved.first().at(1).toByteArray(), &f.workspace, parentIC->id(), f.dir.path());
+    QCOMPARE(inputsOfICs(reopened.scene()), QString("embedded 1 2 2, on files "));
 }
 
 void TestICRegistry::testExtractToFileThrowsWhenFileCannotBeOpened()

@@ -215,6 +215,10 @@ public:
     static QMap<QString, QByteArray> deserializeBlobRegistry(const QMap<QString, QVariant> &metadata,
                                                               const QVersionNumber &fileVersion);
 
+    /// Returns the files \a metadata lists the circuit's ICs as on (its "fileBackedICs" key), bare names; none in a
+    /// circuit made self-contained.
+    static QStringList fileBackedICs(const QMap<QString, QVariant> &metadata);
+
     /// Serializes embedded ICs into a metadata map (sets the "embeddedICs" key).
     static void serializeBlobRegistry(const QMap<QString, QByteArray> &blobs, QMap<QString, QVariant> &metadata);
 

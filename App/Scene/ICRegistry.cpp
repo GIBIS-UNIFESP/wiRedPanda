@@ -470,13 +470,14 @@ void ICRegistry::makeBlobSelfContained(const QString &name, QSet<QString> &visit
 
     // Resolve file-backed IC dependencies from disk and embed them
     if (metadata.contains("fileBackedICs")) {
-        const QStringList files = metadata.value("fileBackedICs").toStringList();
+        const QStringList files = Serialization::fileBackedICs(metadata);
 
         for (const QString &fileName : files) {
+            // The file is embedded under its base name, or, when another circuit has that name, under its own whole
+            // name, which is how its ICs name it: a load looks for the whole name first (IC::load()).
             const QString baseName = QFileInfo(fileName).baseName();
-            if (embeddedICs.contains(baseName)) {
-                continue;
-            }
+            const bool nameTaken = embeddedICs.contains(baseName);
+            const QString depName = nameTaken ? fileName : baseName;
 
             QFileInfo fi(QDir(contextDir), fileName);
             if (!fi.exists()) {
@@ -493,9 +494,11 @@ void ICRegistry::makeBlobSelfContained(const QString &name, QSet<QString> &visit
             file.close();
 
             // Recursively make the dep self-contained before embedding
-            blobs[baseName] = fileBytes;
-            makeBlobSelfContained(baseName, visited, blobs, contextDir, depth + 1);
-            embeddedICs[baseName] = blobs[baseName];
+            blobs[depName] = fileBytes;
+            makeBlobSelfContained(depName, visited, blobs, contextDir, depth + 1);
+            if (!nameTaken || (embeddedICs[baseName] != blobs[depName])) {
+                embeddedICs[depName] = blobs[depName];
+            }
         }
 
         metadata.remove("fileBackedICs");
