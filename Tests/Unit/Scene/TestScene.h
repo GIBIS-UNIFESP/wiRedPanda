@@ -100,6 +100,8 @@ private slots:
     void testPasteClipboardLegacyItemFormat();
     void testPasteOfUnreadableItemsChangesNothing();
     void testPasteOfUnreadableBlobChangesNothing();
+    void testUndoOfAPasteMakesNoWholeSceneQueryPerItem();
+    void testUndoOfAPasteGrowsLinearly();
     void testNoItemMakesEveryMoveWalkTheScene();
 
     // Whatever acts on a selection acts in id order

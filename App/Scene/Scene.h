@@ -192,8 +192,11 @@ public:
 
     // --- Element Access / Queries ---
 
-    /// \reimp
+    /// \reimp Counted by wholeSceneQueries().
     QList<QGraphicsItem *> items(Qt::SortOrder order = Qt::AscendingOrder) const;
+    /// The number of whole-scene queries (items() with no region) so far. A test takes the difference across an action to
+    /// pin how many items it visits per item it changes: a removal that walks the scene once per removed item grows it.
+    qsizetype wholeSceneQueries() const { return m_wholeSceneQueries; }
     /// \reimp
     QList<QGraphicsItem *> items(QPointF pos, Qt::ItemSelectionMode mode = Qt::IntersectsItemShape, Qt::SortOrder order = Qt::AscendingOrder, const QTransform &deviceTransform = QTransform()) const;
     /// \reimp
@@ -586,6 +589,7 @@ private:
     // and by setPlacementChanged(), which the commands that only place elements call.
     mutable QRectF m_cachedCircuitBoundingRect;
     mutable bool m_circuitBoundingRectDirty = true;
+    mutable qsizetype m_wholeSceneQueries = 0;
 
     // Adaptive wire antialiasing (see the public accessors' comment): consecutive-pass
     // counters for the debounced degrade and the sustained-headroom restore; the idle

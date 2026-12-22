@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <tuple>
 #include <vector>
@@ -2071,6 +2072,26 @@ void checkFailedPasteChangesNothing()
     QCOMPARE(scene->elements().size(), 1);
 }
 
+// Copies a chain of n Not gates, each wired to the next, from the source's scene: the paste the undo tests undo
+void copyChainOfNotGates(WorkSpace &source, const int n)
+{
+    GraphicElement *previous = nullptr;
+    for (int i = 0; i < n; ++i) {
+        auto *notGate = ElementFactory::buildElement(ElementType::Not);
+        notGate->setPos(64 * (i % 100), 64 * (i / 100));
+        source.scene()->addItem(notGate);
+        if (previous) {
+            auto *conn = new Connection();
+            conn->setStartPort(previous->outputPort());
+            conn->setEndPort(notGate->inputPort());
+            source.scene()->addItem(conn);
+        }
+        previous = notGate;
+    }
+    source.scene()->selectAll();
+    source.scene()->clipboardManager()->copy();
+}
+
 } // namespace TestScenePasteHelpers
 
 void TestScene::testPasteOfUnreadableItemsChangesNothing()
@@ -2110,6 +2131,107 @@ void TestScene::testPasteOfUnreadableBlobChangesNothing()
 
     TestScenePasteHelpers::setClipboardWithBlob("not a circuit", items);
     TestScenePasteHelpers::checkFailedPasteChangesNothing();
+}
+
+void TestScene::testUndoOfAPasteMakesNoWholeSceneQueryPerItem()
+{
+    // A removal that walks the scene once per removed item makes one whole-scene query per item, so the undo of a paste
+    // must make no more of them at 16,000 elements than at 250. Counted, not timed, so no load can move it.
+    const auto undoQueries = [](const int n) {
+        WorkSpace source;
+        TestScenePasteHelpers::copyChainOfNotGates(source, n);
+
+        WorkSpace workspace;
+        auto *scene = workspace.scene();
+        scene->clipboardManager()->paste();
+        if (scene->elements().size() != n) {
+            return qsizetype(-1);
+        }
+        const qsizetype queriesBefore = scene->wholeSceneQueries();
+        scene->undoStack()->undo();
+        const qsizetype queries = scene->wholeSceneQueries() - queriesBefore;
+        return scene->elements().isEmpty() ? queries : qsizetype(-1);
+    };
+    // The undo finds its items by their ids, so it makes none; a walk per item fails here, before the 16,000-element run
+    QCOMPARE(undoQueries(250), qsizetype(0));
+    QCOMPARE(undoQueries(16000), qsizetype(0));
+}
+
+void TestScene::testUndoOfAPasteGrowsLinearly()
+{
+    // The undo of a paste removes every pasted item, which must stay linear in them. The timing ratio catches only a
+    // removal whose cost per item grows like Qt's unindexed-list search: a cheap walk of the scene per removed item grows
+    // it by well under the bound. testUndoOfAPasteMakesNoWholeSceneQueryPerItem pins that walk.
+    //
+    // Pasted as the application pastes, with rendering on and a shown view painting the paste before the undo, as a
+    // user's next action finds it: the paste fits the scene rect, and the paint polishes and indexes the items. The undo
+    // is timed against the paste of the same chain of wired gates: how that ratio grows from 250 elements to 16,000, 0.9
+    // to 1.45 for a linear undo with eight copies of the test running at once, and 10 to 15 for an undo that comes before
+    // Qt polishes and indexes the paste. The sizes are far apart so that a loaded runner's noise stays well under that
+    // growth. Ratios of the thread's CPU time (TestUtils::ThreadCpuTimer), each the best of nine runs. The event loop
+    // runs between the steps, as it would between a user's actions, but one paste of 16,000 elements can take longer
+    // than Windows allows a window without a message, on a loaded runner, and a window it hangs is ghosted, the ghost
+    // holding the foreground and refusing every other process a move of the cursor. So the window is shown without
+    // taking the foreground, and the suite's cursor test runs offscreen.
+    const TestUtils::ScopedRendering rendering;
+    struct Times {
+        qint64 paste = 0;
+        qint64 undo = 0;
+        bool exposed = true;
+    };
+    const auto bestTimes = [](const int n) {
+        WorkSpace source;
+        TestScenePasteHelpers::copyChainOfNotGates(source, n);
+
+        WorkSpace workspace;
+        auto *scene = workspace.scene();
+        workspace.setAttribute(Qt::WA_ShowWithoutActivating);
+        workspace.show();
+        if (!QTest::qWaitForWindowExposed(&workspace)) {
+            Times unexposed;
+            unexposed.exposed = false;
+            return unexposed;
+        }
+        Times best{std::numeric_limits<qint64>::max(), std::numeric_limits<qint64>::max()};
+        for (int run = 0; run < 9; ++run) {
+            TestUtils::ThreadCpuTimer timer;
+            timer.start();
+            scene->clipboardManager()->paste();
+            best.paste = std::min(best.paste, timer.elapsed());
+            if (scene->elements().size() != n) {
+                return Times{};
+            }
+            QCoreApplication::processEvents();
+            workspace.view()->viewport()->repaint();
+            QCoreApplication::processEvents();
+            timer.start();
+            scene->undoStack()->undo();
+            best.undo = std::min(best.undo, timer.elapsed());
+            if (!scene->elements().isEmpty()) {
+                return Times{};
+            }
+            QCoreApplication::processEvents();
+        }
+        return best;
+    };
+
+    // The large size first: the first paste a process times runs cold, on CI's runners up to 2.7 times as long
+    // through every one of its nine runs, which at 250 elements read as the undo's growth. The large size's first
+    // runs are slower too, and the best of nine leaves them out
+    const Times large = bestTimes(16000);
+    const Times small = bestTimes(250);
+    QVERIFY2(large.exposed && small.exposed, "the workspace was never exposed, so nothing was timed");
+    QVERIFY2((small.paste > 0) && (large.paste > 0) && (small.undo > 0) && (large.undo > 0),
+             "the paste or its undo lost or kept items");
+    const double growth = (static_cast<double>(large.undo) / static_cast<double>(large.paste))
+                        / (static_cast<double>(small.undo) / static_cast<double>(small.paste));
+    // Reported on every run, so a runner's spread can be read from its logs, a pass's as well as a failure's
+    const QString times = QString("paste %1 and undo %2 %5 at 250 elements, paste %3 and undo %4 %5 at 16,000")
+                              .arg(small.paste).arg(small.undo).arg(large.paste).arg(large.undo)
+                              .arg(TestUtils::ThreadCpuTimer::unit());
+    qInfo().noquote() << QString("growth %1; %2").arg(growth).arg(times);
+    QVERIFY2(growth < 5.0, qPrintable(QString("against the paste of the same items, its undo took %1 times as long "
+                                              "at 64 times the elements (%2)").arg(growth).arg(times)));
 }
 
 void TestScene::testNoItemMakesEveryMoveWalkTheScene()
