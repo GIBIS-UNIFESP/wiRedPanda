@@ -34,6 +34,12 @@ private slots:
     void testGeneratePreviewPixmapWithDegenerateAspectRatioIsEmpty();
     void testGeneratePreviewPixmapFitsAnExtentBeyondIntRange();
 
+    // IC::preview(): rendered when first shown, from the definition read again
+    void testAPreviewRendersOnlyWhenShown();
+    void testAPreviewShowsTheDefaultForAFileThatIsGone_data();
+    void testAPreviewShowsTheDefaultForAFileThatIsGone();
+    void testPreviewOfAnOversizedDefinitionIsNotReadAgain();
+
     // ICPreviewPopup::executeShow() and showForIC()'s remaining branches
     void testShowForIcNullIcIsNoOp();
     void testShowForIcImmediateWhenAlreadyVisible();

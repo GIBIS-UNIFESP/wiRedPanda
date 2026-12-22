@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QGraphicsSceneEvent>
 #include <QGraphicsSceneMouseEvent>
+#include <QImage>
 #include <QKeySequence>
 #include <QPointF>
 #include <QSaveFile>
@@ -23,6 +24,7 @@
 #include "App/Core/Settings.h"
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElements/And.h"
+#include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
@@ -343,6 +345,150 @@ void TestICUnit::testGeneratePreviewPixmapFitsAnExtentBeyondIntRange()
     QCOMPARE(ic.previewPixmap().size(), QSize(ICPreviewPopup::MaxWidth, ICPreviewPopup::MaxWidth / 10));
 }
 
+namespace TestICPreviewHelpers {
+
+/// Saves a circuit of a switch, \a middle and an LED to \a path, \a middle wired between them when it has an input and
+/// an output. The caller keeps \a middle.
+void saveCircuitAround(GraphicElement *middle, const QString &path)
+{
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+    InputSwitch sw;
+    Led led;
+    builder.add(&sw, middle, &led);
+    if ((middle->inputSize() > 0) && (middle->outputSize() > 0)) {
+        builder.connect(&sw, 0, middle, 0);
+        builder.connect(middle, 0, &led, 0);
+    } else {
+        builder.connect(&sw, 0, &led, 0);
+    }
+    const auto outcome = workspace.save(path);
+    workspace.scene()->removeItem(middle);
+    QCOMPARE(outcome, WorkSpace::SaveOutcome::Saved);
+}
+
+} // namespace TestICPreviewHelpers
+
+void TestICUnit::testAPreviewRendersOnlyWhenShown()
+{
+    // A preview is rendered when the popup first shows it, never by a load: an IC nested in another's circuit is never
+    // shown, and a circuit of thousands of instances of one IC would hold a copy for each.
+    using TestICPreviewHelpers::saveCircuitAround;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString innerPath = dir.filePath("preview_inner.panda");
+    const QString outerPath = dir.filePath("preview_outer.panda");
+    And gate;
+    saveCircuitAround(&gate, innerPath);
+    IC inner;
+    inner.loadFile(innerPath, dir.path());
+    saveCircuitAround(&inner, outerPath);
+
+    IC ic;
+    ic.loadFile(outerPath, dir.path());
+    QVERIFY2(ic.previewPixmap().isNull(), "a load renders no preview");
+
+    QList<IC *> nested;
+    for (auto *element : ic.internalElements()) {
+        if (auto *candidate = qobject_cast<IC *>(element)) {
+            nested << candidate;
+        }
+    }
+    QCOMPARE(nested.size(), 1);
+    QVERIFY2(nested.constFirst()->previewPixmap().isNull(), "an IC inside the loaded one renders no preview");
+
+    QVERIFY2(!ic.preview().isNull(), "the preview renders when shown");
+    QCOMPARE(ic.previewPixmap().cacheKey(), ic.preview().cacheKey());
+    QVERIFY2(nested.constFirst()->previewPixmap().isNull(), "a preview renders none for the IC nested in it");
+
+    ic.loadFile(outerPath, dir.path());
+    QVERIFY2(ic.previewPixmap().isNull(), "a reload drops the preview of the circuit it replaced");
+    QVERIFY(!ic.preview().isNull());
+}
+
+void TestICUnit::testAPreviewShowsTheDefaultForAFileThatIsGone_data()
+{
+    QTest::addColumn<bool>("sound");
+    QTest::addColumn<bool>("nested");
+
+    QTest::newRow("picture") << false << false;
+    QTest::newRow("picture in a nested IC") << false << true;
+    QTest::newRow("sound") << true << false;
+    QTest::newRow("sound in a nested IC") << true << true;
+}
+
+void TestICUnit::testAPreviewShowsTheDefaultForAFileThatIsGone()
+{
+    // The preview reads the IC's definition again when shown: a picture or a sound it names that is gone since the
+    // load falls back to its default there, at any depth, instead of leaving the IC without a preview
+    using TestICPreviewHelpers::saveCircuitAround;
+    QFETCH(bool, sound);
+    QFETCH(bool, nested);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString named = dir.filePath(sound ? "custom.wav" : "custom.png");
+    const QString innerPath = dir.filePath("inner.panda");
+    if (sound) {
+        QFile file(named);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("not a real sound");
+        file.close();
+        AudioBox box;
+        box.setAudio(named);
+        saveCircuitAround(&box, innerPath);
+    } else {
+        QImage red(64, 64, QImage::Format_ARGB32);
+        red.fill(Qt::red);
+        QVERIFY(red.save(named));
+        And gate;
+        gate.setAppearance(false, named);
+        saveCircuitAround(&gate, innerPath);
+    }
+    QString path = innerPath;
+    if (nested) {
+        path = dir.filePath("outer.panda");
+        IC inner;
+        inner.loadFile(innerPath, dir.path());
+        saveCircuitAround(&inner, path);
+    }
+
+    IC ic;
+    ic.loadFile(path, dir.path());
+    QVERIFY(QFile::remove(named));
+    QVERIFY2(!ic.preview().isNull(), "a file that is gone left the IC without a preview");
+
+    // A load still reports it
+    IC later;
+    QVERIFY_THROWS_EXCEPTION(Pandaception, later.loadFile(path, dir.path()));
+}
+
+void TestICUnit::testPreviewOfAnOversizedDefinitionIsNotReadAgain()
+{
+    // A definition past the popup's element limit has no preview, and the hover does not read the definition again to
+    // find that out: with its file replaced by a small circuit, which a read would draw, there is still none.
+    using TestICPreviewHelpers::saveCircuitAround;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("oversized.panda");
+    WorkSpace workspace;
+    for (int i = 0; i <= ICPreviewPopup::MaxElementCount; ++i) {
+        workspace.scene()->addItem(new And);
+    }
+    QCOMPARE(workspace.save(path), WorkSpace::SaveOutcome::Saved);
+
+    IC ic;
+    ic.loadFile(path, dir.path());
+    And gate;
+    saveCircuitAround(&gate, path);
+    QVERIFY(ic.preview().isNull());
+
+    // The replaced file does draw one
+    IC small;
+    small.loadFile(path, dir.path());
+    QVERIFY(!small.preview().isNull());
+}
+
 void TestICUnit::testShowForIcNullIcIsNoOp()
 {
     ICPreviewPopup popup;
@@ -379,7 +525,7 @@ void TestICUnit::testExecuteShowWithNullPendingIcIsNoOp()
 
 void TestICUnit::testExecuteShowWithEmptyTitleAndNullPreviewHides()
 {
-    IC ic; // unloaded: displayName() and previewPixmap() are both empty/null
+    IC ic; // unloaded: displayName() and preview() are both empty/null
     ICPreviewPopup popup;
     popup.showForIC(&ic, QPoint(50, 50)); // sets m_pendingIC without starting/waiting on the timer
 
@@ -404,7 +550,7 @@ void TestICUnit::testExecuteShowWithTitleAndPreviewShowsBoth()
     auto ic = std::make_unique<IC>();
     ic->loadFile(subPath, subDir.path());
     QVERIFY2(!ic->displayName().isEmpty(), "a loaded IC's display name is its file's basename");
-    QVERIFY2(!ic->previewPixmap().isNull(), "loadFile() generates a preview pixmap for a small sub-circuit");
+    QVERIFY2(!ic->preview().isNull(), "a small sub-circuit renders a preview");
 
     ICPreviewPopup popup;
     popup.showForIC(ic.get(), QPoint(50, 50));
@@ -416,8 +562,8 @@ void TestICUnit::testExecuteShowWithTitleAndPreviewShowsBoth()
 void TestICUnit::testExecuteShowWithTitleButNullPreviewHidesImageOnly()
 {
     // An IC loaded from an empty sub-circuit (0 elements) still gets a real display name (the
-    // file's basename), but generatePreviewPixmap()'s own elements.isEmpty() guard leaves the
-    // preview null -- "we still show the name" per executeShow()'s own comment.
+    // file's basename), but a circuit with no elements has no preview -- "we still show the name"
+    // per executeShow()'s own comment.
     QTemporaryDir subDir;
     QVERIFY(subDir.isValid());
     WorkSpace subWorkspace;
@@ -427,7 +573,7 @@ void TestICUnit::testExecuteShowWithTitleButNullPreviewHidesImageOnly()
     auto ic = std::make_unique<IC>();
     ic->loadFile(subPath, subDir.path());
     QVERIFY2(!ic->displayName().isEmpty(), "a loaded IC's display name is its file's basename");
-    QVERIFY2(ic->previewPixmap().isNull(), "an empty sub-circuit must not produce a preview pixmap");
+    QVERIFY2(ic->preview().isNull(), "an empty sub-circuit must not produce a preview pixmap");
 
     ICPreviewPopup popup;
     popup.showForIC(ic.get(), QPoint(50, 50));

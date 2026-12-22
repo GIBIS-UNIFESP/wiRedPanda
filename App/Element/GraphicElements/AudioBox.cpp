@@ -178,12 +178,23 @@ void AudioBox::load(QDataStream &stream, SerializationContext &context)
         return;
     }
 
+    const auto loadAudio = [&](const QString &savedPath) {
+        const auto resolved = ExternalFilePath::forReading(savedPath, context.contextDir, context.purpose);
+        if (!resolved) {
+            return;
+        }
+        try {
+            setAudio(*resolved);
+        } catch (const Pandaception &) {
+            if (!context.fallBackOnFailedFiles) {
+                throw;
+            }
+        }
+    };
+
     if (!VersionInfo::hasQMapFormat(context.version)) {
         // v2.4–4.0 stored the path as a bare QString
-        const QString audio = Serialization::readBoundedString(stream);
-        if (const auto resolved = ExternalFilePath::forReading(audio, context.contextDir, context.purpose)) {
-            setAudio(*resolved);
-        }
+        loadAudio(Serialization::readBoundedString(stream));
     }
 
     if (VersionInfo::hasQMapFormat(context.version)) {
@@ -191,9 +202,7 @@ void AudioBox::load(QDataStream &stream, SerializationContext &context)
         QMap<QString, QVariant> map = Serialization::readBoundedMetadata(stream);
 
         if (map.contains("audiobox")) {
-            if (const auto resolved = ExternalFilePath::forReading(map.value("audiobox").toString(), context.contextDir, context.purpose)) {
-                setAudio(*resolved);
-            }
+            loadAudio(map.value("audiobox").toString());
         }
         if (map.contains("volume")) {
             bool ok = false;
