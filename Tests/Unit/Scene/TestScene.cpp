@@ -1492,6 +1492,71 @@ void TestScene::testPressInsideTheInlineLabelEditorKeepsItOpen()
     QCOMPARE(scene->undoStack()->count(), 1);
 }
 
+void TestScene::testKeysTypedInTheInlineLabelEditorAreText()
+{
+    // The editor holds the keyboard: a letter typed in it fires no trigger, neither on its press nor on its release, and
+    // an arrow key moves the text cursor, not the selection
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    auto *inputSwitch = new InputSwitch;
+    inputSwitch->setTrigger(QKeySequence(Qt::Key_A));
+    scene->addItem(inputSwitch);
+    auto *button = new InputButton;
+    button->setTrigger(QKeySequence(Qt::Key_A));
+    button->setPos(0, 100);
+    scene->addItem(button);
+    button->setOn(true);
+    auto *gate = new And;
+    gate->setLabel("Gate");
+    gate->setPos(100, 100);
+    scene->addItem(gate);
+    gate->setSelected(true);
+
+    emit gate->inlineEditRequested(gate);
+    auto *proxy = TestSceneHelpers::inlineEditor(*scene);
+    QVERIFY(proxy);
+    auto *lineEdit = qobject_cast<QLineEdit *>(proxy->widget());
+    QVERIFY(lineEdit);
+    QVERIFY2(scene->focusItem() == proxy, "the label editor holds the scene's focus");
+
+    for (const auto type : {QEvent::KeyPress, QEvent::KeyRelease}) {
+        QKeyEvent letter(type, Qt::Key_A, Qt::NoModifier, QStringLiteral("a"));
+        QApplication::sendEvent(scene, &letter);
+    }
+    QKeyEvent arrow(QEvent::KeyPress, Qt::Key_Left, Qt::NoModifier);
+    QApplication::sendEvent(scene, &arrow);
+
+    QCOMPARE(lineEdit->text(), QString("a"));
+    QCOMPARE(lineEdit->cursorPosition(), 0);
+    QVERIFY2(!inputSwitch->isOn(), "a letter typed in the label editor does not toggle the switch");
+    QVERIFY2(button->isOn(), "the release of a typed letter does not release the button");
+    QCOMPARE(gate->pos(), QPointF(100, 100));
+    QCOMPARE(scene->undoStack()->count(), 0);
+}
+
+void TestScene::testAButtonHeldByItsKeyIsReleasedInTheInlineLabelEditor()
+{
+    // The key went down before the editor opened, so its release belongs to the button, which would otherwise stay on
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    auto *button = new InputButton;
+    button->setTrigger(QKeySequence(Qt::Key_A));
+    scene->addItem(button);
+    auto *gate = new And;
+    gate->setPos(100, 100);
+    scene->addItem(gate);
+
+    QKeyEvent press(QEvent::KeyPress, Qt::Key_A, Qt::NoModifier, QStringLiteral("a"));
+    QApplication::sendEvent(scene, &press);
+    QVERIFY(button->isOn());
+
+    emit gate->inlineEditRequested(gate);
+    QVERIFY(TestSceneHelpers::inlineEditor(*scene));
+    QKeyEvent release(QEvent::KeyRelease, Qt::Key_A, Qt::NoModifier, QStringLiteral("a"));
+    QApplication::sendEvent(scene, &release);
+    QVERIFY2(!button->isOn(), "the release of the key that pressed the button releases it");
+}
+
 void TestScene::testDuplicateTxLabel_data()
 {
     QTest::addColumn<QStringList>("edits"); ///< "<node>:<label>:<mode>", the nodes of testDuplicateTxLabel().

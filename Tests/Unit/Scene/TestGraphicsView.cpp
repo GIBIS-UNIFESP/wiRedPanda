@@ -7,8 +7,10 @@
 
 #include <QApplication>
 #include <QCursor>
+#include <QGraphicsProxyWidget>
 #include <QGraphicsScene>
 #include <QKeyEvent>
+#include <QLineEdit>
 #include <QLineF>
 #include <QMouseEvent>
 #include <QPainter>
@@ -539,6 +541,24 @@ void TestGraphicsView::testZoomKeepsItsPivotPastTheSceneRect()
             QVERIFY2(moved < 2.0, qPrintable(message(moved)));
         }
     }
+}
+
+void TestGraphicsView::testSpaceInAFocusedSceneWidgetIsTextNotPan()
+{
+    // A label being edited is a widget in the scene that takes the keyboard: its space is text, and the view does not
+    // go into pan mode (the closed-hand cursor) for it
+    WorkSpace workspace;
+    GraphicsView *view = workspace.view();
+    layOutView(view);
+    auto *lineEdit = new QLineEdit;
+    auto *editor = workspace.scene()->addWidget(lineEdit);
+    editor->setFocus();
+    QVERIFY2(workspace.scene()->focusItem() == editor, "the editor takes the keyboard");
+
+    QKeyEvent press(QEvent::KeyPress, Qt::Key_Space, Qt::NoModifier, QStringLiteral(" "));
+    QApplication::sendEvent(view, &press);
+    QVERIFY2(view->viewport()->cursor().shape() != Qt::ClosedHandCursor, "a space in the editor does not start a pan");
+    QCOMPARE(lineEdit->text(), QString(" "));
 }
 
 void TestGraphicsView::testZoomToFitIgnoresARubberBandOutsideTheCircuit()

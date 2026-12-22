@@ -155,7 +155,9 @@ void GraphicsView::keyPressEvent(QKeyEvent *event)
         return;
     }
 
-    if (event->key() == Qt::Key_Space) {
+    // A widget in the scene that holds the keyboard (the inline label editor) takes the space as text, not as pan
+    const bool widgetHasKeyboard = scene() && scene()->focusItem() && scene()->focusItem()->isWidget();
+    if ((event->key() == Qt::Key_Space) && !widgetHasKeyboard) {
         // Spacebar held = pan mode (same as middle-mouse drag), a common convention
         // in design tools; the flag is checked in mouseMoveEvent
         m_space = true;

@@ -85,6 +85,8 @@ private slots:
     void testInlineLabelEditorRefusesADuplicateTxLabel();
     void testPressOnTheEditedElementMakesOneUndoStep();
     void testPressInsideTheInlineLabelEditorKeepsItOpen();
+    void testKeysTypedInTheInlineLabelEditorAreText();
+    void testAButtonHeldByItsKeyIsReleasedInTheInlineLabelEditor();
 
     // The rule against two Tx nodes on one channel, which the editors of a label or a mode ask
     void testDuplicateTxLabel_data();

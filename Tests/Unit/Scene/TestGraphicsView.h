@@ -44,6 +44,9 @@ private slots:
     void testZoomKeepsItsPivotPastTheSceneRect_data();
     void testZoomKeepsItsPivotPastTheSceneRect();
 
+    // A widget in the scene that holds the keyboard gets the space as text.
+    void testSpaceInAFocusedSceneWidgetIsTextNotPan();
+
     // zoomToFit() fits the circuit, not a rubber band beside it.
     void testZoomToFitIgnoresARubberBandOutsideTheCircuit();
 

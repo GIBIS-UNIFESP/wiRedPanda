@@ -1415,6 +1415,13 @@ void Scene::keyPressEvent(QKeyEvent *event)
         return;
     }
 
+    // A widget in the scene that holds the keyboard (the inline label editor) gets its keys as text: a letter typed
+    // there fires no trigger, and an arrow key does not nudge the selection
+    if (focusItem() && focusItem()->isWidget()) {
+        QGraphicsScene::keyPressEvent(event);
+        return;
+    }
+
     // Arrow keys nudge the current selection by a grid step (Shift = a larger step) as one
     // undoable move; consumes the event only when it actually moves a selection.
     if (nudgeSelection(event)) {
@@ -1433,6 +1440,9 @@ void Scene::keyPressEvent(QKeyEvent *event)
                 }
             }
         }
+        if (!inputs.isEmpty()) {
+            m_heldTriggerKeys.insert(event->key());
+        }
         recordOperation(triggered, [&inputs] {
             for (auto *input : std::as_const(inputs)) {
                 input->setOn();
@@ -1448,6 +1458,14 @@ void Scene::keyReleaseEvent(QKeyEvent *event)
     // Ignore auto-repeat: on X11 a held key emits release/press pairs, which would otherwise
     // release a momentary InputButton mid-hold.
     if (event->isAutoRepeat()) {
+        QGraphicsScene::keyReleaseEvent(event);
+        return;
+    }
+
+    // As for the press: a key typed in a widget releases no trigger, unless it went down as one before the widget took
+    // the keyboard
+    const bool pressedAsTrigger = m_heldTriggerKeys.remove(event->key());
+    if (!pressedAsTrigger && focusItem() && focusItem()->isWidget()) {
         QGraphicsScene::keyReleaseEvent(event);
         return;
     }

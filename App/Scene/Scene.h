@@ -16,6 +16,7 @@
 #include <QMap>
 #include <QMimeData>
 #include <QPoint>
+#include <QSet>
 #include <QTimer>
 #include <QUndoCommand>
 #include <QVersionNumber>
@@ -550,6 +551,9 @@ private:
     // must wrap the base QGraphicsScene::mouseMoveEvent call, where the re-entrancy
     // (ensureVisible → replayLastMouseEvent → mouseMoveEvent) actually originates.
     bool m_handlingMouseMove = false;
+
+    // Keys that went down as triggers, whose release is a trigger's too wherever the keyboard focus has moved since
+    QSet<int> m_heldTriggerKeys;
 
     // Context directory (directory of the .panda file owning this scene)
     QString m_contextDir;
