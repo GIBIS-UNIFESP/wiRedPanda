@@ -184,8 +184,10 @@ registered in both fuzzer presets, the unattended-run script and the coverage re
 each seeded harness checks its seed at start-up and runs once with `-runs=1` as a smoke test;
 `Tests/lsan_suppressions.txt` silences third-party leaks (fontconfig, expat, PulseAudio and Qt Multimedia, libdrm,
 libavutil); application leaks are fixed, not suppressed. No CI job runs the harnesses, and CI's Sanitizers workflow
-ignores changes under `Tests/Fuzz/`: they run overnight on a developer's machine, through
-`Tests/Fuzz/run-unattended.sh`, and a change that adds or changes a harness lands after that run.
+ignores changes under `Tests/Fuzz/`: they run on a developer's machine in coverage-guided rounds, a short run of one
+harness, then its corpus replayed through the `fuzzer-coverage` build and read with `llvm-cov`, and the harness, seeds or
+dictionary changed to reach what it misses, until a round adds nothing (`Tests/Fuzz/coverage-round.sh`); a change that
+adds or changes a harness lands after its rounds. `Tests/Fuzz/run-unattended.sh` runs long campaigns for depth.
 
 ### Profiling
 
