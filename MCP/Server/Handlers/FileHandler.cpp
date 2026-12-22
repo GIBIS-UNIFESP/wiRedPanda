@@ -4,6 +4,7 @@
 #include "MCP/Server/Handlers/FileHandler.h"
 
 #include <algorithm>
+#include <limits>
 
 #include <QDir>
 #include <QFile>
@@ -12,6 +13,7 @@
 #include <QPageSize>
 #include <QPainter>
 #include <QPdfWriter>
+#include <QSizeF>
 #include <QSvgGenerator>
 #include <QTabWidget>
 
@@ -220,7 +222,10 @@ QJsonObject FileHandler::handleExportImage(const QJsonObject &params, const QJso
         if (format == "svg") {
             QSvgGenerator generator;
             generator.setFileName(filename);
-            generator.setSize(sceneRect.size().toSize());
+            // The size is the nominal size the viewBox is drawn at. A file or a move may place an element anywhere,
+            // so the extent is bounded before it becomes an int, as the other extents are.
+            constexpr qreal maxSize = std::numeric_limits<int>::max();
+            generator.setSize(sceneRect.size().boundedTo(QSizeF(maxSize, maxSize)).toSize());
             generator.setViewBox(sceneRect);
             generator.setTitle("wiRedPanda Circuit");
             generator.setDescription("Circuit exported from wiRedPanda");
