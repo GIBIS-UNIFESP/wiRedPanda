@@ -36,8 +36,9 @@ public:
         int sourceOutputIndex = 0;
     };
 
-    /// Allocates the I/O vectors and seeds outputs from \a outputPorts default statuses.
-    void initVectors(int inputCount, int outputCount, const QVector<OutputPort *> &outputPorts);
+    /// Allocates the I/O vectors and seeds outputs from \a outputPorts default statuses, but for the levels a rebuild
+    /// keeps: with \a keepOutputs and an unchanged output count, each output that is Active or Inactive.
+    void initVectors(int inputCount, int outputCount, const QVector<OutputPort *> &outputPorts, bool keepOutputs);
 
     /// Resets each output slot to its port's power-on default (Unknown coerced to Inactive).
     void reset(const QVector<OutputPort *> &outputPorts);

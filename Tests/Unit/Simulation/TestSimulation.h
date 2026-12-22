@@ -47,4 +47,11 @@ private slots:
 
     /// Starting a running simulation again leaves its clocks alone.
     void testStartWhileRunningKeepsClockPhase();
+
+    /// A rebuild keeps the outputs of the elements it keeps, so a flip-flop keeps its Q; a restart starts it afresh.
+    void testRebuildKeepsFlipFlopState_data();
+    void testRebuildKeepsFlipFlopState();
+
+    /// Only known levels are kept: a loop left Unknown by an unwired input settles once the input is wired.
+    void testRebuildSettlesALoopLeftUnknown();
 };

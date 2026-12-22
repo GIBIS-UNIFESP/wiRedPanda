@@ -29,8 +29,12 @@ void ElementSimState::connectPredecessor(int inputIndex, GraphicElement *source,
     m_connections[inputIndex] = {source, outputPort};
 }
 
-void ElementSimState::initVectors(int inputCount, int outputCount, const QVector<OutputPort *> &outputPorts)
+void ElementSimState::initVectors(int inputCount, int outputCount, const QVector<OutputPort *> &outputPorts,
+                                  bool keepOutputs)
 {
+    // A rebuild keeps a surviving element's outputs, so a flip-flop keeps its Q through a structural edit; a new
+    // element has no outputs yet, so its count differs and it starts from the defaults below.
+    const bool keepLevels = keepOutputs && (m_outputs.size() == outputCount);
     m_connections.fill({}, inputCount);
     m_inputs.fill(Status::Inactive, inputCount);
     m_outputs.resize(outputCount);
@@ -38,8 +42,12 @@ void ElementSimState::initVectors(int inputCount, int outputCount, const QVector
     m_deferCommit = false;
     // Initialize outputs from port default statuses when they're explicitly set
     // (e.g., flip-flop Q'=Active), otherwise default to Inactive.
-    // Using Inactive (not Unknown) ensures gate-level feedback loops can settle.
+    // Using Inactive (not Unknown) ensures gate-level feedback loops can settle, which is also why a
+    // rebuild keeps no Unknown or Error: a loop would hold it after the edit that removes its cause.
     for (int i = 0; i < outputCount; ++i) {
+        if (keepLevels && ((m_outputs.at(i) == Status::Active) || (m_outputs.at(i) == Status::Inactive))) {
+            continue;
+        }
         if (i < outputPorts.size()) {
             const Status def = outputPorts.at(i)->defaultValue();
             m_outputs[i] = (def == Status::Unknown) ? Status::Inactive : def;

@@ -510,9 +510,10 @@ bool Simulation::initialize()
         return false;
     }
 
-    // Initialize simulation vectors on all scene-level elements
+    // Initialize simulation vectors on all scene-level elements; a rebuild keeps the levels of the elements it keeps,
+    // so no flip-flop, latch or counter loses its state to an edit elsewhere, and a restart starts them afresh.
     for (auto *elm : std::as_const(elements)) {
-        elm->initSimulationVectors(elm->inputSize(), elm->outputSize());
+        elm->initSimulationVectors(elm->inputSize(), elm->outputSize(), !freshStart);
     }
 
     // Build connection graph
@@ -522,7 +523,7 @@ bool Simulation::initialize()
     // Initialize IC internal simulation graphs
     for (auto *elm : std::as_const(elements)) {
         if (elm->elementType() == ElementType::IC) {
-            static_cast<IC *>(elm)->initializeSimulation();
+            static_cast<IC *>(elm)->initializeSimulation(!freshStart);
         }
     }
 

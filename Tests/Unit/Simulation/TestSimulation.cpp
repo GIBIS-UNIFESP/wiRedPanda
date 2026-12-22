@@ -6,16 +6,21 @@
 #include <chrono>
 
 #include <QElapsedTimer>
+#include <QTemporaryDir>
 
 #include "App/Core/Application.h"
 #include "App/Core/SimulationHost.h"
+#include "App/Core/StatusOps.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/Clock.h"
+#include "App/Element/GraphicElements/DFlipFlop.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/JKFlipFlop.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Element/GraphicElements/Nor.h"
+#include "App/Element/IC.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -67,8 +72,45 @@ Flips flipsOver(const int ticks, Simulation *sim, std::chrono::steady_clock::tim
     return flips;
 }
 
+/// The switches and the LED of a circuit addFlipFlop() built.
+struct FlipFlopCircuit {
+    InputSwitch *data;
+    InputSwitch *clock;
+    Led *led;
+};
+
+/// Adds to \a scene a D flip-flop between a data and a clock switch and an LED on its Q, labelled so that the scene can
+/// be an IC's sub-circuit: the element itself, or the IC of the sub-circuit \a icFile in \a dir unless it is empty.
+FlipFlopCircuit addFlipFlop(Scene *scene, const QString &icFile, const QString &dir)
+{
+    const FlipFlopCircuit circuit{new InputSwitch(), new InputSwitch(), new Led()};
+    circuit.data->setLabel("D");
+    circuit.clock->setLabel("Clock");
+    circuit.clock->setPos(0, 64);
+    circuit.led->setLabel("Q");
+
+    CircuitBuilder builder(scene);
+    builder.add(circuit.data, circuit.clock, circuit.led);
+    if (icFile.isEmpty()) {
+        auto *flipFlop = new DFlipFlop();
+        builder.add(flipFlop);
+        builder.connect(circuit.data, 0, flipFlop, 0);
+        builder.connect(circuit.clock, 0, flipFlop, 1);
+        builder.connect(flipFlop, 0, circuit.led, 0);
+    } else {
+        auto *ic = new IC();
+        ic->loadFile(icFile, dir);
+        builder.add(ic);
+        builder.connect(circuit.data, 0, ic, "D");
+        builder.connect(circuit.clock, 0, ic, "Clock");
+        builder.connect(ic, "Q", circuit.led, 0);
+    }
+    return circuit;
+}
+
 } // namespace TestSimulationHelpers
 
+using TestSimulationHelpers::addFlipFlop;
 using TestSimulationHelpers::Flips;
 using TestSimulationHelpers::flipsOver;
 
@@ -575,4 +617,82 @@ void TestSimulationUnit::testStartWhileRunningKeepsClockPhase()
     QVERIFY(!clock->isOn(0));
     QCOMPARE(flipsOver(600, sim, now, {clock}), Flips({{401}}));
     sim->stop();
+}
+
+void TestSimulationUnit::testRebuildKeepsFlipFlopState_data()
+{
+    QTest::addColumn<int>("depth");
+    QTest::newRow("in the scene") << 0;
+    QTest::newRow("in an IC") << 1;
+    QTest::newRow("in an IC in an IC") << 2;
+}
+
+void TestSimulationUnit::testRebuildKeepsFlipFlopState()
+{
+    QFETCH(int, depth);
+
+    // Each level's sub-circuit holds the one below it, the innermost the flip-flop element itself: one built from gates
+    // settles to a level of its own
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto icFile = [&dir](const int level) { return dir.filePath(QString("level%1.panda").arg(level)); };
+    for (int level = 1; level <= depth; ++level) {
+        WorkSpace definition;
+        addFlipFlop(definition.scene(), (level == 1) ? QString() : icFile(level - 1), dir.path());
+        definition.save(icFile(level));
+    }
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const auto [data, clock, led] = addFlipFlop(scene, (depth == 0) ? QString() : icFile(depth), dir.path());
+    auto *sim = scene->simulation();
+
+    // A rising edge stores D = 1; then the clock falls and D goes to 0
+    data->setOn(true);
+    clock->setOn(false);
+    sim->update();
+    clock->setOn(true);
+    sim->update();
+    clock->setOn(false);
+    data->setOn(false);
+    sim->update();
+    QCOMPARE(led->inputPort(0)->status(), Status::Active);
+
+    // A structural edit elsewhere rebuilds the simulation, with no edge: the flip-flop keeps its Q
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{new And()}, scene));
+    sim->update();
+    QCOMPARE(led->inputPort(0)->status(), Status::Active);
+
+    // A restart starts it afresh
+    sim->restart();
+    sim->update();
+    QCOMPARE(led->inputPort(0)->status(), Status::Inactive);
+}
+
+void TestSimulationUnit::testRebuildSettlesALoopLeftUnknown()
+{
+    // A latch of two NOR gates, holding (S = R = 0) but with S not wired yet: its loop reads Unknown
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    CircuitBuilder builder(scene);
+    auto *set = new InputSwitch();
+    auto *reset = new InputSwitch();
+    auto *q = new Nor();
+    auto *notQ = new Nor();
+    builder.add(set, reset, q, notQ);
+    builder.connect(reset, 0, q, 0);
+    builder.connect(notQ, 0, q, 1);
+    builder.connect(q, 0, notQ, 1);
+    auto *sim = builder.initSimulation();
+    sim->update();
+    QCOMPARE(q->outputValue(0), Status::Unknown);
+    QCOMPARE(notQ->outputValue(0), Status::Unknown);
+
+    // Wired, it settles to a level, which an Unknown kept through the rebuild would never leave
+    builder.connect(set, 0, notQ, 0);
+    sim->invalidate();
+    sim->update();
+    const Status level = q->outputValue(0);
+    QVERIFY((level == Status::Active) || (level == Status::Inactive));
+    QCOMPARE(notQ->outputValue(0), StatusOps::statusNot(level));
 }
