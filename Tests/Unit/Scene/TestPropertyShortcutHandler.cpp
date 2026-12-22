@@ -196,6 +196,39 @@ void TestPropertyShortcutHandler::testMorphNextElement()
     QCOMPARE(selected.first()->elementType(), ElementType::Or);
 }
 
+void TestPropertyShortcutHandler::testMorphSelectsTheMorphedElementWithAPortAtItsCorner_data()
+{
+    QTest::addColumn<bool>("next");
+
+    QTest::newRow("next") << true;
+    QTest::newRow("previous") << false;
+}
+
+void TestPropertyShortcutHandler::testMorphSelectsTheMorphedElementWithAPortAtItsCorner()
+{
+    // Another element's port lies at the morphed one's corner, where a lookup by position answers the port: the morphed
+    // element is the one selected
+    QFETCH(bool, next);
+    WorkSpace workspace;
+    auto *gate = next ? static_cast<GraphicElement *>(new And) : new Or;
+    workspace.scene()->addItem(gate);
+    const int id = gate->id();
+    auto *neighbour = new And;
+    neighbour->setPos(gate->pos() - neighbour->outputPort(0)->pos());
+    workspace.scene()->addItem(neighbour);
+    QCOMPARE(neighbour->outputPort(0)->scenePos(), gate->scenePos());
+
+    PropertyShortcutHandler handler(workspace.scene());
+    workspace.scene()->clearSelection();
+    gate->setSelected(true);
+
+    next ? handler.nextElement() : handler.prevElement();
+    const auto selected = workspace.scene()->selectedElements();
+    QCOMPARE(selected.size(), 1);
+    QCOMPARE(selected.first()->id(), id);
+    QCOMPARE(selected.first()->elementType(), next ? ElementType::Or : ElementType::And);
+}
+
 void TestPropertyShortcutHandler::testMorphPrevElement()
 {
     WorkSpace workspace;
