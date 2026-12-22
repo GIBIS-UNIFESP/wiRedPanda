@@ -581,6 +581,30 @@ void TestElementHandler::testHandleSetElementPropertiesChangesAppearanceAtIndex(
     QCOMPARE(response["result"].toObject()["new_properties"].toObject()["appearance_index"].toInt(), 0);
 }
 
+void TestElementHandler::testHandleSetElementPropertiesRejectsAPictureThatDoesNotLoad()
+{
+    // The element would show its default in the picture's place, so the request fails, and changes nothing: not the
+    // label sent with it either
+    MainWindow window;
+    ElementHandler handler(&window, nullptr);
+    const int id = createElement(handler, "Led");
+    auto *led = elementById(window, id);
+    QVERIFY(led);
+    QUndoStack *undoStack = window.currentTab()->scene()->undoStack();
+    const int commandsBefore = undoStack->count();
+
+    const QJsonObject wholeElement{{"element_id", id}, {"label", "Edited"}, {"appearance", "/nonexistent/directory/nope.svg"}};
+    QJsonObject oneState = wholeElement;
+    oneState["appearance_index"] = 1;
+    for (const QJsonObject &params : {wholeElement, oneState}) {
+        const QJsonObject response = handler.handleCommand("set_element_properties", params, 1);
+        QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::ValidationError);
+        QVERIFY(led->externalFiles().isEmpty());
+        QCOMPARE(led->label(), QString());
+        QCOMPARE(undoStack->count(), commandsBefore);
+    }
+}
+
 void TestElementHandler::testHandleSetElementPropertiesChangesWirelessModeAndSeversConnections()
 {
     MainWindow window;

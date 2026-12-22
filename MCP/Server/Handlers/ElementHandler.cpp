@@ -5,6 +5,7 @@
 
 #include <QIODevice>
 #include <QJsonArray>
+#include <QPixmap>
 
 #include "App/Core/Common.h"
 #include "App/Core/Constants.h"
@@ -330,6 +331,12 @@ QJsonObject ElementHandler::handleSetElementProperties(const QJsonObject &params
     if (params.contains("input_size") || params.contains("output_size")) {
         return createErrorResponse("Use change_input_size / change_output_size commands to change port counts",
                                    requestId, JsonRpcError::ValidationError);
+    }
+
+    // An element shows its default in place of a picture that does not load, so one is refused before anything changes.
+    if (const QString picture = params.value("appearance").toString();
+        element->canChangeAppearance() && !picture.isEmpty() && QPixmap(picture).isNull()) {
+        return createErrorResponse(QString("Picture '%1' does not load").arg(picture), requestId, JsonRpcError::ValidationError);
     }
 
     // Snapshot current state before any mutation so UpdateCommand can restore it on undo.

@@ -58,6 +58,7 @@ private slots:
     void testHandleSetElementPropertiesRejectsInvalidVolume();
     void testHandleSetElementPropertiesChangesAppearance();
     void testHandleSetElementPropertiesChangesAppearanceAtIndex();
+    void testHandleSetElementPropertiesRejectsAPictureThatDoesNotLoad();
     void testHandleSetElementPropertiesChangesWirelessModeAndSeversConnections();
     void testHandleSetElementPropertiesRxModeSeversInputConnection();
     void testHandleSetElementPropertiesAcceptsWirelessModeNoneForRealNode();

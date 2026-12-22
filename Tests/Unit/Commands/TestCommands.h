@@ -63,6 +63,10 @@ private slots:
     void testMorphDropsAndRestoresOutputConnection();
     void testMorphUndoSkipsRestoringConnectionToDeletedPeer();
 
+    // A custom picture's file gone between a change and its undo
+    void testUndoWithAPictureThatIsGoneShowsTheDefault();
+    void testUndoOfADeleteWithAPictureThatIsGoneShowsTheDefault();
+
     // Empty-target no-ops
     void testUpdateCommandWithNoElementsIsNoOp();
     void testUpdateBlobCommandWithNoElementsIsNoOp();
