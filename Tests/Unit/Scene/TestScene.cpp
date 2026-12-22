@@ -2902,6 +2902,67 @@ void TestScene::testDraggingElementPastTimerThresholdEnsuresVisible()
     QTest::mouseRelease(view->viewport(), Qt::LeftButton, Qt::NoModifier, farPos);
 }
 
+void TestScene::testDraggingElementInACentredSceneKeepsTheViewStill()
+{
+    // A scene rect smaller than the viewport, as a zoom out past the rect leaves it: Qt centres it, and the scroll
+    // bars, ranged 0 to 0, do not say where the view is. They are kept hidden: one that hides or shows resizes the
+    // viewport, and the view grows the rect then
+    WorkSpace workspace;
+    workspace.view()->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    workspace.view()->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    workspace.resize(800, 600);
+    workspace.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&workspace));
+    Scene *scene = workspace.scene();
+    GraphicsView *view = workspace.view();
+    scene->setSceneRect(0, 0, 400, 300);
+    QTest::qWait(0);
+    QCOMPARE(view->horizontalScrollBar()->maximum(), view->horizontalScrollBar()->minimum());
+    auto *gate = new And();
+    gate->setPos(GraphicElement::snapToGrid(view->mapToScene(QPoint(600, 400))));
+    scene->addItem(gate);
+    const QPointF corner = view->mapToScene(QPoint(0, 0));
+    QVERIFY(corner != QPointF(0, 0));
+
+    const QPointF startPos = gate->pos();
+    const QPoint start = view->mapFromScene(gate->sceneBoundingRect().center());
+    QTest::mousePress(view->viewport(), Qt::LeftButton, Qt::NoModifier, start);
+    const QPoint end = start + QPoint(40, 32);
+    QMouseEvent move(QEvent::MouseMove, end, view->viewport()->mapToGlobal(end), Qt::NoButton, Qt::LeftButton,
+                     Qt::NoModifier);
+    QApplication::sendEvent(view->viewport(), &move);
+    QTest::qWait(0);
+    QCOMPARE(view->mapToScene(QPoint(0, 0)), corner);
+    QTest::mouseRelease(view->viewport(), Qt::LeftButton, Qt::NoModifier, end);
+    QTest::qWait(0);
+    QCOMPARE(view->mapToScene(QPoint(0, 0)), corner);
+    QCOMPARE(gate->pos(), startPos + QPointF(40, 32));
+}
+
+void TestScene::testADragNeverShrinksTheSceneRect()
+{
+    // The circuit's outermost gate dragged inwards: the rect stays as it was until the drag is over
+    Scene scene;
+    scene.addItem(new And());
+    auto *outer = new And();
+    outer->setPos(1600, 0);
+    scene.addItem(outer);
+    scene.resizeScene();
+    const QRectF before = scene.sceneRect();
+
+    TestUtils::ScenePointer pointer(&scene);
+    const QPointF from = outer->sceneBoundingRect().center();
+    pointer.press(from);
+    pointer.move(from - QPointF(800, 0));
+    QCOMPARE(outer->pos(), QPointF(800, 0));
+    QCOMPARE(scene.sceneRect(), before);
+    pointer.release(from - QPointF(800, 0));
+    QCOMPARE(scene.sceneRect(), before);
+
+    scene.resizeScene();
+    QVERIFY(scene.sceneRect().right() < before.right());
+}
+
 void TestScene::testCtrlDoubleClickOnWireDoesNotInsertNode()
 {
     WorkSpace workspace;
