@@ -77,8 +77,12 @@ void ensureSvgUsage() {
 #ifdef Q_OS_WASM
 const char *MainWindow::onBeforeUnload(int /*eventType*/, const void * /*reserved*/, void *userData)
 {
-    static_cast<MainWindow *>(userData)->updateSettings();
-    return nullptr;
+    auto *window = static_cast<MainWindow *>(userData);
+    window->updateSettings();
+
+    // Any text makes the browser ask before leaving (it shows its own wording, not ours);
+    // nullptr lets the page close silently.
+    return window->hasModifiedFiles() ? "Unsaved changes" : nullptr;
 }
 #endif
 
