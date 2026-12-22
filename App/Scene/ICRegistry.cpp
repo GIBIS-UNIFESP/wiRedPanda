@@ -323,21 +323,18 @@ int ICRegistry::embedICsByFile(const QString &fileName, const QByteArray &fileBy
     const auto connections = UpdateBlobCommand::captureConnections(targets);
     const QByteArray oldData = captureSnapshot(targets);
 
-    registerBlob(blobName, fileBytes);
-
-    try {
-        reloadTargetsAtomically(targets, oldData, [&](IC *ic) {
-            // loadFromBlob() first: if it throws, the element must stay fully untouched
-            // (reloadTargetsAtomically only rolls back targets whose mutate() call
-            // completed) -- setting the blob name first would leave a throwing element
-            // half-mutated (isEmbedded() flipped true, blobName changed) with no rollback.
-            ic->loadFromBlob(m_blobs[blobName], m_scene->contextDir());
-            ic->setBlobName(blobName);
-        });
-    } catch (...) {
-        removeBlob(blobName);
-        throw;
-    }
+    // The registry takes the blob once every target has loaded it: a load that fails leaves the registry as it was, and
+    // the rollback, which restores each target from the registry's blobs, reads the ones the targets were built from.
+    const QByteArray contained = selfContainedBlob(blobName, fileBytes);
+    reloadTargetsAtomically(targets, oldData, [&](IC *ic) {
+        // loadFromBlob() first: if it throws, the element must stay fully untouched
+        // (reloadTargetsAtomically only rolls back targets whose mutate() call
+        // completed) -- setting the blob name first would leave a throwing element
+        // half-mutated (isEmbedded() flipped true, blobName changed) with no rollback.
+        ic->loadFromBlob(contained, m_scene->contextDir());
+        ic->setBlobName(blobName);
+    });
+    setBlob(blobName, contained);
 
     auto *cmd = new UpdateBlobCommand(targets, oldData, connections, m_scene, parent);
     // This blob is newly registered above (registerBlob() at a name these targets weren't

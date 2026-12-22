@@ -438,6 +438,56 @@ void TestICRegistry::testEmbedICsByFileRollsBackOnLoadFailure()
     QVERIFY(ic->blobName().isEmpty());
 }
 
+void TestICRegistry::testAFailedEmbedKeepsTheBlobOfItsName()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("leaf.panda");
+    saveMinimalCircuit(path);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    ICRegistry *registry = scene->icRegistry();
+    const QByteArray held = fileBytes(path);
+    registry->setBlob("held", held);
+
+    auto *ic = new IC();
+    ic->loadFile(path, dir.path());
+    scene->addItem(ic);
+
+    // The metadata reads, the elements do not, so the blob fails when the IC loads it
+    QVERIFY_THROWS(std::exception, registry->embedICsByFile(path, buildBlobBytes({}, QByteArray("\x01\x02")), "held"));
+    QCOMPARE(registry->blob("held"), held);
+    QVERIFY(!ic->isEmbedded());
+}
+
+void TestICRegistry::testARollbackRebuildsAnEmbeddedICFromTheRegistry()
+{
+    // A rollback restores the element's record and, for its circuit, reads the registry's blob: one built from other
+    // bytes since is rebuilt from it
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    saveSwitchesToLeds(dir.filePath("one.panda"), 1);
+    saveSwitchesToLeds(dir.filePath("two.panda"), 2);
+    const QByteArray one = fileBytes(dir.filePath("one.panda"));
+    const QByteArray two = fileBytes(dir.filePath("two.panda"));
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    auto *ic = scene->icRegistry()->createEmbeddedIC("leaf", one, dir.path());
+    QVERIFY(ic);
+    QCOMPARE(ic->inputSize(), 1);
+    const QByteArray snapshot = ICRegistry::captureSnapshot({ic});
+
+    ic->loadFromBlob(two, dir.path());
+    QCOMPARE(ic->inputSize(), 2);
+
+    ICRegistry::rollbackElements({ic}, snapshot, scene);
+    QCOMPARE(ic->inputSize(), 1);
+    QCOMPARE(ic->blobName(), QString("leaf"));
+}
+
 void TestICRegistry::testExtractToFileThrowsWhenFileCannotBeOpened()
 {
     QTemporaryDir dir;

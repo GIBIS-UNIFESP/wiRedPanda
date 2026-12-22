@@ -32,6 +32,8 @@ private slots:
     // loadFromBlob(), so a load failure left the target half-mutated (blobName changed,
     // internal circuit untouched) with no rollback covering that field.
     void testEmbedICsByFileRollsBackOnLoadFailure();
+    void testAFailedEmbedKeepsTheBlobOfItsName();
+    void testARollbackRebuildsAnEmbeddedICFromTheRegistry();
 
     void testExtractToFileThrowsWhenFileCannotBeOpened();
     void testExtractToFileThrowsWhenCommitFails();

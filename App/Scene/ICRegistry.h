@@ -106,7 +106,8 @@ public:
     /// Serializes \a targets into a self-contained .panda byte array (used for embedding).
     static QByteArray captureSnapshot(const QList<GraphicElement *> &targets);
 
-    /// Restores \a elements from a previously captured \a snapshot (used for atomic rollback).
+    /// Restores \a elements from a previously captured \a snapshot (used for atomic rollback). An embedded IC is rebuilt
+    /// from the registry's blob of its name, so the registry must hold the blob the snapshot was captured with.
     static void rollbackElements(const QList<GraphicElement *> &elements, const QByteArray &snapshot,
                                  Scene *scene);
 

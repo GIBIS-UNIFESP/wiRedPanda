@@ -850,12 +850,13 @@ void WorkSpace::onChildICBlobSaved(int icElementId, const QByteArray &blob)
     SimulationBlocker simulationBlocker(m_scene.simulation());
 
     const QByteArray oldData = ICRegistry::captureSnapshot(targets);
-    QByteArray oldBlob = m_scene.icRegistry()->blob(targetBlobName);
+    const QByteArray oldBlob = m_scene.icRegistry()->blob(targetBlobName);
 
-    // Update the registry and reload all targets atomically: if any loadFromBlob
-    // throws, roll back every element that was already updated so we don't push a
-    // partial undo command (mirrors the pattern in ICRegistry::embedICsByFile).
-    m_scene.icRegistry()->setBlob(targetBlobName, blob);
+    // Reload all targets atomically: if any loadFromBlob throws, roll back every
+    // element that was already updated so we don't push a partial undo command.
+    // The registry takes the new blob only after that (as in ICRegistry::embedICsByFile):
+    // the rollback restores each target from the registry's blob, and with the new one
+    // there it would find the target already built from it and leave it so.
     QList<GraphicElement *> updated;
     try {
         for (auto *target : targets) {
@@ -865,9 +866,9 @@ void WorkSpace::onChildICBlobSaved(int icElementId, const QByteArray &blob)
         }
     } catch (...) {
         ICRegistry::rollbackElements(updated, oldData, &m_scene);
-        m_scene.icRegistry()->setBlob(targetBlobName, oldBlob);
         throw;
     }
+    m_scene.icRegistry()->setBlob(targetBlobName, blob);
 
     auto *cmd = new UpdateBlobCommand(targets, oldData, connections, &m_scene);
     cmd->setOldBlob(oldBlob);
