@@ -10,6 +10,7 @@
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/Buzzer.h"
 #include "App/Element/GraphicElements/Clock.h"
+#include "App/Element/GraphicElements/DFlipFlop.h"
 #include "App/Element/GraphicElements/Display14.h"
 #include "App/Element/GraphicElements/Display7.h"
 #include "App/Element/GraphicElements/DLatch.h"
@@ -1085,6 +1086,73 @@ void TestCommands::testUpdateCommandNonWirelessNodeEditKeepsFastPath()
 
     sim->update(); // a rebuild requested by the command would run here
     QVERIFY(!probe.rebuilt()); // no Simulation::initialize()
+}
+
+void TestCommands::testUpdateCommandKeepsAWiredPresetOnItsWire()
+{
+    // An in-place reload lays the flip-flop's ports out again, setting their defaults; with the simulation stopped,
+    // nothing pulls the input from its driver until a wire changes, so the wired ~Preset must stay on its wire.
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    CircuitBuilder builder(scene);
+    auto *preset = new InputSwitch();
+    auto *flipFlop = new DFlipFlop();
+    builder.add(preset, flipFlop);
+    builder.connect(preset, 0, flipFlop, 2);
+    auto *sim = builder.initSimulation();
+    preset->setOn(false); // ~Preset asserted
+    sim->update();
+    QCOMPARE(flipFlop->inputPort(2)->status(), Status::Inactive);
+
+    QByteArray oldData;
+    QDataStream stream(&oldData, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    flipFlop->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    flipFlop->setLabel("FF");
+    scene->receiveCommand(new UpdateCommand(QList<GraphicElement *>{flipFlop}, oldData, scene));
+    QCOMPARE(flipFlop->inputPort(2)->status(), Status::Inactive);
+
+    scene->undoStack()->undo();
+    QCOMPARE(flipFlop->inputPort(2)->status(), Status::Inactive);
+}
+
+void TestCommands::testUpdateCommandKeepsOutputsAtTheirSimulatedValues()
+{
+    // The same reload sets the outputs' defaults, and an idle tick pushes no value onto a port: Q, wired, and ~Q, not
+    // wired, must keep the values the simulation set, and the LED on Q its own, after the reload and after such a tick.
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    CircuitBuilder builder(scene);
+    auto *dataSwitch = new InputSwitch();
+    auto *clockSwitch = new InputSwitch();
+    auto *preset = new InputSwitch();
+    auto *flipFlop = new DFlipFlop();
+    auto *led = new Led();
+    builder.add(dataSwitch, clockSwitch, preset, flipFlop, led);
+    builder.connect(dataSwitch, 0, flipFlop, 0);
+    builder.connect(clockSwitch, 0, flipFlop, 1);
+    builder.connect(preset, 0, flipFlop, 2);
+    builder.connect(flipFlop, 0, led, 0);
+    auto *sim = builder.initSimulation();
+    preset->setOn(false); // ~Preset asserted: Q goes Active, against its default, the other inputs being valid
+    sim->update();
+
+    const auto statuses = [&] {
+        return QList<Status>{flipFlop->outputPort(0)->status(), flipFlop->outputPort(1)->status(), led->inputPort(0)->status()};
+    };
+    const QList<Status> simulated{Status::Active, Status::Inactive, Status::Active};
+    QCOMPARE(statuses(), simulated);
+
+    QByteArray oldData;
+    QDataStream stream(&oldData, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    flipFlop->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    flipFlop->setLabel("FF");
+    scene->receiveCommand(new UpdateCommand(QList<GraphicElement *>{flipFlop}, oldData, scene));
+    QCOMPARE(statuses(), simulated);
+
+    sim->update();
+    QCOMPARE(statuses(), simulated);
 }
 
 void TestCommands::testToggleTruthTableOutputCommandBounds()

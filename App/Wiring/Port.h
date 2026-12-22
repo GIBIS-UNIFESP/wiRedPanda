@@ -153,6 +153,8 @@ public:
 
     /**
      * \brief Sets the status applied when the port has no connection.
+     * \details A connected port keeps its wire's status, an input taking the default when the wire goes; an output given
+     * the default it already has keeps its simulated value.
      * \param defaultStatus Default status value.
      */
     void setDefaultStatus(const Status defaultStatus);

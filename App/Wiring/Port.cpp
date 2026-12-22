@@ -171,7 +171,15 @@ void Port::setName(const QString &name)
 
 void Port::setDefaultStatus(const Status defaultStatus)
 {
+    // An element sets its ports' defaults each time it lays them out, a reload in place included, and the simulation
+    // writes neither end back until something changes. So a connected port keeps the status of its wire, an input
+    // taking the default when the wire goes (updateConnections()), and an output given the default it already has keeps
+    // the value simulated for it.
+    const bool sameDefault = (m_defaultStatus == defaultStatus);
     m_defaultStatus = defaultStatus;
+    if (!m_connections.isEmpty() || (isOutput() && sameDefault)) {
+        return;
+    }
     setStatus(defaultStatus);
 }
 
