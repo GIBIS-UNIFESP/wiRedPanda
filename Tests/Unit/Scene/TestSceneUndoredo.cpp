@@ -249,6 +249,37 @@ void TestSceneUndoredo::testRotateUndoRedo()
     QCOMPARE(dynamic_cast<GraphicElement *>(scene.itemById(elmId))->rotation(), 90.0);
 }
 
+void TestSceneUndoredo::testRotateUndoPastAFullTurnRestoresTheAngle_data()
+{
+    QTest::addColumn<double>("before");
+    QTest::addColumn<int>("turn");
+
+    QTest::newRow("clockwise") << 270.0 << 90;
+    QTest::newRow("counterclockwise") << -270.0 << -90;
+}
+
+void TestSceneUndoredo::testRotateUndoPastAFullTurnRestoresTheAngle()
+{
+    // The turn passes 360 degrees, where the angle wraps to 0: the undo gives back the angle the element had, which
+    // the file saves, not the one a full turn away from it
+    QFETCH(double, before);
+    QFETCH(int, turn);
+    Scene scene;
+
+    auto *elm = ElementFactory::buildElement(ElementType::And);
+    elm->setRotation(before);
+    scene.addItem(elm);
+
+    scene.undoStack()->push(new RotateCommand({elm}, turn, &scene));
+    QCOMPARE(elm->rotation(), 0.0);
+
+    scene.undoStack()->undo();
+    QCOMPARE(elm->rotation(), before);
+
+    scene.undoStack()->redo();
+    QCOMPARE(elm->rotation(), 0.0);
+}
+
 void TestSceneUndoredo::testRotateAccumulates()
 {
     Scene scene;

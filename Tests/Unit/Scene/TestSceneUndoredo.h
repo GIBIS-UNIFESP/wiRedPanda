@@ -27,6 +27,8 @@ private slots:
     void testRotateSingleElement();
     void testRotateUndoRedo();
     void testRotateAccumulates();
+    void testRotateUndoPastAFullTurnRestoresTheAngle_data();
+    void testRotateUndoPastAFullTurnRestoresTheAngle();
 
     // MoveCommand
     void testMoveSingleElement();

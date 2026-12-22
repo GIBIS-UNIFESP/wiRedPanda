@@ -376,9 +376,11 @@ RotateCommand::RotateCommand(const QList<GraphicElement *> &items, const int ang
 {
     setText(tr("Rotate %1 degrees").arg(m_angle));
     m_positions.reserve(items.size());
+    m_angles.reserve(items.size());
 
     for (auto *item : items) {
         m_positions.append(item->pos());
+        m_angles.append(item->rotation());
     }
 }
 
@@ -388,7 +390,7 @@ void RotateCommand::undo()
 
     for (int i = 0; i < elements.size(); ++i) {
         auto *elm = elements.at(i);
-        elm->setRotation(elm->rotation() - m_angle);
+        elm->setRotation(m_angles.at(i));
         elm->setPos(m_positions.at(i));
         elm->update();
         elm->setSelected(true);

@@ -148,14 +148,15 @@ public:
     /// Rotates each element and turns its place about the selection's centre, snapped to the grid.
     void redo() override;
 
-    /// Reverses the rotation and puts each element back at its exact place.
+    /// Puts each element back at its exact place and angle.
     void undo() override;
 
 private:
     /// Defines how many degrees will be rotated, in clockwise direction, in this command.
     int m_angle;
 
-    QList<QPointF> m_positions;
+    QList<QPointF> m_positions; ///< Each element's place before the rotation.
+    QList<qreal> m_angles;      ///< Each element's angle before it: turning back past 360 degrees gives another number.
 };
 
 /**
