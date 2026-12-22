@@ -81,7 +81,7 @@ The project is maintained by [GIBIS-UNIFESP](https://github.com/GIBIS-UNIFESP) a
 | Tests           | Qt Test Framework + CTest            |
 | CI/CD           | GitHub Actions                       |
 | Crash Reporting | Sentry (Crashpad/Breakpad)           |
-| Dependencies    | nlohmann/json, json-schema-validator |
+| Dependencies    | nlohmann/json, json-schema-validator, zlib |
 | i18n            | Qt Linguist / Weblate                |
 
 ---
@@ -119,7 +119,7 @@ See [BUILD.md](BUILD.md) for platform-specific instructions. The short version:
 #### Ubuntu/Debian
 
 ```bash
-sudo apt install build-essential cmake ninja-build \
+sudo apt install build-essential zlib1g-dev cmake ninja-build \
     qt6-base-dev qt6-multimedia-dev qt6-svg-dev \
     ccache mold
 ```

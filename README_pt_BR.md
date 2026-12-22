@@ -25,6 +25,7 @@ Binários compilados para Windows, Linux e macOS estão disponíveis na [página
 - CMake 3.27+
 - Qt 6.2+ (com módulos Multimedia, Svg)
 - Compilador C++ com suporte a C++20
+- zlib: o do sistema no Linux e no macOS (`zlib1g-dev` no Debian e no Ubuntu), compilado a partir do código-fonte no Windows e no WebAssembly
 - Sistema de compilação Ninja:
   - Windows: `choco install ninja` ou `scoop install ninja`
   - Linux: `apt install ninja-build` ou `yum install ninja-build`

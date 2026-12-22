@@ -18,7 +18,7 @@ Em distribuições como Arch Linux, Gentoo, Manjaro, Debian, etc., o Qt 6.2+ pod
 * Debian/Ubuntu
 
 ```bash
-sudo apt install build-essential qt6-base-dev qt6-multimedia-dev qt6-svg-dev
+sudo apt install build-essential zlib1g-dev qt6-base-dev qt6-multimedia-dev qt6-svg-dev
 ```
 
 * Baseado em Arch Linux
@@ -45,7 +45,7 @@ distribuição baseada no Debian.
 
 ```bash
 sudo apt-get update
-sudo apt-get install libgl1-mesa-dev libxcb-xinerama0 libpulse-dev git python3 python3-pip python3-venv -y
+sudo apt-get install libgl1-mesa-dev libxcb-xinerama0 libpulse-dev git python3 python3-pip python3-venv zlib1g-dev -y
 python3 -m venv ~/venv
 ~/venv/bin/pip install aqtinstall==3.*
 ~/venv/bin/aqt install-qt linux desktop 6.9.3 --outputdir ~/Qt
