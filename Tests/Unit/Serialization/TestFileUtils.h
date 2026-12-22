@@ -28,4 +28,10 @@ private slots:
     // filesHaveSameContent — same-file vs name-collision detection
     void testFilesHaveSameContent();
     void testFilesHaveSameContentUnreadableFileTreatedAsDifferent();
+
+    // commitWhenWritten — what becomes of a save's target
+    void testCommitWhenWrittenReplacesTheTarget_data();
+    void testCommitWhenWrittenReplacesTheTarget();
+    void testCommitWhenWrittenKeepsTheTargetWhenAWriteFails();
+    void testCommitWhenWrittenKeepsATargetHeldWithoutDeleteSharing();
 };

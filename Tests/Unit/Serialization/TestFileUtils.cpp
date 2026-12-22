@@ -3,9 +3,12 @@
 
 #include "Tests/Unit/Serialization/TestFileUtils.h"
 
+#include <memory>
+
 #include <QDir>
 #include <QFile>
 #include <QFileDevice>
+#include <QSaveFile>
 #include <QTemporaryDir>
 
 #include "App/IO/FileUtils.h"
@@ -186,5 +189,113 @@ void TestFileUtils::testFilesHaveSameContentUnreadableFileTreatedAsDifferent()
     QVERIFY(!FileUtils::filesHaveSameContent(QFileInfo(readablePath), QFileInfo(unreadablePath)));
 
     QFile::setPermissions(unreadablePath, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+#endif
+}
+
+namespace {
+
+// A directory with one file, target.txt, holding "old contents"
+struct SaveTarget {
+    QTemporaryDir dir;
+    QString path = dir.filePath("target.txt");
+
+    SaveTarget()
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write("old contents"), 12);
+    }
+
+    // Checks that the target holds \a expected, and that the save left no temporary file beside it
+    void checkHolds(const QByteArray &expected) const
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), expected);
+        QCOMPARE(QDir(dir.path()).entryList(QDir::Files | QDir::Hidden), QStringList{"target.txt"});
+    }
+};
+
+} // namespace
+
+void TestFileUtils::testCommitWhenWrittenReplacesTheTarget_data()
+{
+    QTest::addColumn<bool>("held");
+
+    // Qt's file watcher on Windows opens a watched file whenever its directory changes, as the save's own temporary
+    // file makes it change
+    QTest::newRow("target free") << false;
+    QTest::newRow("target held by the file watcher") << true;
+}
+
+void TestFileUtils::testCommitWhenWrittenReplacesTheTarget()
+{
+    QFETCH(bool, held);
+
+    const SaveTarget target;
+    std::unique_ptr<TestUtils::ScopedWatcherOpen> watcher;
+    if (held) {
+        watcher = std::make_unique<TestUtils::ScopedWatcherOpen>(target.path);
+        QVERIFY(watcher->isOpen());
+    }
+
+    {
+        QSaveFile file(target.path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("new contents");
+        QVERIFY2(FileUtils::commitWhenWritten(file), qPrintable(file.errorString()));
+    }
+
+    target.checkHolds("new contents");
+}
+
+void TestFileUtils::testCommitWhenWrittenKeepsTheTargetWhenAWriteFails()
+{
+    // A write past the file size limit fails at the flush: the commit is refused and the target keeps its contents.
+    // QSaveFile::commit() alone replaces the target with the truncated file on some versions of Qt (6.7.3).
+#ifdef Q_OS_WIN
+    QSKIP("RLIMIT_FSIZE (used to force a deferred QSaveFile write failure) has no Windows equivalent");
+#else
+    const SaveTarget target;
+    bool committed = true;
+    QString why;
+    {
+        TestUtils::ScopedTinyFsizeLimit tinyLimit;
+        QSaveFile file(target.path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QByteArray(64, 'x'));
+        committed = FileUtils::commitWhenWritten(file);
+        why = file.errorString();
+    }
+
+    QVERIFY(!committed);
+    QVERIFY(!why.isEmpty());
+    target.checkHolds("old contents");
+#endif
+}
+
+void TestFileUtils::testCommitWhenWrittenKeepsATargetHeldWithoutDeleteSharing()
+{
+    // A reader that does not share deletion, as QFile reads on Windows, keeps the target: the save fails, says why,
+    // and leaves no temporary file.
+#ifndef Q_OS_WIN
+    QSKIP("Only Windows refuses to replace a file a reader holds open");
+#else
+    const SaveTarget target;
+    bool committed = true;
+    QString why;
+    {
+        QFile reader(target.path);
+        QVERIFY(reader.open(QIODevice::ReadOnly));
+        QSaveFile file(target.path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("new contents");
+        committed = FileUtils::commitWhenWritten(file);
+        why = file.errorString();
+    }
+
+    QVERIFY(!committed);
+    QVERIFY(!why.isEmpty());
+    target.checkHolds("old contents");
 #endif
 }

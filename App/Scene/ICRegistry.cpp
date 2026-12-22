@@ -17,6 +17,7 @@
 #include "App/Core/Common.h"
 #include "App/Element/GraphicElement.h"
 #include "App/Element/IC.h"
+#include "App/IO/FileUtils.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/IO/VersionInfo.h"
@@ -352,17 +353,20 @@ int ICRegistry::embedICsByFile(const QString &fileName, const QByteArray &fileBy
 
 int ICRegistry::extractToFile(const QString &blobName, const QString &filePath, QUndoCommand *parent)
 {
-    // Write blob to disk
-    QSaveFile saveFile(filePath);
-    if (!saveFile.open(QIODevice::WriteOnly)) {
-        throw PANDACEPTION("Could not open file: %1", saveFile.errorString());
-    }
-    saveFile.write(blob(blobName));
-    if (!saveFile.commit()) {
-        // Covered: TestICRegistry::testExtractToFileThrowsWhenCommitFails() forces this via
-        // RLIMIT_FSIZE (ScopedTinyFsizeLimit) -- Qt defers write() errors, so a failed
-        // write() above only surfaces here, at commit().
-        throw PANDACEPTION("Could not save file: %1", saveFile.errorString());
+    // Write blob to disk. The save ends before the file is loaded: Windows refuses a reader of the file while the
+    // QSaveFile that wrote it is alive (see FileUtils::commitWhenWritten()).
+    {
+        QSaveFile saveFile(filePath);
+        if (!saveFile.open(QIODevice::WriteOnly)) {
+            throw PANDACEPTION("Could not open file: %1", saveFile.errorString());
+        }
+        saveFile.write(blob(blobName));
+        if (!FileUtils::commitWhenWritten(saveFile)) {
+            // Covered: TestICRegistry::testExtractToFileThrowsWhenCommitFails() forces this via
+            // RLIMIT_FSIZE (ScopedTinyFsizeLimit) -- Qt defers write() errors, so a failed
+            // write() above only surfaces here, at the flush before the commit.
+            throw PANDACEPTION("Could not save file: %1", saveFile.errorString());
+        }
     }
 
     // The file now holds new bytes. Drop any cached copy of the old ones, or the reload below reads them.
