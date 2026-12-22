@@ -548,6 +548,24 @@ void TestSerialization::testNonDefaultValuesRoundTrip()
     QCOMPARE(loadedClock->frequency(), 2.0);
 }
 
+void TestSerialization::testElementSnapshotUsesPandaStreamVersion()
+{
+    // An undo splices a snapshot after a panda header and reads it back at the version the header sets. A trigger's
+    // QKeySequence has a different type id below Qt 6.0, so a snapshot written at another version differs.
+    WorkSpace workspace;
+    auto *inputSwitch = ElementFactory::buildElement(ElementType::InputSwitch);
+    inputSwitch->setTrigger(QKeySequence(Qt::Key_A));
+    workspace.scene()->addItem(inputSwitch);
+
+    QByteArray expected;
+    QDataStream stream(&expected, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    const auto headerSize = expected.size();
+    inputSwitch->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+
+    QCOMPARE(Serialization::elementSnapshot(*inputSwitch), expected.mid(headerSize));
+}
+
 void TestSerialization::testDolphinFilenamePreserved()
 {
     // Create workspace and set dolphin filename

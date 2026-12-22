@@ -120,6 +120,13 @@ void InlineLabelEditor::commit()
     close();
 }
 
+void InlineLabelEditor::commitForPressAt(const QPointF &scenePos)
+{
+    if (m_proxy && !m_proxy->sceneBoundingRect().contains(scenePos)) {
+        commit();
+    }
+}
+
 void InlineLabelEditor::cancel()
 {
     close();

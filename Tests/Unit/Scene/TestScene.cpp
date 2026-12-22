@@ -1401,6 +1401,95 @@ void TestScene::testInlineLabelEditorStartWhileEditingCommitsPrevious()
     QCOMPARE(elmA->label(), QString("Renamed A"));
 }
 
+namespace TestSceneHelpers {
+
+/// The inline label editor open in \a scene, or nullptr.
+QGraphicsProxyWidget *inlineEditor(const Scene &scene)
+{
+    const auto items = scene.items();
+    for (auto *item : items) {
+        if (auto *proxy = qgraphicsitem_cast<QGraphicsProxyWidget *>(item)) {
+            return proxy;
+        }
+    }
+    return nullptr;
+}
+
+void leftPress(Scene &scene, const QPointF &pos)
+{
+    QGraphicsSceneMouseEvent event(QEvent::GraphicsSceneMousePress);
+    event.setScenePos(pos);
+    event.setButton(Qt::LeftButton);
+    event.setButtons(Qt::LeftButton);
+    QCoreApplication::sendEvent(&scene, &event);
+}
+
+} // namespace TestSceneHelpers
+
+void TestScene::testPressOnTheEditedElementMakesOneUndoStep()
+{
+    // A press on the switch whose label is open commits the label as one step, and toggles the switch as another: the
+    // label is not recorded a second time as part of the press
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    auto *inputSwitch = new InputSwitch;
+    inputSwitch->setLabel("Original");
+    inputSwitch->setPos(100, 100);
+    scene->addItem(inputSwitch);
+
+    emit inputSwitch->inlineEditRequested(inputSwitch);
+    auto *proxy = TestSceneHelpers::inlineEditor(*scene);
+    QVERIFY(proxy);
+    auto *lineEdit = qobject_cast<QLineEdit *>(proxy->widget());
+    QVERIFY(lineEdit);
+    proxy->setFocus();
+    lineEdit->setText("Renamed");
+
+    TestSceneHelpers::leftPress(*scene, inputSwitch->sceneBoundingRect().center());
+    QCOMPARE(inputSwitch->label(), QString("Renamed"));
+    QVERIFY(inputSwitch->isOn());
+    QCOMPARE(scene->undoStack()->count(), 2);
+
+    scene->undoStack()->undo();
+    QCOMPARE(inputSwitch->label(), QString("Renamed"));
+    QVERIFY(!inputSwitch->isOn());
+    scene->undoStack()->undo();
+    QCOMPARE(inputSwitch->label(), QString("Original"));
+}
+
+void TestScene::testPressInsideTheInlineLabelEditorKeepsItOpen()
+{
+    // A press or a double-click in the text being edited places the cursor or selects a word; it does not end the edit
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    auto *gate = new And;
+    gate->setLabel("Original");
+    gate->setPos(100, 100);
+    scene->addItem(gate);
+
+    emit gate->inlineEditRequested(gate);
+    auto *proxy = TestSceneHelpers::inlineEditor(*scene);
+    QVERIFY(proxy);
+    auto *lineEdit = qobject_cast<QLineEdit *>(proxy->widget());
+    QVERIFY(lineEdit);
+    lineEdit->setText("Renamed");
+
+    const QPointF inside = proxy->sceneBoundingRect().center();
+    TestSceneHelpers::leftPress(*scene, inside);
+    QGraphicsSceneMouseEvent doubleClick(QEvent::GraphicsSceneMouseDoubleClick);
+    doubleClick.setScenePos(inside);
+    doubleClick.setButton(Qt::LeftButton);
+    doubleClick.setButtons(Qt::LeftButton);
+    QCoreApplication::sendEvent(scene, &doubleClick);
+    QCOMPARE(gate->label(), QString("Original"));
+    QCOMPARE(scene->undoStack()->count(), 0);
+
+    // The edit is still the one that a press elsewhere ends
+    TestSceneHelpers::leftPress(*scene, QPointF(-400, -400));
+    QCOMPARE(gate->label(), QString("Renamed"));
+    QCOMPARE(scene->undoStack()->count(), 1);
+}
+
 void TestScene::testDuplicateTxLabel_data()
 {
     QTest::addColumn<QStringList>("edits"); ///< "<node>:<label>:<mode>", the nodes of testDuplicateTxLabel().

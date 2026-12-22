@@ -17,6 +17,7 @@
 
 #include "App/IO/SerializationContext.h"
 
+class GraphicElement;
 class QGraphicsItem;
 class Port;
 
@@ -125,6 +126,14 @@ public:
      * \param stream Destination data stream.
      */
     static void writePandaHeader(QDataStream &stream);
+
+    /**
+     * \brief Returns \a element's in-memory snapshot, written at the stream version writePandaHeader() sets.
+     * \param element The element to snapshot.
+     * \details An undo splices these bytes after a panda header and reads them back at that version. The version
+     * matters: a trigger's QKeySequence has a different type id below Qt 6.0.
+     */
+    static QByteArray elementSnapshot(const GraphicElement &element);
 
     /**
      * \brief Compresses \a payload (qCompress) and writes it to \a stream.

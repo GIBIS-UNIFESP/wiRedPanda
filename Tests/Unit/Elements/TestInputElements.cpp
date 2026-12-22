@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QFile>
 #include <QGraphicsSceneMouseEvent>
+#include <QKeyEvent>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -17,6 +18,7 @@
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/IO/SerializationContext.h"
+#include "App/Scene/GraphicsView.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "Tests/Common/Goldens.h"
@@ -748,4 +750,205 @@ void TestInputElements::testRotarySelectionIsResetAndRestoredWithSimState()
     QVERIFY(!rotary->isOn(0));
 
     delete rotary;
+}
+
+// ============================================================================
+// Input operations as undoable commands
+// ============================================================================
+
+namespace TestInputElementsHelpers {
+
+void sendMouse(Scene &scene, const QEvent::Type type, const QPointF &pos, const Qt::MouseButton button = Qt::LeftButton)
+{
+    QGraphicsSceneMouseEvent event(type);
+    event.setScenePos(pos);
+    event.setButton(button);
+    event.setButtons((type == QEvent::GraphicsSceneMouseRelease) ? Qt::NoButton : button);
+    QCoreApplication::sendEvent(&scene, &event);
+}
+
+void click(Scene &scene, const GraphicElement &element)
+{
+    sendMouse(scene, QEvent::GraphicsSceneMousePress, element.sceneBoundingRect().center());
+    sendMouse(scene, QEvent::GraphicsSceneMouseRelease, element.sceneBoundingRect().center());
+}
+
+void doubleClick(Scene &scene, const GraphicElement &element)
+{
+    sendMouse(scene, QEvent::GraphicsSceneMouseDoubleClick, element.sceneBoundingRect().center());
+    sendMouse(scene, QEvent::GraphicsSceneMouseRelease, element.sceneBoundingRect().center());
+}
+
+void sendKey(Scene &scene, const QEvent::Type type, const Qt::Key key)
+{
+    QKeyEvent event(type, key, Qt::NoModifier);
+    QCoreApplication::sendEvent(&scene, &event);
+}
+
+} // namespace TestInputElementsHelpers
+
+void TestInputElements::testSwitchClickIsOneUndoableCommand()
+{
+    Scene scene;
+    auto *inputSwitch = new InputSwitch;
+    scene.addItem(inputSwitch);
+
+    TestInputElementsHelpers::click(scene, *inputSwitch);
+
+    QVERIFY(inputSwitch->isOn());
+    QCOMPARE(scene.undoStack()->count(), 1);
+    QVERIFY(!scene.undoStack()->isClean());
+
+    scene.undoStack()->undo();
+    QVERIFY(!inputSwitch->isOn());
+    scene.undoStack()->redo();
+    QVERIFY(inputSwitch->isOn());
+}
+
+void TestInputElements::testADoubleClickOnAnotherSwitchIsOneUndoableCommand()
+{
+    // A double-click on a switch other than the one that last held the mouse is a press of it: one undoable command,
+    // as a click is. One on the switch just clicked edits its label, which records nothing
+    Scene scene;
+    auto *first = new InputSwitch;
+    auto *second = new InputSwitch;
+    second->setPos(0, 128);
+    scene.addItem(first);
+    scene.addItem(second);
+
+    TestInputElementsHelpers::click(scene, *first);
+    QCOMPARE(scene.undoStack()->count(), 1);
+    TestInputElementsHelpers::doubleClick(scene, *second);
+    QVERIFY(second->isOn());
+    QCOMPARE(scene.undoStack()->count(), 2);
+
+    TestInputElementsHelpers::click(scene, *second);
+    TestInputElementsHelpers::doubleClick(scene, *second);
+    QVERIFY(!second->isOn());
+    QCOMPARE(scene.undoStack()->count(), 3);
+
+    scene.undoStack()->undo();
+    QVERIFY(second->isOn());
+    scene.undoStack()->undo();
+    QVERIFY(!second->isOn());
+    QVERIFY(first->isOn());
+}
+
+void TestInputElements::testRotaryClickIsOneUndoableCommand()
+{
+    Scene scene;
+    auto *rotary = new InputRotary;
+    scene.addItem(rotary);
+
+    TestInputElementsHelpers::click(scene, *rotary);
+
+    QCOMPARE(rotary->outputValue(), 1);
+    QCOMPARE(scene.undoStack()->count(), 1);
+    QVERIFY(!scene.undoStack()->isClean());
+
+    scene.undoStack()->undo();
+    QCOMPARE(rotary->outputValue(), 0);
+    scene.undoStack()->redo();
+    QCOMPARE(rotary->outputValue(), 1);
+}
+
+void TestInputElements::testRotaryClickThroughAZoomedViewIsOneUndoableCommand()
+{
+    // Through a view Qt delivers a press to the items under the pointer's pixel, mapped through the view's transform
+    Scene scene;
+    auto *rotary = new InputRotary;
+    rotary->setPos(200, 120);
+    scene.addItem(rotary);
+    GraphicsView view;
+    view.setScene(&scene);
+    view.resize(400, 300);
+    view.zoomIn();
+    view.zoomIn();
+    view.centerOn(rotary);
+
+    const QPoint pixel = view.mapFromScene(rotary->sceneBoundingRect().center());
+    QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, pixel);
+
+    QCOMPARE(rotary->outputValue(), 1);
+    QCOMPARE(scene.undoStack()->count(), 1);
+    scene.undoStack()->undo();
+    QCOMPARE(rotary->outputValue(), 0);
+}
+
+void TestInputElements::testPressGoingToTheSwitchHoldingTheMouseIsRecorded()
+{
+    // A middle press on a switch makes it hold the mouse, so Qt gives it a left press made away from it, which toggles it
+    Scene scene;
+    auto *inputSwitch = new InputSwitch;
+    scene.addItem(inputSwitch);
+
+    const QRectF bounds = inputSwitch->sceneBoundingRect();
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, bounds.center(), Qt::MiddleButton);
+    QCOMPARE(scene.mouseGrabberItem(), inputSwitch);
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, bounds.bottomRight() + QPointF(200, 200));
+
+    QVERIFY(inputSwitch->isOn());
+    QCOMPARE(scene.undoStack()->count(), 1);
+    scene.undoStack()->undo();
+    QVERIFY(!inputSwitch->isOn());
+}
+
+void TestInputElements::testTriggerKeyIsOneUndoableCommandKeepingTheSelection()
+{
+    Scene scene;
+    auto *first = new InputSwitch;
+    auto *second = new InputSwitch;
+    auto *rotary = new InputRotary;
+    first->setTrigger(QKeySequence(Qt::Key_A));
+    second->setTrigger(QKeySequence(Qt::Key_A));
+    rotary->setTrigger(QKeySequence(Qt::Key_B));
+    second->setPos(0, 128);
+    rotary->setPos(0, 256);
+    scene.addItem(first);
+    scene.addItem(second);
+    scene.addItem(rotary);
+    first->setSelected(true);
+
+    // Both switches with the key toggle as one command, and the selection stays as it was
+    TestInputElementsHelpers::sendKey(scene, QEvent::KeyPress, Qt::Key_A);
+    TestInputElementsHelpers::sendKey(scene, QEvent::KeyRelease, Qt::Key_A);
+    QVERIFY(first->isOn());
+    QVERIFY(second->isOn());
+    QCOMPARE(scene.undoStack()->count(), 1);
+    QVERIFY(first->isSelected());
+    QVERIFY(!second->isSelected());
+
+    TestInputElementsHelpers::sendKey(scene, QEvent::KeyPress, Qt::Key_B);
+    QCOMPARE(rotary->outputValue(), 1);
+    QCOMPARE(scene.undoStack()->count(), 2);
+    QVERIFY(!rotary->isSelected());
+
+    scene.undoStack()->undo();
+    QCOMPARE(rotary->outputValue(), 0);
+    scene.undoStack()->undo();
+    QVERIFY(!first->isOn());
+    QVERIFY(!second->isOn());
+}
+
+void TestInputElements::testButtonPressIsNotRecorded()
+{
+    // A held button is not saved, so pressing it changes nothing a file or an undo holds
+    Scene scene;
+    auto *button = new InputButton;
+    button->setTrigger(QKeySequence(Qt::Key_A));
+    scene.addItem(button);
+
+    const QPointF centre = button->sceneBoundingRect().center();
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, centre);
+    QVERIFY(button->isOn());
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMouseRelease, centre);
+    QVERIFY(!button->isOn());
+
+    TestInputElementsHelpers::sendKey(scene, QEvent::KeyPress, Qt::Key_A);
+    QVERIFY(button->isOn());
+    TestInputElementsHelpers::sendKey(scene, QEvent::KeyRelease, Qt::Key_A);
+    QVERIFY(!button->isOn());
+
+    QCOMPARE(scene.undoStack()->count(), 0);
+    QVERIFY(scene.undoStack()->isClean());
 }

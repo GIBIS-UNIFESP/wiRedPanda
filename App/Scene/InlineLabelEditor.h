@@ -11,6 +11,7 @@
 
 class GraphicElement;
 class QGraphicsProxyWidget;
+class QPointF;
 class Scene;
 
 /**
@@ -38,6 +39,9 @@ public:
     /// A label that would give two Tx nodes one channel is refused (Scene::duplicateTxLabel()),
     /// with a message in the status bar.
     void commit();
+
+    /// commit(), unless \a scenePos is inside the open editor, where a press edits the text.
+    void commitForPressAt(const QPointF &scenePos);
 
     /// Discards the current edit (if any) and closes the editor without changing anything.
     void cancel();
