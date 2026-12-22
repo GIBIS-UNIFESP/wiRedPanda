@@ -13,6 +13,9 @@
 # Including Integration fixtures exercises element-specific load() paths
 # (Clock, TruthTable, Buzzer, AudioBox, Node, IC, etc.) that BackwardCompatibility
 # files do not always cover.
+#
+# Tests/Fixtures/Perf/ic_heavy.panda is left out: its 16,002 elements are copies of one small IC, so it reaches no code
+# the other circuits do not, and one load of it under ASan can pass a round's 30 s timeout.
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then
@@ -39,6 +42,6 @@ done < <(find "${ROOT}/Examples" \
               "${ROOT}/Tests/BackwardCompatibility" \
               "${ROOT}/Tests/Fixtures" \
               "${ROOT}/Tests/Integration" \
-              -type f -name '*.panda' -print0 2>/dev/null)
+              -type f -name '*.panda' -not -path '*/Perf/ic_heavy.panda' -print0 2>/dev/null)
 
 echo "Wrote ${count} seed files to ${OUT_DIR}"
