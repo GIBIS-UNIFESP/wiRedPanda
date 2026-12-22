@@ -58,6 +58,16 @@ void TestSerialization::loadFromMemory(WorkSpace &workspace, const QByteArray &d
     workspace.load(stream, version, {});
 }
 
+QString TestSerialization::loadErrorOf(WorkSpace &workspace, const QByteArray &data)
+{
+    try {
+        loadFromMemory(workspace, data);
+    } catch (const std::exception &e) {
+        return QString::fromUtf8(e.what());
+    }
+    return {};
+}
+
 void TestSerialization::verifyElementEquality(GraphicElement *original, GraphicElement *loaded)
 {
     QVERIFY2(loaded != nullptr, "Loaded element is null");
@@ -1030,43 +1040,17 @@ void TestSerialization::testMissingRequiredAttributes()
 
 void TestSerialization::testInvalidElementTypeInStream()
 {
-    // Create workspace with element
-    WorkSpace workspace1;
-    auto *andGate = ElementFactory::buildElement(ElementType::And);
-    QVERIFY2(andGate != nullptr, "Failed to create And element");
-    workspace1.scene()->addItem(andGate);
+    // A record whose element type is Unknown, after one that loads: the load reads the type and refuses it before any
+    // element is built from it, and the element before it is not left in the scene
+    const QByteArray data = currentFormatFile([](QDataStream &stream) {
+        writeElement(stream, ElementType::And, {{"pos", QPointF(0, 0)}, {"id", 1}}, 2, 1);
+        writeElement(stream, ElementType::Unknown, {{"pos", QPointF(100, 0)}, {"id", 2}}, 2, 1);
+    });
 
-    QByteArray data = saveToMemory(workspace1);
-
-    // NOT surgical field corruption: WorkSpace::save() qCompress()es the whole
-    // metadata+elements+connections payload (FormatRev::current has hasCompressedPayload()),
-    // and the header written before it is only a handful of bytes, so byte offsets 20-23 land
-    // inside the compressed blob -- this flips arbitrary compressed bytes, not the element-type
-    // field specifically. Still a legitimate robustness/fuzz-style check either way.
-    if (data.size() > 20) {
-        data[20] = static_cast<char>(0xFF);
-        data[21] = static_cast<char>(0xFF);
-        data[22] = static_cast<char>(0xFF);
-        data[23] = static_cast<char>(0xFF);
-    }
-
-    // Try to load corrupted data
-    WorkSpace workspace2;
-    QTest::ignoreMessage(QtWarningMsg, "qUncompress: Input data is corrupted");
-    try {
-        loadFromMemory(workspace2, data);
-        // If load succeeds despite the corruption (qUncompress()/parsing happened to tolerate
-        // it), it must not silently produce a wrong partial load -- either genuinely empty or
-        // a real And element, never something in between.
-        QVERIFY2(workspace2.scene()->elements().isEmpty() || workspace2.scene()->elements().size() == 1,
-                 "A load that survives corruption must not leave a partially-loaded workspace");
-    } catch (const Pandaception &e) {
-        // Expected: corrupted data causes exception
-        QVERIFY2(!QString(e.what()).isEmpty(), "Pandaception should have a meaningful message");
-    } catch (const std::exception &e) {
-        // Other exceptions are acceptable for corrupted data
-        QVERIFY2(!QString(e.what()).isEmpty(), "Exception should provide a meaningful error message");
-    }
+    WorkSpace workspace;
+    const QString error = loadErrorOf(workspace, data);
+    QVERIFY2(error.contains(QStringLiteral("Unknown element type")), qPrintable(error));
+    QVERIFY(workspace.scene()->elements().isEmpty());
 }
 
 void TestSerialization::testNegativePositionValues()
@@ -1202,7 +1186,7 @@ void TestSerialization::testMissingVersionHeader()
 
 void TestSerialization::testTruncatedFileRecovery()
 {
-    // Create valid workspace data, then truncate it mid-element
+    // A file cut short is refused, and nothing of it is left in the scene
     WorkSpace workspace1;
     auto *andGate1 = ElementFactory::buildElement(ElementType::And);
     auto *orGate1 = ElementFactory::buildElement(ElementType::Or);
@@ -1214,22 +1198,14 @@ void TestSerialization::testTruncatedFileRecovery()
     QByteArray fullData = saveToMemory(workspace1);
     QVERIFY(!fullData.isEmpty());
 
-    // Truncate to 70% of original size (cuts off mid-element)
+    // At 70% of the file the compressed payload is cut, so it fails to decompress before any record is read
+    // (testPayloadEndingInsideAnElement cuts a record)
     QByteArray truncatedData = fullData.left(fullData.size() * 7 / 10);
 
-    // Try to load truncated data - should fail gracefully
     WorkSpace workspace2;
     QTest::ignoreMessage(QtWarningMsg, "qUncompress unexpected zlib error:  (-5)");
-    try {
-        loadFromMemory(workspace2, truncatedData);
-        // If we get here, load succeeded despite truncation -- it must not have fabricated
-        // elements beyond the 2 that were actually saved.
-        QVERIFY2(workspace2.scene()->elements().size() <= 2,
-                 "A load that survives truncation must not exceed the originally saved element count");
-    } catch (const std::exception &e) {
-        // Expected behavior for corrupted file - exception provides clear error
-        QVERIFY2(!QString(e.what()).isEmpty(), "Exception should explain why the file is truncated");
-    }
+    QVERIFY(!loadErrorOf(workspace2, truncatedData).isEmpty());
+    QVERIFY(workspace2.scene()->elements().isEmpty());
 }
 
 void TestSerialization::testInvalidUTF8InLabels()
