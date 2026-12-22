@@ -28,6 +28,9 @@ private slots:
     // pixel buffer — output must stay within CircuitExporter::kMaxImageDimension.
     void testRenderToImageClampsExtremeSceneDimensions();
 
+    // A circuit far apart along one axis scales to less than a pixel along the other, which still takes one.
+    void testRenderToImageOfAFlatExtremeSceneKeepsAPixel();
+
     // Regression: Scene::drawBackground()'s grid-dot loop had no bound on point count and
     // operates on the *unscaled* exposed rect — an extreme-but-finite element position made
     // it try to build a point list with billions of entries (confirmed via debugger: ~1e10

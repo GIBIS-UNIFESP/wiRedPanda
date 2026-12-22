@@ -53,11 +53,12 @@ QImage renderScaledImage(Scene *scene, const QRectF &paddedRect)
     // position would otherwise size this image proportionally — potentially tens of gigabytes.
     // Scale into the capped size instead of failing outright, the same "fit scene content to a
     // fixed target" technique renderToPdf already uses via its fixed-size printer page. Below
-    // the cap (every realistic circuit), output resolution is unchanged.
+    // the cap (every realistic circuit), output resolution is unchanged. A pixel at least: a circuit
+    // far apart along a single axis scales to less along the other, which no image can hold.
     QSizeF targetSize = paddedRect.size();
     const qreal scale = (std::min)({1.0, kMaxImageDimension / targetSize.width(), kMaxImageDimension / targetSize.height()});
     if (scale < 1.0) {
-        targetSize *= scale;
+        targetSize = (targetSize * scale).expandedTo(QSizeF(1.0, 1.0));
     }
 
     // QImage with an explicit alpha format, not QPixmap — QPixmap(size) defaults to an

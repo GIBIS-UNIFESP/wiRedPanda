@@ -328,6 +328,20 @@ void TestICUnit::testGeneratePreviewPixmapWithDegenerateAspectRatioIsEmpty()
     QVERIFY(ic.previewPixmap().isNull());
 }
 
+void TestICUnit::testGeneratePreviewPixmapFitsAnExtentBeyondIntRange()
+{
+    // An extent past int's range is scaled into the preview before it is converted to whole pixels
+    IC ic;
+    auto elm1 = std::make_unique<And>();
+    auto elm2 = std::make_unique<And>();
+    elm2->setPos(1e12, 1e11);
+
+    QList<QGraphicsItem *> items{elm1.get(), elm2.get()};
+    ICRenderer::generatePreviewPixmap(ic, items);
+
+    QCOMPARE(ic.previewPixmap().size(), QSize(ICPreviewPopup::MaxWidth, ICPreviewPopup::MaxWidth / 10));
+}
+
 void TestICUnit::testShowForIcNullIcIsNoOp()
 {
     ICPreviewPopup popup;

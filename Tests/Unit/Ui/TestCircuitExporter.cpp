@@ -92,6 +92,22 @@ void TestCircuitExporter::testRenderToImageClampsExtremeSceneDimensions()
     QVERIFY(image.height() <= CircuitExporter::kMaxImageDimension);
 }
 
+void TestCircuitExporter::testRenderToImageOfAFlatExtremeSceneKeepsAPixel()
+{
+    WorkSpace workspace;
+    workspace.scene()->addItem(new InputSwitch());
+    auto *sw = new InputSwitch();
+    workspace.scene()->addItem(sw);
+    sw->setPos(1e12, 0);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.path() + "/flat.png";
+    CircuitExporter::renderToImage(workspace.scene(), path);
+
+    QCOMPARE(QImage(path).size(), QSize(static_cast<int>(CircuitExporter::kMaxImageDimension), 1));
+}
+
 void TestCircuitExporter::testRenderToPdfThrowsOnInvalidPath()
 {
     // Mirrors testRenderToImageThrowsOnInvalidPath(), but for the PDF path: QPainter::begin()

@@ -3,7 +3,9 @@
 
 #include "App/Element/ICRenderer.h"
 
+#include <algorithm>
 #include <cmath>
+#include <limits>
 
 #include <QGraphicsScene>
 #include <QPainter>
@@ -149,8 +151,13 @@ void ICRenderer::generatePreviewPixmap(IC &ic, const QList<QGraphicsItem *> &ite
         return;
     }
 
-    // Scale to fit within max preview dimensions while preserving aspect ratio
-    QSize targetSize = sourceRect.size().toSize();
+    // Scale to fit within max preview dimensions while preserving aspect ratio. An extent past int's
+    // range, which a file may hold, has no int size, so it is scaled before it is rounded to one.
+    QSizeF extent = sourceRect.size();
+    if (std::max(extent.width(), extent.height()) > std::numeric_limits<int>::max()) {
+        extent.scale(ICPreviewPopup::MaxWidth, ICPreviewPopup::MaxHeight, Qt::KeepAspectRatio);
+    }
+    QSize targetSize = extent.toSize();
     targetSize.scale(ICPreviewPopup::MaxWidth, ICPreviewPopup::MaxHeight, Qt::KeepAspectRatio);
 
     if (targetSize.isEmpty()) {
