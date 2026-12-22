@@ -223,16 +223,22 @@ crash/OOM/leak/timeout under ASan+UBSan).
   tests named in its row. The harness stops on undefined behaviour only when
   told to:
   `UBSAN_OPTIONS=halt_on_error=1 ./build-fuzzer/fuzz_<harness> Tests/Fuzz/regressions/<file>`.
-- **retired** — `bugJ` only: a timeout of `FuzzUndo` on a truth table. The
-  harness adds, edits and toggles truth tables, and the slowest unit of its
-  coverage rounds stays under 10 s. The reproducer was written for an earlier
-  input layout and no longer reaches a truth table (it runs in 5 ms); it is
-  kept as the record of that timeout.
+- **retired** — the reproducer no longer reaches its defect, and is kept as its
+  record:
+  - `bugB`: its embedded IC's blob no longer decompresses, so the load stops
+    there, before the IC shrinks its ports. `testFuzzRegressionICBlobShrink`
+    builds the case instead: a real save whose IC's circuit is swapped for one
+    with fewer inputs than the host wires. It crashes with `IC::load()`'s
+    eviction of the stale `portMap` keys taken out.
+  - `bugJ`: a timeout of `FuzzUndo` on a truth table. The harness adds, edits
+    and toggles truth tables, and the slowest unit of its coverage rounds stays
+    under 10 s. The reproducer was written for an earlier input layout and no
+    longer reaches a truth table (it runs in 5 ms).
 
 | Reproducer | Class | Status | What it reproduces |
 |------------|-------|--------|--------------------|
 | `bugA_cleanup_uaf`                  | UAF     | pinned            | `qScopeGuard` cleanup after a mid-loop throw in `deserialize` |
-| `bugB_ic_blob_shrink`               | UAF     | pinned            | IC declares more outer ports than its blob exposes; stale `portMap` |
+| `bugB_ic_blob_shrink`               | UAF     | retired           | IC declares more outer ports than its blob exposes; stale `portMap` |
 | `bugC_unbounded_portlist`           | OOM     | pinned            | implausible port-list count reserved before validation |
 | `bugD_oom_qneconnection_stream_map` | OOM     | pinned            | unbounded map read in the `Connection` stream |
 | `bugE_uaf_ic_boundary_orphan_conns` | UAF     | pinned            | orphan connections at an IC boundary |
