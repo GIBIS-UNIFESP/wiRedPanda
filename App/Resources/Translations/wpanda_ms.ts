@@ -25,7 +25,7 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../../Core/Application.cpp" line="150"/>
+        <location filename="../../Core/Application.cpp" line="174"/>
         <source>Error!</source>
         <translation>Ralat!</translation>
     </message>
@@ -1472,6 +1472,14 @@ Pilih nama lain.</translation>
     </message>
 </context>
 <context>
+    <name>FileDialogProvider</name>
+    <message>
+        <location filename="../../UI/FileDialogProvider.cpp" line="42"/>
+        <source>This isn&apos;t available in the web version yet. Please use the desktop version of wiRedPanda.</source>
+        <translation>Ciri ini belum tersedia dalam versi web. Sila gunakan wiRedPanda versi desktop.</translation>
+    </message>
+</context>
+<context>
     <name>FlipCommand</name>
     <message>
         <location filename="../../Scene/Commands.cpp" line="907"/>
@@ -1664,7 +1672,7 @@ Simpan sekarang?</translation>
         <location filename="../../UI/ICController.cpp" line="223"/>
         <location filename="../../UI/ICController.cpp" line="286"/>
         <location filename="../../UI/ICController.cpp" line="386"/>
-        <location filename="../../UI/ICController.cpp" line="428"/>
+        <location filename="../../UI/ICController.cpp" line="446"/>
         <source>Error</source>
         <translation>Ralat</translation>
     </message>
@@ -1690,7 +1698,7 @@ Simpan sekarang?</translation>
     <message>
         <location filename="../../UI/ICController.cpp" line="252"/>
         <location filename="../../UI/ICController.cpp" line="329"/>
-        <location filename="../../UI/ICController.cpp" line="421"/>
+        <location filename="../../UI/ICController.cpp" line="439"/>
         <source>Panda files</source>
         <translation>Fail Panda</translation>
     </message>
@@ -1706,22 +1714,27 @@ Simpan sekarang?</translation>
         <translation>Tiada IC berasaskan fail untuk dibenamkan.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="407"/>
+        <location filename="../../UI/ICController.cpp" line="421"/>
         <source>Embedded %1 IC(s). Circuit is now self-contained.</source>
         <translation>%1 IC telah dibenamkan. Litar kini berdikari.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="409"/>
+        <location filename="../../UI/ICController.cpp" line="423"/>
+        <source>Embedded %1 IC(s). The circuit still needs these files: %2</source>
+        <translation>%1 IC terbenam. Litar masih memerlukan fail berikut: %2</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ICController.cpp" line="427"/>
         <source>Embedded %1 IC(s); some file-based ICs remain.</source>
         <translation>%1 IC terbenam; sesetengah IC berasaskan fail masih tinggal.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="421"/>
+        <location filename="../../UI/ICController.cpp" line="439"/>
         <source>Select IC file to embed</source>
         <translation>Pilih fail IC untuk dibenamkan</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="428"/>
+        <location filename="../../UI/ICController.cpp" line="446"/>
         <source>Could not read file: %1</source>
         <translation>Tidak dapat membaca fail: %1</translation>
     </message>
@@ -2360,7 +2373,7 @@ Simpan sekarang?</translation>
         <translation>&amp;Lawatan</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1303"/>
+        <location filename="../../UI/MainWindow.cpp" line="1305"/>
         <location filename="../../UI/MainWindowUI.cpp" line="841"/>
         <source>Mute</source>
         <translation>Bisu</translation>
@@ -2391,7 +2404,7 @@ Simpan sekarang?</translation>
         <translation>Simulasi Latar Belakang</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="652"/>
+        <location filename="../../UI/MainWindow.cpp" line="654"/>
         <location filename="../../UI/MainWindowUI.cpp" line="852"/>
         <source>Shortcuts and Tips</source>
         <translation>Pintasan dan Petua</translation>
@@ -2407,12 +2420,12 @@ Simpan sekarang?</translation>
         <translation>Laporkan ralat terjemahan atau bantu menambah baik terjemahan di Weblate</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1014"/>
+        <location filename="../../UI/MainWindow.cpp" line="1016"/>
         <source>New Project</source>
         <translation>Projek Baru</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="521"/>
+        <location filename="../../UI/MainWindow.cpp" line="524"/>
         <source>wiRedPanda %1
 
 This version includes automatic migration of older project files.
@@ -2431,67 +2444,67 @@ wiRedPanda %1 akan menyenaraikan secara automatik semua fail .panda lain yang te
 Anda perlu menyimpan projek baharu sebelum mengakses IC dan penampilan, atau menjalankan simulasi beWavedDolphin.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="682"/>
+        <location filename="../../UI/MainWindow.cpp" line="684"/>
         <source>Are you sure?</source>
         <translation>Adakah anda pasti?</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="284"/>
+        <location filename="../../UI/MainWindow.cpp" line="288"/>
         <source>Error</source>
         <translation>Ralat</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="313"/>
+        <location filename="../../UI/MainWindow.cpp" line="317"/>
         <source>Open My Exercises Folder</source>
         <translation>Buka Folder Latihan Saya</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="314"/>
+        <location filename="../../UI/MainWindow.cpp" line="318"/>
         <source>Could not create or access a folder for custom exercises.</source>
         <translation>Tidak dapat mencipta atau mengakses folder untuk latihan tersuai.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="324"/>
+        <location filename="../../UI/MainWindow.cpp" line="328"/>
         <source>Open My Tours Folder</source>
         <translation>Buka Folder Lawatan Saya</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="325"/>
+        <location filename="../../UI/MainWindow.cpp" line="329"/>
         <source>Could not create or access a folder for custom tours.</source>
         <translation>Tidak dapat mencipta atau mengakses folder untuk lawatan tersuai.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="581"/>
+        <location filename="../../UI/MainWindow.cpp" line="583"/>
         <source>&lt;p&gt;wiRedPanda is software developed by students of the Federal University of São Paulo to help students learn about logic circuits.&lt;/p&gt;&lt;p&gt;Software version: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Creators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda is currently maintained by Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves and Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Please file a report at our GitHub page if you find a bug or want to request a new feature.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Visit our website!&lt;/a&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;wiRedPanda ialah perisian yang dibangunkan oleh pelajar Universiti Persekutuan São Paulo untuk membantu pelajar belajar tentang litar logik.&lt;/p&gt;&lt;p&gt;Versi perisian: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Pencipta:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda kini diselenggara oleh Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves dan Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Sila failkan laporan di halaman GitHub kami jika anda menemui pepijat atau ingin meminta ciri baharu.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Lawati laman web kami!&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="605"/>
+        <location filename="../../UI/MainWindow.cpp" line="607"/>
         <source>Redo</source>
         <translation>Buat semula</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="606"/>
+        <location filename="../../UI/MainWindow.cpp" line="608"/>
         <source>Undo</source>
         <translation>Buat asal</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="631"/>
+        <location filename="../../UI/MainWindow.cpp" line="633"/>
         <source>&lt;h1&gt;Keyboard Shortcuts&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Element Property Navigation&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Previous / next primary property &lt;/li&gt;&lt;li&gt; { / } : Previous / next secondary property &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Morph to previous / next element &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;General Tips&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Double-click a wire to create a node &lt;/li&gt;&lt;li&gt; Drag an element from the left panel onto the canvas to add it &lt;/li&gt;&lt;li&gt; Nudge the selection with the arrow keys (hold Shift for larger steps) &lt;/li&gt;&lt;li&gt; Drop a .panda file onto the canvas to open it &lt;/li&gt;&lt;/ul&gt;</source>
         <translation>&lt;h1&gt;Pintasan Papan Kekunci&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Navigasi Sifat Elemen&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Sifat utama sebelum / seterusnya &lt;/li&gt;&lt;li&gt; { / } : Sifat kedua sebelum / seterusnya &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Ubah menjadi elemen sebelum / seterusnya &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;Petua Umum&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Klik dua kali pada wayar untuk mencipta nod &lt;/li&gt;&lt;li&gt; Seret elemen dari panel kiri ke kanvas untuk menambahkannya &lt;/li&gt;&lt;li&gt; Gerakkan pilihan dengan kekunci anak panah (tahan Shift untuk langkah yang lebih besar) &lt;/li&gt;&lt;li&gt; Lepaskan fail .panda pada kanvas untuk membukanya &lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="681"/>
+        <location filename="../../UI/MainWindow.cpp" line="683"/>
         <source>Exit</source>
         <translation>Keluar</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="856"/>
+        <location filename="../../UI/MainWindow.cpp" line="858"/>
         <source>%1[*] — wiRedPanda %2</source>
         <translation>%1[*] — wiRedPanda %2</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1303"/>
+        <location filename="../../UI/MainWindow.cpp" line="1305"/>
         <source>Unmute</source>
         <translation>Nyahbisu</translation>
     </message>
@@ -3068,12 +3081,12 @@ Anda perlu menyimpan projek baharu sebelum mengakses IC dan penampilan, atau men
 <context>
     <name>TrashButton</name>
     <message>
-        <location filename="../../UI/TrashButton.cpp" line="59"/>
+        <location filename="../../UI/TrashButton.cpp" line="57"/>
         <source>Remove all &quot;%1&quot; instances from the circuit?</source>
         <translation>Buang semua tika &quot;%1&quot; dari litar?</translation>
     </message>
     <message>
-        <location filename="../../UI/TrashButton.cpp" line="61"/>
+        <location filename="../../UI/TrashButton.cpp" line="59"/>
         <source>Remove this IC? Its file will be moved to the system trash and its instances deleted from the circuit.</source>
         <translation>Alih keluar IC ini? Failnya akan dialihkan ke tong sampah sistem dan tikainya akan dipadam daripada litar.</translation>
     </message>
@@ -3204,6 +3217,8 @@ Versi wiRedPanda anda (%2) menyokong format fail %3.
 Sila kemas kini wiRedPanda untuk menyimpan perubahan pada fail ini.</translation>
     </message>
     <message>
+        <location filename="../../UI/WorkspaceManager.cpp" line="200"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="225"/>
         <location filename="../../Scene/Workspace.cpp" line="263"/>
         <source>Cannot save.</source>
         <translation>Tidak dapat menyimpan.</translation>
@@ -3284,35 +3299,35 @@ Sandaran fail asal telah dicipta dengan nama: %3</translation>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="74"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="134"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="271"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="276"/>
         <source>New Project</source>
         <translation>Projek Baru</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="201"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="244"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="204"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="251"/>
         <source>File saved successfully.</source>
         <translation>Fail berjaya disimpan.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="252"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="259"/>
         <source>File not saved. Close tab anyway?</source>
         <translation>Fail tidak disimpan. Tutup tab juga?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="273"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="278"/>
         <source> has been modified.
 Do you want to save your changes?</source>
         <translation> telah diubah suai.
 Adakah anda ingin menyimpan perubahan?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="317"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="321"/>
         <source>File loaded successfully.</source>
         <translation>Fail berjaya dimuatkan.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="392"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
         <source>Open File</source>
         <translation>Buka Fail</translation>
     </message>
@@ -3333,46 +3348,51 @@ Adakah anda ingin menyimpan perubahan?</translation>
     </message>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="177"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="230"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="392"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="426"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="471"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="237"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
         <source>Panda files</source>
         <translation>Fail Panda</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="228"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="235"/>
         <source>Save File (original location is read-only)</source>
         <translation>Simpan Fail (lokasi asal hanya-baca)</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="426"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="471"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
         <source>Save File as ...</source>
         <translation>Simpan Fail sebagai ...</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="526"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="532"/>
         <source>File Conflict</source>
         <translation>Konflik fail</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="527"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="533"/>
         <source>The file &quot;%1&quot; is already open in another tab.</source>
         <translation>Fail &quot;%1&quot; sudah dibuka dalam tab lain.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="530"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="536"/>
         <source>Switch to Tab</source>
         <translation>Tukar ke tab</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="604"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="610"/>
         <source>Error!</source>
         <translation>Ralat!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="701"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="709"/>
+        <source>Once your file is saved, close the tab again.</source>
+        <translation>Setelah fail anda disimpan, tutup tab sekali lagi.</translation>
+    </message>
+    <message>
+        <location filename="../../UI/WorkspaceManager.cpp" line="722"/>
         <source>Error</source>
         <translation>Ralat</translation>
     </message>

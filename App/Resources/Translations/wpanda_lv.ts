@@ -25,7 +25,7 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../../Core/Application.cpp" line="150"/>
+        <location filename="../../Core/Application.cpp" line="174"/>
         <source>Error!</source>
         <translation>Kļūda!</translation>
     </message>
@@ -1472,6 +1472,14 @@ Izvēlieties citu nosaukumu.</translation>
     </message>
 </context>
 <context>
+    <name>FileDialogProvider</name>
+    <message>
+        <location filename="../../UI/FileDialogProvider.cpp" line="42"/>
+        <source>This isn&apos;t available in the web version yet. Please use the desktop version of wiRedPanda.</source>
+        <translation>Tīmekļa versijā tas vēl nav pieejams. Lūdzu, izmantojiet wiRedPanda darbvirsmas versiju.</translation>
+    </message>
+</context>
+<context>
     <name>FlipCommand</name>
     <message>
         <location filename="../../Scene/Commands.cpp" line="907"/>
@@ -1664,7 +1672,7 @@ Saglabāt tagad?</translation>
         <location filename="../../UI/ICController.cpp" line="223"/>
         <location filename="../../UI/ICController.cpp" line="286"/>
         <location filename="../../UI/ICController.cpp" line="386"/>
-        <location filename="../../UI/ICController.cpp" line="428"/>
+        <location filename="../../UI/ICController.cpp" line="446"/>
         <source>Error</source>
         <translation>Kļūda</translation>
     </message>
@@ -1690,7 +1698,7 @@ Saglabāt tagad?</translation>
     <message>
         <location filename="../../UI/ICController.cpp" line="252"/>
         <location filename="../../UI/ICController.cpp" line="329"/>
-        <location filename="../../UI/ICController.cpp" line="421"/>
+        <location filename="../../UI/ICController.cpp" line="439"/>
         <source>Panda files</source>
         <translation>Panda faili</translation>
     </message>
@@ -1706,22 +1714,27 @@ Saglabāt tagad?</translation>
         <translation>Nav uz failiem balstītu IC iegulšanai.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="407"/>
+        <location filename="../../UI/ICController.cpp" line="421"/>
         <source>Embedded %1 IC(s). Circuit is now self-contained.</source>
         <translation>Iegulti %1 IC. Ķēde tagad ir pašpietiekama.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="409"/>
+        <location filename="../../UI/ICController.cpp" line="423"/>
+        <source>Embedded %1 IC(s). The circuit still needs these files: %2</source>
+        <translation>Iegults %1 IC. Ķēdei joprojām ir nepieciešami šie faili: %2</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ICController.cpp" line="427"/>
         <source>Embedded %1 IC(s); some file-based ICs remain.</source>
         <translation>Iegults %1 IC; daži uz failiem balstīti IC paliek.</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="421"/>
+        <location filename="../../UI/ICController.cpp" line="439"/>
         <source>Select IC file to embed</source>
         <translation>Izvēlieties IC failu iegulšanai</translation>
     </message>
     <message>
-        <location filename="../../UI/ICController.cpp" line="428"/>
+        <location filename="../../UI/ICController.cpp" line="446"/>
         <source>Could not read file: %1</source>
         <translation>Nevarēja nolasīt failu: %1</translation>
     </message>
@@ -2360,7 +2373,7 @@ Saglabāt tagad?</translation>
         <translation>&amp;Ekskursijas</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1303"/>
+        <location filename="../../UI/MainWindow.cpp" line="1305"/>
         <location filename="../../UI/MainWindowUI.cpp" line="841"/>
         <source>Mute</source>
         <translation>Bez skaņas</translation>
@@ -2391,7 +2404,7 @@ Saglabāt tagad?</translation>
         <translation>Fona simulācija</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="652"/>
+        <location filename="../../UI/MainWindow.cpp" line="654"/>
         <location filename="../../UI/MainWindowUI.cpp" line="852"/>
         <source>Shortcuts and Tips</source>
         <translation>Saīsnes un padomi</translation>
@@ -2407,12 +2420,12 @@ Saglabāt tagad?</translation>
         <translation>Ziņojiet par tulkojuma kļūdām vai palīdziet uzlabot tulkojumus Weblate</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1014"/>
+        <location filename="../../UI/MainWindow.cpp" line="1016"/>
         <source>New Project</source>
         <translation>Jauns projekts</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="521"/>
+        <location filename="../../UI/MainWindow.cpp" line="524"/>
         <source>wiRedPanda %1
 
 This version includes automatic migration of older project files.
@@ -2431,67 +2444,67 @@ wiRedPanda %1 automātiski uzskaitīs visus pārējos .panda failus, kas atrodas
 Jums ir jāsaglabā jaunie projekti pirms piekļuves IC un izskatiem vai beWavedDolphin simulāciju palaišanas.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="682"/>
+        <location filename="../../UI/MainWindow.cpp" line="684"/>
         <source>Are you sure?</source>
         <translation>Vai esat pārliecināts?</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="284"/>
+        <location filename="../../UI/MainWindow.cpp" line="288"/>
         <source>Error</source>
         <translation>Kļūda</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="313"/>
+        <location filename="../../UI/MainWindow.cpp" line="317"/>
         <source>Open My Exercises Folder</source>
         <translation>Atvērt Manu Vingrinājumu Mapi</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="314"/>
+        <location filename="../../UI/MainWindow.cpp" line="318"/>
         <source>Could not create or access a folder for custom exercises.</source>
         <translation>Neizdevās izveidot vai piekļūt mapei pielāgotiem vingrinājumiem.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="324"/>
+        <location filename="../../UI/MainWindow.cpp" line="328"/>
         <source>Open My Tours Folder</source>
         <translation>Atvērt Manu Ekskursiju Mapi</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="325"/>
+        <location filename="../../UI/MainWindow.cpp" line="329"/>
         <source>Could not create or access a folder for custom tours.</source>
         <translation>Neizdevās izveidot vai piekļūt mapei pielāgotām ekskursijām.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="581"/>
+        <location filename="../../UI/MainWindow.cpp" line="583"/>
         <source>&lt;p&gt;wiRedPanda is software developed by students of the Federal University of São Paulo to help students learn about logic circuits.&lt;/p&gt;&lt;p&gt;Software version: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Creators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda is currently maintained by Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves and Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Please file a report at our GitHub page if you find a bug or want to request a new feature.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Visit our website!&lt;/a&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;wiRedPanda ir programmatūra, ko izstrādājuši Sanpaulu Federālās universitātes studenti, lai palīdzētu skolēniem apgūt loģiskās shēmas.&lt;/p&gt;&lt;p&gt;Programmatūras versija: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Veidotāji:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda pašlaik uztur prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves un Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Lūdzu, ziņojiet mūsu GitHub lapā, ja atrodat kļūdu vai vēlaties pieprasīt jaunu funkciju.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Apmeklējiet mūsu vietni!&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="605"/>
+        <location filename="../../UI/MainWindow.cpp" line="607"/>
         <source>Redo</source>
         <translation>Atcelt atcelšanu</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="606"/>
+        <location filename="../../UI/MainWindow.cpp" line="608"/>
         <source>Undo</source>
         <translation>Atcelt</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="631"/>
+        <location filename="../../UI/MainWindow.cpp" line="633"/>
         <source>&lt;h1&gt;Keyboard Shortcuts&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Element Property Navigation&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Previous / next primary property &lt;/li&gt;&lt;li&gt; { / } : Previous / next secondary property &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Morph to previous / next element &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;General Tips&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Double-click a wire to create a node &lt;/li&gt;&lt;li&gt; Drag an element from the left panel onto the canvas to add it &lt;/li&gt;&lt;li&gt; Nudge the selection with the arrow keys (hold Shift for larger steps) &lt;/li&gt;&lt;li&gt; Drop a .panda file onto the canvas to open it &lt;/li&gt;&lt;/ul&gt;</source>
         <translation>&lt;h1&gt;Tastatūras Saīsnes&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Elementa Īpašību Navigācija&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Iepriekšējā / nākamā primārā īpašība &lt;/li&gt;&lt;li&gt; { / } : Iepriekšējā / nākamā sekundārā īpašība &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Pārveidot par iepriekšējo / nākamo elementu &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;Vispārīgi Padomi&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Veiciet dubultklikšķi uz vada, lai izveidotu mezglu &lt;/li&gt;&lt;li&gt; Velciet elementu no kreisā paneļa uz audeklu, lai to pievienotu &lt;/li&gt;&lt;li&gt; Pārvietojiet iezīmējumu ar bulttaustiņiem (turiet Shift lielākiem soļiem) &lt;/li&gt;&lt;li&gt; Nometiet .panda failu uz audekla, lai to atvērtu &lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="681"/>
+        <location filename="../../UI/MainWindow.cpp" line="683"/>
         <source>Exit</source>
         <translation>Iziet</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="856"/>
+        <location filename="../../UI/MainWindow.cpp" line="858"/>
         <source>%1[*] — wiRedPanda %2</source>
         <translation>%1[*] — wiRedPanda %2</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1303"/>
+        <location filename="../../UI/MainWindow.cpp" line="1305"/>
         <source>Unmute</source>
         <translation>Ar skaņu</translation>
     </message>
@@ -3068,12 +3081,12 @@ Jums ir jāsaglabā jaunie projekti pirms piekļuves IC un izskatiem vai beWaved
 <context>
     <name>TrashButton</name>
     <message>
-        <location filename="../../UI/TrashButton.cpp" line="59"/>
+        <location filename="../../UI/TrashButton.cpp" line="57"/>
         <source>Remove all &quot;%1&quot; instances from the circuit?</source>
         <translation>Noņemt visas &quot;%1&quot; instances no ķēdes?</translation>
     </message>
     <message>
-        <location filename="../../UI/TrashButton.cpp" line="61"/>
+        <location filename="../../UI/TrashButton.cpp" line="59"/>
         <source>Remove this IC? Its file will be moved to the system trash and its instances deleted from the circuit.</source>
         <translation>Noņemt šo IC? Tā fails tiks pārvietots uz sistēmas miskasti, un tā gadījumi tiks dzēsti no ķēdes.</translation>
     </message>
@@ -3204,6 +3217,8 @@ Jūsu wiRedPanda versija (%2) atbalsta faila formātu %3.
 Lūdzu, atjauniniet wiRedPanda, lai saglabātu izmaiņas šajā failā.</translation>
     </message>
     <message>
+        <location filename="../../UI/WorkspaceManager.cpp" line="200"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="225"/>
         <location filename="../../Scene/Workspace.cpp" line="263"/>
         <source>Cannot save.</source>
         <translation>Nevar saglabāt.</translation>
@@ -3284,35 +3299,35 @@ Oriģinālā faila rezerves kopija izveidota ar nosaukumu: %3</translation>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="74"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="134"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="271"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="276"/>
         <source>New Project</source>
         <translation>Jauns projekts</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="201"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="244"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="204"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="251"/>
         <source>File saved successfully.</source>
         <translation>Fails veiksmīgi saglabāts.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="252"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="259"/>
         <source>File not saved. Close tab anyway?</source>
         <translation>Fails nav saglabāts. Vai tomēr aizvērt cilni?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="273"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="278"/>
         <source> has been modified.
 Do you want to save your changes?</source>
         <translation> ir mainīts.
 Vai vēlaties saglabāt izmaiņas?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="317"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="321"/>
         <source>File loaded successfully.</source>
         <translation>Fails ielādēts veiksmīgi.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="392"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
         <source>Open File</source>
         <translation>Atvērt failu</translation>
     </message>
@@ -3333,46 +3348,51 @@ Vai vēlaties saglabāt izmaiņas?</translation>
     </message>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="177"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="230"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="392"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="426"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="471"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="237"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
         <source>Panda files</source>
         <translation>Panda faili</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="228"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="235"/>
         <source>Save File (original location is read-only)</source>
         <translation>Saglabāt failu (sākotnējā atrašanās vieta ir tikai lasāma)</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="426"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="471"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
         <source>Save File as ...</source>
         <translation>Saglabāt failu kā ...</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="526"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="532"/>
         <source>File Conflict</source>
         <translation>Failu konflikts</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="527"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="533"/>
         <source>The file &quot;%1&quot; is already open in another tab.</source>
         <translation>Fails “%1” jau ir atvērts citā cilnē.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="530"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="536"/>
         <source>Switch to Tab</source>
         <translation>Pārslēgties uz cilni</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="604"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="610"/>
         <source>Error!</source>
         <translation>Kļūda!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="701"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="709"/>
+        <source>Once your file is saved, close the tab again.</source>
+        <translation>Kad fails ir saglabāts, aizveriet cilni vēlreiz.</translation>
+    </message>
+    <message>
+        <location filename="../../UI/WorkspaceManager.cpp" line="722"/>
         <source>Error</source>
         <translation>Kļūda</translation>
     </message>
