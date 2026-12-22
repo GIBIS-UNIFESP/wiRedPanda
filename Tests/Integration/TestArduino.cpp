@@ -1710,6 +1710,64 @@ void TestArduino::testNodeElementGeneration()
     qDeleteAll(elements);
 }
 
+void TestArduino::testIcInternalWirelessIgnoresATxOutsideIt()
+{
+    // An Rx inside an IC takes its Tx from inside the IC, as the simulation does. A Tx outside the IC, with the same
+    // label and driven by another switch, must not change the IC's section of the sketch; an Rx outside follows that Tx.
+    const QString icFile = TestUtils::cpuComponentsDir() + "wireless_passthrough.panda";
+    QVERIFY2(QFile::exists(icFile), qPrintable("IC file not found: " + icFile));
+
+    // Generates a sketch with a Tx and an Rx labelled outerLabel outside the IC; returns the IC's section of it, and
+    // the rest in outside
+    QString outside;
+    const auto icSection = [this, &icFile, &outside](const QString &outerLabel) {
+        auto ic = std::make_unique<IC>();
+        try {
+            ic->loadFile(icFile, QFileInfo(icFile).absolutePath());
+        } catch (const std::exception &) {
+            return QString();
+        }
+        auto outerSw = std::make_unique<InputSwitch>();
+        auto txSw = std::make_unique<InputSwitch>();
+        auto outerTx = std::unique_ptr<Node>(qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node)));
+        auto outerRx = std::unique_ptr<Node>(qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node)));
+        if (!outerTx || !outerRx) {
+            return QString();
+        }
+        outerTx->setLabel(outerLabel);
+        outerTx->setWirelessMode(WirelessMode::Tx);
+        outerRx->setLabel(outerLabel);
+        outerRx->setWirelessMode(WirelessMode::Rx);
+        auto led = std::make_unique<Led>();
+        auto outerLed = std::make_unique<Led>();
+
+        QVector<GraphicElement *> elements{outerSw.get(), txSw.get(), ic.get(), outerTx.get(), outerRx.get(), led.get(), outerLed.get()};
+        auto toIc = std::unique_ptr<Connection>(createConnection(outerSw.get(), 0, ic.get(), 0));
+        auto toLed = std::unique_ptr<Connection>(createConnection(ic.get(), 0, led.get(), 0));
+        auto toTx = std::unique_ptr<Connection>(createConnection(txSw.get(), 0, outerTx.get(), 0));
+        auto toOuterLed = std::unique_ptr<Connection>(createConnection(outerRx.get(), 0, outerLed.get(), 0));
+
+        const auto code = generateFromElements(elements);
+        if (!code.success) {
+            return QString();
+        }
+        const auto match = QRegularExpression(R"((?s)    // IC: .*?    // End IC: [^\n]*)").match(code.content);
+        outside = code.content.mid(match.capturedEnd(0));
+        return match.hasMatch() ? match.captured(0) : QString();
+    };
+    // The Tx and the Rx outside the IC are both assigned from the Tx's switch
+    const QRegularExpression outerNodeReadsItsSwitch(R"(\n    aux_node\w* = input_switch2_val;)");
+
+    const QString withOuterTx = icSection("W");
+    QVERIFY2(outside.count(outerNodeReadsItsSwitch) == 2, qPrintable(outside));
+    const QString withoutOuterTx = icSection("Q");
+    QVERIFY2(outside.count(outerNodeReadsItsSwitch) == 2, qPrintable(outside));
+    QVERIFY2(!withOuterTx.isEmpty(), "The IC must appear in the sketch");
+    QCOMPARE(withOuterTx, withoutOuterTx);
+    // Nothing in the IC reads a constant: its Rx found the Tx beside it
+    QVERIFY2(!withOuterTx.contains("= LOW;"), qPrintable(withOuterTx));
+}
+
 void TestArduino::testWirelessNodeGeneration()
 {
     // A Tx and Rx node pair on the same channel — the Rx output variable should be

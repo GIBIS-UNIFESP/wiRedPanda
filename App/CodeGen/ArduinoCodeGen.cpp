@@ -717,7 +717,12 @@ void ArduinoCodeGen::assignVariablesRec(const QVector<GraphicElement *> &element
                 auto sortedInternal = Scene::sortByTopology(ic->internalElements());
                 std::stable_partition(sortedInternal.begin(), sortedInternal.end(),
                     [&boundaryInputs](GraphicElement *e) { return boundaryInputs.contains(e); });
+                // Wireless channels are scoped to the IC, as the simulation scopes them: an Rx inside the IC follows only a Tx
+                // inside it. The external inputs above were read with the enclosing scope's channels.
+                const auto outerTxInputPorts = m_txInputPorts;
+                m_txInputPorts = Scene::wirelessTxInputPorts(ic->internalElements());
                 assignVariablesRec(sortedInternal);
+                m_txInputPorts = outerTxInputPorts;
                 m_currentIC = previousIC;
             }
 

@@ -420,6 +420,7 @@ void SystemVerilogCodeGen::generateSingleICModule(ICModuleInfo &info)
     // Save context
     QHash<Port *, QString> savedVarMap = m_varMap;
     QHash<IC *, QString> savedInstanceNames = m_instanceNames;
+    QHash<QString, InputPort *> savedTxInputPorts = m_txInputPorts;
     int savedCounter = m_globalCounter;
 
     m_varMap.clear();
@@ -428,6 +429,8 @@ void SystemVerilogCodeGen::generateSingleICModule(ICModuleInfo &info)
     m_generatingICModule = true;
 
     IC *ic = info.prototypeIC;
+    // Wireless channels are scoped to the IC, as the simulation scopes them: an Rx inside the IC follows only a Tx inside it
+    m_txInputPorts = Scene::wirelessTxInputPorts(ic->internalElements());
 
     // Structural (gate-level) emission: every IC is translated from its actual
     // internal gate netlist — there is no behavioral/port-signature shortcut, so
@@ -530,6 +533,7 @@ void SystemVerilogCodeGen::generateSingleICModule(ICModuleInfo &info)
     // Restore context
     m_varMap = savedVarMap;
     m_instanceNames = savedInstanceNames;
+    m_txInputPorts = savedTxInputPorts;
     m_globalCounter = savedCounter;
     m_generatingICModule = false;
 }

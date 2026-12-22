@@ -131,6 +131,79 @@ void TestSystemVerilogExport::cleanupTestCase()
     // Cleanup after all tests
 }
 
+void TestSystemVerilogExport::testIcInternalWirelessIgnoresATxOutsideIt()
+{
+    // An Rx inside an IC takes its Tx from inside the IC, as the simulation does. A Tx outside the IC, with the same
+    // label and driven by another switch, must not change the IC's module: the module is the same whatever surrounds it.
+    // An Rx outside the IC follows that Tx.
+    const QString icFile = TestUtils::cpuComponentsDir() + "wireless_passthrough.panda";
+    QVERIFY2(QFile::exists(icFile), qPrintable("IC file not found: " + icFile));
+
+    QTemporaryDir tempDir;
+    QVERIFY(tempDir.isValid());
+
+    // Exports a circuit with a Tx and an Rx labelled outerLabel outside the IC; returns the IC's module from the file,
+    // and the rest in outside
+    QString outside;
+    const auto icModule = [&](const QString &outerLabel, const QString &fileName) {
+        auto ic = std::make_unique<IC>();
+        try {
+            ic->loadFile(icFile, QFileInfo(icFile).absolutePath());
+        } catch (const std::exception &) {
+            return QString();
+        }
+        auto outerSw = std::make_unique<InputSwitch>();
+        auto txSw = std::make_unique<InputSwitch>();
+        auto outerTx = std::unique_ptr<Node>(qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node)));
+        auto outerRx = std::unique_ptr<Node>(qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node)));
+        if (!outerTx || !outerRx) {
+            return QString();
+        }
+        outerTx->setLabel(outerLabel);
+        outerTx->setWirelessMode(WirelessMode::Tx);
+        outerRx->setLabel(outerLabel);
+        outerRx->setWirelessMode(WirelessMode::Rx);
+        auto led = std::make_unique<Led>();
+        auto outerLed = std::make_unique<Led>();
+
+        QVector<GraphicElement *> elements{outerSw.get(), txSw.get(), ic.get(), outerTx.get(), outerRx.get(), led.get(), outerLed.get()};
+        auto toIc = std::make_unique<Connection>();
+        toIc->setStartPort(outerSw->outputPort(0));
+        toIc->setEndPort(ic->inputPort(0));
+        auto toLed = std::make_unique<Connection>();
+        toLed->setStartPort(ic->outputPort(0));
+        toLed->setEndPort(led->inputPort(0));
+        auto toTx = std::make_unique<Connection>();
+        toTx->setStartPort(txSw->outputPort(0));
+        toTx->setEndPort(outerTx->inputPort(0));
+        auto toOuterLed = std::make_unique<Connection>();
+        toOuterLed->setStartPort(outerRx->outputPort(0));
+        toOuterLed->setEndPort(outerLed->inputPort(0));
+
+        const QString path = tempDir.filePath(fileName + ".sv");
+        SystemVerilogCodeGen generator(path, elements);
+        generator.generate();
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            return QString();
+        }
+        const QString content = QString::fromUtf8(file.readAll());
+        const auto match = QRegularExpression(R"((?s)// Module for .*?endmodule)").match(content);
+        outside = content.mid(match.capturedEnd(0));
+        return match.hasMatch() ? match.captured(0) : QString();
+    };
+    const QRegularExpression readsTheOuterSwitch(R"(assign \w+ = input_switch2;)");
+
+    const QString withOuterTx = icModule("W", "outer_w");
+    QVERIFY2(outside.contains(readsTheOuterSwitch), qPrintable(outside));
+    const QString withoutOuterTx = icModule("Q", "outer_q");
+    QVERIFY2(outside.contains(readsTheOuterSwitch), qPrintable(outside));
+    QVERIFY2(!withOuterTx.isEmpty(), "The IC must export a module");
+    QCOMPARE(withOuterTx, withoutOuterTx);
+    // Nothing in the module reads a constant: its Rx found the Tx beside it
+    QVERIFY2(!withOuterTx.contains("= 1'b"), qPrintable(withOuterTx));
+}
+
 void TestSystemVerilogExport::testWirelessNodeGeneration()
 {
     // A Tx and Rx node pair on the same channel. In SystemVerilog, node expressions

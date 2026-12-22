@@ -24,6 +24,7 @@ private slots:
 
     // Wireless node codegen
     void testWirelessNodeGeneration();
+    void testIcInternalWirelessIgnoresATxOutsideIt();
     void testWirelessOrphanedRxCodegen();
     void testEmbeddedICLabelWithNewlineDoesNotInjectCode();
 

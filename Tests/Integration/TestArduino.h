@@ -149,6 +149,7 @@ private slots:
     void testDeeplyNestedElementNaming();
     void testNodeElementGeneration();
     void testWirelessNodeGeneration();
+    void testIcInternalWirelessIgnoresATxOutsideIt();
     void testWirelessOrphanedRxCodegen();
     void testEmbeddedICGeneration();
     void testEmbeddedICLabelWithNewlineDoesNotInjectCode();
