@@ -496,6 +496,8 @@ void ElementEditor::applyCapabilitiesToUi()
     if (c.hasOnlyInputs) {
         // When a multi-selection has mixed lock states, show a partially-checked
         // state rather than incorrectly representing all as locked or unlocked.
+        // Tristate only while it shows that state: a box that stays tristate cycles through it on clicks.
+        m_ui->checkBoxLocked->setTristate(!c.sameCheckState);
         if (c.sameCheckState) {
             m_ui->checkBoxLocked->setCheckState(firstInput->isLocked() ? Qt::Checked : Qt::Unchecked);
         } else {
@@ -830,6 +832,8 @@ void ElementEditor::outputValueChanged(const QString &value)
 void ElementEditor::inputLocked(const bool value)
 {
     qCDebug(zero) << "Input locked.";
+    // A click on the mixed box locks every input, and the box then shows one state
+    m_ui->checkBoxLocked->setTristate(false);
     setProperty(ElementProperty::Locked, value, false);
 }
 
