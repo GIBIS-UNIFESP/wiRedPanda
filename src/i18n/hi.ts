@@ -90,4 +90,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'भाषा बदलें',
+  'lang.viewPage': 'यह पृष्ठ हिंदी में देखें',
+  'lang.dismiss': 'बंद करें',
 } as const;

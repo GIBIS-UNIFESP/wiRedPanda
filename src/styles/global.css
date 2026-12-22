@@ -69,25 +69,6 @@
   }
 }
 
-/* Nav link blink animation */
-@keyframes nav-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  25%,
-  75% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-link:hover {
-    animation: none;
-  }
-}
-
 /* Scroll-down arrow bounce */
 @keyframes bounce-arrow {
   0%,
@@ -97,33 +78,5 @@
 
   50% {
     transform: translateY(20px);
-  }
-}
-
-/* Hero "power on" animations */
-
-/* Generic fade-in + slide up for subtitle, arrow, header, etc. */
-@keyframes fade-in-up {
-  0% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Logo: simple fade-in and settle into place */
-@keyframes logo-fade-in {
-  0% {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-
-  100% {
-    opacity: 1;
-    transform: scale(1);
   }
 }

@@ -6,6 +6,7 @@ import '../styles/global.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import LocaleBanner from '../components/LocaleBanner.astro';
 import {
   getLocaleFromUrl,
   getHtmlLang,
@@ -14,16 +15,16 @@ import {
   getOtherLocales,
   getLocalePath,
   defaultLocale,
-  getAllLocales,
-  localeRedirectMap,
 } from '../i18n';
 import ogScreenshotSource from '../images/panda/panda1.png';
 
 interface Props {
   pageTitle: string;
+  /** For the 404 page: it has no address of its own and no versions in other languages. */
+  standalone?: boolean;
 }
 
-const { pageTitle } = Astro.props;
+const { pageTitle, standalone = false } = Astro.props;
 
 const ogScreenshot = await getImage({ src: ogScreenshotSource, width: 1200, format: 'webp' });
 
@@ -33,9 +34,6 @@ const htmlLang = getHtmlLang(locale);
 const localeDir = getLocaleDir(locale);
 const otherLocales = getOtherLocales(locale);
 const origin = Astro.site?.origin ?? '';
-
-// Data for the locale auto-redirect script (map is defined and tested in src/i18n/index.ts)
-const nonDefaultLocales = getAllLocales().filter((l) => l !== defaultLocale);
 ---
 
 <html lang={htmlLang} dir={localeDir}>
@@ -51,7 +49,12 @@ const nonDefaultLocales = getAllLocales().filter((l) => l !== defaultLocale);
          script defers its execution per the HTML spec). -->
     <script is:inline>
       (function () {
-        var stored = localStorage.getItem('theme');
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch {
+          // Storage is blocked: follow the system's preference
+        }
         var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         var isDark = stored === 'dark' || (!stored && prefersDark);
         document.documentElement.classList.toggle('dark', isDark);
@@ -65,72 +68,50 @@ const nonDefaultLocales = getAllLocales().filter((l) => l !== defaultLocale);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={t('meta.description')} />
-    <link rel="canonical" href={`${origin}${getLocalePath(Astro.url.pathname, locale)}`} />
-    <link
-      rel="alternate"
-      hreflang={htmlLang}
-      href={`${origin}${getLocalePath(Astro.url.pathname, locale)}`}
-    />
-    {otherLocales.map((altLocale) => (
-      <link
-        rel="alternate"
-        hreflang={getHtmlLang(altLocale)}
-        href={`${origin}${getLocalePath(Astro.url.pathname, altLocale)}`}
-      />
-    ))}
-    <link
-      rel="alternate"
-      hreflang="x-default"
-      href={`${origin}${getLocalePath(Astro.url.pathname, defaultLocale)}`}
-    />
+    {standalone && <meta name="robots" content="noindex" />}
+    {!standalone && (
+      <Fragment>
+        <link rel="canonical" href={`${origin}${getLocalePath(Astro.url.pathname, locale)}`} />
+        <link
+          rel="alternate"
+          hreflang={htmlLang}
+          href={`${origin}${getLocalePath(Astro.url.pathname, locale)}`}
+        />
+        {otherLocales.map((altLocale) => (
+          <link
+            rel="alternate"
+            hreflang={getHtmlLang(altLocale)}
+            href={`${origin}${getLocalePath(Astro.url.pathname, altLocale)}`}
+          />
+        ))}
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={`${origin}${getLocalePath(Astro.url.pathname, defaultLocale)}`}
+        />
+      </Fragment>
+    )}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="wiRedPanda" />
     <meta property="og:title" content={`wiRedPanda | ${pageTitle}`} />
     <meta property="og:description" content={t('meta.description')} />
-    <meta property="og:url" content={`${origin}${getLocalePath(Astro.url.pathname, locale)}`} />
+    {!standalone && (
+      <meta property="og:url" content={`${origin}${getLocalePath(Astro.url.pathname, locale)}`} />
+    )}
     <meta property="og:image" content={`${origin}${ogScreenshot.src}`} />
     <meta property="og:image:width" content={String(ogScreenshot.attributes['width'])} />
     <meta property="og:image:height" content={String(ogScreenshot.attributes['height'])} />
     <meta property="og:locale" content={htmlLang.replace('-', '_')} />
-    {otherLocales.map((altLocale) => (
-      <meta property="og:locale:alternate" content={getHtmlLang(altLocale).replace('-', '_')} />
-    ))}
+    {!standalone &&
+      otherLocales.map((altLocale) => (
+        <meta property="og:locale:alternate" content={getHtmlLang(altLocale).replace('-', '_')} />
+      ))}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={`wiRedPanda | ${pageTitle}`} />
     <meta name="twitter:description" content={t('meta.description')} />
     <meta name="twitter:image" content={`${origin}${ogScreenshot.src}`} />
     <ClientRouter />
     <title>wiRedPanda | {pageTitle}</title>
-    <script is:inline>
-      (function () {
-        // Fallback for custom events if DNT is active or script is blocked
-        window.umami = window.umami || { track: function () {} };
-        var dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
-        if (dnt !== '1' && dnt !== 'yes') {
-          // window flag persists across SPA navigations (unlike a DOM element which is
-          // removed when ClientRouter diffs and replaces the <head> on each swap)
-          if (!window.__umamiLoaded) {
-            window.__umamiLoaded = true;
-            // Umami's tracker reads one data-website-id per script tag (no
-            // comma-separated multi-ID support), so each maintainer's own
-            // Umami Cloud dashboard needs its own <script> instance.
-            var websiteIds = [
-              '8cf1c01a-4505-4de2-a5ea-0facfe5a71dd',
-              'fe7ce6ae-37b9-4b74-852f-12535d614ff7',
-            ];
-            websiteIds.forEach(function (websiteId) {
-              var script = document.createElement('script');
-              script.defer = true;
-              script.src = 'https://cloud.umami.is/script.js';
-              script.setAttribute('data-website-id', websiteId);
-              document.head.appendChild(script);
-            });
-          }
-        } else {
-          console.info('Analytics disabled to respect Do Not Track preference.');
-        }
-      })();
-    </script>
     <!-- Preserve theme across view transitions (registered once; guard prevents accumulation) -->
     <script is:inline>
       if (!window.__themeTransitionSetup) {
@@ -143,53 +124,16 @@ const nonDefaultLocales = getAllLocales().filter((l) => l !== defaultLocale);
     </script>
   </head>
   <body>
-    <Header />
+    {!standalone && <LocaleBanner />}
+    <Header standalone={standalone} />
     <main transition:animate="fade" class="flex-1">
       <slot />
     </main>
     <Footer />
-    <!-- Redirect users to their preferred locale on first visit -->
-    <script
-      is:inline
-      define:vars={{
-        siteBase: import.meta.env.BASE_URL.replace(/\/$/, ''),
-        nonDefaultLocales,
-        localeRedirectMap,
-      }}
-    >
-      (function () {
-        if (sessionStorage.getItem('locale-checked')) return;
-        sessionStorage.setItem('locale-checked', '1');
+    <script>
+      import { startAnalytics } from '../lib/analytics';
 
-        var path = window.location.pathname;
-        var base = siteBase;
-        var stripped = path;
-        if (base && path.indexOf(base) === 0) {
-          stripped = path.slice(base.length);
-        }
-
-        // Already on any non-default locale path? Skip redirect entirely.
-        for (var i = 0; i < nonDefaultLocales.length; i++) {
-          var loc = nonDefaultLocales[i];
-          if (stripped === '/' + loc || stripped.indexOf('/' + loc + '/') === 0) return;
-        }
-
-        // Match browser language against the redirect map (first match wins).
-        // Entries with region sub-tags (e.g. 'pt-br') appear before generic codes
-        // ('pt') so more specific matches take priority.
-        // Keep this loop in sync with matchBrowserLanguage() in src/i18n/index.ts
-        // (this script must stay is:inline to run before first paint, so it can't
-        // import that function directly) — src/i18n/index.test.ts guards parity.
-        var lang = (navigator.language || '').toLowerCase();
-        for (var j = 0; j < localeRedirectMap.length; j++) {
-          var prefix = localeRedirectMap[j][0];
-          var target = localeRedirectMap[j][1];
-          if (lang === prefix || lang.indexOf(prefix + '-') === 0) {
-            window.location.replace(base + '/' + target + stripped);
-            return;
-          }
-        }
-      })();
+      startAnalytics();
     </script>
   </body>
 </html>

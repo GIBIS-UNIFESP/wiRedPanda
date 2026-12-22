@@ -92,4 +92,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Promijeni jezik',
+  'lang.viewPage': 'Prikaži ovu stranicu na hrvatskom',
+  'lang.dismiss': 'Zatvori',
 } as const;

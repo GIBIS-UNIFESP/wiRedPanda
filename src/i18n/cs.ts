@@ -93,4 +93,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Přepnout jazyk',
+  'lang.viewPage': 'Zobrazit tuto stránku v češtině',
+  'lang.dismiss': 'Zavřít',
 } as const;

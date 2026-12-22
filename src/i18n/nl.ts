@@ -94,4 +94,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Taal wijzigen',
+  'lang.viewPage': 'Deze pagina in het Nederlands bekijken',
+  'lang.dismiss': 'Sluiten',
 } as const;

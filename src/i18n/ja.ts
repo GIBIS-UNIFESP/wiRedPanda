@@ -90,4 +90,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': '言語を切り替える',
+  'lang.viewPage': 'このページを日本語で表示',
+  'lang.dismiss': '閉じる',
 } as const;

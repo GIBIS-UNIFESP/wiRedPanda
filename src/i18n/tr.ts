@@ -93,4 +93,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Dil değiştir',
+  'lang.viewPage': 'Bu sayfayı Türkçe görüntüle',
+  'lang.dismiss': 'Kapat',
 } as const;

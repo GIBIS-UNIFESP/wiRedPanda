@@ -93,4 +93,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Đổi ngôn ngữ',
+  'lang.viewPage': 'Xem trang này bằng tiếng Việt',
+  'lang.dismiss': 'Đóng',
 } as const;

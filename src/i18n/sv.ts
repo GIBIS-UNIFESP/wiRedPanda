@@ -94,4 +94,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Byt språk',
+  'lang.viewPage': 'Visa den här sidan på svenska',
+  'lang.dismiss': 'Stäng',
 } as const;

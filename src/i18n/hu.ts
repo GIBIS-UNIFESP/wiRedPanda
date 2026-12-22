@@ -94,4 +94,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Nyelv váltása',
+  'lang.viewPage': 'Az oldal megtekintése magyarul',
+  'lang.dismiss': 'Bezárás',
 } as const;

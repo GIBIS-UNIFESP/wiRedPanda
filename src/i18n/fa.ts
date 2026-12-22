@@ -93,4 +93,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'تغییر زبان',
+  'lang.viewPage': 'مشاهدهٔ این صفحه به فارسی',
+  'lang.dismiss': 'بستن',
 } as const;

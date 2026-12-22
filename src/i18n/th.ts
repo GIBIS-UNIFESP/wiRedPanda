@@ -89,4 +89,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'เปลี่ยนภาษา',
+  'lang.viewPage': 'ดูหน้านี้เป็นภาษาไทย',
+  'lang.dismiss': 'ปิด',
 } as const;

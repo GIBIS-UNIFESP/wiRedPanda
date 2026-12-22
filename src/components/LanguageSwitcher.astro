@@ -12,18 +12,20 @@ import {
 
 interface Props {
   instanceId: string;
+  /** Link to each language's home page instead of this page's translation. */
+  standalone?: boolean;
 }
 
-const { instanceId } = Astro.props;
+const { instanceId, standalone = false } = Astro.props;
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 const otherLocales = getOtherLocales(locale);
-const currentPath = Astro.url.pathname;
+const currentPath = standalone ? '/' : Astro.url.pathname;
 const currentFlag = localeFlags[locale];
 const dropdownId = `lang-dropdown-${instanceId}`;
 ---
 
-<div class="lang-switcher relative">
+<lang-menu class="block xl:relative" data-standalone={standalone ? '' : undefined}>
   <button
     type="button"
     class="lang-switcher-btn p-2 text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors duration-200 flex items-center gap-1"
@@ -50,12 +52,13 @@ const dropdownId = `lang-dropdown-${instanceId}`;
 
   <div
     id={dropdownId}
-    class="lang-switcher-dropdown hidden absolute right-0 top-full mt-1 min-w-[280px] max-h-[70vh] overflow-y-auto rounded-lg border border-gray-200 dark:border-brand-blue/30 bg-white dark:bg-bg-darker shadow-lg shadow-black/10 dark:shadow-black/40 z-50"
+    class="lang-switcher-dropdown hidden absolute inset-x-4 top-full xl:inset-x-auto xl:end-0 mt-1 xl:min-w-[280px] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-lg border border-gray-200 dark:border-brand-blue/30 bg-white dark:bg-bg-darker shadow-lg shadow-black/10 dark:shadow-black/40 z-50"
   >
-    <div class="grid grid-cols-2 py-1">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-2 py-1">
       {otherLocales.map((altLocale: Locale) => (
         <a
           href={getLocalePath(currentPath, altLocale)}
+          data-locale={altLocale}
           class="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
         >
           <Icon name={localeFlags[altLocale]} class="w-4 h-4 rounded-full flex-shrink-0" />
@@ -64,72 +67,39 @@ const dropdownId = `lang-dropdown-${instanceId}`;
       ))}
     </div>
   </div>
-</div>
+</lang-menu>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    document.addEventListener('astro:before-preparation', () => controller.abort(), { once: true });
+  import { isLocale } from '../i18n/locales';
+  import { setUpDisclosure } from '../lib/disclosure';
+  import { setUpLocaleLink } from '../lib/locale-link';
 
-    document.querySelectorAll('.lang-switcher').forEach((switcher) => {
-      const btn = switcher.querySelector('.lang-switcher-btn');
-      const dropdown = switcher.querySelector('.lang-switcher-dropdown');
-      const chevron = switcher.querySelector('.lang-switcher-chevron');
+  class LangMenu extends HTMLElement {
+    #controller: AbortController | undefined;
 
-      if (!btn || !dropdown) return;
+    connectedCallback() {
+      this.#controller = new AbortController();
+      const { signal } = this.#controller;
 
-      function toggle() {
-        const isOpen = !dropdown!.classList.contains('hidden');
-        if (isOpen) {
-          close();
-        } else {
-          open();
-        }
+      const button = this.querySelector<HTMLElement>('.lang-switcher-btn');
+      const dropdown = this.querySelector<HTMLElement>('.lang-switcher-dropdown');
+      if (!button || !dropdown) return;
+
+      setUpDisclosure(button, dropdown, signal, (open) => {
+        this.querySelector('.lang-switcher-chevron')?.classList.toggle('rotate-180', open);
+      });
+
+      const keepAddress = this.dataset['standalone'] === undefined;
+      for (const link of dropdown.querySelectorAll('a')) {
+        const locale = link.dataset['locale'];
+        if (isLocale(locale)) setUpLocaleLink(link, locale, { keepAddress, signal });
       }
+    }
 
-      function open() {
-        dropdown!.classList.remove('hidden');
-        chevron?.classList.add('rotate-180');
-        btn!.setAttribute('aria-expanded', 'true');
-      }
+    disconnectedCallback() {
+      this.#controller?.abort();
+    }
+  }
 
-      function close() {
-        dropdown!.classList.add('hidden');
-        chevron?.classList.remove('rotate-180');
-        btn!.setAttribute('aria-expanded', 'false');
-      }
-
-      btn.addEventListener(
-        'click',
-        (e) => {
-          e.stopPropagation();
-          toggle();
-        },
-        { signal }
-      );
-
-      // Close on click outside
-      document.addEventListener(
-        'click',
-        (e) => {
-          if (!switcher.contains(e.target as Node)) {
-            close();
-          }
-        },
-        { signal }
-      );
-
-      // Close on Escape
-      document.addEventListener(
-        'keydown',
-        (e) => {
-          if (e.key === 'Escape') {
-            close();
-          }
-        },
-        { signal }
-      );
-    });
-  });
+  customElements.define('lang-menu', LangMenu);
 </script>

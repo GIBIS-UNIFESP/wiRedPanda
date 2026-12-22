@@ -1,6 +1,4 @@
-import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import {
   getLocaleFromUrl,
   getLocalePath,
@@ -11,15 +9,13 @@ import {
   getAllLocales,
   getStaticLocalePaths,
   matchBrowserLanguage,
-  localeRedirectMap,
+  browserLocaleMap,
+  isLocale,
   defaultLocale,
   languages,
   type Locale,
 } from './index';
 
-// In the test environment (Vitest/Node), import.meta.env.BASE_URL defaults to
-// '/', so the functions operate with an empty base prefix. The logic tested
-// here is identical to production; only the /wiRedPanda prefix is absent.
 const url = (path: string) => new URL(`https://x.com${path}`);
 
 // ---------------------------------------------------------------------------
@@ -269,14 +265,13 @@ describe('getStaticLocalePaths', () => {
 
 // ---------------------------------------------------------------------------
 
-describe('localeRedirectMap', () => {
-  const targets = new Set(localeRedirectMap.map(([, locale]) => locale));
-  const prefixes = localeRedirectMap.map(([prefix]) => prefix);
+describe('browserLocaleMap', () => {
+  const targets = new Set(browserLocaleMap.map(([, locale]) => locale));
+  const prefixes = browserLocaleMap.map(([prefix]) => prefix);
 
-  it('every non-default locale is reachable as a redirect target', () => {
-    const nonDefaultLocales = getAllLocales().filter((l) => l !== defaultLocale);
-    for (const locale of nonDefaultLocales) {
-      expect(targets, `locale '${locale}' has no entry in localeRedirectMap`).toContain(locale);
+  it('every locale has a browser language', () => {
+    for (const locale of getAllLocales()) {
+      expect(targets, `locale '${locale}' has no entry in browserLocaleMap`).toContain(locale);
     }
   });
 
@@ -286,13 +281,9 @@ describe('localeRedirectMap', () => {
   });
 
   it('all target locales exist in the languages map', () => {
-    for (const [, target] of localeRedirectMap) {
+    for (const [, target] of browserLocaleMap) {
       expect(getAllLocales()).toContain(target);
     }
-  });
-
-  it('the default locale is not a target', () => {
-    expect(targets).not.toContain(defaultLocale);
   });
 
   it('specific prefixes appear before their generic equivalents', () => {
@@ -341,6 +332,22 @@ describe('matchBrowserLanguage', () => {
     expect(matchBrowserLanguage('xx-YY')).toBeNull();
   });
 
+  it.each([
+    ['en-GB', 'en'],
+    ['zh-HK', 'zh-hant'],
+    ['zh-MO', 'zh-hant'],
+    ['zh-Hant-HK', 'zh-hant'],
+    ['zh-Hans-HK', 'zh'],
+    ['zh-CN', 'zh'],
+    ['nn', 'nb'],
+    ['nn-NO', 'nb'],
+    ['pt-AO', 'pt'],
+    ['fil', null],
+    ['', null],
+  ])('matches %s to %s', (language, expected) => {
+    expect(matchBrowserLanguage(language)).toBe(expected);
+  });
+
   it('is case-insensitive', () => {
     expect(matchBrowserLanguage('PT-BR')).toBe('pt-br');
   });
@@ -348,75 +355,36 @@ describe('matchBrowserLanguage', () => {
 
 // ---------------------------------------------------------------------------
 
-describe('Base.astro locale-matching parity', () => {
-  // Base.astro's redirect script must stay `is:inline` (it has to run before
-  // first paint to avoid a flash of the wrong locale), so it can't import
-  // matchBrowserLanguage directly and carries its own copy of the matching
-  // loop. This guards that copy against silently drifting from the canonical
-  // implementation above.
-  const baseAstroPath = fileURLToPath(new URL('../layouts/Base.astro', import.meta.url));
-  const baseAstroSource = readFileSync(baseAstroPath, 'utf-8');
-  const scriptMatch =
-    /Redirect users to their preferred locale on first visit -->\s*<script[^>]*>([\s\S]*?)<\/script>/.exec(
-      baseAstroSource
-    );
-  if (!scriptMatch?.[1]) {
-    throw new Error('Could not find the locale-redirect inline script in Base.astro');
-  }
-  const redirectScriptBody = scriptMatch[1];
+describe.each(['/', '/wiRedPanda/'])('addresses under BASE_URL %s', (baseUrl) => {
+  const base = baseUrl.slice(0, -1);
+  beforeEach(() => vi.stubEnv('BASE_URL', baseUrl));
+  afterEach(() => vi.unstubAllEnvs());
 
-  it('the inline redirect script is present and still matches via localeRedirectMap', () => {
-    expect(redirectScriptBody).toContain('localeRedirectMap[j][0]');
-    expect(redirectScriptBody).toContain('localeRedirectMap[j][1]');
-    expect(redirectScriptBody).toMatch(/lang === prefix/);
-    expect(redirectScriptBody).toMatch(/lang\.indexOf\(prefix \+ '-'\) === 0/);
+  it('finds the locale after the base path', () => {
+    expect(getLocaleFromUrl(url(`${base}/`))).toBe('en');
+    expect(getLocaleFromUrl(url(`${base}/about/`))).toBe('en');
+    expect(getLocaleFromUrl(url(`${base}/pt-br/about/`))).toBe('pt-br');
   });
 
-  it('produces the same redirect target as matchBrowserLanguage for representative inputs', () => {
-    const cases = ['pt-BR', 'zh-TW', 'zh-Hans-CN', 'de', 'de-DE', 'no', 'xx-YY'];
+  it('switches the locale and keeps the base path', () => {
+    expect(getLocalePath(`${base}/about/`, 'de')).toBe(`${base}/de/about/`);
+    expect(getLocalePath(`${base}/pt-br/about/`, 'de')).toBe(`${base}/de/about/`);
+    expect(getLocalePath(`${base}/pt-br/`, 'en')).toBe(`${base}/`);
+    expect(getLocalePath('/about/', 'de')).toBe(`${base}/de/about/`);
+  });
+});
 
-    for (const language of cases) {
-      let redirectedTo: string | null = null;
-      const fakeWindow = {
-        location: {
-          pathname: '/',
-          replace: (target: string) => {
-            redirectedTo = target;
-          },
-        },
-      };
-      const fakeSessionStorage = (() => {
-        const store = new Map<string, string>();
-        return {
-          getItem: (k: string) => store.get(k) ?? null,
-          setItem: (k: string, v: string) => void store.set(k, v),
-        };
-      })();
+it('only strips the base path as a whole segment', () => {
+  vi.stubEnv('BASE_URL', '/wiRedPanda/');
+  expect(getLocalePath('/wiRedPandaOther/', 'de')).toBe('/wiRedPanda/de/wiRedPandaOther/');
+  vi.unstubAllEnvs();
+});
 
-      // Executing the extracted inline-script text is the point of this test
-      // (verifying Base.astro's necessarily-duplicated matching loop behaves
-      // identically to matchBrowserLanguage) — not a dynamic/untrusted eval.
-      // eslint-disable-next-line @typescript-eslint/no-implied-eval -- see above
-      const run = new Function(
-        'window',
-        'sessionStorage',
-        'navigator',
-        'siteBase',
-        'nonDefaultLocales',
-        'localeRedirectMap',
-        redirectScriptBody
-      );
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call -- see above
-      run(fakeWindow, fakeSessionStorage, { language }, '', [], localeRedirectMap);
-
-      const expected = matchBrowserLanguage(language);
-      if (expected === null) {
-        expect(redirectedTo, `expected no redirect for '${language}'`).toBeNull();
-      } else {
-        expect(redirectedTo, `expected redirect to '${expected}' for '${language}'`).toBe(
-          '/' + expected + '/'
-        );
-      }
-    }
+describe('isLocale', () => {
+  it('accepts only the locales of this site', () => {
+    expect(isLocale('pt-br')).toBe(true);
+    expect(isLocale('en')).toBe(true);
+    for (const value of ['', 'xx', 'toString', null, undefined])
+      expect(isLocale(value)).toBe(false);
   });
 });

@@ -8,6 +8,9 @@ const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 
 const letters = 'wiRedPanda'.split('');
+
+// The order in which the flickering letters settle, one every 100ms
+const settleOrder = [3, 7, 0, 5, 9, 2, 6, 1, 8, 4];
 ---
 
 <section
@@ -37,7 +40,7 @@ const letters = 'wiRedPanda'.split('');
              explicit LTR scope here an RTL browser reverses their visual
              order (the brand name renders backwards). */}
         {letters.map((char, i) => (
-          <span class="hero-letter" data-index={i}>
+          <span class="hero-letter" style={`--settle: ${settleOrder[i]}`}>
             {char}
           </span>
         ))}
@@ -51,7 +54,7 @@ const letters = 'wiRedPanda'.split('');
 
   <a
     href="#content"
-    class="hero-after absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-gray-400 dark:text-gray-500 hover:text-brand-light-blue dark:hover:text-brand-light-blue transition-colors duration-200"
+    class="hero-after absolute bottom-[calc(2rem+var(--banner-space,0rem))] left-1/2 -translate-x-1/2 z-10 text-gray-400 dark:text-gray-500 hover:text-brand-light-blue dark:hover:text-brand-light-blue transition-colors duration-200"
     aria-label={t('hero.scrollDown')}
   >
     <svg
@@ -85,7 +88,6 @@ const letters = 'wiRedPanda'.split('');
 
   .hero-letter {
     display: inline-block;
-    transition: opacity 0.06s linear;
   }
 
   /* Scroll arrow bounce (always active) */
@@ -99,154 +101,106 @@ const letters = 'wiRedPanda'.split('');
     }
   }
 
-  /* prevent FOUC */
-  .hero-logo,
-  .hero-letter,
-  .hero-after {
-    opacity: 0;
+  /*
+   * "Power on" intro, only while the inline script below has set the `intro`
+   * class. Everything is visible without it, so nothing depends on scripts.
+   */
+  :global(.intro) .hero-logo {
+    animation: logo-fade-in 0.8s ease-out 0.1s both;
   }
 
-  .hero-after {
-    pointer-events: none;
+  :global(.intro) .hero-letter {
+    animation: letter-flicker calc(1s + var(--settle) * 0.1s) step-end 0.6s both;
   }
 
-  .hero-after.revealed {
-    animation: fade-in-up 0.5s ease-out both;
-    pointer-events: auto;
+  :global(.intro) .hero-letter:nth-child(even) {
+    animation-name: letter-flicker-alt;
   }
 
-  :global(#hero.no-animation) .hero-logo,
-  :global(#hero.no-animation) .hero-letter,
-  :global(#hero.no-animation) .hero-after {
-    opacity: 1 !important;
-    animation: none !important;
-    transform: none !important;
-    pointer-events: auto !important;
+  :global(.intro) .hero-after {
+    animation: fade-in-up 0.5s ease-out 2.5s both;
+  }
+
+  :global(.intro #site-header) {
+    animation: header-fade-in 0.4s ease 2.8s both;
+  }
+
+  /* Don't hide what the keyboard is on */
+  :global(.intro #site-header:focus-within) {
+    animation: none;
+  }
+
+  @keyframes logo-fade-in {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes header-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes letter-flicker {
+    0%,
+    14%,
+    31%,
+    50%,
+    70%,
+    88% {
+      opacity: 0;
+    }
+
+    8%,
+    25%,
+    44%,
+    63%,
+    82%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes letter-flicker-alt {
+    0%,
+    19%,
+    38%,
+    57%,
+    76%,
+    93% {
+      opacity: 0;
+    }
+
+    5%,
+    24%,
+    47%,
+    66%,
+    85%,
+    100% {
+      opacity: 1;
+    }
   }
 </style>
 
-<!-- Synchronous inline script to prevent FOUC -->
+<!-- Play the intro once per visit. Inline, so it runs before the first paint. -->
 <script is:inline>
   (function () {
-    var hero = document.getElementById('hero');
-    if (!hero) return;
-
-    var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var alreadyAnimated = !!sessionStorage.getItem('hero-animated');
-
-    if (alreadyAnimated || prefersReduced) {
-      hero.classList.add('no-animation');
-      if (prefersReduced) sessionStorage.setItem('hero-animated', '1');
-    } else {
-      var header = document.getElementById('site-header');
-      if (header) {
-        header.style.opacity = '0';
-        header.style.pointerEvents = 'none';
-      }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      if (sessionStorage.getItem('hero-animated')) return;
+      sessionStorage.setItem('hero-animated', '1');
+    } catch {
+      return; // Storage is blocked: skip the intro rather than repeat it on every visit
     }
+    document.documentElement.classList.add('intro');
   })();
-</script>
-
-<script>
-  document.addEventListener('astro:page-load', () => {
-    const hero = document.getElementById('hero');
-    const header = document.getElementById('site-header');
-    if (!hero) return;
-
-    if (
-      hero.classList.contains('no-animation') ||
-      sessionStorage.getItem('hero-animated') ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      hero.classList.add('no-animation');
-      sessionStorage.setItem('hero-animated', '1');
-      return;
-    }
-
-    if (header) {
-      header.style.opacity = '0';
-      header.style.pointerEvents = 'none';
-    }
-
-    const logo = hero.querySelector<HTMLImageElement>('.hero-logo');
-    if (logo) {
-      logo.style.animation = 'logo-fade-in 0.8s ease-out 0.1s both';
-    }
-
-    const letters = hero.querySelectorAll<HTMLSpanElement>('.hero-letter');
-    const letterCount = letters.length;
-
-    const settled = new Array(letterCount).fill(false);
-    let settledCount = 0;
-
-    const blinkStart = 600; // start after logo begins fading in
-    const blinkDuration = 1000;
-    const blinkInterval = 60; // ms between blink ticks
-
-    let blinkTimer: ReturnType<typeof setInterval>;
-    let cancelled = false;
-
-    document.addEventListener(
-      'astro:before-preparation',
-      () => {
-        cancelled = true;
-        clearInterval(blinkTimer);
-      },
-      { once: true }
-    );
-
-    setTimeout(() => {
-      blinkTimer = setInterval(() => {
-        for (let i = 0; i < letterCount; i++) {
-          if (settled[i]) continue;
-          letters[i]!.style.opacity = Math.random() > 0.5 ? '1' : '0';
-        }
-      }, blinkInterval);
-    }, blinkStart);
-
-    const settleStart = blinkStart + blinkDuration;
-    const settleGap = 100; // ms between each letter settling
-
-    const indices = Array.from({ length: letterCount }, (_, i) => i);
-    for (let i = indices.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [indices[i], indices[j]] = [indices[j]!, indices[i]!];
-    }
-
-    indices.forEach((letterIdx, order) => {
-      setTimeout(
-        () => {
-          if (cancelled) return;
-          settled[letterIdx] = true;
-          letters[letterIdx]!.style.opacity = '1';
-          settledCount++;
-
-          if (settledCount === letterCount) {
-            clearInterval(blinkTimer);
-            revealAfterElements();
-          }
-        },
-        settleStart + order * settleGap
-      );
-    });
-
-    function revealAfterElements() {
-      const afterEls = hero!.querySelectorAll('.hero-after');
-      afterEls.forEach((el, i) => {
-        setTimeout(() => {
-          el.classList.add('revealed');
-        }, i * 150);
-      });
-
-      if (header) {
-        setTimeout(() => {
-          header.style.transition = 'opacity 0.4s ease';
-          header.style.opacity = '1';
-          header.style.pointerEvents = '';
-        }, 300);
-      }
-
-      sessionStorage.setItem('hero-animated', '1');
-    }
-  });
 </script>

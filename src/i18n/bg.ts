@@ -94,4 +94,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Смяна на език',
+  'lang.viewPage': 'Вижте тази страница на български',
+  'lang.dismiss': 'Затваряне',
 } as const;

@@ -94,4 +94,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Skift sprog',
+  'lang.viewPage': 'Vis denne side på dansk',
+  'lang.dismiss': 'Luk',
 } as const;

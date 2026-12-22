@@ -93,4 +93,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Schimbă limba',
+  'lang.viewPage': 'Vezi această pagină în română',
+  'lang.dismiss': 'Închide',
 } as const;

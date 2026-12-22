@@ -92,4 +92,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'ভাষা পরিবর্তন করুন',
+  'lang.viewPage': 'এই পৃষ্ঠাটি বাংলায় দেখুন',
+  'lang.dismiss': 'বন্ধ করুন',
 } as const;

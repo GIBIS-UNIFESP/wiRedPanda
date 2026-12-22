@@ -92,4 +92,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Vaheta keelt',
+  'lang.viewPage': 'Vaata seda lehte eesti keeles',
+  'lang.dismiss': 'Sulge',
 } as const;

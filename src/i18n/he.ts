@@ -90,4 +90,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'החלף שפה',
+  'lang.viewPage': 'הצגת הדף הזה בעברית',
+  'lang.dismiss': 'סגירה',
 } as const;

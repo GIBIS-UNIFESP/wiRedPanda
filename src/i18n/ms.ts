@@ -92,4 +92,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Tukar bahasa',
+  'lang.viewPage': 'Lihat halaman ini dalam bahasa Melayu',
+  'lang.dismiss': 'Tutup',
 } as const;

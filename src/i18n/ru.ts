@@ -92,4 +92,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Сменить язык',
+  'lang.viewPage': 'Открыть эту страницу на русском',
+  'lang.dismiss': 'Закрыть',
 } as const;

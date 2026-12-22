@@ -50,6 +50,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
         <div class="flex gap-2 mt-1">
           <a
             id={chipById['windows-x64-link']!.id}
+            data-download="Windows-x64"
             class:list={['arch-chip', { 'disabled-chip': !chipById['windows-x64-link']!.href }]}
             href={chipById['windows-x64-link']!.href ?? GITHUB_RELEASES_PAGE_URL}
             target="_blank"
@@ -60,6 +61,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
           </a>
           <a
             id={chipById['windows-arm64-link']!.id}
+            data-download="Windows-arm64"
             class:list={['arch-chip', { 'disabled-chip': !chipById['windows-arm64-link']!.href }]}
             href={chipById['windows-arm64-link']!.href ?? GITHUB_RELEASES_PAGE_URL}
             target="_blank"
@@ -76,6 +78,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
         <div class="flex gap-2 mt-1">
           <a
             id={chipById['linux-x64-link']!.id}
+            data-download="Linux-x64"
             class:list={['arch-chip', { 'disabled-chip': !chipById['linux-x64-link']!.href }]}
             href={chipById['linux-x64-link']!.href ?? GITHUB_RELEASES_PAGE_URL}
             target="_blank"
@@ -86,6 +89,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
           </a>
           <a
             id={chipById['linux-arm64-link']!.id}
+            data-download="Linux-arm64"
             class:list={['arch-chip', { 'disabled-chip': !chipById['linux-arm64-link']!.href }]}
             href={chipById['linux-arm64-link']!.href ?? GITHUB_RELEASES_PAGE_URL}
             target="_blank"
@@ -102,6 +106,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
         <div class="flex gap-2 mt-1">
           <a
             id={chipById['macos-universal-link']!.id}
+            data-download="macOS"
             class:list={['arch-chip', { 'disabled-chip': !chipById['macos-universal-link']!.href }]}
             href={chipById['macos-universal-link']!.href ?? GITHUB_RELEASES_PAGE_URL}
             target="_blank"
@@ -149,60 +154,62 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
   </section>
 
   <!-- Copy toast (shown by wiredpanda:copy-success event) -->
-  <div
-    id="copy-toast"
-    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-full opacity-0 z-50 pointer-events-none px-4 py-2.5 rounded-lg bg-gray-800 dark:bg-gray-700 text-white text-sm font-medium shadow-lg transition-all duration-300 ease-out"
+  <copy-toast
+    class="fixed bottom-[calc(1.5rem+var(--banner-space,0rem))] left-1/2 -translate-x-1/2 translate-y-full opacity-0 z-50 pointer-events-none px-4 py-2.5 rounded-lg bg-gray-800 dark:bg-gray-700 text-white text-sm font-medium shadow-lg transition-all duration-300 ease-out"
     role="status"
     aria-live="polite"
   >
     {t('download.copiedToClipboard')}
-  </div>
+  </copy-toast>
 </Base>
 
 <script>
+  import { track } from '../../lib/analytics';
   import { COPY_SUCCESS_EVENT } from '../../lib/events';
 
-  document.addEventListener('astro:page-load', () => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    document.addEventListener('astro:before-preparation', () => controller.abort(), { once: true });
+  /** Shown for two seconds when a CopyButton (DownloadPlatform.astro) signals a successful copy. */
+  class CopyToast extends HTMLElement {
+    #controller: AbortController | undefined;
+    #timer: ReturnType<typeof setTimeout> | undefined;
 
-    // Show copy-toast when DownloadPlatform signals a successful copy
-    window.addEventListener(
-      COPY_SUCCESS_EVENT,
-      () => {
-        const toast = document.getElementById('copy-toast');
-        if (!toast) return;
-        toast.classList.remove('translate-y-full', 'opacity-0');
-        toast.classList.add('translate-y-0', 'opacity-100');
-        setTimeout(() => {
-          toast.classList.remove('translate-y-0', 'opacity-100');
-          toast.classList.add('translate-y-full', 'opacity-0');
-        }, 2000);
-      },
-      { signal }
-    );
-
-    // Analytics: track download clicks. Hrefs are resolved statically at
-    // build time (see scripts/update-release-data.mjs) — this script only
-    // attaches click tracking, it doesn't fetch or set anything.
-    function trackDownload(platform: string) {
-      window.umami?.track('Download', { platform });
+    connectedCallback() {
+      this.#controller = new AbortController();
+      const { signal } = this.#controller;
+      window.addEventListener(
+        COPY_SUCCESS_EVENT,
+        () => {
+          this.#show(true);
+          clearTimeout(this.#timer);
+          this.#timer = setTimeout(() => this.#show(false), 2000);
+        },
+        { signal }
+      );
     }
 
-    const platformById: Record<string, string> = {
-      'windows-x64-link': 'Windows-x64',
-      'windows-arm64-link': 'Windows-arm64',
-      'linux-x64-link': 'Linux-x64',
-      'linux-arm64-link': 'Linux-arm64',
-      'macos-universal-link': 'macOS',
-    };
-    for (const [id, platform] of Object.entries(platformById)) {
-      document.getElementById(id)?.addEventListener('click', () => trackDownload(platform), {
-        signal,
-      });
+    disconnectedCallback() {
+      this.#controller?.abort();
+      clearTimeout(this.#timer);
     }
-  });
+
+    #show(visible: boolean) {
+      this.classList.toggle('translate-y-0', visible);
+      this.classList.toggle('opacity-100', visible);
+      this.classList.toggle('translate-y-full', !visible);
+      this.classList.toggle('opacity-0', !visible);
+    }
+  }
+
+  customElements.define('copy-toast', CopyToast);
+
+  // Record download clicks, including those that open a new tab with the middle
+  // button. This script runs once per visit, so the listeners are never doubled.
+  function trackDownload(event: MouseEvent) {
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    const link = (event.target as Element).closest<HTMLElement>('[data-download]');
+    if (link) track('Download', { platform: link.dataset['download'] });
+  }
+  document.addEventListener('click', trackDownload);
+  document.addEventListener('auxclick', trackDownload);
 </script>
 
 <style>

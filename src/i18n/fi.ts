@@ -94,4 +94,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Vaihda kieltä',
+  'lang.viewPage': 'Näytä tämä sivu suomeksi',
+  'lang.dismiss': 'Sulje',
 } as const;

@@ -1,0 +1,113 @@
+---
+import {
+  getHtmlLang,
+  getLocaleDir,
+  getLocaleFromUrl,
+  getLocalePath,
+  getOtherLocales,
+  useTranslations,
+} from '../i18n';
+
+const locale = getLocaleFromUrl(Astro.url);
+
+// The visitor's language is only known in the browser, so every other one is
+// passed along: [text, close label, lang, dir, address].
+const offers = Object.fromEntries(
+  getOtherLocales(locale).map((other) => {
+    const t = useTranslations(other);
+    return [
+      other,
+      [
+        t('lang.viewPage'),
+        t('lang.dismiss'),
+        getHtmlLang(other),
+        getLocaleDir(other),
+        getLocalePath(Astro.url.pathname, other),
+      ],
+    ];
+  })
+);
+---
+
+{/* Offers the page in the visitor's own language. Hidden until the script finds one to offer. */}
+<locale-banner
+  hidden
+  data-locale={locale}
+  data-offers={JSON.stringify(offers)}
+  class="fixed z-40 bottom-4 inset-x-4 sm:inset-x-auto sm:end-4 flex items-center justify-between rounded-lg border border-gray-200 dark:border-brand-blue/40 bg-white dark:bg-bg-darker shadow-lg shadow-black/10 dark:shadow-black/40"
+>
+  <a class="flex-1 px-4 py-3 text-sm font-medium text-gray-800 dark:text-gray-100 underline underline-offset-4 hover:no-underline"></a>
+  <button
+    type="button"
+    class="flex-shrink-0 p-3 text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors duration-200"
+  >
+    <svg
+      class="w-5 h-5"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+    </svg>
+  </button>
+</locale-banner>
+
+<style is:global>
+  /* Room for the banner, used by whatever else sits at the bottom of the window */
+  :root:has(locale-banner:not([hidden])) {
+    --banner-space: 4rem;
+  }
+</style>
+
+<script>
+  import { isLocale } from '../i18n/locales';
+  import { setUpLocaleLink } from '../lib/locale-link';
+  import { readLocaleChoice, saveLocaleChoice, suggestLocale } from '../lib/locale-suggestion';
+
+  type Offer = [text: string, close: string, lang: string, dir: string, address: string];
+
+  class LocaleBanner extends HTMLElement {
+    #controller: AbortController | undefined;
+
+    connectedCallback() {
+      const current = this.dataset['locale'];
+      const link = this.querySelector('a');
+      const button = this.querySelector('button');
+      if (!isLocale(current) || !link || !button) return;
+
+      const suggested = suggestLocale(current, readLocaleChoice(), navigator.languages);
+      if (!suggested) return;
+      const offers = JSON.parse(this.dataset['offers'] ?? '{}') as Record<string, Offer>;
+      const offer = offers[suggested];
+      if (!offer) return;
+
+      const [text, close, lang, dir, address] = offer;
+      link.textContent = text;
+      link.href = address;
+      button.ariaLabel = close;
+      this.lang = lang;
+      this.dir = dir;
+
+      this.#controller = new AbortController();
+      const { signal } = this.#controller;
+      setUpLocaleLink(link, suggested, { keepAddress: true, signal });
+      button.addEventListener(
+        'click',
+        () => {
+          saveLocaleChoice(current);
+          this.hidden = true;
+        },
+        { signal }
+      );
+      this.hidden = false;
+    }
+
+    disconnectedCallback() {
+      this.#controller?.abort();
+    }
+  }
+
+  customElements.define('locale-banner', LocaleBanner);
+</script>

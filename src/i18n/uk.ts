@@ -93,4 +93,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Змінити мову',
+  'lang.viewPage': 'Переглянути цю сторінку українською',
+  'lang.dismiss': 'Закрити',
 } as const;

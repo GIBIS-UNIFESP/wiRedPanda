@@ -87,4 +87,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': '切換語言',
+  'lang.viewPage': '以繁體中文檢視此頁面',
+  'lang.dismiss': '關閉',
 } as const;

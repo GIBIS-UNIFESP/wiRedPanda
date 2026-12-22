@@ -94,4 +94,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Mainīt valodu',
+  'lang.viewPage': 'Skatīt šo lapu latviešu valodā',
+  'lang.dismiss': 'Aizvērt',
 } as const;

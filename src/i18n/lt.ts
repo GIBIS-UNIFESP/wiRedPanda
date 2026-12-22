@@ -92,4 +92,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': 'Keisti kalbą',
+  'lang.viewPage': 'Peržiūrėti šį puslapį lietuviškai',
+  'lang.dismiss': 'Uždaryti',
 } as const;

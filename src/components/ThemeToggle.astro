@@ -17,16 +17,18 @@ const t = useTranslations(locale);
   around it, and the keyboard focus ring is drawn around their union -- see
   6adaf78b3, which fixed exactly that on the GitHub nav link.
 */}
-<button
-  type="button"
-  class="theme-switch"
-  aria-label={t('theme.toggle')}
-  role="switch"
-  aria-checked="false"
->
-  <Icon name="moon" class="theme-icon theme-icon-moon" />
-  <Icon name="sun" class="theme-icon theme-icon-sun" />
-</button>
+<theme-toggle class="block">
+  <button
+    type="button"
+    class="theme-switch"
+    aria-label={t('theme.toggle')}
+    role="switch"
+    aria-checked="false"
+  >
+    <Icon name="moon" class="theme-icon theme-icon-moon" />
+    <Icon name="sun" class="theme-icon theme-icon-sun" />
+  </button>
+</theme-toggle>
 
 <style>
   .theme-switch {
@@ -72,30 +74,33 @@ const t = useTranslations(locale);
 </style>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    document.addEventListener('astro:before-preparation', () => controller.abort(), { once: true });
+  import { writeStorage } from '../lib/storage';
 
-    const btns = document.querySelectorAll<HTMLButtonElement>('.theme-switch');
+  class ThemeToggle extends HTMLElement {
+    #button: HTMLButtonElement | null = null;
 
-    function updateAria() {
-      const isDark = document.documentElement.classList.contains('dark');
-      btns.forEach((btn) => btn.setAttribute('aria-checked', String(isDark)));
+    constructor() {
+      super();
+      // On the element itself, so it needs no cleanup
+      this.addEventListener('click', (event) => {
+        if (!this.#button?.contains(event.target as Node)) return;
+        const isDark = document.documentElement.classList.toggle('dark');
+        writeStorage('localStorage', 'theme', isDark ? 'dark' : 'light');
+        // The header has one toggle for wide screens and one for narrow ones
+        document.querySelectorAll<ThemeToggle>('theme-toggle').forEach((toggle) => toggle.update());
+      });
     }
 
-    updateAria();
+    connectedCallback() {
+      this.#button = this.querySelector('button');
+      this.update();
+    }
 
-    btns.forEach((btn) => {
-      btn.addEventListener(
-        'click',
-        () => {
-          const isDark = document.documentElement.classList.toggle('dark');
-          localStorage.setItem('theme', isDark ? 'dark' : 'light');
-          updateAria();
-        },
-        { signal }
-      );
-    });
-  });
+    update() {
+      const isDark = document.documentElement.classList.contains('dark');
+      this.#button?.setAttribute('aria-checked', String(isDark));
+    }
+  }
+
+  customElements.define('theme-toggle', ThemeToggle);
 </script>

@@ -88,4 +88,6 @@ export default {
 
   // Language switcher
   'lang.switchLanguage': '切换语言',
+  'lang.viewPage': '以简体中文查看此页面',
+  'lang.dismiss': '关闭',
 } as const;
