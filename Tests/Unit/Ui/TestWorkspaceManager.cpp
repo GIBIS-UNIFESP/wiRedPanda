@@ -487,6 +487,36 @@ void TestWorkspaceManager::testSaveFileAsCancelledIsNoOp()
     QVERIFY(f.manager.currentFile().fileName().isEmpty());
 }
 
+void TestWorkspaceManager::testConfirmSaveIsShownAsADialog()
+{
+    WorkspaceManagerFixture f;
+    f.manager.createNewTab();
+    dirtyUndoStack(f.manager.currentTab());
+
+    // Qt for WebAssembly draws a sheet in the corner of a gray screen.
+    bool isSheet = true;
+    bool isDefault = false;
+    QMessageBox::StandardButton focused = QMessageBox::NoButton;
+    TestUtils::AutoDismisser dismisser([&](QWidget *widget) {
+        auto *box = qobject_cast<QMessageBox *>(widget);
+        if (!box) {
+            return false;
+        }
+        isSheet = box->windowType() == Qt::Sheet;
+        focused = box->focusWidget() ? box->standardButton(qobject_cast<QAbstractButton *>(box->focusWidget())) : QMessageBox::NoButton;
+        isDefault = box->defaultButton() == box->button(QMessageBox::Yes);
+        box->button(QMessageBox::Cancel)->click();
+        return true;
+    });
+
+    QVERIFY(!f.manager.closeTab(0));
+    QCOMPARE(dismisser.dismissCount(), 1);
+    QVERIFY(!isSheet);
+    // Enter must not discard the circuit.
+    QVERIFY(isDefault);
+    QCOMPARE(focused, QMessageBox::Yes);
+}
+
 void TestWorkspaceManager::testReloadFileIsNoOpWithoutAnExistingFile()
 {
     WorkspaceManagerFixture f; // no tab at all

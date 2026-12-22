@@ -512,8 +512,7 @@ void MainWindow::show()
 
 void MainWindow::aboutThisVersion()
 {
-    QMessageBox msgBox;
-    msgBox.setParent(this);
+    QMessageBox msgBox(this);
     msgBox.setStandardButtons(QMessageBox::Ok);
     msgBox.setIcon(QMessageBox::Icon::Information);
     msgBox.setWindowTitle("wiRedPanda " APP_VERSION);
@@ -528,7 +527,6 @@ void MainWindow::aboutThisVersion()
            "in the same directory as the current project as ICs in the editor tab.\n"
            "You have to save new projects before accessing ICs and appearances, or running "
            "beWavedDolphin simulations.").arg(APP_VERSION));
-    msgBox.setWindowModality(Qt::WindowModal);
     msgBox.setDefaultButton(QMessageBox::Ok);
 
     msgBox.exec();

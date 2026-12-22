@@ -254,19 +254,16 @@ WorkspaceManager::SaveResult WorkspaceManager::save(const QString &fileName)
 
 int WorkspaceManager::closeTabAnyway()
 {
-    QMessageBox msgBox;
-    msgBox.setParent(m_host.widget());
+    QMessageBox msgBox(m_host.widget());
     msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
     msgBox.setText(tr("File not saved. Close tab anyway?"));
-    msgBox.setWindowModality(Qt::WindowModal);
     msgBox.setDefaultButton(QMessageBox::No);
     return msgBox.exec();
 }
 
 int WorkspaceManager::confirmSave(const bool multiple)
 {
-    QMessageBox msgBox;
-    msgBox.setParent(m_host.widget());
+    QMessageBox msgBox(m_host.widget());
 
     // When closing all tabs at once, offer "Yes to All" / "No to All" to avoid
     // repeated per-file prompts.
@@ -279,7 +276,6 @@ int WorkspaceManager::confirmSave(const bool multiple)
     const QString fileName = currentFile().fileName().isEmpty() ? tr("New Project") : currentFile().fileName();
 
     msgBox.setText(fileName + tr(" has been modified.\nDo you want to save your changes?"));
-    msgBox.setWindowModality(Qt::WindowModal);
     msgBox.setDefaultButton(QMessageBox::Yes);
     return msgBox.exec();
 }
