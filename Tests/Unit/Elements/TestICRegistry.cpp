@@ -10,7 +10,9 @@
 #include <QRectF>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QUndoStack>
 
+#include "App/Core/Common.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
@@ -278,6 +280,73 @@ void TestICRegistry::testCreateEmbeddedICRegistersBlobAndAddsElement()
     scene->undoStack()->undo();
     QVERIFY(!scene->elements().contains(ic));
     QVERIFY(!registry->hasBlob("leaf_embedded"));
+}
+
+void TestICRegistry::testCreateEmbeddedICLeavesNothingWhenItsBlobFailsToLoad_data()
+{
+    QTest::addColumn<QByteArray>("broken");
+
+    // The first fails as the blob is made self-contained, the second as the IC loads its elements
+    QTest::newRow("not a circuit") << QByteArrayLiteral("WPCF not a circuit");
+    QTest::newRow("corrupt elements") << buildBlobBytes({}, QByteArray(64, '\x7f'));
+}
+
+void TestICRegistry::testCreateEmbeddedICLeavesNothingWhenItsBlobFailsToLoad()
+{
+    // The MCP server's instantiate_ic embeds whatever file it is given: bytes that do not load throw, and must leave
+    // no blob registered, no step on the undo stack, and the stack able to take the next command as a step of its own.
+    QFETCH(QByteArray, broken);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    ICRegistry *registry = scene->icRegistry();
+    QUndoStack *undoStack = scene->undoStack();
+
+    QVERIFY_THROWS_EXCEPTION(Pandaception, registry->createEmbeddedIC("broken", broken, dir.path()));
+
+    QVERIFY(!registry->hasBlob("broken"));
+    QVERIFY(scene->elements().isEmpty());
+    QCOMPARE(undoStack->count(), 0);
+
+    const QString leafPath = dir.filePath("leaf.panda");
+    saveMinimalCircuit(leafPath);
+    QFile leafFile(leafPath);
+    QVERIFY(leafFile.open(QIODevice::ReadOnly));
+    IC *ic = registry->createEmbeddedIC("leaf", leafFile.readAll(), dir.path());
+    QVERIFY(ic);
+    QCOMPARE(undoStack->count(), 1);
+    QCOMPARE(undoStack->index(), 1);
+    undoStack->undo();
+    QVERIFY(!scene->elements().contains(ic));
+    QVERIFY(!registry->hasBlob("leaf"));
+}
+
+void TestICRegistry::testCreateEmbeddedICResolvesDependenciesWhereItsInstanceDoes()
+{
+    // The MCP server's instantiate_ic takes a file from another directory than the scene's. A file-backed IC inside it
+    // sits beside it, so the instance loads it from there; the registered blob must embed that dependency too, or a
+    // reload from the registry would look for it in the scene's directory.
+    QTemporaryDir sceneDir;
+    QVERIFY(sceneDir.isValid());
+    QTemporaryDir fileDir;
+    QVERIFY(fileDir.isValid());
+    saveMinimalCircuit(fileDir.filePath("leaf.panda"));
+    const QByteArray parentBytes = buildBlobBytes({{"fileBackedICs", QStringList{"leaf.panda"}}});
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    scene->setContextDir(sceneDir.path());
+    ICRegistry *registry = scene->icRegistry();
+
+    QVERIFY(registry->createEmbeddedIC("parent", parentBytes, fileDir.path()));
+
+    const QByteArray stored = registry->blob("parent");
+    QDataStream storedStream(stored);
+    const auto preamble = Serialization::readPreamble(storedStream);
+    const auto embedded = Serialization::deserializeBlobRegistry(preamble.metadata, preamble.version);
+    QVERIFY2(embedded.contains("leaf"), "the registered blob must embed the dependency beside the instance's file");
 }
 
 void TestICRegistry::testEmbedICsByFileRollsBackOnLoadFailure()

@@ -60,6 +60,9 @@ public:
     /// Returns blob \a data, named \a name, with every IC it depends on embedded in it, as registerBlob() stores it,
     /// without storing it; throws if \a data or a dependency does not read.
     QByteArray selfContainedBlob(const QString &name, const QByteArray &data);
+    /// As selfContainedBlob(), resolving the file-backed dependencies against \a contextDir rather than the scene's
+    /// directory: the directory an instance loads its own dependencies from.
+    QByteArray selfContainedBlob(const QString &name, const QByteArray &data, const QString &contextDir);
     /// Removes the blob named \a name from the registry.
     void removeBlob(const QString &name);
     /// Renames a blob from \a oldName to \a newName, updating the cache key.
@@ -127,10 +130,11 @@ private:
 
     /// Recursively inlines all IC dependencies of blob \a name so it has no external file references.
     /// Uses \a blobs as working storage instead of m_blobs to avoid corrupting state on failure.
+    /// File-backed dependencies are looked for in \a contextDir.
     /// \a depth counts recursion levels from the initial call (0) and throws once it would exceed
     /// kMaxBlobNestingDepth, so a long chain of distinct dependency files can't exhaust the stack.
     void makeBlobSelfContained(const QString &name, QSet<QString> &visited,
-                               QMap<QString, QByteArray> &blobs, int depth = 0);
+                               QMap<QString, QByteArray> &blobs, const QString &contextDir, int depth = 0);
 
     /// Renames a nested blob reference from \a oldName to \a newName inside \a blobData's metadata.
     static void renameBlobReference(QByteArray &blobData, const QString &oldName, const QString &newName);

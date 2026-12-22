@@ -3,6 +3,8 @@
 
 #include "App/Scene/ICRegistry.h"
 
+#include <memory>
+
 #include <QCoreApplication>
 #include <QDataStream>
 #include <QDir>
@@ -155,10 +157,15 @@ void ICRegistry::registerBlob(const QString &name, const QByteArray &data)
 
 QByteArray ICRegistry::selfContainedBlob(const QString &name, const QByteArray &data)
 {
+    return selfContainedBlob(name, data, m_scene->contextDir());
+}
+
+QByteArray ICRegistry::selfContainedBlob(const QString &name, const QByteArray &data, const QString &contextDir)
+{
     QSet<QString> visited;
     QMap<QString, QByteArray> workingBlobs;
     workingBlobs[name] = data;
-    makeBlobSelfContained(name, visited, workingBlobs);
+    makeBlobSelfContained(name, visited, workingBlobs, contextDir);
     return workingBlobs[name];
 }
 
@@ -240,16 +247,21 @@ QString ICRegistry::uniqueBlobName(const QString &baseName) const
 
 IC *ICRegistry::createEmbeddedIC(const QString &blobName, const QByteArray &fileBytes, const QString &contextDir)
 {
-    auto *ic = new IC();
+    // What can throw runs before the macro opens: the blob made self-contained, and the IC loaded from it. A throw
+    // inside the macro would leave it open, every later command a step of it. The dependencies are resolved against
+    // contextDir, where the instance loads them, and the instance and the registry then hold the same bytes.
+    const QByteArray contained = selfContainedBlob(blobName, fileBytes, contextDir);
+    auto ic = std::make_unique<IC>();
+    ic->loadFromBlob(contained, contextDir);
     ic->setBlobName(blobName);
 
     m_scene->undoStack()->beginMacro(QCoreApplication::tr("Add embedded IC"));
-    m_scene->receiveCommand(new RegisterBlobCommand(blobName, fileBytes, m_scene));
-    ic->loadFromBlob(fileBytes, contextDir);
-    m_scene->receiveCommand(new AddItemsCommand({ic}, m_scene));
+    m_scene->receiveCommand(new RegisterBlobCommand(blobName, contained, m_scene));
+    auto *added = ic.release();
+    m_scene->receiveCommand(new AddItemsCommand({added}, m_scene));
     m_scene->undoStack()->endMacro();
 
-    return ic;
+    return added;
 }
 
 int ICRegistry::embedICsByFile(const QString &fileName, const QByteArray &fileBytes,
@@ -365,7 +377,7 @@ void ICRegistry::reloadTargetsAtomically(const QList<GraphicElement *> &targets,
 }
 
 void ICRegistry::makeBlobSelfContained(const QString &name, QSet<QString> &visited,
-                                       QMap<QString, QByteArray> &blobs, int depth)
+                                       QMap<QString, QByteArray> &blobs, const QString &contextDir, int depth)
 {
     if (depth >= kMaxBlobNestingDepth) {
         throw PANDACEPTION("Embedded IC dependency chain exceeds the maximum nesting depth (%1) while resolving '%2'",
@@ -394,14 +406,13 @@ void ICRegistry::makeBlobSelfContained(const QString &name, QSet<QString> &visit
     for (auto it = embeddedICs.begin(); it != embeddedICs.end(); ++it) {
         const QString &depName = it.key();
         blobs[depName] = it.value();
-        makeBlobSelfContained(depName, visited, blobs, depth + 1);
+        makeBlobSelfContained(depName, visited, blobs, contextDir, depth + 1);
         it.value() = blobs[depName];
     }
 
     // Resolve file-backed IC dependencies from disk and embed them
     if (metadata.contains("fileBackedICs")) {
         const QStringList files = metadata.value("fileBackedICs").toStringList();
-        const QString contextDir = m_scene->contextDir();
 
         for (const QString &fileName : files) {
             const QString baseName = QFileInfo(fileName).baseName();
@@ -425,7 +436,7 @@ void ICRegistry::makeBlobSelfContained(const QString &name, QSet<QString> &visit
 
             // Recursively make the dep self-contained before embedding
             blobs[baseName] = fileBytes;
-            makeBlobSelfContained(baseName, visited, blobs, depth + 1);
+            makeBlobSelfContained(baseName, visited, blobs, contextDir, depth + 1);
             embeddedICs[baseName] = blobs[baseName];
         }
 

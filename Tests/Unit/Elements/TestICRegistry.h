@@ -24,6 +24,9 @@ private slots:
     void testCachedFileBytesReturnsEmptyForMissingFile();
     void testOnFileChangedRewatchesAndEmitsWhenNoTargets();
     void testCreateEmbeddedICRegistersBlobAndAddsElement();
+    void testCreateEmbeddedICLeavesNothingWhenItsBlobFailsToLoad_data();
+    void testCreateEmbeddedICLeavesNothingWhenItsBlobFailsToLoad();
+    void testCreateEmbeddedICResolvesDependenciesWhereItsInstanceDoes();
 
     // Regression: embedICsByFile()'s reload lambda used to call setBlobName() before
     // loadFromBlob(), so a load failure left the target half-mutated (blobName changed,
