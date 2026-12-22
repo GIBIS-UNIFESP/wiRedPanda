@@ -2029,6 +2029,87 @@ void TestScene::testPasteClipboardLegacyItemFormat()
     QCOMPARE(destWorkspace.scene()->elements().first()->elementType(), ElementType::And);
 }
 
+namespace TestScenePasteHelpers {
+
+// Puts on the clipboard a versioned blob registry holding `blob` as "pasted_blob", and `items` as the item data
+void setClipboardWithBlob(const QByteArray &blob, const QByteArray &items)
+{
+    const QMap<QString, QByteArray> blobs{{"pasted_blob", blob}};
+    QByteArray regBytes;
+    QDataStream regStream(&regBytes, QIODevice::WriteOnly);
+    regStream.setVersion(QDataStream::Qt_5_12);
+    regStream << blobs;
+
+    auto *mimeData = new QMimeData;
+    mimeData->setData(MimeType::BlobRegistryV2, regBytes);
+    mimeData->setData(MimeType::Clipboard, items);
+    QApplication::clipboard()->setMimeData(mimeData);
+}
+
+// Pastes into a scene with one selected gate, which must throw, and checks the paste left the scene as it was: the
+// same elements and selection, no blob, and an undo stack that records the next edit as a step of its own instead of
+// into a macro the paste left open
+void checkFailedPasteChangesNothing()
+{
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    auto *gate = ElementFactory::buildElement(ElementType::And);
+    scene->addItem(gate);
+    gate->setSelected(true);
+
+    QVERIFY_THROWS_EXCEPTION(Pandaception, scene->clipboardManager()->paste());
+    QCOMPARE(scene->elements(), QVector<GraphicElement *>{gate});
+    QCOMPARE(scene->selectedElements(), QList<GraphicElement *>{gate});
+    QVERIFY(!scene->icRegistry()->hasBlob("pasted_blob"));
+    QCOMPARE(scene->undoStack()->count(), 0);
+
+    scene->receiveCommand(new AddItemsCommand({ElementFactory::buildElement(ElementType::Or)}, scene));
+    QCOMPARE(scene->undoStack()->count(), 1);
+    scene->undoStack()->undo();
+    QCOMPARE(scene->elements().size(), 1);
+}
+
+} // namespace TestScenePasteHelpers
+
+void TestScene::testPasteOfUnreadableItemsChangesNothing()
+{
+    // The blob reads, but the items do not
+    WorkSpace subWorkspace;
+    subWorkspace.scene()->addItem(ElementFactory::buildElement(ElementType::And));
+    QByteArray blob;
+    {
+        QDataStream subStream(&blob, QIODevice::WriteOnly);
+        Serialization::writePandaHeader(subStream);
+        subWorkspace.save(subStream);
+    }
+
+    // A header, the selection's centre, then an element's type tag with nothing after it
+    QByteArray items;
+    {
+        QDataStream itemStream(&items, QIODevice::WriteOnly);
+        Serialization::writePandaHeader(itemStream);
+        itemStream << QPointF() << static_cast<int>(GraphicElement::Type);
+    }
+
+    TestScenePasteHelpers::setClipboardWithBlob(blob, items);
+    TestScenePasteHelpers::checkFailedPasteChangesNothing();
+}
+
+void TestScene::testPasteOfUnreadableBlobChangesNothing()
+{
+    // The items read, but the blob does not
+    WorkSpace sourceWorkspace;
+    auto *andGate = ElementFactory::buildElement(ElementType::And);
+    sourceWorkspace.scene()->addItem(andGate);
+    andGate->setSelected(true);
+    sourceWorkspace.scene()->clipboardManager()->copy();
+    const QByteArray items = QApplication::clipboard()->mimeData()->data(MimeType::Clipboard);
+    QVERIFY(!items.isEmpty());
+
+    TestScenePasteHelpers::setClipboardWithBlob("not a circuit", items);
+    TestScenePasteHelpers::checkFailedPasteChangesNothing();
+}
+
 void TestScene::testNoItemMakesEveryMoveWalkTheScene()
 {
     // Each time an item with children moves, Qt calls isAncestorOf() on every item in the scene that has
