@@ -951,8 +951,14 @@ void ElementEditor::audioBox()
     if (m_elements.isEmpty()) {
         return;
     }
-    auto *audiobox = qobject_cast<AudioBox *>(m_elements[0]);
-    if (!audiobox) {
+    // The file goes to every selected AudioBox, as the other fields write every selected element
+    QList<GraphicElement *> audioBoxes;
+    for (auto *elm : std::as_const(m_elements)) {
+        if (qobject_cast<AudioBox *>(elm)) {
+            audioBoxes.append(elm);
+        }
+    }
+    if (audioBoxes.isEmpty()) {
         return;
     }
 
@@ -963,7 +969,17 @@ void ElementEditor::audioBox()
         return;
     }
 
-    audiobox->setAudio(filePath);
+    // Snapshot and apply via undo command, as the appearance does: one step restores every box
+    QByteArray oldData;
+    QDataStream stream(&oldData, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    for (auto *elm : std::as_const(audioBoxes)) {
+        elm->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+        static_cast<AudioBox *>(elm)->setAudio(filePath);
+    }
+    if (m_scene) {
+        m_scene->receiveCommand(new UpdateCommand(audioBoxes, oldData, m_scene));
+    }
     m_ui->lineCurrentAudioBox->setText(QFileInfo(filePath).fileName());
 }
 
