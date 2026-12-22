@@ -35,3 +35,7 @@ playwright-report/
 # tool caches
 .mypy_cache/
 .ruff_cache/
+
+# mutation tests
+.stryker-tmp/
+reports/

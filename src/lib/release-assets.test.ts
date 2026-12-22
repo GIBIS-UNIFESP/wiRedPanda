@@ -99,6 +99,20 @@ describe('parseReleaseAssets', () => {
     });
   });
 
+  it('does not depend on the order of the files', () => {
+    const shuffled = [...TYPICAL_ASSETS].reverse();
+    expect(parseReleaseAssets(shuffled)).toEqual(parseReleaseAssets(TYPICAL_ASSETS));
+  });
+
+  it('ignores files that do not name a known system', () => {
+    const result = parseReleaseAssets([
+      asset('wiRedPanda-4.5.0-x86_64.zip'),
+      asset('wiRedPanda-4.5.0-x86_64.AppImage'),
+    ]);
+    expect(result.windowsX64).toBeUndefined();
+    expect(result.linuxX64).toBeUndefined();
+  });
+
   describe('empty / missing assets', () => {
     it('returns all undefined for empty asset list', () => {
       const r = parseReleaseAssets([]);

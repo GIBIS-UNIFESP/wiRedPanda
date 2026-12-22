@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { preferredLocale, suggestLocale } from './locale-suggestion';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  preferredLocale,
+  readLocaleChoice,
+  saveLocaleChoice,
+  suggestLocale,
+} from './locale-suggestion';
 
 describe('preferredLocale', () => {
   it('prefers the saved choice', () => {
@@ -40,5 +45,24 @@ describe('suggestLocale', () => {
   it('offers nothing after the visitor made a choice', () => {
     expect(suggestLocale('en', 'en', ['pt-BR'])).toBeNull();
     expect(suggestLocale('pt-br', 'de', ['en'])).toBeNull();
+  });
+});
+
+describe('the saved choice', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('is kept in localStorage under "locale", as in earlier visits', () => {
+    const stored = new Map<string, string>();
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (key: string) => stored.get(key) ?? null,
+        setItem: (key: string, value: string) => stored.set(key, value),
+      },
+    });
+    saveLocaleChoice('de');
+    expect([...stored]).toEqual([['locale', 'de']]);
+    expect(readLocaleChoice()).toBe('de');
   });
 });

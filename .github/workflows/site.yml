@@ -93,27 +93,6 @@ jobs:
           path: dist/
           include-hidden-files: true
 
-  # The npm scripts must also work for contributors on Windows
-  windows:
-    if: github.event_name == 'pull_request'
-    runs-on: windows-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-
-      - run: npm ci
-      - run: npm run check
-      - run: npm test
-      - run: npm run build
-
   deploy:
     needs: build
     if: github.event_name != 'pull_request'

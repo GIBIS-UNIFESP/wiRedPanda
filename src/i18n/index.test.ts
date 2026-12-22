@@ -1,3 +1,4 @@
+import { icons } from '@iconify-json/circle-flags';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import {
   getLocaleFromUrl,
@@ -13,6 +14,7 @@ import {
   isLocale,
   defaultLocale,
   languages,
+  localeFlags,
   type Locale,
 } from './index';
 
@@ -99,6 +101,14 @@ describe('getLocalePath', () => {
 
   it('keeps a trailing slash that is already there', () => {
     expect(getLocalePath('/about/', 'de')).toBe('/de/about/');
+  });
+
+  it('switches from an address without a trailing slash', () => {
+    expect(getLocalePath('/pt-br', 'es')).toBe('/es/');
+  });
+
+  it('keeps /en/, which is not a prefix of this site', () => {
+    expect(getLocalePath('/en/about/', 'de')).toBe('/de/en/about/');
   });
 
   it('normalises path without leading slash', () => {
@@ -375,6 +385,7 @@ describe.each(['/', '/wiRedPanda/'])('addresses under BASE_URL %s', (baseUrl) =>
     expect(getLocalePath(`${base}/pt-br/about/`, 'de')).toBe(`${base}/de/about/`);
     expect(getLocalePath(`${base}/pt-br/`, 'en')).toBe(`${base}/`);
     expect(getLocalePath('/about/', 'de')).toBe(`${base}/de/about/`);
+    expect(getLocalePath(base, 'de')).toBe(`${base}/de/`);
   });
 });
 
@@ -382,6 +393,14 @@ it('only strips the base path as a whole segment', () => {
   vi.stubEnv('BASE_URL', '/wiRedPanda/');
   expect(getLocalePath('/wiRedPandaOther/', 'de')).toBe('/wiRedPanda/de/wiRedPandaOther/');
   vi.unstubAllEnvs();
+});
+
+it('every locale has a flag that exists', () => {
+  for (const locale of getAllLocales()) {
+    const [collection, name] = localeFlags[locale].split(':');
+    expect(collection, locale).toBe('circle-flags');
+    expect(icons.icons, locale).toHaveProperty(String(name));
+  }
 });
 
 describe('isLocale', () => {
