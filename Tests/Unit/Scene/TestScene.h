@@ -82,6 +82,11 @@ private slots:
     void testInlineLabelEditorStartWithNullElementIsNoOp();
     void testInlineLabelEditorStartWhileEditingCommitsPrevious();
     void testInlineLabelEditorEmptyLabelUsesElementBoundingRectFallback();
+    void testInlineLabelEditorRefusesADuplicateTxLabel();
+
+    // The rule against two Tx nodes on one channel, which the editors of a label or a mode ask
+    void testDuplicateTxLabel_data();
+    void testDuplicateTxLabel();
 
     // ClipboardManager: no-selection no-ops, and legacy clipboard mime-type fallbacks
     void testCutWithNoSelectionClearsClipboard();

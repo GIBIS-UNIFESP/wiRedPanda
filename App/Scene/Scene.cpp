@@ -15,6 +15,7 @@
 #include <QMimeData>
 #include <QPolygon>
 #include <QScrollBar>
+#include <QSet>
 #include <QUrl>
 
 #include "App/Core/Common.h"
@@ -418,6 +419,37 @@ QHash<QString, InputPort *> Scene::wirelessTxInputPorts(const QVector<GraphicEle
     }
     return txMap;
 } // LCOV_EXCL_LINE — recurring pattern 1: compiler-generated cleanup for the returned QHash<QString, InputPort *>, never reached after the return above.
+
+QString Scene::duplicateTxLabel(const QList<WirelessEdit> &edits) const
+{
+    // How many Tx nodes hold each channel the edits give a Tx, the edited nodes as the edits leave them and every other
+    // node as it is: one scan of the scene, whatever the number of edits
+    QHash<QString, int> holders;
+    QSet<const GraphicElement *> edited;
+    for (const WirelessEdit &edit : edits) {
+        edited.insert(edit.node);
+        if ((edit.mode == WirelessMode::Tx) && !edit.label.isEmpty()) {
+            ++holders[edit.label];
+        }
+    }
+    if (holders.isEmpty()) {
+        return {};
+    }
+    for (auto *element : unsortedElements()) {
+        if ((element->wirelessMode() == WirelessMode::Tx) && !edited.contains(element)) {
+            if (const auto it = holders.find(element->label()); it != holders.end()) {
+                ++it.value();
+            }
+        }
+    }
+
+    for (const WirelessEdit &edit : edits) {
+        if ((edit.mode == WirelessMode::Tx) && !edit.label.isEmpty() && (holders.value(edit.label) > 1)) {
+            return edit.label;
+        }
+    }
+    return {};
+}
 
 const QVector<Connection *> Scene::connections() const
 {
