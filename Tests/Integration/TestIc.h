@@ -30,6 +30,9 @@ private slots:
     void testICSaveLoad();
     void testOrientedICKeepsItsPortsAcrossAReopen();
 
+    // Tooltip (1 test)
+    void testLoadedICKeepsNoToolTipAfterARetranslation();
+
     // Integration (4 tests)
     void testICInSimulation();
     void testICStatusPropagation();
