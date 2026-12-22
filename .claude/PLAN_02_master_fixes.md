@@ -737,11 +737,20 @@ number, came first, and `QString::arg(qint64, int)` took the status as a field w
 whole. Found by plan 2c's canvas-menu paste test (its EB.6, then EB.11) and moved here, since `master` has it (EB.20;
 P2.133).
 
-### 3.25 The label editor and the truth table answer the wrong press or scene
+### 3.25 The label editors and the truth table answer the wrong press, label or scene
 
 A scene the element editor had left still opened its truth table in the editor, on `master` (P2.138): the disconnect
 matched nothing, so each visit of a tab added a connection. A press inside the inline label editor, to place the cursor,
 closed it (P2.137): not on `master`, but in the old branch's §3.6, whose commit of an open label did not except it.
+
+The element editor's label field sets each prefix as it is typed, on `master` too, so a node typed towards another Tx's
+label kept the prefix once the label was refused (P2.148). The refusal gives each element back the label it had before
+the edit, with no undo step.
+
+### 3.26 A save that wrote nothing is reported as one
+
+A circuit from a newer version is never saved, but `save_circuit` answered an MCP client with success. The window's
+`save()` returns whether the circuit was saved, and the server answers a file error when it was not (P2.149).
 
 ## 4. In code plan 5 rewrites
 
@@ -802,7 +811,8 @@ keeps each rule:
 - Embedding a file of format 4.6 wrote a header under which its wires do not read. A circuit older than 4.7 keeps a 4.6
   header; the format does not change (P2.145).
 - The undo of a delete threw when an audio box's sound or an IC's file was gone. A snapshot's restore goes on: the box
-  keeps its path and plays the default, and the IC loads the bytes the registry kept (P2.146).
+  keeps its path and plays the default, and the IC loads the bytes the registry kept, of its own file and of every file
+  nested in it (P2.146).
 
 ## 5. In code plan 7 rewrites
 
@@ -1064,7 +1074,8 @@ read leaves nothing behind. Found by plan 2c reading its palette path (EB.12) an
 A rotation's undo turned the element back by the command's angle, which leaves -90 for 270 once the turn passed 360
 degrees; the command now keeps each element's angle (P2.139, on `master`). A view that follows a point as the scene is
 resized or zoomed, by the old branch's §7.10 and §7.11, converted the drift to an int, so a point past int's range
-scrolled it the other way; the drift is bounded in floating point (P2.140). Plans 10 to 12 keep both.
+scrolled it the other way; the drift is bounded in floating point (P2.140). A pan had the same defect on `master`, and
+takes the same bounded step (P2.148). Plans 10 to 12 keep all three.
 
 ## 8. Not plan 2's
 
@@ -1201,6 +1212,7 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.139, P2.140 | A rotation's undo, and a view past int's range (§7.14) | the helpers only | none |
 | P2.141 to P2.146 | An IC keeps the circuit it names (§4.6) | the helpers only | none |
 | P2.147 | `TestGraphicsView` offscreen in CTest (§7.1) | the helpers only | none |
+| P2.148, P2.149 | A refused label's prefix (§3.25), a pan past int's range (§7.14), a save that wrote nothing (§3.26) | the helpers only | none |
 
 "None expected" means the branch saw no golden change, or the fix touches nothing a golden prints; the fix's commit
 says what changed.

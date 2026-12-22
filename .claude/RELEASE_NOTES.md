@@ -44,7 +44,8 @@ tests, the build) are under "For contributors" at the end.
   later edit into it.
 - **The audio box's file, chosen in the editor, is undoable** (P2.11); a lowercase trigger key is one step (P2.12).
 - **The lock box leaves its mixed state once it shows a mixed selection** (P2.110).
-- **Undoing a delete works when a sound or an IC's file is gone** (P2.146).
+- **Undoing a delete works when a sound or an IC's file is gone** (P2.146), a file the IC uses included.
+- **A wireless label refused as another's leaves the old label** (P2.148), not the part typed before it.
 - **Undoing a rotation gives back the exact angle** (P2.139), past a full turn too.
 - **A truth table changed in another tab no longer opens the current tab's** (P2.138).
 - **Undo and redo refill the editor's fields** (P2.111), so they show what the undo restored.
@@ -145,6 +146,8 @@ tests, the build) are under "For contributors" at the end.
 - **`set_element_properties` changes nothing unless every value passes** (P2.19), and is one undo step when it does.
 - **The Python client accepts what the server accepts** (P2.4, P2.45): negative clock delays, the seven commands it
   had no model for, and every field and bound of the schema.
+- **`save_circuit` reports a save that wrote nothing** (P2.149): a circuit from a newer version of the program is never
+  saved, but it answered with success.
 - **An image export of an empty circuit reports it** (P2.33) instead of writing a file.
 - **A client that closes the connection closes the application** (P2.7) instead of leaving it on an "Are you sure?"
   question no one can answer.

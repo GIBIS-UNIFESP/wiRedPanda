@@ -17,14 +17,15 @@ and its notes name the CI runs.
 redundant call removed here (2026-10-25). P2.50 is settled (brought in, 2026-10-24). P2.D4 and P2.59 are
 settled (2026-10-28).
 
-**Recreated.** The migration recreated the branch by intent on 2026-12-21 and 22 (the rules' §6): 133 commits, tip
-`cd100079ef` since its rebase on `master` at `4d994d1211` (`LEDGER_migration.md`), not pushed. The hashes in the rows of
-P2.1 to P2.134 are the old branch's, kept at the tag `archive/2026-12-21/02-master-fixes`; `LEDGER_migration.md` names
-what differs. The rows from P2.135 on, P2.92a, and the notes dated 2026-12-22 name the new branch's.
+**Recreated.** The migration recreated the branch by intent on 2026-12-21 and 22 (the rules' §6): 133 commits, 138 with
+P2.148, P2.149 and the rest of P2.146, tip `dce461f1d0` since its rebase on `master` at `4d994d1211`
+(`LEDGER_migration.md`), not pushed. The hashes in the rows of P2.1 to P2.134 are the old branch's, kept at the tag
+`archive/2026-12-21/02-master-fixes`; `LEDGER_migration.md` names what differs. The rows from P2.135 on, P2.92a, and the
+notes dated 2026-12-22 name the new branch's.
 
 **Not landed.** Plan 2 lands when every row is closed on a CI run of the recreated branch. The code and test of every
-row but P2.148 and P2.149 (`todo`) are on it, built and tested here; `doing` are P2.92a, P2.110 to P2.132, P2.135 and
-P2.137 to P2.147, each open until that run alone.
+row are on it, built and tested here; `doing` are P2.92a, P2.110 to P2.132, P2.135 and P2.137 to P2.149, each open until
+that run alone.
 
 Each row's notes say how its test is shown to fail; "as on the branch" marks a break `gpu-canvas` ran and saw fail.
 
@@ -180,10 +181,10 @@ Each row's notes say how its test is shown to fail; "as on the branch" marks a b
 | P2.143 | Embedding a file tells circuits apart by base name, so the blob may hold the wrong circuit or lack one (§4.6) | doing | `4bc97c33f1` | Found 2026-12-22. `makeBlobSelfContained()` walks the files by path. Four tests, two files that use each other included. Open until a CI run |
 | P2.144 | Renaming an embedded IC renames it inside other blobs too, whose elements keep the old name: the project no longer opens (§4.6) | doing | `192e4f8963` | Found 2026-12-22. `renameBlobReference()` removed: a blob holds its own copy. `testRenamingAnICLeavesAnotherThatEmbedsOneOfItsNameWorking`. A project already saved so opens again once the IC's file is beside it. Open until a CI run |
 | P2.145 | Embedding a file of format 4.6 writes a header under which its wires do not read (§4.6) | doing | `578d432090` | Found 2026-12-22. `Serialization::withMetadata()` keeps the header a circuit older than 4.7 needs. `testEmbeddingAnOlderFileKeepsItsCircuit`, formats 4.6 to 100. Open until a CI run |
-| P2.146 | The undo of a delete throws when an audio box's sound or an IC's file is gone (§4.6) | doing | `06b0e44f48` | Found 2026-12-22. The box keeps the path and plays the default; the IC loads from the bytes the registry kept. Three tests in `TestCommands`. Still throws: an IC whose nested file is gone too. Plan 5's snapshots replace the IC half. Open until a CI run |
+| P2.146 | The undo of a delete throws when an audio box's sound or an IC's file is gone (§4.6) | doing | `06b0e44f48`, `da1538f6ba` | Found 2026-12-22. The box keeps the path and plays the default; the IC loads from the bytes the registry kept. Three tests in `TestCommands`. The second commit covers a file nested in the IC, at any depth, and a sound or a picture in it: `testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC`. Plan 5's snapshots replace the IC half. Open until a CI run |
 | P2.147 | `TestGraphicsView` on the offscreen platform in CTest (§7.1) | doing | `e74842b7f8` | Found 2026-12-22. In the old branch's f978415470, left out of the recreated `cf2563c26a` and found by the comparison. A hosted runner moves the real cursor. Open until a CI run |
-| P2.148 | Small defects found recreating the branch and left as they are | todo | | Found 2026-12-22. All are this plan's, the user's decision of 2026-12-22, and wait for the user's word to start. `zoomToFit()` and the view's pan convert to int near the end of int's range. A label refused as another Tx's leaves the part typed before it was refused. The undo of a delete still throws for an IC whose nested file is gone (P2.146). An angle of 360 or more read from a file comes back wrapped from a rotation's undo (P2.139) |
-| P2.149 | An MCP `save_circuit` of a circuit from a newer version writes nothing and reports success | todo | | Found 2026-12-22 by reading `master` at `4d994d1211`, not run. `WorkspaceManager::save()` returns `SaveResult::Refused`, which `MainWindow::save()` drops, so `FileHandler`'s handler answers with success |
+| P2.148 | Small defects found recreating the branch: a refused Tx label leaves what was typed before it (§3.25), a pan past int's range jumps (§7.14), a path unquoted in the fuzz corpus script | doing | `6964ebe7de`, `8832f2b1c1`, `dce461f1d0` | Found 2026-12-22, this plan's by the user's decision of that day. `testARefusedTxLabelTakesBackWhatWasTypedBeforeIt` and `testPanAtTheEndsOfTheScrollRangeStaysThere` failed before. `zoomToFit()` also bounds its level before converting it: undefined before, with no wrong result on x86-64, so its test passed before too. Not a defect after all: an angle of 360 or more in a file. The load wraps it, and a rotation's undo gives back the angle loaded (probed with 450, 360, -450 and 810). Open until a CI run |
+| P2.149 | An MCP `save_circuit` of a circuit from a newer version writes nothing and reports success (§3.26) | doing | `cac267093e` | Found 2026-12-22, on `master` at `4d994d1211`. `testHandleSaveCircuitReportsARefusedSave` failed before. Open until a CI run |
 | P2.D4 | The reworded P2.D4 confirmed by the user | done | | Ruled 2026-10-28 by the user: a refusal is said where the label is set, as reworded with P2.18; duplicates from a file or a paste are reported where they arrive, naming each channel, as P2.D4 first said (P2.88) |
 
 ## The audit of plan 2 (2026-10-27)
@@ -616,3 +617,6 @@ application code, and every later commit changes only `Tests/Fuzz/` and `.claude
   8: two defects of the SystemVerilog export (P8.2, P8.4).
 - 2026-12-22: the branch rebased on `master` at `4d994d1211` and not built or tested again (`LEDGER_migration.md`). The
   rows' hashes are the new ones, the log's the old. P2.149 added, `todo`; P2.148 is this plan's.
+- 2026-12-22: P2.148, P2.149 and the rest of P2.146 `doing`, their code in, five commits, tip `dce461f1d0`. One build
+  and one run of the suite (228 of 228) and of the MCP client (111 of 111) for the five together: they share no file.
+  The branch rebased on `master` passed the suite before them.

@@ -12,7 +12,7 @@ Status: `todo`, `doing`, `done`, `blocked`, `dropped`.
 | MG.0 | The old tips tagged; the local suite's baseline on `master` known, so a commit's failure is its own | done | `master`'s code (`83a5d1cec5`), relwithdebinfo, GCC 15, Qt 6.9.3: 216 of 216 pass, no warning. The `TestLanguageManager` failure of earlier logs is not `master`'s |
 | MG.1 | Every document of `.claude/` on `00-plans`, recreated from `master` | done | `EXCEPTION_INVENTORY.md` stays with the code from plan 2c on (the rules' §1) |
 | MG.2 | `01-characterization`, with P1.50b, P1.51 and P1.53 | done | 23 commits, tip `3bc7decddb`; suite 228 of 228. Differences below |
-| MG.2a | `02-master-fixes`, with P2.92a | done | 133 commits, tip `cd100079ef`; suite 228 of 228, MCP client 111 of 111. Not pushed, so no CI run. Differences below |
+| MG.2a | `02-master-fixes`, with P2.92a | done | 133 commits, then five more (P2.146, P2.148, P2.149), tip `dce461f1d0`; suite 228 of 228, MCP client 111 of 111. Not pushed, so no CI run. Differences below |
 | MG.2b | `02a-qt-floor`, with QF.13 | todo | 4 commits change code |
 | MG.2c | `02b-qt-ceiling`, with QC.14; pushed once, QC.2g and QC.2h dispatched on that tip | todo | 3 commits change code |
 | MG.2d | `02c-exception-boundaries` | todo | 33 commits change code |
