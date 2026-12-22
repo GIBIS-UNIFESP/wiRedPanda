@@ -49,9 +49,7 @@ const formerDevs = [
       />
     </div>
 
-    <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-12">
-      {t('about.contribute')}
-    </p>
+    <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-12">{t('about.contribute')}</p>
 
     <h2 class="text-3xl font-bold text-gray-900 dark:text-white text-center mb-6">
       {t('about.team')}
@@ -67,10 +65,10 @@ const formerDevs = [
     <h2 class="text-2xl font-bold text-gray-900 dark:text-white text-center mb-6">
       {t('about.formerDevs')}
     </h2>
-    <ul
-      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-center text-gray-600 dark:text-gray-300"
-    >
-      {formerDevs.map((dev) => <li class="p-2">{dev}</li>)}
+    <ul class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-center text-gray-600 dark:text-gray-300">
+      {formerDevs.map((dev) => (
+        <li class="p-2">{dev}</li>
+      ))}
     </ul>
   </section>
 </Base>

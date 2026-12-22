@@ -6,8 +6,7 @@ const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 ---
 
-{
-  /*
+{/*
   Both icons are always rendered and CSS picks one off the `dark` class that
   Base.astro's inline script sets before first paint, so the correct icon is
   right on the very first frame. Choosing it in the script below instead would
@@ -17,19 +16,17 @@ const t = useTranslations(locale);
   <Icon> gets fragmented into several line boxes by the whitespace text nodes
   around it, and the keyboard focus ring is drawn around their union -- see
   6adaf78b3, which fixed exactly that on the GitHub nav link.
-*/
-}
+*/}
 <button
   type="button"
   class="theme-switch"
   aria-label={t('theme.toggle')}
   role="switch"
   aria-checked="false"
-  ><Icon name="moon" class="theme-icon theme-icon-moon" /><Icon
-    name="sun"
-    class="theme-icon theme-icon-sun"
-  /></button
 >
+  <Icon name="moon" class="theme-icon theme-icon-moon" />
+  <Icon name="sun" class="theme-icon theme-icon-sun" />
+</button>
 
 <style>
   .theme-switch {

@@ -32,25 +32,19 @@ const letters = 'wiRedPanda'.split('');
         aria-label="wiRedPanda"
         dir="ltr"
       >
-        {
-          /* dir="ltr" is required: in an RTL page each per-letter inline-block
+        {/* dir="ltr" is required: in an RTL page each per-letter inline-block
              span below is laid out as its own atomic bidi box, so without an
              explicit LTR scope here an RTL browser reverses their visual
-             order (the brand name renders backwards). */
-        }
-        {
-          letters.map((char, i) => (
-            <span class="hero-letter" data-index={i}>
-              {char}
-            </span>
-          ))
-        }
+             order (the brand name renders backwards). */}
+        {letters.map((char, i) => (
+          <span class="hero-letter" data-index={i}>
+            {char}
+          </span>
+        ))}
       </h1>
     </div>
 
-    <p
-      class="hero-after text-gray-500 dark:text-gray-400 text-lg md:text-xl text-center max-w-xl leading-relaxed"
-    >
+    <p class="hero-after text-gray-500 dark:text-gray-400 text-lg md:text-xl text-center max-w-xl leading-relaxed">
       {t('hero.tagline')}
     </p>
   </div>

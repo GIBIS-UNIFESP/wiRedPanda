@@ -43,9 +43,7 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
       {t('download.versionText').replace('{version}', releaseData.version)}
     </p>
 
-    <div
-      class="rounded-xl border border-brand-blue/20 dark:border-brand-blue/40 bg-bg-card-light dark:bg-bg-card backdrop-blur-sm p-8 mb-10 flex flex-col sm:flex-row items-center justify-around gap-8"
-    >
+    <div class="rounded-xl border border-brand-blue/20 dark:border-brand-blue/40 bg-bg-card-light dark:bg-bg-card backdrop-blur-sm p-8 mb-10 flex flex-col sm:flex-row items-center justify-around gap-8">
       <div class="flex flex-col items-center gap-2">
         <Icon name="platforms/windows" class="platform-icon" />
         <span class="text-gray-600 dark:text-gray-300">{t('download.windows')}</span>
@@ -57,8 +55,9 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={chipById['windows-x64-link']!.href ? undefined : 'true'}
-            >{chipById['windows-x64-link']!.label}</a
           >
+            {chipById['windows-x64-link']!.label}
+          </a>
           <a
             id={chipById['windows-arm64-link']!.id}
             class:list={['arch-chip', { 'disabled-chip': !chipById['windows-arm64-link']!.href }]}
@@ -66,8 +65,9 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={chipById['windows-arm64-link']!.href ? undefined : 'true'}
-            >{chipById['windows-arm64-link']!.label}</a
           >
+            {chipById['windows-arm64-link']!.label}
+          </a>
         </div>
       </div>
       <div class="flex flex-col items-center gap-2">
@@ -81,8 +81,9 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={chipById['linux-x64-link']!.href ? undefined : 'true'}
-            >{chipById['linux-x64-link']!.label}</a
           >
+            {chipById['linux-x64-link']!.label}
+          </a>
           <a
             id={chipById['linux-arm64-link']!.id}
             class:list={['arch-chip', { 'disabled-chip': !chipById['linux-arm64-link']!.href }]}
@@ -90,8 +91,9 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={chipById['linux-arm64-link']!.href ? undefined : 'true'}
-            >{chipById['linux-arm64-link']!.label}</a
           >
+            {chipById['linux-arm64-link']!.label}
+          </a>
         </div>
       </div>
       <div class="flex flex-col items-center gap-2">
@@ -105,8 +107,9 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
             target="_blank"
             rel="noopener noreferrer"
             aria-disabled={chipById['macos-universal-link']!.href ? undefined : 'true'}
-            >{chipById['macos-universal-link']!.label}</a
           >
+            {chipById['macos-universal-link']!.label}
+          </a>
         </div>
       </div>
     </div>
@@ -114,13 +117,9 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
     <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
       {t('download.otherOptions')}
     </h2>
-    <p class="text-gray-600 dark:text-gray-300 mb-6">
-      {t('download.packageManagers')}
-    </p>
+    <p class="text-gray-600 dark:text-gray-300 mb-6">{t('download.packageManagers')}</p>
 
-    <div
-      class="max-w-lg mx-auto rounded-xl border border-brand-blue/20 dark:border-brand-blue/40 bg-bg-card-light dark:bg-bg-card backdrop-blur-sm px-5 py-4 mb-8 space-y-1 divide-y divide-gray-200/60 dark:divide-brand-blue/15"
-    >
+    <div class="max-w-lg mx-auto rounded-xl border border-brand-blue/20 dark:border-brand-blue/40 bg-bg-card-light dark:bg-bg-card backdrop-blur-sm px-5 py-4 mb-8 space-y-1 divide-y divide-gray-200/60 dark:divide-brand-blue/15">
       <DownloadPlatform
         platform="arch"
         platformName={t('download.platformArch')}
@@ -144,7 +143,8 @@ const chipById = Object.fromEntries(chips.map((c) => [c.id, c]));
         class="text-brand-light-blue underline"
       >
         {t('download.officialGithub')}
-      </a>.
+      </a>
+      {'.'}
     </p>
   </section>
 
