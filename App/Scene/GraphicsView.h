@@ -95,11 +95,19 @@ protected:
     int m_zoomLevel = 0;        ///< Current zoom step (0 = 1:1, positive = zoomed in).
 
 private:
+    // --- Zoom ---
+
     /// Fits \a target in the view, with a zoom level of at most \a maxLevel.
     void fitTarget(QRectF target, int maxLevel);
 
     /// Returns the area that the whole circuit covers.
     QRectF circuitRect() const;
+
+    /// The viewport point a zoom keeps still: the cursor while it is over the view, else the viewport's centre.
+    QPoint zoomPivot() const;
+
+    /// Zooms to \a level's scale, keeping the scene point under the viewport point \a pivot under it.
+    void zoomToLevel(int level, QPoint pivot);
 
     // --- Members ---
 

@@ -6,8 +6,11 @@
 #include <utility>
 
 #include <QApplication>
+#include <QCursor>
 #include <QGraphicsScene>
 #include <QKeyEvent>
+#include <QLineF>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QResizeEvent>
 #include <QScrollBar>
@@ -73,14 +76,26 @@ QString viewLine(const GraphicsView *view, const QString &label)
              QString::number(view->canZoomIn()), QString::number(view->canZoomOut()));
 }
 
-/// A wheel notch over the viewport at \a cursor, \a delta 120 to zoom in or -120 to zoom out, and its row: the view
-/// after it, and the scene point under the cursor before and after.
-QStringList wheelRows(GraphicsView *view, const QString &label, const QPoint cursor, const int delta)
+/// Sends \a view a wheel notch over the viewport at \a cursor, \a delta 120 to zoom in or -120 to zoom out.
+void sendWheel(GraphicsView *view, const QPoint cursor, const int delta)
 {
-    const QPointF before = view->mapToScene(cursor);
     QWheelEvent wheel(QPointF(cursor), view->viewport()->mapToGlobal(cursor), QPoint(0, 0), QPoint(0, delta), Qt::NoButton,
                       Qt::NoModifier, Qt::NoScrollPhase, false);
     QApplication::sendEvent(view->viewport(), &wheel);
+}
+
+/// How far, in pixels, \a view shows the scene point \a pinned from the viewport point \a cursor. The scroll bars move
+/// in whole pixels, so a point kept under the cursor is off by up to a pixel in each direction.
+qreal pixelsOff(const GraphicsView *view, const QPointF pinned, const QPoint cursor)
+{
+    return QLineF(view->viewportTransform().map(pinned), QPointF(cursor)).length();
+}
+
+/// A wheel notch at \a cursor and its row: the view after it, and the scene point under the cursor before and after.
+QStringList wheelRows(GraphicsView *view, const QString &label, const QPoint cursor, const int delta)
+{
+    const QPointF before = view->mapToScene(cursor);
+    sendWheel(view, cursor, delta);
     return {viewLine(view, label + " at " + QString::number(cursor.x()) + ',' + QString::number(cursor.y())),
             "  cursor scene before " + TestUtils::snapshotPoint(before) + " after "
                 + TestUtils::snapshotPoint(view->mapToScene(cursor))};
@@ -128,8 +143,7 @@ void TestGraphicsView::testViewBehavioursMatchGolden()
         lines << viewLine(view, "ensureVisible " + TestUtils::snapshotPoint(target.topLeft()));
     }
 
-    // On master a wheel zoom does not keep the scene point under the cursor: scale() pivots on the viewport's centre,
-    // then centerOn() brings the zoomed point under the cursor to the centre. The rows pin that as it is.
+    // A wheel notch keeps the scene point under the cursor under it, as each row's before and after show.
     view->resetZoom();
     lines << viewLine(view, "reset");
     lines << wheelRows(view, "wheel in", QPoint(120, 90), 120);
@@ -372,6 +386,159 @@ void TestGraphicsView::testWheelEventZoomsOut()
     QApplication::sendEvent(view->viewport(), &wheel);
 
     QVERIFY(view->transform().m11() < scaleBefore);
+}
+
+void TestGraphicsView::testWheelKeepsCursorPoint()
+{
+    // With room to scroll, a wheel zoom in either direction leaves the scene point under the cursor under it, both
+    // with the pointer away, where a button's zoom pivots on the viewport's centre, and with it over the view, where
+    // it pivots on the pointer.
+    WorkSpace workspace;
+    GraphicsView *view = workspace.view();
+    workspace.scene()->setSceneRect(QRectF(-1e5, -1e5, 2e5, 2e5));
+    layOutView(view);
+    const QPoint cursor(120, 90);
+
+    for (const bool pointerOver : {false, true}) {
+        view->setAttribute(Qt::WA_UnderMouse, pointerOver);
+        if (pointerOver) {
+            const QPoint global = view->viewport()->mapToGlobal(cursor);
+            QCursor::setPos(global);
+            QMouseEvent move(QEvent::MouseMove, QPointF(cursor), QPointF(global), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+            QApplication::sendEvent(view->viewport(), &move);
+            // The pivot is the platform's cursor (offscreen, as CTest runs this class, the process's own): say which of
+            // the two conditions the zoom reads failed, if one does
+            QVERIFY2(QCursor::pos() == global, qPrintable(QString("the system's cursor is at %1,%2, not at %3,%4")
+                                                              .arg(QCursor::pos().x()).arg(QCursor::pos().y())
+                                                              .arg(global.x()).arg(global.y())));
+            QVERIFY2(view->underMouse(), "the view no longer counts the pointer as over it");
+        }
+
+        // A button's zoom keeps its pivot too
+        const QPoint pivot = pointerOver ? cursor : view->viewport()->rect().center();
+        view->resetZoom();
+        view->centerOn(QPointF(0, 0));
+        const QPointF atPivot = view->mapToScene(pivot);
+        view->zoomIn();
+        QVERIFY2(pixelsOff(view, atPivot, pivot) < 2.0,
+                 qPrintable(QString("pointer over %1: the button's zoom moved its pivot by %2 px")
+                                .arg(pointerOver).arg(pixelsOff(view, atPivot, pivot))));
+
+        for (const int delta : {120, -120}) {
+            view->resetZoom();
+            view->centerOn(QPointF(0, 0));
+            const QPointF before = view->mapToScene(cursor);
+            sendWheel(view, cursor, delta);
+            QVERIFY2(pixelsOff(view, before, cursor) < 2.0,
+                     qPrintable(QString("pointer over %1, delta %2: the point under the cursor moved by %3 px")
+                                    .arg(pointerOver).arg(delta).arg(pixelsOff(view, before, cursor))));
+        }
+    }
+}
+
+void TestGraphicsView::testWheelNearSceneEdgeKeepsViewInsideSceneRect()
+{
+    // A scene rect tight around the circuit lets the view scroll only so far: from each corner of the viewport, a
+    // wheel zoom in either direction leaves the visible area inside the scene rect.
+    WorkSpace workspace;
+    GraphicsView *view = workspace.view();
+    workspace.scene()->setSceneRect(QRectF(-400, -200, 1200, 1000));
+    layOutView(view);
+
+    for (const QPoint &cursor : {QPoint(20, 20), QPoint(780, 20), QPoint(20, 580), QPoint(780, 580)}) {
+        for (const int delta : {120, -120}) {
+            // resetZoom() and each zoom resize the scene rect (WorkSpace's zoom handler), so the rect is read after them
+            view->resetZoom();
+            const QRectF sceneRect = workspace.scene()->sceneRect();
+            view->centerOn(sceneRect.center());
+            sendWheel(view, cursor, delta);
+
+            // Two scene units of slack: a scroll bar moves in whole pixels.
+            const QRectF visible = view->mapToScene(view->viewport()->rect()).boundingRect();
+            QVERIFY2(sceneRect.adjusted(-2, -2, 2, 2).contains(visible),
+                     qPrintable(QString("cursor %1,%2 delta %3: the visible area %4,%5 %6x%7 leaves the scene rect")
+                                    .arg(cursor.x()).arg(cursor.y()).arg(delta)
+                                    .arg(visible.x()).arg(visible.y()).arg(visible.width()).arg(visible.height())));
+        }
+    }
+}
+
+void TestGraphicsView::testWheelZoomKeepsThePointUnderTheCursorInEachLayoutDirection()
+{
+    // The scene point under the cursor stays under it after a wheel zoom, in a left-to-right layout and in a right-to-left
+    // one, whose horizontal scroll bar runs the other way; the left-to-right case is the control
+    WorkSpace workspace;
+    GraphicsView *view = workspace.view();
+    workspace.scene()->setSceneRect(QRectF(-5000, -5000, 10000, 10000));
+    layOutView(view);
+    const QPoint cursor(120, 90);
+
+    for (const Qt::LayoutDirection direction : {Qt::LeftToRight, Qt::RightToLeft}) {
+        view->setLayoutDirection(direction);
+        view->resetZoom();
+        view->centerOn(QPointF(0, 0));
+        const QPointF pinned = view->mapToScene(cursor);
+        sendWheel(view, cursor, 120);
+        QVERIFY2(pixelsOff(view, pinned, cursor) < 2.0,
+                 qPrintable(QString("layout %1: the point under the cursor moved by %2 px")
+                                .arg(direction == Qt::RightToLeft ? "right to left" : "left to right")
+                                .arg(pixelsOff(view, pinned, cursor))));
+    }
+}
+
+void TestGraphicsView::testZoomKeepsItsPivotPastTheSceneRect_data()
+{
+    QTest::addColumn<bool>("wheel");
+    QTest::addColumn<Qt::LayoutDirection>("direction");
+    QTest::newRow("wheel, left to right") << true << Qt::LeftToRight;
+    QTest::newRow("button, left to right") << false << Qt::LeftToRight;
+    QTest::newRow("wheel, right to left") << true << Qt::RightToLeft;
+    QTest::newRow("button, right to left") << false << Qt::RightToLeft;
+}
+
+void TestGraphicsView::testZoomKeepsItsPivotPastTheSceneRect()
+{
+    // A scene rect tight around the circuit, as a loaded file leaves it: zooming out shows more than it holds, and
+    // each step, from each corner of the viewport, by wheel and by button with the pointer over the view, in either
+    // layout direction, leaves the scene point under the cursor under it, as far out as the zoom goes and back in
+    QFETCH(bool, wheel);
+    QFETCH(Qt::LayoutDirection, direction);
+    for (const QPoint &cursor : {QPoint(20, 20), QPoint(780, 20), QPoint(20, 580), QPoint(780, 580)}) {
+        WorkSpace workspace;
+        workspace.setLayoutDirection(direction);
+        GraphicsView *view = workspace.view();
+        const QRectF sceneRect(-400, -200, 1200, 1000);
+        workspace.scene()->setSceneRect(sceneRect);
+        layOutView(view);
+        view->centerOn(sceneRect.center());
+        if (!wheel) {
+            view->setAttribute(Qt::WA_UnderMouse, true);
+            QCursor::setPos(view->viewport()->mapToGlobal(cursor));
+            QVERIFY2(QCursor::pos() == view->viewport()->mapToGlobal(cursor), "the platform did not place the cursor");
+        }
+
+        const auto pixelsMovedByStep = [&](const int delta) {
+            const QPointF before = view->mapToScene(cursor);
+            if (wheel) {
+                sendWheel(view, cursor, delta);
+            } else {
+                (delta > 0) ? view->zoomIn() : view->zoomOut();
+            }
+            return pixelsOff(view, before, cursor);
+        };
+        const auto message = [&](const qreal moved) {
+            return QString("cursor %1,%2: the zoom to %3 moved the point under it by %4 px")
+                .arg(cursor.x()).arg(cursor.y()).arg(view->transform().m11()).arg(moved);
+        };
+        while (view->canZoomOut()) {
+            const qreal moved = pixelsMovedByStep(-120);
+            QVERIFY2(moved < 2.0, qPrintable(message(moved)));
+        }
+        while (view->canZoomIn()) {
+            const qreal moved = pixelsMovedByStep(120);
+            QVERIFY2(moved < 2.0, qPrintable(message(moved)));
+        }
+    }
 }
 
 void TestGraphicsView::testZoomToFitIgnoresARubberBandOutsideTheCircuit()

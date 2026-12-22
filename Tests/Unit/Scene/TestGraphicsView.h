@@ -37,6 +37,13 @@ private slots:
     // wheelEvent()'s zoom-out branch (zoom-in is covered by TestMainWindowGui).
     void testWheelEventZoomsOut();
 
+    // A zoom keeps the scene point it pivots on (the cursor, or the viewport's centre), and the view inside the scene rect.
+    void testWheelKeepsCursorPoint();
+    void testWheelNearSceneEdgeKeepsViewInsideSceneRect();
+    void testWheelZoomKeepsThePointUnderTheCursorInEachLayoutDirection();
+    void testZoomKeepsItsPivotPastTheSceneRect_data();
+    void testZoomKeepsItsPivotPastTheSceneRect();
+
     // zoomToFit() fits the circuit, not a rubber band beside it.
     void testZoomToFitIgnoresARubberBandOutsideTheCircuit();
 
