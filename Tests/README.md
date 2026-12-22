@@ -303,16 +303,20 @@ Unit tests validate individual components:
 ### Performance Probe
 
 - **TestPerfProbe** (label `perf`): one test function per phase (load, load then frames, an idle tick, add a wire, undo
-  it, move an element, delete one, frames, a pan, a run of 8 ticks at 1:1 and the same zoomed to fit, and the wires'
-  lengths), each phase's work in its own never-inlined function. It skips unless `WIREDPANDA_PERF_PROBE` is set, which
-  only `Scripts/profile_probe.sh` sets; when it runs, each phase works on `Tests/Fixtures/Perf/clocked_2000.panda`, or
-  on the circuit in `PROBE_FILE`. The two run phases check the circuit against the kind `PROBE_KIND` declares:
+  it, move an element, delete one, frames, a pan, a run of 8 ticks at 1:1 and the same zoomed to fit, the memory
+  copies of an IC hold, and the wires' lengths), each counted phase's work in its own never-inlined function. It skips
+  unless `WIREDPANDA_PERF_PROBE` is set, which only `Scripts/profile_probe.sh` sets; when it runs, each phase but the
+  memory one works on `Tests/Fixtures/Perf/clocked_2000.panda`, or on the circuit in `PROBE_FILE`.
+  The two run phases check the circuit against the kind `PROBE_KIND` declares:
   `clocked` (the default) has a clock, and every clock flips at every tick; `rest` has none, and no output changes after
-  the first tick.
-  `Scripts/profile_probe.sh <phase|all|baseline|extents> [file.panda] [tree]` runs each phase under callgrind on the
-  relwithdebinfo build and prints its instruction count. `baseline` counts the run phases of the three circuits that
-  `.claude/RENDERING_BASELINE.md` records at each plan's end, and prints the environment its counts depend on. `tree` is
-  a checkout holding its own relwithdebinfo build, such as a worktree of an earlier commit.
+  the first tick. The memory phase loads each number of copies in `PROBE_COPIES` of the three IC components that cost
+  most and reports their heap, loaded and after a simulated second, with one copy's simulation state and undo snapshot;
+  it needs glibc 2.33.
+  `Scripts/profile_probe.sh <phase|all|baseline|extents|memory> [file.panda] [tree]` runs each counted phase under
+  callgrind on the relwithdebinfo build and prints its instruction count. `baseline` counts the run phases of the three
+  circuits that `.claude/RENDERING_BASELINE.md` records at each plan's end, prints the environment its counts depend on,
+  then runs the memory phase. `tree` is a checkout holding its own relwithdebinfo build, such as a worktree of an
+  earlier commit.
 
 ### Backward Compatibility Tests
 

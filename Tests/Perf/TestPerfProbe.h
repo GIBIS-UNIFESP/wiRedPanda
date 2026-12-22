@@ -35,5 +35,7 @@ private slots:
     void pan();
     void run();
     void runFitted();
+    void memory_data();
+    void memory();
     void wireExtents();
 };

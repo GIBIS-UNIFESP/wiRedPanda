@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Counts the instructions of one phase of Tests/Perf/TestPerfProbe.cpp under callgrind.
-# Usage: Scripts/profile_probe.sh <phase|all|baseline|extents> [file.panda] [tree]
+# Usage: Scripts/profile_probe.sh <phase|all|baseline|extents|memory> [file.panda] [tree]
 #
 #   phase      load        open a file: read it into a workspace and build its simulation
 #              loadframes  open a file in a view already on screen, then 3 frames at 1:1 and 3 zoomed to fit
@@ -18,8 +18,11 @@
 #                          flips at each, a frame painted at 1:1 after every tick
 #              runfit      the same, zoomed to fit
 #              extents     (not under valgrind) print how many wires fall in each length range
-#              all         every phase above but extents, at once
-#              baseline    run and runfit on clocked_2000, combinational_1000 and ic_heavy, at once: the rendering
+#              memory      (not under valgrind) the bytes that copies of the three IC components costing most hold: the
+#                          heap once loaded and after a simulated second, the simulation state and the undo snapshot;
+#                          file is ignored
+#              all         every phase above but extents and memory, at once
+#              baseline    run and runfit on clocked_2000, combinational_1000 and ic_heavy, at once, then memory: the
 #                          baseline every plan records at its end (.claude/RENDERING_BASELINE.md); file is ignored
 #   file       the circuit; default is the PROBE_FILE environment variable, else Tests/Fixtures/Perf/clocked_2000.panda
 #   tree       a checkout holding build-relwithdebinfo/test_wiredpanda (default: this one), such as a worktree of an
@@ -28,6 +31,10 @@
 # run and runfit fail unless the circuit does what the PROBE_KIND environment variable declares: "clocked" (when unset),
 # a circuit with a clock, every clock flipping at every tick, or "rest", one with no clock and no output changing after
 # the first tick. baseline declares each of its circuits itself.
+#
+# memory loads as many copies as each number in the PROBE_COPIES environment variable, "1 10" when unset, and the cost
+# of one more copy is taken from the smallest to the largest. The components run one after another, since a copy can take
+# hundreds of megabytes: more copies than the machine's memory holds would swap. The heap is read through glibc.
 #
 # Each phase runs in its own valgrind process and only the phase's function is collected (--toggle-collect),
 # so the load and settling before it are not counted and numbers compare between builds. Frames are painted
@@ -44,7 +51,7 @@
 
 set -euo pipefail
 
-USAGE="usage: $0 <load|loadframes|idle|addwire|undo|move|delete|frames|pan|run|runfit|extents|all|baseline> [file.panda] [tree]"
+USAGE="usage: $0 <load|loadframes|idle|addwire|undo|move|delete|frames|pan|run|runfit|extents|memory|all|baseline> [file.panda] [tree]"
 PHASE="${1:?$USAGE}"
 FILE="${2:-${PROBE_FILE:-}}"
 TREE="$(cd "${3:-$(dirname "${BASH_SOURCE[0]}")/..}" && pwd)"
@@ -154,7 +161,26 @@ run_at_once() {
     return "$failed"
 }
 
+# Measures the memory of each component's copies, one process after another, and prints their lines
+run_memory() {
+    local component config log
+    for component in level9_cpu_16bit_risc level9_single_cycle_cpu_8bit level9_multi_cycle_cpu_8bit; do
+        config="$(mktemp -d -p "$SCRATCH")"
+        log="$(cd "$TREE" && PROBE_COPIES="${PROBE_COPIES:-1 10}" XDG_CONFIG_HOME="$config" \
+            "$BINARY" TestPerfProbe "memory:$component" 2>&1 || true)"
+        if ! grep -q "^PASS   : TestPerfProbe::memory(${component})" <<<"$log"; then
+            echo "memory of $component failed:" >&2
+            tail -20 <<<"$log" >&2
+            return 1
+        fi
+        sed -n 's/.*) MEMORY /memory       /p' <<<"$log"
+    done
+}
+
 case "$PHASE" in
+    memory)
+        run_memory
+        ;;
     extents)
         (cd "$TREE" && PROBE_FILE="$FILE" "$BINARY" TestPerfProbe wireExtents 2>&1) | sed -n '/WIRE EXTENTS/,/^PASS/p' | sed '$d'
         ;;
@@ -180,6 +206,7 @@ case "$PHASE" in
             done
         done
         run_at_once "${jobs[@]}"
+        run_memory
         ;;
     *)
         if [[ -z "${PHASES[$PHASE]:-}" ]]; then

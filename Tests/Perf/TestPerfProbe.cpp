@@ -7,6 +7,10 @@
 #include <array>
 #include <chrono>
 
+#ifdef Q_OS_LINUX
+#include <malloc.h>
+#endif
+
 #include <QCoreApplication>
 #include <QDataStream>
 #include <QFile>
@@ -17,6 +21,7 @@
 #include <QUndoStack>
 
 #include "App/Element/GraphicElement.h"
+#include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/ConnectionManager.h"
@@ -350,6 +355,91 @@ void reportRun(const Probe &probe)
     qInfo().noquote() << "RUN" << probeKind() << kRunTicks << "frames, outputs by status" << counts.join(' ');
 }
 
+// mallinfo2() came with glibc 2.33; mallinfo() before it counts in int, which 2 GB of copies overflow.
+#if defined(__GLIBC__) && defined(__GLIBC_PREREQ)
+#if __GLIBC_PREREQ(2, 33)
+#define PERF_PROBE_READS_HEAP
+#endif
+#endif
+
+/// The bytes the heap has handed out: in its arenas, and in the blocks it mapped on their own.
+qint64 heapInUse()
+{
+#ifdef PERF_PROBE_READS_HEAP
+    const struct mallinfo2 info = mallinfo2();
+    return static_cast<qint64>(info.uordblks) + static_cast<qint64>(info.hblkhd);
+#else
+    return 0;
+#endif
+}
+
+/// How many copies of an IC the memory phase loads, in ascending order: PROBE_COPIES, separated by spaces, or few
+/// enough for a smoke test. A copy of the largest component takes hundreds of megabytes.
+QList<int> probeCopies()
+{
+    const QString text = qEnvironmentVariable("PROBE_COPIES");
+    QList<int> copies;
+    const QStringList parts = (text.isEmpty() ? QStringLiteral("1 2") : text).split(' ', Qt::SkipEmptyParts);
+    for (const QString &part : parts) {
+        copies << part.toInt();
+    }
+    return copies;
+}
+
+/// What copies of an IC hold, in bytes: the heap, once loaded and after a simulated second, for all of them; the
+/// simulation state and the undo snapshot, for one.
+struct MemoryUse {
+    qint64 loaded = 0;
+    qint64 simulated = 0;
+    qint64 state = 0;
+    qint64 snapshot = 0;
+};
+
+/// Loads \a copies copies of the IC in \a file into a workspace, each on its own as placing one does, simulates a
+/// second of the probe's own time in ticks of a millisecond, and measures.
+MemoryUse measureCopies(const QString &file, const int copies)
+{
+    const QString directory = QFileInfo(file).absolutePath();
+    MemoryUse use;
+    const qint64 before = heapInUse();
+
+    TestUtils::ScopedRendering rendering;
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    IC *first = nullptr;
+    for (int i = 0; i < copies; ++i) {
+        auto *ic = new IC();
+        ic->loadFile(file, directory);
+        scene->addItem(ic);
+        ic->setPos(320.0 * (i % 10), 640.0 * (i / 10));
+        if (!first) {
+            first = ic;
+        }
+    }
+    QCoreApplication::processEvents();
+    use.loaded = heapInUse() - before;
+
+    std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
+    scene->simulation()->setTimeSource([&now] { return now; });
+    scene->simulation()->start();
+    for (int tick = 0; tick < 1000; ++tick) {
+        now += std::chrono::milliseconds(1);
+        scene->simulation()->update();
+    }
+    use.simulated = heapInUse() - before;
+    scene->simulation()->stop();
+
+    if (first) {
+        QVector<Status> state;
+        first->saveSimState(state);
+        use.state = state.size() * static_cast<qint64>(sizeof(Status));
+        QByteArray snapshot;
+        CommandUtils::saveItems(scene, snapshot, {first}, {});
+        use.snapshot = snapshot.size();
+    }
+    return use;
+}
+
 } // namespace PerfProbe
 
 void TestPerfProbe::initTestCase()
@@ -480,6 +570,58 @@ void TestPerfProbe::runFitted()
     const QString failure = PerfProbe::runFailure(probe.scene, watched.size(), PerfProbe::phaseRunFitted(probe, view, watched));
     QVERIFY2(failure.isEmpty(), qPrintable(failure));
     PerfProbe::reportRun(probe);
+}
+
+void TestPerfProbe::memory_data()
+{
+    QTest::addColumn<QString>("component");
+    // The IC components whose copies cost most
+    for (const char *component : {"level9_cpu_16bit_risc", "level9_single_cycle_cpu_8bit", "level9_multi_cycle_cpu_8bit"}) {
+        QTest::newRow(component) << QString(component);
+    }
+}
+
+void TestPerfProbe::memory()
+{
+#ifndef PERF_PROBE_READS_HEAP
+    QSKIP("the heap in use is read through mallinfo2(), which only glibc 2.33 and later has");
+#else
+    QFETCH(QString, component);
+    const QString file = TestUtils::cpuComponentsDir() + component + ".panda";
+    const QList<int> copies = PerfProbe::probeCopies();
+    QVERIFY2(copies.size() >= 2, "PROBE_COPIES needs at least two counts, or no growth is checked");
+
+    // What the process builds once (fonts, pictures, the element types) belongs to no copy
+    PerfProbe::measureCopies(file, 1);
+
+    // Growth and figures above zero hold on every machine; how many bytes does not, so no check names any
+    PerfProbe::MemoryUse previous;
+    PerfProbe::MemoryUse smallest;
+    for (int i = 0; i < copies.size(); ++i) {
+        const int count = copies.at(i);
+        QVERIFY2((count > 0) && ((i == 0) || (count > copies.at(i - 1))), "PROBE_COPIES must ascend from 1 or more");
+        const PerfProbe::MemoryUse use = PerfProbe::measureCopies(file, count);
+        qInfo().noquote() << QString("MEMORY %1 copies=%2 loaded=%3 simulated=%4 state=%5 snapshot=%6")
+                                 .arg(component).arg(count).arg(use.loaded).arg(use.simulated).arg(use.state).arg(use.snapshot);
+        QVERIFY2(use.loaded > previous.loaded, "the heap of the loaded copies does not grow with their number");
+        QVERIFY2(use.simulated > previous.simulated, "the heap of the simulated copies does not grow with their number");
+        QVERIFY2(use.state > 0, "a copy has no simulation state");
+        QVERIFY2(use.snapshot > 0, "a copy's undo snapshot is empty");
+        if (i == 0) {
+            smallest = use;
+        }
+        previous = use;
+    }
+
+    // What one more copy costs, from the smallest count to the largest: the workspace's own heap cancels out
+    const int added = copies.constLast() - copies.constFirst();
+    qInfo().noquote() << QString("MEMORY %1 per copy: loaded=%2 simulated=%3 state=%4 snapshot=%5")
+                             .arg(component)
+                             .arg((previous.loaded - smallest.loaded) / added)
+                             .arg((previous.simulated - smallest.simulated) / added)
+                             .arg(previous.state)
+                             .arg(previous.snapshot);
+#endif
 }
 
 void TestPerfProbe::wireExtents()
