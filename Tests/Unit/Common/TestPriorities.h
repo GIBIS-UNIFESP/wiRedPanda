@@ -11,11 +11,12 @@ class TestPriorities : public QObject
 
 private slots:
 
-    // Priority Calculation Tests (4 tests)
+    // Priority Calculation Tests (5 tests)
     void testPriorityBasic();
     void testPriorityMemoization();
     void testPriorityTransitiveDiamond();
     void testPriorityCycleSharedPriority();
+    void testPriorityNodeWithFeedbackAndUnvisitedSuccessor();
 
     // Feedback Detection Tests (7 tests)
     void testFeedbackNoCycle();
