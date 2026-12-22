@@ -2807,23 +2807,23 @@ IC এবং চেহারা অ্যাক্সেস করতে বা 
     <name>Scene</name>
     <message>
         <location filename="../../Scene/Scene.cpp" line="81"/>
-        <location filename="../../Scene/Scene.cpp" line="771"/>
+        <location filename="../../Scene/Scene.cpp" line="792"/>
         <source>&amp;Undo</source>
         <translation>&amp;বাতিল</translation>
     </message>
     <message>
         <location filename="../../Scene/Scene.cpp" line="89"/>
-        <location filename="../../Scene/Scene.cpp" line="777"/>
+        <location filename="../../Scene/Scene.cpp" line="798"/>
         <source>&amp;Redo</source>
         <translation>&amp;পুনরায়</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="797"/>
+        <location filename="../../Scene/Scene.cpp" line="818"/>
         <source>Paste</source>
         <translation>পেস্ট</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="806"/>
+        <location filename="../../Scene/Scene.cpp" line="827"/>
         <source>Select all</source>
         <translation>সব নির্বাচন করুন</translation>
     </message>
@@ -3322,12 +3322,12 @@ Do you want to save your changes?</source>
 আপনি কি আপনার পরিবর্তনগুলি সংরক্ষণ করতে চান?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="321"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="322"/>
         <source>File loaded successfully.</source>
         <translation>ফাইল সফলভাবে লোড হয়েছে।</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="398"/>
         <source>Open File</source>
         <translation>ফাইল খুলুন</translation>
     </message>
@@ -3349,9 +3349,9 @@ Do you want to save your changes?</source>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="177"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="237"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="398"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="432"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="479"/>
         <source>Panda files</source>
         <translation>Panda ফাইল</translation>
     </message>
@@ -3361,38 +3361,38 @@ Do you want to save your changes?</source>
         <translation>ফাইল সংরক্ষণ করুন (মূল অবস্থানটি শুধুমাত্র-পঠনযোগ্য)</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="432"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="479"/>
         <source>Save File as ...</source>
         <translation>ফাইল নামে সংরক্ষণ করুন...</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="532"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="534"/>
         <source>File Conflict</source>
         <translation>ফাইল সংঘাত</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="533"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="535"/>
         <source>The file &quot;%1&quot; is already open in another tab.</source>
         <translation>&quot;%1&quot; ফাইলটি ইতিমধ্যে অন্য ট্যাবে খোলা রয়েছে।</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="536"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="538"/>
         <source>Switch to Tab</source>
         <translation>ট্যাবে যান</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="610"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="612"/>
         <source>Error!</source>
         <translation>ত্রুটি!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="709"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="711"/>
         <source>Once your file is saved, close the tab again.</source>
         <translation>আপনার ফাইল সংরক্ষিত হয়ে গেলে, ট্যাবটি আবার বন্ধ করুন।</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="722"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="724"/>
         <source>Error</source>
         <translation>ত্রুটি</translation>
     </message>

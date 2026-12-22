@@ -2807,23 +2807,23 @@ Sie müssen neue Projekte speichern, bevor Sie auf ICs und Erscheinungsbilder zu
     <name>Scene</name>
     <message>
         <location filename="../../Scene/Scene.cpp" line="81"/>
-        <location filename="../../Scene/Scene.cpp" line="771"/>
+        <location filename="../../Scene/Scene.cpp" line="792"/>
         <source>&amp;Undo</source>
         <translation>&amp;Rückgängig</translation>
     </message>
     <message>
         <location filename="../../Scene/Scene.cpp" line="89"/>
-        <location filename="../../Scene/Scene.cpp" line="777"/>
+        <location filename="../../Scene/Scene.cpp" line="798"/>
         <source>&amp;Redo</source>
         <translation>&amp;Wiederholen</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="797"/>
+        <location filename="../../Scene/Scene.cpp" line="818"/>
         <source>Paste</source>
         <translation>Einfügen</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="806"/>
+        <location filename="../../Scene/Scene.cpp" line="827"/>
         <source>Select all</source>
         <translation>Alles auswählen</translation>
     </message>
@@ -3322,12 +3322,12 @@ Do you want to save your changes?</source>
 Möchten Sie Ihre Änderungen speichern?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="321"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="322"/>
         <source>File loaded successfully.</source>
         <translation>Datei erfolgreich geladen.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="398"/>
         <source>Open File</source>
         <translation>Datei öffnen</translation>
     </message>
@@ -3349,9 +3349,9 @@ Möchten Sie Ihre Änderungen speichern?</translation>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="177"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="237"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="398"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="432"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="479"/>
         <source>Panda files</source>
         <translation>Panda-Dateien</translation>
     </message>
@@ -3361,38 +3361,38 @@ Möchten Sie Ihre Änderungen speichern?</translation>
         <translation>Datei speichern (ursprünglicher Speicherort ist schreibgeschützt)</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="432"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="479"/>
         <source>Save File as ...</source>
         <translation>Datei speichern als ...</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="532"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="534"/>
         <source>File Conflict</source>
         <translation>Dateikonflikt</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="533"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="535"/>
         <source>The file &quot;%1&quot; is already open in another tab.</source>
         <translation>Die Datei „%1“ ist bereits in einem anderen Tab geöffnet.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="536"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="538"/>
         <source>Switch to Tab</source>
         <translation>Zum Tab wechseln</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="610"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="612"/>
         <source>Error!</source>
         <translation>Fehler!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="709"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="711"/>
         <source>Once your file is saved, close the tab again.</source>
         <translation>Sobald Ihre Datei gespeichert ist, schließen Sie den Tab erneut.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="722"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="724"/>
         <source>Error</source>
         <translation>Fehler</translation>
     </message>
