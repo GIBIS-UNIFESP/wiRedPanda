@@ -150,6 +150,7 @@ private slots:
     void testNodeElementGeneration();
     void testWirelessNodeGeneration();
     void testIcInternalWirelessIgnoresATxOutsideIt();
+    void testWirelessRxReachedByAWireFollowsItsTx();
     void testWirelessOrphanedRxCodegen();
     void testEmbeddedICGeneration();
     void testEmbeddedICLabelWithNewlineDoesNotInjectCode();
