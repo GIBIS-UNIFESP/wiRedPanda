@@ -14,9 +14,9 @@
 #include <QMap>
 #include <QString>
 #include <QVector>
-#include <QVersionNumber>
 
 #include "App/Element/IC.h"
+#include "App/IO/Serialization.h"
 
 class GraphicElement;
 class QGraphicsItem;
@@ -53,9 +53,10 @@ public:
 
 private:
     static void loadFileDirectly(IC &ic, const QFileInfo &fileInfo);
-    /// Re-saves \a fileInfo in the current format. Pure: touches only its parameters, no IC state.
+    /// Re-saves \a fileInfo, read as \a items and \a preamble, in the current format, with the files its ICs are on and
+    /// its waveform's name. Pure: touches only its parameters, no IC state.
     static void migrateFile(const QFileInfo &fileInfo, const QList<QGraphicsItem *> &items,
-                             const QVersionNumber &version, const QMap<QString, QByteArray> &fileRegistry);
+                             const Serialization::Preamble &preamble, const QMap<QString, QByteArray> &fileRegistry);
     static void deserializeAndLoad(IC &ic, const QByteArray &bytes, const QString &contextDir);
 
     /// Transfers ownership of \a items into ic's internal-element/connection vectors,

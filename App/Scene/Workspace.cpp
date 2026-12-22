@@ -450,18 +450,9 @@ void WorkSpace::save(QDataStream &stream)
 
     Serialization::serializeBlobRegistry(m_scene.icRegistry()->blobMap(), metadata);
 
-    // Collect unique file-backed IC filenames for copyFiles (Save As).
-    QStringList fileBackedICs;
-    for (auto *elm : m_scene.elements()) {
-        if (elm->elementType() == ElementType::IC && !elm->isEmbedded()) {
-            const QString icFile = static_cast<IC *>(elm)->file();
-            if (!icFile.isEmpty() && !fileBackedICs.contains(QFileInfo(icFile).fileName())) {
-                fileBackedICs.append(QFileInfo(icFile).fileName());
-            }
-        }
-    }
-    if (!fileBackedICs.isEmpty()) {
-        metadata["fileBackedICs"] = fileBackedICs;
+    // Save As copies the files listed here, and a load takes each IC on one of them from its file.
+    if (const QStringList files = IC::fileBackedICs(m_scene.elements()); !files.isEmpty()) {
+        metadata["fileBackedICs"] = files;
     }
 
     // Metadata + elements + connections are serialized into an in-memory buffer

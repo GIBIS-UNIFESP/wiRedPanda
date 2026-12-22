@@ -9,10 +9,12 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QRectF>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QUndoStack>
 
+#include "App/Core/Application.h"
 #include "App/Core/Common.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
@@ -22,6 +24,7 @@
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
+#include "App/Versions.h"
 #include "Tests/Common/TestUtils.h"
 
 namespace {
@@ -123,6 +126,29 @@ QByteArray fileBytes(const QString &path)
 {
     QFile file(path);
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+void writeBytes(const QString &path, const QByteArray &bytes)
+{
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QVERIFY(file.write(bytes) == bytes.size());
+}
+
+Serialization::Preamble preambleOf(const QString &path)
+{
+    QByteArray bytes = fileBytes(path);
+    QDataStream stream(&bytes, QIODevice::ReadOnly);
+    return Serialization::readPreamble(stream);
+}
+
+// Loads \a path as an IC with migration on, as the application does: a file of an older format is written again.
+void migrateByLoading(const QString &path)
+{
+    Application::migrationEnabled = true;
+    const auto guard = qScopeGuard([] { Application::migrationEnabled = false; });
+    IC ic;
+    ic.loadFile(path, QFileInfo(path).absolutePath());
 }
 
 // Gives \a path a modification time two seconds after \a earlier. Qt's Windows watcher compares a file's owner, group,
@@ -600,6 +626,50 @@ void TestICRegistry::testSavingATabKeepsAFileBackedICBesideABlobOfItsName()
     WorkSpace reopened;
     reopened.loadFromBlob(saved.first().at(1).toByteArray(), &f.workspace, parentIC->id(), f.dir.path());
     QCOMPARE(inputsOfICs(reopened.scene()), QString("embedded 1 2 2, on files "));
+}
+
+void TestICRegistry::testMigratingAFileKeepsItsFilesAndItsWaveform()
+{
+    // An older project with an IC on a file and a waveform, migrated as an IC loads it
+    SameNameScene f;
+    f.workspace.setDolphinFileName("wave.dolphin");
+    QCOMPARE(f.workspace.save(f.project), WorkSpace::SaveOutcome::Saved);
+    QByteArray bytes = fileBytes(f.project);
+    const qsizetype revision = QByteArray("WPCF").size() + 7; // the magic, the count of segments, and one big-endian int
+    QCOMPARE(int(bytes.at(revision)), FormatRev::current.majorVersion());
+    bytes[revision] = static_cast<char>(Versions::Rev100.majorVersion());
+    writeBytes(f.project, bytes);
+
+    migrateByLoading(f.project);
+
+    const auto preamble = preambleOf(f.project);
+    QCOMPARE(preamble.version, FormatRev::current);
+    QCOMPARE(Serialization::fileBackedICs(preamble.metadata), QStringList("leaf.panda"));
+    QCOMPARE(preamble.metadata.value("dolphinFileName").toString(), QString("wave.dolphin"));
+
+    WorkSpace reopened;
+    reopened.load(f.project);
+    QCOMPARE(inputsOfICs(reopened.scene()), QString("embedded 1, on files 2"));
+    QCOMPARE(reopened.dolphinFileName(), QString("wave.dolphin"));
+}
+
+void TestICRegistry::testMigratingAFileWithoutMetadataKeepsItsWaveform()
+{
+    // Before the metadata map, the waveform's name and the scene rect came first
+    QTemporaryDir dir;
+    const QString path = dir.filePath("old.panda");
+    QByteArray bytes;
+    QDataStream stream(&bytes, QIODevice::WriteOnly);
+    stream.setVersion(QDataStream::Qt_5_12);
+    stream.writeRawData("WPCF", 4);
+    stream << Versions::V_4_4 << QString("wave.dolphin") << QRectF();
+    writeBytes(path, bytes);
+
+    migrateByLoading(path);
+
+    const auto preamble = preambleOf(path);
+    QCOMPARE(preamble.version, FormatRev::current);
+    QCOMPARE(preamble.metadata.value("dolphinFileName").toString(), QString("wave.dolphin"));
 }
 
 void TestICRegistry::testExtractToFileThrowsWhenFileCannotBeOpened()

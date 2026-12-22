@@ -790,10 +790,13 @@ Serialization::Preamble Serialization::readPreamble(QDataStream &stream)
     if (VersionInfo::hasUnifiedMetadata(result.version)) {
         result.metadata = readBoundedMetadata(payloadStream);
     } else {
-        loadDolphinFileName(payloadStream, result.version);
+        const QString dolphinFileName = loadDolphinFileName(payloadStream, result.version);
         loadRect(payloadStream, result.version);
         if (VersionInfo::hasMetadata(result.version)) {
             result.metadata = readBoundedMetadata(payloadStream);
+        }
+        if (!dolphinFileName.isEmpty()) {
+            result.metadata["dolphinFileName"] = dolphinFileName;
         }
     }
 

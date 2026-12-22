@@ -108,6 +108,9 @@ public:
     /// Scans \a elements for Input/Output groups, sorts by Y/X position, and builds labels.
     static PortMetadata buildPortMetadata(const QVector<GraphicElement *> &elements);
 
+    /// Returns the bare names of the files the ICs of \a elements are on, each once: a saved circuit's "fileBackedICs".
+    static QStringList fileBackedICs(const QVector<GraphicElement *> &elements);
+
     // --- Visual ---
 
     /// \reimp Simulates the IC's internal circuit and propagates results.

@@ -41,6 +41,9 @@ private slots:
     void testEmbeddingKeepsAFileBackedICBesideABlobOfItsName();
     void testSavingATabKeepsAFileBackedICBesideABlobOfItsName();
 
+    void testMigratingAFileKeepsItsFilesAndItsWaveform();
+    void testMigratingAFileWithoutMetadataKeepsItsWaveform();
+
     void testExtractToFileThrowsWhenFileCannotBeOpened();
     void testExtractToFileThrowsWhenCommitFails();
 

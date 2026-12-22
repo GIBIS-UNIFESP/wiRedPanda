@@ -271,6 +271,21 @@ IC::PortMetadata IC::buildPortMetadata(const QVector<GraphicElement *> &elements
     return ICLoader::buildPortMetadata(elements);
 }
 
+QStringList IC::fileBackedICs(const QVector<GraphicElement *> &elements)
+{
+    QStringList files;
+    for (const auto *elm : elements) {
+        if (elm->elementType() != ElementType::IC || elm->isEmbedded()) {
+            continue;
+        }
+        const QString file = QFileInfo(static_cast<const IC *>(elm)->file()).fileName();
+        if (!file.isEmpty() && !files.contains(file)) {
+            files.append(file);
+        }
+    }
+    return files;
+}
+
 void IC::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
 {
     // Hide the preview popup immediately on double-click so it doesn't overlap the sub-circuit tab

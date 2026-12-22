@@ -206,7 +206,7 @@ void ICLoader::loadFileDirectly(IC &ic, const QFileInfo &fileInfo)
     });
 
     if ((preamble.version < FormatRev::current) && Application::migrationEnabled) {
-        migrateFile(fileInfo, items, preamble.version, fileRegistry);
+        migrateFile(fileInfo, items, preamble, fileRegistry);
     }
 
     // Parsing (and migration, if triggered) succeeded — only now is it safe to
@@ -224,9 +224,9 @@ void ICLoader::loadFileDirectly(IC &ic, const QFileInfo &fileInfo)
 }
 
 void ICLoader::migrateFile(const QFileInfo &fileInfo, const QList<QGraphicsItem *> &items,
-                            const QVersionNumber &version, const QMap<QString, QByteArray> &fileRegistry)
+                            const Serialization::Preamble &preamble, const QMap<QString, QByteArray> &fileRegistry)
 {
-    Serialization::createVersionedBackup(fileInfo.absoluteFilePath(), version);
+    Serialization::createVersionedBackup(fileInfo.absoluteFilePath(), preamble.version);
 
     // Build port metadata for the migrated file header
     QVector<GraphicElement *> elements;
@@ -245,6 +245,14 @@ void ICLoader::migrateFile(const QFileInfo &fileInfo, const QList<QGraphicsItem 
     migrationMeta["inputLabels"] = portMeta.inputLabels;
     migrationMeta["outputLabels"] = portMeta.outputLabels;
     Serialization::serializeBlobRegistry(fileRegistry, migrationMeta);
+
+    // The rest of what WorkSpace::save() keeps of a circuit beside its elements
+    if (const QStringList files = IC::fileBackedICs(elements); !files.isEmpty()) {
+        migrationMeta["fileBackedICs"] = files;
+    }
+    if (const QString dolphinFileName = preamble.metadata.value("dolphinFileName").toString(); !dolphinFileName.isEmpty()) {
+        migrationMeta["dolphinFileName"] = dolphinFileName;
+    }
 
     QByteArray payload;
     QDataStream payloadStream(&payload, QIODevice::WriteOnly);

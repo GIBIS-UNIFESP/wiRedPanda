@@ -196,7 +196,8 @@ public:
         QByteArray remainingPayload;
     };
 
-    /// Reads the full .panda preamble: header, dolphin filename, rect, and metadata (V_4_5+).
+    /// Reads the full .panda preamble: header, dolphin filename, rect, and metadata (V_4_5+). The dolphin filename is in
+    /// the metadata under "dolphinFileName" whatever the version, when the file has one.
     static Preamble readPreamble(QDataStream &stream);
 
     // --- Embedded ICs ---
