@@ -58,7 +58,15 @@ public:
     void createNewTab();
     void loadPandaFile(const QString &fileName);
     void openICInTab(const QString &blobName, int icElementId, const QByteArray &blob);
-    void save(const QString &fileName = {});
+
+    /// What became of a save() call. Errors are thrown instead.
+    enum class SaveResult {
+        Saved,
+        Cancelled, ///< The user dismissed a file dialog; nothing was written.
+        Refused,   ///< The tab can't be saved (see WorkSpace::SaveOutcome::Refused).
+    };
+    SaveResult save(const QString &fileName = {});
+
     void loadAutosaveFiles();
 
     [[nodiscard]] bool hasModifiedFiles();

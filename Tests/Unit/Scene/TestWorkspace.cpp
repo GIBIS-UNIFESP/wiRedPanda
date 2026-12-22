@@ -261,7 +261,7 @@ void TestWorkspaceUnit::testSaveWarnsAndNoOpsForNewerVersionFile()
 
     Application::interactiveMode = prevInteractive;
 
-    QCOMPARE(static_cast<int>(outcome), static_cast<int>(WorkSpace::SaveOutcome::Saved));
+    QCOMPARE(static_cast<int>(outcome), static_cast<int>(WorkSpace::SaveOutcome::Refused));
     QCOMPARE(dismisser.dismissCount(), 1);
     QVERIFY2(!QFile::exists(path), "A newer-version file must not actually be written to disk");
 }

@@ -262,13 +262,13 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
                           .arg(m_loadedVersion.toString(), AppVersion::current.toString(), FormatRev::current.toString());
             QMessageBox::warning(this, tr("Cannot save."), message);
         }
-        return SaveOutcome::Saved;
+        return SaveOutcome::Refused;
     }
 
     if (m_isInlineIC) {
         if (!m_parentWorkspace) {
             qCWarning(zero) << "Inline IC tab: parent workspace was closed. Save is a no-op.";
-            return SaveOutcome::Saved;
+            return SaveOutcome::Refused;
         }
 
         // Inline-IC tabs serialize to a blob and emit a signal instead of writing to disk.

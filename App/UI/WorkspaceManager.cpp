@@ -188,18 +188,21 @@ QString WorkspaceManager::promptSavePath(const QString &fileName)
     return resolved;
 }
 
-void WorkspaceManager::save(const QString &fileName)
+WorkspaceManager::SaveResult WorkspaceManager::save(const QString &fileName)
 {
     if (!m_currentTab) {
-        return;
+        return SaveResult::Refused;
     }
 
     if (m_currentTab->isInlineIC()) {
         // No path needed: WorkSpace::save() serializes to a blob and emits a signal instead.
-        m_currentTab->save(fileName);
+        if (m_currentTab->save(fileName) == WorkSpace::SaveOutcome::Refused) {
+            m_host.showStatusMessage(WorkSpace::tr("Cannot save."), 4000);
+            return SaveResult::Refused;
+        }
         m_host.palette()->updateICList(icListFile());
         m_host.showStatusMessage(tr("File saved successfully."), 4000);
-        return;
+        return SaveResult::Saved;
     }
 
     // Mirror the pre-refactor WorkSpace::save() bookkeeping: if the path we're about to
@@ -210,13 +213,17 @@ void WorkspaceManager::save(const QString &fileName)
 
     QString resolvedFileName = promptSavePath(fileName);
     if (resolvedFileName.isEmpty()) {
-        return; // Brand-new project with nothing to resolve to, or the user cancelled the dialog.
+        return SaveResult::Cancelled; // Brand-new project with nothing to resolve to, or the user cancelled the dialog.
     }
 
     for (;;) {
         const auto outcome = m_currentTab->save(resolvedFileName);
         if (outcome == WorkSpace::SaveOutcome::Saved) {
             break;
+        }
+        if (outcome == WorkSpace::SaveOutcome::Refused) {
+            m_host.showStatusMessage(WorkSpace::tr("Cannot save."), 4000);
+            return SaveResult::Refused;
         }
 
         // ReadOnlyTarget: WorkSpace::save() only returns this in interactive mode (it
@@ -229,7 +236,7 @@ void WorkspaceManager::save(const QString &fileName)
             QFileInfo(resolvedFileName).fileName(),
             tr("Panda files") + " (*.panda)").fileName;
         if (newPath.isEmpty()) {
-            return;
+            return SaveResult::Cancelled;
         }
         resolvedFileName = newPath.endsWith(".panda") ? newPath : newPath + ".panda";
     }
@@ -242,6 +249,7 @@ void WorkspaceManager::save(const QString &fileName)
 
     m_host.palette()->updateICList(icListFile());
     m_host.showStatusMessage(tr("File saved successfully."), 4000);
+    return SaveResult::Saved;
 }
 
 int WorkspaceManager::closeTabAnyway()
@@ -695,15 +703,22 @@ bool WorkspaceManager::closeTab(const int tabIndex)
         }
 
         if (selectedButton == QMessageBox::Yes) {
+            // Only a completed save may close the tab without asking again: closing
+            // discards the circuit, so anything else must leave the choice to the user.
+            SaveResult result = SaveResult::Refused;
             try {
-                save();
+                result = save();
             } catch (const std::exception &e) {
                 QMessageBox::critical(m_host.widget(), tr("Error"), e.what());
+            }
 
-                // If saving failed ask whether to discard and close anyway.
-                if (closeTabAnyway() == QMessageBox::No) {
-                    return false;
-                }
+            if (result == SaveResult::Cancelled) {
+                return false;
+            }
+
+            // If saving failed ask whether to discard and close anyway.
+            if (result != SaveResult::Saved && closeTabAnyway() != QMessageBox::Yes) {
+                return false;
             }
         }
     }

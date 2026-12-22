@@ -36,12 +36,14 @@ class WorkSpace : public QWidget
     friend class TestWorkspaceUnit;
 
 public:
-    /// Outcome of a save attempt: whether it wrote to disk, or the target turned out to
-    /// be read-only/unwritable (the caller decides whether to re-prompt for a different
-    /// path or throw, depending on whether it's running interactively).
+    /// Outcome of a save attempt. For ReadOnlyTarget the caller decides whether to
+    /// re-prompt for a different path or throw, depending on whether it's running
+    /// interactively.
     enum class SaveOutcome {
-        Saved,
-        ReadOnlyTarget,
+        Saved,          ///< The circuit was written (or handed to the parent, for an inline IC).
+        ReadOnlyTarget, ///< The target is read-only/unwritable; another path may work.
+        Refused,        ///< Nothing was written, and no other path would help: the file comes
+                        ///< from a newer version, or the inline IC's parent was closed.
     };
 
     // --- Lifecycle ---
