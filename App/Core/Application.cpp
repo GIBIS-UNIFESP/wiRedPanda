@@ -9,6 +9,8 @@
 #include <QFontDatabase>
 #include <QMessageBox>
 #include <QMutex>
+#include <QPushButton>
+#include <QTimer>
 
 #include "App/Core/Common.h"
 
@@ -90,7 +92,29 @@ Application::Application(int &argc, char **argv)
     if (QFontDatabase::addApplicationFont(QStringLiteral(":/Fonts/NotoSans-Regular.ttf")) == -1) { // LCOV_EXCL_LINE
         qWarning() << "Failed to register bundled font: NotoSans-Regular.ttf"; // LCOV_EXCL_LINE
     }
+
+#ifdef Q_OS_WASM
+    installEventFilter(this);
+#endif
 }
+
+#ifdef Q_OS_WASM
+bool Application::eventFilter(QObject *watched, QEvent *event)
+{
+    // When a dialog opens, Qt for WebAssembly moves the focus from the default button to the
+    // next one, so Enter gives the wrong answer: "No" to "Do you want to save your changes?".
+    if (event->type() == QEvent::Show || event->type() == QEvent::WindowActivate) {
+        if (auto *box = qobject_cast<QMessageBox *>(watched)) {
+            QTimer::singleShot(0, box, [box] {
+                if (auto *button = box->defaultButton()) {
+                    button->setFocus();
+                }
+            });
+        }
+    }
+    return QApplication::eventFilter(watched, event);
+}
+#endif
 
 Application *Application::instance()
 {
