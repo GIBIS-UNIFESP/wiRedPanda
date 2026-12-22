@@ -24,7 +24,7 @@ Twelve harnesses, registered in `CMakeLists.txt` under `if(ENABLE_FUZZER)`:
 | `fuzz_round_trip`  | `FuzzRoundTrip.cpp`   | The save side: `WorkSpace::save()` and every element `save()`, then a reload, a second save and load: the application's own file must save to the same bytes, which surfaces save/load asymmetries. Half the circuits have every element's properties set, one in eight with an element of every type added, so a field the load drops is there to be missed. |
 | `fuzz_ic_file`     | `FuzzICFile.cpp`      | File-backed IC loading (`IC::loadFromFile` → `loadFileDirectly`): a `.panda` input as an IC's file, beside every `.panda` file of the repository's examples and test circuits so the ICs it names resolve, loaded with migration on or off, reloaded through the registry's cache, its hover preview rendered, simulated and saved; including cycle detection and old-format migration. |
 | `fuzz_copy_panda`  | `FuzzCopyPanda.cpp`   | `copyPandaFile` + `readPreamble` and `File > Save As`: a `.panda` input beside the repository's circuits copied into a new folder (read-only for half the inputs) with the files its `fileBackedICs` name, named twice and at the end of chains up to the depth limit, then loaded and saved into that folder. |
-| `fuzz_undo`        | `FuzzUndo.cpp`        | The undo/redo command system (`Commands.cpp`): applies a random command sequence, then winds the stack fully back and forward. |
+| `fuzz_undo`        | `FuzzUndo.cpp`        | The undo/redo command system (`Commands.cpp`): pushes a random sequence of the editor's commands onto the scene's stack, for a `.panda` input's circuit or a small built one, then winds the stack fully back, which must give back the circuit loaded, and forward, which must give back the one the commands left. |
 
 Each `Fuzz*.cpp` opens with a `\file \brief` block describing its strategy and
 input layout — read that before triaging a finding from it.
@@ -73,7 +73,8 @@ A `.panda` file names its file-backed ICs' files, which resolve against its
 own directory, so an input written alone loads none of them. `fuzz_ic_file`
 and `fuzz_copy_panda` write theirs beside every `.panda` file of the
 repository's examples and test circuits, copied at start-up by
-`FuzzCircuitDir::fill()` (`FuzzCircuitDir.h`).
+`FuzzCircuitDir::fill()` (`FuzzCircuitDir.h`), and `fuzz_undo` resolves its
+input's names in such a directory.
 
 Five harnesses (`codegen`, `copy_panda`, `ic_registry`, `structured`, `undo`)
 also build files of their own at start-up, written by `FuzzSeed::pandaFile()`
@@ -209,11 +210,11 @@ crash/OOM/leak/timeout under ASan+UBSan).
   abort (UAF/UB). Tests live in `TestSerialization.cpp` (`testFuzzRegression*`)
   and `TestDolphinSerializer.cpp` (`.dolphin` header), run on every sanitizer CI
   lane via `ctest`.
-- **harness-mitigated** — not a memory/correctness bug, so there is no product
-  invariant to pin. `bugJ` is the only one: `TruthTable`'s 2048-bit key makes
-  `UpdateCommand` serialization inherently multi-second, so `FuzzUndo` excludes
-  `TruthTable` from its add/morph types. The reproducer is retained as
-  documentation of why that exclusion exists.
+- **retired** — `bugJ` only: a timeout of `FuzzUndo` on a truth table. The
+  harness adds, edits and toggles truth tables, and the slowest unit of its
+  coverage rounds stays under 10 s. The reproducer was written for an earlier
+  input layout and no longer reaches a truth table (it runs in 5 ms); it is
+  kept as the record of that timeout.
 
 | Reproducer | Class | Status | What it reproduces |
 |------------|-------|--------|--------------------|
@@ -226,7 +227,7 @@ crash/OOM/leak/timeout under ASan+UBSan).
 | `bugG_oom_element_stream_map`       | OOM     | pinned            | unbounded map read in the element stream |
 | `bugH_old_format_v11_elements`      | crash   | pinned            | pre-4.1 v1.1 element parsing |
 | `bugI_old_format_ic_skin_ref`       | crash   | pinned            | pre-4.1 IC skin reference |
-| `bugJ_undo_truthtable_timeout`      | timeout | harness-mitigated | pathological undo/redo on a truth table |
+| `bugJ_undo_truthtable_timeout`      | timeout | retired           | pathological undo/redo on a truth table |
 | `oom_dolphin_filename_large`        | OOM     | pinned            | oversized `.dolphin` filename |
 | `oom_dolphin_header_large_appname`  | OOM     | pinned            | oversized app-name string in the `.dolphin` header |
 | `oom_panda_header_large_appname`    | OOM     | pinned            | oversized app-name string in the `.panda` header |
