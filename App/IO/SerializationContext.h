@@ -81,6 +81,9 @@ struct SerializationContext {
     QList<quint64> loadedOutputKeys = {}; ///< As loadedInputKeys, for the output ports.
     /// A preview's read: a picture or a sound that does not load falls back to its default, unreported.
     bool fallBackOnFailedFiles = false;
+    /// The bytes the scene keeps of its ICs' files, by absolute path: a snapshot's IC whose file is gone is built from
+    /// them.
+    const QMap<QString, QByteArray> *keptFiles = nullptr;
 };
 
 /**

@@ -31,9 +31,11 @@
 #include "App/Element/GraphicElements/Not.h"
 #include "App/Element/GraphicElements/Or.h"
 #include "App/Element/GraphicElements/TruthTable.h"
+#include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Commands.h"
+#include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Wiring/Connection.h"
@@ -2042,6 +2044,87 @@ void TestCommands::testUndoOfADeleteWithAPictureThatIsGoneShowsTheDefault()
     QCOMPARE(restored->externalFiles(), QStringList{png});
     const InputSwitch fresh;
     QCOMPARE(SnapshotAccess::pixmapIdentity(restored), SnapshotAccess::pixmapIdentity(&fresh));
+}
+
+void TestCommands::testUndoOfADeleteWithASoundThatIsGoneKeepsItsPath()
+{
+    // A deleted audio box comes back from its snapshot after its sound's file is gone: it keeps the path and its
+    // volume, and the stack steps
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString sound = dir.filePath("custom.wav");
+    QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, sound));
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *audioBox = new AudioBox();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{audioBox}, scene));
+    audioBox->setAudio(sound);
+    audioBox->setVolume(0.25f);
+    scene->receiveCommand(new DeleteItemsCommand(QList<QGraphicsItem *>{audioBox}, scene));
+    QCOMPARE(scene->elements().size(), 0);
+    QFile::setPermissions(sound, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    QVERIFY(QFile::remove(sound));
+
+    scene->undoStack()->undo();
+    QCOMPARE(scene->undoStack()->index(), 1);
+    QCOMPARE(scene->elements().size(), 1);
+    const auto *restored = scene->elements().constFirst();
+    QCOMPARE(restored->audio(), sound);
+    QCOMPARE(restored->volume(), 0.25f);
+}
+
+void TestCommands::testUndoOfASoundThatIsGoneKeepsItsPath()
+{
+    // A sound replaced by another is put back by the undo after its file is gone
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString sound = dir.filePath("custom.wav");
+    QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, sound));
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *audioBox = new AudioBox();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{audioBox}, scene));
+    audioBox->setAudio(sound);
+    const QByteArray oldData = ICRegistry::captureSnapshot({audioBox});
+    audioBox->setAudio(AudioBox::kDefaultAudioPath);
+    scene->receiveCommand(new UpdateCommand({audioBox}, oldData, scene));
+    QFile::setPermissions(sound, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    QVERIFY(QFile::remove(sound));
+
+    scene->undoStack()->undo();
+    QCOMPARE(scene->undoStack()->index(), 1);
+    QCOMPARE(audioBox->audio(), sound);
+}
+
+void TestCommands::testUndoOfADeleteWithAnICFileThatIsGoneRestoresTheIC()
+{
+    // A deleted IC comes back after its file is gone, built from the bytes the scene keeps of it
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString file = dir.filePath("sub.panda");
+    {
+        WorkSpace sub;
+        sub.scene()->addItem(new InputSwitch());
+        QCOMPARE(sub.save(file), WorkSpace::SaveOutcome::Saved);
+    }
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    auto *ic = new IC();
+    ic->loadFile(file, dir.path());
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{ic}, scene));
+    scene->receiveCommand(new DeleteItemsCommand(QList<QGraphicsItem *>{ic}, scene));
+    QVERIFY(QFile::remove(file));
+
+    scene->undoStack()->undo();
+    QCOMPARE(scene->undoStack()->index(), 1);
+    QCOMPARE(scene->elements().size(), 1);
+    const auto *restored = static_cast<IC *>(scene->elements().constFirst());
+    QCOMPARE(restored->file(), file);
+    QCOMPARE(restored->inputSize(), 1);
 }
 
 void TestCommands::testLoadListKeepsFirstSeenOrder()

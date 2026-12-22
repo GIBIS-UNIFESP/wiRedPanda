@@ -41,6 +41,9 @@ public:
     /// Loads \a ic's circuit from \a fileName and rebuilds the logic mapping.
     static void loadFile(IC &ic, const QString &fileName, const QString &contextDir = {});
 
+    /// Loads \a ic as loadFile() does, from \a bytes read of \a fileInfo's file before.
+    static void loadFileBytes(IC &ic, const QFileInfo &fileInfo, const QByteArray &bytes);
+
     /// Loads \a ic from in-memory blob bytes (full .panda file format).
     static void loadFromBlob(IC &ic, const QByteArray &blob, const QString &contextDir);
 

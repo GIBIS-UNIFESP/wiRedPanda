@@ -71,6 +71,9 @@ private slots:
     // A custom picture's file gone between a change and its undo
     void testUndoWithAPictureThatIsGoneShowsTheDefault();
     void testUndoOfADeleteWithAPictureThatIsGoneShowsTheDefault();
+    void testUndoOfADeleteWithASoundThatIsGoneKeepsItsPath();
+    void testUndoOfASoundThatIsGoneKeepsItsPath();
+    void testUndoOfADeleteWithAnICFileThatIsGoneRestoresTheIC();
 
     // SetPropertyCommand: one property of elements, its values before and after, merged within an edit session
     void testSetPropertyCommandUndoesEachElementsValue();

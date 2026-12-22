@@ -37,6 +37,8 @@ public:
 
     /// Returns cached file bytes, reading from disk on first access. Returns empty on failure.
     const QByteArray &cachedFileBytes(const QString &filePath);
+    /// Returns the bytes kept of each file read so far, by absolute path. They stay when the file is deleted.
+    const QMap<QString, QByteArray> &keptFiles() const { return m_fileCache; }
 
     /// Invalidates a cached definition (e.g., after file change).
     void invalidate(const QString &filePath);

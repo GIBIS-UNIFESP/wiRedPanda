@@ -122,11 +122,7 @@ void ICLoader::loadFile(IC &ic, const QString &fileName, const QString &contextD
         auto *reg = scene_->icRegistry();
         const QByteArray &cached = reg->cachedFileBytes(fileInfo.absoluteFilePath());
         if (!cached.isEmpty()) {
-            deserializeAndLoad(ic, cached, fileInfo.absolutePath());
-            ic.m_file = fileInfo.absoluteFilePath();
-            if (ic.label().isEmpty()) {
-                ic.setLabel(fileInfo.baseName().toUpper());
-            }
+            loadFileBytes(ic, fileInfo, cached);
             qCDebug(zero) << "Finished reading IC (via cache).";
             return;
         }
@@ -140,6 +136,16 @@ void ICLoader::loadFile(IC &ic, const QString &fileName, const QString &contextD
     ic.m_file = fileInfo.absoluteFilePath();
 
     qCDebug(zero) << "Finished reading IC.";
+}
+
+void ICLoader::loadFileBytes(IC &ic, const QFileInfo &fileInfo, const QByteArray &bytes)
+{
+    ic.m_blobName.clear();
+    deserializeAndLoad(ic, bytes, fileInfo.absolutePath());
+    ic.m_file = fileInfo.absoluteFilePath();
+    if (ic.label().isEmpty()) {
+        ic.setLabel(fileInfo.baseName().toUpper());
+    }
 }
 
 void ICLoader::loadFileDirectly(IC &ic, const QFileInfo &fileInfo)

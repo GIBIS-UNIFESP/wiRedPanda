@@ -186,7 +186,12 @@ void AudioBox::load(QDataStream &stream, SerializationContext &context)
         try {
             setAudio(*resolved);
         } catch (const Pandaception &) {
-            if (!context.fallBackOnFailedFiles) {
+            // A snapshot's restore goes on, as with a picture (ElementAppearance::setPixmap()): an undo runs inside
+            // QUndoStack, which an exception must not cross. The box keeps the path and plays the default sound.
+            if (context.purpose == SerializationPurpose::InMemorySnapshot) {
+                setAudio(QString::fromLatin1(kDefaultAudioPath));
+                m_audio.setFile(*resolved);
+            } else if (!context.fallBackOnFailedFiles) {
                 throw;
             }
         }

@@ -184,7 +184,16 @@ void IC::load(QDataStream &stream, SerializationContext &context)
             // so a name that resolves to neither a blob nor a file (e.g. an unrelated rename
             // elsewhere in the registry) throws cleanly without leaving m_file holding a
             // bogus non-path string.
-            loadFile(name, context.contextDir);
+            // In a snapshot, an IC whose file is gone is built from the bytes the scene keeps
+            // of it: an undo restores what was there, and must not throw inside QUndoStack.
+            const QFileInfo fileInfo(ExternalFilePath::resolve(name, context.contextDir));
+            const bool kept = (context.purpose == SerializationPurpose::InMemorySnapshot) && context.keptFiles
+                           && !fileInfo.exists() && context.keptFiles->contains(fileInfo.absoluteFilePath());
+            if (kept) {
+                ICLoader::loadFileBytes(*this, fileInfo, context.keptFiles->value(fileInfo.absoluteFilePath()));
+            } else {
+                loadFile(name, context.contextDir);
+            }
         }
     }
 

@@ -234,6 +234,7 @@ SerializationContext Scene::deserializationContext(QHash<quint64, Port *> &portM
 {
     SerializationContext context = {.portMap = portMap, .version = version, .purpose = purpose, .contextDir = contextDir()};
     context.blobRegistry = &m_icRegistry.blobMapRef();
+    context.keptFiles = &m_icRegistry.keptFiles();
     return context;
 }
 
