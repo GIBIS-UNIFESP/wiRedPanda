@@ -7,9 +7,11 @@
 
 #pragma once
 
+#include <QBrush>
 #include <QColor>
 #include <QObject>
 #include <QPalette>
+#include <QPen>
 
 #include "App/Core/Application.h"
 
@@ -56,17 +58,17 @@ public:
 
     // --- Members: Port Brush Colors ---
 
-    QColor m_portUnknownBrush;
-    QColor m_portInactiveBrush;
-    QColor m_portActiveBrush;
-    QColor m_portErrorBrush;
+    QBrush m_portUnknownBrush;
+    QBrush m_portInactiveBrush;
+    QBrush m_portActiveBrush;
+    QBrush m_portErrorBrush;
 
     // --- Members: Port Pen Colors ---
 
-    QColor m_portUnknownPen;
-    QColor m_portInactivePen;
-    QColor m_portActivePen;
-    QColor m_portErrorPen;
+    QPen m_portUnknownPen;
+    QPen m_portInactivePen;
+    QPen m_portActivePen;
+    QPen m_portErrorPen;
 
     // --- Members: Port Hover ---
 

@@ -61,20 +61,30 @@ void TestPort::testPortCurrentPenTracksStatusColor()
     // triggers) for every status, tracking colour via currentPen() instead -- this must
     // still reflect the correct colour for every status. OutputPort is always valid
     // regardless of connection state, so its status can be driven directly.
+    // The port holds the theme's own pen, not an equal one: a pen of its own is an
+    // allocation for every port of the circuit.
     const auto &theme = ThemeManager::attributes();
     OutputPort port;
+    const auto holds = [&port](QPen themePen) {
+        QPen pen = port.currentPen();
+        return pen.data_ptr() == themePen.data_ptr();
+    };
 
     port.setStatus(Status::Active);
-    QCOMPARE(port.currentPen().color(), theme.m_portActivePen);
+    QCOMPARE(port.currentPen(), theme.m_portActivePen);
+    QVERIFY(holds(theme.m_portActivePen));
 
     port.setStatus(Status::Inactive);
-    QCOMPARE(port.currentPen().color(), theme.m_portInactivePen);
+    QCOMPARE(port.currentPen(), theme.m_portInactivePen);
+    QVERIFY(holds(theme.m_portInactivePen));
 
     port.setStatus(Status::Error);
-    QCOMPARE(port.currentPen().color(), theme.m_portErrorPen);
+    QCOMPARE(port.currentPen(), theme.m_portErrorPen);
+    QVERIFY(holds(theme.m_portErrorPen));
 
     port.setStatus(Status::Unknown);
-    QCOMPARE(port.currentPen().color(), theme.m_portUnknownPen);
+    QCOMPARE(port.currentPen(), theme.m_portUnknownPen);
+    QVERIFY(holds(theme.m_portUnknownPen));
 }
 
 void TestPort::testNameGetterSetter()

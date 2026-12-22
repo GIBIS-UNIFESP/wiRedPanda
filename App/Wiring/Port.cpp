@@ -276,7 +276,7 @@ void Port::updateTheme()
     // m_currentPen (drawn by paint()) is set directly instead of going through the item's
     // own setPen() -- boundingRect() pads a pen-exact bound (see its own comment) but all
     // four status pens below share the same implicit default width (theme.m_port*Pen are
-    // bare QColor, converted to QPen here), so the value never actually changes and the
+    // made from a colour alone), so the value never actually changes and the
     // real setPen() would only pay for an unneeded BSP-tree re-index (prepareGeometryChange()).
     // shape() already uses a fixed hit-area independent of pen width, so unlike Connection
     // there's no hit-testing reason to ever fall back to the item's real pen either.
