@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <memory>
+
 #include <QObject>
 #include <QTest>
 
@@ -26,5 +28,5 @@ private slots:
 
 private:
     // Helper functions
-    Scene *createSimpleCircuit();
+    std::unique_ptr<Scene> createSimpleCircuit();
 };
