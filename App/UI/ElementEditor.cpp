@@ -297,7 +297,7 @@ void ElementEditor::setScene(Scene *scene)
     if (m_scene) {
         connect(m_scene, &QGraphicsScene::selectionChanged,   this,    &ElementEditor::selectionChanged);
         connect(m_scene, &Scene::contextMenuPos,              this,    &ElementEditor::contextMenu);
-        connect(m_scene, &Scene::truthTableElementChanged,    this,    [this](GraphicElement *) { truthTable(); });
+        connect(m_scene, &Scene::truthTableElementChanged,    this,    &ElementEditor::truthTable);
         connect(this,    &ElementEditor::sendCommand,         m_scene, &Scene::receiveCommand);
         // An undo or redo re-selects elements that are already selected, so no selectionChanged comes: refill the
         // fields from the selection once the stack has stepped, which the Scene's own handler, connected first, does.

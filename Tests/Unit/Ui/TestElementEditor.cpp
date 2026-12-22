@@ -38,6 +38,7 @@
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
+#include "App/Scene/Commands.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Workspace.h"
 #include "App/UI/ElementEditor.h"
@@ -1559,6 +1560,36 @@ void TestElementEditor::testTruthTablePopulatesTableAndShows()
     QCOMPARE(editor.m_table->columnCount(), tt->inputSize() + tt->outputSize());
     QCOMPARE(editor.m_table->horizontalHeaderItem(0)->text(), QStringLiteral("A"));
     QCOMPARE(editor.m_table->horizontalHeaderItem(tt->inputSize())->text(), QStringLiteral("S0"));
+}
+
+void TestElementEditor::testASceneTheEditorLeftNoLongerReachesIt()
+{
+    // The editor moves to another tab's scene, and then to none: a truth table changed in the first scene must not open
+    // the table of the one selected in the second, nor an undo in the first refill the fields
+    WorkSpace left;
+    auto *leftTable = new TruthTable();
+    left.scene()->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{leftTable}, left.scene()));
+    WorkSpace shown;
+    auto *shownTable = new TruthTable();
+    shown.scene()->addItem(shownTable);
+
+    ElementEditor editor;
+    editor.setScene(left.scene());
+    editor.setScene(shown.scene());
+    shown.scene()->clearSelection();
+    shownTable->setSelected(true);
+    QVERIFY(!editor.m_tableBox->isVisible());
+
+    left.scene()->receiveCommand(new ToggleTruthTableOutputCommand(leftTable, 0, left.scene()));
+    QVERIFY(!editor.m_tableBox->isVisible());
+
+    // The scene shown does reach it
+    shown.scene()->receiveCommand(new ToggleTruthTableOutputCommand(shownTable, 0, shown.scene()));
+    QVERIFY(editor.m_tableBox->isVisible());
+
+    editor.setScene(nullptr);
+    shown.scene()->undoAction()->trigger();
+    QCOMPARE(shown.scene()->undoStack()->index(), 0);
 }
 
 void TestElementEditor::testSetTruthTablePropositionTogglesOutputBit()

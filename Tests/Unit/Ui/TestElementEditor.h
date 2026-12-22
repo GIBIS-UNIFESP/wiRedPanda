@@ -83,6 +83,7 @@ private slots:
     void testInputLockedSetsLockState();
 
     void testTruthTablePopulatesTableAndShows();
+    void testASceneTheEditorLeftNoLongerReachesIt();
     void testSetTruthTablePropositionTogglesOutputBit();
 
     void testAudioBoxGuardsNonAudioBoxSelection();
