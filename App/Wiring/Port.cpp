@@ -71,7 +71,7 @@ void Port::attachConnection(Connection *conn)
         m_connections.append(conn);
     }
 
-    updateConnections();
+    revalidateStatus();
 }
 
 void Port::detachConnection(Connection *conn)
@@ -88,7 +88,7 @@ void Port::detachConnection(Connection *conn)
         conn->setEndPort(nullptr);
     }
 
-    updateConnections();
+    revalidateStatus();
 }
 
 bool Port::isConnected(Port *otherPort)
@@ -104,6 +104,11 @@ void Port::updateConnections()
         conn->updatePosFromPorts();
     }
 
+    revalidateStatus();
+}
+
+void Port::revalidateStatus()
+{
     // A port that violates its validity constraints (e.g. required but unconnected,
     // or multi-driver) must show Error so the wiring problem is clearly visible
     if (!isValid()) {
@@ -173,8 +178,8 @@ void Port::setDefaultStatus(const Status defaultStatus)
 {
     // An element sets its ports' defaults each time it lays them out, a reload in place included, and the simulation
     // writes neither end back until something changes. So a connected port keeps the status of its wire, an input
-    // taking the default when the wire goes (updateConnections()), and an output given the default it already has keeps
-    // the value simulated for it.
+    // taking the default when the wire goes (revalidateStatus(), which detachConnection() runs), and an output given the
+    // default it already has keeps the value simulated for it.
     const bool sameDefault = (m_defaultStatus == defaultStatus);
     m_defaultStatus = defaultStatus;
     if (!m_connections.isEmpty() || (isOutput() && sameDefault)) {
@@ -210,7 +215,7 @@ void Port::setRequired(const bool required)
 
     // Requiredness feeds isValid(): re-derive the displayed status so a port
     // marked optional recovers from Error and a newly required one shows it
-    updateConnections();
+    revalidateStatus();
 }
 
 void Port::setGraphicElement(GraphicElement *graphicElement)
@@ -269,7 +274,7 @@ void Port::drainConnections(bool isInput)
 {
     while (!m_connections.isEmpty()) {
         auto *conn = m_connections.constLast();
-        m_connections.removeAll(conn);
+        m_connections.removeLast();
         if (isInput) {
             conn->setEndPort(nullptr);
         } else {
@@ -293,7 +298,7 @@ InputPort::InputPort(QGraphicsItem *parent)
     setPath(path);
 
     // A fresh port is unconnected and required by default, so the validity rule
-    // enforced by setStatus()/updateConnections() applies from birth: show Error
+    // enforced by setStatus()/revalidateStatus() applies from birth: show Error
     // until a wire arrives or setRequired(false) relaxes the port. Without this,
     // elements positioned before entering the scene (file load, scripted
     // creation) never get a scene-position change to trigger the rule.

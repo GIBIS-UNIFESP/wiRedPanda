@@ -45,7 +45,7 @@ void TestConnectionValidity::testConnectionStatusValid()
     // Attaching both ports propagates the driver's definite level onto the wire
     QCOMPARE(conn->status(), Status::Active);
     // ...and the port itself must recover from Error now that it's validly wired --
-    // Port::attachConnection()'s updateConnections() call is what actually drives this.
+    // Port::attachConnection()'s revalidateStatus() call is what actually drives this.
     QCOMPARE(inPort->status(), Status::Active);
 }
 
@@ -90,7 +90,7 @@ void TestConnectionValidity::testPortDeletionDeletesConnection()
     // Verify the connection was cleaned up by the port destructor
     QCOMPARE(TestUtils::countConnections(&scene), 0);
     // ...and the surviving input port itself reverts to Error now that its sole connection is
-    // gone (Port::detachConnection()'s updateConnections() call is what actually drives this).
+    // gone (Port::detachConnection()'s revalidateStatus() call is what actually drives this).
     QCOMPARE(inPort2->status(), Status::Error);
 }
 
@@ -207,7 +207,7 @@ void TestConnectionValidity::testOutputPortWithMultipleConnections()
 void TestConnectionValidity::testPortValidityStyleAtCreation()
 {
     // Required-but-unconnected inputs must show Error from birth — before any
-    // scene interaction runs updateConnections() — so missing connections are
+    // scene interaction runs revalidateStatus() — so missing connections are
     // visible in freshly created and freshly loaded circuits (both position
     // elements before they enter the scene).
     auto andGate = std::unique_ptr<GraphicElement>(ElementFactory::buildElement(ElementType::And));
