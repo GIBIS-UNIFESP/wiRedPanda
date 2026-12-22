@@ -107,6 +107,7 @@ private slots:
     void testPasteClipboardLegacyItemFormat();
     void testPasteOfUnreadableItemsChangesNothing();
     void testPasteOfUnreadableBlobChangesNothing();
+    void testPasteOfAWireWhoseFarEndIsNotCopiedAddsNoWire();
     void testUndoOfAPasteMakesNoWholeSceneQueryPerItem();
     void testUndoOfAPasteGrowsLinearly();
     void testNoItemMakesEveryMoveWalkTheScene();

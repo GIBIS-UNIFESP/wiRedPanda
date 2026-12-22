@@ -2242,6 +2242,35 @@ void TestScene::testPasteOfUnreadableBlobChangesNothing()
     TestScenePasteHelpers::checkFailedPasteChangesNothing();
 }
 
+void TestScene::testPasteOfAWireWhoseFarEndIsNotCopiedAddsNoWire()
+{
+    // A wire is selectable on its own, so a copy can take one without the element at its far end. The paste has no port
+    // for that end: it adds the copied element and no wire, and its undo and redo hold the same
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    CircuitBuilder builder(scene);
+    auto *source = new InputSwitch();
+    auto *target = ElementFactory::buildElement(ElementType::And);
+    builder.add(source, target);
+    builder.connect(source, 0, target, 0);
+    QCOMPARE(scene->connections().size(), 1);
+
+    source->setSelected(true);
+    scene->connections().first()->setSelected(true);
+    scene->copyAction();
+    scene->clearSelection();
+    scene->pasteAction();
+    QCOMPARE(scene->elements().size(), 3);
+    QCOMPARE(scene->connections().size(), 1);
+
+    scene->undoStack()->undo();
+    QCOMPARE(scene->elements().size(), 2);
+    QCOMPARE(scene->connections().size(), 1);
+    scene->undoStack()->redo();
+    QCOMPARE(scene->elements().size(), 3);
+    QCOMPARE(scene->connections().size(), 1);
+}
+
 void TestScene::testUndoOfAPasteMakesNoWholeSceneQueryPerItem()
 {
     // A removal that walks the scene once per removed item makes one whole-scene query per item, so the undo of a paste

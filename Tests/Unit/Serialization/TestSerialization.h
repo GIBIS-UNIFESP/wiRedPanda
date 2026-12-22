@@ -197,6 +197,8 @@ private:
     /// One element's record as a file's save writes it, with \a inputs and \a outputs ports.
     static void writeElement(QDataStream &stream, ElementType type, const QMap<QString, QVariant> &properties, int inputs,
                              int outputs);
+    /// How many wires of \a workspace's scene lack a port at either end.
+    static int wiresWithoutPorts(const WorkSpace &workspace);
     /// \a file with its embedded IC \a name's circuit replaced by \a blob, everything else as saved.
     static QByteArray withBlobReplaced(const QByteArray &file, const QString &name, const QByteArray &blob);
 
