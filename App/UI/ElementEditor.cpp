@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include <QAction>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
@@ -287,6 +288,8 @@ void ElementEditor::setScene(Scene *scene)
         disconnect(m_scene, &Scene::contextMenuPos,              this,    &ElementEditor::contextMenu);
         disconnect(m_scene, &Scene::truthTableElementChanged,    this,    &ElementEditor::truthTable);
         disconnect(this,    &ElementEditor::sendCommand,         m_scene, &Scene::receiveCommand);
+        disconnect(m_scene->undoAction(), &QAction::triggered,   this,    &ElementEditor::selectionChanged);
+        disconnect(m_scene->redoAction(), &QAction::triggered,   this,    &ElementEditor::selectionChanged);
     }
 
     m_scene = scene;
@@ -296,6 +299,10 @@ void ElementEditor::setScene(Scene *scene)
         connect(m_scene, &Scene::contextMenuPos,              this,    &ElementEditor::contextMenu);
         connect(m_scene, &Scene::truthTableElementChanged,    this,    [this](GraphicElement *) { truthTable(); });
         connect(this,    &ElementEditor::sendCommand,         m_scene, &Scene::receiveCommand);
+        // An undo or redo re-selects elements that are already selected, so no selectionChanged comes: refill the
+        // fields from the selection once the stack has stepped, which the Scene's own handler, connected first, does.
+        connect(m_scene->undoAction(), &QAction::triggered,   this,    &ElementEditor::selectionChanged);
+        connect(m_scene->redoAction(), &QAction::triggered,   this,    &ElementEditor::selectionChanged);
     }
 }
 

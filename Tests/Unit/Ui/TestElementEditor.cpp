@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <memory>
 
+#include <QAction>
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
@@ -1994,6 +1995,37 @@ void TestElementEditor::testANewSelectionStartsAnUndoStep()
     first->setSelected(true);
     lineEdit->setText("ab");
     QCOMPARE(undoStack->count(), commands + 2);
+}
+
+void TestElementEditor::testUndoAndRedoRefillTheFields()
+{
+    // Undo and redo change the colour without a new selection, and the combo must show the colour the element now has
+    WorkSpace workspace;
+    auto *led = new Led();
+    workspace.scene()->addItem(led);
+    ElementEditor editor(&workspace);
+    editor.setScene(workspace.scene());
+    workspace.scene()->clearSelection();
+    led->setSelected(true);
+    const QString color = led->color();
+
+    auto *combo = editor.findChild<QComboBox *>("comboBoxColor");
+    QVERIFY(combo);
+    combo->setCurrentIndex(combo->findData("Blue"));
+    QCOMPARE(led->color(), QString("Blue"));
+
+    workspace.scene()->undoAction()->trigger();
+    QCOMPARE(led->color(), color);
+    QCOMPARE(combo->currentData().toString(), color);
+
+    // The shown colour is the element's, so picking the other colour applies it again
+    combo->setCurrentIndex(combo->findData("Blue"));
+    QCOMPARE(led->color(), QString("Blue"));
+
+    workspace.scene()->undoAction()->trigger();
+    workspace.scene()->redoAction()->trigger();
+    QCOMPARE(led->color(), QString("Blue"));
+    QCOMPARE(combo->currentData().toString(), QString("Blue"));
 }
 
 void TestElementEditor::testUndoRestoresTheLock()

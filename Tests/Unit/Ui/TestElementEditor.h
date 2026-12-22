@@ -101,6 +101,7 @@ private slots:
     void testSliderKeyStepsAreStepsOfTheirOwn();
     void testEachComboPickIsAnUndoStep();
     void testANewSelectionStartsAnUndoStep();
+    void testUndoAndRedoRefillTheFields();
     void testUndoRestoresTheLock();
     void testUndoRestoresTheValueOfAnInput();
     void testEditingAFieldLeavesTheOthers();
