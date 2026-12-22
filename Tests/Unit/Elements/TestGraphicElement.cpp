@@ -3,6 +3,8 @@
 
 #include "Tests/Unit/Elements/TestGraphicElement.h"
 
+#include <memory>
+
 #include <QCoreApplication>
 #include <QDirIterator>
 #include <QFile>
@@ -12,6 +14,7 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsSimpleTextItem>
 #include <QLineEdit>
+#include <QMetaEnum>
 #include <QPainter>
 #include <QPixmap>
 #include <QScopeGuard>
@@ -403,6 +406,30 @@ void TestGraphicElement::testBlobNameDefaultsToEmptyForNonIcElement()
 {
     And gate;
     QVERIFY(gate.blobName().isEmpty());
+}
+
+void TestGraphicElement::testBodiesDrawnInCodeOfferNoAppearance()
+{
+    // A body drawn in code is sized by its ports and never shows a custom appearance, so its type offers none
+    QStringList drawnInCode;
+    QStringList offeringOne;
+    const QMetaEnum types = QMetaEnum::fromType<ElementType>();
+    for (int i = 0; i < types.keyCount(); ++i) {
+        const auto type = static_cast<ElementType>(types.value(i));
+        if ((type == ElementType::Unknown) || !ElementFactory::hasCreator(type)) {
+            continue;
+        }
+        const std::unique_ptr<GraphicElement> element(ElementFactory::buildElement(type));
+        if (SnapshotAccess::pixmapIdentity(element.get()) == "footprint") {
+            drawnInCode << ElementFactory::typeToText(type);
+            if (element->canChangeAppearance()) {
+                offeringOne << ElementFactory::typeToText(type);
+            }
+        }
+    }
+    drawnInCode.sort();
+    QCOMPARE(drawnInCode, QStringList({"Demux", "Mux", "TruthTable"}));
+    QCOMPARE(offeringOne, QStringList());
 }
 
 void TestGraphicElement::testRetranslateUpdatesTranslatedNameToolTipAndPortName()
