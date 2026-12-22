@@ -521,6 +521,30 @@ void TestICController::testMakeSelfContainedSkipsNonFileBackedElements()
     QVERIFY(f.tab.scene()->icRegistry()->hasBlob(QStringLiteral("dep")));
 }
 
+void TestICController::testMakeSelfContainedNamesFilesThatStaySeparate()
+{
+    ICControllerFixture f;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    saveProject(f.tab, f.host, dir);
+
+    QFile depFile(dir.filePath("dep.panda"));
+    QVERIFY(depFile.open(QIODevice::WriteOnly));
+    depFile.write(minimalPandaBytes());
+    depFile.close();
+    selectFileBackedIC(f.tab, QStringLiteral("dep.panda"));
+    f.tab.setDolphinFileName(QStringLiteral("waves.dolphin"));
+
+    ICController controller(f.host);
+    controller.makeSelfContained();
+
+    QCOMPARE(f.host.statusMessages.size(), 1);
+    const QString message = f.host.statusMessages.constFirst().message;
+    QVERIFY2(message.contains(QStringLiteral("waves.dolphin")), qPrintable(message));
+    QVERIFY2(!message.contains(QStringLiteral("self-contained")), qPrintable(message));
+    QVERIFY2(!message.contains(QStringLiteral("dep.panda")), "the embedded IC is no longer a separate file");
+}
+
 void TestICController::testMakeSelfContainedWarnsWhenFileMissing()
 {
     ICControllerFixture f;

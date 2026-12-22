@@ -49,6 +49,7 @@ private slots:
     void testMakeSelfContainedNoOpWithNoFileBackedICs();
     void testMakeSelfContainedNoOpWhenProjectNotSavedAndDeclined();
     void testMakeSelfContainedSkipsNonFileBackedElements();
+    void testMakeSelfContainedNamesFilesThatStaySeparate();
     void testMakeSelfContainedWarnsWhenFileMissing();
     void testMakeSelfContainedReportsPartialCompletionOnCancelledCollision();
     void testMakeSelfContainedSucceeds();
