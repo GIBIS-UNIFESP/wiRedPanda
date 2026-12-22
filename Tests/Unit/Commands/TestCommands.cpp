@@ -18,6 +18,7 @@
 #include "App/Element/GraphicElements/DLatch.h"
 #include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
+#include "App/Element/GraphicElements/InputVCC.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/GraphicElements/Not.h"
@@ -1342,6 +1343,108 @@ void TestCommands::testMorphUndoSkipsRestoringConnectionToDeletedPeer()
     auto *restoredAnd = dynamic_cast<GraphicElement *>(scene->itemById(andId));
     QVERIFY(restoredAnd);
     QCOMPARE(restoredAnd->elementType(), ElementType::And);
+}
+
+void TestCommands::testMorphUndoRestoresWhatTheNewTypeLacks()
+{
+    // A switch has no frequency or delay, and a morph does not carry the lock: undo brings the clock back as it was
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+
+    auto *clock = new Clock();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{clock}, scene));
+    clock->setFrequency(5.0);
+    clock->setDelay(0.25);
+    clock->setLocked(true);
+    clock->setLabel("clk");
+    const int id = clock->id();
+
+    scene->receiveCommand(new MorphCommand({clock}, ElementType::InputSwitch, scene));
+    auto *morphed = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    QVERIFY(morphed);
+    QCOMPARE(morphed->elementType(), ElementType::InputSwitch);
+
+    scene->undoStack()->undo();
+    auto *restored = dynamic_cast<Clock *>(scene->itemById(id));
+    QVERIFY(restored);
+    QCOMPARE(restored->frequency(), 5.0);
+    QCOMPARE(restored->delay(), 0.25);
+    QVERIFY(restored->isLocked());
+    QCOMPARE(restored->label(), QString("clk"));
+
+    // Redo morphs the restored clock again
+    scene->undoStack()->redo();
+    morphed = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    QVERIFY(morphed);
+    QCOMPARE(morphed->elementType(), ElementType::InputSwitch);
+    QCOMPARE(morphed->label(), QString("clk"));
+}
+
+void TestCommands::testMorphUndoRestoresInputsTheNewTypeCannotHave()
+{
+    // A Not has one input: morphing a four-input And drops three wires, and undo restores the four inputs with them
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+
+    auto *andGate = new And();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{andGate}, scene));
+    andGate->setInputSize(4);
+    for (int i = 0; i < 4; ++i) {
+        auto *vcc = new InputVcc();
+        vcc->setPos(-128, i * 64);
+        scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{vcc}, scene));
+        auto *conn = new Connection();
+        conn->setStartPort(vcc->outputPort());
+        conn->setEndPort(andGate->inputPort(i));
+        scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{conn}, scene));
+    }
+    const int id = andGate->id();
+
+    scene->receiveCommand(new MorphCommand({andGate}, ElementType::Not, scene));
+    auto *morphed = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    QVERIFY(morphed);
+    QCOMPARE(morphed->inputSize(), 1);
+
+    scene->undoStack()->undo();
+    auto *restored = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    QVERIFY(restored);
+    QCOMPARE(restored->elementType(), ElementType::And);
+    QCOMPARE(restored->inputSize(), 4);
+    for (int i = 0; i < 4; ++i) {
+        QCOMPARE(restored->inputPort(i)->connections().size(), 1);
+    }
+}
+
+void TestCommands::testMorphUndoWithAPictureThatIsGoneShowsTheDefault()
+{
+    // Undo restores the saved switch, whose custom picture no longer loads: the switch comes back drawing its slot's
+    // default, keeps the path, and the stack steps
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString png = dir.filePath("custom.png");
+    QImage red(64, 64, QImage::Format_ARGB32);
+    red.fill(Qt::red);
+    QVERIFY(red.save(png));
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *inputSwitch = new InputSwitch();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{inputSwitch}, scene));
+    inputSwitch->setAppearance(false, png);
+    const int id = inputSwitch->id();
+
+    scene->receiveCommand(new MorphCommand({inputSwitch}, ElementType::InputButton, scene));
+    QVERIFY(QFile::remove(png));
+
+    scene->undoStack()->undo();
+    QCOMPARE(scene->undoStack()->index(), 1);
+    QCOMPARE(scene->elements().size(), 1);
+    const auto *restored = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    QVERIFY(restored);
+    QCOMPARE(restored->elementType(), ElementType::InputSwitch);
+    QCOMPARE(restored->externalFiles(), QStringList{png});
+    const InputSwitch fresh;
+    QCOMPARE(SnapshotAccess::pixmapIdentity(restored), SnapshotAccess::pixmapIdentity(&fresh));
 }
 
 void TestCommands::testUpdateCommandWithNoElementsIsNoOp()

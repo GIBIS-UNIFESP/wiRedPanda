@@ -63,6 +63,11 @@ private slots:
     void testMorphDropsAndRestoresOutputConnection();
     void testMorphUndoSkipsRestoringConnectionToDeletedPeer();
 
+    // Undo restores the elements a morph replaced as they were
+    void testMorphUndoRestoresWhatTheNewTypeLacks();
+    void testMorphUndoRestoresInputsTheNewTypeCannotHave();
+    void testMorphUndoWithAPictureThatIsGoneShowsTheDefault();
+
     // A custom picture's file gone between a change and its undo
     void testUndoWithAPictureThatIsGoneShowsTheDefault();
     void testUndoOfADeleteWithAPictureThatIsGoneShowsTheDefault();
