@@ -75,6 +75,8 @@ protected:
     /// \reimp Times each pass and feeds Scene::recordWirePaintPass() so wire
     /// antialiasing can adapt to the measured paint workload (see Scene).
     void paintEvent(QPaintEvent *event) override;
+    /// \reimp Grows the scene over the new viewport before Qt lays it out, so the view never centres a smaller rect.
+    void resizeEvent(QResizeEvent *event) override;
 
     void keyPressEvent(QKeyEvent *event) override;
     /// \reimp

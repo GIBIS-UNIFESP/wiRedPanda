@@ -10,6 +10,7 @@
 #include <QElapsedTimer>
 #include <QGraphicsItem>
 #include <QKeyEvent>
+#include <QResizeEvent>
 #include <QScrollBar>
 
 #include "App/Core/SentryHelpers.h"
@@ -46,6 +47,28 @@ GraphicsView::GraphicsView(QWidget *parent)
     setViewportUpdateMode(QGraphicsView::MinimalViewportUpdate);
 
     setCacheMode(QGraphicsView::CacheBackground);
+}
+
+void GraphicsView::resizeEvent(QResizeEvent *event)
+{
+    // Qt delivers the viewport's resize here, and the view's own resize goes to QAbstractScrollArea alone. The viewport
+    // already has its new size, and the transform and scroll offsets still describe the old one. The scene point at the
+    // old centre is taken before anything moves: growing the rect sets the scroll bars, and that moves the centre Qt
+    // then restores. With the mouse outside the view the centre is re-applied after the base class, once the rect covers
+    // the new viewport, since Qt centres a rect smaller than the viewport and zeroes its scroll ranges.
+    auto *scene_ = qobject_cast<Scene *>(scene());
+    const QSizeF oldSize = event->oldSize();
+    const QPointF oldCentre = viewportTransform().inverted().map(QPointF(oldSize.width() / 2.0, oldSize.height() / 2.0));
+    if (scene_) {
+        const QSizeF shownSize = QSizeF(event->size()) / transform().m11();
+        const QRectF centred(oldCentre - QPointF(shownSize.width(), shownSize.height()) / 2, shownSize);
+        scene_->growSceneOver(mapToScene(QRect(QPoint(0, 0), event->oldSize())).boundingRect().united(centred));
+    }
+
+    QGraphicsView::resizeEvent(event);
+    if (scene_ && !underMouse()) {
+        centerOn(oldCentre);
+    }
 }
 
 void GraphicsView::paintEvent(QPaintEvent *event)
@@ -293,12 +316,12 @@ void GraphicsView::fitTarget(QRectF target, const int maxLevel)
     scale(scaleFactor, scaleFactor);
     m_zoomLevel = level;
 
-    // The view can't scroll past the scene rect, so make sure that there is room to centre the
-    // target. The margin keeps the scrollbars usable: see Scene::resizeScene().
-    constexpr qreal margin = 100.0;
-    QRectF visible(QPointF(), QSizeF(viewport()->size()) / scaleFactor);
-    visible.moveCenter(target.center());
-    scene()->setSceneRect(scene()->sceneRect().united(visible.adjusted(-margin, -margin, margin, margin)));
+    // The view can't scroll past the scene rect, so make sure that there is room to centre the target.
+    if (auto *scene_ = qobject_cast<Scene *>(scene())) {
+        QRectF visible(QPointF(), QSizeF(viewport()->size()) / scaleFactor);
+        visible.moveCenter(target.center());
+        scene_->growSceneOver(visible);
+    }
     centerOn(target.center());
 
     sentryBreadcrumb("ui", QStringLiteral("Zoom to fit: level %1").arg(m_zoomLevel));

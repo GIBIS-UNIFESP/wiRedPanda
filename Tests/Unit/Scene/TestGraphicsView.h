@@ -20,6 +20,9 @@ private slots:
     void testZoomMaximumLimit();
     void testResetZoom();
     void testZoomToFit();
+    void testZoomToFitCentresTheTarget_data();
+    void testZoomToFitCentresTheTarget();
+    void testViewGrownPastTheSceneKeepsItsCentre();
     void testFastMode();
     void testDragModeToggle();
     void testAccessibleNameSet(); // #14 accessibility sweep

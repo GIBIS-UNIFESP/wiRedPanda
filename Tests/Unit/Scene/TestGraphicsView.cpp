@@ -17,6 +17,7 @@
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Scene/Commands.h"
 #include "App/Scene/GraphicsView.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -42,6 +43,23 @@ bool circuitIsCentred(WorkSpace &workspace)
     const QRect circuit = view->mapFromScene(workspace.scene()->circuitBoundingRect()).boundingRect();
     const QRect viewport = view->viewport()->rect();
     return viewport.contains(circuit) && (circuit.center() - viewport.center()).manhattanLength() <= 6;
+}
+
+/**
+ * \brief Gives \a view an 800x600 viewport on every platform.
+ * \details Each platform's style draws its own frame and scroll bars, which would take their widths from the viewport.
+ * With neither, the viewport is 800x600 everywhere; the hidden scroll bars still hold the scroll position and its
+ * clamp. A hidden widget defers its resize event to show(), and the view lays out its viewport and its scroll ranges
+ * on that event, so it is sent.
+ */
+void layOutView(GraphicsView *view)
+{
+    view->setFrameShape(QFrame::NoFrame);
+    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->resize(800, 600);
+    QResizeEvent resize(view->size(), QSize());
+    QCoreApplication::sendEvent(view, &resize);
 }
 
 /// The zoom, the scroll bars' positions, the scene point at the viewport's centre, and whether each zoom direction is
@@ -86,16 +104,7 @@ void TestGraphicsView::testViewBehavioursMatchGolden()
         element->setPos(position);
         scene->addItem(element);
     }
-    // Each platform's style draws its own frame and scroll bars, which would take their widths from the viewport. With
-    // neither, the viewport is 800x600 everywhere; the hidden scroll bars still hold the scroll position and its clamp.
-    // A hidden widget defers its resize event to show(), and the view lays out its viewport on that event, so the test
-    // sends it.
-    view->setFrameShape(QFrame::NoFrame);
-    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->resize(800, 600);
-    QResizeEvent resize(view->size(), QSize());
-    QCoreApplication::sendEvent(view, &resize);
+    layOutView(view);
     QCOMPARE(view->viewport()->size(), QSize(800, 600));
 
     QStringList lines{viewLine(view, "initial")};
@@ -167,6 +176,75 @@ void TestGraphicsView::testResetZoom()
     // After reset, should be able to zoom both in and out
     QVERIFY(view->canZoomIn());
     QVERIFY(view->canZoomOut());
+}
+
+void TestGraphicsView::testViewGrownPastTheSceneKeepsItsCentre()
+{
+    // The scene rect is the visible area with its margin. Grown past it, the view must still show only what the rect
+    // covers, or the view cannot pan to the part outside it; and the scene point at its centre must stay put.
+    WorkSpace workspace;
+    auto *view = workspace.view();
+    layOutView(view);
+    workspace.scene()->resizeScene();
+    // The centre is the point Qt's centerOn places at width / 2.0, the convention the view itself centres by
+    const auto centreOf = [view] {
+        const QSizeF size = view->viewport()->size();
+        return view->viewportTransform().inverted().map(QPointF(size.width() / 2.0, size.height() / 2.0));
+    };
+    const QPointF centreBefore = centreOf();
+
+    // A hidden view defers its own resize and its viewport's to show(); both are sent, as a shown view would send them,
+    // the viewport's with the size it had before, as Qt gives it
+    const QSize oldViewport = view->viewport()->size();
+    view->resize(1600, 1200);
+    QResizeEvent resize(view->size(), QSize());
+    QCoreApplication::sendEvent(view, &resize);
+    QResizeEvent viewportResize(view->viewport()->size(), oldViewport);
+    QCoreApplication::sendEvent(view->viewport(), &viewportResize);
+
+    // Qt zeroes the scroll ranges of a rect smaller than the viewport, which is what leaves the view unable to pan
+    QVERIFY(view->horizontalScrollBar()->maximum() > view->horizontalScrollBar()->minimum());
+    QVERIFY(view->verticalScrollBar()->maximum() > view->verticalScrollBar()->minimum());
+    const QRectF visible = view->mapToScene(view->viewport()->rect()).boundingRect();
+    QVERIFY2(view->scene()->sceneRect().contains(visible),
+             "the grown view shows a part of the scene outside the scene rect");
+    QCOMPARE(centreOf(), centreBefore);
+}
+
+void TestGraphicsView::testZoomToFitCentresTheTarget_data()
+{
+    QTest::addColumn<QPointF>("position");
+    QTest::newRow("a target inside the view") << QPointF(1880, 100);
+    QTest::newRow("a target at the scene's top-left edge") << QPointF(-340, -255);
+}
+
+void TestGraphicsView::testZoomToFitCentresTheTarget()
+{
+    QFETCH(QPointF, position);
+    WorkSpace workspace;
+    auto *view = workspace.view();
+    layOutView(view);
+    workspace.scene()->resizeScene();
+    // A circuit element, as a selection holds: the scene rect bounds the circuit, so a loose item outside it could never
+    // be centred on
+    auto *element = ElementFactory::buildElement(ElementType::Node);
+    element->setPos(position);
+    workspace.scene()->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{element}, workspace.scene()));
+    workspace.scene()->resizeScene();
+    element->setSelected(true);
+
+    view->zoomToFit();
+
+    // The fitted view is centred on the target, also at the scene's edge, where the scene grows to make room, and never
+    // shows a part of the scene beyond the scene rect
+    const QPointF target = element->sceneBoundingRect().center();
+    const QRectF visible = view->mapToScene(view->viewport()->rect()).boundingRect();
+    QVERIFY2(workspace.scene()->sceneRect().contains(visible),
+             "the fitted view shows a part of the scene outside the scene rect");
+    const QPointF centre = visible.center();
+    QVERIFY2(qAbs(centre.x() - target.x()) <= 1.0 && qAbs(centre.y() - target.y()) <= 1.0,
+             qPrintable(QStringLiteral("the fitted view is centred on %1,%2, not the target's %3,%4")
+                            .arg(centre.x()).arg(centre.y()).arg(target.x()).arg(target.y())));
 }
 
 void TestGraphicsView::testZoomToFit()
