@@ -82,6 +82,21 @@ static void createMWFixture(const QString &path)
     ws.save(path);
 }
 
+/// A circuit whose switch drives its Led, so an IC built from it passes its input to its output.
+static void createWiredMWFixture(const QString &path)
+{
+    WorkSpace ws;
+    auto *sw = new InputSwitch();
+    auto *led = new Led();
+    sw->setPos(0, 0);
+    led->setPos(200, 0);
+    ws.scene()->addItem(sw);
+    ws.scene()->addItem(led);
+    CircuitBuilder builder(ws.scene());
+    builder.connect(sw, 0, led, 0);
+    ws.save(path);
+}
+
 static QTabWidget *findTabs(QWidget *w)
 {
     return w->findChild<QTabWidget *>("tab");
@@ -514,7 +529,7 @@ void TestMainWindowGui::testRestartSimulation()
     auto *sim = builder.initSimulation();
     sw->setOn(true);
     sim->update();
-    QCOMPARE(TestUtils::inputStatus(led), true);
+    QCOMPARE(TestUtils::inputStatus(led), Status::Active);
 
     auto *action = window->findChild<QAction *>("actionRestart");
     QVERIFY2(action, "actionRestart not found");
@@ -1511,9 +1526,10 @@ void TestMainWindowGui::testChangeDelay()
 
 /// Adds an embedded IC to a scene for testing.
 static IC *placeEmbeddedIC(Scene *scene, const QString &fixtureDir,
-                           const QString &blobName, const QPointF &pos = {100, 100})
+                           const QString &blobName, const QPointF &pos = {100, 100},
+                           const QString &circuit = "test_circuit.panda")
 {
-    const QString path = fixtureDir + "/test_circuit.panda";
+    const QString path = fixtureDir + "/" + circuit;
     QByteArray blob = ICTestHelpers::readFile(path);
     auto *reg = scene->icRegistry();
     auto *ic = new IC();
@@ -1688,7 +1704,8 @@ void TestMainWindowGui::testEmbeddedICSimulationAfterDeleteUndo()
     scene->addItem(swB);
     scene->addItem(led);
 
-    auto *ic = placeEmbeddedIC(scene, m_fixtureDir, "sim_test", {180, 100});
+    createWiredMWFixture(m_fixtureDir + "/wired_test.panda");
+    auto *ic = placeEmbeddedIC(scene, m_fixtureDir, "sim_test", {180, 100}, "wired_test.panda");
 
     CircuitBuilder builder(scene);
     builder.connect(swA, 0, ic, 0);
@@ -1701,12 +1718,14 @@ void TestMainWindowGui::testEmbeddedICSimulationAfterDeleteUndo()
     swA->setOn(false);
     swB->setOn(false);
     sim->update();
-    bool outputOff = TestUtils::inputStatus(led);
+    const Status outputOff = TestUtils::inputStatus(led);
 
     // Also test with inputs ON to verify IC is actually processing signals
     swA->setOn(true);
     sim->update();
-    bool outputOn = TestUtils::inputStatus(led);
+    const Status outputOn = TestUtils::inputStatus(led);
+    // The checks after the undo compare with these two levels, so they must differ, or a broken IC would pass.
+    QCOMPARE_NE(outputOff, outputOn);
 
     // Delete IC, undo, re-simulate
     clickElement(view, ic);
@@ -2657,7 +2676,7 @@ void TestMainWindowGui::testWireCreationViaMouse()
     auto *sim = builder.initSimulation();
     sw->setOn(true);
     sim->update();
-    QCOMPARE(TestUtils::inputStatus(led), true);
+    QCOMPARE(TestUtils::inputStatus(led), Status::Active);
 }
 
 void TestMainWindowGui::testRubberBandSelection()
@@ -2779,7 +2798,7 @@ void TestMainWindowGui::testToggleInputDuringSimulation()
     sim->update();
 
     // LED should be off initially
-    QCOMPARE(TestUtils::inputStatus(led), false);
+    QCOMPARE(TestUtils::inputStatus(led), Status::Inactive);
 
     // Click the switch to toggle it
     clickElement(view, sw);
@@ -2789,7 +2808,7 @@ void TestMainWindowGui::testToggleInputDuringSimulation()
 
     // After toggling, LED state depends on whether click toggles the switch.
     // InputSwitch toggles on click, so LED should now be on.
-    QCOMPARE(TestUtils::inputStatus(led), true);
+    QCOMPARE(TestUtils::inputStatus(led), Status::Active);
 }
 
 void TestMainWindowGui::testInputButtonMomentary()
@@ -2810,17 +2829,17 @@ void TestMainWindowGui::testInputButtonMomentary()
     sim->update();
 
     // Button is off initially
-    QCOMPARE(TestUtils::inputStatus(led), false);
+    QCOMPARE(TestUtils::inputStatus(led), Status::Inactive);
 
     // Simulate key press (button has default trigger key)
     button->setOn(true);
     sim->update();
-    QCOMPARE(TestUtils::inputStatus(led), true);
+    QCOMPARE(TestUtils::inputStatus(led), Status::Active);
 
     // Release — button is momentary, should return to 0
     button->setOn(false);
     sim->update();
-    QCOMPARE(TestUtils::inputStatus(led), false);
+    QCOMPARE(TestUtils::inputStatus(led), Status::Inactive);
 }
 
 void TestMainWindowGui::testInputButtonMousePressReleaseIsMomentary()
@@ -2844,18 +2863,18 @@ void TestMainWindowGui::testInputButtonMousePressReleaseIsMomentary()
     auto *sim = builder.initSimulation();
     sim->update();
 
-    QCOMPARE(TestUtils::inputStatus(led), false);
+    QCOMPARE(TestUtils::inputStatus(led), Status::Inactive);
 
     const QPoint viewPos = view->mapFromScene(button->scenePos());
     QTest::mousePress(view->viewport(), Qt::LeftButton, Qt::NoModifier, viewPos);
     sim->update();
     QVERIFY2(button->isOn(), "InputButton must go ON while the mouse button is held down");
-    QCOMPARE(TestUtils::inputStatus(led), true);
+    QCOMPARE(TestUtils::inputStatus(led), Status::Active);
 
     QTest::mouseRelease(view->viewport(), Qt::LeftButton, Qt::NoModifier, viewPos);
     sim->update();
     QVERIFY2(!button->isOn(), "InputButton must return OFF as soon as the mouse button is released");
-    QCOMPARE(TestUtils::inputStatus(led), false);
+    QCOMPARE(TestUtils::inputStatus(led), Status::Inactive);
 }
 
 void TestMainWindowGui::testRapidSimulationToggle()
