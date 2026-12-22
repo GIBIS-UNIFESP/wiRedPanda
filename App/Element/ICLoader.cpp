@@ -420,13 +420,11 @@ void ICLoader::loadBoundaryElement(IC &ic, GraphicElement *elm, const bool isInp
         ic.m_internalElements.append(nodeElm);
     }
 
-    // Detach any connections still attached to elm's ports before deleting it.
-    // In a valid circuit all connections were re-routed above, so these lists
-    // are empty.  In a fuzz-corrupted blob, extra ports may have connections that
-    // were not re-routed; drainConnections() in the port destructor would free
-    // them while their pointers are still live in the items list passed to
-    // processLoadedItems(), causing a heap-use-after-free.  Calling setEndPort /
-    // setStartPort(nullptr) detaches cleanly without deleting the connection.
+    // Detach any connections still attached to elm's ports before deleting it. A boundary element's
+    // unrouted ports hold no wires, because the load refuses an input element with an input port and
+    // an output element with an output port. This loop is a guard for that invariant: drainConnections()
+    // in the port destructor would free such a wire while its pointer is still in the items list
+    // passed to processLoadedItems(). setEndPort / setStartPort(nullptr) detaches it without deleting it.
     for (int p = 0; p < elm->inputSize(); ++p) {
         const auto conns = elm->inputPort(p)->connections();
         for (auto *c : conns) { c->setEndPort(nullptr); }

@@ -10,6 +10,10 @@ class TestGraphicElementSerializer : public QObject
     Q_OBJECT
 
 private slots:
+    // Port counts the element's type never has
+    void testLoadRefusesPortCountsAboveTheTypeMaximum();
+    void testLoadRefusesDemuxInputsItsOutputsDoNotNeed();
+
     // readPortList() truncated-stream guards
     void testReadPortListCountReadFailureThrows();
     void testReadPortListEntryReadFailureThrows();
