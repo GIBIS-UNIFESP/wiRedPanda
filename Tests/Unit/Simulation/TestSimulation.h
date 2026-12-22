@@ -58,4 +58,8 @@ private slots:
 
     /// Only known levels are kept: a loop left Unknown by an unwired input settles once the input is wired.
     void testRebuildSettlesALoopLeftUnknown();
+
+    /// A source's successors are listed in time linear in its wires, each once.
+    void testSuccessorGraphGrowsLinearlyInAFanOut();
+    void testSuccessorGraphListsASuccessorOnce();
 };
