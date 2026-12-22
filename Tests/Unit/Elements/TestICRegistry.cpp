@@ -753,3 +753,33 @@ void TestICRegistry::testAFileMadeAgainReachesItsInstance()
     QVERIFY(TestUtils::waitFor([&] { return f.ic->inputSize() == 3; }));
     QCOMPARE(f.undoStack->count(), steps + 1);
 }
+
+void TestICRegistry::testExtractingOverAFileReloadsEveryInstanceOfIt()
+{
+    // The scene has an IC of a file of two inputs, whose bytes are cached. An embedded IC of one input is extracted
+    // over that file: both instances show the bytes just written, in one step.
+    FileICScene f;
+    const QString onePath = f.dir.filePath("one.panda");
+    saveSwitchesToLeds(onePath, 1);
+    IC *embedded = f.registry->createEmbeddedIC("one", fileBytes(onePath), f.dir.path());
+    QVERIFY(embedded);
+    QCOMPARE(embedded->inputSize(), 1);
+    const int steps = f.undoStack->count();
+
+    QCOMPARE(f.registry->extractToFile("one", f.path), 1); // the file's own instance is not an extracted one
+
+    QCOMPARE(embedded->inputSize(), 1);
+    QVERIFY(!embedded->isEmbedded());
+    QCOMPARE(f.ic->inputSize(), 1);
+    reportChanged(f.registry, f.path);
+    QCOMPARE(f.ic->inputSize(), 1);
+    QCOMPARE(f.undoStack->count(), steps + 1);
+
+    // The undo embeds the extracted IC again. The file keeps what was written, and so does its instance.
+    f.undoStack->undo();
+    QVERIFY(embedded->isEmbedded());
+    QVERIFY(f.registry->hasBlob("one"));
+    QCOMPARE(embedded->inputSize(), 1);
+    QCOMPARE(f.ic->inputSize(), 1);
+    QCOMPARE(QFileInfo(f.ic->file()), QFileInfo(f.path));
+}

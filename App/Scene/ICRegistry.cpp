@@ -365,11 +365,18 @@ int ICRegistry::extractToFile(const QString &blobName, const QString &filePath, 
         throw PANDACEPTION("Could not save file: %1", saveFile.errorString());
     }
 
+    // The file now holds new bytes. Drop any cached copy of the old ones, or the reload below reads them.
+    invalidate(QFileInfo(filePath).absoluteFilePath());
+
     // Convert all embedded ICs with this blobName to file-backed
-    const auto targets = findICsByBlobName(blobName);
-    if (targets.isEmpty()) {
+    const auto extracted = findICsByBlobName(blobName);
+    if (extracted.isEmpty()) {
         return 0;
     }
+
+    // The ICs the file already had reload with them. The reload caches the new bytes, so the file watcher's report of
+    // this write matches the cache and reloads nothing.
+    const auto targets = extracted + findICsByFile(filePath);
 
     const auto connections = UpdateBlobCommand::captureConnections(targets);
     const QByteArray oldData = captureSnapshot(targets);
@@ -386,7 +393,7 @@ int ICRegistry::extractToFile(const QString &blobName, const QString &filePath, 
     if (!parent) {
         m_scene->undoStack()->push(cmd);
     }
-    return static_cast<int>(targets.size());
+    return static_cast<int>(extracted.size());
 }
 
 void ICRegistry::rollbackElements(const QList<GraphicElement *> &elements, const QByteArray &snapshot,

@@ -50,4 +50,5 @@ private slots:
     void testRenameOverAWatchedFileReloadsItsInstanceOnce();
     void testAFileMadeAgainReachesItsInstance_data();
     void testAFileMadeAgainReachesItsInstance();
+    void testExtractingOverAFileReloadsEveryInstanceOfIt();
 };
