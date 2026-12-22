@@ -56,6 +56,8 @@ private slots:
     void testVolumeShownAsNearestPercent();
     void testApplyWirelessModeChangeSeversExistingConnection();
 
+    void testPlaceholdersFollowALanguageChange();
+
     // A label or a mode that would give two Tx nodes one channel is refused
     void testRefusesALabelAnotherTxHas();
     void testRefusesTwoSelectedNodesBecomingOneTxChannel();

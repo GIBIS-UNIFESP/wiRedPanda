@@ -73,12 +73,12 @@ ElementEditor::ElementEditor(QWidget *parent)
     // panel so it doesn't push other properties off-screen for large tables.
     m_tableBox = new QDialog(this);
     m_tableBox->setWindowFlags(Qt::Window);
-    m_tableBox->setWindowTitle(tr("Truth Table"));
     m_tableBox->setModal(true);
     auto *tableLayout = new QGridLayout(m_tableBox);
     m_table = new QTableWidget(this);
     tableLayout->addWidget(m_table);
     m_tableBox->setLayout(tableLayout);
+    translatePlaceholders();
 
     connect(m_table,                      &QTableWidget::cellDoubleClicked,                 this, &ElementEditor::setTruthTableProposition);
     connect(m_ui->checkBoxLocked,         &QCheckBox::clicked,                              this, &ElementEditor::inputLocked);
@@ -321,9 +321,35 @@ void ElementEditor::fillColorComboBox()
     m_ui->comboBoxColor->addItem(QIcon(QPixmap(":/Components/Output/Led/PurpleLed.svg")), tr("Purple"), "Purple");
 }
 
+void ElementEditor::translatePlaceholders()
+{
+    m_manyAudios        = tr("<Many sounds>");
+    m_manyColors        = tr("<Many colors>");
+    m_manyDelay         = tr("<Many values>");
+    m_manyFreq          = tr("<Many values>");
+    m_manyIS            = tr("<Many values>");
+    m_manyLabels        = tr("<Many labels>");
+    m_manyOS            = tr("<Many values>");
+    m_manyOV            = tr("<Many values>");
+    m_manyTriggers      = tr("<Many triggers>");
+    m_manyWirelessModes = tr("<Many modes>");
+    m_tableBox->setWindowTitle(tr("Truth Table"));
+}
+
 void ElementEditor::retranslateUi()
 {
     m_ui->retranslateUi(this);
+
+    // These two combos keep their items from one selection to the next, so the old language's placeholder leaves them
+    // here; the others are filled again for each selection
+    const auto removePlaceholder = [](QComboBox *combo, const QString &placeholder) {
+        const QSignalBlocker blocker(combo);
+        combo->removeItem(combo->findText(placeholder));
+    };
+    removePlaceholder(m_ui->comboBoxAudio, m_manyAudios);
+    removePlaceholder(m_ui->comboBoxWirelessMode, m_manyWirelessModes);
+    translatePlaceholders();
+
     // Color names are translated strings; rebuild the combo box so current-language
     // names are shown.
     fillColorComboBox();

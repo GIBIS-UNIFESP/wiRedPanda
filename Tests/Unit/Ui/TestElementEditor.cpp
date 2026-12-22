@@ -22,6 +22,7 @@
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QToolButton>
+#include <QTranslator>
 #include <QUndoStack>
 #include <QVariant>
 
@@ -1065,6 +1066,74 @@ void TestElementEditor::testApplyWirelessModeChangeSeversExistingConnection()
     workspace.scene()->undoStack()->undo();
     QCOMPARE(node->wirelessMode(), WirelessMode::None);
     QCOMPARE(TestUtils::sceneConnections(workspace.scene()).size(), 1);
+}
+
+namespace {
+
+/// Answers for two of the editor's multi-selection placeholders and the truth table's title, as a language's installed
+/// catalog does; every other string keeps its source text.
+class GermanEditorStrings : public QTranslator
+{
+public:
+    bool isEmpty() const override { return false; }
+
+    QString translate(const char *, const char *sourceText, const char * = nullptr, int = -1) const override
+    {
+        const QString source = QString::fromUtf8(sourceText);
+        if (source == "<Many labels>") {
+            return "<Viele Etiketten>";
+        }
+        if (source == "<Many modes>") {
+            return "<Viele Modi>";
+        }
+        if (source == "Truth Table") {
+            return "Wahrheitstabelle";
+        }
+        return {};
+    }
+};
+
+} // namespace
+
+void TestElementEditor::testPlaceholdersFollowALanguageChange()
+{
+    // Two nodes with different labels and modes show the placeholders, which a language change must set again
+    WorkSpace workspace;
+    auto *first = new Node();
+    first->setLabel("a");
+    workspace.scene()->addItem(first);
+    auto *second = new Node();
+    second->setLabel("b");
+    second->setWirelessMode(WirelessMode::Rx);
+    workspace.scene()->addItem(second);
+
+    ElementEditor editor(&workspace);
+    editor.setScene(workspace.scene());
+    workspace.scene()->clearSelection();
+    first->setSelected(true);
+    second->setSelected(true);
+
+    auto *lineEdit = editor.findChild<QLineEdit *>("lineEditElementLabel");
+    auto *combo = editor.findChild<QComboBox *>("comboBoxWirelessMode");
+    QVERIFY(lineEdit && combo);
+    QCOMPARE(lineEdit->text(), QString("<Many labels>"));
+    QCOMPARE(combo->currentText(), QString("<Many modes>"));
+
+    GermanEditorStrings german;
+    QCoreApplication::installTranslator(&german);
+    editor.retranslateUi();
+    QCoreApplication::removeTranslator(&german);
+
+    QCOMPARE(lineEdit->text(), QString("<Viele Etiketten>"));
+    QCOMPARE(combo->currentText(), QString("<Viele Modi>"));
+    QCOMPARE(editor.m_tableBox->windowTitle(), QString("Wahrheitstabelle"));
+
+    // The change is no edit, and the old language's placeholder is not left among the modes to pick
+    QCOMPARE(workspace.scene()->undoStack()->count(), 0);
+    QCOMPARE(first->wirelessMode(), WirelessMode::None);
+    QCOMPARE(second->wirelessMode(), WirelessMode::Rx);
+    second->setSelected(false);
+    QCOMPARE(combo->count(), 3);
 }
 
 void TestElementEditor::testRefusesALabelAnotherTxHas()

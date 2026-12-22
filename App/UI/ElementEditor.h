@@ -105,6 +105,9 @@ private:
 
     // --- Helpers ---
 
+    /// Sets the placeholder strings of a multi-selection and the truth table's title in the current language: as the
+    /// editor is built, and on each language change.
+    void translatePlaceholders();
     /// Returns whether a field's change reaches the selection: it is not empty, the editor is enabled (not being
     /// filled) and it has a scene.
     [[nodiscard]] bool editable() const;
@@ -175,15 +178,15 @@ private:
     SelectionCapabilities m_caps;                ///< Merged capability flags of the current selection.
     int m_editSession = 0;                       ///< The edit session whose steps merge (SetPropertyCommand).
 
-    // Placeholder strings for multi-selection display
-    QString m_manyAudios   = tr("<Many sounds>");
-    QString m_manyColors   = tr("<Many colors>");
-    QString m_manyDelay    = tr("<Many values>");
-    QString m_manyFreq     = tr("<Many values>");
-    QString m_manyIS       = tr("<Many values>");
-    QString m_manyLabels   = tr("<Many labels>");
-    QString m_manyOS       = tr("<Many values>");
-    QString m_manyOV       = tr("<Many values>");
-    QString m_manyTriggers      = tr("<Many triggers>");
-    QString m_manyWirelessModes = tr("<Many modes>");
+    // Placeholder strings for multi-selection display, set by translatePlaceholders()
+    QString m_manyAudios;
+    QString m_manyColors;
+    QString m_manyDelay;
+    QString m_manyFreq;
+    QString m_manyIS;
+    QString m_manyLabels;
+    QString m_manyOS;
+    QString m_manyOV;
+    QString m_manyTriggers;
+    QString m_manyWirelessModes;
 };
