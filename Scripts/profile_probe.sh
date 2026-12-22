@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Counts the instructions of one phase of Tests/Perf/TestPerfProbe.cpp under callgrind.
-# Usage: Scripts/profile_probe.sh <phase|all|extents> [file.panda] [tree]
+# Usage: Scripts/profile_probe.sh <phase|all|baseline|extents> [file.panda] [tree]
 #
 #   phase      load        open a file: read it into a workspace and build its simulation
 #              loadframes  open a file in a view already on screen, then 3 frames at 1:1 and 3 zoomed to fit
@@ -14,11 +14,20 @@
 #              delete      delete one element as the Delete key does, then the tick
 #              frames      3 frames at 1:1, then 3 zoomed to fit
 #              pan         2 frames at 1:1, then 8 more, each after scrolling 48 pixels
+#              run         the circuit simulated for 8 ticks of 501 ms, its time stepped by the probe so a 1 Hz clock
+#                          flips at each, a frame painted at 1:1 after every tick
+#              runfit      the same, zoomed to fit
 #              extents     (not under valgrind) print how many wires fall in each length range
 #              all         every phase above but extents, at once
+#              baseline    run and runfit on clocked_2000, combinational_1000 and ic_heavy, at once: the rendering
+#                          baseline every plan records at its end (.claude/RENDERING_BASELINE.md); file is ignored
 #   file       the circuit; default is the PROBE_FILE environment variable, else Tests/Fixtures/Perf/clocked_2000.panda
 #   tree       a checkout holding build-relwithdebinfo/test_wiredpanda (default: this one), such as a worktree of an
 #              earlier commit that has the probe, to measure the same phase before a change
+#
+# run and runfit fail unless the circuit does what the PROBE_KIND environment variable declares: "clocked" (when unset),
+# a circuit with a clock, every clock flipping at every tick, or "rest", one with no clock and no output changing after
+# the first tick. baseline declares each of its circuits itself.
 #
 # Each phase runs in its own valgrind process and only the phase's function is collected (--toggle-collect),
 # so the load and settling before it are not counted and numbers compare between builds. Frames are painted
@@ -35,7 +44,7 @@
 
 set -euo pipefail
 
-USAGE="usage: $0 <load|loadframes|idle|addwire|undo|move|delete|frames|pan|extents|all> [file.panda] [tree]"
+USAGE="usage: $0 <load|loadframes|idle|addwire|undo|move|delete|frames|pan|run|runfit|extents|all|baseline> [file.panda] [tree]"
 PHASE="${1:?$USAGE}"
 FILE="${2:-${PROBE_FILE:-}}"
 TREE="$(cd "${3:-$(dirname "${BASH_SOURCE[0]}")/..}" && pwd)"
@@ -83,13 +92,19 @@ declare -A PHASES=(
     [delete]="deleteElement:phaseDelete"
     [frames]="frames:phaseFrames"
     [pan]="pan:phasePan"
+    [run]="run:phaseRun"
+    [runfit]="runFitted:phaseRunFitted"
 )
-ORDER=(load loadframes idle addwire undo move delete frames pan)
+ORDER=(load loadframes idle addwire undo move delete frames pan run runfit)
 
-# Counts one phase, on the circuit at $2 (the probe's default when empty), and prints its row
+# What a run measures, unless baseline declares it
+KIND="${PROBE_KIND:-clocked}"
+
+# Counts one phase, on a circuit of kind $2 at $3 (the probe's default when empty), and prints its row
 run_phase() {
     local name="$1"
-    local file="$2"
+    local kind="$2"
+    local file="$3"
     local spec="${PHASES[$name]}"
     local test_function="${spec%%:*}"
     local collected="${spec##*:}"
@@ -101,7 +116,7 @@ run_phase() {
     local log
     # "::name(" matches the function and its compiler clones, never a longer name that starts the same way:
     # phaseLoad does not match phaseLoadThenFrames.
-    log="$(cd "$TREE" && PROBE_FILE="$file" XDG_CONFIG_HOME="$config" valgrind --tool=callgrind \
+    log="$(cd "$TREE" && PROBE_FILE="$file" PROBE_KIND="$kind" XDG_CONFIG_HOME="$config" valgrind --tool=callgrind \
         --callgrind-out-file="$out_file" --toggle-collect="*::${collected}(*" \
         "$BINARY" TestPerfProbe "$test_function" 2>&1 || true)"
     if ! grep -q "^PASS   : TestPerfProbe::${test_function}()" <<<"$log"; then
@@ -118,12 +133,14 @@ run_phase() {
     printf '%-12s %-20s %17s Ir   %s\n' "$name" "$circuit" "$(printf "%'d" "$ir")" "$(basename "$out_file")"
 }
 
-# Counts each "phase|file" given at once, one valgrind process each, and prints their rows in the order given
+# Counts each "phase|kind|file" given at once, one valgrind process each, and prints their rows in the order given
 run_at_once() {
     local -a pids=()
     local i=0
+    local name kind file
     for job in "$@"; do
-        run_phase "${job%%|*}" "${job#*|}" >"$SCRATCH/row_$i" 2>&1 &
+        IFS='|' read -r name kind file <<<"$job"
+        run_phase "$name" "$kind" "$file" >"$SCRATCH/row_$i" 2>&1 &
         pids+=("$!")
         i=$((i + 1))
     done
@@ -144,7 +161,23 @@ case "$PHASE" in
     all)
         jobs=()
         for name in "${ORDER[@]}"; do
-            jobs+=("$name|$FILE")
+            jobs+=("$name|$KIND|$FILE")
+        done
+        run_at_once "${jobs[@]}"
+        ;;
+    baseline)
+        # The counts depend on these as well as on the build (the glibc routines Qt calls, the SIMD paths valgrind
+        # reports, the fonts the labels draw with), so each baseline prints them for its row.
+        echo "valgrind: $(valgrind --version)"
+        echo "glibc: $(ldd --version 2>&1 | head -1)"
+        echo "cpu: $(awk -F': ' '/model name/ {print $2; exit}' /proc/cpuinfo)"
+        echo "sans-serif: $(fc-match sans-serif)"
+        fixtures="$TREE/Tests/Fixtures/Perf"
+        jobs=()
+        for circuit in clocked_2000:clocked combinational_1000:rest ic_heavy:clocked; do
+            for name in run runfit; do
+                jobs+=("$name|${circuit#*:}|$(absolute "$fixtures/${circuit%:*}.panda")")
+            done
         done
         run_at_once "${jobs[@]}"
         ;;
@@ -153,6 +186,6 @@ case "$PHASE" in
             echo "$USAGE" >&2
             exit 1
         fi
-        run_phase "$PHASE" "$FILE"
+        run_phase "$PHASE" "$KIND" "$FILE"
         ;;
 esac

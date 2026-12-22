@@ -5,11 +5,13 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 
 #include <QCoreApplication>
 #include <QDataStream>
 #include <QFile>
 #include <QFileInfo>
+#include <QMap>
 #include <QScrollBar>
 #include <QTest>
 #include <QUndoStack>
@@ -31,6 +33,13 @@ namespace PerfProbe {
 
 constexpr QSize kFrameSize(1280, 800);
 
+/// A run's ticks, each followed by a frame.
+constexpr int kRunTicks = 8;
+
+/// The time a tick steps: just over the half-period of a clock at its default 1 Hz, which flips on the first tick past
+/// its half-period, so every tick flips every clock and every frame of a clocked circuit paints a changed one.
+constexpr std::chrono::milliseconds kTickStep(501);
+
 /// The circuit under measurement: PROBE_FILE if set, otherwise a fixture small enough for a smoke test.
 QString probeFile()
 {
@@ -45,6 +54,8 @@ struct Probe {
     WorkSpace workspace;
     Scene *scene = workspace.scene();
     Simulation *simulation = scene->simulation();
+    /// The time a run steps: its clock edges are the same however slowly the run goes, under callgrind or not.
+    std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
 };
 
 /// The ends of the wire the edit phases add.
@@ -217,6 +228,128 @@ Q_NEVER_INLINE void phaseDelete(Probe &probe)
     probe.simulation->update();
 }
 
+/// What a run of the circuit measures: "clocked", frames of a circuit whose clocks flip at every one, or "rest",
+/// frames of a circuit where nothing changes. Declared in PROBE_KIND and not read from the circuit, so a clocked
+/// circuit that lost its clock fails instead of passing as one at rest.
+QString probeKind()
+{
+    const QString kind = qEnvironmentVariable("PROBE_KIND");
+    return kind.isEmpty() ? QStringLiteral("clocked") : kind;
+}
+
+int clockCount(const Scene *scene)
+{
+    const auto elements = scene->unsortedElements();
+    return static_cast<int>(std::count_if(elements.cbegin(), elements.cend(), [](const GraphicElement *element) {
+        return element->elementType() == ElementType::Clock;
+    }));
+}
+
+/// The outputs whose changes tell whether a run did what its kind declares: the clocks' for a clocked circuit, every
+/// element's for one at rest.
+QVector<const OutputPort *> watchedOutputs(const Scene *scene)
+{
+    const bool clocksOnly = (probeKind() == QLatin1String("clocked"));
+    QVector<const OutputPort *> outputs;
+    for (const auto *element : scene->unsortedElements()) {
+        if (clocksOnly && (element->elementType() != ElementType::Clock)) {
+            continue;
+        }
+        for (const auto *port : element->outputs()) {
+            outputs << port;
+        }
+    }
+    return outputs;
+}
+
+/// Starts the simulation on the probe's own time, as the application starts it after a load.
+void startRun(Probe &probe)
+{
+    probe.simulation->setTimeSource([&probe] { return probe.now; });
+    probe.simulation->start();
+}
+
+/// Simulates kRunTicks ticks of kTickStep each, painting a frame after every tick: the circuit running in view.
+/// Returns how many of \a watched changed status at each tick.
+Q_NEVER_INLINE QVector<int> phaseRun(Probe &probe, GraphicsView *view, const QVector<const OutputPort *> &watched)
+{
+    QVector<int> changes;
+    QVector<Status> before(watched.size());
+    for (int tick = 0; tick < kRunTicks; ++tick) {
+        for (qsizetype i = 0; i < watched.size(); ++i) {
+            before[i] = watched.at(i)->status();
+        }
+        probe.now += kTickStep;
+        probe.simulation->update();
+        paintFrame(view, probe.scene);
+        int changed = 0;
+        for (qsizetype i = 0; i < watched.size(); ++i) {
+            if (watched.at(i)->status() != before.at(i)) {
+                ++changed;
+            }
+        }
+        changes << changed;
+    }
+    return changes;
+}
+
+/// phaseRun() with the whole circuit zoomed to fit: its own name, so the script collects it apart.
+Q_NEVER_INLINE QVector<int> phaseRunFitted(Probe &probe, GraphicsView *view, const QVector<const OutputPort *> &watched)
+{
+    return phaseRun(probe, view, watched);
+}
+
+/// Why a run did not do what its kind declares, or nothing when it did: its count would be of other work.
+QString runFailure(const Scene *scene, const qsizetype watched, const QVector<int> &changes)
+{
+    const QString kind = probeKind();
+    const int clocks = clockCount(scene);
+    if (changes.size() != kRunTicks) {
+        return QString("the run painted %1 frames, not %2").arg(changes.size()).arg(kRunTicks);
+    }
+    if (watched == 0) {
+        return QString("a %1 circuit with no output to watch").arg(kind);
+    }
+    if (kind == QLatin1String("clocked")) {
+        for (int tick = 0; tick < kRunTicks; ++tick) {
+            if (changes.at(tick) != watched) {
+                return QString("tick %1 flipped %2 of %3 clocks").arg(tick + 1).arg(changes.at(tick)).arg(watched);
+            }
+        }
+        return {};
+    }
+    if (kind == QLatin1String("rest")) {
+        if (clocks != 0) {
+            return QString("a circuit declared at rest has %1 clocks").arg(clocks);
+        }
+        // The first tick settles the circuit from power-on
+        for (int tick = 1; tick < kRunTicks; ++tick) {
+            if (changes.at(tick) != 0) {
+                return QString("tick %1 changed %2 outputs of a circuit at rest").arg(tick + 1).arg(changes.at(tick));
+            }
+        }
+        return {};
+    }
+    return QString("PROBE_KIND is \"%1\", neither clocked nor rest").arg(kind);
+}
+
+/// What a run did: its frames, and how many outputs end at each status. Two runs of one build print the same line, so
+/// their counts are of the same work.
+void reportRun(const Probe &probe)
+{
+    QMap<QString, int> statuses;
+    for (const auto *element : probe.scene->unsortedElements()) {
+        for (const auto *port : element->outputs()) {
+            ++statuses[TestUtils::statusText(port->status())];
+        }
+    }
+    QStringList counts;
+    for (auto it = statuses.cbegin(); it != statuses.cend(); ++it) {
+        counts << QString("%1:%2").arg(it.key()).arg(it.value());
+    }
+    qInfo().noquote() << "RUN" << probeKind() << kRunTicks << "frames, outputs by status" << counts.join(' ');
+}
+
 } // namespace PerfProbe
 
 void TestPerfProbe::initTestCase()
@@ -317,6 +450,36 @@ void TestPerfProbe::pan()
     QCOMPARE(view->size(), PerfProbe::kFrameSize);
     PerfProbe::warmUp(view, probe.scene);
     PerfProbe::phasePan(view, probe.scene);
+}
+
+void TestPerfProbe::run()
+{
+    PerfProbe::Probe probe;
+    QVERIFY2(PerfProbe::prepare(probe), qPrintable("No circuit in " + probe.file.fileName()));
+    auto *view = PerfProbe::showView(probe.workspace);
+    QCOMPARE(view->size(), PerfProbe::kFrameSize);
+    PerfProbe::showCircuitCorner(view, probe.scene);
+    PerfProbe::warmUp(view, probe.scene);
+    PerfProbe::startRun(probe);
+    const auto watched = PerfProbe::watchedOutputs(probe.scene);
+    const QString failure = PerfProbe::runFailure(probe.scene, watched.size(), PerfProbe::phaseRun(probe, view, watched));
+    QVERIFY2(failure.isEmpty(), qPrintable(failure));
+    PerfProbe::reportRun(probe);
+}
+
+void TestPerfProbe::runFitted()
+{
+    PerfProbe::Probe probe;
+    QVERIFY2(PerfProbe::prepare(probe), qPrintable("No circuit in " + probe.file.fileName()));
+    auto *view = PerfProbe::showView(probe.workspace);
+    QCOMPARE(view->size(), PerfProbe::kFrameSize);
+    view->zoomToFit();
+    PerfProbe::warmUp(view, probe.scene);
+    PerfProbe::startRun(probe);
+    const auto watched = PerfProbe::watchedOutputs(probe.scene);
+    const QString failure = PerfProbe::runFailure(probe.scene, watched.size(), PerfProbe::phaseRunFitted(probe, view, watched));
+    QVERIFY2(failure.isEmpty(), qPrintable(failure));
+    PerfProbe::reportRun(probe);
 }
 
 void TestPerfProbe::wireExtents()

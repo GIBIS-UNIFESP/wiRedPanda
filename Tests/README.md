@@ -303,12 +303,16 @@ Unit tests validate individual components:
 ### Performance Probe
 
 - **TestPerfProbe** (label `perf`): one test function per phase (load, load then frames, an idle tick, add a wire, undo
-  it, move an element, delete one, frames, a pan, and the wires' lengths), each phase's work in its own never-inlined
-  function. It skips unless `WIREDPANDA_PERF_PROBE` is set, which only `Scripts/profile_probe.sh` sets; when it runs,
-  each phase works on `Tests/Fixtures/Perf/clocked_2000.panda`, or on the circuit in `PROBE_FILE`.
-  `Scripts/profile_probe.sh <phase|all|extents> [file.panda] [tree]` runs each phase under callgrind on the
-  relwithdebinfo build and prints its instruction count. `tree` is a checkout holding its own relwithdebinfo build, such
-  as a worktree of an earlier commit.
+  it, move an element, delete one, frames, a pan, a run of 8 ticks at 1:1 and the same zoomed to fit, and the wires'
+  lengths), each phase's work in its own never-inlined function. It skips unless `WIREDPANDA_PERF_PROBE` is set, which
+  only `Scripts/profile_probe.sh` sets; when it runs, each phase works on `Tests/Fixtures/Perf/clocked_2000.panda`, or
+  on the circuit in `PROBE_FILE`. The two run phases check the circuit against the kind `PROBE_KIND` declares:
+  `clocked` (the default) has a clock, and every clock flips at every tick; `rest` has none, and no output changes after
+  the first tick.
+  `Scripts/profile_probe.sh <phase|all|baseline|extents> [file.panda] [tree]` runs each phase under callgrind on the
+  relwithdebinfo build and prints its instruction count. `baseline` counts the run phases of the three circuits that
+  `.claude/RENDERING_BASELINE.md` records at each plan's end, and prints the environment its counts depend on. `tree` is
+  a checkout holding its own relwithdebinfo build, such as a worktree of an earlier commit.
 
 ### Backward Compatibility Tests
 
