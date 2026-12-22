@@ -432,10 +432,12 @@ time: 82.6 MB loaded and 84.3 MB simulated per copy of `level9_cpu_16bit_risc`, 
 state, so the cost is the object graph each copy builds, not its state (`.claude/PROPOSAL_shared_structure_stack.md`
 §0). A test slot labelled `perf`, behind `WIREDPANDA_PERF_PROBE` as §4.3's probe is, loads N copies of the IC
 components that cost most (`level9_cpu_16bit_risc`, `level9_single_cycle_cpu_8bit`, `level9_multi_cycle_cpu_8bit`) at
-N = 1, 10, 50 and 100, rendering on, and reports for each the heap in use (`mallinfo2()`, its `uordblks` and `hblkhd`,
-so it runs on Linux only), loaded and after a simulated second, the state per copy and the bytes an undo snapshot of
-one copy holds. Until P1.52 sets the gates it asserts only what holds on any machine: the heap grows with N, and each
-copy's figure and its state are above zero; never absolute bytes, as timing tests do (`CLAUDE.md`).
+N = 1 and 10 (`PROBE_COPIES` sets others: a copy of the 16-bit CPU holds 375 MB on `master`, where every nested IC draws
+its hover preview as it loads, so 50 or 100 copies fit no ordinary machine until plan 2 draws a preview when it is first
+shown), rendering on, and reports for each the heap in use (`mallinfo2()`, its `uordblks` and `hblkhd`, so it runs on
+Linux with glibc 2.33 or later only), loaded and after a simulated second, the state per copy and the bytes an undo
+snapshot of one copy holds. Until P1.52 sets the gates it asserts only what holds on any machine: the heap grows with N,
+and each copy's figure and its state are above zero; never absolute bytes, as timing tests do (`CLAUDE.md`).
 `Scripts/profile_probe.sh baseline` runs it with the rendering baseline, and its figures go in the same row of
 `.claude/RENDERING_BASELINE.md`, so every plan's end records both. The plans where the figure should fall are plan 2
 (the port's wire index past 16 wires and the theme's brushes and pens: 84.3 to 64.6 MB simulated per copy, measured),

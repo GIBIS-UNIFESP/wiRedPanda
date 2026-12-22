@@ -10,6 +10,7 @@ A relwithdebinfo build.
 | Plan | Commit | Qt | Compiler | clocked_2000 run | clocked_2000 runfit | combinational_1000 run | combinational_1000 runfit | ic_heavy run | ic_heavy runfit |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|
 | 1 | `d3491cfde`, with the warm-up of PERF-1 (2026-12-11) | 6.12.0 | GCC 15.2.0 | 19,598,320,115 | 3,316,535,435 | 117,322,164 | 407,693,767 | 50,756,154,401 | 9,402,962,614 |
+| 1, recreated (the migration) | `cc12bbe1e5` | 6.9.3 | GCC 15 | 19,555,818,568 | 3,272,116,067 | 104,582,811 | 394,958,069 | 50,741,167,622 | 9,386,352,515 |
 | 2 | `1994a642c` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,970,251,552 | 3,463,272,333 | 225,322,558 | 620,623,122 | 52,511,646,927 | 10,642,411,072 |
 | 02a | `fc75908cc` (the branch's copy of `3a8bfebb3`): open, not re-measured (QF.7) | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
 | 02b | `b060c198a`, off the stack: open, not re-measured (QC.6) | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
@@ -29,8 +30,25 @@ and `run` (added by `8494747a6`, "count the instructions of a circuit's frames a
 no clock, so the baseline script exits 1. The other two circuits measured, `clocked_2000` at 20,936,537,015 (`run`) and
 2,998,907,492 (`runfit`), `ic_heavy` at 50,774,303,059 and 9,408,397,719. These are not comparable with the rows above:
 the probe has changed since (the rows' "before the warm-up", the fixtures regenerated in `d6560ae41`, and the
-`combinational_1000` run's count, 225 M above, 117 M in plan 1's row). No row is written until the user rules on the
-probe's check for a circuit with no clock (QF.7, QC.6).
+`combinational_1000` run's count, 225 M above, 117 M in plan 1's row). Settled on 2026-12-21: each circuit is checked by
+the kind it is declared (P1.53), and the baseline runs to its end; QF.7 and QC.6 take their rows on the recreated
+branches. Rows of the recreated stack are built with Qt 6.9.3, so they compare with each other, not with the rows of Qt
+6.12.0.
+
+## Memory
+
+What one more copy of an IC holds, in bytes (`Scripts/profile_probe.sh memory`, PLAN_01 §4.8): the heap from 1 to 10
+copies, over 9, rendering on, offscreen; the state and the undo snapshot are one copy's.
+
+| Plan | Commit | Qt | Component | Loaded | After a simulated second | State | Undo snapshot |
+|---|---|---|---|---:|---:|---:|---:|
+| 1 | `414c37291c` | 6.9.3 | `level9_cpu_16bit_risc` | 375,066,081 | 376,745,527 | 39,964 | 7,975 |
+| 1 | `414c37291c` | 6.9.3 | `level9_single_cycle_cpu_8bit` | 206,056,368 | 206,878,032 | 17,880 | 4,911 |
+| 1 | `414c37291c` | 6.9.3 | `level9_multi_cycle_cpu_8bit` | 206,380,417 | 207,203,313 | 17,924 | 4,951 |
+
+On `master` most of a copy is what drawing hover previews leaves behind: every IC nested in it draws its own as it
+loads. At massif's peak on the single-cycle CPU (two copies, 418 MB) the preview pictures hold 162 MB, Qt's per-item
+paint caches 85 MB and the paths kept from painting 58 MB. Plan 2 draws a preview when it is first shown.
 
 ## Plan 1
 
