@@ -15,6 +15,7 @@
 #include "App/Element/GraphicElements/Display14.h"
 #include "App/Element/GraphicElements/Display16.h"
 #include "App/Element/GraphicElements/Display7.h"
+#include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/IO/SerializationContext.h"
@@ -486,6 +487,74 @@ void TestDisplays::testLitSegmentsPastACustomPictureStayInTheBounds()
                     }
                 }
                 QVERIFY(belowPicture);
+            }
+        }
+    }
+}
+
+void TestDisplays::testRotaryMarksPastACustomPictureStayInTheBounds_data()
+{
+    // Past the small picture the arrow reaches further than the marks, past the narrow one a mark does.
+    QTest::addColumn<QSize>("size");
+    QTest::newRow("small") << QSize(20, 20);
+    QTest::newRow("narrow") << QSize(16, 64);
+}
+
+void TestDisplays::testRotaryMarksPastACustomPictureStayInTheBounds()
+{
+    QFETCH(QSize, size);
+
+    // A dial picture smaller than the 64x64 dial the marks and the arrow are drawn in, which turns about the picture's
+    // centre, so each position's mark and arrow lie elsewhere.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("dial.png");
+    QImage picture(size, QImage::Format_ARGB32);
+    picture.fill(QColor(40, 120, 200));
+    QVERIFY(picture.save(path, "PNG"));
+
+    WorkSpace workspace;
+    auto *rotary = new InputRotary;
+    workspace.scene()->addItem(rotary);
+    rotary->setAppearance(false, path);
+
+    for (const int outputs : {2, 3, 8, 16}) {
+        rotary->setOutputSize(outputs);
+        for (int position = 0; position < outputs; ++position) {
+            rotary->setOn(true, position);
+            for (const qreal rotation : {0.0, 90.0, 180.0, 270.0}) {
+                rotary->setRotation(rotation);
+
+                const QRect bounds = rotary->boundingRect().toAlignedRect();
+                const QRect canvas = bounds.adjusted(-48, -48, 48, 48);
+                QImage image(canvas.size(), QImage::Format_ARGB32_Premultiplied);
+                image.fill(Qt::transparent);
+                QPainter painter(&image);
+                painter.translate(-canvas.topLeft());
+                QStyleOptionGraphicsItem option;
+                rotary->paint(&painter, &option, nullptr);
+                painter.end();
+
+                // Every pixel it draws is within its bounds, give or take the pixel antialiasing reaches past them,
+                // and some are past the picture.
+                const QRect allowed = bounds.adjusted(-1, -1, 1, 1).translated(-canvas.topLeft());
+                const QRect shown = QRect(QPoint(0, 0), size).translated(-canvas.topLeft());
+                bool pastPicture = false;
+                for (int y = 0; y < image.height(); ++y) {
+                    for (int x = 0; x < image.width(); ++x) {
+                        if (qAlpha(image.pixel(x, y)) == 0) {
+                            continue;
+                        }
+                        QVERIFY2(allowed.contains(x, y), qPrintable(QString("outputs=%1 position=%2 rot=%3 at %4,%5")
+                                                                        .arg(outputs)
+                                                                        .arg(position)
+                                                                        .arg(rotation)
+                                                                        .arg(x + canvas.left())
+                                                                        .arg(y + canvas.top())));
+                        pastPicture = pastPicture || !shown.contains(x, y);
+                    }
+                }
+                QVERIFY(pastPicture);
             }
         }
     }

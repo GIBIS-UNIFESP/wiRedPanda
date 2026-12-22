@@ -6,6 +6,7 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QPainter>
 #include <QSvgRenderer>
+#include <QTransform>
 
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
@@ -188,6 +189,32 @@ static QSvgRenderer &rotaryArrowRenderer()
     return renderer;
 }
 
+/// A position's mark, at the top position; each other one is it turned about the picture's centre.
+/// 30.2, 8.727 = top-centre of the dial face (horizontally centred on the 64px body,
+///               placed near the rim rather than the hub so it's visible on the SVG).
+/// 3.6 × 6.4 = small rectangular pip sized to match the tick marks on the SVG artwork.
+static constexpr QRectF rotaryMark{30.2, 8.727, 3.6, 6.4};
+
+/// What the arrow asset paints of its 64x64 box, pointing to the top position.
+static constexpr QRectF rotaryArrow{23.7, 16.4, 16.6, 23.9};
+
+QRectF InputRotary::boundingRect() const
+{
+    // The marks and the arrow turn about the picture's centre in the built-in dial's coordinates whatever the picture,
+    // so the bounds take in each turn of them. The built-in dial covers them all; a small picture does not.
+    const QRectF painted = rotaryMark.adjusted(-0.5, -0.5, 0.5, 0.5).united(rotaryArrow); // the mark has a 1 px outline
+    const QPointF center = pixmapCenter();
+    QRectF bounds = GraphicElement::boundingRect();
+    for (int port = 0; port < outputSize(); ++port) {
+        QTransform turn;
+        turn.translate(center.x(), center.y());
+        turn.rotate(360. / outputSize() * port);
+        turn.translate(-center.x(), -center.y());
+        bounds = bounds.united(turn.mapRect(painted));
+    }
+    return bounds;
+}
+
 void InputRotary::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
 {
     GraphicElement::paint(painter, option, widget);
@@ -200,19 +227,15 @@ void InputRotary::paint(QPainter *painter, const QStyleOptionGraphicsItem *optio
         // Distribute marks evenly: port 0 is at the top (12 o'clock), increasing clockwise
         const double angle = 360. / outputSize() * port;
         const QPointF center = pixmapCenter();
-        // Mark rect coordinates are in the pre-rotation (top) position — the painter
-        // transform rotates the entire coordinate system around the dial center.
-        // 30.2, 8.727 = top-centre of the dial face (horizontally centred on the 64px body,
-        //               placed near the rim rather than the hub so it's visible on the SVG).
-        // 3.6 × 6.4 = small rectangular pip sized to match the tick marks on the SVG artwork.
-        const QRectF mark = QRectF{30.2, 8.727, 3.6, 6.4};
 
         // Off-white / cream colour matches the dial face artwork, making the tick marks blend naturally
         painter->setBrush(QBrush{QColor{255, 246, 213}});
+        // rotaryMark is in the top position: the painter transform turns the entire coordinate
+        // system around the dial center.
         painter->translate(center.x(), center.y());
         painter->rotate(angle);
         painter->translate(-center.x(), -center.y());
-        painter->drawRect(mark);
+        painter->drawRect(rotaryMark);
 
         painter->restore();
 
