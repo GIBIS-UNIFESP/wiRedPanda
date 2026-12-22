@@ -5,6 +5,7 @@
 
 #include <memory>
 
+#include <QDataStream>
 #include <QFile>
 #include <QMainWindow>
 #include <QMessageBox>
@@ -16,6 +17,7 @@
 #include "App/Core/Application.h"
 #include "App/Core/Settings.h"
 #include "App/Element/GraphicElements/And.h"
+#include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -57,6 +59,24 @@ void dirtyUndoStack(WorkSpace *ws)
 {
     auto *gate = new And();
     ws->scene()->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{gate}, ws->scene()));
+}
+
+// Writes an empty circuit stamped with a format version newer than any real release, which
+// WorkSpace::save() refuses to overwrite.
+void writeNewerFormatFile(const QString &path)
+{
+    QByteArray payload;
+    QDataStream payloadStream(&payload, QIODevice::WriteOnly);
+    payloadStream.setVersion(QDataStream::Qt_5_12);
+    payloadStream << QMap<QString, QVariant>();
+
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QDataStream stream(&file);
+    stream.setVersion(QDataStream::Qt_5_12);
+    stream << Serialization::MAGIC_HEADER_CIRCUIT;
+    stream << quint32(1) << 999; // QVersionNumber(999)
+    Serialization::writePayload(stream, payload);
 }
 
 #ifndef Q_OS_WIN
@@ -219,6 +239,111 @@ void TestWorkspaceManager::testCloseTabDeclinedConfirmationClosesWithoutSaving()
 
     QVERIFY(f.manager.closeTab(0));
     QCOMPARE(f.tabWidget.count(), 0);
+}
+
+void TestWorkspaceManager::testCloseTabKeepsTabWhenSaveDialogIsCancelled()
+{
+    WorkspaceManagerFixture f;
+    f.manager.createNewTab();
+    dirtyUndoStack(f.manager.currentTab());
+
+    ScopedFileDialogStub dialogStub;
+    dialogStub.stub.saveResult.fileName = QString(); // cancel the "Save File" dialog
+
+    auto dismisser = TestUtils::AutoDismisser::answerMessageBox(QMessageBox::Yes);
+
+    QVERIFY2(!f.manager.closeTab(0), "Cancelling the file dialog must cancel the close");
+    QCOMPARE(dialogStub.stub.saveCallCount, 1);
+    QCOMPARE(dismisser.dismissCount(), 1);
+    QCOMPARE(f.tabWidget.count(), 1);
+    QCOMPARE(f.manager.currentTab()->scene()->elements().size(), 1);
+    QVERIFY(!f.manager.currentTab()->scene()->undoStack()->isClean());
+}
+
+void TestWorkspaceManager::testCloseFilesStopsWhenSaveDialogIsCancelled()
+{
+    WorkspaceManagerFixture f;
+    f.manager.createNewTab();
+    f.manager.createNewTab();
+    dirtyUndoStack(f.manager.currentTab());
+
+    ScopedFileDialogStub dialogStub;
+    dialogStub.stub.saveResult.fileName = QString();
+
+    auto dismisser = TestUtils::AutoDismisser::answerMessageBox(QMessageBox::Yes);
+
+    QVERIFY(!f.manager.closeFiles());
+    QCOMPARE(f.tabWidget.count(), 2);
+}
+
+void TestWorkspaceManager::testCloseTabAsksBeforeDiscardingWhenSaveIsRefused()
+{
+    WorkspaceManagerFixture f;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("newer.panda");
+    writeNewerFormatFile(path);
+    f.manager.loadPandaFile(path);
+    QVERIFY(f.manager.currentTab()->isFromNewerVersion());
+    dirtyUndoStack(f.manager.currentTab());
+    f.host.statusMessages.clear();
+
+    bool askedToDiscard = false;
+    auto dismisser = TestUtils::AutoDismisser([&askedToDiscard](QWidget *w) {
+        auto *box = qobject_cast<QMessageBox *>(w);
+        if (!box) return false;
+        if (box->text().contains(QStringLiteral("Close tab anyway"))) {
+            askedToDiscard = true;
+            box->button(QMessageBox::No)->click();
+        } else {
+            box->button(QMessageBox::Yes)->click();
+        }
+        return true;
+    });
+
+    QVERIFY(!f.manager.closeTab(0));
+    QVERIFY(askedToDiscard);
+    QCOMPARE(f.tabWidget.count(), 1);
+    // Must not claim "File saved successfully."
+    QCOMPARE(f.host.statusMessages.size(), 1);
+    QCOMPARE(f.host.statusMessages.first().message, QStringLiteral("Cannot save."));
+}
+
+void TestWorkspaceManager::testCloseTabAsksBeforeDiscardingWhenSaveThrows()
+{
+    // Unlike the permission-based scenarios below, a deleted project folder also makes the
+    // save throw on Windows.
+    WorkspaceManagerFixture f;
+    f.manager.createNewTab();
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    f.manager.save(dir.filePath("project.panda"));
+    dirtyUndoStack(f.manager.currentTab());
+    QVERIFY(dir.remove());
+
+    auto answer = QMessageBox::No;
+    int askedToDiscard = 0;
+    auto dismisser = TestUtils::AutoDismisser([&](QWidget *w) {
+        auto *box = qobject_cast<QMessageBox *>(w);
+        if (!box) return false;
+        if (box->text().contains(QStringLiteral("Close tab anyway"))) {
+            ++askedToDiscard;
+            box->button(answer)->click();
+        } else if (box->text().contains(QStringLiteral("modified"))) {
+            box->button(QMessageBox::Yes)->click();
+        } else {
+            box->accept(); // the error message
+        }
+        return true;
+    });
+
+    QVERIFY(!f.manager.closeTab(0));
+    QCOMPARE(f.tabWidget.count(), 1);
+
+    answer = QMessageBox::Yes;
+    QVERIFY(f.manager.closeTab(0));
+    QCOMPARE(f.tabWidget.count(), 0);
+    QCOMPARE(askedToDiscard, 2);
 }
 
 void TestWorkspaceManager::testCloseTabSaveFailureThenCloseAnywayDiscards()

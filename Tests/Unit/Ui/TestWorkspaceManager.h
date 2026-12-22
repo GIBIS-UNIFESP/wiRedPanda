@@ -21,6 +21,10 @@ private slots:
 
     void testCloseTabCancelledConfirmationReturnsFalse();
     void testCloseTabDeclinedConfirmationClosesWithoutSaving();
+    void testCloseTabKeepsTabWhenSaveDialogIsCancelled();
+    void testCloseFilesStopsWhenSaveDialogIsCancelled();
+    void testCloseTabAsksBeforeDiscardingWhenSaveIsRefused();
+    void testCloseTabAsksBeforeDiscardingWhenSaveThrows();
     void testCloseTabSaveFailureThenCloseAnywayDiscards();
     void testCloseTabSaveFailureThenCloseAnywayKeepsOpen();
 
