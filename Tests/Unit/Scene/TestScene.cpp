@@ -2218,6 +2218,50 @@ void TestScene::testPortAtFindsPortsOnly()
     QVERIFY(!scene->portAt(QPointF(-500, -500)));
 }
 
+void TestScene::testCachedBoundsFollowPlacementCommands_data()
+{
+    QTest::addColumn<QString>("command");
+
+    QTest::newRow("move") << "move";
+    QTest::newRow("rotate") << "rotate";
+    QTest::newRow("flip") << "flip";
+}
+
+void TestScene::testCachedBoundsFollowPlacementCommands()
+{
+    // The bounds are read, and so cached, before the command, after it and after its undo: each time they must be the
+    // bounds the items have now
+    QFETCH(QString, command);
+    Scene scene;
+    auto *first = ElementFactory::buildElement(ElementType::And);
+    auto *second = ElementFactory::buildElement(ElementType::And);
+    first->setInputSize(8); // taller than the other, so a flip of the two moves the bounds
+    second->setPos(0, 200);
+    scene.addItem(first);
+    scene.addItem(second);
+    const QList<GraphicElement *> elements{first, second};
+    const QRectF before = scene.cachedItemsBoundingRect();
+    QCOMPARE(before, scene.itemsBoundingRect());
+
+    if (command == "move") {
+        // The command takes its new positions from the elements, which a drag has already moved
+        const QList<QPointF> oldPositions{first->pos(), second->pos()};
+        first->setPos(5000, 0);
+        second->setPos(5000, 200);
+        scene.receiveCommand(new MoveCommand(elements, oldPositions, &scene));
+    } else if (command == "rotate") {
+        scene.receiveCommand(new RotateCommand(elements, 90, &scene));
+    } else {
+        scene.receiveCommand(new FlipCommand(elements, 1, &scene));
+    }
+
+    QVERIFY2(scene.itemsBoundingRect() != before, "the command must move the bounds for this test to see them");
+    QCOMPARE(scene.cachedItemsBoundingRect(), scene.itemsBoundingRect());
+
+    scene.undoStack()->undo();
+    QCOMPARE(scene.cachedItemsBoundingRect(), scene.itemsBoundingRect());
+}
+
 void TestScene::testResizeSceneQuantizesSceneRect()
 {
     constexpr qreal quantum = 256.0;

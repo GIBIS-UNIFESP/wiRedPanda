@@ -74,7 +74,7 @@ public:
     void resizeScene();
 
     /// Returns itemsBoundingRect(), cached and invalidated on structural/positional edits
-    /// (see setPropertyUpdateRequired()) — an O(total items) call this project's zoom/pan/
+    /// (see setPropertyUpdateRequired() and setPlacementChanged()) — an O(total items) call this project's zoom/pan/
     /// scroll paths (resizeScene(), MinimapWidget) would otherwise redo on every step even
     /// though panning/zooming never changes which items exist or where they are. Bypasses
     /// the cache during an active element drag, where the live (uncached) value is required:
@@ -399,6 +399,10 @@ public:
     /// Schedules an autosave of the current circuit state.
     void setAutosaveRequired();
 
+    /// Elements were moved, turned or flipped: the cached bounds are stale, and an autosave is due. A command that only
+    /// places elements calls this rather than setAutosaveRequired() alone.
+    void setPlacementChanged();
+
     // --- Theme ---
 
     /// Propagates the current theme to all elements and connections.
@@ -547,8 +551,8 @@ private:
     bool m_visibilityDirty = false;
 
     // Backing cache for cachedItemsBoundingRect(); mutable since the accessor is const.
-    // Set dirty by setPropertyUpdateRequired(), the same chokepoint every structural/
-    // positional edit already funnels through.
+    // Set dirty by setPropertyUpdateRequired(), which every structural edit funnels through,
+    // and by setPlacementChanged(), which the commands that only place elements call.
     mutable QRectF m_cachedItemsBoundingRect;
     mutable bool m_itemsBoundingRectDirty = true;
 

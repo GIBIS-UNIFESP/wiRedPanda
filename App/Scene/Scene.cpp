@@ -298,6 +298,12 @@ void Scene::setAutosaveRequired()
     m_autosaveRequired = true;
 }
 
+void Scene::setPlacementChanged()
+{
+    m_itemsBoundingRectDirty = true;
+    setAutosaveRequired();
+}
+
 void Scene::setCircuitUpdateRequired()
 {
     setPropertyUpdateRequired();

@@ -143,6 +143,10 @@ private slots:
     // bit-identical rects -- any changed rect makes Qt's BSP index re-insert every item.
     void testResizeSceneQuantizesSceneRect();
 
+    // The cached bounds follow every command that only places elements, and its undo.
+    void testCachedBoundsFollowPlacementCommands_data();
+    void testCachedBoundsFollowPlacementCommands();
+
     // SceneInteraction, driven through Scene's real mouse-event pipeline (it has no public
     // accessor of its own, so it's only reachable this way -- see the port-hover tests above
     // for the same "no accessor, exercised via Scene" shape).
