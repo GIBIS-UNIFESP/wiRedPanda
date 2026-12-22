@@ -34,7 +34,7 @@ while IFS= read -r -d '' src; do
     # Hash the path to give every seed a unique flat name even when the
     # source has duplicate basenames (e.g. dflipflop.panda exists in many
     # BackwardCompatibility/vN.M/ subdirs).
-    rel=${src#${ROOT}/}
+    rel=${src#"${ROOT}"/}
     hash=$(printf '%s' "${rel}" | sha1sum | cut -c1-12)
     cp "${src}" "${OUT_DIR}/${hash}-$(basename "${src}")"
     count=$((count + 1))
