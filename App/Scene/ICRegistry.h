@@ -148,9 +148,6 @@ private:
     /// kMaxBlobNestingDepth, so a long chain of distinct dependency files can't exhaust the stack.
     static QByteArray makeBlobSelfContained(const QString &name, const QByteArray &data, DependencyWalk &walk, int depth = 0);
 
-    /// Renames a nested blob reference from \a oldName to \a newName inside \a blobData's metadata.
-    static void renameBlobReference(QByteArray &blobData, const QString &oldName, const QString &newName);
-
     /// Runs \a mutate on each of \a targets, atomically: if any call throws, every target already
     /// mutated is rolled back to \a oldData before the exception propagates. The whole loop runs
     /// under one SimulationBlocker — each mutation frees and rebuilds an IC's internal graph, and a

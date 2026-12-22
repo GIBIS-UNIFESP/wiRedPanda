@@ -79,9 +79,8 @@ QByteArray buildBlobBytes(const QMap<QString, QVariant> &extraMetadata, const QB
 }
 
 // Builds a blob at QVersionNumber(4, 4) -- the last version before V_4_5 introduced metadata
-// support -- so VersionInfo::hasMetadata() is false and makeBlobSelfContained()/
-// renameBlobReference() take their early-return guard instead of parsing a (nonexistent)
-// metadata map.
+// support -- so VersionInfo::hasMetadata() is false and makeBlobSelfContained() takes its
+// early-return guard instead of parsing a (nonexistent) metadata map.
 QByteArray buildOldFormatBlobPredatingMetadata()
 {
     QByteArray data;
@@ -954,24 +953,36 @@ void TestICRegistry::testMakeBlobSelfContainedWarnsWhenDependencyFileUnreadable(
 #endif
 }
 
-void TestICRegistry::testRenameBlobSkipsSiblingBlobPredatingMetadata()
+void TestICRegistry::testRenamingAnICLeavesAnotherThatEmbedsOneOfItsNameWorking()
 {
+    // "leaf" beside "mid", whose circuit embeds a "leaf" of its own
+    QTemporaryDir dir;
+    const QString leaf = dir.filePath("leaf.panda");
+    const QString mid = dir.filePath("mid.panda");
+    saveSwitchesToLeds(leaf, 1);
+    saveICsOnFiles(mid, {leaf});
     WorkSpace workspace;
-    ICRegistry *registry = workspace.scene()->icRegistry();
+    Scene *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    scene->icRegistry()->createEmbeddedIC("leaf", fileBytes(leaf), dir.path());
+    QVERIFY(scene->icRegistry()->createEmbeddedIC("mid", fileBytes(mid), dir.path()));
 
-    const QByteArray targetBytes = buildOldFormatBlobPredatingMetadata();
-    const QByteArray siblingBytes = buildOldFormatBlobPredatingMetadata();
-    registry->setBlob("target", targetBytes);
-    registry->setBlob("sibling", siblingBytes);
+    scene->receiveCommand(new RenameBlobCommand("leaf", "renamed", scene));
+    const QString project = dir.filePath("project.panda");
+    QCOMPARE(workspace.save(project), WorkSpace::SaveOutcome::Saved);
 
-    registry->renameBlob("target", "target2");
-
-    QVERIFY(registry->hasBlob("target2"));
-    QVERIFY(!registry->hasBlob("target"));
-    QCOMPARE(registry->blob("target2"), targetBytes);
-    // The sibling predates metadata support -- renameBlobReference() must bail out via its own
-    // hasMetadata() guard rather than attempting to reinterpret bytes it can't safely parse.
-    QCOMPARE(registry->blob("sibling"), siblingBytes);
+    // The project holds all it needs: the files are not there to fall back on
+    QVERIFY(QFile::remove(leaf));
+    QVERIFY(QFile::remove(mid));
+    WorkSpace reopened;
+    reopened.load(project);
+    QStringList names;
+    for (auto *elm : reopened.scene()->elements()) {
+        names.append(elm->blobName());
+        QVERIFY(!static_cast<IC *>(elm)->internalElements().isEmpty());
+    }
+    names.sort();
+    QCOMPARE(names, QStringList({"mid", "renamed"}));
 }
 
 void TestICRegistry::testReportOfUnchangedBytesChangesNothing_data()

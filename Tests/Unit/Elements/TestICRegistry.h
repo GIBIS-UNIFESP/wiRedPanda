@@ -58,7 +58,7 @@ private slots:
     void testMakeBlobSelfContainedWarnsWhenDependencyFileMissing();
     void testMakeBlobSelfContainedWarnsWhenDependencyFileUnreadable();
 
-    void testRenameBlobSkipsSiblingBlobPredatingMetadata();
+    void testRenamingAnICLeavesAnotherThatEmbedsOneOfItsNameWorking();
 
     // What a report of a watched file does to the instances and the undo stack
     void testReportOfUnchangedBytesChangesNothing_data();

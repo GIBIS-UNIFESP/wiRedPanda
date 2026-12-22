@@ -224,7 +224,7 @@ private slots:
     // --- Edge cases: rollback, rename, and missing deps ---
 
     void testChildBlobSavedPartialFailureRollback();
-    void testRenameBlobUpdatesNestedMetadata();
+    void testRenameBlobLeavesOtherBlobsAsTheyAre();
     void testRegisterBlobMissingFileDepWarns();
 
     // --- Inline IC save with file-based IC conversion ---

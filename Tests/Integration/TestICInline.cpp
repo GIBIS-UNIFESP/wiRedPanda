@@ -5489,10 +5489,10 @@ void TestICInline::testChildBlobSavedPartialFailureRollback()
     QCOMPARE(reg->blob("partial_test"), andBlob);
 }
 
-void TestICInline::testRenameBlobUpdatesNestedMetadata()
+void TestICInline::testRenameBlobLeavesOtherBlobsAsTheyAre()
 {
-    // When renaming a blob, parent blobs that contain it as a nested dependency
-    // must have their internal metadata updated to reference the new name.
+    // A blob that embeds an IC of the renamed one's name holds a copy of its own,
+    // and its elements name that copy: the rename must not touch it.
 
     WorkSpace ws;
     ws.scene()->setContextDir(m_fixtureDir);
@@ -5517,20 +5517,13 @@ void TestICInline::testRenameBlobUpdatesNestedMetadata()
     // Also add simple_and as a sibling blob so renameBlob can find it
     QByteArray simpleBlob = readFile(m_fixtureDir + "/simple_and.panda");
     reg->setBlob("simple_and", simpleBlob);
+    const QByteArray parent = reg->blob("nested_and");
 
     // Rename simple_and → renamed_and
     reg->renameBlob("simple_and", "renamed_and");
 
-    // nested_and's internal metadata should now reference renamed_and, not simple_and
-    QByteArray updatedParent = reg->blob("nested_and");
-    QDataStream stream(&updatedParent, QIODevice::ReadOnly);
-    auto preamble = Serialization::readPreamble(stream);
-    auto embeddedICs = Serialization::deserializeBlobRegistry(preamble.metadata, preamble.version);
-
-    QVERIFY2(!embeddedICs.contains("simple_and"),
-             "simple_and should no longer appear in nested_and after rename");
-    QVERIFY2(embeddedICs.contains("renamed_and"),
-             "renamed_and should replace simple_and in nested_and after rename");
+    QCOMPARE(reg->blob("renamed_and"), simpleBlob);
+    QCOMPARE(reg->blob("nested_and"), parent);
 }
 
 void TestICInline::testRegisterBlobMissingFileDepWarns()

@@ -239,12 +239,8 @@ void ICRegistry::renameBlob(const QString &oldName, const QString &newName)
         }
     }
 
-    // Update embedded IC references inside other blobs' metadata so that parent
-    // blobs that contain the renamed blob as a nested dependency stay consistent.
-    for (auto it = m_blobs.begin(); it != m_blobs.end(); ++it) {
-        renameBlobReference(it.value(), oldName, newName);
-    }
-
+    // Another blob that embeds an IC of the old name holds a copy of its own, which its own elements name: it is
+    // another circuit's IC, and keeps its name.
     emit blobRenamed(oldName, newName);
 }
 
@@ -536,50 +532,6 @@ QByteArray ICRegistry::makeBlobSelfContained(const QString &name, const QByteArr
     Serialization::writePayload(writeStream, payload);
 
     return newBlob;
-}
-
-void ICRegistry::renameBlobReference(QByteArray &blobData, const QString &oldName, const QString &newName)
-{
-    QDataStream readStream(&blobData, QIODevice::ReadOnly);
-    const auto preamble = Serialization::readPreamble(readStream);
-
-    if (!VersionInfo::hasMetadata(preamble.version)) {
-        return;
-    }
-
-    auto embeddedICs = Serialization::deserializeBlobRegistry(preamble.metadata, preamble.version);
-    if (!embeddedICs.contains(oldName)) {
-        return;
-    }
-
-    // Rename the key in the embedded IC map
-    embeddedICs[newName] = embeddedICs.take(oldName);
-
-    // Re-serialize the blob with updated metadata, preserving the elements/connections
-    // tail byte-for-byte. Read that tail from the already-decompressed
-    // preamble.remainingPayload, not readStream's device -- readPreamble() fully
-    // consumed the live device to do that decompression, so the device has
-    // nothing left to offer here.
-    const QByteArray elements = preamble.remainingPayload;
-    auto metadata = preamble.metadata;
-    Serialization::serializeBlobRegistry(embeddedICs, metadata);
-
-    // Metadata and the elements tail must be compressed together as one payload
-    // (see Serialization::writePayload()), not written as two independent raw
-    // writes -- readPreamble() on the other end decompresses the whole thing in
-    // one shot.
-    QByteArray payload;
-    QDataStream payloadStream(&payload, QIODevice::WriteOnly);
-    payloadStream.setVersion(QDataStream::Qt_5_12);
-    payloadStream << metadata;
-    payloadStream.writeRawData(elements.constData(), static_cast<int>(elements.size()));
-
-    QByteArray newBlob;
-    QDataStream writeStream(&newBlob, QIODevice::WriteOnly);
-    Serialization::writePandaHeader(writeStream);
-    Serialization::writePayload(writeStream, payload);
-
-    blobData = newBlob;
 }
 
 QByteArray ICRegistry::captureSnapshot(const QList<GraphicElement *> &targets)

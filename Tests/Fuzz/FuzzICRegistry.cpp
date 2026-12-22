@@ -159,7 +159,7 @@ void exerciseRegistryDirect(const QString &blobName, const QByteArray &blobBytes
     const QString unique = reg->uniqueBlobName(blobName);
     (void)unique;
 
-    // renameBlob — internally calls renameBlobReference which parses panda bytes
+    // renameBlob — the scene's ICs of the old name take the new one
     if (reg->hasBlob(blobName)) {
         try { reg->renameBlob(blobName, blobName + "_renamed"); } catch (...) {}
     }
@@ -206,8 +206,8 @@ void writeFile(const QString &path, const QByteArray &bytes)
 // Path C: a whole .panda input is an IC's definition, put through what ICController does with one: placed from its
 // file, reloaded when the file changes or is deleted and made again, embedded, renamed, extracted to a file again and
 // embedded anew, then every step undone and redone.  A blob that nests it and names its file as a file-backed
-// dependency makes makeBlobSelfContained() and renameBlobReference() walk it; the definition cut in half is the file
-// edited into one that no longer loads.
+// dependency makes makeBlobSelfContained() walk it; the definition cut in half is the file edited into one that no
+// longer loads.
 void exerciseDefinition(const QByteArray &definition)
 {
     const QString dir = g_dir->path();
