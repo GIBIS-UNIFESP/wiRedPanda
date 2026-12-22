@@ -41,15 +41,13 @@ class ElementTypeCoverageTests(MCPTestBase):
         element_types: list[str],
         group_name: str,
         test_context: str,
-        fail_on_error: bool = True,
     ) -> bool:
-        """Create each element type in the list and report results.
+        """Create each element type in the list and report results; a type that is not created fails the test.
 
         Args:
             element_types: List of element type strings to attempt creating.
             group_name: Human-readable group label for print output.
             test_context: Context string passed to set_test_context().
-            fail_on_error: If True, failed creates set the return value to False.
         """
         self.set_test_context(test_context)
 
@@ -79,8 +77,7 @@ class ElementTypeCoverageTests(MCPTestBase):
 
         if failed_creates:
             print(f"Failed {group_name.lower()} types: {', '.join(failed_creates)}")
-            if fail_on_error:
-                all_passed = False
+            all_passed = False
 
         return all_passed
 
@@ -124,7 +121,6 @@ class ElementTypeCoverageTests(MCPTestBase):
             ["SRFlipFlop", "SRLatch"],
             "Sequential element",
             "test_missing_sequential_element_types",
-            fail_on_error=False,
         )
 
     @beartype
