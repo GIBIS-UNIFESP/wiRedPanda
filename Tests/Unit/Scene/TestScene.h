@@ -97,6 +97,13 @@ private slots:
     void testPasteLegacyUnversionedBlobRegistryFormat();
     void testPasteClipboardLegacyItemFormat();
 
+    // Whatever acts on a selection acts in id order
+    void testSelectionAccessorsAnswerInIdOrder();
+    void testDuplicateNumbersTheCopiesInIdOrder();
+    void testDeleteUndoRestoresInIdOrder();
+    void testDistributeKeepsTiesInIdOrder_data();
+    void testDistributeKeepsTiesInIdOrder();
+
     // ============================================================
     // Topological Sort Tests (4 tests)
     // ============================================================

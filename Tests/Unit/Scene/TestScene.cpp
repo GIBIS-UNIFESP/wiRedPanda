@@ -1635,6 +1635,151 @@ void TestScene::testDuplicateWithNoSelectionIsNoOp()
     QCOMPARE(scene->elements().size(), 1);
 }
 
+namespace TestSceneSelectionHelpers {
+
+constexpr int kColumns = 10;
+constexpr int kRows = 5;
+
+/// Fifty And gates in id order, column by column, in ten columns of five: the gates of a column share their x, those of
+/// a row their y, far enough apart that distributing them gives each its own grid step. Each is labelled with its place
+/// in the list, and every one is selected: Qt keeps a selection of fifty in a hash set, out of id order in every run.
+QList<GraphicElement *> addSelectedGrid(Scene *scene)
+{
+    QList<GraphicElement *> elements;
+    for (int column = 0; column < kColumns; ++column) {
+        for (int row = 0; row < kRows; ++row) {
+            auto *element = ElementFactory::buildElement(ElementType::And);
+            element->setPos(column * 160, row * 160);
+            element->setLabel("e" + QString::number(elements.size()));
+            scene->addItem(element);
+            element->setSelected(true);
+            elements << element;
+        }
+    }
+    return elements;
+}
+
+/// The ids of \a items, in their order.
+template<typename T>
+QList<int> idsOf(const QList<T *> &items)
+{
+    QList<int> ids;
+    for (auto *item : items) {
+        if (const auto *withId = dynamic_cast<const ItemWithId *>(item)) {
+            ids << withId->id();
+        }
+    }
+    return ids;
+}
+
+/// \a ids sorted.
+QList<int> sortedIds(QList<int> ids)
+{
+    std::sort(ids.begin(), ids.end());
+    return ids;
+}
+
+} // namespace TestSceneSelectionHelpers
+
+void TestScene::testSelectionAccessorsAnswerInIdOrder()
+{
+    using namespace TestSceneSelectionHelpers;
+    auto scene = std::make_unique<Scene>();
+    const auto elements = addSelectedGrid(scene.get());
+    auto *wire = new Connection();
+    wire->setStartPort(elements.at(1)->outputPort(0));
+    wire->setEndPort(elements.at(0)->inputPort(0));
+    scene->addItem(wire);
+    wire->setSelected(true);
+    // A gate added after the wire, so the wire's id is not the last
+    auto *last = ElementFactory::buildElement(ElementType::And);
+    scene->addItem(last);
+    last->setSelected(true);
+
+    const QList<int> elementIds = idsOf(scene->selectedElements());
+    QCOMPARE(elementIds.size(), 51);
+    QCOMPARE(elementIds, sortedIds(elementIds));
+
+    const QList<int> itemIds = idsOf(scene->selectedItems());
+    QCOMPARE(itemIds.size(), 52);
+    QCOMPARE(itemIds, sortedIds(itemIds));
+}
+
+void TestScene::testDuplicateNumbersTheCopiesInIdOrder()
+{
+    // The copies take new ids in the order the selection is written, which is the originals' id order, so the copy of
+    // each original has the same rank among the copies as the original has among the originals.
+    using namespace TestSceneSelectionHelpers;
+    auto scene = std::make_unique<Scene>();
+    const auto originals = addSelectedGrid(scene.get());
+
+    scene->clipboardManager()->duplicate();
+
+    QList<GraphicElement *> copies;
+    for (auto *element : TestUtils::elementsById(scene.get())) {
+        if (!originals.contains(element)) {
+            copies << element;
+        }
+    }
+    QCOMPARE(copies.size(), originals.size());
+    for (int i = 0; i < copies.size(); ++i) {
+        QCOMPARE(copies.at(i)->label(), originals.at(i)->label());
+    }
+}
+
+void TestScene::testDeleteUndoRestoresInIdOrder()
+{
+    // The delete keeps the selection in id order, and its undo adds the elements back in that order, so they stack in
+    // id order again.
+    using namespace TestSceneSelectionHelpers;
+    auto scene = std::make_unique<Scene>();
+    addSelectedGrid(scene.get());
+
+    scene->deleteAction();
+    QCOMPARE(scene->elements().size(), 0);
+    scene->undoStack()->undo();
+
+    QList<QGraphicsItem *> stacked;
+    for (auto *item : scene->items(Qt::AscendingOrder)) {
+        if (item->type() == GraphicElement::Type) {
+            stacked << item;
+        }
+    }
+    const QList<int> ids = idsOf(stacked);
+    QCOMPARE(ids.size(), 50);
+    QCOMPARE(ids, sortedIds(ids));
+}
+
+void TestScene::testDistributeKeepsTiesInIdOrder_data()
+{
+    QTest::addColumn<bool>("horizontal");
+
+    QTest::newRow("horizontal") << true;
+    QTest::newRow("vertical") << false;
+}
+
+void TestScene::testDistributeKeepsTiesInIdOrder()
+{
+    // The five gates of a column share a left edge, the ten of a row a top edge. Distributing gives each of them a place
+    // of its own, in id order, so a lower id lands further left, or further up.
+    using namespace TestSceneSelectionHelpers;
+    QFETCH(bool, horizontal);
+    auto scene = std::make_unique<Scene>();
+    const auto elements = addSelectedGrid(scene.get());
+
+    horizontal ? scene->distributeHorizontally() : scene->distributeVertically();
+
+    const auto placeOf = [horizontal](const GraphicElement *element) { return horizontal ? element->pos().x() : element->pos().y(); };
+    const int nextInTie = horizontal ? 1 : kRows;
+    for (int i = 0; i + nextInTie < elements.size(); ++i) {
+        const auto *first = elements.at(i);
+        const auto *second = elements.at(i + nextInTie);
+        QVERIFY2(placeOf(first) < placeOf(second),
+                 qPrintable(QString("%1 at %2 is not before %3 at %4")
+                                .arg(first->label()).arg(placeOf(first)).arg(second->label()).arg(placeOf(second))));
+    }
+}
+
 void TestScene::testPasteLegacyUnversionedBlobRegistryFormat()
 {
     // Older app versions wrote only the unversioned BlobRegistry format (no explicit
