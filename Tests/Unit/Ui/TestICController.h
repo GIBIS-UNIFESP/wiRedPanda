@@ -35,6 +35,13 @@ private slots:
     void testExtractSelectedICNoOpWhenDialogCancelled();
     void testExtractSelectedICSucceeds();
 
+    // Every selected IC is acted on, as one undo step
+    void testEmbedSelectedICEmbedsEveryFileAsOneStep();
+    void testExtractSelectedICExtractsEveryBlobAsOneStep();
+    void testExtractStoppedAtTheSecondBlobKeepsTheFirstAsOneStep_data();
+    void testExtractStoppedAtTheSecondBlobKeepsTheFirstAsOneStep();
+    void testEmbedAndExtractWithOnlyAGateSelectedChangeNothing();
+
     void testEmbedICByFileNoOpWithNoCurrentTab();
     void testEmbedICByFileNoOpWhenProjectNotSavedAndDeclined();
     void testEmbedICByFileWarnsWhenFileMissing();
@@ -53,6 +60,7 @@ private slots:
     void testMakeSelfContainedWarnsWhenFileMissing();
     void testMakeSelfContainedReportsPartialCompletionOnCancelledCollision();
     void testMakeSelfContainedSucceeds();
+    void testMakeSelfContainedIsOneUndoStep();
 
     void testAddICFromFileNoOpWhenSaveRequestedButStillUnsaved();
 
