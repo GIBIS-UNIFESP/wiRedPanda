@@ -246,25 +246,17 @@ void ElementEditor::updateElementAppearance()
     if (m_ui->widgetAppearanceStates->isVisible() && m_ui->buttonGroupAppearanceStates->checkedButton()) {
         const int appearanceIndex = m_ui->buttonGroupAppearanceStates->checkedButton()->property("appearanceStateIndex").toInt();
 
-        // Snapshot and apply via undo command
-        const bool needsMacro = m_scene && m_elements.size() > 1;
-        if (needsMacro) {
-            m_scene->undoStack()->beginMacro(tr("Change appearance")); // LCOV_EXCL_LINE — the tile grid (widgetAppearanceStates) is only ever made visible for a single-element selection (see applyCapabilitiesToUi()'s `m_elements.size() == 1` guard), so entering this branch structurally guarantees m_elements.size() == 1, making needsMacro permanently false.
+        // Snapshot and apply via undo command. The grid shows only for one selected element (applyCapabilitiesToUi()).
+        auto *elm = m_elements.constFirst();
+        QByteArray oldData;
+        {
+            QDataStream stream(&oldData, QIODevice::WriteOnly);
+            Serialization::writePandaHeader(stream);
+            elm->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
         }
-        for (auto *elm : std::as_const(m_elements)) {
-            QByteArray oldData;
-            {
-                QDataStream stream(&oldData, QIODevice::WriteOnly);
-                Serialization::writePandaHeader(stream);
-                elm->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
-            }
-            elm->setAppearanceAt(appearanceIndex, fileName);
-            if (m_scene) {
-                m_scene->receiveCommand(new UpdateCommand({elm}, oldData, m_scene));
-            }
-        }
-        if (needsMacro) {
-            m_scene->undoStack()->endMacro(); // LCOV_EXCL_LINE — see the matching beginMacro() exclusion above: needsMacro is permanently false here.
+        elm->setAppearanceAt(appearanceIndex, fileName);
+        if (m_scene) {
+            m_scene->receiveCommand(new UpdateCommand({elm}, oldData, m_scene));
         }
 
         // The tile icons were built from the pre-change appearance; refresh the edited tile in
