@@ -12,6 +12,7 @@ A relwithdebinfo build.
 | 1 | `d3491cfde`, with the warm-up of PERF-1 (2026-12-11) | 6.12.0 | GCC 15.2.0 | 19,598,320,115 | 3,316,535,435 | 117,322,164 | 407,693,767 | 50,756,154,401 | 9,402,962,614 |
 | 1, recreated (the migration) | `cc12bbe1e5` | 6.9.3 | GCC 15 | 19,555,818,568 | 3,272,116,067 | 104,582,811 | 394,958,069 | 50,741,167,622 | 9,386,352,515 |
 | 2 | `1994a642c` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,970,251,552 | 3,463,272,333 | 225,322,558 | 620,623,122 | 52,511,646,927 | 10,642,411,072 |
+| 2, recreated (the migration) | `a957b9222f` | 6.9.3 | GCC 15 | 20,848,508,719 | 2,920,328,263 | 123,599,948 | 394,765,282 | 50,726,041,569 | 9,364,685,363 |
 | 02a | `fc75908cc` (the branch's copy of `3a8bfebb3`): open, not re-measured (QF.7) | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
 | 02b | `b060c198a`, off the stack: open, not re-measured (QC.6) | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
 | 02c | `7d72bdf75`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
@@ -45,6 +46,9 @@ copies, over 9, rendering on, offscreen; the state and the undo snapshot are one
 | 1 | `414c37291c` | 6.9.3 | `level9_cpu_16bit_risc` | 375,066,081 | 376,745,527 | 39,964 | 7,975 |
 | 1 | `414c37291c` | 6.9.3 | `level9_single_cycle_cpu_8bit` | 206,056,368 | 206,878,032 | 17,880 | 4,911 |
 | 1 | `414c37291c` | 6.9.3 | `level9_multi_cycle_cpu_8bit` | 206,380,417 | 207,203,313 | 17,924 | 4,951 |
+| 2 | `a957b9222f` | 6.9.3 | `level9_cpu_16bit_risc` | 106,580,432 | 108,276,880 | 39,964 | 7,975 |
+| 2 | `a957b9222f` | 6.9.3 | `level9_single_cycle_cpu_8bit` | 47,157,050 | 47,987,939 | 17,880 | 4,911 |
+| 2 | `a957b9222f` | 6.9.3 | `level9_multi_cycle_cpu_8bit` | 47,223,342 | 48,054,826 | 17,924 | 4,951 |
 
 On `master` most of a copy is what drawing hover previews leaves behind: every IC nested in it draws its own as it
 loads. At massif's peak on the single-cycle CPU (two copies, 418 MB) the preview pictures hold 162 MB, Qt's per-item
@@ -66,6 +70,11 @@ paint caches 85 MB and the paths kept from painting 58 MB. Plan 2 draws a previe
   `cachedItemsBoundingRect()`: its 1:1 corner and its fit show a slightly different part of each circuit, so
   `clocked_2000` at 1:1 paints 7% more wire, zoomed to fit 7% less, and `combinational_1000` at 1:1 more wire (+18%) and
   more elements (+35%). The drawing per item did not change; every later plan frames alike.
+- The recreated row against plan 1's recreated row: `clocked_2000` 6.6% more at 1:1 and 10.8% less zoomed to fit,
+  `combinational_1000` 18.2% more at 1:1, as that framing has it; the others within 0.3%. Taken before the branch's last
+  commit, which changes only the waveform window.
+- A copy of an IC holds 72% less (the 16-bit CPU) and 77% less (the two 8-bit ones) than at plan 1: no preview is drawn
+  as it loads (P2.77), and the ports share the theme's brushes and pens (P2.131: 115.0 to 106.6 MB on the 16-bit CPU).
 
 ## Plan 02a
 

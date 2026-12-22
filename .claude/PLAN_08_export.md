@@ -96,6 +96,9 @@ Mega), whose port names are the case a translated name would reach first.
   `Scene::wirelessTxInputPorts`, which go with their tests, and `Scene::elements()` takes the builder's order (on the
   branch 22 payload goldens then listed file-backed ICs in that order, named by this cause); the priority walk
   (`Priorities.h`), which plan 7's switch kept for the exporters, goes with them.
+- A loop closed over a wireless channel, Tx to Rx, is a loop: `findFeedbackElements()` follows wires only, so such a
+  loop is exported as a combinational one, x under iverilog, where the simulator settles it. The builder's Tx map closes
+  it (found 2026-12-22 recreating plan 2).
 - An IC instance's circuit is read from its definition, through the builder's compiled definitions, never from the
   instance's internal elements; no exporter includes the scene or the simulation.
 - Both exporters refuse a net with more than one driver (P8.D8), which the simulator reads as Error; plan 2's
@@ -112,6 +115,11 @@ Mega), whose port names are the case a translated name would reach first.
 - Muxes, demuxes and truth tables are `?:` trees, which merge x as the simulator merges Unknown; a padded Mux or a
   Demux's select past its outputs exports `1'bx` in its padding leaves, where the export wrote `1'b0` that the
   differential could not see.
+- No block waits for a change that never comes: `always @(*)` runs only on a change, so a block whose inputs are
+  constant, or hold their first value, keeps its seed (iverilog 12: a Mux with its select at 0 and data 0 at 1 reads 0,
+  and a D latch open on a flip-flop's ~Q reads 0). The `?:` trees run at time 0. The D and SR latches and the loop gates
+  need a form of their own: `always_latch` with constant inputs is refused by iverilog ("no event control") and yosys
+  ("No latch inferred"), and a seeded register under it raises verilator's MULTIDRIVEN (probed 2026-12-22).
 - Every event-control signal, a clock, ~Preset or ~Clear, is a variable or a constant, which a sensitivity list can
   name: plan 2 gave every gate a declared variable (P2.79), which removed the wrapping ~Preset and ~Clear had
   (`ensureSimpleSignal()`). The builder's signals keep that rule.

@@ -393,14 +393,12 @@ of a reload (P5.5) and its reopen (P5.6) stay in plan 5.
 ### 2.33 The combinational fill's undo keeps the columns it added
 
 The waveform's combinational fill sets the grid to the truth table's length before it fills the values, and the length
-was not part of its step: an undo reverted the values and left the columns. The fill's step is now a `SetLengthCommand`
-whose child is the value change: redo sets the length and then the values; undo takes the values back and then the
-length. The length may grow or shrink: the default grid is 32 columns, so a circuit of up to four inputs usually shrinks
-it. The columns a shrink drops keep their values through undo: their cells are snapshotted before the length is set and
-restored once undo has set the old length back. Shown to fail:
-`TestBewavedDolphinGui::testUndoCombinationalRevertsColumnGrowth` keeps four columns where two were; `testUndoCombinationalRestoresColumnsItDrops` checks that a value in a dropped column
-comes back on undo.
-The Set Length action is not an undo step either; §2.45 makes it one.
+was not part of its step: an undo reverted the values and left the columns. The fill's step is now a `SetGridCommand`,
+which holds the length and the input values before and after: undo and redo each set one length and then its values, so
+the columns the fill added go and those it dropped come back with their values. The default grid is 32 columns, so a
+circuit of up to four inputs usually shrinks it. Shown to fail: `TestBewavedDolphinGui::testUndoRedoCombinational`, with
+a row for a fill that adds columns, one that keeps the length and one that drops columns. The Set Length action was not
+an undo step either; §2.45 makes it one.
 
 ### 2.34 A registration over a name in use gives back the blob it replaced
 
@@ -488,10 +486,11 @@ Standalone test commit `ebdcbe4e2`; six removed lines predate the branch (`7b0f1
 
 ### 2.45 Set Length and Auto Crop change a waveform's length with no undo step
 
-BeWavedDolphin's Set Length action and its Auto Crop call `setLength()` directly, so the waveform's length changes with
-no undo step, while §2.33's combinational fill changes it through `SetLengthCommand` (P2.135, found by §2.33's review as
-AU.40). Fix: both push a `SetLengthCommand`, the columns a shrink drops kept through undo as §2.33's are. Tests: each is
-one undo step whose undo restores the length, and a value in a dropped column comes back; each fails on `master`.
+BeWavedDolphin's Set Length action and its Auto Crop called `setLength()` directly, so the waveform's length changed
+with no undo step, the values in the columns it dropped were gone, and the undo of an earlier edit in one of them found
+no cell there (P2.135, found by §2.33's review as AU.40). Fix: both push §2.33's `SetGridCommand`; the length the
+waveform already has is no step. Tests: `testUndoRedoLength`, a row for columns added, one for columns dropped and one
+for Auto Crop, each failing without the fix; `testTheSameLengthAgainIsNoUndoStep`.
 
 ## 3. In code plans 3 and 4 rewrite
 
@@ -710,9 +709,9 @@ selection's change, so the fields show what the undo restored. The undo commands
 ### 3.20 A dial picture smaller than the dial keeps its marks and arrow in its bounds
 
 A rotary dial drawn with a picture smaller than the dial lost its marks and arrow outside the picture's bounds. The
-fix keeps both inside them. The two removed lines come from this branch's own display-bounds commit, so the commit is
-a repair of it, not a standalone fix. Open until built and tested. Its goldens are `layouts.txt` and the MCP responses,
-listed in §9.
+bounds take in every turn of what is painted, the marks and the arrow, and not the whole 64x64 dial they are placed in:
+the built-in dial covers them, so its bounds do not change and neither do `layouts.txt` and the MCP responses. (The old
+branch took in the whole dial, and a plain rotary of three or more positions grew with it.)
 
 ### 3.21 The multi-selection placeholders and the truth table title follow a language change
 
@@ -737,6 +736,12 @@ number, came first, and `QString::arg(qint64, int)` took the status as a field w
 `QString::number()`, as every other message with several arguments is. Test: the three reachable messages compared
 whole. Found by plan 2c's canvas-menu paste test (its EB.6, then EB.11) and moved here, since `master` has it (EB.20;
 P2.133).
+
+### 3.25 The label editor and the truth table answer the wrong press or scene
+
+A scene the element editor had left still opened its truth table in the editor, on `master` (P2.138): the disconnect
+matched nothing, so each visit of a tab added a connection. A press inside the inline label editor, to place the cursor,
+closed it (P2.137): not on `master`, but in the old branch's §3.6, whose commit of an open label did not except it.
 
 ## 4. In code plan 5 rewrites
 
@@ -776,11 +781,28 @@ branch.
 
 ### 4.5 A rollback that restores an embedded sub-circuit records the bytes it restored
 
-When a save of an embedded sub-circuit fails, `ICRegistry::rollbackElements()` restores each IC from a snapshot without
-loading the blob, so the IC's record of the bytes it loaded (`m_loadedBlobSnapshot`, on `master`) still holds the blob
-the failed save loaded, and a later load of that blob skips the reload it needs. Fix: the rollback records the restored
-blob on each IC it rolls back (P2.132). Its commit has no test yet: one that fails on `master` first, a failed save
-rolled back and the blob loaded again reaching its instances, comes before the row closes.
+When a save of an embedded sub-circuit failed, the registry already held the new blob, so rolling back an IC to its
+snapshot found it already built from that blob and left it so. Fix: the registry takes the new blob only after every IC
+has loaded it, so a rollback restores each IC from the old one (P2.132). Tests:
+`testARollbackRebuildsAnEmbeddedICFromTheRegistry`, `testAFailedEmbedKeepsTheBlobOfItsName`.
+
+### 4.6 An IC keeps the circuit it names
+
+An IC names its circuit by a file or by an embedded blob's name, and a blob lists the circuits it embeds by name. Six
+places on `master` confused two circuits of one base name, or lost what a name needs. Plan 5 rewrites this code and
+keeps each rule:
+
+- An IC on a file resolved to an embedded blob of the same base name on a reopen, an undo or a tab's save. The base name
+  is looked up only in a self-contained circuit, never for a file its circuit lists or in a snapshot (P2.141).
+- Migrating an old IC file dropped its list of files and its waveform's name (P2.142).
+- Embedding a file told the files under it apart by base name. They are walked by path, and each gets a name of its own
+  in the blob (P2.143).
+- Renaming an embedded IC renamed the blob's key inside other blobs, but not the elements there that name it, so the
+  project no longer opened. A blob holds its own copy, and the rename leaves it alone (P2.144).
+- Embedding a file of format 4.6 wrote a header under which its wires do not read. A circuit older than 4.7 keeps a 4.6
+  header; the format does not change (P2.145).
+- The undo of a delete threw when an audio box's sound or an IC's file was gone. A snapshot's restore goes on: the box
+  keeps its path and plays the default, and the IC loads the bytes the registry kept (P2.146).
 
 ## 5. In code plan 7 rewrites
 
@@ -1037,6 +1059,13 @@ so a header or payload that did not read leaked it. Fix: the guard armed first. 
 read leaves nothing behind. Found by plan 2c reading its palette path (EB.12) and moved here, since `master` has it
 (EB.20; P2.134).
 
+### 7.14 A rotation's undo past a full turn, and a view past int's range
+
+A rotation's undo turned the element back by the command's angle, which leaves -90 for 270 once the turn passed 360
+degrees; the command now keeps each element's angle (P2.139, on `master`). A view that follows a point as the scene is
+resized or zoomed, by the old branch's §7.10 and §7.11, converted the drift to an int, so a point past int's range
+scrolled it the other way; the drift is bounded in floating point (P2.140). Plans 10 to 12 keep both.
+
 ## 8. Not plan 2's
 
 Each of these exists on `master`, and its fix is another plan's decision:
@@ -1152,7 +1181,7 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.114 | A waveform's selected row highlights its owner (§2.37) | the helpers only | none |
 | P2.115 | A key typed into a label editor or focused widget is text (§2.38) | the helpers only | none |
 | P2.116 | The MCP stderr drain reads past the stream limit (§2.39) | the helpers only | none |
-| P2.117 | A dial picture's marks and arrow stay in its bounds (§3.20) | the helpers only | `layouts.txt` (PortLayoutSnapshot), `mcp_responses.txt` (Properties) |
+| P2.117 | A dial picture's marks and arrow stay in its bounds (§3.20) | the helpers only | none |
 | P2.118 | Multi-selection placeholders and the truth table title follow a language change (§3.21) | the helpers only | none |
 | P2.119 | `instantiate_ic` refuses a non-numeric x or y (§2.40) | the helpers only | none |
 | P2.120 | An SVG export bounds a circuit spread past int's range (§2.41) | the helpers only | none |
@@ -1168,6 +1197,10 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.130 | Resizing the scene keeps the view where it is (§7.11) | the helpers only | `behaviours.txt` (GraphicsView) |
 | P2.131 | The theme's port brushes and pens converted once (§7.12) | the helpers only | none |
 | P2.134 | A dropped payload that does not read is deleted (§7.13) | the helpers only | none |
+| P2.137, P2.138 | The label editor and the truth table (§3.25) | the helpers only | none |
+| P2.139, P2.140 | A rotation's undo, and a view past int's range (§7.14) | the helpers only | none |
+| P2.141 to P2.146 | An IC keeps the circuit it names (§4.6) | the helpers only | none |
+| P2.147 | `TestGraphicsView` offscreen in CTest (§7.1) | the helpers only | none |
 
 "None expected" means the branch saw no golden change, or the fix touches nothing a golden prints; the fix's commit
 says what changed.
@@ -1297,7 +1330,7 @@ user's choice between workable options).
   fails to load leaving no undo macro open (§2.23); the IC file watch's unchanged bytes and file made again (§2.32),
   which keep the reload's undo; and a registration over a name in use keeping that name's blob on undo (§2.34). Its embed and extract fixes from the
   review are kept as well: an extraction reloads from the bytes it wrote (§4.3), and the file it writes is watched (§4.4);
-  and a rollback records the bytes it restored (§4.5).
+  a failed save leaves every IC and the registry on the old blob (§4.5); and an IC keeps the circuit it names (§4.6).
 - **Plan 6** lists `master`'s Rx override, the slow clock and the tick engine's contradiction among its differences
   from `master`.
 - **Plan 7** keeps the clocks across a rebuild and a connected input on its wire; its condensation replaces the walk. It keeps the successor lists linear in each source's wires (§5.4).

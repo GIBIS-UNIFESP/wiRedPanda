@@ -16,9 +16,9 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | ID | Item | Status | Commits | Notes |
 |---|---|---|---|---|
 | P8.1 | Identifiers from untranslated names and source names; the three displays under a translator (§2.1) | todo | | Shown to fail: a display port whose source text goes through `tr()` fails both translation tests (as on the branch) |
-| P8.2 | Both exporters on the builder's order, Tx map and definitions; the scene's helpers go (§2.2) | todo | | Every changed golden named by cause; no exporter includes the scene or the simulation, which the include check shows |
+| P8.2 | Both exporters on the builder's order, Tx map and definitions; the scene's helpers go (§2.2) | todo | | Every changed golden named by cause; no exporter includes the scene or the simulation, which the include check shows. Also a loop closed over a wireless channel, exported as a combinational one today (found 2026-12-22) |
 | P8.3 | Two drivers and an unmappable loop are export errors; the level reads on the builder's values: the two `highLow` reads and the 14 `defaultValue()` reads (§2.2) | todo | | Shown to fail: an export that follows the Tx into a net with a wire too |
-| P8.4 | SystemVerilog starts and computes as the simulator: unseeded loops, `?:` trees, every event-control signal named, the reset source, the timescale (§2.3) | todo | | Shown to fail: a seeded loop prints 1 where the simulator reads Unknown (as on the branch); a padded select exporting `1'b0` |
+| P8.4 | SystemVerilog starts and computes as the simulator: unseeded loops, `?:` trees, every event-control signal named, the reset source, the timescale (§2.3) | todo | | Shown to fail: a seeded loop prints 1 where the simulator reads Unknown (as on the branch); a padded select exporting `1'b0`. Also a Mux, Demux, truth table and latch whose inputs never change, read against the simulator: today each keeps its seed (found 2026-12-22) |
 | P8.5 | Memory's Unknown in simulation-only code (§2.3) | todo | | Shown to fail: a clock from 0 to x that stores D; yosys's synthesized netlist unchanged |
 | P8.6 | The Arduino sketch: rounds, a derived settle bound, the reset flag (§2.5) | todo | | Shown to fail: a ripple counter that ripples through in one round (as on the branch) |
 | P8.7 | Exporter notes as data, in the header and shown to the user (§2.6) | todo | | Shown to fail: an IC's internal undriven input left out of the notes (as on `temporal-engine`). The note on dropped delays and its two checks are plan 9's P9.19 |
@@ -49,3 +49,5 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-12-21: the stack's validation. P8.20 done: P6.42d's package C, the user's of 2026-12-13, answered it; P8.11's
   note and the plan's §2.8 and P8.D6 follow it (every platform). §2.6 names the open-input query P8.7 builds, as the
   header does. Documentation only.
+- 2026-12-22: P8.2 and P8.4 take two defects of the SystemVerilog export found recreating plan 2 (§2.2, §2.3): a loop
+  over a wireless channel, and blocks whose inputs never change. Documentation only.

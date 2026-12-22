@@ -37,9 +37,10 @@ Each IC instance loads its definition itself (`ICLoader`) and builds its own int
 ports, with their sorted order, boundary inputs and a feedback flag for its own simulation (`ICSimulation`), and renders
 its hover preview when the popup first shows it, from its definition read again (plan 2's P2.77). It saves its reference
 only: a file name (a bare path before 4.1, reduced to its file name) or an embedded blob's name. Loading resolves an
-exact blob name in the document's blob registry first, then the file's base name as a blob, then a file against the
-context directory. Embedded definitions live in the file-level blob registry (from format 4.5; from 5.1 its stream has
-an explicit version, since an unversioned stream's string encoding followed the Qt the program was built with, which
+exact blob name in the document's blob registry first, then a file against the context directory; the file's base name
+is tried as a blob between them only in a self-contained circuit, never for a file its circuit lists or in a snapshot
+(plan 2's §4.6). Embedded definitions live in the file-level blob registry (from format 4.5; from 5.1 its stream has an
+explicit version, since an unversioned stream's string encoding followed the Qt the program was built with, which
 changed in Qt 6.6). `ICRegistry` keeps the bytes of a scene's IC files, watches them, and on a change reloads every
 instance at once and pushes an `UpdateBlobCommand`.
 
@@ -219,9 +220,10 @@ never reading the file (P5.D2). The document can differ from the file until the 
 
 The document keeps a copy of each file-backed IC's definition, and of each file those definitions nest, with a hash of the file as last read, in its own metadata
 entry (`fileCopies`, keyed by the file's saved name), outside the blob registry that embedded ICs use, and the IC keeps
-its link to its file (P5.D2). The registry is the wrong place: `IC::load` resolves an exact or base name as a blob, so a
-copy there would make the IC embedded on reopen, and older releases would list the copies as embedded ICs. A test: a
-pre-plan release opens a document with copies, and no embedded IC appears. On open:
+its link to its file (P5.D2). The registry is the wrong place: `IC::load` resolves an exact name as a blob, and
+releases before plan 2's P2.141 a base name too, so a copy there would make the IC embedded on reopen, and older
+releases would list the copies as embedded ICs. A test: a pre-plan release opens a document with copies, and no embedded
+IC appears. On open:
 
 - a file that matches its hash leaves the copy in use, so a restored definition survives a save and a reopen;
 - a file changed since the save comes in as the same undoable reload as during a session;

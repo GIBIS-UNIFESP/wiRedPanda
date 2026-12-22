@@ -44,6 +44,9 @@ tests, the build) are under "For contributors" at the end.
   later edit into it.
 - **The audio box's file, chosen in the editor, is undoable** (P2.11); a lowercase trigger key is one step (P2.12).
 - **The lock box leaves its mixed state once it shows a mixed selection** (P2.110).
+- **Undoing a delete works when a sound or an IC's file is gone** (P2.146).
+- **Undoing a rotation gives back the exact angle** (P2.139), past a full turn too.
+- **A truth table changed in another tab no longer opens the current tab's** (P2.138).
 - **Undo and redo refill the editor's fields** (P2.111), so they show what the undo restored.
 - **A morph's shortcut selects the morphed element by its id** (P2.122), not by its position.
 - **A clone drag's hot spot is held inside the ghost image before it becomes a whole number** (P2.121).
@@ -93,6 +96,13 @@ tests, the build) are under "For contributors" at the end.
   1.17 GB). A preview shows a picture that has gone since the load as its default, as the scene does (P2.77).
 - **Extracting a blob reloads its instances from the bytes just written** (P2.112).
 - **A file an extraction writes is watched**, so an edit to it reaches the instances (P2.113).
+- **Renaming an embedded IC no longer breaks the project** (P2.144) when another embedded IC holds one of the same name.
+  A project it broke opens again once the IC's original file is put back beside it.
+- **An IC on a file stays on it** (P2.141) when the project also embeds an IC of the same name; reopening, undoing or
+  saving a tab put the embedded one in its place.
+- **Embedding an IC takes the right circuits** (P2.143, P2.145) when it uses two files of one name, and works for files
+  of format 4.6.
+- **Opening an IC file of an older format keeps the files it uses and its waveform** (P2.142).
 
 ### Files
 
@@ -111,6 +121,7 @@ tests, the build) are under "For contributors" at the end.
 
 - **The text export splits inputs and outputs at the right row** (P2.3) when an input element has several ports.
 - **Undoing a combinational fill removes the columns it added** (P2.105).
+- **Set Length and Auto Crop can be undone** (P2.135), the values in the columns they drop included.
 
 - **A waveform's selected row highlights the element that owns it**, not the element at the row's index (P2.114).
 
@@ -152,6 +163,7 @@ tests, the build) are under "For contributors" at the end.
 - **Moving, pasting, deleting and wiring scale linearly** (P2.58, P2.60, P2.66, P2.38): each grew with the square of the
   circuit or of a wire's fan-out (pasting 4,000 wired gates took 1.6 s and four times longer per doubling).
 - **Typing a label no longer walks the whole circuit** (P2.87).
+- **An IC takes about a quarter of the memory** (P2.77, P2.131): a copy of the 16-bit CPU 107 MB instead of 375 MB.
 
 - **Each source's successor list builds in time linear in its wires** (P2.128).
 

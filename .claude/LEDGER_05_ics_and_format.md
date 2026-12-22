@@ -47,6 +47,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P5.21 | Undo snapshots holding each definition's files once, keyed by name, the reader taking one entry per file (§2.7) | todo | | Measured first: the undo stack's growth over 100 blob edits of 100 copies of the 16-bit CPU, before and after (78 KB per copy per snapshot today, measured 2026-12-21). Shown to fail by a snapshot that stores a file per copy |
 | P5.22 | The ten test files that read the internal elements moved onto the decoded definition: `TestICInline`, `TestIc`, `TestSimulation`, `TestCommands`, `TestComponents`, the unit `TestIC`, `TestICRegistry`, `TestElementHandler`, `FuzzCircuitDir.h`, `FuzzICRegistry.cpp` (§2.7) | todo | | Counted on `05-semantics`, 2026-12-21 (three on `master`). Checked by a search for the internal elements' accessors in `Tests/` finding none |
 | P5.23 | The migration: `04-ics-and-format` recreated by intent as `05-ics-and-format` on `04-element-presentation` (the rules' §6; plan 3's P3.31) | todo | | Found by the redraft's validation, 2026-12-21 (F11). Checked as the rules' §3 has a rewrite checked: the tip tree equal to `04-ics-and-format`'s but for the differences named in the migration's ledger, every commit that changes code built on its own and the suite run on it (the user's ruling of 2026-12-21), CI green at the tip |
+| P5.24 | What plan 2's §4.6 changes for this plan, settled as its branch is recreated | todo | | Added 2026-12-22. Read again `ANALYSIS_05_corrections.md`'s app rows, three of which plan 2 fixed with no format revision (P2.143 to P2.145): copies under a bare name, copies beneath a blob, nested files changed under a blob, `createEmbeddedIC()`. The snapshots that carry the files an IC read take the place of plan 2's `keptFiles`; `s_icRestoring` and plan 2's `s_readingForPreview` become one flag. The four rules of plan 2's §4.6 on names keep their tests |
 
 ## Undo and redo probes (P5.13, P5.14)
 
@@ -326,3 +327,5 @@ Recorded at the branch's tip after the fixes (`ae9d94050`, the final record `df8
   header and the plan's steps name this plan's restack and end-of-plan rows. Documentation only.
 - 2026-12-21: the stack's validation. The 2026-11-03 validation's logs and probe patch are marked gone. Documentation
   only.
+- 2026-12-22: P5.24 added, from plan 2's recreated branch; §1.1's order of resolution and §2.6 follow plan 2's §4.6.
+  Documentation only.
