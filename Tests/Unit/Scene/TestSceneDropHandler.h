@@ -19,6 +19,7 @@ private slots:
     void testHandleNewElementDropAddsElementAtScenePosition();
     void testAddFromMimeDataAddsElementAtGivenScenePos();
     void testAddFromMimeDataKeepsDefaultPositionWhenScenePosOmitted();
+    void testAddFromMimeDataThatDoesNotReadReclaimsTheMimeData();
 
     // What a drop or an add without a drag puts in the scene is in its rect, and the view stays where it was
     void testPaletteDropGrowsTheSceneOverTheElement();
