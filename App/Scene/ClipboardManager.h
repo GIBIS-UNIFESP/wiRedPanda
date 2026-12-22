@@ -14,7 +14,9 @@
 #include <QDataStream>
 #include <QList>
 #include <QMap>
+#include <QPoint>
 #include <QPointF>
+#include <QSize>
 #include <QString>
 #include <QVersionNumber>
 
@@ -77,6 +79,13 @@ public:
      * bounds them. Scaled down to fit rather than allocated proportionally. Exposed for testing.
      */
     static QImage buildDragImage(Scene *scene, const QTransform &viewTransform, const QRectF &sourceRect);
+
+    /**
+     * \brief Returns the drag cursor's hot spot in a drag image of \a imageSize for a press \a offset from its corner.
+     * \details The press is on the selection, so its offset normally lies within the image; it is held there before it
+     * becomes an int, since a selection spread past int's range gives an offset that does not fit. Exposed for testing.
+     */
+    static QPoint dragHotSpot(const QPointF &offset, const QSize &imageSize);
 
 private:
     /// Serializes \a items into \a stream (centroid + element data).

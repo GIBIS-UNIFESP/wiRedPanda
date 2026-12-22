@@ -231,6 +231,12 @@ QImage ClipboardManager::buildDragImage(Scene *scene, const QTransform &viewTran
     return image;
 }
 
+QPoint ClipboardManager::dragHotSpot(const QPointF &offset, const QSize &imageSize)
+{
+    return {qRound(qBound(0.0, offset.x(), static_cast<qreal>(imageSize.width()))),
+            qRound(qBound(0.0, offset.y(), static_cast<qreal>(imageSize.height())))};
+}
+
 void ClipboardManager::cloneDrag(const QPointF &mousePos)
 {
     auto *view = m_scene->view();
@@ -286,8 +292,7 @@ void ClipboardManager::cloneDrag(const QPointF &mousePos)
     drag->setMimeData(mimeData.release());
     drag->setPixmap(QPixmap::fromImage(image));
     // Hot-spot aligns the drag image to the original element positions under the cursor
-    QPointF offset = view->transform().map(mousePos - rect.topLeft());
-    drag->setHotSpot(offset.toPoint());
+    drag->setHotSpot(dragHotSpot(view->transform().map(mousePos - rect.topLeft()), image.size()));
     SimulationBlocker blocker(m_scene->simulation());
     drag->exec(Qt::CopyAction, Qt::CopyAction);
 }
