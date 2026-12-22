@@ -649,11 +649,13 @@ QJsonObject ElementHandler::handleSetInputValue(const QJsonObject &params, const
 
     auto *inputElement = dynamic_cast<GraphicElementInput *>(element);
     if (inputElement) {
-        inputElement->setOn(value);
-
-        Scene *scene = currentScene();
-        if (scene && scene->simulation()) {
-            scene->simulation()->update();
+        // A change of the switch's saved state is one undo step, as a click on it is, so the circuit shows it modified.
+        // validatedElement() found the element in the current scene, so there is one
+        if (Scene *scene = currentScene()) {
+            scene->recordOperation({element}, [inputElement, value] { inputElement->setOn(value); });
+            if (scene->simulation()) {
+                scene->simulation()->update();
+            }
         }
     } else {
         return createErrorResponse("Element is not an input element", requestId, JsonRpcError::ValidationError);
