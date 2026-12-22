@@ -458,7 +458,9 @@ void WorkspaceManager::saveFileAs()
     #ifdef Q_OS_WASM
         // Save to a temporary file in the virtual FS, then offer it as a browser download.
         const QString tmpPath = "/tmp/wiredpanda_save.panda";
-        save(tmpPath);
+        if (save(tmpPath) != SaveResult::Saved) {
+            return; // tmpPath may still hold an earlier save
+        }
 
         QFile file(tmpPath);
         if (file.open(QIODevice::ReadOnly)) {
@@ -697,6 +699,18 @@ bool WorkspaceManager::closeTab(const int tabIndex)
         if (selectedButton == QMessageBox::Cancel) {
             return false;
         }
+
+    #ifdef Q_OS_WASM
+        if (selectedButton == QMessageBox::Yes && !m_currentTab->isInlineIC()) {
+            // save() only reaches the in-memory file system. Hand the file to the browser and
+            // keep the tab, because the browser doesn't tell us whether the user kept the file.
+            saveFileAs();
+            if (m_currentTab->scene()->undoStack()->isClean()) {
+                m_host.showStatusMessage(tr("Once your file is saved, close the tab again."), 8000);
+            }
+            return false;
+        }
+    #endif
 
         if (selectedButton == QMessageBox::Yes) {
             // Only a completed save may close the tab without asking again: closing
