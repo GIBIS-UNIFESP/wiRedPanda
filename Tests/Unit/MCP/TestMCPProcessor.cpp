@@ -13,7 +13,10 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QUndoStack>
 
+#include "App/Scene/Scene.h"
+#include "App/Scene/Workspace.h"
 #include "App/UI/MainWindow.h"
 #include "MCP/Server/Core/JsonRpcError.h"
 #include "MCP/Server/Core/MCPProcessor.h"
@@ -244,6 +247,41 @@ void TestMCPProcessor::testProcessCommandDispatchesKnownMethodSuccessfully()
     QCOMPARE(response["id"].toInt(), 1);
 }
 
+void TestMCPProcessor::testEachRequestOfABatchRunsInItsOwnPassOfTheEventLoop()
+{
+    // Requests a client wrote at once run one per pass of the event loop, so the work queued while the first runs, as
+    // Qt queues an added element's polish, runs before the second: here a queued call posted as the first request's
+    // command is pushed
+    MainWindow window;
+    MCPProcessor processor(&window);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+
+    int responsesWhenQueuedWorkRan = -1;
+    qsizetype responsesBeforeThePass = -1;
+    bool bothAnswered = false;
+    {
+        // The checks wait for the capture to end: a failure printed inside it goes to the capture's file
+        TestUtils::ScopedStdoutCapture capture(dir.filePath("stdout.txt"));
+        // Destroyed first, so neither the window's teardown nor a call it queued reaches this test's locals
+        QObject context;
+        connect(window.currentTab()->scene()->undoStack(), &QUndoStack::indexChanged, &context, [&] {
+            QMetaObject::invokeMethod(&context, [&] {
+                if (responsesWhenQueuedWorkRan < 0) {
+                    responsesWhenQueuedWorkRan = static_cast<int>(capture.contents().count('\n'));
+                }
+            }, Qt::QueuedConnection);
+        });
+        processor.enqueueLines({QStringLiteral(R"({"jsonrpc":"2.0","method":"create_element","params":{"type":"And","x":0,"y":0},"id":1})"),
+                                QStringLiteral(R"({"jsonrpc":"2.0","method":"get_server_info","params":{},"id":2})")});
+        responsesBeforeThePass = capture.contents().count('\n');
+        bothAnswered = TestUtils::waitFor([&] { return capture.contents().count('\n') == 2; });
+    }
+    QCOMPARE(responsesBeforeThePass, 0);
+    QVERIFY(bothAnswered);
+    QCOMPARE(responsesWhenQueuedWorkRan, 1);
+}
+
 // These drive the real QSocketNotifier -- MCPProcessor uses a dedicated StdinReader thread
 // on Windows instead (see MCPProcessor.h), so there's no m_stdinNotifier there.
 #ifndef Q_OS_WIN
@@ -297,6 +335,66 @@ void TestMCPProcessor::testOnStdinReadableQuitsOnEof()
     pipe.closeWriteEnd(); // the client closed its end -- a real EOF
 
     QVERIFY(TestUtils::waitFor([&] { return !processor.m_stdinNotifier->isEnabled(); }));
+}
+
+void TestMCPProcessor::testStdinIsUnwatchedWhileTheQueueIsFull()
+{
+    // A client that writes faster than it reads must block in its own pipe, not grow this process's queue without bound
+    ScopedStdinPipe pipe;
+    MainWindow window;
+    MCPProcessor processor(&window);
+    processor.startProcessing();
+
+    const qsizetype lines = MCPProcessor::kMaxPendingStdinLines + 144;
+    QByteArray burst;
+    for (qsizetype id = 1; id <= lines; ++id) {
+        burst += QByteArrayLiteral(R"({"jsonrpc":"2.0","method":"get_server_info","params":{},"id":)") +
+                 QByteArray::number(id) + "}\n";
+    }
+    pipe.writeData(burst);
+
+    // One activation reads stdin until the queue reaches the limit, then stops, with part of the
+    // burst unread. The event loop has not run, so the queue has not been handled.
+    processor.onStdinReadable();
+    QVERIFY(processor.m_pendingLines.size() >= MCPProcessor::kMaxPendingStdinLines);
+    QVERIFY(processor.m_pendingLines.size() < lines);
+    QVERIFY(!processor.m_stdinNotifier->isEnabled());
+
+    // Handling the queue down to half the limit resumes reading. The queue is drained directly: through the event
+    // loop each line costs a wait for the loop's next pass, which takes longer than the test should.
+    while (processor.m_pendingLines.size() > MCPProcessor::kMaxPendingStdinLines / 2) {
+        QVERIFY(!processor.m_stdinNotifier->isEnabled());
+        processor.processNextLine();
+    }
+    QVERIFY(processor.m_stdinNotifier->isEnabled());
+
+    processor.stopProcessing();
+}
+
+void TestMCPProcessor::testEndOfInputQuitsAfterTheRequestsBeforeIt()
+{
+    // A client that writes its requests and closes its end at once has each answered before the processor quits
+    ScopedStdinPipe pipe;
+    MainWindow window;
+    MCPProcessor processor(&window);
+    processor.startProcessing();
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+
+    const QByteArray request = QByteArrayLiteral(R"({"jsonrpc":"2.0","method":"get_server_info","params":{},"id":1})") + '\n';
+    int exitCode = -1;
+    qsizetype responses = -1;
+    {
+        // The checks wait for the capture to end: a failure printed inside it goes to the capture's file
+        TestUtils::ScopedStdoutCapture capture(dir.filePath("stdout.txt"));
+        exitCode = execUntil([&pipe, &request] {
+            pipe.writeData(request + request + request);
+            pipe.closeWriteEnd();
+        }, [] { return false; });
+        responses = capture.contents().count('\n');
+    }
+    QCOMPARE(exitCode, 0);
+    QCOMPARE(responses, 3);
 }
 
 void TestMCPProcessor::testClientClosingTheConnectionKeepsTheSavePromptOfAModifiedTab()
