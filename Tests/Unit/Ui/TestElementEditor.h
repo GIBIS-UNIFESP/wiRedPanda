@@ -59,6 +59,12 @@ private slots:
     void testRefusesTwoSelectedNodesBecomingOneTxChannel();
     void testRefusesALabelAnotherTxHasWithANonNodeSelected();
 
+    // A refused label warns when the field is left, not while it is typed
+    void testTypingPastAnotherTxsLabelDoesNotWarn();
+    void testLeavingTheFieldOnAnotherTxsLabelWarnsAndRestoresIt();
+    void testTabLeavingARefusedTxLabelWarns();
+    void testLeavingTheFieldOnASharedLabelDoesNotWarn();
+
     void testBlobNameEditingFinishedIgnoresUnchangedOrEmpty();
     void testBlobNameEditingFinishedRejectsCollision();
     void testBlobNameEditingFinishedRenamesSuccessfully();
