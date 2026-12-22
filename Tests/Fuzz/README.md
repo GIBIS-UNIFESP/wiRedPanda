@@ -217,6 +217,12 @@ crash/OOM/leak/timeout under ASan+UBSan).
   abort (UAF/UB). Tests live in `TestSerialization.cpp` (`testFuzzRegression*`)
   and `TestDolphinSerializer.cpp` (`.dolphin` header), run on every sanitizer CI
   lane via `ctest`.
+- **harness** — the input is in a harness's own layout (a clipboard, an IC's
+  file), so no test loads it: it is replayed through its harness, failing on
+  code without the fix and clean with it, and the defect is pinned by the unit
+  tests named in its row. The harness stops on undefined behaviour only when
+  told to:
+  `UBSAN_OPTIONS=halt_on_error=1 ./build-fuzzer/fuzz_<harness> Tests/Fuzz/regressions/<file>`.
 - **retired** — `bugJ` only: a timeout of `FuzzUndo` on a truth table. The
   harness adds, edits and toggles truth tables, and the slowest unit of its
   coverage rounds stays under 10 s. The reproducer was written for an earlier
@@ -240,3 +246,18 @@ crash/OOM/leak/timeout under ASan+UBSan).
 | `oom_panda_header_large_appname`    | OOM     | pinned            | oversized app-name string in the `.panda` header |
 | `ic_nonfinite_position`             | abort   | pinned            | NaN/inf element position aborts IC preview via `qSaturateRound` assert (`fuzz_ic_file`) |
 | `ic_nonfinite_rotation`             | abort   | pinned            | NaN element rotation aborts IC preview via the same assert (`fuzz_ic_file`) |
+| `clipboard_position_beyond_int`     | UB      | harness           | an element past `int`'s range, converted to `int` four ways (`fuzz_clipboard`): snapping it (`TestGraphicElement::testSnapToGridKeepsAPositionBeyondIntRange`), the clone-drag image's size (`TestScene::testBuildDragImageClampsAnExtentBeyondIntRange`), the grid of its render (`TestScene::testGridIsNotDrawnBeyondIntRange`) and scrolling to keep it still (`TestGraphicsView::testResizedSceneScrollsTowardsAPointPastIntRange`) |
+| `clipboard_unreadable_paste`        | state   | harness           | a paste whose embedded IC and items do not read leaves its undo macro open (`fuzz_clipboard`; `TestScene::testPasteOfUnreadableItemsChangesNothing`, `testPasteOfUnreadableBlobChangesNothing`) |
+| `ic_file_preview_extent_beyond_int` | UB      | harness           | an IC's preview of a body past `int`'s range (`fuzz_ic_file`; `TestICUnit::testGeneratePreviewPixmapFitsAnExtentBeyondIntRange`) |
+
+Some findings keep no reproducer: the out-of-memory errors, timeouts and slow
+units of the rounds on the repository's large circuits
+(`Tests/Fixtures/Perf/clocked_2000.panda`, `ic_heavy.panda`,
+`combinational_1000.panda`). They are thresholds crossed in a round, not
+failures of one input: libFuzzer's memory limit compares the process's peak
+since it started. Their tests measure the growth itself:
+`TestScene::testNoItemMakesEveryMoveWalkTheScene`,
+`TestCommands::testLoadListGrowsLinearly`, `TestPort::testFanOutGrowsLinearly`,
+`TestICUnit::testAPreviewRendersOnlyWhenShown`,
+`TestICUnit::testLoadGrowsLinearlyInICs` and
+`TestSystemVerilogCodeGenUnit::testModuleGrowsLinearlyWithDepth`.

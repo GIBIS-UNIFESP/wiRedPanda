@@ -15,8 +15,8 @@
  *      Exercises the clipboard's writer, IC blob collection included, on
  *      circuits from the seed corpus.
  *   2. Anything else is a clipboard, put on the system clipboard as paste()
- *      finds one and pasted into an empty workspace, the paste then undone and
- *      redone:
+ *      finds one and pasted into an empty workspace, which a paste that throws
+ *      must leave empty, the paste then undone and redone:
  *        byte 0      bit 0 selects the versioned blob registry (BlobRegistryV2)
  *                    over the legacy one, bit 1 the legacy item format
  *                    (ClipboardLegacy) over the current one, bit 2 leaves the
@@ -58,6 +58,7 @@
 #include "App/Core/MimeTypes.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/ClipboardManager.h"
+#include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "Tests/Fuzz/CircuitSize.h"
@@ -107,11 +108,20 @@ void exportClipboardSeed()
     }
 }
 
+// Pastes the clipboard into \a workspace, an empty one, then undoes and redoes the paste. A paste that throws must leave
+// the workspace as it was: no item, no blob and no undo step, an open macro's included.
 void pasteUndoRedo(WorkSpace &workspace)
 {
-    ClipboardManager clipboard(workspace.scene());
-    try { clipboard.paste(); } catch (...) {}
-    auto *undoStack = workspace.scene()->undoStack();
+    auto *scene = workspace.scene();
+    auto *undoStack = scene->undoStack();
+    ClipboardManager clipboard(scene);
+    try {
+        clipboard.paste();
+    } catch (...) {
+        if ((undoStack->count() != 0) || !scene->elements().isEmpty() || !scene->icRegistry()->blobMap().isEmpty()) {
+            __builtin_trap();
+        }
+    }
     try { undoStack->undo(); } catch (...) {}
     try { undoStack->redo(); } catch (...) {}
 }
