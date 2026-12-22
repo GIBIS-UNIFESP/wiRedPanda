@@ -505,119 +505,25 @@ QString displayedSvg(const GraphicElement *element)
     return (source.startsWith(':') && source.endsWith(".svg")) ? source : QString();
 }
 
-/// The SVG at \a path with an id on each <text> element that has none, as the pictures get one when they are
-/// counter-oriented, so that a renderer can measure it; empty when the file cannot be read.
-QString svgWithTextIds(const QString &path)
-{
-    QFile file(path);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return {};
-    }
-    static const QRegularExpression textTag(QStringLiteral("<text\\b[^>]*>"));
-    static const QRegularExpression idAttribute(QStringLiteral("\\bid\\s*="));
-    const QString svg = QString::fromUtf8(file.readAll());
-    QString out;
-    qsizetype last = 0;
-    int generated = 0;
-    auto matches = textTag.globalMatch(svg);
-    while (matches.hasNext()) {
-        const auto match = matches.next();
-        out += svg.mid(last, match.capturedStart() - last);
-        QString tag = match.captured(0);
-        if (!idAttribute.match(tag).hasMatch()) {
-            tag.insert(5, QString(" id=\"body-snapshot-text-%1\"").arg(generated++));
-        }
-        out += tag;
-        last = match.capturedEnd();
-    }
-    return out + svg.mid(last);
-}
-
-/// One <text> of a picture: where its centre is and the mask over its glyphs, both in the picture's pixels.
-struct TextInk {
-    QPointF centre;     ///< The centre of the text's box, which the picture turns it about.
-    QImage mask;        ///< kMaskColour over each pixel the glyphs paint and kMaskPadding around it, clear elsewhere.
-    QPoint maskOrigin;  ///< Where the mask's top left corner is.
-    bool inked = false; ///< Whether the glyphs paint any pixel.
-    bool placed = true; ///< Whether nothing but the text's own box places it (no transform from the groups around it).
-};
-
-/// The <text> elements of the SVG at \a path, each drawn alone where the picture draws it, on this platform's fonts.
-const QList<TextInk> &svgTextInk(const QString &path)
-{
-    static QHash<QString, QList<TextInk>> cache;
-    if (const auto it = cache.constFind(path); it != cache.constEnd()) {
-        return it.value();
-    }
-
-    const QString svg = svgWithTextIds(path);
-    QSvgRenderer renderer(svg.toUtf8());
-    QList<TextInk> texts;
-    static const QRegularExpression textId(QStringLiteral("<text\\b[^>]*\\bid\\s*=\\s*\"([^\"]*)\""));
-    auto matches = textId.globalMatch(svg);
-    while (matches.hasNext()) {
-        const QString id = matches.next().captured(1);
-        const QRectF box = renderer.boundsOnElement(id);
-        const QRect area = box.toAlignedRect().adjusted(-kMaskPadding, -kMaskPadding, kMaskPadding, kMaskPadding);
-
-        QImage glyphs(area.size(), QImage::Format_ARGB32_Premultiplied);
-        glyphs.fill(Qt::transparent);
-        QPainter painter(&glyphs);
-        painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
-        renderer.render(&painter, id, box.translated(-area.topLeft()));
-        painter.end();
-
-        TextInk text{box.center(), QImage(area.size(), QImage::Format_ARGB32_Premultiplied), area.topLeft(), false,
-                     renderer.transformForElement(id).isIdentity()};
-        text.mask.fill(Qt::transparent);
-        QPainter maskPainter(&text.mask);
-        for (int y = 0; y < glyphs.height(); ++y) {
-            for (int x = 0; x < glyphs.width(); ++x) {
-                if (qAlpha(glyphs.pixel(x, y)) != 0) {
-                    text.inked = true;
-                    maskPainter.fillRect(QRect(x - kMaskPadding, y - kMaskPadding, 2 * kMaskPadding + 1, 2 * kMaskPadding + 1),
-                                         QColor::fromRgb(TestUtils::kMaskColour));
-                }
-            }
-        }
-        maskPainter.end();
-        texts.append(text);
-    }
-    return cache.insert(path, texts).value();
-}
-
 /**
  * \brief Masks what this platform's font decides in \a element's cell \a cell of the atlas \a painter draws on,
  * \a offset taking the scene to the atlas.
- * \details In a picture, the glyphs of each <text> of its SVG, which stand upright where the element's transform takes
- * the text's centre, since the picture turns each one about its centre against the element's orientation. Of a Text's
- * cell, all but its picture's inside: its bounds hold its hint and its label, so the selection outline drawn over them,
- * rounded corners and all, falls where the font puts it, on any side of the picture and up to the corners' radius into
- * it.
+ * \details Only a Text has any, the pictures drawing their letters as outlines. Of its cell, all but its picture's
+ * inside: its bounds hold its hint and its label, so the selection outline drawn over them, rounded corners and all,
+ * falls where the font puts it, on any side of the picture and up to the corners' radius into it.
  */
 void maskText(QPainter &painter, const GraphicElement *element, const QTransform &offset, const QRect &cell)
 {
-    const QTransform toAtlas = element->sceneTransform() * offset;
-
-    if (boundsFollowFont(element)) {
-        const qreal inset = kSelectionRadius + kMaskPadding;
-        const QRectF picture = QRectF(0, 0, kTextPictureSide, kTextPictureSide).adjusted(inset, inset, -inset, -inset);
-        QPainterPath masked;
-        masked.addRect(cell);
-        QPainterPath kept;
-        kept.addRect(toAtlas.mapRect(picture));
-        painter.fillPath(masked.subtracted(kept), QColor::fromRgb(TestUtils::kMaskColour));
+    if (!boundsFollowFont(element)) {
         return;
     }
-
-    const QString svgPath = displayedSvg(element);
-    if (svgPath.isEmpty()) {
-        return;
-    }
-    for (const TextInk &text : svgTextInk(svgPath)) {
-        const QPointF shift = toAtlas.map(text.centre) - text.centre;
-        painter.drawImage(text.maskOrigin + QPoint(qRound(shift.x()), qRound(shift.y())), text.mask);
-    }
+    const qreal inset = kSelectionRadius + kMaskPadding;
+    const QRectF picture = QRectF(0, 0, kTextPictureSide, kTextPictureSide).adjusted(inset, inset, -inset, -inset);
+    QPainterPath masked;
+    masked.addRect(cell);
+    QPainterPath kept;
+    kept.addRect((element->sceneTransform() * offset).mapRect(picture));
+    painter.fillPath(masked.subtracted(kept), QColor::fromRgb(TestUtils::kMaskColour));
 }
 
 /// Whether this Qt's SVG renderer draws a filter as the goldens' does: before 6.8, Qt SVG spreads a Gaussian blur
@@ -734,7 +640,7 @@ void drawBody(QPainter &painter, GraphicElement *element, const QTransform &offs
 }
 
 /// The atlas of \a bodyCase: a row per state and selection (unselected above selected), a column per orientation,
-/// text masked, and SVG filters where filtersDrawAsGoldens() does not hold.
+/// a Text's text masked, and SVG filters where filtersDrawAsGoldens() does not hold.
 QImage drawAtlas(const BodyCase &bodyCase)
 {
     WorkSpace workspace;
@@ -820,24 +726,6 @@ void TestElementBodySnapshot::testEveryTypeHasACase()
         const QImage i386(i386GoldenDir() + name);
         QVERIFY2(!shared.isNull() && !i386.isNull(), qPrintable(name));
         QVERIFY2(shared.convertToFormat(QImage::Format_ARGB32) != i386.convertToFormat(QImage::Format_ARGB32), qPrintable(name));
-    }
-}
-
-void TestElementBodySnapshot::testTextMasksFindEveryLetter()
-{
-    // The pictures that have letters: each one's glyphs are found, paint something, and are placed by their own box, so
-    // the mask falls where the picture draws them
-    for (const QString &theme : {QStringLiteral("Light"), QStringLiteral("Dark")}) {
-        for (const char *picture : {"D-latch", "SR-latch", "D-flipflop", "JK-flipflop", "SR-flipflop", "T-flipflop"}) {
-            const QString path = ":/Components/Memory/" + theme + '/' + QString::fromLatin1(picture) + ".svg";
-            const QList<TextInk> &texts = svgTextInk(path);
-            QVERIFY2(!texts.isEmpty(), qPrintable(path));
-            QCOMPARE(texts.size(), svgWithTextIds(path).count(QRegularExpression(QStringLiteral("<text\\b"))));
-            for (const TextInk &text : texts) {
-                QVERIFY2(text.placed, qPrintable(path));
-                QVERIFY2(text.inked, qPrintable(path));
-            }
-        }
     }
 }
 

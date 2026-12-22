@@ -12,12 +12,11 @@
  * from a file and embedded), each in the sixteen orientations. The geometry (bounds, pivot, item transform, displayed
  * picture, the child items that draw) goes to a text golden; the pixels the element and its child items paint,
  * unselected and selected, go to one PNG golden per type, an atlas with a row per state and selection and a column per
- * orientation, compared within TestUtils::kPixelChannelTolerance. Text is masked, since its glyphs fall where this
- * platform's font puts them: the letters of the latch and flip-flop pictures, and what a Text element's hint and label
- * decide. On a Qt before 6.8, whose SVG renderer blurs differently, what the pictures' SVG filters paint is masked too.
- * The pictures that follow the theme are pinned in both themes. Goldens live in Tests/Integration/BodySnapshot, with
- * the few atlases 32-bit x86's rasteriser draws apart in its i386 directory; GENERATE_EXPECTED_SNAPSHOTS=1 regenerates
- * them.
+ * orientation, compared within TestUtils::kPixelChannelTolerance. What a Text element's hint and label decide is masked,
+ * since it falls where this platform's font puts it. On a Qt before 6.8, whose SVG renderer blurs differently, what the
+ * pictures' SVG filters paint is masked too. The pictures that follow the theme are pinned in both themes. Goldens live
+ * in Tests/Integration/BodySnapshot, with the few atlases 32-bit x86's rasteriser draws apart in its i386 directory;
+ * GENERATE_EXPECTED_SNAPSHOTS=1 regenerates them.
  */
 class TestElementBodySnapshot : public QObject
 {
@@ -25,7 +24,6 @@ class TestElementBodySnapshot : public QObject
 
 private slots:
     void testEveryTypeHasACase();
-    void testTextMasksFindEveryLetter();
     void testGeometryMatchesGolden();
     void testPixelsMatchGoldens_data();
     void testPixelsMatchGoldens();

@@ -29,7 +29,10 @@ private slots:
     void testPictureOfAnotherSizeKeepsPortsWhateverTheOrder_data();
     void testPictureOfAnotherSizeKeepsPortsWhateverTheOrder();
 
-    // orientSvgTextNodes()/orientedSvgPixmap()/sharedSvgRenderer() failure paths
+    // A custom picture's text is turned upright once, whatever its groups are called
+    void testCustomPictureTextInAGroupNamedLabelIsTurnedOnce();
+
+    // orientSvgLabels()/orientedSvgPixmap()/sharedSvgRenderer() failure paths
     void testRotatedMalformedSvgFallsBackToBasePixmap();
     void testRotatedMalformedSvgFallsBackToBasePixmapContent();
 };

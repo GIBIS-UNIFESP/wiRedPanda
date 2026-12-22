@@ -192,6 +192,31 @@ void TestElementAppearance::testPictureOfAnotherSizeKeepsPortsWhateverTheOrder()
     }
 }
 
+void TestElementAppearance::testCustomPictureTextInAGroupNamedLabelIsTurnedOnce()
+{
+    // Drawing tools name their groups "label" too (Mermaid's node labels): turning such a group as well as the text in
+    // it would leave the text turned
+    const auto drawnTurned = [](const QString &groupAttributes) {
+        And gate;
+        QTemporaryFile file("XXXXXX.svg");
+        gate.setAppearanceAt(0, writeTempSvg(file, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\"><g"
+                                                       + groupAttributes + "><text x=\"24\" y=\"44\" font-size=\"32\">F</text></g></svg>"));
+        gate.setRotation(90);
+
+        QImage image(64, 64, QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        const QStyleOptionGraphicsItem option;
+        gate.paint(&painter, &option, nullptr);
+        painter.end();
+        return image;
+    };
+
+    const QImage unnamed = drawnTurned("");
+    QVERIFY(TestUtils::pixmapHasInk(QPixmap::fromImage(unnamed)));
+    QVERIFY(drawnTurned(" class=\"label\"") == unnamed);
+}
+
 void TestElementAppearance::testRotatedMalformedSvgFallsBackToBasePixmap()
 {
     // orientedSvgPixmap()/sharedSvgRenderer() each open the resolved path a second time,
@@ -238,11 +263,11 @@ void TestElementAppearance::testRotatedMalformedSvgFallsBackToBasePixmap()
 void TestElementAppearance::testRotatedMalformedSvgFallsBackToBasePixmapContent()
 {
     // Same reasoning as the deleted-file case above, but for the "file exists and is readable,
-    // yet isn't parseable SVG" failure branches in orientSvgTextNodes() (its own internal probe),
+    // yet isn't parseable SVG" failure branches in orientSvgLabels() (its own internal probe),
     // orientedSvgPixmap(), and sharedSvgRenderer() -- all three construct their own QSvgRenderer
-    // on the same garbage content and find it invalid. The content deliberately contains the
-    // literal substring "<text" so both orientedSvgPixmap() and sharedSvgRenderer() (which only
-    // route through orientSvgTextNodes() when that substring is present) actually reach it.
+    // on the same garbage content and find it invalid. The content deliberately opens a
+    // <text> tag so both orientedSvgPixmap() and sharedSvgRenderer() (which only route through
+    // orientSvgLabels() when the picture holds a label) actually reach it.
     And gate;
     QTemporaryFile validFile("XXXXXX.svg");
     const QString path = writeTempSvg(validFile, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\"><rect width=\"64\" height=\"64\" fill=\"black\"/><text id=\"t\">A</text></svg>");
