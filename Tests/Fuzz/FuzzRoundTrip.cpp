@@ -4,42 +4,52 @@
 /** \file
  * \brief libFuzzer harness exercising the serialize (save) path and round-trip consistency.
  *
- * All other harnesses only fuzz the LOAD side.  Serialization::serialize and the
- * element save() methods are entirely dark.  This harness:
+ * The harnesses that load a file check only that the load is safe.  This one
+ * checks that what it loaded is saved whole:
  *
  *   1. Loads a panda stream (same as fuzz_deserialize).
- *   2. Calls Serialization::serialize on the loaded scene items — exercises all
- *      element save() overrides, connection save(), and the QMap-format property
- *      serialisation that mirrors the load path.
- *   3. Loads the serialised bytes back into a second WorkSpace — exercises the
- *      load path on output produced by our own code, which surfaces any
- *      save/load asymmetries (fields written but not read, or vice versa).
- *
- * This is the canonical round-trip fuzzer: any crash or difference between the
- * two workspaces on valid input is a bug.
+ *   2. Saves it through WorkSpace::save(), as File > Save writes it — every
+ *      element and connection save(), the blob registry, the pin metadata and
+ *      the file-backed IC list.  One circuit in eight gets an element of every
+ *      type first.
+ *   3. Loads the saved bytes back into a second WorkSpace, whose elements must
+ *      keep their count, types and port counts.
+ *   4. Saves that, half the circuits with every element's properties set first,
+ *      loads it into a third and saves again: the application's own file must
+ *      save to the same bytes, so a field written but not read back, or read
+ *      into another, traps.  The first save is not compared, since a field read
+ *      from an older format can change form once written in the current one.
  */
 
 #include <cstddef>
 #include <cstdint>
 
 #include <QApplication>
+#include <QBitArray>
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QDataStream>
 #include <QEvent>
+#include <QKeySequence>
 #include <QList>
+#include <QPointF>
 #include <QScopeGuard>
+#include <QVector>
 #include <QVersionNumber>
 
 #include "App/Core/Application.h"
 #include "App/Core/Common.h"
 #include "App/Core/Enums.h"
+#include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElement.h"
+#include "App/Element/GraphicElementInput.h"
+#include "App/Element/GraphicElements/TruthTable.h"
 #include "App/IO/Serialization.h"
-#include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Simulation/Simulation.h"
+#include "Tests/Fuzz/CircuitSize.h"
+#include "Tests/Fuzz/PandaMutator.h"
 
 namespace {
 
@@ -47,7 +57,77 @@ QApplication *g_app  = nullptr;
 int  g_argc = 0;
 char **g_argv = nullptr;
 
+// The circuit is loaded three times and saved three times; one loading more elements than this, nested ICs' included,
+// is only loaded, so a round's time goes to mutations
+constexpr qsizetype kMaxCircuitElements = 250;
+
+// Adds one element of every type to \a scene, ICs aside: the corpus's circuits that load without a context directory
+// hold no buzzer, audio box or truth table, whose saves would never run.
+void addEveryType(Scene *scene)
+{
+    constexpr int first = static_cast<int>(ElementType::InputButton);
+    constexpr int last = static_cast<int>(ElementType::Display16);
+    for (int type = first; type <= last; ++type) {
+        if (static_cast<ElementType>(type) == ElementType::IC) {
+            continue;
+        }
+        try {
+            auto *elm = ElementFactory::buildElement(static_cast<ElementType>(type));
+            elm->setPos(QPointF(64.0 * type, -640.0));
+            scene->addItem(elm);
+        } catch (...) {
+            // The one number in the range with no element: JKLatch, which the factory no longer builds
+        }
+    }
+}
+
+// Gives every element values its load did not, through the setters the editor uses. A field that every load drops is
+// missing from every save of a loaded circuit, so no comparison of the saves shows it; one set here reaches a save.
+void setProperties(const QVector<GraphicElement *> &elements)
+{
+    int n = 0;
+    for (auto *elm : elements) {
+        ++n;
+        elm->setRotation(90.0 * (1 + (n % 3)));
+        elm->setFlippedX((n % 2) == 0);
+        elm->setFlippedY((n % 5) == 0);
+        if (elm->hasLabel()) {
+            elm->setLabel(QString("label%1").arg(n));
+        }
+        if (elm->hasTrigger()) {
+            elm->setTrigger(QKeySequence(Qt::Key_A + (n % 26)));
+        }
+        if (elm->hasColors()) {
+            elm->setColor(((n % 2) == 0) ? "Green" : "Blue");
+        }
+        if (elm->hasFrequency()) {
+            elm->setFrequency((elm->elementType() == ElementType::Clock) ? 2.5 : 440.0);
+        }
+        if (elm->hasDelay()) {
+            elm->setDelay(0.25);
+        }
+        if (elm->hasVolume()) {
+            elm->setVolume(0.75f);
+        }
+        if (auto *input = qobject_cast<GraphicElementInput *>(elm)) {
+            input->setLocked(true);
+        }
+        if (auto *table = qobject_cast<TruthTable *>(elm)) {
+            QBitArray key = table->key();
+            key.toggleBit(0);
+            table->setkey(key);
+        }
+    }
+}
+
 } // namespace
+
+// The input is a whole .panda file: the shared structure-aware mutator works on a current-format file's decompressed
+// body (Tests/Fuzz/PandaMutator.h)
+extern "C" size_t LLVMFuzzerCustomMutator(uint8_t *Data, size_t Size, size_t MaxSize, unsigned int Seed)
+{
+    return PandaMutator::mutate(Data, Size, MaxSize, Seed);
+}
 
 extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv)
 {
@@ -97,39 +177,35 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
         return 0;
     }
 
+    if (CircuitSize::loadedElementCount(ws1.scene()->elements()) > kMaxCircuitElements) {
+        return 0;
+    }
+
     // Run two simulation ticks on ws1 to exercise Simulation::update() paths
     // (topologicalSort, iterative settling, connection/output port updates).
     ws1.scene()->simulation()->update();
     ws1.scene()->simulation()->update();
 
-    // --- Phase 2: serialize the loaded scene ---
-    QByteArray saved;
-    {
-        // Metadata + elements are buffered and compressed as one payload, exactly
-        // like WorkSpace::save() -- writePandaHeader() now stamps FormatRev::current
-        // (Rev100+), so the reload in Phase 3 expects a compressed payload behind it.
-        QByteArray payload;
-        QDataStream payloadStream(&payload, QIODevice::WriteOnly);
-        payloadStream.setVersion(QDataStream::Qt_5_12);
-
-        // Include the blob registry from the loaded workspace so that
-        // Serialization::serializeBlobRegistry is exercised on circuits
-        // that have embedded ICs.
-        QMap<QString, QVariant> meta;
-        meta.insert("dolphinFileName", QVariant(QString()));
-        const QMap<QString, QByteArray> &blobs =
-            ws1.scene()->icRegistry()->blobMap();
-        Serialization::serializeBlobRegistry(blobs, meta);
-        payloadStream << meta;
-
-        // Collect all items from the scene
-        const auto items = ws1.scene()->items();
-        Serialization::serialize(items, payloadStream, {.purpose = SerializationPurpose::PortableFile});
-
-        QDataStream out(&saved, QIODevice::WriteOnly);
+    // --- Phase 2: save the loaded scene, as File > Save writes it ---
+    const auto save = [](WorkSpace &ws) {
+        QByteArray bytes;
+        QDataStream out(&bytes, QIODevice::WriteOnly);
         Serialization::writePandaHeader(out);
-        Serialization::writePayload(out, payload);
+        ws.save(out);
+        return bytes;
+    };
+    // No file in the corpus names a waveform; half the circuits are given one, as beWavedDolphin's save does
+    if (ws1.dolphinFileName().isEmpty() && ((size % 2) == 1)) {
+        ws1.setDolphinFileName("wave.dolphin");
     }
+    // One circuit in eight, among those whose properties are set below: the elements are the same each time, and
+    // loading them three times costs more than a small circuit does. Added before a load, not to the circuit compared
+    // below: the application numbers a new element after the wires, a load numbers the elements before them, so the
+    // ids would differ.
+    if (((size / 2) % 8) == 1) {
+        addEveryType(ws1.scene());
+    }
+    const QByteArray saved = save(ws1);
 
     // --- Phase 3: reload the serialised output ---
     // Any crash here is a save/load asymmetry — the serializer wrote something
@@ -139,14 +215,14 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     try {
         version2 = Serialization::readPandaHeader(stream2);
     } catch (...) {
-        return 0;
+        __builtin_trap(); // the application's first save has no readable header
     }
 
     WorkSpace ws2;
     try {
         ws2.load(stream2, version2, /*contextDir=*/QString());
     } catch (...) {
-        return 0;
+        __builtin_trap(); // the application's first save does not load
     }
 
     // Verify element count AND element types are preserved across the round-trip.
@@ -174,6 +250,27 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
                 __builtin_trap(); // port count changed across round-trip
             }
         }
+    }
+
+    // --- Phase 4: a file the application wrote reads back and saves to the same bytes ---
+    // A field the save writes and the load drops, or reads into another, changes the next save. The first save is
+    // not compared with the second: a field read from an older format can take another form once written in the
+    // current one (an old file's empty pin labels come back null), and only then is it the application's own.
+    // Half the circuits have their properties set, here, after the loads that would have dropped them.
+    if (((size / 2) % 2) == 1) {
+        setProperties(ws2.scene()->elements());
+    }
+    const QByteArray saved2 = save(ws2);
+    QDataStream stream3(saved2);
+    WorkSpace ws3;
+    try {
+        const QVersionNumber version3 = Serialization::readPandaHeader(stream3);
+        ws3.load(stream3, version3, /*contextDir=*/QString());
+    } catch (...) {
+        __builtin_trap(); // the application's own save does not load
+    }
+    if (save(ws3) != saved2) {
+        __builtin_trap(); // the application's own save changed across a load
     }
 
     return 0;
