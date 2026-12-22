@@ -105,6 +105,14 @@ private slots:
     void testDistributeKeepsTiesInIdOrder();
 
     // ============================================================
+    // Stacking Order Tests: an item restored with its id is back at its place among its own kind
+    // ============================================================
+    void testUndoRestoresTheBottomElementAtTheBottom_data();
+    void testUndoRestoresTheBottomElementAtTheBottom();
+    void testDeleteUndoKeepsTheStackingOrder();
+    void testNextOfKindSkipsItemsThatLeftTheRegistry();
+
+    // ============================================================
     // Topological Sort Tests (4 tests)
     // ============================================================
     void testSortSimpleChain();

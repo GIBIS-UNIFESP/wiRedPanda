@@ -7,6 +7,7 @@
 #include <cmath>
 #include <memory>
 #include <tuple>
+#include <vector>
 
 #include <QApplication>
 #include <QClipboard>
@@ -48,6 +49,7 @@
 #include "App/Scene/InlineLabelEditor.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/SceneDropHandler.h"
+#include "App/Scene/SceneItemRegistry.h"
 #include "App/Scene/Workspace.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
@@ -1778,6 +1780,128 @@ void TestScene::testDistributeKeepsTiesInIdOrder()
                  qPrintable(QString("%1 at %2 is not before %3 at %4")
                                 .arg(first->label()).arg(placeOf(first)).arg(second->label()).arg(placeOf(second))));
     }
+}
+
+namespace TestSceneStackingHelpers {
+
+/// The scene's elements and wires in the order Qt stacks them, bottom first, as "E<id>" and "W<id>".
+QStringList stacked(const Scene *scene)
+{
+    QStringList names;
+    for (auto *item : scene->QGraphicsScene::items(Qt::AscendingOrder)) {
+        if (item->type() == GraphicElement::Type) {
+            names << 'E' + QString::number(static_cast<GraphicElement *>(item)->id());
+        } else if (item->type() == Connection::Type) {
+            names << 'W' + QString::number(static_cast<Connection *>(item)->id());
+        }
+    }
+    return names;
+}
+
+} // namespace TestSceneStackingHelpers
+
+void TestScene::testUndoRestoresTheBottomElementAtTheBottom_data()
+{
+    QTest::addColumn<QString>("edit");
+    QTest::newRow("delete") << "delete";
+    QTest::newRow("cut") << "cut";
+    QTest::newRow("morph") << "morph";
+}
+
+void TestScene::testUndoRestoresTheBottomElementAtTheBottom()
+{
+    // The bottom of three overlapping elements, deleted, cut or morphed and the edit undone, is back at the bottom,
+    // and a morph's element takes its place too.
+    QFETCH(QString, edit);
+    using namespace TestSceneStackingHelpers;
+    auto scene = std::make_unique<Scene>();
+    QList<GraphicElement *> elements;
+    int x = 24;
+    for (const auto type : {ElementType::And, ElementType::Or, ElementType::Led}) {
+        auto *element = ElementFactory::buildElement(type);
+        element->setPos(x, 24);
+        x += 16;
+        scene->addItem(element);
+        elements << element;
+    }
+    const QStringList before = stacked(scene.get());
+    QCOMPARE(before.size(), 3);
+    auto *bottom = elements.constFirst();
+    scene->clearSelection();
+    bottom->setSelected(true);
+
+    if (edit == "delete") {
+        scene->deleteAction();
+    } else if (edit == "cut") {
+        scene->clipboardManager()->cut();
+    } else {
+        scene->receiveCommand(new MorphCommand({bottom}, ElementType::Xor, scene.get()));
+        QCOMPARE(stacked(scene.get()), before);
+    }
+    QCOMPARE(scene->undoStack()->count(), 1);
+
+    scene->undoStack()->undo();
+    QCOMPARE(stacked(scene.get()), before);
+}
+
+void TestScene::testDeleteUndoKeepsTheStackingOrder()
+{
+    // A thousand gates in a chain, every third deleted with its wires and the delete undone: every element and wire is
+    // back at its place among its own kind, each restored one below the ones above it that stayed.
+    using namespace TestSceneStackingHelpers;
+    auto scene = std::make_unique<Scene>();
+    QList<GraphicElement *> gates;
+    for (int i = 0; i < 1000; ++i) {
+        auto *gate = ElementFactory::buildElement(ElementType::And);
+        gate->setPos((i % 40) * 80, (i / 40) * 80);
+        scene->addItem(gate);
+        if (!gates.isEmpty()) {
+            auto *wire = new Connection();
+            wire->setStartPort(gates.constLast()->outputPort(0));
+            wire->setEndPort(gate->inputPort(0));
+            scene->addItem(wire);
+        }
+        gates << gate;
+    }
+    const QStringList before = stacked(scene.get());
+    QCOMPARE(before.size(), 1999);
+
+    scene->clearSelection();
+    for (int i = 0; i < gates.size(); i += 3) {
+        gates.at(i)->setSelected(true);
+    }
+    scene->deleteAction();
+    QCOMPARE(scene->elements().size(), 666);
+
+    scene->undoStack()->undo();
+    QCOMPARE(stacked(scene.get()), before);
+}
+
+void TestScene::testNextOfKindSkipsItemsThatLeftTheRegistry()
+{
+    // The item a restored one is put below: the next larger id of its own kind, never an item that was unregistered,
+    // destroyed or whose id was forgotten.
+    using ItemKind = SceneItemRegistry::ItemKind;
+    std::vector<std::unique_ptr<ItemWithId>> items;
+    SceneItemRegistry registry;
+    for (int id = 1; id <= 6; ++id) {
+        items.push_back(std::make_unique<ItemWithId>());
+        items.back()->setId(id);
+        registry.registerItem(items.back().get(), (id == 2) ? ItemKind::Other : ItemKind::Element);
+    }
+    const auto item = [&items](const int id) { return items.at(static_cast<std::size_t>(id - 1)).get(); };
+
+    QCOMPARE(registry.nextOfKind(1, ItemKind::Element), item(3));
+    QCOMPARE(registry.nextOfKind(1, ItemKind::Other), item(2));
+    QCOMPARE(registry.nextOfKind(2, ItemKind::Other), nullptr);
+    QCOMPARE(registry.nextOfKind(6, ItemKind::Element), nullptr);
+
+    registry.unregisterItem(item(3));
+    QCOMPARE(registry.nextOfKind(1, ItemKind::Element), item(4));
+    items.at(3).reset();
+    QCOMPARE(registry.nextOfKind(1, ItemKind::Element), item(5));
+    registry.forgetItemId(5);
+    QCOMPARE(registry.nextOfKind(1, ItemKind::Element), item(6));
 }
 
 void TestScene::testPasteLegacyUnversionedBlobRegistryFormat()
