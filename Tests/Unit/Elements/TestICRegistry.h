@@ -52,4 +52,7 @@ private slots:
     void testAFileMadeAgainReachesItsInstance();
     void testExtractingOverAFileReloadsEveryInstanceOfIt();
     void testAChangeToAnExtractedFileReachesItsInstance();
+
+    void testUndoOfARegistrationGivesBackWhatTheNameHeld_data();
+    void testUndoOfARegistrationGivesBackWhatTheNameHeld();
 };

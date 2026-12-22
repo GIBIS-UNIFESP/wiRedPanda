@@ -8,6 +8,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include <QByteArray>
@@ -546,6 +547,7 @@ private:
     QString m_blobName;
     QByteArray m_data;
     Scene *m_scene;
+    std::optional<QByteArray> m_replacedBlob; ///< What the name held, when it was in use: the undo gives it back.
 };
 
 /**

@@ -18,6 +18,7 @@
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
+#include "App/Scene/Commands.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -814,4 +815,37 @@ void TestICRegistry::testAChangeToAnExtractedFileReachesItsInstance()
     setTimeAfter(path, extractedAt);
     QVERIFY2(TestUtils::waitFor([&] { return ic->inputSize() == 1; }),
              "a change to the extracted file must reach the instance");
+}
+
+void TestICRegistry::testUndoOfARegistrationGivesBackWhatTheNameHeld_data()
+{
+    QTest::addColumn<bool>("inUse");
+    QTest::addColumn<QByteArray>("held");
+
+    QTest::newRow("a free name") << false << QByteArray();
+    QTest::newRow("a name in use") << true << buildBlobBytes({{"held", 1}});
+    QTest::newRow("a name in use by an empty blob") << true << QByteArray();
+}
+
+void TestICRegistry::testUndoOfARegistrationGivesBackWhatTheNameHeld()
+{
+    QFETCH(bool, inUse);
+    QFETCH(QByteArray, held);
+
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    ICRegistry *registry = scene->icRegistry();
+    if (inUse) {
+        registry->setBlob("name", held);
+    }
+    const QByteArray registered = buildBlobBytes({{"registered", 1}});
+
+    scene->undoStack()->push(new RegisterBlobCommand("name", registered, scene));
+    for (int pass = 0; pass < 2; ++pass) {
+        QCOMPARE(registry->blob("name"), registered);
+        scene->undoStack()->undo();
+        QCOMPARE(registry->hasBlob("name"), inUse);
+        QCOMPARE(registry->blob("name"), held);
+        scene->undoStack()->redo();
+    }
 }

@@ -1359,6 +1359,10 @@ RegisterBlobCommand::RegisterBlobCommand(const QString &blobName, const QByteArr
     , m_scene(scene)
 {
     setText(tr("Register blob \"%1\"").arg(blobName));
+
+    if (const auto *registry = scene->icRegistry(); registry->hasBlob(blobName)) {
+        m_replacedBlob = registry->blob(blobName);
+    }
 }
 
 void RegisterBlobCommand::redo()
@@ -1368,7 +1372,11 @@ void RegisterBlobCommand::redo()
 
 void RegisterBlobCommand::undo()
 {
-    m_scene->icRegistry()->removeBlob(m_blobName);
+    if (m_replacedBlob) {
+        m_scene->icRegistry()->setBlob(m_blobName, *m_replacedBlob);
+    } else {
+        m_scene->icRegistry()->removeBlob(m_blobName);
+    }
 }
 
 // --- RemoveBlobCommand ---
