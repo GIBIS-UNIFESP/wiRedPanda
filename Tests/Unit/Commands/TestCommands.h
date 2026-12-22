@@ -72,6 +72,18 @@ private slots:
     void testUndoWithAPictureThatIsGoneShowsTheDefault();
     void testUndoOfADeleteWithAPictureThatIsGoneShowsTheDefault();
 
+    // SetPropertyCommand: one property of elements, its values before and after, merged within an edit session
+    void testSetPropertyCommandUndoesEachElementsValue();
+    void testSetPropertyCommandNamesEveryElementThatHasTheProperty();
+    void testSetPropertyCommandSetsAnInputsLockAndValue();
+    void testSetPropertyCommandRestoresAKeyWithNoText();
+    void testSetPropertyCommandFirstRedoLeavesTheValues();
+    void testSetPropertyCommandMergesASession();
+    void testSetPropertyCommandMergedBackIsNoStep();
+    void testSetPropertyCommandMergesOnlyTheSameChanges();
+    void testSetPropertyCommandRxLabelRewiresChannel();
+    void testSetPropertyCommandNonWirelessLabelDoesNotRebuild();
+
     // Empty-target no-ops
     void testUpdateCommandWithNoElementsIsNoOp();
     void testUpdateBlobCommandWithNoElementsIsNoOp();

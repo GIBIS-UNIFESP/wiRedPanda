@@ -81,5 +81,19 @@ private slots:
     void testManyTriggersPlaceholderKeepsItsCase();
     void testSelectingAMultiCharacterTriggerShowsItsName();
 
+    // Each field sets its own property; a typed field or a dragged slider is one undo step until left or released
+    void testTypingALabelIsOneUndoStep();
+    void testTypingAFrequencyIsOneUndoStep();
+    void testDraggingASliderIsOneUndoStep();
+    void testSliderKeyStepsAreStepsOfTheirOwn();
+    void testEachComboPickIsAnUndoStep();
+    void testANewSelectionStartsAnUndoStep();
+    void testUndoRestoresTheLock();
+    void testUndoRestoresTheValueOfAnInput();
+    void testEditingAFieldLeavesTheOthers();
+    void testMixedDelaysDragIsOneStep();
+    void testMixedLabelsTypingIsOneStep();
+    void testDestroyingTheEditorWithAFocusedField();
+
     void testWritesMatchGolden();
 };

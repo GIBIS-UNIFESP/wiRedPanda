@@ -1414,7 +1414,7 @@ void TestSceneUndoredo::testWirelessModeUndoRestoresConnection()
 {
     // Setting a node to Tx mode should delete the output connection.
     // Undoing must restore the connection with its original ID.
-    // This mirrors the macro command pattern used by ElementEditor::apply().
+    // This mirrors the macro command pattern used by ElementEditor::wirelessModeChanged().
     Scene scene;
 
     auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
@@ -1452,7 +1452,7 @@ void TestSceneUndoredo::testWirelessModeUndoRestoresConnection()
     // Set to Tx mode (hides output port) — connection not deleted by setWirelessMode
     node->setWirelessMode(WirelessMode::Tx);
 
-    // Use the same macro pattern as ElementEditor::apply():
+    // Use the same macro pattern as ElementEditor::wirelessModeChanged(), the mode set by an UpdateCommand here:
     // beginMacro → UpdateCommand → DeleteItemsCommand → endMacro
     scene.undoStack()->beginMacro(QStringLiteral("Change wireless mode"));
     scene.undoStack()->push(new UpdateCommand({nodeElm}, oldData, &scene));

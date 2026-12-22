@@ -211,7 +211,7 @@ private slots:
     void testRemoveBlobCommandUndoRedo();
     void testRenameBlobCommandUndoRedo();
     // Regression: a rename and an unrelated property edit must each undo independently — the
-    // old apply()-triggered, untracked renameBlob() call let a later UpdateCommand undo try to
+    // element editor's old, untracked renameBlob() call let a later UpdateCommand undo try to
     // resolve the pre-rename blob name against a registry that no longer had it.
     void testRenameBlobCommandThenUnrelatedUpdateBothUndoIndependently();
     void testLoadICMissingAllNameFieldsThrows();

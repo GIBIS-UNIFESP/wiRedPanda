@@ -4997,11 +4997,10 @@ void TestICInline::testUpdateBlobCommandUndoRestoresOldBlob()
 
 void TestICInline::testLabelUpdateSkipsRedundantSubcircuitReload()
 {
-    // Regression: ElementEditor::apply() calls setLabel() live on every keystroke and then
-    // pushes an UpdateCommand, whose redo()/undo() round-trips the element through
+    // Regression: an UpdateCommand's redo()/undo() round-trips the element through
     // save()/load(). For an IC, load() used to unconditionally tear down and rebuild the
     // entire internal sub-circuit even though only the label (a base GraphicElement property)
-    // changed -- on a large embedded IC this made typing in the label field visibly laggy.
+    // changed -- on a large embedded IC each such change was visibly slow.
     QByteArray blob = readFile(m_fixtureDir + "/simple_and.panda");
 
     WorkSpace ws;
@@ -5101,7 +5100,7 @@ void TestICInline::testRenameBlobCommandUndoRedo()
 void TestICInline::testRenameBlobCommandThenUnrelatedUpdateBothUndoIndependently()
 {
     // Regression: before the fix, renaming an embedded IC's blob was applied directly
-    // inside ElementEditor::apply(), untracked, sharing the same UpdateCommand transaction
+    // inside the element editor, untracked, sharing the same UpdateCommand transaction
     // as whatever unrelated property also changed. Undoing that UpdateCommand tried to
     // resolve the pre-rename blob name against a registry that only had the new name
     // anymore, throwing and corrupting the IC (App/Element/IC.cpp's no-match fallback set
@@ -5124,7 +5123,7 @@ void TestICInline::testRenameBlobCommandThenUnrelatedUpdateBothUndoIndependently
     ws.scene()->undoStack()->push(new RenameBlobCommand("regress_old", "regress_new", ws.scene()));
     QCOMPARE(ic->blobName(), QString("regress_new"));
 
-    // Step 2: an unrelated property edit (label), exactly as apply() pushes.
+    // Step 2: an unrelated property edit (label), restored from a snapshot of the whole element.
     const QList<GraphicElement *> targets{ic};
     const QByteArray oldData = ICRegistry::captureSnapshot(targets);
     ic->setLabel("renamed label");

@@ -237,8 +237,8 @@ struct EditorFixture {
         QCoreApplication::processEvents();
     }
 
-    // Set the label field without triggering apply(), then emit textChanged
-    // to fire apply() exactly once.  Construct a TestUtils::AutoDismisser
+    // Set the label field without triggering labelChanged(), then emit textChanged
+    // to fire labelChanged() exactly once.  Construct a TestUtils::AutoDismisser
     // before this call when a rejection dialog is expected.
     void changeLabel(const QString &text)
     {
@@ -247,7 +247,7 @@ struct EditorFixture {
     }
 
     // Change the wireless-mode combo.  currentIndexChanged is connected to
-    // apply(), so this fires apply() exactly once.
+    // wirelessModeChanged(), so this fires it exactly once.
     void changeMode(WirelessMode mode)
     {
         modeCombo->setCurrentIndex(static_cast<int>(mode));
