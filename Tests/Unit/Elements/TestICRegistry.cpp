@@ -985,6 +985,36 @@ void TestICRegistry::testRenamingAnICLeavesAnotherThatEmbedsOneOfItsNameWorking(
     QCOMPARE(names, QStringList({"mid", "renamed"}));
 }
 
+void TestICRegistry::testEmbeddingAnOlderFileKeepsItsCircuit_data()
+{
+    QTest::addColumn<QString>("version");
+
+    for (const char *version : {"v4.6.0", "v4.7.0", "v5.0.0", "v5.1.0", "v100.0"}) {
+        QTest::newRow(version) << version;
+    }
+}
+
+void TestICRegistry::testEmbeddingAnOlderFileKeepsItsCircuit()
+{
+    // sequential.panda lists files it uses: embedding it writes its blob again, its elements and wires as they were
+    QFETCH(QString, version);
+    const QString dir = TestUtils::backwardCompatibilityDir() + version;
+    const QString path = dir + "/sequential.panda";
+    QVERIFY(!Serialization::fileBackedICs(preambleOf(path).metadata).isEmpty());
+    WorkSpace file;
+    file.load(path);
+
+    WorkSpace host;
+    host.scene()->setContextDir(dir);
+    auto *embedded = host.scene()->icRegistry()->createEmbeddedIC("sequential", fileBytes(path), dir);
+    QVERIFY(embedded);
+    WorkSpace tab;
+    tab.loadFromBlob(host.scene()->icRegistry()->blob("sequential"), &host, embedded->id(), dir);
+    QCOMPARE(tab.scene()->elements().size(), file.scene()->elements().size());
+    QVERIFY(TestUtils::countConnections(file.scene()) > 0);
+    QCOMPARE(TestUtils::countConnections(tab.scene()), TestUtils::countConnections(file.scene()));
+}
+
 void TestICRegistry::testReportOfUnchangedBytesChangesNothing_data()
 {
     QTest::addColumn<QString>("change");

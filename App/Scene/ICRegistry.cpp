@@ -507,31 +507,8 @@ QByteArray ICRegistry::makeBlobSelfContained(const QString &name, const QByteArr
         return data;
     }
 
-    // Re-serialize the blob with updated metadata, preserving the elements/connections
-    // tail byte-for-byte. Read that tail from the already-decompressed
-    // preamble.remainingPayload, not readStream's device -- readPreamble() fully
-    // consumed the live device to do that decompression, so the device has
-    // nothing left to offer here.
-    const QByteArray elements = preamble.remainingPayload;
-
     Serialization::serializeBlobRegistry(embeddedICs, metadata);
-
-    // Metadata and the elements tail must be compressed together as one payload
-    // (see Serialization::writePayload()), not written as two independent raw
-    // writes -- readPreamble() on the other end decompresses the whole thing in
-    // one shot.
-    QByteArray payload;
-    QDataStream payloadStream(&payload, QIODevice::WriteOnly);
-    payloadStream.setVersion(QDataStream::Qt_5_12);
-    payloadStream << metadata;
-    payloadStream.writeRawData(elements.constData(), static_cast<int>(elements.size()));
-
-    QByteArray newBlob;
-    QDataStream writeStream(&newBlob, QIODevice::WriteOnly);
-    Serialization::writePandaHeader(writeStream);
-    Serialization::writePayload(writeStream, payload);
-
-    return newBlob;
+    return Serialization::withMetadata(preamble, metadata);
 }
 
 QByteArray ICRegistry::captureSnapshot(const QList<GraphicElement *> &targets)

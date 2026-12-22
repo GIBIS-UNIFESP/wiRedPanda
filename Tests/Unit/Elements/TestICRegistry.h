@@ -59,6 +59,8 @@ private slots:
     void testMakeBlobSelfContainedWarnsWhenDependencyFileUnreadable();
 
     void testRenamingAnICLeavesAnotherThatEmbedsOneOfItsNameWorking();
+    void testEmbeddingAnOlderFileKeepsItsCircuit_data();
+    void testEmbeddingAnOlderFileKeepsItsCircuit();
 
     // What a report of a watched file does to the instances and the undo stack
     void testReportOfUnchangedBytesChangesNothing_data();

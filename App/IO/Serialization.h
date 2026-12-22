@@ -200,6 +200,10 @@ public:
     /// the metadata under "dolphinFileName" whatever the version, when the file has one.
     static Preamble readPreamble(QDataStream &stream);
 
+    /// Returns the bytes of the circuit \a preamble was read from with \a metadata in place of its own, its elements and
+    /// wires byte for byte as they were, under the header of a format that reads them so.
+    static QByteArray withMetadata(const Preamble &preamble, const QMap<QString, QVariant> &metadata);
+
     // --- Embedded ICs ---
 
     /**

@@ -812,6 +812,28 @@ Serialization::Preamble Serialization::readPreamble(QDataStream &stream)
     return result;
 }
 
+QByteArray Serialization::withMetadata(const Preamble &preamble, const QMap<QString, QVariant> &metadata)
+{
+    QByteArray payload;
+    QDataStream payloadStream(&payload, QIODevice::WriteOnly);
+    payloadStream.setVersion(QDataStream::Qt_5_12);
+    payloadStream << metadata;
+    payload += preamble.remainingPayload;
+
+    QByteArray bytes;
+    QDataStream stream(&bytes, QIODevice::WriteOnly);
+    if (VersionInfo::hasConnectionQMap(preamble.version)) {
+        writePandaHeader(stream);
+        writePayload(stream, payload);
+    } else {
+        // Wires were written otherwise before 4.7. 4.6 has the same metadata map as now, and no compression.
+        stream.setVersion(QDataStream::Qt_5_12);
+        stream << MAGIC_HEADER_CIRCUIT << Versions::V_4_6;
+        stream.writeRawData(payload.constData(), static_cast<int>(payload.size()));
+    }
+    return bytes;
+}
+
 QStringList Serialization::fileBackedICs(const QMap<QString, QVariant> &metadata)
 {
     return metadata.value("fileBackedICs").toStringList();
