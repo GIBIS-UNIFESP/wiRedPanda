@@ -83,6 +83,13 @@ private slots:
     void testInlineLabelEditorStartWhileEditingCommitsPrevious();
     void testInlineLabelEditorEmptyLabelUsesElementBoundingRectFallback();
     void testInlineLabelEditorRefusesADuplicateTxLabel();
+
+    // What arrives with two Tx nodes on one channel comes in as it is, and the channel is named
+    void testDuplicateTxLabelsNamesWhatArrived();
+    void testPasteReportsDuplicateTxLabels();
+    void testDuplicateReportsDuplicateTxLabels();
+    void testCloneDragReportsDuplicateTxLabels();
+
     void testPressOnTheEditedElementMakesOneUndoStep();
     void testPressInsideTheInlineLabelEditorKeepsItOpen();
     void testKeysTypedInTheInlineLabelEditorAreText();

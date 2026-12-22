@@ -150,7 +150,7 @@ with WiredPandaBridge() as bridge:
 | Command | Description |
 | --- | --- |
 | `new_circuit` | Create new empty circuit |
-| `load_circuit` | Load from .panda file |
+| `load_circuit` | Load from .panda file; `duplicate_tx_labels` names each wireless channel it gives more than one Tx |
 | `save_circuit` | Save to .panda file |
 
 ### Element Operations

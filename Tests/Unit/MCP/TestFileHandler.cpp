@@ -3,8 +3,11 @@
 
 #include "Tests/Unit/MCP/TestFileHandler.h"
 
+#include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
@@ -15,11 +18,13 @@
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Element/GraphicElements/Node.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/UI/MainWindow.h"
 #include "MCP/Server/Core/JsonRpcError.h"
+#include "MCP/Server/Core/MCPValidator.h"
 #include "MCP/Server/Handlers/FileHandler.h"
 #include "Tests/Common/Goldens.h"
 
@@ -74,6 +79,45 @@ void TestFileHandler::testHandleLoadCircuitLoadsRealFile()
 
     const QJsonObject response = handler.handleCommand("load_circuit", {{"filename", path}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
+    QVERIFY(!response["result"].toObject().contains("duplicate_tx_labels"));
+    MCPValidator validator(QDir(QCoreApplication::applicationDirPath()).absoluteFilePath("schema-mcp.json"));
+    const ValidationResult valid = validator.validateResponse(response, "load_circuit");
+    QVERIFY2(valid.isValid, qPrintable(valid.errorMessage));
+}
+
+void TestFileHandler::testHandleLoadCircuitNamesDuplicateTxLabels()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("circuit.panda");
+    {
+        // Written from its own workspace: a save from the window that loads it would leave that window's tab on
+        // the path, and loadPandaFile would switch to that tab without reading the file
+        WorkSpace workspace;
+        for (const QString &label : QStringList{"b", "a", "b", "a"}) {
+            auto *node = new Node;
+            node->setWirelessMode(WirelessMode::Tx);
+            node->setLabel(label);
+            workspace.scene()->addItem(node);
+        }
+        QCOMPARE(workspace.save(path), WorkSpace::SaveOutcome::Saved);
+    }
+
+    MainWindow window;
+    FileHandler handler(&window, nullptr);
+    auto *tabs = window.findChild<QTabWidget *>();
+    QVERIFY(tabs);
+    const int countBefore = tabs->count();
+
+    // The file opens in a new tab with its four Tx nodes, and the answer names each channel it gives more than one Tx
+    const QJsonObject response = handler.handleCommand("load_circuit", {{"filename", path}}, 1);
+    QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
+    QCOMPARE(tabs->count(), countBefore + 1);
+    QCOMPARE(window.currentTab()->scene()->elements().size(), 4);
+    QCOMPARE(response["result"].toObject()["duplicate_tx_labels"].toArray(), QJsonArray({"a", "b"}));
+    MCPValidator validator(QDir(QCoreApplication::applicationDirPath()).absoluteFilePath("schema-mcp.json"));
+    const ValidationResult valid = validator.validateResponse(response, "load_circuit");
+    QVERIFY2(valid.isValid, qPrintable(valid.errorMessage));
 }
 
 void TestFileHandler::testHandleSaveCircuitRejectsMissingFilename()
