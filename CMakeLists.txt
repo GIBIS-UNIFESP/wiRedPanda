@@ -930,6 +930,7 @@ add_test(NAME TestMUXDEMUXComprehensive COMMAND test_wiredpanda TestMUXDEMUXComp
 add_test(NAME TestMultiplexing COMMAND test_wiredpanda TestMultiplexing WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestNodeLogic COMMAND test_wiredpanda TestNodeLogic WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestNotifyCatch COMMAND test_wiredpanda TestNotifyCatch WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestPointerSnapshot COMMAND test_wiredpanda TestPointerSnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestPortLayoutSnapshot COMMAND test_wiredpanda TestPortLayoutSnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestPriorities COMMAND test_wiredpanda TestPriorities WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestRAMCell1Bit COMMAND test_wiredpanda TestRAMCell1Bit WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -947,6 +948,7 @@ add_test(NAME TestSettings COMMAND test_wiredpanda TestSettings WORKING_DIRECTOR
 add_test(NAME TestSignalDelegate COMMAND test_wiredpanda TestSignalDelegate WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSimulation COMMAND test_wiredpanda TestSimulation WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSimulationBlocker COMMAND test_wiredpanda TestSimulationBlocker WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestStackingSnapshot COMMAND test_wiredpanda TestStackingSnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestStatusOps COMMAND test_wiredpanda TestStatusOps WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSystemVerilogExport COMMAND test_wiredpanda TestSystemVerilogExport WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestThemeManager COMMAND test_wiredpanda TestThemeManager WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -954,6 +956,7 @@ add_test(NAME TestTruthTable COMMAND test_wiredpanda TestTruthTable WORKING_DIRE
 add_test(NAME TestWaveform COMMAND test_wiredpanda TestWaveform WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestWaveformSimulator COMMAND test_wiredpanda TestWaveformSimulator WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestWirelessNode COMMAND test_wiredpanda TestWirelessNode WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestWirePixelSnapshot COMMAND test_wiredpanda TestWirePixelSnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestWorkspace COMMAND test_wiredpanda TestWorkspace WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestWorkspaceFileops COMMAND test_wiredpanda TestWorkspaceFileops WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestWorkspaceUnit COMMAND test_wiredpanda TestWorkspaceUnit WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1059,7 +1062,8 @@ endforeach()
 
 # File and Simulation Tests - Integration category
 foreach(TEST TestArduino TestExamples TestFeedback TestFiles TestIC TestICInline
-        TestLabelSnapshot TestPortLayoutSnapshot TestSceneSnapshot
+        TestLabelSnapshot TestPointerSnapshot TestPortLayoutSnapshot TestSceneSnapshot TestStackingSnapshot
+        TestWirePixelSnapshot
         TestSimulation TestSystemVerilogExport TestWorkspace TestWorkspaceFileops)
     set_tests_properties(${TEST} PROPERTIES LABELS "integration")
 endforeach()
@@ -1086,7 +1090,11 @@ foreach(TEST TestConnections TestConnectionSerialization TestConnectionValidity 
 endforeach()
 
 # Tests that touch the system clipboard must not run in parallel (Windows OLE contention).
-set_tests_properties(TestScene TestSceneUndoredo TestICInline TestDolphinClipboard PROPERTIES RESOURCE_LOCK clipboard)
+set_tests_properties(TestScene TestSceneUndoredo TestICInline TestDolphinClipboard TestPointerSnapshot TestSceneSnapshot
+                     PROPERTIES RESOURCE_LOCK clipboard)
+# A Ctrl press on an element starts a clone-drag, and on the native Windows platform QDrag::exec() waits for a physical
+# mouse move before anything can end it; offscreen it returns at once, as on Linux, where the suite is offscreen.
+set_tests_properties(TestPointerSnapshot PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # Serialization and Command Tests - Integration category
 foreach(TEST TestSerialization TestSimulationBlocker)
@@ -1139,7 +1147,8 @@ set(ALL_TESTS
     TestDecoder8To256 TestMemorySettlingTime TestRAMCell1Bit TestSequential
     TestMUXDEMUXComprehensive
     TestArduino TestExamples TestFeedback TestFiles TestIC TestICInline
-    TestLabelSnapshot TestPortLayoutSnapshot TestSceneSnapshot
+    TestLabelSnapshot TestPointerSnapshot TestPortLayoutSnapshot TestSceneSnapshot TestStackingSnapshot
+    TestWirePixelSnapshot
     TestSimulation TestSystemVerilogExport TestWorkspace TestWorkspaceFileops
     TestIcons TestWaveform TestAudioBox TestBuzzer TestClock TestClocksAdvanced
     TestComponents TestDisplays TestElementAppearance TestElementLabel TestElementProperties TestFeatures

@@ -13,6 +13,7 @@ class TestGoldens : public QObject
 private slots:
     void testTextGoldenMatchesOrNamesTheLine();
     void testByteGoldenMatchesOrNamesTheOffset();
+    void testImageGoldenMatchesWithinTheTolerance();
     void testMissingGoldenFails();
     void testRegenerationWritesOverAnExistingGolden();
     void testRegenerationSwitchCountsWhenEmpty();
@@ -23,6 +24,8 @@ private slots:
     void testOrientations();
     void testElementsById();
     void testScopedRendering();
+    void testChannelDifference();
+    void testScenePointer();
     void testPortCountsAndOrientationPasses();
     void testLeftOutTypes();
     void testPixmapIdentity();

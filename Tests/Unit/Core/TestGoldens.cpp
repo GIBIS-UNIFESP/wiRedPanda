@@ -9,11 +9,14 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGraphicsSimpleTextItem>
+#include <QImage>
 #include <QMetaEnum>
 #include <QSet>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTransform>
+#include <QUndoStack>
 
 #include "App/Core/Application.h"
 #include "App/Element/ElementFactory.h"
@@ -114,9 +117,49 @@ void TestGoldens::testByteGoldenMatchesOrNamesTheOffset()
     QVERIFY2(difference.contains("first difference at byte 2"), qPrintable(difference));
 }
 
+void TestGoldens::testImageGoldenMatchesWithinTheTolerance()
+{
+    QVERIFY(!TestUtils::regeneratingGoldens());
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString golden = dir.filePath("picture.png");
+    QImage image(4, 3, QImage::Format_ARGB32_Premultiplied);
+    image.fill(qRgb(100, 150, 200));
+    QVERIFY(image.save(golden, "PNG"));
+
+    QCOMPARE(TestUtils::compareWithGoldenImage(golden, image), QString());
+    // Another format of the same pixels matches.
+    QCOMPARE(TestUtils::compareWithGoldenImage(golden, image.convertToFormat(QImage::Format_RGB32)), QString());
+
+    // A channel off by the tolerance still matches; one step more fails, naming the pixel and the difference.
+    QImage changed = image;
+    constexpr int tolerance = TestUtils::kPixelChannelTolerance;
+    changed.setPixel(1, 2, qRgb(100, 150, 200 + tolerance));
+    QCOMPARE(TestUtils::compareWithGoldenImage(golden, changed), QString());
+    changed.setPixel(1, 2, qRgb(100, 150, 200 + tolerance + 1));
+    changed.setPixel(3, 2, qRgb(110, 150, 200));
+    const QString difference = TestUtils::compareWithGoldenImage(golden, changed);
+    QVERIFY2(difference.contains(golden), qPrintable(difference));
+    QVERIFY2(difference.contains(QString("2 pixels by more than %1, at most 10, the first at 1,2").arg(tolerance)),
+             qPrintable(difference));
+    const QString actualPath = QDir::temp().filePath("picture.actual.png");
+    QVERIFY2(difference.contains(actualPath), qPrintable(difference));
+    QCOMPARE(QImage(actualPath).convertToFormat(QImage::Format_ARGB32_Premultiplied), changed);
+    QFile::remove(actualPath);
+
+    const QString size = TestUtils::compareWithGoldenImage(golden, image.copy(0, 0, 4, 2));
+    QVERIFY2(size.contains("is 4x3, the image 4x2"), qPrintable(size));
+
+    // A golden that is not a PNG fails rather than comparing as an empty image.
+    const QString notImage = dir.filePath("text.png");
+    QVERIFY(writeGoldenFixture(notImage, "not a picture"));
+    const QString unreadable = TestUtils::compareWithGoldenImage(notImage, image);
+    QVERIFY2(unreadable.contains("is not a PNG image"), qPrintable(unreadable));
+}
+
 void TestGoldens::testMissingGoldenFails()
 {
-    // A missing golden fails rather than being written, in both forms, and names the file.
+    // A missing golden fails rather than being written, in every form, and names the file.
     QVERIFY(!TestUtils::regeneratingGoldens());
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -126,25 +169,36 @@ void TestGoldens::testMissingGoldenFails()
     QVERIFY2(text.contains("missing") && text.contains(golden), qPrintable(text));
     const QString bytes = TestUtils::compareWithGoldenBytes(golden, "anything");
     QVERIFY2(bytes.contains("missing") && bytes.contains(golden), qPrintable(bytes));
+    const QString image = TestUtils::compareWithGoldenImage(golden, QImage(2, 2, QImage::Format_ARGB32_Premultiplied));
+    QVERIFY2(image.contains("missing") && image.contains(golden), qPrintable(image));
     QVERIFY(!QFile::exists(golden));
 }
 
 void TestGoldens::testRegenerationWritesOverAnExistingGolden()
 {
-    // Under the switch both forms write the golden even when one exists, creating its directory when it is new.
+    // Under the switch every form writes the golden even when one exists, creating its directory when it is new.
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString textGolden = dir.filePath("dump.txt");
     const QString byteGolden = dir.filePath("payload.bin");
+    const QString imageGolden = dir.filePath("picture.png");
     const QString newGolden = dir.filePath("new/directory/dump.txt");
+    const QString newImageGolden = dir.filePath("new/pictures/picture.png");
     QVERIFY(writeGoldenFixture(textGolden, "old\n"));
     QVERIFY(writeGoldenFixture(byteGolden, "old bytes"));
+    QImage oldImage(2, 2, QImage::Format_ARGB32_Premultiplied);
+    oldImage.fill(Qt::black);
+    QVERIFY(oldImage.save(imageGolden, "PNG"));
+    QImage newImage(2, 2, QImage::Format_ARGB32_Premultiplied);
+    newImage.fill(Qt::white);
 
     {
         const ScopedRegeneration regeneration("1");
         QCOMPARE(TestUtils::compareWithGolden(textGolden, "new\n"), QString());
         QCOMPARE(TestUtils::compareWithGoldenBytes(byteGolden, "new bytes"), QString());
+        QCOMPARE(TestUtils::compareWithGoldenImage(imageGolden, newImage), QString());
         QCOMPARE(TestUtils::compareWithGolden(newGolden, "created\n"), QString());
+        QCOMPARE(TestUtils::compareWithGoldenImage(newImageGolden, newImage), QString());
     }
 
     QCOMPARE(readGoldenFixture(textGolden), QByteArray("new\n"));
@@ -152,6 +206,8 @@ void TestGoldens::testRegenerationWritesOverAnExistingGolden()
     QCOMPARE(readGoldenFixture(newGolden), QByteArray("created\n"));
     QCOMPARE(TestUtils::compareWithGolden(textGolden, "new\n"), QString());
     QCOMPARE(TestUtils::compareWithGoldenBytes(byteGolden, "new bytes"), QString());
+    QCOMPARE(TestUtils::compareWithGoldenImage(imageGolden, newImage), QString());
+    QCOMPARE(TestUtils::compareWithGoldenImage(newImageGolden, newImage), QString());
 }
 
 void TestGoldens::testRegenerationSwitchCountsWhenEmpty()
@@ -294,6 +350,38 @@ void TestGoldens::testScopedRendering()
     Application::renderingEnabled = original;
 }
 
+void TestGoldens::testChannelDifference()
+{
+    // The largest of the four channels' differences, whichever channel and sign it has.
+    QCOMPARE(TestUtils::channelDifference(qRgba(10, 20, 30, 255), qRgba(10, 20, 30, 255)), 0);
+    QCOMPARE(TestUtils::channelDifference(qRgba(10, 20, 30, 255), qRgba(12, 19, 30, 255)), 2);
+    QCOMPARE(TestUtils::channelDifference(qRgba(10, 20, 30, 255), qRgba(10, 20, 27, 255)), 3);
+    QCOMPARE(TestUtils::channelDifference(qRgba(10, 20, 30, 250), qRgba(10, 20, 30, 255)), 5);
+}
+
+void TestGoldens::testScenePointer()
+{
+    // A drag carries the press position, so Qt moves the element by the pointer's distance, and the scene pushes one
+    // move command; a click without movement selects the element alone.
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *gate = new And();
+    scene->addItem(gate);
+    auto *other = new And();
+    other->setPos(256, 0);
+    scene->addItem(other);
+    other->setSelected(true);
+
+    TestUtils::ScenePointer pointer(scene);
+    const QPointF start = gate->pos() + QPointF(32, 32);
+    pointer.drag(start, start + QPointF(64, 32));
+    QCOMPARE(gate->pos(), QPointF(64, 32));
+    QCOMPARE(scene->undoStack()->count(), 1);
+
+    pointer.click(other->pos() + QPointF(32, 32));
+    QCOMPARE(scene->selectedItems(), QList<QGraphicsItem *>{other});
+}
+
 void TestGoldens::testPortCountsAndOrientationPasses()
 {
     // A Demux's inputs follow its outputs, so only its output count is set; other elements take both.
@@ -390,4 +478,10 @@ void TestGoldens::testLabelSceneTransform()
     QCOMPARE(moved.m11(), 1.0);
     node->setRotation(90);
     QCOMPARE(TestUtils::snapshotTransform(SnapshotAccess::labelSceneTransform(node)), TestUtils::snapshotTransform(moved));
+
+    // The label item is the element's text child showing its label.
+    const auto *label = dynamic_cast<const QGraphicsSimpleTextItem *>(SnapshotAccess::label(node));
+    QVERIFY(label);
+    QCOMPARE(label->parentItem(), node);
+    QCOMPARE(label->text(), QString("Label"));
 }

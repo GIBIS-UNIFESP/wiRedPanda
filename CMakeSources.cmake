@@ -421,10 +421,13 @@ set(TEST_WIREDPANDA_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestICInline.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestLabelSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestMainWindowGui.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestPointerSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestPortLayoutSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSceneSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSimulation.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestStackingSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSystemVerilogExport.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWirePixelSnapshot.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWorkspace.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWorkspaceFileops.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Resources/TestIcons.cpp
@@ -650,10 +653,13 @@ set(TEST_WIREDPANDA_HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestICInline.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestLabelSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestMainWindowGui.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestPointerSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestPortLayoutSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSceneSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSimulation.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestStackingSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestSystemVerilogExport.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWirePixelSnapshot.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWorkspace.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Integration/TestWorkspaceFileops.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Resources/TestIcons.h

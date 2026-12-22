@@ -106,10 +106,13 @@
 #include "Tests/Integration/TestICInline.h"
 #include "Tests/Integration/TestLabelSnapshot.h"
 #include "Tests/Integration/TestMainWindowGui.h"
+#include "Tests/Integration/TestPointerSnapshot.h"
 #include "Tests/Integration/TestPortLayoutSnapshot.h"
 #include "Tests/Integration/TestSceneSnapshot.h"
 #include "Tests/Integration/TestSimulation.h"
+#include "Tests/Integration/TestStackingSnapshot.h"
 #include "Tests/Integration/TestSystemVerilogExport.h"
+#include "Tests/Integration/TestWirePixelSnapshot.h"
 #include "Tests/Integration/TestWorkspace.h"
 #include "Tests/Integration/TestWorkspaceFileops.h"
 // resources
@@ -348,8 +351,11 @@ int main(int argc, char **argv)
         {"TestICInline", []() -> QObject * { return new TestICInline; }},
         {"TestLabelSnapshot", []() -> QObject * { return new TestLabelSnapshot; }},
         {"TestMainWindowGui", []() -> QObject * { return new TestMainWindowGui; }},
+        {"TestPointerSnapshot", []() -> QObject * { return new TestPointerSnapshot; }},
         {"TestPortLayoutSnapshot", []() -> QObject * { return new TestPortLayoutSnapshot; }},
         {"TestSceneSnapshot", []() -> QObject * { return new TestSceneSnapshot; }},
+        {"TestStackingSnapshot", []() -> QObject * { return new TestStackingSnapshot; }},
+        {"TestWirePixelSnapshot", []() -> QObject * { return new TestWirePixelSnapshot; }},
         {"TestSimulation", []() -> QObject * { return new TestSimulation; }},
         {"TestSystemVerilogExport", []() -> QObject * { return new TestSystemVerilogExport; }},
         {"TestWorkspace", []() -> QObject * { return new TestWorkspace; }},

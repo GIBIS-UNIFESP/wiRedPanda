@@ -4,19 +4,25 @@
 #include "Tests/Common/Goldens.h"
 
 #include <algorithm>
+#include <cstdlib>
 
+#include <QBuffer>
 #include <QDataStream>
 #include <QDir>
 #include <QDirIterator>
+#include <QDrag>
 #include <QFile>
 #include <QFileInfo>
+#include <QGraphicsSceneMouseEvent>
 #include <QGraphicsSimpleTextItem>
 #include <QMetaEnum>
 #include <QTest>
+#include <QTimer>
 #include <QVariant>
 
 #include "App/Element/GraphicElement.h"
 #include "App/IO/Serialization.h"
+#include "App/Scene/GraphicsView.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "Tests/Common/TestUtils.h"
@@ -166,6 +172,27 @@ QString snapshotQuoted(const QString &text)
     return '"' + escaped + '"';
 }
 
+QByteArray cloneDragPayload(const QList<QGraphicsItem *> &items, const QPointF &from)
+{
+    QPointF center;
+    int elements = 0;
+    for (const auto *item : items) {
+        if (item->type() == GraphicElement::Type) {
+            center += item->pos();
+            ++elements;
+        }
+    }
+
+    QByteArray payload;
+    {
+        QDataStream stream(&payload, QIODevice::WriteOnly);
+        Serialization::writePandaHeader(stream);
+        stream << from << center / static_cast<qreal>(elements);
+        Serialization::serialize(items, stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    }
+    return payload;
+}
+
 QString snapshotStatus(const Status status)
 {
     return QVariant::fromValue(status).toString();
@@ -216,6 +243,117 @@ QVector<GraphicElement *> elementsById(const Scene *scene)
     return elements;
 }
 
+void ScenePointer::press(const QPointF &pos, const Qt::KeyboardModifiers modifiers, const Qt::MouseButton button)
+{
+    m_held |= button;
+    send(QEvent::GraphicsSceneMousePress, pos, button, modifiers);
+}
+
+void ScenePointer::move(const QPointF &pos, const Qt::KeyboardModifiers modifiers)
+{
+    send(QEvent::GraphicsSceneMouseMove, pos, Qt::NoButton, modifiers);
+}
+
+void ScenePointer::release(const QPointF &pos, const Qt::KeyboardModifiers modifiers, const Qt::MouseButton button)
+{
+    m_held &= ~button;
+    send(QEvent::GraphicsSceneMouseRelease, pos, button, modifiers);
+}
+
+void ScenePointer::click(const QPointF &pos, const Qt::KeyboardModifiers modifiers, const Qt::MouseButton button)
+{
+    press(pos, modifiers, button);
+    release(pos, modifiers, button);
+}
+
+void ScenePointer::drag(const QPointF &from, const QPointF &to)
+{
+    press(from);
+    move((from + to) / 2.0);
+    move(to);
+    release(to);
+}
+
+void ScenePointer::send(const QEvent::Type type, const QPointF &pos, const Qt::MouseButton button,
+                        const Qt::KeyboardModifiers modifiers)
+{
+    QGraphicsSceneMouseEvent event(type);
+    event.setScenePos(pos);
+    event.setButton(button);
+    event.setButtons(m_held);
+    event.setModifiers(modifiers);
+    if (auto *view = m_scene->view()) {
+        event.setWidget(view->viewport());
+        event.setScreenPos(view->viewport()->mapToGlobal(view->mapFromScene(pos)));
+    }
+    // A Ctrl press on a selected element starts a clone-drag. Under offscreen QDrag::exec() returns at once; on xcb it
+    // runs an event loop until a physical button changes or the drag is cancelled. The timer fires only inside such a
+    // loop, and cancels the drag. On Windows it waits for a physical mouse move first, in a loop that runs no Qt timer.
+    QTimer cancelDrag;
+    cancelDrag.callOnTimeout(&QDrag::cancel);
+    cancelDrag.start(0);
+    QCoreApplication::sendEvent(m_scene, &event);
+}
+
+int channelDifference(const QRgb a, const QRgb b)
+{
+    return std::max({std::abs(qRed(a) - qRed(b)), std::abs(qGreen(a) - qGreen(b)), std::abs(qBlue(a) - qBlue(b)),
+                     std::abs(qAlpha(a) - qAlpha(b))});
+}
+
+QString compareWithGoldenImage(const QString &goldenPath, const QImage &image)
+{
+    if (regeneratingGoldens()) {
+        QByteArray png;
+        QBuffer buffer(&png);
+        if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG")) {
+            return QString("Could not encode %1 as PNG").arg(goldenPath);
+        }
+        return writeGolden(goldenPath, png);
+    }
+
+    QByteArray bytes;
+    if (const QString error = readGolden(goldenPath, bytes); !error.isEmpty()) {
+        return error;
+    }
+    const QImage golden = QImage::fromData(bytes, "PNG").convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    if (golden.isNull()) {
+        return QString("%1 is not a PNG image").arg(goldenPath);
+    }
+    const QImage actual = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    if (actual.size() != golden.size()) {
+        return QString("%1 is %2x%3, the image %4x%5")
+            .arg(goldenPath, QString::number(golden.width()), QString::number(golden.height()),
+                 QString::number(actual.width()), QString::number(actual.height()));
+    }
+
+    qsizetype differing = 0;
+    int worst = 0;
+    QPoint first;
+    for (int y = 0; y < actual.height(); ++y) {
+        for (int x = 0; x < actual.width(); ++x) {
+            const int difference = channelDifference(actual.pixel(x, y), golden.pixel(x, y));
+            if (difference <= kPixelChannelTolerance) {
+                continue;
+            }
+            if (differing == 0) {
+                first = QPoint(x, y);
+            }
+            ++differing;
+            worst = std::max(worst, difference);
+        }
+    }
+    if (differing == 0) {
+        return {};
+    }
+
+    const QString actualPath = QDir::temp().filePath(QFileInfo(goldenPath).completeBaseName() + ".actual.png");
+    actual.save(actualPath, "PNG");
+    return QString("%1 differs: %2 pixels by more than %3, at most %4, the first at %5,%6; this run's image is %7")
+        .arg(goldenPath, QString::number(differing), QString::number(kPixelChannelTolerance), QString::number(worst),
+             QString::number(first.x()), QString::number(first.y()), actualPath);
+}
+
 bool leftOutOfDumps(const ElementType type)
 {
     return (type == ElementType::IC) || (type == ElementType::JKLatch) || (type == ElementType::Unknown);
@@ -260,6 +398,11 @@ QString SnapshotAccess::pixmapIdentity(const GraphicElement *element)
     const QString source = path.startsWith(':') ? path : QFileInfo(path).fileName();
     const bool oriented = appearance.m_pixmap.cacheKey() != appearance.m_basePixmap.cacheKey();
     return QString::number(size.width()) + 'x' + QString::number(size.height()) + ':' + source + (oriented ? ":oriented" : "");
+}
+
+const QGraphicsItem *SnapshotAccess::label(const GraphicElement *element)
+{
+    return element->m_label;
 }
 
 QTransform SnapshotAccess::labelSceneTransform(const GraphicElement *element)
