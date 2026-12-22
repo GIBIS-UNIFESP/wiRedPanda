@@ -50,8 +50,8 @@ private:
 
 /**
  * \class SetGridCommand
- * \brief Undo command for an edit that sets the simulation's length and its input values together (the combinational
- * fill).
+ * \brief Undo command for an edit that sets the simulation's length, alone (Set Length, Auto Crop) or with its input
+ * values (the combinational fill).
  *
  * \details The caller captures the grid, applies the edit, and then constructs this command, which captures the grid
  * the edit left. Undo and redo each set one of the two lengths and then its values, so the columns an edit adds go with

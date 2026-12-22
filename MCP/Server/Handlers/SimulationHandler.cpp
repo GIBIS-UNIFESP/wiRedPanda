@@ -106,7 +106,7 @@ QJsonObject SimulationHandler::handleCreateWaveform(const QJsonObject &params, c
 
         bewavedDolphin->prepare("");
 
-        bewavedDolphin->setLength(duration, false);
+        bewavedDolphin->setLength(duration);
 
         if (!inputPatterns.isEmpty()) {
             for (auto it = inputPatterns.begin(); it != inputPatterns.end(); ++it) {

@@ -648,21 +648,35 @@ void BewavedDolphin::on_actionCombinational_triggered()
     Application::guardedSlot(this, [this] {
         sentryBreadcrumb("waveform", QStringLiteral("Combinational mode"));
         const int truthTableSize = static_cast<int>((std::min)(static_cast<double>(SignalModel::kMaxColumns), std::pow(2, m_inputPorts)));
-        const auto before = SetGridCommand::capture(*m_model, m_inputPorts);
-        setLength(truthTableSize, false);
+        editGrid([this, truthTableSize] {
+            setLength(truthTableSize);
 
-        qCDebug(zero) << "Setting the signal according to its columns and clock period.";
-        DolphinEdits::combinational(*m_model, m_inputPorts, m_model->columnCount());
-
-        qCDebug(zero) << "Running simulation.";
-        m_undoStack.push(new SetGridCommand(
-            m_model, m_inputPorts, before,
-            [this](const int length) { setLength(length, false); },
-            [this] {
-                m_edited = true;
-                run();
-            }));
+            qCDebug(zero) << "Setting the signal according to its columns and clock period.";
+            DolphinEdits::combinational(*m_model, m_inputPorts, m_model->columnCount());
+        });
     });
+}
+
+void BewavedDolphin::editGrid(const std::function<void()> &edit)
+{
+    const auto before = SetGridCommand::capture(*m_model, m_inputPorts);
+    edit();
+
+    qCDebug(zero) << "Running simulation.";
+    m_undoStack.push(new SetGridCommand(
+        m_model, m_inputPorts, before,
+        [this](const int length) { setLength(length); },
+        [this] {
+            m_edited = true;
+            run();
+        }));
+}
+
+void BewavedDolphin::editLength(const int length)
+{
+    if (length != m_length) {
+        editGrid([this, length] { setLength(length); });
+    }
 }
 
 void BewavedDolphin::on_actionSetLength_triggered()
@@ -677,11 +691,11 @@ void BewavedDolphin::on_actionSetLength_triggered()
             return;
         }
 
-        setLength(dialog.length(), true);
+        editLength(dialog.length());
     });
 }
 
-void BewavedDolphin::setLength(const int simLength, const bool runSimulation)
+void BewavedDolphin::setLength(const int simLength)
 {
     if (m_length == simLength) {
         return;
@@ -706,11 +720,6 @@ void BewavedDolphin::setLength(const int simLength, const bool runSimulation)
     DolphinEdits::growInputColumns(*m_model, m_inputPorts, oldLength, simLength);
 
     m_edited = true;
-    qCDebug(zero) << "Running simulation.";
-
-    if (runSimulation) {
-        run();
-    }
 }
 
 void BewavedDolphin::on_actionZoomOut_triggered()
@@ -776,7 +785,7 @@ void BewavedDolphin::on_actionAutoCrop_triggered()
     Application::guardedSlot(this, [this] {
         sentryBreadcrumb("waveform", QStringLiteral("Auto crop"));
         const int lastNonZero = DolphinEdits::lastNonZeroColumn(*m_model, m_inputPorts);
-        setLength(lastNonZero + 1, true);
+        editLength(lastNonZero + 1);
     });
 }
 
@@ -957,7 +966,7 @@ void BewavedDolphin::load(const QString &fileName)
 
 void BewavedDolphin::applyWaveformData(const DolphinSerializer::WaveformData &fileData)
 {
-    setLength(fileData.columns, false);
+    setLength(fileData.columns);
     qCDebug(zero) << "Update table.";
 
     {

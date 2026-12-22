@@ -26,6 +26,7 @@
 #include <QTableView>
 #include <QTest>
 #include <QTextStream>
+#include <QTimer>
 #include <QWheelEvent>
 
 #include "App/BeWavedDolphin/BeWavedDolphin.h"
@@ -127,6 +128,37 @@ static void selectCells(BewavedDolphin *dolphin, int startRow, int startCol, int
     QItemSelection selection;
     selection.select(model->index(startRow, startCol), model->index(endRow, endCol));
     selModel->select(selection, QItemSelectionModel::ClearAndSelect);
+}
+
+/// Returns the waveform's rows, inputs then outputs, each as its cells' digits.
+static QStringList gridRows(BewavedDolphin *dolphin)
+{
+    const auto *model = findTableView(dolphin)->model();
+    QStringList rows;
+    for (int row = 0; row < model->rowCount(); ++row) {
+        QString cells;
+        for (int col = 0; col < model->columnCount(); ++col) {
+            cells += model->index(row, col).data().toString();
+        }
+        rows << cells;
+    }
+    return rows;
+}
+
+/// Triggers Set Length and accepts its dialog with \a length.
+static void setLengthThroughDialog(BewavedDolphin *dolphin, const int length)
+{
+    QTimer::singleShot(0, dolphin, [dolphin, length] {
+        auto *dialog = dolphin->findChild<QDialog *>();
+        QVERIFY(dialog);
+        auto *spin = dialog->findChild<QSpinBox *>("lengthSpinBox");
+        QVERIFY(spin);
+        spin->setValue(length);
+        dialog->accept();
+    });
+    auto *action = dolphin->findChild<QAction *>("actionSetLength");
+    QVERIFY(action);
+    action->trigger();
 }
 
 // ---------------------------------------------------------------------------
@@ -249,7 +281,7 @@ void TestBewavedDolphinGui::testRunLeavesLiveSequentialStateUnchanged()
     QCOMPARE(dff->outputValue(0), Status::Active); // precondition: Q is live-high
 
     std::unique_ptr<BewavedDolphin> dolphin(createDolphin(&ws));
-    dolphin->setLength(8, false);
+    dolphin->setLength(8);
     dolphin->run();
 
     QVERIFY2(dff->outputValue(0) == Status::Active,
@@ -264,13 +296,13 @@ void TestBewavedDolphinGui::testSetLengthChangesColumns()
 
     QCOMPARE(dolphin->length(), 32);
 
-    dolphin->setLength(16, false);
+    dolphin->setLength(16);
     QCOMPARE(dolphin->length(), 16);
 
     auto *model = dolphin->model();
     QCOMPARE(model->columnCount(), 16);
 
-    dolphin->setLength(64, false);
+    dolphin->setLength(64);
     QCOMPARE(dolphin->length(), 64);
     QCOMPARE(model->columnCount(), 64);
 }
@@ -374,7 +406,7 @@ void TestBewavedDolphinGui::testAutoCropAction()
 
     // AND circuit has 2 inputs — set some non-zero input values so autocrop
     // has something to trim to (all-zero trims to 1 column).
-    dolphin->setLength(32, false);
+    dolphin->setLength(32);
     QCOMPARE(dolphin->length(), 32);
     dolphin->setCellValue(0, 3, 1); // set input 0, col 3 to 1
 
@@ -581,7 +613,7 @@ void TestBewavedDolphinGui::testFitScreen()
     // one-step feedback loop where fitScreen() measured the pre-apply layout — the gutter
     // width and scroll bars change as a *result* of the fit — so it took two presses to
     // converge (e.g. 0.065 then 0.080 for this circuit).
-    dolphin->setLength(256, false); // content far wider than the viewport
+    dolphin->setLength(256); // content far wider than the viewport
     dolphin->resize(800, 500);
     dolphin->show();
     QApplication::processEvents();
@@ -613,7 +645,7 @@ void TestBewavedDolphinGui::testLongWaveformScrolls()
     QCOMPARE(tv->verticalScrollBarPolicy(), Qt::ScrollBarAsNeeded);
 
     // A waveform far wider than the viewport must expose a horizontal scroll range.
-    dolphin->setLength(256, false);
+    dolphin->setLength(256);
     tv->resize(200, 150);
     QApplication::processEvents();
     QVERIFY2(tv->horizontalScrollBar()->maximum() > 0,
@@ -775,7 +807,7 @@ void TestBewavedDolphinGui::testSaveAndLoadWaveform()
     // Create waveform with a known pattern and save it via the real persistence path.
     {
         std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
-        dolphin->setLength(4, false);
+        dolphin->setLength(4);
         dolphin->setCellValue(0, 0, 1);
         dolphin->setCellValue(0, 1, 0);
         dolphin->setCellValue(0, 2, 1);
@@ -850,7 +882,7 @@ void TestBewavedDolphinGui::testPasteAtBoundary()
     std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
     auto *model = dolphin->model();
 
-    dolphin->setLength(8, false);
+    dolphin->setLength(8);
 
     // Set pattern in cols 0-3
     dolphin->setCellValue(0, 0, 1);
@@ -1521,19 +1553,8 @@ void TestBewavedDolphinGui::testUndoRedoCombinational()
 
     auto ws = createAndCircuit();
     std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
-    dolphin->setLength(columns, false);
-    const auto *model = dolphin->model();
-    const auto grid = [model] {
-        QStringList rows;
-        for (int row = 0; row < model->rowCount(); ++row) {
-            QString cells;
-            for (int col = 0; col < model->columnCount(); ++col) {
-                cells += model->index(row, col).data().toString();
-            }
-            rows << cells;
-        }
-        return rows;
-    };
+    dolphin->setLength(columns);
+    const auto grid = [&dolphin] { return gridRows(dolphin.get()); };
     // Both inputs on in the last column, so the output is on there too; the first input alone in the one before
     dolphin->setCellValue(0, columns - 1, 1);
     dolphin->setCellValue(1, columns - 1, 1);
@@ -1558,6 +1579,73 @@ void TestBewavedDolphinGui::testUndoRedoCombinational()
         QCOMPARE(grid(), filled);
         QCOMPARE(dolphin->length(), 4);
     }
+}
+
+void TestBewavedDolphinGui::testUndoRedoLength_data()
+{
+    // The new length, or 0 for Auto Crop, and the rows it leaves
+    QTest::addColumn<int>("length");
+    QTest::addColumn<QStringList>("changed");
+
+    QTest::newRow("Set Length adds columns") << 10 << QStringList{"0000100000", "0000100000", "0000100000"};
+    QTest::newRow("Set Length drops columns with values") << 2 << QStringList{"00", "00", "00"};
+    QTest::newRow("Auto Crop") << 0 << QStringList{"00001", "00001", "00001"};
+}
+
+void TestBewavedDolphinGui::testUndoRedoLength()
+{
+    // A change of length is one step, whose undo gives back the columns it dropped with their values, so the undo of an
+    // edit made there before it still finds them.
+    QFETCH(int, length);
+    QFETCH(QStringList, changed);
+
+    auto ws = createAndCircuit();
+    std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
+    dolphin->setLength(8);
+    dolphin->run();
+    const QString zeros(8, '0');
+    const QStringList blank{zeros, zeros, zeros};
+    QCOMPARE(gridRows(dolphin.get()), blank);
+
+    selectCells(dolphin.get(), 0, 4, 1, 4);
+    dolphin->findChild<QAction *>("actionSetTo1")->trigger();
+    const QStringList edited{"00001000", "00001000", "00001000"};
+    QCOMPARE(gridRows(dolphin.get()), edited);
+
+    if (length > 0) {
+        setLengthThroughDialog(dolphin.get(), length);
+    } else {
+        dolphin->findChild<QAction *>("actionAutoCrop")->trigger();
+    }
+    QCOMPARE(gridRows(dolphin.get()), changed);
+    QCOMPARE(dolphin->m_undoStack.count(), 2);
+
+    for (int pass = 0; pass < 2; ++pass) {
+        dolphin->m_undoStack.undo();
+        QCOMPARE(gridRows(dolphin.get()), edited);
+        QCOMPARE(dolphin->length(), 8);
+        dolphin->m_undoStack.undo();
+        QCOMPARE(gridRows(dolphin.get()), blank);
+        dolphin->m_undoStack.redo();
+        dolphin->m_undoStack.redo();
+        QCOMPARE(gridRows(dolphin.get()), changed);
+        QCOMPARE(dolphin->length(), static_cast<int>(changed.constFirst().size()));
+    }
+}
+
+void TestBewavedDolphinGui::testTheSameLengthAgainIsNoUndoStep()
+{
+    auto ws = createAndCircuit();
+    std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
+    dolphin->setLength(8);
+    dolphin->setCellValue(0, 7, 1);
+    dolphin->run();
+
+    setLengthThroughDialog(dolphin.get(), 8);
+    QCOMPARE(dolphin->m_undoStack.count(), 0);
+    dolphin->findChild<QAction *>("actionAutoCrop")->trigger(); // the last column holds a value
+    QCOMPARE(dolphin->m_undoStack.count(), 0);
+    QCOMPARE(dolphin->length(), 8);
 }
 
 void TestBewavedDolphinGui::testUndoRedoDoubleClickToggle()
@@ -1910,7 +1998,7 @@ void TestBewavedDolphinGui::testSnapshotMatchesModelRowsForMultiPortElements()
     builder.connect(sw, 0, display, 1);
 
     std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
-    dolphin->setLength(4, false);
+    dolphin->setLength(4);
     dolphin->run();
 
     const auto *model = dolphin->model();
@@ -1958,7 +2046,7 @@ void TestBewavedDolphinGui::testSnapshotReturnsRunValues()
     auto ws = createAndCircuit();
     std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
 
-    dolphin->setLength(4, false);
+    dolphin->setLength(4);
     dolphin->setCellValue(0, 0, 1);
     dolphin->setCellValue(0, 1, 0);
     dolphin->setCellValue(0, 2, 1);
@@ -2074,18 +2162,7 @@ void TestBewavedDolphinGui::testActionSetLengthDialogAcceptedChangesLength()
     std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
     QCOMPARE(dolphin->length(), 32);
 
-    QTimer::singleShot(0, [&dolphin] {
-        auto *dialog = dolphin->findChild<QDialog *>();
-        QVERIFY(dialog);
-        auto *spin = dialog->findChild<QSpinBox *>("lengthSpinBox");
-        QVERIFY(spin);
-        spin->setValue(48);
-        dialog->accept();
-    });
-
-    auto *action = dolphin->findChild<QAction *>("actionSetLength");
-    QVERIFY(action);
-    action->trigger();
+    setLengthThroughDialog(dolphin.get(), 48);
 
     QCOMPARE(dolphin->length(), 48);
 }

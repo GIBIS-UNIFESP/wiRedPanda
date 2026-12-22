@@ -108,11 +108,10 @@ public:
     void run();
 
     /**
-     * \brief Sets the number of time-step columns.
-     * \param simLength     Number of columns.
-     * \param runSimulation If \c true, immediately re-runs the simulation.
+     * \brief Sets the number of time-step columns; the caller runs the simulation and pushes any undo step.
+     * \param simLength Number of columns.
      */
-    void setLength(const int simLength, const bool runSimulation = false);
+    void setLength(const int simLength);
 
     /// A labelled waveform signal: a row label and its per-column 0/1 values.
     struct Signal {
@@ -199,6 +198,11 @@ private:
     /// Applies \a valueFn to every selected cell, marks the waveform edited, and re-runs.
     /// Undoable -- pushes a SetCellsCommand (see DolphinCommands.h) after applying.
     void applyToSelectedCells(const std::function<int(int)> &valueFn);
+    /// Runs \a edit, which sets the length and may set input values, marks the waveform edited, and re-runs, as one
+    /// undo step (SetGridCommand).
+    void editGrid(const std::function<void()> &edit);
+    /// Sets the length to \a length as one undo step; the length it already has is no step.
+    void editLength(int length);
 
     /// Snapshots \a indexes' current (row, col) positions and values, for constructing a
     /// SetCellsCommand right before an edit that will change them.
