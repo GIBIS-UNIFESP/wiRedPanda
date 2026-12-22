@@ -12,8 +12,6 @@ updates:
       prefix: "ci"
       prefix-development: "ci"
       include: "scope"
-    reviewers:
-      - "darktorres"
     labels:
       - "dependencies"
       - "github-actions"

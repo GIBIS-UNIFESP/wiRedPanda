@@ -1,0 +1,3 @@
+# Asks for a review on pull requests that change CI, including Dependabot's.
+# The site branch has its own CODEOWNERS file.
+/.github/ @darktorres

@@ -1,0 +1,123 @@
+# Copyright 2015 - 2026, GIBIS-Unifesp and the wiRedPanda contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Site upkeep
+
+# Weekly checks of the website, which lives on the site branch. They are here
+# because GitHub only runs scheduled workflows from the default branch, and
+# Dependabot only opens security updates for it.
+on:
+  schedule:
+    # Mondays 08:00 UTC, staggered an hour after the fresh distro build.
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - .github/workflows/site-upkeep.yml
+
+concurrency:
+  group: site-upkeep-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Vulnerable packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: site
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      # Accepted: domutils has no fixed version that its users allow, and it only
+      # reads this repository's own files, while the site is built. None of it
+      # reaches the visitors. Remove an entry once npm audit stops reporting it.
+      - name: Audit
+        env:
+          ACCEPTED: >-
+            GHSA-42h4-gpjh-8xhf GHSA-qx47-vpjg-465w GHSA-f3vc-4w2g-4762
+            GHSA-5pwf-qwq7-cwxj GHSA-pvqx-4ghw-x6gp GHSA-67qx-9g9r-35qr
+        run: |
+          npm audit --json > audit.json || true
+          jq -e '.metadata.vulnerabilities' audit.json
+          jq -r --arg accepted "$ACCEPTED" '
+            [.vulnerabilities[].via[] | objects
+              | select(.severity == "high" or .severity == "critical")
+              | select((.url | split("/") | last) as $id | $accepted | split(" ") | index($id) | not)
+              | "\(.severity): \(.name): \(.title) \(.url)"]
+            | unique[]' audit.json | tee new.txt
+          test ! -s new.txt
+
+  links:
+    name: Dead links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: site
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build the site
+        run: |
+          npm ci
+          npm run build
+
+      # Only links to other websites: the site's own tests cover the rest.
+      # 403 and 429 mean that a server refuses robots, not that a link is dead.
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: >-
+            --no-progress --scheme https --accept 200..=299,403,429
+            --max-retries 5 --retry-wait-time 10 --timeout 30
+            --root-dir ${{ github.workspace }}/dist
+            --exclude '^https://gibis-unifesp\.github\.io/wiRedPanda/'
+            'dist/**/*.html'
+          fail: true
+
+  # Separate, so that no code from npm runs with permission to write issues.
+  report:
+    name: Open an issue
+    needs: [audit, links]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, unless one is open already
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: 'Site upkeep: a weekly check failed'
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          AUDIT: ${{ needs.audit.result }}
+          LINKS: ${{ needs.links.result }}
+        run: |
+          body="$(printf '%s\n' \
+            "- Vulnerable packages: $AUDIT" \
+            "- Dead links: $LINKS" \
+            "" \
+            "Details: $RUN_URL")"
+          number="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body"
+          fi
