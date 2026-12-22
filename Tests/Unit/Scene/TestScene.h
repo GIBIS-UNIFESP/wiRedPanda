@@ -143,6 +143,12 @@ private slots:
     // bit-identical rects -- any changed rect makes Qt's BSP index re-insert every item.
     void testResizeSceneQuantizesSceneRect();
 
+    // The scene rect holds the circuit, not the scene's interface items, and an empty circuit leaves it as it is.
+    void testResizeSceneIgnoresARubberBandOutsideTheCircuit();
+    void testCircuitBoundsHoldAnElementsLabel();
+    void testCircuitBoundsLeaveOutAPortsHoverLabel();
+    void testResizeSceneWithoutAViewKeepsTheSceneRectOfAnEmptyCircuit();
+
     // The cached bounds follow every command that only places elements, and its undo.
     void testCachedBoundsFollowPlacementCommands_data();
     void testCachedBoundsFollowPlacementCommands();
