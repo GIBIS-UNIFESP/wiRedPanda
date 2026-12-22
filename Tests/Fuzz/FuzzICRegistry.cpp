@@ -67,6 +67,7 @@
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "Tests/Fuzz/CircuitSize.h"
+#include "Tests/Fuzz/FuzzCircuitDir.h"
 #include "Tests/Fuzz/FuzzSeed.h"
 #include "Tests/Fuzz/PandaMutator.h"
 
@@ -76,7 +77,8 @@ QApplication *g_app  = nullptr;
 int  g_argc = 0;
 char **g_argv = nullptr;
 
-// Where path C writes the definition's file and extracts it to; the scene's context directory.
+// Where path C writes the definition's file and extracts it to; the scene's context directory. It holds the
+// repository's circuits (Tests/Fuzz/FuzzCircuitDir.h), so the IC files the definition names load.
 // Held until exit, which removes it
 std::unique_ptr<QTemporaryDir> g_dir;
 
@@ -343,6 +345,7 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv)
     g_app  = new QApplication(g_argc, g_argv);
     g_dir  = std::make_unique<QTemporaryDir>();
     QDir(g_dir->path()).mkdir("unreadable.panda");
+    FuzzCircuitDir::fill(g_dir->path(), "fuzz_ic_registry");
 
     // Build a valid blob so initEmbeddedIC can succeed and exercise the full
     // IC::processLoadedItems → loadBoundaryElement path.

@@ -7,12 +7,13 @@
  * Two kinds of input:
  *
  *   1. A whole .panda file (it starts with "WPCF", or with the zero byte of a
- *      legacy header's length): loaded into a workspace,
- *      every element selected and copied with ClipboardManager::copy(), the
- *      clipboard pasted into a second workspace, the paste undone and redone,
- *      the circuit's clone-drag image built, the selection duplicated, and
- *      everything cut.  Exercises the clipboard's writer, IC blob collection
- *      included, on circuits from the seed corpus.
+ *      legacy header's length): loaded into a workspace beside the
+ *      repository's circuits, so the IC files it names resolve, every element
+ *      selected and copied with ClipboardManager::copy(), the clipboard pasted
+ *      into a second workspace, the paste undone and redone, the circuit's
+ *      clone-drag image built, the selection duplicated, and everything cut.
+ *      Exercises the clipboard's writer, IC blob collection included, on
+ *      circuits from the seed corpus.
  *   2. Anything else is a clipboard, put on the system clipboard as paste()
  *      finds one and pasted into an empty workspace, the paste then undone and
  *      redone:
@@ -32,6 +33,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 
 #include <QApplication>
 #include <QByteArray>
@@ -46,6 +48,7 @@
 #include <QRectF>
 #include <QScopeGuard>
 #include <QString>
+#include <QTemporaryDir>
 #include <QTransform>
 #include <QUndoStack>
 #include <QVersionNumber>
@@ -58,12 +61,17 @@
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "Tests/Fuzz/CircuitSize.h"
+#include "Tests/Fuzz/FuzzCircuitDir.h"
 
 namespace {
 
 QApplication *g_app  = nullptr;
 int  g_argc = 0;
 char **g_argv = nullptr;
+
+// The context directory: the repository's circuits (Tests/Fuzz/FuzzCircuitDir.h), so the IC files an input names load
+// Held until exit, which removes it
+std::unique_ptr<QTemporaryDir> g_dir;
 
 constexpr uint8_t kRegistryV2 = 1;
 constexpr uint8_t kItemsLegacy = 2;
@@ -115,7 +123,7 @@ void copyPasteCut(const QByteArray &panda)
     WorkSpace source;
     try {
         version = Serialization::readPandaHeader(stream);
-        source.load(stream, version, /*contextDir=*/QString());
+        source.load(stream, version, g_dir->path());
     } catch (...) {
         return;
     }
@@ -176,6 +184,9 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv)
     g_argc = *argc;
     g_argv = *argv;
     g_app  = new QApplication(g_argc, g_argv);
+
+    g_dir = std::make_unique<QTemporaryDir>();
+    FuzzCircuitDir::fill(g_dir->path(), "fuzz_clipboard");
 
     return 0;
 }

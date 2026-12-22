@@ -15,12 +15,15 @@
  *      port setup / boundary-element classification path and the embedded
  *      sub-circuit lookup even when raw mutation hasn't yet discovered them.
  *
- * An IC that loads has its hover preview rendered, as the popup asks for it.
+ * A blob loads beside the repository's circuits, so the IC files it names
+ * resolve.  An IC that loads has its hover preview rendered, as the popup asks
+ * for it.
  */
 
 #include <cstddef>
 #include <cstdint>
 #include <fuzzer/FuzzedDataProvider.h>
+#include <memory>
 
 #include <QApplication>
 #include <QByteArray>
@@ -33,6 +36,7 @@
 #include <QPointF>
 #include <QScopeGuard>
 #include <QString>
+#include <QTemporaryDir>
 #include <QVariant>
 
 #include "App/Core/Application.h"
@@ -41,6 +45,7 @@
 #include "App/Element/GraphicElement.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
+#include "Tests/Fuzz/FuzzCircuitDir.h"
 #include "Tests/Fuzz/FuzzSeed.h"
 #include "Tests/Fuzz/PandaMutator.h"
 
@@ -49,6 +54,10 @@ namespace {
 QApplication *g_app  = nullptr;
 int  g_argc = 0;
 char **g_argv = nullptr;
+
+// The context directory: the repository's circuits (Tests/Fuzz/FuzzCircuitDir.h), so the IC files a blob names load
+// Held until exit, which removes it
+std::unique_ptr<QTemporaryDir> g_dir;
 
 // Boundary elements: IC::processLoadedItems makes one pin of each port of an Input or Output group element, and
 // names the pins of an element with more than one port after its ports (InputRotary's, the displays').
@@ -153,6 +162,9 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv)
     g_argv = *argv;
     g_app  = new QApplication(g_argc, g_argv);
 
+    g_dir = std::make_unique<QTemporaryDir>();
+    FuzzCircuitDir::fill(g_dir->path(), "fuzz_ic_blob");
+
     return 0;
 }
 
@@ -186,7 +198,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     // so all items created by processLoadedItems are owned and freed here.
     auto *ic = static_cast<IC *>(ElementFactory::buildElement(ElementType::IC));
     try {
-        ic->loadFromBlob(bytes, /*contextDir=*/QString());
+        ic->loadFromBlob(bytes, g_dir->path());
     } catch (...) {}
     // Its hover preview, rendered as the popup asks for it, from the blob read again; none when the load failed
     (void)ic->preview();

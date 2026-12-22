@@ -7,7 +7,9 @@
  * The harnesses that load a file check only that the load is safe.  This one
  * checks that what it loaded is saved whole:
  *
- *   1. Loads a panda stream (same as fuzz_deserialize).
+ *   1. Loads a panda stream (same as fuzz_deserialize), beside the repository's
+ *      circuits so the IC files it names resolve; every load below takes the
+ *      same directory.
  *   2. Saves it through WorkSpace::save(), as File > Save writes it — every
  *      element and connection save(), the blob registry, the pin metadata and
  *      the file-backed IC list.  One circuit in eight gets an element of every
@@ -23,6 +25,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 
 #include <QApplication>
 #include <QBitArray>
@@ -34,6 +37,7 @@
 #include <QList>
 #include <QPointF>
 #include <QScopeGuard>
+#include <QTemporaryDir>
 #include <QVector>
 #include <QVersionNumber>
 
@@ -49,6 +53,7 @@
 #include "App/Scene/Workspace.h"
 #include "App/Simulation/Simulation.h"
 #include "Tests/Fuzz/CircuitSize.h"
+#include "Tests/Fuzz/FuzzCircuitDir.h"
 #include "Tests/Fuzz/PandaMutator.h"
 
 namespace {
@@ -56,6 +61,10 @@ namespace {
 QApplication *g_app  = nullptr;
 int  g_argc = 0;
 char **g_argv = nullptr;
+
+// The context directory: the repository's circuits (Tests/Fuzz/FuzzCircuitDir.h), so the IC files an input names load
+// Held until exit, which removes it
+std::unique_ptr<QTemporaryDir> g_dir;
 
 // The circuit is loaded three times and saved three times; one loading more elements than this, nested ICs' included,
 // is only loaded, so a round's time goes to mutations
@@ -143,6 +152,9 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv)
     g_argv = *argv;
     g_app  = new QApplication(g_argc, g_argv);
 
+    g_dir = std::make_unique<QTemporaryDir>();
+    FuzzCircuitDir::fill(g_dir->path(), "fuzz_round_trip");
+
     return 0;
 }
 
@@ -172,7 +184,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
     WorkSpace ws1;
     try {
-        ws1.load(stream, version, /*contextDir=*/QString());
+        ws1.load(stream, version, g_dir->path());
     } catch (...) {
         return 0;
     }
@@ -220,7 +232,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
     WorkSpace ws2;
     try {
-        ws2.load(stream2, version2, /*contextDir=*/QString());
+        ws2.load(stream2, version2, g_dir->path());
     } catch (...) {
         __builtin_trap(); // the application's first save does not load
     }
@@ -265,7 +277,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     WorkSpace ws3;
     try {
         const QVersionNumber version3 = Serialization::readPandaHeader(stream3);
-        ws3.load(stream3, version3, /*contextDir=*/QString());
+        ws3.load(stream3, version3, g_dir->path());
     } catch (...) {
         __builtin_trap(); // the application's own save does not load
     }

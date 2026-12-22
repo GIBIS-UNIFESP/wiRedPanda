@@ -70,11 +70,18 @@ to libFuzzer's own mutation, `panda.dict`'s entries included, and one the
 file's raw bytes, so the decompression guards still see corrupt streams.
 
 A `.panda` file names its file-backed ICs' files, which resolve against its
-own directory, so an input written alone loads none of them. `fuzz_ic_file`
-and `fuzz_copy_panda` write theirs beside every `.panda` file of the
-repository's examples and test circuits, copied at start-up by
-`FuzzCircuitDir::fill()` (`FuzzCircuitDir.h`), and `fuzz_undo` resolves its
-input's names in such a directory.
+own directory, so an input loaded alone loads none of them. Every harness that
+loads a whole `.panda` input (`clipboard`, `codegen`, `copy_panda`,
+`deserialize`, `ic_blob`, `ic_file`, `ic_registry`, `round_trip`, `undo`) loads
+it beside every `.panda` file of the repository's examples and test circuits,
+copied at start-up by `FuzzCircuitDir::fill()` (`FuzzCircuitDir.h`).
+
+Some of those are processors whose few kilobytes name thousands of elements
+through nested ICs, and a load costs about 1.2 ms per element under ASan. A
+harness that loads its input several times in a unit (`clipboard`, `ic_file`,
+`ic_registry`, `round_trip`, `undo`) goes on only with a circuit whose
+`CircuitSize::loadedElementCount()` (`CircuitSize.h`) is within its bound, so
+that a round's time goes to mutations, not to reading its corpus.
 
 Five harnesses (`codegen`, `copy_panda`, `ic_registry`, `structured`, `undo`)
 also build files of their own at start-up, written by `FuzzSeed::pandaFile()`
