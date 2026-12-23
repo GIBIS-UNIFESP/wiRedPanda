@@ -43,7 +43,7 @@ public:
         Saved,          ///< The circuit was written (or handed to the parent, for an inline IC).
         ReadOnlyTarget, ///< The target is read-only/unwritable; another path may work.
         Refused,        ///< Nothing was written, and no other path would help: the file comes
-                        ///< from a newer version, or the inline IC's parent was closed.
+                        ///< from a newer version.
     };
 
     // --- Lifecycle ---
@@ -82,7 +82,9 @@ public:
      * instead). Shows no dialogs and never recurses; a read-only/unwritable target is
      * reported via the return value rather than retried in place, regardless of
      * Application::interactiveMode -- callers decide how to react to that themselves.
-     * Throws PANDACEPTION only on a genuine, non-read-only I/O error.
+     * Throws PANDACEPTION on a genuine, non-read-only I/O error, and, for an inline-IC tab, when a
+     * file-based IC in it does not read to be embedded, or its parent does not take the blob
+     * (saveChildICBlob()); the tab then stays unsaved.
      */
     SaveOutcome save(const QString &fileName);
     /// Saves the current circuit to \a stream.
@@ -106,6 +108,10 @@ public:
 
     /// Returns the element ID of the IC in the parent scene being edited.
     int parentICElementId() const { return m_parentICElementId; }
+
+    /// Puts \a blob, saved by a child inline tab, in the embedded IC \a icElementId and in every IC sharing its blob, as
+    /// one undo step. Throws, everything as it was, when there is no such IC or one does not load the blob.
+    void saveChildICBlob(int icElementId, const QByteArray &blob);
 
     /// Returns the blob name being edited (for tab title).
     const QString &inlineBlobName() const { return m_inlineBlobName; }
@@ -168,12 +174,8 @@ signals:
      */
     void fileChanged(const QFileInfo &fileInfo);
 
-    /// Emitted when an inline IC tab saves its blob (propagated to parent).
+    /// Emitted once an inline IC tab's blob is saved: its parent has taken it.
     void icBlobSaved(int icElementId, const QByteArray &blob);
-
-public slots:
-    /// Receives a saved blob from a child inline tab.
-    void onChildICBlobSaved(int icElementId, const QByteArray &blob);
 
 private:
     // --- Internal methods ---

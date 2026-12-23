@@ -268,11 +268,10 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
 
     if (m_isInlineIC) {
         if (!m_parentWorkspace) {
-            qCWarning(zero) << "Inline IC tab: parent workspace was closed. Save is a no-op.";
-            return SaveOutcome::Refused;
+            throw PANDACEPTION("Cannot save: the parent circuit of this sub-circuit was closed.");
         }
 
-        // Inline-IC tabs serialize to a blob and emit a signal instead of writing to disk.
+        // Inline-IC tabs serialize to a blob and hand it to the parent tab instead of writing to disk.
         const QString contextDir = m_scene.contextDir();
 
         // Embed any file-backed ICs so the blob is self-contained: each file once, under
@@ -327,6 +326,8 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
         Serialization::writePandaHeader(stream);
         Serialization::writePayload(stream, payload);
 
+        // Called, not signalled: a blob the parent cannot take throws to save()'s caller, before the tab is marked saved
+        m_parentWorkspace->saveChildICBlob(m_parentICElementId, blob);
         m_scene.undoStack()->setClean();
         emit icBlobSaved(m_parentICElementId, blob);
         return SaveOutcome::Saved;
@@ -833,16 +834,17 @@ void WorkSpace::loadFromBlob(const QByteArray &blob, WorkSpace *parent, int icEl
     }
 }
 
-void WorkSpace::onChildICBlobSaved(int icElementId, const QByteArray &blob)
+void WorkSpace::saveChildICBlob(int icElementId, const QByteArray &blob)
 {
     auto *item = m_scene.itemById(icElementId);
     if (!item) {
-        return; // Orphaned child tab — IC was deleted or undone
+        // The IC was deleted, or its addition undone, while its tab stayed open
+        throw PANDACEPTION("Cannot save: the sub-circuit's IC is no longer in its parent circuit.");
     }
 
     auto *elm = dynamic_cast<GraphicElement *>(item);
     if (!elm || !elm->isEmbedded()) {
-        return;
+        throw PANDACEPTION("Cannot save: the sub-circuit's IC is no longer embedded in its parent circuit.");
     }
 
     const QString targetBlobName = elm->blobName();

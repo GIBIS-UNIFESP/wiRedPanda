@@ -2320,6 +2320,58 @@ void TestMainWindowGui::testEmbeddedICSaveReloadRoundTrip()
 // Inline IC tab operations
 // ===========================================================================
 
+void TestMainWindowGui::testSavingASubCircuitItsParentCannotTakeLeavesItUnsaved()
+{
+    using TestMainWindowGuiHelpers::openIsReported;
+    std::unique_ptr<MainWindow> window(createMW());
+    auto *tabs = findTabs(window.get());
+    auto *rootScene = window->currentTab()->scene();
+    rootScene->setContextDir(m_fixtureDir);
+    auto *parentIC = placeEmbeddedIC(rootScene, m_fixtureDir, "parent_ic");
+    const QByteArray parentBlob = rootScene->icRegistry()->blob("parent_ic");
+    const int rootIndex = rootScene->undoStack()->index();
+
+    // Each circuit holds an IC of the one before, until an IC may nest no deeper. A tab that holds an IC of the last but
+    // one loads it, and is itself one level too deep for its parent
+    QList<QByteArray> chain{ICTestHelpers::readFile(m_fixtureDir + "/test_circuit.panda")};
+    for (;;) {
+        WorkSpace level;
+        level.scene()->setContextDir(m_fixtureDir);
+        auto ic = std::make_unique<IC>();
+        try {
+            ICTestHelpers::embedIC(ic.get(), chain.constLast(), QString("L%1").arg(chain.size()), m_fixtureDir,
+                                   level.scene()->icRegistry());
+        } catch (const std::exception &) {
+            break;
+        }
+        level.scene()->addItem(ic.release());
+        QByteArray blob;
+        QDataStream stream(&blob, QIODevice::WriteOnly);
+        Serialization::writePandaHeader(stream);
+        level.save(stream);
+        chain.append(blob);
+    }
+    QVERIFY(chain.size() >= 3);
+
+    window->openICInTab("parent_ic", parentIC->id(), parentBlob);
+    auto *tabScene = window->currentTab()->scene();
+    auto *deepest = new IC();
+    ICTestHelpers::embedIC(deepest, chain.at(chain.size() - 2), "deepest", m_fixtureDir, tabScene->icRegistry());
+    tabScene->receiveCommand(new AddItemsCommand({deepest}, tabScene));
+
+    QVERIFY(openIsReported(*window, *tabs, "Save", [&] { window->m_ui->actionSave->trigger(); }));
+    QVERIFY(!tabScene->undoStack()->isClean());
+    QCOMPARE(rootScene->undoStack()->index(), rootIndex);
+    QCOMPARE(rootScene->icRegistry()->blob("parent_ic"), parentBlob);
+
+    // The IC gone from the parent, the save has nowhere to go
+    tabScene->undo();
+    tabScene->receiveCommand(new AddItemsCommand({new And()}, tabScene));
+    rootScene->receiveCommand(new DeleteItemsCommand({parentIC}, rootScene));
+    QVERIFY(openIsReported(*window, *tabs, "Save with no IC to go to", [&] { window->m_ui->actionSave->trigger(); }));
+    QVERIFY(!tabScene->undoStack()->isClean());
+}
+
 void TestMainWindowGui::testOpeningASubCircuitThatDoesNotReadReportsIt()
 {
     using TestMainWindowGuiHelpers::openIsReported;
@@ -2401,7 +2453,7 @@ void TestMainWindowGui::testInlineICDropSaveCloseReopen()
     // Inline tab title must stay "[parent_ic]", not change to the parent filename.
     QCOMPARE(tabs->tabText(tabs->indexOf(inlineTab)), QString("[parent_ic]"));
 
-    // The parent tab should be marked dirty (asterisk) because onChildICBlobSaved
+    // The parent tab should be marked dirty (asterisk) because saveChildICBlob
     // pushed an UpdateBlobCommand to the root scene's undo stack.
     const QString rootTitle = tabs->tabText(rootTabIndex);
     QVERIFY2(rootTitle.endsWith("*"), qPrintable("Root tab should be dirty: " + rootTitle));
@@ -2483,7 +2535,7 @@ void TestMainWindowGui::testInlineICSaveNoFileDialog()
 
 void TestMainWindowGui::testInlineICSaveMarksRootDirty()
 {
-    // When an inline IC tab saves, onChildICBlobSaved pushes an
+    // When an inline IC tab saves, saveChildICBlob pushes an
     // UpdateBlobCommand to the root scene's undo stack, which should
     // mark the root tab as dirty (not clean).
 

@@ -37,6 +37,7 @@ private slots:
     // A file or a sub-circuit that does not load is reported where the user opened it, and the tab they were on stays
     void testOpeningAFileThatDoesNotReadReportsIt();
     void testOpeningASubCircuitThatDoesNotReadReportsIt();
+    void testSavingASubCircuitItsParentCannotTakeLeavesItUnsaved();
     void testPastingOrAddingWhatDoesNotReadReportsIt();
 
     // --- Simulation controls ---
