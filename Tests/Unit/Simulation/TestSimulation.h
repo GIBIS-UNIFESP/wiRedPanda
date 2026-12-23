@@ -28,6 +28,10 @@ private slots:
     void testCollectSequentialElementsSkipsNullElements();
     void testUpdateFlushesPendingVisualsOnLaterIdleTick();
 
+    /// Regression: a flip-flop clocked by another flip-flop must react to the same clock
+    /// pulse, not to the next one -- the idle-tick skip used to stop the ripple halfway.
+    void testRippleCounterSettlesWithinOneClockLevel();
+
     /// A SimulationBlocker pause/resume cycle (every UpdateCommand redo/undo, including a
     /// plain InputSwitch click) must not force clocks HIGH or restart their phase.
     void testBlockerCyclePreservesClockLevel();

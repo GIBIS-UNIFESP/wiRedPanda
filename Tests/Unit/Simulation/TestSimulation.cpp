@@ -12,6 +12,7 @@
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
+#include "App/Element/GraphicElements/JKFlipFlop.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -302,6 +303,57 @@ void TestSimulationUnit::testUpdateFlushesPendingVisualsOnLaterIdleTick()
     sim.update(); // tick 5/5: interval elapses, flush happens
     QVERIFY2(!sim.m_visualsDirty,
               "A pending visual flush must happen on an idle tick once the throttle interval elapses");
+}
+
+void TestSimulationUnit::testRippleCounterSettlesWithinOneClockLevel()
+{
+    // Flip-flops wired straight to each other, with no gate or IC after them: those make the
+    // settle pass report a change, which hid the problem.
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    CircuitBuilder builder(scene);
+
+    auto *clock = new InputSwitch();
+    builder.add(clock);
+    QVector<JKFlipFlop *> stages;
+    for (int i = 0; i < 3; ++i) {
+        auto *stage = new JKFlipFlop(); // unconnected J and K are 1: toggles
+        builder.add(stage);
+        if (i == 0) {
+            builder.connect(clock, 0, stage, 1);
+        } else {
+            builder.connect(stages.last(), 0, stage, 1);
+        }
+        stages.append(stage);
+    }
+
+    // The inverted outputs count up
+    const auto count = [&stages] {
+        int value = 0;
+        for (int i = 0; i < stages.size(); ++i) {
+            value |= (stages.at(i)->outputValue(1) == Status::Active ? 1 : 0) << i;
+        }
+        return value;
+    };
+
+    Simulation sim(scene);
+    const auto settle = [&sim] {
+        for (int i = 0; i < 10; ++i) {
+            sim.update();
+        }
+    };
+    clock->setOn(false);
+    settle();
+    const int start = count();
+
+    for (int pulse = 1; pulse <= 16; ++pulse) {
+        clock->setOn(true);
+        settle();
+        QCOMPARE(count(), (start + pulse) % 8);
+        clock->setOn(false);
+        settle();
+        QCOMPARE(count(), (start + pulse) % 8);
+    }
 }
 
 void TestSimulationUnit::testBlockerCyclePreservesClockLevel()

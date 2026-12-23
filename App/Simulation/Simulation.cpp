@@ -217,8 +217,10 @@ void Simulation::update()
     }
 
     // This sweep's result is a fixed point unless a settle pass ran out of budget while
-    // still changing (an oscillating feedback circuit, which must keep sweeping).
-    m_atFixedPoint = sweepConverged;
+    // still changing (an oscillating feedback circuit, which must keep sweeping), or a
+    // sequential element changed: its new output can be another one's clock (a ripple
+    // counter), and that one only sees it on the next sweep.
+    m_atFixedPoint = sweepConverged && !anySequentialChanged;
     m_visualsDirty = true;
 
     // Visual updates only need to run at display-refresh rate, not at simulation
