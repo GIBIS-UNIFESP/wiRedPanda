@@ -35,7 +35,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zlib1g-dev \
     # System dependencies for Qt
     libfontconfig1 libgl1-mesa-dev libglu1-mesa-dev libpulse0 \
-    libxcb-cursor0 libxcb-xinerama0 libxkbcommon0 \
+    libxcb-cursor0 libxkbcommon0 \
     # Development tools
     git gdb nano \
     # Shell and utilities
