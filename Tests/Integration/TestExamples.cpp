@@ -424,7 +424,8 @@ void TestExamples::testDisplay4BitsCounter()
 void TestExamples::testIC()
 {
     Example example("ic");
-    // From left to right: the four clocks' number, their "or, and, xor" as a number, and a counter
+    // From left to right: the number of the four clocks, the number of the first three, which the
+    // LEDs show too, and a counter
     const auto clocks = example.all(ElementType::Clock);
     QCOMPARE(clocks.size(), 6);
     QList<GraphicElement *> column;
@@ -442,7 +443,8 @@ void TestExamples::testIC()
     for (int i = 0; i < 16; ++i) {
         example.set(column, i);
         QCOMPARE(example.digit(0), i);
-        QVERIFY(example.digit(1) >= 0);
+        QCOMPARE(example.digit(1), i / 2);
+        QCOMPARE(Example::values(example.across(ElementType::Led).first(3)), bits(i / 2, 3));
     }
 
     const int start = example.digit(2);
