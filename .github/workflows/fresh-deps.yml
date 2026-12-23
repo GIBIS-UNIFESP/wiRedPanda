@@ -3,12 +3,14 @@
 
 name: Fresh distro build
 
-# Builds wiRedPanda from a *clean* distro image using only the packages the docs
-# tell users to apt-install. Its job is to catch package drift -- a Qt
-# dependency getting renamed or dropped from the apt repos (as libqt6svg6-dev
-# was) -- and to keep cmake_minimum_required honest. The main build.yml installs
-# a pinned Qt via aqtinstall on pre-provisioned runners, so it can detect
-# neither of those.
+# Builds wiRedPanda from a *clean* image using only what the docs tell users to
+# install, read from BUILD.md itself: its aqtinstall recipes, on Ubuntu 24.04 and
+# macOS, and the apt line of its distribution packages, on images whose Qt is new
+# enough, which is also what packagers build with. Its job is to catch package
+# drift -- a Qt dependency getting renamed or dropped from the apt repos (as
+# libqt6svg6-dev was) -- and to keep cmake_minimum_required honest. The main
+# build.yml installs a pinned Qt via aqtinstall on pre-provisioned runners, so it
+# can detect neither of those.
 on:
   schedule:
     # Mondays 07:00 UTC, staggered an hour after the CodeQL weekly run.
@@ -34,7 +36,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Build on stock distro images with exactly the documented apt packages.
+  # Build on stock distro images, whose Qt is new enough, with exactly the apt
+  # packages BUILD.md documents.
   distro:
     name: fresh ${{ matrix.image }}
     permissions:
@@ -46,33 +49,41 @@ jobs:
       fail-fast: false
       matrix:
         image:
-          - ubuntu:24.04
           - debian:trixie
+          - ubuntu:26.04
 
     steps:
-      - name: Install toolchain + checkout plumbing
+      - name: Install checkout plumbing
         run: |
           set -eu
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
-          apt-get install -y cmake ninja-build git ca-certificates
-
-      - name: Install the documented Qt dependencies (drift tripwire)
-        # The exact `apt install` line from BUILD.md's Debian/Ubuntu section. If
-        # any of these package names is renamed or removed, this step fails loud.
-        run: |
-          set -eu
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get install -y build-essential zlib1g-dev qt6-base-dev qt6-multimedia-dev qt6-svg-dev
+          apt-get install -y git ca-certificates
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Install the documented Qt dependencies (drift tripwire)
+        # BUILD.md's `apt install` line for Debian 13 and Ubuntu 26.04, CMake and
+        # Ninja included. If any of these packages is renamed or removed, this step
+        # fails loud. Each translation holds the same line.
+        run: |
+          set -eu
+          export DEBIAN_FRONTEND=noninteractive
+          line=$(awk '/^# Debian 13, Ubuntu 26\.04$/ { getline; print; exit }' BUILD.md)
+          case "$line" in
+            "sudo apt install "*) ;;
+            *) echo "BUILD.md's Debian 13 and Ubuntu 26.04 line is not an apt install: $line"; exit 1 ;;
+          esac
+          for doc in BUILD_es.md BUILD_pt_BR.md; do
+            grep -Fxq "$line" "$doc" || { echo "$doc does not hold BUILD.md's line: $line"; exit 1; }
+          done
+          apt-get install -y ${line#sudo apt install }
+
       - name: Configure & build (documented preset flow)
-        # On ubuntu:24.04 this proves the project builds on stock apt CMake (3.28)
-        # after the duplicate-link fix; debian:trixie exercises a newer CMake (3.31).
+        # With each image's own CMake: 3.31 on debian:trixie, 4.2 on ubuntu:26.04.
         run: |
           set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -85,34 +96,155 @@ jobs:
           export QT_QPA_PLATFORM=offscreen
           ./build-release/wiredpanda --version
 
-  # Build at the project's declared cmake_minimum_required to keep it honest.
-  minimum-cmake:
-    name: minimum CMake (3.27)
+  # Build with Qt from BUILD.md's aqtinstall recipes: Debian and Ubuntu's on
+  # ubuntu:24.04, whose apt Qt (6.4) is too old, and macOS's on a stock runner.
+  aqt:
+    name: fresh ${{ matrix.name }} (aqtinstall)
     permissions:
       contents: read
-    runs-on: ubuntu-26.04
-    container: ubuntu:24.04
-    timeout-minutes: 30
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.image }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu:24.04
+            os: ubuntu-26.04
+            image: ubuntu:24.04
+            item: 1
+            aqt: linux
+            binary: build-release/wiredpanda
+          - name: macos-15
+            os: macos-15
+            image: ''
+            item: 2
+            aqt: mac
+            binary: build-release/wiredpanda.app/Contents/MacOS/wiredpanda
 
     steps:
-      - name: Install Qt + pin CMake to the declared minimum
-        # Keep this version in sync with cmake_minimum_required in CMakeLists.txt.
-        # If the project stops configuring/building here, the declared floor is a
-        # lie -- raise it to the lowest version this job passes at.
+      - name: Install checkout plumbing
+        # And sudo, since the recipe is written for a user account, and Ninja, which
+        # BUILD.md asks for apart. The macOS runner has them, and Xcode's tools.
+        if: matrix.image != ''
         run: |
           set -eu
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
-          apt-get install -y build-essential zlib1g-dev ninja-build git ca-certificates python3-pip \
-            qt6-base-dev qt6-multimedia-dev qt6-svg-dev
-          python3 -m pip install --break-system-packages 'cmake==3.27.*'
-          cmake --version
-          cmake --version | head -1 | grep -q ' 3\.27\.' || { echo "ERROR: expected pinned CMake 3.27.x"; exit 1; }
+          apt-get install -y ninja-build git ca-certificates sudo
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           fetch-depth: 0
+
+      - name: Take the recipe from BUILD.md
+        # The bash block of the list item numbered matrix.item under "Dependencies",
+        # the page's first ### heading, as written. Each translation holds the same lines.
+        env:
+          ITEM: ${{ matrix.item }}
+          AQT: ${{ matrix.aqt }}
+        run: |
+          set -eu
+          recipe() {
+            awk -v item="$ITEM" '
+              /^### / && !seen { seen = 1; next }
+              seen && /^\* / { n++ }
+              seen && n == item && /^```bash/ { take = 1; next }
+              take && /^```/ { exit }
+              take' "$1"
+          }
+          recipe BUILD.md > "$RUNNER_TEMP/recipe.sh"
+          cat "$RUNNER_TEMP/recipe.sh"
+          grep -q "aqt install-qt $AQT " "$RUNNER_TEMP/recipe.sh"
+          for doc in BUILD_es.md BUILD_pt_BR.md; do
+            recipe "$doc" | diff "$RUNNER_TEMP/recipe.sh" - || { echo "$doc's recipe differs from BUILD.md's"; exit 1; }
+          done
+
+      - name: Install Qt with the recipe, then build (drift tripwire)
+        # In one step, because the recipe's PATH line is what makes the build find
+        # this Qt, and the CMake the recipe installs.
+        run: |
+          set -eu
+          export DEBIAN_FRONTEND=noninteractive
+          . "$RUNNER_TEMP/recipe.sh"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cmake --preset release
+          cmake --build --preset release
+
+      - name: Check the plugins' runtime libraries
+        # Qt loads its X11 and Wayland platform plugins and its multimedia backend at
+        # run time, so neither the build nor the offscreen smoke run proves that the
+        # recipe installs what they link; ldd does.
+        if: matrix.image != ''
+        run: |
+          set -eu
+          status=0
+          for plugin in ~/Qt/*/gcc_64/plugins/platforms/libqxcb.so \
+                        ~/Qt/*/gcc_64/plugins/platforms/libqwayland*.so \
+                        ~/Qt/*/gcc_64/plugins/multimedia/libffmpegmediaplugin.so; do
+            if [ ! -e "$plugin" ]; then
+              echo "$plugin does not exist"
+              status=1
+              continue
+            fi
+            missing=$(ldd "$plugin" | grep 'not found' || true)
+            if [ -n "$missing" ]; then
+              echo "$plugin:"
+              echo "$missing"
+              status=1
+            fi
+          done
+          exit "$status"
+
+      - name: Smoke-run the binary headless
+        env:
+          BINARY: ${{ matrix.binary }}
+        run: |
+          set -eu
+          export QT_QPA_PLATFORM=offscreen
+          "./$BINARY" --version
+
+  # Build at the project's declared cmake_minimum_required to keep it honest, on
+  # an image whose apt Qt is new enough.
+  minimum-cmake:
+    name: minimum CMake (3.27)
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    container: debian:trixie
+    timeout-minutes: 30
+
+    steps:
+      - name: Install checkout plumbing
+        run: |
+          set -eu
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y git ca-certificates python3-pip
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install the documented Qt dependencies + pin CMake to the declared minimum
+        # Keep this version in sync with cmake_minimum_required in CMakeLists.txt.
+        # If the project stops configuring/building here, the declared floor is a
+        # lie -- raise it to the lowest version this job passes at.
+        # BUILD.md's apt line, but for its cmake: pip installs the pinned one.
+        run: |
+          set -eu
+          export DEBIAN_FRONTEND=noninteractive
+          line=$(awk '/^# Debian 13, Ubuntu 26\.04$/ { getline; print; exit }' BUILD.md)
+          case "$line" in
+            "sudo apt install "*) ;;
+            *) echo "BUILD.md's Debian 13 and Ubuntu 26.04 line is not an apt install: $line"; exit 1 ;;
+          esac
+          apt-get install -y $(echo "${line#sudo apt install }" | tr ' ' '\n' | grep -v -x cmake)
+          python3 -m pip install --break-system-packages 'cmake==3.27.*'
+          cmake --version
+          cmake --version | head -1 | grep -q ' 3\.27\.' || { echo "ERROR: expected pinned CMake 3.27.x"; exit 1; }
 
       - name: Configure & build at the declared minimum CMake
         run: |

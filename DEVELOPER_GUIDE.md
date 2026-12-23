@@ -1394,7 +1394,7 @@ The project uses **GitHub Actions** for continuous integration:
 | `coverage.yml`    | Code coverage tracking; uploads to Codecov                                                                                                                   |
 | `sanitizers.yml`  | Runs the ASan/TSan/UBSan/MSan presets as their own dedicated CI job                                                                                          |
 | `lint.yml`        | Lints the Python trees (`MCP/Client/`, `Scripts/`, test fixture generators) with ruff/pylint/pyrefly/vulture, plus `actionlint` for the workflow YAML itself |
-| `fresh-deps.yml`  | Builds from a clean distro image using only the apt packages `BUILD.md` documents, to catch package drift and keep the CMake version floor honest            |
+| `fresh-deps.yml`  | Builds from clean images with the install recipes `BUILD.md` documents, read from it, and at the declared CMake minimum, to catch package drift        |
 | `aur-publish.yml` | Publishes the Arch Linux AUR package (`Packaging/AUR/`)                                                                                                      |
 | `translate.yml`   | Translation management                                                                                                                                       |
 | `wasm.yml`        | WebAssembly build                                                                                                                                            |
