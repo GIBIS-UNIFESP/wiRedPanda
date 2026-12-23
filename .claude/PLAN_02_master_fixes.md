@@ -949,9 +949,9 @@ rows where items overlap.
 
 Its "Scene is empty" error is unreachable: Qt's `itemsBoundingRect()` counts every item in the scene, the rubber band
 among them, which is in the scene from the start, empty at the origin, and stays there between selections, hidden, with
-its last rectangle. Fix:
-`Scene::circuitBoundingRect()`, the union of the elements' and the wires' bounds with their children, which the export
-reads. Test: a new, empty circuit, and the same after a rubber band dragged over it, each get the error and no file.
+its last rectangle. Fix: the export reads `Scene::circuitBoundingRect()`, the union of the elements' and the wires'
+bounds with their children, which `master` has since `22c5a40a1d`. Test: a new, empty circuit, and the same after a
+rubber band dragged over it, each get the error and no file.
 
 ### 7.4 What acts on a selection follows the hash seed
 
@@ -1012,18 +1012,18 @@ undo (P1.10).
 
 ### 7.7 The scene's bounds count the rubber band
 
-Found with §7.3: every other reader of the scene's bounds read `itemsBoundingRect()` too. The scene's cached bounds
-(the minimap's frame and zoom-to-fit), the scene rect `Workspace` sets after a load and a resize, and the image
-`CircuitExporter` renders all reached the origin, where the band sits, empty, from the start, and grew to take in a
-band dragged far from the circuit. Measured on `master`: a 199×193 image became 3329×3329, the scene rect -256,-256
-3584×3584, and zoom-to-fit went from 3.81 to 0.134. Fix: each reads §7.3's circuit bounds, and the cache is named
-after what it holds. An empty circuit has no bounds, and a null scene rect hands the rect back to Qt, which grows it
-over every item, the band among them: a load of an empty circuit (from a file or a blob) and a resize of a scene with
-no view keep the rect they have. Tests: a rubber band dragged far from a small circuit leaves the rendered image's
-size, the scene rect after a resize and zoom-to-fit's scale as they were, each failing on `master`; an empty circuit's
-loads and a viewless resize keep the scene rect, each failing with its null check removed; a port's hover label, which
-the scene also holds, stays out of the circuit's bounds. Golden: the view golden's fit row and its four last wheel rows,
-which no longer reach the origin.
+Found with §7.3: every other reader of the scene's bounds read `itemsBoundingRect()` too. (`master`'s `22c5a40a1d` has
+since fixed one of them, zoom-to-fit, itself.) The scene's cached bounds (the minimap's frame), the scene rect
+`Workspace` sets after a load and a resize, and the image `CircuitExporter` renders all reached the origin, where the
+band sits, empty, from the start, and grew to take in a band dragged far from the circuit. Measured on `master`: a
+199×193 image became 3329×3329, the scene rect -256,-256 3584×3584, and, before `22c5a40a1d`, zoom-to-fit went from 3.81
+to 0.134. Fix: each reads §7.3's circuit bounds, and the cache is named after what it holds. An empty circuit has no
+bounds, and a null scene rect hands the rect back to Qt, which grows it over every item, the band among them: a load of
+an empty circuit (from a file or a blob) and a resize of a scene with no view keep the rect they have. Tests: a rubber
+band dragged far from a small circuit leaves the rendered image's size and the scene rect after a resize as they were,
+each failing on `master`, and zoom-to-fit's scale; an empty circuit's loads and a viewless resize keep the scene rect,
+each failing with its null check removed; a port's hover label, which the scene also holds, stays out of the circuit's
+bounds. Golden: the view golden's last wheel rows, which no longer reach the origin.
 
 ### 7.8 Attaching or detaching a wire refreshes every wire on the port
 

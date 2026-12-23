@@ -11,15 +11,15 @@ Status: `todo`, `doing`, `done`, `blocked`, `dropped`.
 |---|---|---|---|
 | MG.0 | The old tips tagged; the local suite's baseline on `master` known, so a commit's failure is its own | done | `master`'s code (`83a5d1cec5`), relwithdebinfo, GCC 15, Qt 6.9.3: 216 of 216 pass, no warning. The `TestLanguageManager` failure of earlier logs is not `master`'s |
 | MG.1 | Every document of `.claude/` on `00-plans`, recreated from `master` | done | `EXCEPTION_INVENTORY.md` stays with the code from plan 2c on (the rules' §1) |
-| MG.2 | `01-characterization`, with P1.50b, P1.51 and P1.53 | done | 23 commits, tip `22e0886e8d`; suite 228 of 228. Differences below |
-| MG.2a | `02-master-fixes`, with P2.92a | done | 133 commits, then five more (P2.146, P2.148, P2.149), tip `c3387b69bd`; suite 228 of 228, MCP client 111 of 111. Pushed; CI's first run failed on test code, fixed (`LEDGER_02_master_fixes.md`'s log). Differences below |
+| MG.2 | `01-characterization`, with P1.50b, P1.51 and P1.53 | done | 23 commits, tip `a741a6db18`; suite 228 of 228. Differences below |
+| MG.2a | `02-master-fixes`, with P2.92a | done | 133 commits, then five more (P2.146, P2.148, P2.149), tip `b8c783deed`; suite 228 of 228, MCP client 111 of 111 (before the rebase of 2026-12-23). CI passed before that rebase (`LEDGER_02_master_fixes.md`'s log). Differences below |
 | MG.2b | `02a-qt-floor`, with QF.13 | todo | 4 commits change code |
 | MG.2c | `02b-qt-ceiling`, with QC.14; pushed once, QC.2g and QC.2h dispatched on that tip | todo | 3 commits change code |
 | MG.2d | `02c-exception-boundaries` | todo | 33 commits change code |
 | MG.3 | `03-element-model` and `04-element-presentation`, from `03-element-types` | todo | 68 commits change code (P3.31, P4.12) |
 | MG.4 | `05-ics-and-format`, then P5.20, P5.21, P5.22, P5.11 | todo | 13 commits change code, besides the new steps (P5.23) |
 | MG.5 | `06-semantics` | todo | 56 commits change code (P6.65) |
-| MG.6 | Each finished branch pushed and green in CI | todo | The new names as new branches; the reused names replace the remote's. To read on the first run of plan 2's code: on Windows, the replaced save target (`6fbdaf1c40`) and the zlib build; on wasm, the zlib build; on macOS, the growth the load-list test logs (`3b17221434`) |
+| MG.6 | Each finished branch pushed and green in CI | todo | The new names as new branches; the reused names replace the remote's. To read on the first run of plan 2's code: on Windows, the replaced save target (`5080592d58`) and the zlib build; on wasm, the zlib build; on macOS, the growth the load-list test logs (`3ae3ab9086`) |
 | MG.7 | The open findings of the `REVIEW_`, `RESTRUCTURE_` and `ANALYSIS_` files and of the cross-check pointed at the new branches and commits, then fixed or closed | todo | After MG.5 (the user, 2026-12-21) |
 
 ## Differences from the old branches
@@ -52,44 +52,44 @@ kinds and `check_stack.py` (P1.50b, P1.51, P1.53), and the wording corrected the
 **Fixes the old line does not have.** The old 02a to 05 were built on the old 02 without them, so a later plan's commit
 that touches the code keeps the fix:
 
-- `5eb85f2ca7`: a press inside the inline label editor closed it (`commitForPressAt()`).
-- `49ab225639`: a scene the element editor had left still opened its truth table.
-- `fbfd4a43e1`: the undo of a rotation past a full turn left another angle.
-- `e67541b01c`: a view following a point past int's range scrolled the wrong way (`GraphicsView::scrollByDrift()`).
-- `b235cfde5f`: an IC on a file was replaced by an embedded one of the same name on a reopen, an undo or a tab's save.
-- `61916c8156`: a migrated IC file lost its list of files and its waveform's name.
-- `cc38737568`: embedding a file told circuits apart by name, so a blob could hold the wrong circuit or lack one.
-- `e946071584`: renaming an embedded IC renamed its key inside other blobs but not the elements naming it, and the
+- `d94fc89545`: a press inside the inline label editor closed it (`commitForPressAt()`).
+- `75733e98b7`: a scene the element editor had left still opened its truth table.
+- `a67b47f47d`: the undo of a rotation past a full turn left another angle.
+- `e58193759d`: a view following a point past int's range scrolled the wrong way (`GraphicsView::scrollByDrift()`).
+- `754608c45a`: an IC on a file was replaced by an embedded one of the same name on a reopen, an undo or a tab's save.
+- `cf737678a9`: a migrated IC file lost its list of files and its waveform's name.
+- `d9c589fc50`: embedding a file told circuits apart by name, so a blob could hold the wrong circuit or lack one.
+- `ee7e764969`: renaming an embedded IC renamed its key inside other blobs but not the elements naming it, and the
   project no longer opened. `renameBlobReference()` is gone, with the test of it.
-- `f695f903fa`: embedding a file of format 4.6 put a header on it under which its wires did not read.
-- `caa4b87886`: the undo of a delete threw when an audio box's sound or an IC's file was gone. Plan 5's snapshots, which
+- `0fe56c9142`: embedding a file of format 4.6 put a header on it under which its wires did not read.
+- `f4b5ed5737`: the undo of a delete threw when an audio box's sound or an IC's file was gone. Plan 5's snapshots, which
   carry the files an IC read, take the place of its IC half (`keptFiles`).
-- `423017f487` (P2.135): Set Length and Auto Crop are undo steps, through `SetGridCommand`; `setLength()` no longer runs
+- `ac081111ca` (P2.135): Set Length and Auto Crop are undo steps, through `SetGridCommand`; `setLength()` no longer runs
   the simulation itself.
 
 **Commits that do more than the old one, or another thing:**
 
-- `3df0c3bcdf`: a rotary's bounds take in only what it paints, so a plain rotary's do not grow: 208 lines of
+- `048d859f58`: a rotary's bounds take in only what it paints, so a plain rotary's do not grow: 208 lines of
   `layouts.txt` and two of `mcp_responses.txt`, every one an InputRotary's, stay as on `master`.
-- `df9c00f806` (P2.92a): the bundled pin letters are marked `pin-label`, a name no drawing tool gives; the twelve Memory
+- `01e8ca12bd` (P2.92a): the bundled pin letters are marked `pin-label`, a name no drawing tool gives; the twelve Memory
   pictures and the check that a custom picture's group named `label` is turned once.
-- `fdb881bf29`: a rebuild while stopped always records the pause, so `start()` has no branch that resets the clocks.
-- `1e04cd95e6`: a rebuild keeps only the outputs that are Active or Inactive, so a loop left Unknown settles after the
+- `0f30eb3ec0`: a rebuild while stopped always records the pause, so `start()` has no branch that resets the clocks.
+- `4055ec1be9`: a rebuild keeps only the outputs that are Active or Inactive, so a loop left Unknown settles after the
   edit that removes its cause. Plan 6's power-on Unknown goes over it.
-- `8289242d87`: an unwired output given the default it already has keeps its simulated value.
-- `6e537d2e1c`: a change of language leaves no old placeholder in the audio and wireless combos.
-- `3c273e48ca` (6d6098c868): the release of a key that went down as a trigger before the label editor opened still
+- `cd3983ebe3`: an unwired output given the default it already has keeps its simulated value.
+- `eb65d26575`: a change of language leaves no old placeholder in the audio and wireless combos.
+- `ac75a38c52` (6d6098c868): the release of a key that went down as a trigger before the label editor opened still
   releases its button.
-- `a6739b99ee` (4117d82963): a trigger with a newline at its end is refused.
-- `a29d9c13d2` (b9c089ef4e and d41215d186): an IC's preview too, and an extent far along one axis keeps a pixel along
+- `e2b6cd3a1f` (4117d82963): a trigger with a newline at its end is refused.
+- `d2b234e3b4` (b9c089ef4e and d41215d186): an IC's preview too, and an extent far along one axis keeps a pixel along
   the other, without which the image export threw.
-- `79ea9fb2b5` (e72757a5bf): a preview also falls back for a sound that is gone and for a file gone from a nested IC.
+- `42586e4e7e` (e72757a5bf): a preview also falls back for a sound that is gone and for a file gone from a nested IC.
   Plan 5's `s_icRestoring` and this commit's `s_readingForPreview` do one job and become one flag.
-- `74ecae39b2` (827bdd514e): the cached bytes stay while a file is gone, so the same file back adds no undo step.
-- `d3864ae3ca` (92efc8cc49): the ICs already on a file reload in the step that extracts over it.
-- `1267209222` (ef1cb7f688): selecting a waveform's row after an MCP client deleted its input crashed.
-- `f3817e6fc7` (9353460c38): `fresh-deps.yml` installs `zlib1g-dev`, and a payload one byte short is a case.
-- `846aa9fb45` (df9a251e5b) replaces that commit's way: it marked the rolled-back ICs as holding the old bytes while
+- `67b95e1416` (827bdd514e): the cached bytes stay while a file is gone, so the same file back adds no undo step.
+- `9604dfb1a1` (92efc8cc49): the ICs already on a file reload in the step that extracts over it.
+- `69ebcb4182` (ef1cb7f688): selecting a waveform's row after an MCP client deleted its input crashed.
+- `a82db7f0df` (9353460c38): `fresh-deps.yml` installs `zlib1g-dev`, and a payload one byte short is a case.
+- `c1199949ce` (df9a251e5b) replaces that commit's way: it marked the rolled-back ICs as holding the old bytes while
   they held the new circuit, so they never reloaded. The registry now takes the blob after every IC has loaded it.
 
 **Done another way, with the same result:** the combinational fill's undo is one command holding the length and the
@@ -97,11 +97,11 @@ values before and after (`SetGridCommand`, for `SetLengthCommand`); `MorphComman
 pointers; a blob replaced by a registration is one optional member; the rotary's mark and arrow are named constants; a
 drag's hot spot is a function of its own (`dragHotSpot()`); `ElementHandler` checks its ranges through one helper.
 
-**Commits split, merged or moved:** old 64a2ab9f95 is three (`3d6b527c82`, `0cbb8fa88d`, `5630325fa3`); f978415470 and
-fc3d87a0d0 are one, as are 726e7d788e, 11255fa798 and 5f2670c6c5; d41215d186 is in `a29d9c13d2`. The wireless channel
+**Commits split, merged or moved:** old 64a2ab9f95 is three (`e6b00166b6`, `e08a731cb5`, `ebfc229bf8`); f978415470 and
+fc3d87a0d0 are one, as are 726e7d788e, 11255fa798 and 5f2670c6c5; d41215d186 is in `d2b234e3b4`. The wireless channel
 scoped to its IC comes before an Rx read over a wire, and the position order before old b6ffab0d3a, so no commit between
 exports a wrong channel. The clipboard and codegen seeding of the fuzz scripts is in the commits that add what it needs.
-`4e1b701150` gives the graphics view's tests the offscreen platform in CTest; the old line did so in f978415470, and the
+`b35a98cb0c` gives the graphics view's tests the offscreen platform in CTest; the old line did so in f978415470, and the
 recreated commit had left it out.
 
 **Tests:** 29 of the old names are gone. One went with `renameBlobReference()` and one now checks the opposite, that a
@@ -122,8 +122,8 @@ which report every failure they find. Figures of the old messages that were not 
   them; the document changes that sat on the plans' own branches are in the files as the redraft left them.
 - 2026-12-21: MG.0 done: `master`'s suite passes whole here. MG.2 begun.
 - 2026-12-21: MG.2 done, every commit built and tested before the next. Nothing pushed. MG.2a begun.
-- 2026-12-22: MG.2a done, every commit built and tested before the next (`bcb1efe432` and `124765de28`, which change
-  different files, share a run of the suite; `4e1b701150` changes a CTest property and ran its class). Nothing pushed.
+- 2026-12-22: MG.2a done, every commit built and tested before the next (`9fd601b09d` and `9588c80fa3`, which change
+  different files, share a run of the suite; `b35a98cb0c` changes a CTest property and ran its class). Nothing pushed.
   MG.2b waits for the user's word.
 - 2026-12-22: `00-plans`, `01-characterization` and `02-master-fixes` rebased on `master` at `4d994d1211`, 13 commits
   on; the old tips are tagged `archive/2026-12-22-before-rebase/<branch>`. Conflicts: `ccache-action` takes `master`'s
@@ -131,3 +131,13 @@ which report every failure they find. Figures of the old messages that were not 
   strings golden's commit takes `master`'s three new strings. No commit was built or tested again, by the user's word,
   so the results recorded here are those of the commits before the rebase. The hashes here and in the ledgers' rows are
   the new ones; the other documents keep the old.
+- 2026-12-23: the three branches rebased on `master` at `0a0222f77f`, eight commits on; the old tips are tagged
+  `archive/2026-12-23-before-rebase/<branch>`. Eight commits stopped or were changed by hand. In plan 1: the pinning
+  commit keeps `master`'s `concurrency` block and pins the new `site-upkeep.yml` too; `TestGraphicsView.cpp` keeps both
+  sides' helpers, and the view golden takes the fit row of `master`'s zoom-to-fit. In plan 2: the schema's one copy rule
+  beside `master`'s start page; `Scene::circuitBoundingRect()` is `master`'s, which skips a wire with no path yet, with
+  our comment; `zoomToFit()` and `showWholeCircuit()` are `master`'s, making room through `growSceneOver()` and bounding
+  the level before it is an int; `testZoomToFitCentresTheTarget` asks for the centre at the scene's edge too. The
+  messages of P2.33's, P2.48's, the cached bounds' and the resized view's commits say what `master` already does. Built
+  and run: the suite on both tips (228 of 228 each) and the view's classes on the resized view's commit; the other
+  commits were not built one by one. The hashes here and in the ledgers' rows are the new ones.
