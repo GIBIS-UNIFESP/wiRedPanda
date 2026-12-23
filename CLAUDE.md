@@ -148,6 +148,14 @@ or every language silently falls back to English. lupdate reads `PANDACEPTION()`
 context, or it never reaches the catalogs; `TestLanguageManager` checks every site. The `.ts` catalogs themselves are
 refreshed at release, not mid-branch.
 
+### Exception sites
+
+`.claude/EXCEPTION_INVENTORY.md` has a row, by file and line, for every throw, `catch` and `guardedSlot()` site in
+`App/` and `MCP/Server/`, and says what keeps each throw out of Qt's frames. CI's Exception inventory workflow fails on
+a site with no row and on a row with no site. An edit above a site moves it, so a change to those sources runs
+`python3 Scripts/check_exception_inventory.py` and brings the rows up to date in the same commit, a new site classified
+as the document describes.
+
 ### Tests
 
 - A new QTest class is registered in four places, each of which fails silently when missed: the source list in

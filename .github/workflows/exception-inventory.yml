@@ -1,0 +1,44 @@
+# Copyright 2015 - 2026, GIBIS-Unifesp and the wiRedPanda contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Exception inventory
+
+# Checks that .claude/EXCEPTION_INVENTORY.md has a row for each throw, catch and guardedSlot() site of the sources, and no
+# other. A workflow of its own: Build ignores the inventory and Scripts/, and Lint runs for Python alone.
+on:
+  push:
+    branches-ignore:
+      - master
+      - wasm
+    paths:
+      - .claude/EXCEPTION_INVENTORY.md
+      - .github/workflows/exception-inventory.yml
+      - App/**
+      - MCP/Server/**
+      - Scripts/check_exception_inventory.py
+
+  pull_request:
+    branches:
+      - master
+    types: [opened, synchronize, reopened]
+    paths:
+      - .claude/EXCEPTION_INVENTORY.md
+      - .github/workflows/exception-inventory.yml
+      - App/**
+      - MCP/Server/**
+      - Scripts/check_exception_inventory.py
+
+jobs:
+  check:
+    name: Exception inventory
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    # A pull request from a branch of this repository has had its push checked
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Check the inventory against the sources
+      run: python3 Scripts/check_exception_inventory.py
