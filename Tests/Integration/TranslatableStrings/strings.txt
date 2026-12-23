@@ -549,6 +549,8 @@ Scene	More than one Tx node holds each of the wireless channels "%1": each chann
 Scene	More than one Tx node holds the wireless channel "%1": each channel should have one.
 Scene	Paste
 Scene	Select all
+SceneDropHandler	Cannot place the element: what was sent to the circuit does not read.
+SceneDropHandler	Cannot place the sub-circuit "%1": it is not in this circuit.
 SceneUiBinder	Mute
 SceneUiBinder	Unmute
 SceneUiBinder	Zoom: %1%    Selected: %2 / %3

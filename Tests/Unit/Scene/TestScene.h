@@ -216,6 +216,7 @@ private slots:
     void testContextMenuOnSelectedItemEmitsWithoutClearingSelection();
     void testContextMenuOnEmptyCanvasWithNothingToPasteOrSelect();
     void testContextMenuOnEmptyCanvasWithPasteableClipboard();
+    void testContextMenuPasteThatDoesNotReadIsReported();
     void testDroppedPandaFileSkipsNonLocalUrls();
     void testDragEnterEventAcceptsSupportedFormat();
     void testDragEnterEventFallsBackForUnsupportedFormat();

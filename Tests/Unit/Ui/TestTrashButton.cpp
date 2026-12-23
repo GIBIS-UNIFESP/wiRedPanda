@@ -194,12 +194,7 @@ void TestTrashButton::testDropEventRejectsOversizedPayload()
 {
     // Crafted payload: valid panda header + offset + type, then an implausible
     // icFileName length prefix with no real data behind it.
-    //
-    // dropEvent() itself doesn't catch this — Serialization::readBoundedString() throws and
-    // relies on the caller to catch it. In production that's Application::notify()'s
-    // defense-in-depth backstop around real Qt event dispatch; calling dropEvent() directly
-    // (required — see TestableTrashButton above) bypasses that, so the throw is caught here
-    // instead.
+    // The drag is refused and its drop changes nothing, neither with a throw: Qt calls both handlers.
     QByteArray itemData;
     QDataStream stream(&itemData, QIODevice::WriteOnly);
     Serialization::writePandaHeader(stream);
@@ -216,13 +211,17 @@ void TestTrashButton::testDropEventRejectsOversizedPayload()
 
     QDropEvent dropEvent(QPointF(5, 5), Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
 
-    bool threw = false;
+    dropEvent.setAccepted(false);
+    QDragEnterEvent enterEvent = makeDragEnterEvent(QPoint(5, 5), Qt::CopyAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+    enterEvent.setAccepted(false);
     try {
+        button.dragEnterEvent(&enterEvent);
         button.dropEvent(&dropEvent);
-    } catch (const std::exception &) {
-        threw = true;
+    } catch (const std::exception &e) {
+        QFAIL(qPrintable(QStringLiteral("a payload that does not read threw: %1").arg(e.what())));
     }
-    QVERIFY2(threw, "Oversized icFileName length prefix must throw, not silently proceed");
+    QVERIFY(!enterEvent.isAccepted());
+    QVERIFY(!dropEvent.isAccepted());
 
     QCOMPARE(removeFileSpy.count(), 0);
     QCOMPARE(removeEmbeddedSpy.count(), 0);

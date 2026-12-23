@@ -27,22 +27,6 @@
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 
-namespace {
-
-/// Returns the palette's payload in \a mimeData. Both MIME types carry the same one; the newer has a namespaced key.
-DragDropPayload readNewElementPayload(const QMimeData *mimeData)
-{
-    QByteArray itemData = mimeData->hasFormat(MimeType::DragDrop)
-        ? mimeData->data(MimeType::DragDrop)
-        : mimeData->data(MimeType::DragDropLegacy);
-    QDataStream stream(&itemData, QIODevice::ReadOnly);
-    Serialization::readPandaHeader(stream);
-
-    return readDragDropPayload(stream);
-}
-
-} // namespace
-
 SceneDropHandler::SceneDropHandler(Scene *scene)
     : m_scene(scene)
 {
@@ -51,32 +35,36 @@ SceneDropHandler::SceneDropHandler(Scene *scene)
 bool SceneDropHandler::isSupportedDropFormat(const QMimeData *mimeData)
 {
     const auto &formats = mimeData->formats();
-    return formats.contains(MimeType::DragDropLegacy)
-           || formats.contains(MimeType::CloneDragLegacy)
-           || formats.contains(MimeType::DragDrop)
-           || formats.contains(MimeType::CloneDrag);
+    return formats.contains(MimeType::CloneDragLegacy)
+           || formats.contains(MimeType::CloneDrag)
+           || readDragDropPayload(mimeData).has_value();
+}
+
+std::unique_ptr<GraphicElement> SceneDropHandler::buildElement(const DragDropPayload &payload)
+{
+    std::unique_ptr<GraphicElement> element(ElementFactory::buildElement(payload.type));
+
+    if (!payload.isEmbedded || (payload.type != ElementType::IC)) {
+        element->loadFromDrop(payload.icFileName, m_scene->contextDir());
+    } else if (!m_scene->icRegistry()->initEmbeddedIC(static_cast<IC *>(element.get()), payload.blobName)) {
+        throw PANDACEPTION("Cannot place the sub-circuit \"%1\": it is not in this circuit.", payload.blobName);
+    }
+
+    return element;
 }
 
 void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
 {
-    const auto payload = readNewElementPayload(event->mimeData());
+    const auto payload = readDragDropPayload(event->mimeData());
+    if (!payload) {
+        return;
+    }
 
     // Subtract the drag offset so the element lands under the original grab point
-    QPointF pos = event->scenePos() - payload.offset;
-    qCDebug(zero) << payload.type << " at position: " << pos.x() << ", " << pos.y() << ", label: " << payload.icFileName;
+    QPointF pos = event->scenePos() - payload->offset;
+    qCDebug(zero) << payload->type << " at position: " << pos.x() << ", " << pos.y() << ", label: " << payload->icFileName;
 
-    std::unique_ptr<GraphicElement> element(ElementFactory::buildElement(payload.type));
-    qCDebug(zero) << "Valid element.";
-
-    if (payload.isEmbedded && payload.type == ElementType::IC) {
-        if (!m_scene->icRegistry()->initEmbeddedIC(static_cast<IC *>(element.get()), payload.blobName)) {
-            return;
-        }
-    } else {
-        // loadFromDrop can throw on malformed files; unique_ptr keeps the
-        // freshly-allocated element from leaking when it does.
-        element->loadFromDrop(payload.icFileName, m_scene->contextDir());
-    }
+    auto element = buildElement(*payload);
 
     qCDebug(zero) << "Adding the element to the scene.";
     auto *raw = element.release();
@@ -95,7 +83,8 @@ void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
 
 DragPreview::Picture SceneDropHandler::previewPicture(const QMimeData *mimeData)
 {
-    if (!mimeData->hasFormat(MimeType::DragDrop) && !mimeData->hasFormat(MimeType::DragDropLegacy)) {
+    const auto payload = readDragDropPayload(mimeData);
+    if (!payload || (payload->type != ElementType::IC)) {
         return {};
     }
 
@@ -104,18 +93,7 @@ DragPreview::Picture SceneDropHandler::previewPicture(const QMimeData *mimeData)
     Application::migrationEnabled = false;
 
     try {
-        const auto payload = readNewElementPayload(mimeData);
-        if (payload.type != ElementType::IC) {
-            return {};
-        }
-
-        std::unique_ptr<GraphicElement> element(ElementFactory::buildElement(payload.type));
-        if (!payload.isEmbedded) {
-            element->loadFromDrop(payload.icFileName, m_scene->contextDir());
-        } else if (!m_scene->icRegistry()->initEmbeddedIC(static_cast<IC *>(element.get()), payload.blobName)) {
-            return {};
-        }
-
+        auto element = buildElement(*payload);
         const QRectF bounds = element->sceneBoundingRect();
         QGraphicsScene preview;
         preview.addItem(element.release());
@@ -127,7 +105,7 @@ DragPreview::Picture SceneDropHandler::previewPicture(const QMimeData *mimeData)
         preview.render(&painter, QRectF(), bounds);
         painter.end();
 
-        return {pixmap, QPointF(payload.offset), bounds.topLeft()};
+        return {pixmap, QPointF(payload->offset), bounds.topLeft()};
     } catch (const Pandaception &) {
         return {};
     }
@@ -176,18 +154,11 @@ void SceneDropHandler::addFromMimeData(QMimeData *mimeData, std::optional<QPoint
     // Owned from the start, so a payload that does not read, or an element that does not load from it, does not leak it
     auto mimeGuard = qScopeGuard([mimeData]() { mimeData->deleteLater(); });
 
-    const auto payload = readNewElementPayload(mimeData);
-
-    std::unique_ptr<GraphicElement> element(ElementFactory::buildElement(payload.type));
-    qCDebug(zero) << "Valid element.";
-
-    if (payload.isEmbedded && payload.type == ElementType::IC) {
-        if (!m_scene->icRegistry()->initEmbeddedIC(static_cast<IC *>(element.get()), payload.blobName)) {
-            return;
-        }
-    } else {
-        element->loadFromDrop(payload.icFileName, m_scene->contextDir());
+    const auto payload = readDragDropPayload(mimeData);
+    if (!payload) {
+        throw PANDACEPTION("Cannot place the element: what was sent to the circuit does not read.");
     }
+    auto element = buildElement(*payload);
 
     qCDebug(zero) << "Adding the element to the scene.";
     auto *raw = element.release();

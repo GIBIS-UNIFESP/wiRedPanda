@@ -66,6 +66,16 @@ bool showCentredScene(WorkSpace &workspace)
     return workspace.view()->horizontalScrollBar()->maximum() == workspace.view()->horizontalScrollBar()->minimum();
 }
 
+/// Returns the payload the palette writes for an element of \a type; an embedded IC's names the blob \a blobName.
+QByteArray palettePayload(const ElementType type, const QString &icFile = {}, const QString &blobName = {})
+{
+    QByteArray data;
+    QDataStream stream(&data, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    stream << QPoint(0, 0) << type << icFile << !blobName.isEmpty() << blobName;
+    return data;
+}
+
 /// Returns the drag's picture in \a scene: its one pixmap item with no parent, which no element or wire is.
 QGraphicsPixmapItem *dragGhost(const Scene *scene)
 {
@@ -91,12 +101,13 @@ void dropFromPalette(Scene *scene, const QPointF scenePos)
 
 void TestSceneDropHandler::testIsSupportedDropFormatRecognizesAllFourMimeTypes()
 {
+    const QByteArray payload = TestSceneDropHandlerHelpers::palettePayload(ElementType::And);
     QMimeData dragDrop;
-    dragDrop.setData(MimeType::DragDrop, QByteArray());
+    dragDrop.setData(MimeType::DragDrop, payload);
     QVERIFY(SceneDropHandler::isSupportedDropFormat(&dragDrop));
 
     QMimeData dragDropLegacy;
-    dragDropLegacy.setData(MimeType::DragDropLegacy, QByteArray());
+    dragDropLegacy.setData(MimeType::DragDropLegacy, payload);
     QVERIFY(SceneDropHandler::isSupportedDropFormat(&dragDropLegacy));
 
     QMimeData cloneDrag;
@@ -113,6 +124,77 @@ void TestSceneDropHandler::testIsSupportedDropFormatRejectsUnrecognizedMimeType(
     QMimeData plainText;
     plainText.setData("text/plain", QByteArray("hello"));
     QVERIFY(!SceneDropHandler::isSupportedDropFormat(&plainText));
+}
+
+void TestSceneDropHandler::testAPayloadThatDoesNotReadIsRefusedWhileItIsDragged()
+{
+    // Another program's bytes, a payload cut short, or an element type this build cannot create
+    using TestSceneDropHandlerHelpers::palettePayload;
+    const QByteArray whole = palettePayload(ElementType::IC, "circuit.panda");
+    for (const QByteArray &payload : {QByteArray(), QByteArray("not a payload"), whole.first(whole.size() - 12),
+                                      palettePayload(static_cast<ElementType>(9999)), palettePayload(ElementType::Unknown)}) {
+        QMimeData mimeData;
+        mimeData.setData(MimeType::DragDrop, payload);
+        QVERIFY2(!SceneDropHandler::isSupportedDropFormat(&mimeData), payload.toHex().constData());
+        QVERIFY(!readDragDropPayload(&mimeData));
+    }
+
+    // Cut at each length; only one that ends with the file name, or with the embedded flag, is whole, as older versions
+    // wrote them
+    const qsizetype blobNameSize = 4;
+    for (qsizetype size = 0; size < whole.size(); ++size) {
+        QMimeData mimeData;
+        mimeData.setData(MimeType::DragDrop, whole.first(size));
+        const bool readable = (size == whole.size() - blobNameSize) || (size == whole.size() - blobNameSize - 1);
+        QVERIFY2(readDragDropPayload(&mimeData).has_value() == readable, qPrintable(QString::number(size)));
+    }
+}
+
+void TestSceneDropHandler::testADropThatDoesNotLoadIsReported_data()
+{
+    using TestSceneDropHandlerHelpers::palettePayload;
+    QTest::addColumn<QString>("format");
+    QTest::addColumn<QByteArray>("payload");
+
+    QTest::newRow("an IC whose file is gone") << QString(MimeType::DragDrop) << palettePayload(ElementType::IC, "gone.panda");
+    QTest::newRow("a sub-circuit the circuit does not hold")
+        << QString(MimeType::DragDrop) << palettePayload(ElementType::IC, {}, "not_here");
+
+    And gate;
+    QByteArray items;
+    QDataStream itemStream(&items, QIODevice::WriteOnly);
+    Serialization::serialize({&gate}, itemStream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    QByteArray clone;
+    QDataStream stream(&clone, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    stream << QPointF() << QPointF();
+    QTest::newRow("a clone cut short") << QString(MimeType::CloneDrag) << (clone + items.first(items.size() / 2));
+}
+
+void TestSceneDropHandler::testADropThatDoesNotLoadIsReported()
+{
+    QFETCH(QString, format);
+    QFETCH(QByteArray, payload);
+    TestUtils::ScopedInteractiveReports reporting;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    QTemporaryDir dir;
+    scene->setContextDir(dir.path());
+    QMimeData mimeData;
+    mimeData.setData(format, payload);
+    QGraphicsSceneDragDropEvent event(QEvent::GraphicsSceneDrop);
+    event.setMimeData(&mimeData);
+    event.setProposedAction(Qt::CopyAction);
+
+    // Called as Qt calls it, without the application's last-resort catch, which a throw does not reach on every platform
+    try {
+        static_cast<QObject *>(scene)->event(&event);
+    } catch (const std::exception &e) {
+        QFAIL(qPrintable(QStringLiteral("the drop threw: %1").arg(e.what())));
+    }
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
+    QCOMPARE(scene->elements().size(), 0);
+    QCOMPARE(scene->undoStack()->count(), 0);
 }
 
 void TestSceneDropHandler::testHandleCloneDragClonesSelectionAtOffsetPosition()
@@ -412,6 +494,7 @@ void TestSceneDropHandler::testDragWithNothingToShowHasNoGhost_data()
 {
     QTest::addColumn<QString>("format");
     QTest::addColumn<QByteArray>("payload");
+    QTest::addColumn<bool>("accepted");
 
     const auto payloadOf = [](const ElementLabel &label) {
         const std::unique_ptr<QMimeData> mimeData(label.mimeData());
@@ -420,21 +503,23 @@ void TestSceneDropHandler::testDragWithNothingToShowHasNoGhost_data()
     const QPixmap icon = ElementFactory::pixmap(ElementType::And);
     // Another process's drag sets no picture here
     QTest::newRow("another process's element")
-        << MimeType::DragDrop << payloadOf(ElementLabel(icon, ElementType::And, ""));
-    QTest::newRow("another process's copy") << MimeType::CloneDrag << QByteArray("a selection");
+        << MimeType::DragDrop << payloadOf(ElementLabel(icon, ElementType::And, "")) << true;
+    QTest::newRow("another process's copy") << MimeType::CloneDrag << QByteArray("a selection") << true;
     QTest::newRow("an IC file that is gone")
-        << MimeType::DragDrop << payloadOf(ElementLabel(icon, ElementType::IC, "gone.panda"));
+        << MimeType::DragDrop << payloadOf(ElementLabel(icon, ElementType::IC, "gone.panda")) << true;
     QTest::newRow("an embedded IC that is gone")
-        << MimeType::DragDrop << payloadOf(ElementLabel(icon, ElementType::IC, "gone", nullptr, true));
-    QTest::newRow("a payload that does not read") << MimeType::DragDrop << QByteArray("not a payload");
+        << MimeType::DragDrop << payloadOf(ElementLabel(icon, ElementType::IC, "gone", nullptr, true)) << true;
+    QTest::newRow("a payload that does not read") << MimeType::DragDrop << QByteArray("not a payload") << false;
 }
 
 void TestSceneDropHandler::testDragWithNothingToShowHasNoGhost()
 {
-    // The scene accepts the drag, as it did without a picture, and the drop reports what is wrong with it
+    // The scene accepts a drag that names an element, and the drop reports what is wrong with it; one that does not read
+    // it refuses
     using namespace TestSceneDropHandlerHelpers;
     QFETCH(const QString, format);
     QFETCH(const QByteArray, payload);
+    QFETCH(const bool, accepted);
     WorkSpace workspace;
     Scene *scene = workspace.scene();
     QMimeData mimeData;
@@ -449,7 +534,7 @@ void TestSceneDropHandler::testDragWithNothingToShowHasNoGhost()
         event.setProposedAction(Qt::CopyAction);
         event.setPossibleActions(Qt::CopyAction);
         QCoreApplication::sendEvent(scene, &event);
-        QCOMPARE(event.dropAction(), Qt::CopyAction);
+        QCOMPARE(event.dropAction() == Qt::CopyAction, accepted);
         QVERIFY(!dragGhost(scene));
     }
     QVERIFY(scene->elements().isEmpty());

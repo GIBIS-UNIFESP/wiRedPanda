@@ -14,6 +14,9 @@ private slots:
 
     void testIsSupportedDropFormatRecognizesAllFourMimeTypes();
     void testIsSupportedDropFormatRejectsUnrecognizedMimeType();
+    void testAPayloadThatDoesNotReadIsRefusedWhileItIsDragged();
+    void testADropThatDoesNotLoadIsReported_data();
+    void testADropThatDoesNotLoadIsReported();
     void testHandleCloneDragClonesSelectionAtOffsetPosition();
     void testHandleCloneDragAcceptsLegacyMimeFormat();
     void testHandleNewElementDropAddsElementAtScenePosition();

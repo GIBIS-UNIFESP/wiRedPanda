@@ -7,12 +7,15 @@
 
 #pragma once
 
+#include <optional>
+
 #include <QPoint>
 #include <QString>
 
 #include "App/Core/Enums.h"
 
 class QDataStream;
+class QMimeData;
 
 /**
  * \struct DragDropPayload
@@ -42,3 +45,11 @@ struct DragDropPayload {
  * are read only if present, preserving compatibility with payloads that predate them.
  */
 DragDropPayload readDragDropPayload(QDataStream &stream);
+
+/**
+ * \brief Returns the payload of a new element in \a mimeData, or nothing when it has none that reads.
+ * \details A drag can come from another program, or another version of this one: a payload that stops short, or names an
+ * element type this build cannot create, is no payload, so a drag handler can refuse it without a throw. Both MIME types
+ * carry the same bytes; the newer one has a namespaced key.
+ */
+std::optional<DragDropPayload> readDragDropPayload(const QMimeData *mimeData);

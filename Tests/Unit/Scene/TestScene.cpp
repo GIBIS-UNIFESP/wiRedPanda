@@ -3784,6 +3784,39 @@ void TestScene::testContextMenuOnEmptyCanvasWithPasteableClipboard()
     QVERIFY(dismisser.dismissCount() <= 1);
 }
 
+void TestScene::testContextMenuPasteThatDoesNotReadIsReported()
+{
+    TestUtils::ScopedInteractiveReports reporting;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *mimeData = new QMimeData;
+    mimeData->setData(MimeType::Clipboard, "not a circuit");
+    QApplication::clipboard()->setMimeData(mimeData);
+
+    QString thrown;
+    TestUtils::AutoDismisser dismisser([&thrown](QWidget *widget) {
+        auto *menu = qobject_cast<QMenu *>(widget);
+        if (!menu) {
+            return false;
+        }
+        try {
+            menu->actions().constFirst()->trigger();
+        } catch (const std::exception &e) {
+            thrown = e.what();
+        }
+        menu->close();
+        return true;
+    });
+    scene->contextMenu(QPoint(10, 10));
+
+    if (dismisser.dismissCount() == 0) {
+        QSKIP("The menu closed before it could be driven, as macOS's native one can (see the test above)");
+    }
+    QVERIFY2(thrown.isEmpty(), qPrintable("Paste threw: " + thrown));
+    QCOMPARE(scene->elements().size(), 0);
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
+}
+
 void TestScene::testDroppedPandaFileSkipsNonLocalUrls()
 {
     QMimeData mixed;
@@ -3797,7 +3830,7 @@ void TestScene::testDragEnterEventAcceptsSupportedFormat()
     Scene *scene = workspace.scene();
 
     QMimeData mimeData;
-    mimeData.setData(MimeType::DragDrop, QByteArray());
+    mimeData.setData(MimeType::CloneDrag, QByteArray());
 
     QGraphicsSceneDragDropEvent event(QEvent::GraphicsSceneDragEnter);
     event.setMimeData(&mimeData);
@@ -3840,7 +3873,7 @@ void TestScene::testDragMoveEventAcceptsSupportedFormat()
     Scene *scene = workspace.scene();
 
     QMimeData mimeData;
-    mimeData.setData(MimeType::DragDrop, QByteArray());
+    mimeData.setData(MimeType::CloneDrag, QByteArray());
 
     QGraphicsSceneDragDropEvent event(QEvent::GraphicsSceneDragMove);
     event.setMimeData(&mimeData);

@@ -7,15 +7,19 @@
 
 #pragma once
 
+#include <memory>
 #include <optional>
 
+#include <QCoreApplication>
 #include <QPointF>
 
 #include "App/Scene/DragPreview.h"
 
+class GraphicElement;
 class QGraphicsSceneDragDropEvent;
 class QMimeData;
 class Scene;
+struct DragDropPayload;
 
 /**
  * \class SceneDropHandler
@@ -29,13 +33,17 @@ class Scene;
  */
 class SceneDropHandler
 {
+    Q_DECLARE_TR_FUNCTIONS(SceneDropHandler)
+
 public:
     explicit SceneDropHandler(Scene *scene);
 
-    /// Returns \c true if \a mimeData carries any recognised wiRedPanda drop format.
+    /// Returns \c true if \a mimeData carries a new element's payload that reads, or a clone's items, which are read
+    /// when they are dropped.
     static bool isSupportedDropFormat(const QMimeData *mimeData);
 
-    /// Builds a new element from a palette drag payload and adds it under the cursor.
+    /// Builds a new element from a palette drag payload and adds it under the cursor. A payload that does not read adds
+    /// nothing; an element that does not load from it throws, nothing added.
     void handleNewElementDrop(QGraphicsSceneDragDropEvent *event);
 
     /**
@@ -54,5 +62,8 @@ public:
     void addFromMimeData(QMimeData *mimeData, std::optional<QPointF> scenePos = std::nullopt);
 
 private:
+    /// Builds the element \a payload names and loads it; throws when it does not load.
+    std::unique_ptr<GraphicElement> buildElement(const DragDropPayload &payload);
+
     Scene *m_scene;
 };

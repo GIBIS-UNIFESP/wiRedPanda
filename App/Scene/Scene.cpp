@@ -1074,7 +1074,8 @@ void Scene::contextMenu(const QPoint screenPos)
         const auto *mimeData = QApplication::clipboard()->mimeData();
 
         if (ClipboardManager::canPaste(mimeData)) {
-            connect(pasteAction, &QAction::triggered, this, &Scene::pasteAction);
+            // Another program may have written the clipboard: one that does not read is reported here
+            connect(pasteAction, &QAction::triggered, this, [this] { Application::guardedSlot(this, [this] { this->pasteAction(); }); });
         } else {
             pasteAction->setEnabled(false);
         }
@@ -1511,15 +1512,18 @@ void Scene::dropEvent(QGraphicsSceneDragDropEvent *event)
         return;
     }
 
-    if (event->mimeData()->hasFormat(MimeType::DragDropLegacy)
-        || event->mimeData()->hasFormat(MimeType::DragDrop)) {
-        m_dropHandler.handleNewElementDrop(event);
-    }
+    // An IC whose file is gone, or a clone's items that do not read, are reported where they were dropped
+    Application::guardedSlot(this, [this, event] {
+        if (event->mimeData()->hasFormat(MimeType::DragDropLegacy)
+            || event->mimeData()->hasFormat(MimeType::DragDrop)) {
+            m_dropHandler.handleNewElementDrop(event);
+        }
 
-    if (event->mimeData()->hasFormat(MimeType::CloneDragLegacy)
-        || event->mimeData()->hasFormat(MimeType::CloneDrag)) {
-        m_dropHandler.handleCloneDrag(event);
-    }
+        if (event->mimeData()->hasFormat(MimeType::CloneDragLegacy)
+            || event->mimeData()->hasFormat(MimeType::CloneDrag)) {
+            m_dropHandler.handleCloneDrag(event);
+        }
+    });
 
     QGraphicsScene::dropEvent(event);
 }

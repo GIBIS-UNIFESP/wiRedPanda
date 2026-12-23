@@ -6,12 +6,9 @@
 #include <QDragEnterEvent>
 #include <QMessageBox>
 #include <QMimeData>
-#include <QVersionNumber>
 
 #include "App/Core/DragDropPayload.h"
 #include "App/Core/Enums.h"
-#include "App/Core/MimeTypes.h"
-#include "App/IO/Serialization.h"
 
 TrashButton::TrashButton(QWidget *parent)
     : QPushButton(parent)
@@ -21,40 +18,20 @@ TrashButton::TrashButton(QWidget *parent)
 
 void TrashButton::dragEnterEvent(QDragEnterEvent *event)
 {
-    // Accept both the legacy MIME type and the current one so that IC files
-    // dragged from either old or new element panels are accepted
-    if (event->mimeData()->hasFormat(MimeType::DragDropLegacy)
-        || event->mimeData()->hasFormat(MimeType::DragDrop)) {
+    if (readDragDropPayload(event->mimeData())) {
         event->acceptProposedAction();
     }
 }
 
 void TrashButton::dropEvent(QDropEvent *event)
 {
-    if (event->mimeData()->hasFormat(MimeType::DragDropLegacy)
-        || event->mimeData()->hasFormat(MimeType::DragDrop)) {
-        QByteArray itemData;
-
-        if (event->mimeData()->hasFormat(MimeType::DragDropLegacy)) {
-            itemData = event->mimeData()->data(MimeType::DragDropLegacy);
-        }
-
-        if (event->mimeData()->hasFormat(MimeType::DragDrop)) {
-            itemData = event->mimeData()->data(MimeType::DragDrop);
-        }
-
-        // Deserialise the drag payload to extract the IC file name and optional embedded fields
-        QDataStream stream(&itemData, QIODevice::ReadOnly);
-        Serialization::readPandaHeader(stream);
-
-        const auto payload = readDragDropPayload(stream);
-
+    if (const auto payload = readDragDropPayload(event->mimeData())) {
         QMessageBox msgBox(this);
         msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
         msgBox.setDefaultButton(QMessageBox::No);
 
-        if (payload.isEmbedded) {
-            msgBox.setText(tr("Remove all \"%1\" instances from the circuit?").arg(payload.blobName));
+        if (payload->isEmbedded) {
+            msgBox.setText(tr("Remove all \"%1\" instances from the circuit?").arg(payload->blobName));
         } else {
             msgBox.setText(tr("Remove this IC? Its file will be moved to the system trash and its instances deleted from the circuit."));
         }
@@ -64,10 +41,10 @@ void TrashButton::dropEvent(QDropEvent *event)
             return;
         }
 
-        if (payload.isEmbedded) {
-            emit removeEmbeddedIC(payload.blobName);
+        if (payload->isEmbedded) {
+            emit removeEmbeddedIC(payload->blobName);
         } else {
-            emit removeICFile(payload.icFileName);
+            emit removeICFile(payload->icFileName);
         }
     }
 }

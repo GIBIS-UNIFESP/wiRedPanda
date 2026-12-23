@@ -33,6 +33,7 @@
 #include "App/BeWavedDolphin/BeWavedDolphin.h"
 #include "App/BeWavedDolphin/DolphinHost.h"
 #include "App/Core/Application.h"
+#include "App/Core/MimeTypes.h"
 #include "App/Core/Settings.h"
 #include "App/Core/ThemeManager.h"
 #include "App/Element/ElementLabel.h"
@@ -553,6 +554,31 @@ void TestMainWindowGui::testOpeningAFileThatDoesNotReadReportsIt()
     QVERIFY(example != examples.cend());
     (*example)->setData(broken);
     QVERIFY(openIsReported(*window, *tabs, "Examples", [&] { (*example)->trigger(); }));
+}
+
+void TestMainWindowGui::testPastingOrAddingWhatDoesNotReadReportsIt()
+{
+    using TestMainWindowGuiHelpers::openIsReported;
+    std::unique_ptr<MainWindow> window(createMW());
+    auto *tabs = findTabs(window.get());
+    auto *scene = window->currentTab()->scene();
+    scene->setContextDir(m_fixtureDir);
+
+    auto *clipboard = new QMimeData();
+    clipboard->setData(MimeType::Clipboard, "not a circuit");
+    QApplication::clipboard()->setMimeData(clipboard);
+    QVERIFY(openIsReported(*window, *tabs, "Edit's Paste", [&] { window->m_ui->actionPaste->trigger(); }));
+
+    QByteArray payload;
+    QDataStream stream(&payload, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    stream << QPoint() << ElementType::IC << QString("does_not_exist.panda") << false << QString();
+    auto *added = new QMimeData();
+    added->setData(MimeType::DragDrop, payload);
+    QVERIFY(openIsReported(*window, *tabs, "the palette", [&] { emit window->m_palette->addElementRequested(added); }));
+
+    QCOMPARE(scene->elements().size(), 0);
+    QCOMPARE(scene->undoStack()->count(), 0);
 }
 
 // ===========================================================================
