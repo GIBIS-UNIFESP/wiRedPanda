@@ -87,6 +87,7 @@ private slots:
     // What arrives with two Tx nodes on one channel comes in as it is, and the channel is named
     void testDuplicateTxLabelsNamesWhatArrived();
     void testPasteReportsDuplicateTxLabels();
+    void testPasteOfAnICWhoseFileIsGonePastesTheIC();
     void testDuplicateReportsDuplicateTxLabels();
     void testCloneDragReportsDuplicateTxLabels();
 

@@ -463,6 +463,31 @@ void TestICUnit::testAPreviewShowsTheDefaultForAFileThatIsGone()
     QVERIFY_THROWS_EXCEPTION(Pandaception, later.loadFile(path, dir.path()));
 }
 
+void TestICUnit::testAPreviewShowsANestedICWhoseFileIsGone()
+{
+    // The preview reads the IC's definition again when shown: an IC nested in it whose file is gone since the load is
+    // built from what the load read of it, so the preview is the same
+    using TestICPreviewHelpers::saveCircuitAround;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString innerPath = dir.filePath("inner.panda");
+    const QString path = dir.filePath("outer.panda");
+    And gate;
+    saveCircuitAround(&gate, innerPath);
+    IC inner;
+    inner.loadFile(innerPath, dir.path());
+    saveCircuitAround(&inner, path);
+
+    IC whole;
+    whole.loadFile(path, dir.path());
+    IC ic;
+    ic.loadFile(path, dir.path());
+    const QImage expected = whole.preview().toImage();
+    QVERIFY(!expected.isNull());
+    QVERIFY(QFile::remove(innerPath));
+    QCOMPARE(ic.preview().toImage(), expected);
+}
+
 void TestICUnit::testPreviewOfAnOversizedDefinitionIsNotReadAgain()
 {
     // A definition past the popup's element limit has no preview, and the hover does not read the definition again to

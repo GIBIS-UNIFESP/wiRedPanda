@@ -56,8 +56,8 @@ enum class SerializationPurpose {
  * - \c purpose — see SerializationPurpose; mandatory, no default.
  * - \c contextDir — directory of the .panda file being loaded; used to resolve
  *   relative IC file paths and relative appearance-file paths.
- * - \c fallBackOnFailedFiles — set for a preview's read, where a picture or a sound that does not load falls back to
- *   its default, unreported, instead of failing the read.
+ * - \c fallBackOnFailedFiles — set for an IC's circuit read inside a snapshot's restore, and for a preview's read: a
+ *   picture or a sound that does not load falls back to its default, unreported, instead of failing the read.
  * - \c oldPtrToSerialId — maps old pointer IDs (from pre-serialId files) to new
  *   serial IDs for backward compatibility.
  */
@@ -79,11 +79,9 @@ struct SerializationContext {
     /// so IC::load() finds its own ports' keys without searching the whole map.
     QList<quint64> loadedInputKeys = {};
     QList<quint64> loadedOutputKeys = {}; ///< As loadedInputKeys, for the output ports.
-    /// A preview's read: a picture or a sound that does not load falls back to its default, unreported.
+    /// An IC's circuit read inside a snapshot's restore, or a preview's read: a picture or a sound that does not load
+    /// falls back to its default, unreported.
     bool fallBackOnFailedFiles = false;
-    /// The bytes the scene keeps of its ICs' files and of the files nested in them, by absolute path: a snapshot's IC is
-    /// built from them where a file is gone.
-    const QMap<QString, QByteArray> *keptFiles = nullptr;
 };
 
 /**

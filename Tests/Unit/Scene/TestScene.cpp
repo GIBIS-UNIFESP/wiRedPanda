@@ -12,6 +12,7 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QFile>
 #include <QGraphicsProxyWidget>
 #include <QGraphicsSceneEvent>
 #include <QImage>
@@ -24,6 +25,7 @@
 #include <QPainter>
 #include <QScrollBar>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QTransform>
 #include <QUrl>
@@ -43,6 +45,7 @@
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/GraphicElements/Not.h"
 #include "App/Element/GraphicElements/Or.h"
+#include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/ClipboardManager.h"
 #include "App/Scene/Commands.h"
@@ -1710,6 +1713,38 @@ void TestScene::testPasteReportsDuplicateTxLabels()
     QCOMPARE(messages.count(), 1);
     const QString message = messages.constFirst().constFirst().toString();
     QVERIFY2(message.contains("\"b\"") && !message.contains("\"a\""), qPrintable(message));
+}
+
+void TestScene::testPasteOfAnICWhoseFileIsGonePastesTheIC()
+{
+    // A copied IC's file is deleted, and the paste goes into a circuit in another folder: the clipboard carries what the
+    // IC read
+    QTemporaryDir dir;
+    QTemporaryDir otherDir;
+    QVERIFY(dir.isValid() && otherDir.isValid());
+    const QString file = dir.filePath("sub.panda");
+    {
+        WorkSpace sub;
+        sub.scene()->addItem(new InputSwitch());
+        QCOMPARE(sub.save(file), WorkSpace::SaveOutcome::Saved);
+    }
+    WorkSpace source;
+    source.scene()->setContextDir(dir.path());
+    auto *ic = new IC();
+    ic->loadFile(file, dir.path());
+    source.scene()->addItem(ic);
+    ic->setSelected(true);
+    source.scene()->clipboardManager()->copy();
+    QVERIFY(QFile::remove(file));
+
+    WorkSpace target;
+    target.scene()->setContextDir(otherDir.path());
+    target.scene()->clipboardManager()->paste();
+    QCOMPARE(target.scene()->elements().size(), 1);
+    const auto *pasted = qobject_cast<IC *>(target.scene()->elements().constFirst());
+    QVERIFY(pasted);
+    QCOMPARE(pasted->file(), file);
+    QCOMPARE(pasted->inputSize(), 1);
 }
 
 void TestScene::testDuplicateReportsDuplicateTxLabels()

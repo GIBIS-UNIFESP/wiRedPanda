@@ -155,7 +155,6 @@ void Scene::addItem(QGraphicsItem *item)
             if (!ic->file().isEmpty()) {
                 m_icRegistry.watchFile(ic->file());
             }
-            m_icRegistry.keepFiles(ic->takeNestedFiles());
             connect(ic, &IC::requestOpenSubCircuit, this, &Scene::icOpenRequested);
             connect(ic, &IC::previewRequested, this, &Scene::icPreviewRequested);
             connect(ic, &IC::previewMoved, this, &Scene::icPreviewMoved);
@@ -237,7 +236,6 @@ SerializationContext Scene::deserializationContext(QHash<quint64, Port *> &portM
 {
     SerializationContext context = {.portMap = portMap, .version = version, .purpose = purpose, .contextDir = contextDir()};
     context.blobRegistry = &m_icRegistry.blobMapRef();
-    context.keptFiles = &m_icRegistry.keptFiles();
     return context;
 }
 

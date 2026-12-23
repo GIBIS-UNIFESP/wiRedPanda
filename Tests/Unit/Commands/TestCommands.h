@@ -74,6 +74,7 @@ private slots:
     void testUndoOfADeleteWithASoundThatIsGoneKeepsItsPath();
     void testUndoOfASoundThatIsGoneKeepsItsPath();
     void testUndoOfADeleteWithAnICFileThatIsGoneRestoresTheIC();
+    void testUndoOfADeleteWithAnICFileThatIsGoneRestoresWhatItHeldThen();
     void testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC_data();
     void testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC();
 

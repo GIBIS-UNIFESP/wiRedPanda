@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <functional>
+
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QFileInfo>
@@ -42,21 +44,6 @@ public:
     /// Loads \a ic's circuit from \a fileName and rebuilds the logic mapping.
     static void loadFile(IC &ic, const QString &fileName, const QString &contextDir = {});
 
-    /// While it lives, an IC loaded builds itself, and the ICs nested in it, from \a keptFiles (bytes by absolute path)
-    /// where a file is gone, and a picture or a sound inside it that is gone falls back to its default: an undo restores
-    /// what was there, and must not throw inside QUndoStack.
-    class RestoreScope
-    {
-    public:
-        explicit RestoreScope(const QMap<QString, QByteArray> *keptFiles);
-        ~RestoreScope();
-
-    private:
-        Q_DISABLE_COPY_MOVE(RestoreScope)
-
-        const QMap<QString, QByteArray> *m_outer;
-    };
-
     /// Loads \a ic from in-memory blob bytes (full .panda file format).
     static void loadFromBlob(IC &ic, const QByteArray &blob, const QString &contextDir);
 
@@ -67,6 +54,17 @@ public:
     /// Scans \a elements for Input/Output groups, sorts by Y/X position, and builds labels.
     static IC::PortMetadata buildPortMetadata(const QVector<GraphicElement *> &elements);
 
+    /// IC files by absolute path, with their bytes.
+    using Files = QMap<QString, QByteArray>;
+
+    /// Runs \a load and returns every IC file it read, nested ones included; a load running around it records them too.
+    static Files recordFilesRead(const std::function<void()> &load);
+
+    /// Runs \a load, a snapshot's restore or a preview's read, with \a files in place of any of them no longer on disk:
+    /// the IC a snapshot names loads what it had when the snapshot was taken. The circuits \a load reads show or play the
+    /// default for a picture or a sound that does not load, unreported. A load inside one inherits both.
+    static void withCarriedFiles(const Files &files, const std::function<void()> &load);
+
     /// Renders \a ic's hover preview from the definition it loaded last, read again: its bytes, or its file. A
     /// definition that no longer loads leaves the preview null.
     static void renderPreview(IC &ic);
@@ -74,9 +72,7 @@ public:
 private:
     /// Loads \a ic as loadFile() does, from \a bytes read of \a fileInfo's file before.
     static void loadFileBytes(IC &ic, const QFileInfo &fileInfo, const QByteArray &bytes);
-    /// Reads the file for loadFile(). An IC nested in the one being loaded has its bytes added to \a collected.
-    static void readFile(IC &ic, const QString &fileName, const QString &contextDir, QMap<QString, QByteArray> *collected);
-    static void loadFileDirectly(IC &ic, const QFileInfo &fileInfo, QMap<QString, QByteArray> *collected);
+    static void loadFileDirectly(IC &ic, const QFileInfo &fileInfo);
     /// Re-saves \a fileInfo, read as \a items and \a preamble, in the current format, with the files its ICs are on and
     /// its waveform's name. Pure: touches only its parameters, no IC state.
     static void migrateFile(const QFileInfo &fileInfo, const QList<QGraphicsItem *> &items,

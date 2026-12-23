@@ -38,6 +38,7 @@ private slots:
     void testAPreviewRendersOnlyWhenShown();
     void testAPreviewShowsTheDefaultForAFileThatIsGone_data();
     void testAPreviewShowsTheDefaultForAFileThatIsGone();
+    void testAPreviewShowsANestedICWhoseFileIsGone();
     void testPreviewOfAnOversizedDefinitionIsNotReadAgain();
 
     // ICPreviewPopup::executeShow() and showForIC()'s remaining branches

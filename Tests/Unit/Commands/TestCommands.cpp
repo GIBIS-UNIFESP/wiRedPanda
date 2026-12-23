@@ -2131,6 +2131,43 @@ void TestCommands::testUndoOfADeleteWithAnICFileThatIsGoneRestoresTheIC()
     QCOMPARE(restored->inputSize(), 1);
 }
 
+void TestCommands::testUndoOfADeleteWithAnICFileThatIsGoneRestoresWhatItHeldThen()
+{
+    // A deleted IC's file is rewritten, read by another IC, then gone: each of the two comes back as its snapshot had it
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString file = dir.filePath("sub.panda");
+    const auto saveCircuit = [&file](const int inputs) {
+        WorkSpace sub;
+        for (int i = 0; i < inputs; ++i) {
+            sub.scene()->addItem(new InputSwitch());
+        }
+        return sub.save(file);
+    };
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    for (const int inputs : {1, 2}) {
+        QCOMPARE(saveCircuit(inputs), WorkSpace::SaveOutcome::Saved);
+        scene->icRegistry()->invalidate(file);
+        auto *ic = new IC();
+        ic->loadFile(file, dir.path());
+        QCOMPARE(ic->inputSize(), inputs);
+        scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{ic}, scene));
+        scene->receiveCommand(new DeleteItemsCommand(QList<QGraphicsItem *>{ic}, scene));
+    }
+    QVERIFY(QFile::remove(file));
+
+    scene->undoStack()->undo();
+    QCOMPARE(scene->elements().size(), 1);
+    QCOMPARE(scene->elements().constFirst()->inputSize(), 2);
+    scene->undoStack()->undo();
+    scene->undoStack()->undo();
+    QCOMPARE(scene->elements().size(), 1);
+    QCOMPARE(scene->elements().constFirst()->inputSize(), 1);
+}
+
 void TestCommands::testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC_data()
 {
     QTest::addColumn<QStringList>("gone");
