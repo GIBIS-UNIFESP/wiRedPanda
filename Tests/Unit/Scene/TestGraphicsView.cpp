@@ -331,7 +331,8 @@ void TestGraphicsView::testShowWholeCircuitWaitsUntilShown()
 
     workspace.resize(1000, 700);
     workspace.show();
-    QTRY_COMPARE(zoomSpy.count(), 1);
+    QVERIFY(TestUtils::waitFor([&] { return zoomSpy.count() > 0; }));
+    QCOMPARE(zoomSpy.count(), 1);
     QVERIFY(circuitIsCentred(workspace));
 
     // Only the first time: coming back to the tab keeps the user's zoom
