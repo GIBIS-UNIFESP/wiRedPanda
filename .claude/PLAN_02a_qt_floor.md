@@ -161,9 +161,9 @@ linguist tools are found.
   rewritten to name only the one 6.9-versus-6.10 workaround that stays. Its three 6.8 blocks run unconditionally.
 - The two colour-scheme tests and the three macOS palette tests no longer skip.
 - `QVERIFY_THROWS` goes from `TestUtils.h`; its 37 uses call `QVERIFY_THROWS_EXCEPTION(exType, expression)` directly,
-  and a test file that included `TestUtils.h` only for it drops the include (four did on the branch:
-  `TestDolphinExporter`, `TestDolphinModelBuilder`, `TestFileUtils` and `TestCircuitExporter`; QF.6 checks it again on
-  `master`). The developer guide's testing section names `QVERIFY_THROWS_EXCEPTION`.
+  and a test file that included `TestUtils.h` only for it drops the include (`TestDolphinExporter`,
+  `TestDolphinModelBuilder`, `TestCircuitExporter` and `TestSceneDropHandler`; QF.6). The developer guide's testing
+  section names `QVERIFY_THROWS_EXCEPTION`.
 - `LanguageManager.cpp`'s comment says "on Qt 6.8".
 
 ### 2.3 The documents
@@ -186,13 +186,13 @@ linguist tools are found.
 
 ```bash
 sudo apt-get update
-sudo apt-get install build-essential libgl1-mesa-dev libpulse-dev git python3 python3-pip python3-venv \
+sudo apt-get install build-essential zlib1g-dev libgl1-mesa-dev libpulse-dev git python3 python3-pip python3-venv \
     libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxkbcommon-x11-0 \
     libxrandr2 libwayland-cursor0 libwayland-egl1 -y
 python3 -m venv ~/venv
-~/venv/bin/pip install aqtinstall==3.* 'cmake>=3.27'
+~/venv/bin/pip install "cmake>=3.27" "aqtinstall==3.*"
 ~/venv/bin/aqt install-qt linux desktop 6.9.3 -m qtmultimedia qtimageformats --outputdir ~/Qt
-PATH=~/Qt/6.9.3/gcc_64/bin:$PATH
+PATH=~/venv/bin:~/Qt/6.9.3/gcc_64/bin:$PATH
 export PATH
 ```
 
@@ -209,9 +209,9 @@ macOS gets a recipe of its own (QF.D6), after the Xcode command line tools:
 
 ```bash
 python3 -m venv ~/venv
-~/venv/bin/pip install aqtinstall==3.*
+~/venv/bin/pip install "cmake>=3.27" "aqtinstall==3.*"
 ~/venv/bin/aqt install-qt mac desktop 6.9.3 -m qtmultimedia qtimageformats --outputdir ~/Qt
-PATH=~/Qt/6.9.3/macos/bin:$PATH
+PATH=~/venv/bin:~/Qt/6.9.3/macos/bin:$PATH
 export PATH
 ```
 
@@ -227,9 +227,9 @@ macOS desktop architecture for 6.9.3, with `qtmultimedia` and `qtimageformats` a
   Debian and Ubuntu recipe out of `BUILD.md` as written, checks that both translations hold its lines, and runs it on
   `ubuntu:24.04`, building in the recipe's own step since its `PATH` line is what makes CMake find that Qt, then checks
   with `ldd` that the X11 and Wayland platform plugins and the FFmpeg backend find every library (the build and the
-  offscreen smoke run load none of them), then runs the binary headless. A new `aqt-macos` job does the same with the
-  macOS recipe on `macos-15`. The `minimum-cmake` job moves to `debian:trixie`, whose Qt meets the floor. The comments
-  at the top of the workflow and of each job say which images use which recipe.
+  offscreen smoke run load none of them), then runs the binary headless. Its second entry does the same with the macOS
+  recipe on `macos-15`, but for `ldd`. The `minimum-cmake` job moves to `debian:trixie`, whose Qt meets the floor. The
+  comments at the top of the workflow and of each job say which images use which recipe.
 
 ## 3. Pitfalls
 

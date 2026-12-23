@@ -13,7 +13,8 @@ A relwithdebinfo build.
 | 1, recreated (the migration) | `cc12bbe1e5` | 6.9.3 | GCC 15 | 19,555,818,568 | 3,272,116,067 | 104,582,811 | 394,958,069 | 50,741,167,622 | 9,386,352,515 |
 | 2 | `1994a642c` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,970,251,552 | 3,463,272,333 | 225,322,558 | 620,623,122 | 52,511,646,927 | 10,642,411,072 |
 | 2, recreated (the migration) | `a957b9222f` | 6.9.3 | GCC 15 | 20,848,508,719 | 2,920,328,263 | 123,599,948 | 394,765,282 | 50,726,041,569 | 9,364,685,363 |
-| 02a | `fc75908cc` (the branch's copy of `3a8bfebb3`): open, not re-measured (QF.7) | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
+| 02a, recreated (the migration) | `e507d539b4` | 6.9.3 | GCC 15 | 20,855,838,046 | 2,946,639,247 | 123,596,827 | 402,149,928 | 50,718,176,039 | 9,334,114,306 |
+| 02a | `fc75908cc` (the branch's copy of `3a8bfebb3`), off the stack | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
 | 02b | `b060c198a`, off the stack: open, not re-measured (QC.6) | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
 | 02c | `7d72bdf75`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
 | 3 | `a85e40cb9`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,961,516,178 | 3,388,809,135 | 220,346,082 | 591,214,918 | 52,501,559,639 | 10,572,075,920 |
@@ -26,15 +27,15 @@ Environment of the row: valgrind 3.26.0, glibc 2.43 (Ubuntu), an Intel Core i7-8
 font Noto Sans. `Scripts/profile_probe.sh baseline` prints these at each run.
 
 **Open, 2026-12-18.** The probe run on the floor's tip (`a7def4500`, the App tree of `c0d07f60d`'s branch) did not
-complete: `combinational_1000` fails the probe's own check, `check.clocks > 0` in `TestPerfProbe`'s `runFitted`
-and `run` (added by `8494747a6`, "count the instructions of a circuit's frames as it runs"), because that circuit has
-no clock, so the baseline script exits 1. The other two circuits measured, `clocked_2000` at 20,936,537,015 (`run`) and
+complete: `combinational_1000` fails the probe's own check, `check.clocks > 0` in `TestPerfProbe`'s `runFitted` and
+`run` (added by `8494747a6`, "count the instructions of a circuit's frames as it runs"), because that circuit has no
+clock, so the baseline script exits 1. The other two circuits measured, `clocked_2000` at 20,936,537,015 (`run`) and
 2,998,907,492 (`runfit`), `ic_heavy` at 50,774,303,059 and 9,408,397,719. These are not comparable with the rows above:
 the probe has changed since (the rows' "before the warm-up", the fixtures regenerated in `d6560ae41`, and the
 `combinational_1000` run's count, 225 M above, 117 M in plan 1's row). Settled on 2026-12-21: each circuit is checked by
-the kind it is declared (P1.53), and the baseline runs to its end; QF.7 and QC.6 take their rows on the recreated
-branches. Rows of the recreated stack are built with Qt 6.9.3, so they compare with each other, not with the rows of Qt
-6.12.0.
+the kind it is declared (P1.53), and the baseline runs to its end; QF.7 took its row on the recreated branch, and QC.6
+takes its own there. Rows of the recreated stack are built with Qt 6.9.3, so they compare with each other, not with the
+rows of Qt 6.12.0.
 
 ## Memory
 
@@ -49,6 +50,9 @@ copies, over 9, rendering on, offscreen; the state and the undo snapshot are one
 | 2 | `a957b9222f` | 6.9.3 | `level9_cpu_16bit_risc` | 106,580,432 | 108,276,880 | 39,964 | 7,975 |
 | 2 | `a957b9222f` | 6.9.3 | `level9_single_cycle_cpu_8bit` | 47,157,050 | 47,987,939 | 17,880 | 4,911 |
 | 2 | `a957b9222f` | 6.9.3 | `level9_multi_cycle_cpu_8bit` | 47,223,342 | 48,054,826 | 17,924 | 4,951 |
+| 02a | `e507d539b4` | 6.9.3 | `level9_cpu_16bit_risc` | 106,587,720 | 108,284,599 | 39,964 | 7,975 |
+| 02a | `e507d539b4` | 6.9.3 | `level9_single_cycle_cpu_8bit` | 47,159,774 | 47,991,196 | 17,880 | 4,911 |
+| 02a | `e507d539b4` | 6.9.3 | `level9_multi_cycle_cpu_8bit` | 47,226,823 | 48,058,458 | 17,924 | 4,951 |
 
 On `master` most of a copy is what drawing hover previews leaves behind: every IC nested in it draws its own as it
 loads. At massif's peak on the single-cycle CPU (two copies, 418 MB) the preview pictures hold 162 MB, Qt's per-item
@@ -78,10 +82,10 @@ paint caches 85 MB and the paths kept from painting 58 MB. Plan 2 draws a previe
 
 ## Plan 02a
 
-- Open (QF.7): the row above is off the stack and the 2026-12-18 run did not complete. The earlier note, from that
-  row: within 0.4% of plan 2, the floor changing what the code may use, not the Qt it is built with here (6.12.0).
-  The count was taken before plan 2's P2.100 to P2.106, which later restacks put beneath the commit the row names;
-  plan 2's own row was taken before them too, so the comparison is like for like.
+- The recreated row against plan 2's recreated row, which was taken before plan 2's last commits and its rebase on
+  `master`: within 0.9%, but `combinational_1000` zoomed to fit, 1.9% more. Of its 7.4 million instructions more, 6.9
+  million are in glibc's allocator (`_int_malloc`, `unlink_chunk`), and no drawing function differs. A copy of an IC
+  holds what it did. The older row is off the stack, with Qt 6.12.0.
 
 ## Plan 02b
 

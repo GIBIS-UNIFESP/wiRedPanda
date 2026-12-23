@@ -13,7 +13,7 @@ Status: `todo`, `doing`, `done`, `blocked`, `dropped`.
 | MG.1 | Every document of `.claude/` on `00-plans`, recreated from `master` | done | `EXCEPTION_INVENTORY.md` stays with the code from plan 2c on (the rules' §1) |
 | MG.2 | `01-characterization`, with P1.50b, P1.51 and P1.53 | done | 23 commits, tip `a741a6db18`; suite 228 of 228. Differences below |
 | MG.2a | `02-master-fixes`, with P2.92a | done | 133 commits, then five more (P2.146, P2.148, P2.149), tip `b8c783deed`; suite 228 of 228, MCP client 111 of 111 (before the rebase of 2026-12-23). CI passed before that rebase (`LEDGER_02_master_fixes.md`'s log). Differences below |
-| MG.2b | `02a-qt-floor`, with QF.13 | todo | 4 commits change code |
+| MG.2b | `02a-qt-floor`, with QF.13 | done | 4 commits, tip `e507d539b4`; suite 228 of 228 on the two that change code. Not pushed. Differences below |
 | MG.2c | `02b-qt-ceiling`, with QC.14; pushed once, QC.2g and QC.2h dispatched on that tip | todo | 3 commits change code |
 | MG.2d | `02c-exception-boundaries` | todo | 33 commits change code |
 | MG.3 | `03-element-model` and `04-element-presentation`, from `03-element-types` | todo | 68 commits change code (P3.31, P4.12) |
@@ -115,6 +115,21 @@ regression inputs stand for the old line's five.
 wording of `CLAUDE.md`, `DEVELOPER_GUIDE.md`, `MCP/README.md` and the test and fuzz READMEs, and the MCP client's tests,
 which report every failure they find. Figures of the old messages that were not measured again are not in the new ones.
 
+### `02a-qt-floor`
+
+Read change against change, the old line's on the old plan 2 and the new one's on the new, since plan 2 lies under both.
+
+- `a0e588bb1c` also removes the blur masks of the body goldens (QF.13), two checks for an older Qt in tests the old line
+  did not have (`TestSerialization`, `TestMinimapWidget`), `TestICRegistry`'s use of the wrapper, and the `TestUtils.h`
+  include of `TestSceneDropHandler`. The three `setActiveWindow()` calls, in the old code commit, are here.
+- `f3ccfd8342`: the paragraphs a later commit wrapped are wrapped; the developer guide's tools leave CMake to the
+  recipe, which installs it.
+- `e507d539b4`: `aqt` and `aqt-macos` are one job with a matrix, and the `ldd` check does not name the Qt version, so
+  plan 2b's change of Qt leaves the workflow alone.
+- The old closing commit, the plan's documents, is on `00-plans`.
+- No behaviour: the wording of comments in `ThemeManager`, `CMakeLists.txt`, `build.yml` and three tests, and of the
+  developer guide's theme and workflow passages.
+
 ## Log
 
 - 2026-12-21: the migration approved by the user, with every commit recreated by hand and built in the main checkout.
@@ -141,3 +156,5 @@ which report every failure they find. Figures of the old messages that were not 
   messages of P2.33's, P2.48's, the cached bounds' and the resized view's commits say what `master` already does. Built
   and run: the suite on both tips (228 of 228 each) and the view's classes on the resized view's commit; the other
   commits were not built one by one. The hashes here and in the ledgers' rows are the new ones.
+- 2026-12-23: MG.2b done, each commit that changes code built and tested before the next. Nothing of it pushed. MG.2c
+  waits for the user's word.
