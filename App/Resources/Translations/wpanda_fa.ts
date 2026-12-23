@@ -2807,23 +2807,23 @@ wiRedPanda %1 به طور خودکار تمام فایل‌های .panda دیگ�
     <name>Scene</name>
     <message>
         <location filename="../../Scene/Scene.cpp" line="81"/>
-        <location filename="../../Scene/Scene.cpp" line="771"/>
+        <location filename="../../Scene/Scene.cpp" line="792"/>
         <source>&amp;Undo</source>
         <translation>&amp;برگردان</translation>
     </message>
     <message>
         <location filename="../../Scene/Scene.cpp" line="89"/>
-        <location filename="../../Scene/Scene.cpp" line="777"/>
+        <location filename="../../Scene/Scene.cpp" line="798"/>
         <source>&amp;Redo</source>
         <translation>&amp;انجام مجدد</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="797"/>
+        <location filename="../../Scene/Scene.cpp" line="818"/>
         <source>Paste</source>
         <translation>چسباندن</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="806"/>
+        <location filename="../../Scene/Scene.cpp" line="827"/>
         <source>Select all</source>
         <translation>انتخاب همه</translation>
     </message>
@@ -3322,12 +3322,12 @@ Do you want to save your changes?</source>
 آیا می‌خواهید تغییرات را ذخیره کنید؟</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="321"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="322"/>
         <source>File loaded successfully.</source>
         <translation>فایل با موفقیت بارگذاری شد.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="398"/>
         <source>Open File</source>
         <translation>باز کردن فایل</translation>
     </message>
@@ -3349,9 +3349,9 @@ Do you want to save your changes?</source>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="177"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="237"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="398"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="432"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="479"/>
         <source>Panda files</source>
         <translation>فایل‌های Panda</translation>
     </message>
@@ -3361,38 +3361,38 @@ Do you want to save your changes?</source>
         <translation>ذخیره فایل (محل اصلی فقط خواندنی است)</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="432"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="479"/>
         <source>Save File as ...</source>
         <translation>ذخیره فایل به نام ...</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="532"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="534"/>
         <source>File Conflict</source>
         <translation>تداخل فایل</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="533"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="535"/>
         <source>The file &quot;%1&quot; is already open in another tab.</source>
         <translation>فایل «%1» در یک زبانه دیگر باز است.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="536"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="538"/>
         <source>Switch to Tab</source>
         <translation>رفتن به زبانه</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="610"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="612"/>
         <source>Error!</source>
         <translation>خطا!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="709"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="711"/>
         <source>Once your file is saved, close the tab again.</source>
         <translation>پس از ذخیره شدن فایل، زبانه را دوباره ببندید.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="722"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="724"/>
         <source>Error</source>
         <translation>خطا</translation>
     </message>

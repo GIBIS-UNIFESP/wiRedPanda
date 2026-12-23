@@ -2807,23 +2807,23 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
     <name>Scene</name>
     <message>
         <location filename="../../Scene/Scene.cpp" line="81"/>
-        <location filename="../../Scene/Scene.cpp" line="771"/>
+        <location filename="../../Scene/Scene.cpp" line="792"/>
         <source>&amp;Undo</source>
         <translation>실행 취소(&amp;U)</translation>
     </message>
     <message>
         <location filename="../../Scene/Scene.cpp" line="89"/>
-        <location filename="../../Scene/Scene.cpp" line="777"/>
+        <location filename="../../Scene/Scene.cpp" line="798"/>
         <source>&amp;Redo</source>
         <translation>다시 실행(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="797"/>
+        <location filename="../../Scene/Scene.cpp" line="818"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="806"/>
+        <location filename="../../Scene/Scene.cpp" line="827"/>
         <source>Select all</source>
         <translation>모두 선택</translation>
     </message>
@@ -3322,12 +3322,12 @@ Do you want to save your changes?</source>
 변경사항을 저장하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="321"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="322"/>
         <source>File loaded successfully.</source>
         <translation>파일이 성공적으로 로드되었습니다.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="398"/>
         <source>Open File</source>
         <translation>파일 열기</translation>
     </message>
@@ -3349,9 +3349,9 @@ Do you want to save your changes?</source>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="177"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="237"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="398"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="432"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="479"/>
         <source>Panda files</source>
         <translation>Panda 파일</translation>
     </message>
@@ -3361,38 +3361,38 @@ Do you want to save your changes?</source>
         <translation>파일 저장(원래 위치는 읽기 전용입니다)</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="432"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="479"/>
         <source>Save File as ...</source>
         <translation>다른 이름으로 저장...</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="532"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="534"/>
         <source>File Conflict</source>
         <translation>파일 충돌</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="533"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="535"/>
         <source>The file &quot;%1&quot; is already open in another tab.</source>
         <translation>&quot;%1&quot; 파일이 이미 다른 탭에서 열려 있습니다.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="536"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="538"/>
         <source>Switch to Tab</source>
         <translation>탭으로 전환</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="610"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="612"/>
         <source>Error!</source>
         <translation>오류!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="709"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="711"/>
         <source>Once your file is saved, close the tab again.</source>
         <translation>파일이 저장되면 탭을 다시 닫아 주세요.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="722"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="724"/>
         <source>Error</source>
         <translation>오류</translation>
     </message>

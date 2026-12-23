@@ -2807,23 +2807,23 @@ wiRedPanda %1 將自動列出與目前專案位於同一目錄中的所有其他
     <name>Scene</name>
     <message>
         <location filename="../../Scene/Scene.cpp" line="81"/>
-        <location filename="../../Scene/Scene.cpp" line="771"/>
+        <location filename="../../Scene/Scene.cpp" line="792"/>
         <source>&amp;Undo</source>
         <translation>復原(&amp;U)</translation>
     </message>
     <message>
         <location filename="../../Scene/Scene.cpp" line="89"/>
-        <location filename="../../Scene/Scene.cpp" line="777"/>
+        <location filename="../../Scene/Scene.cpp" line="798"/>
         <source>&amp;Redo</source>
         <translation>重做(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="797"/>
+        <location filename="../../Scene/Scene.cpp" line="818"/>
         <source>Paste</source>
         <translation>貼上</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="806"/>
+        <location filename="../../Scene/Scene.cpp" line="827"/>
         <source>Select all</source>
         <translation>全選</translation>
     </message>
@@ -3322,12 +3322,12 @@ Do you want to save your changes?</source>
 您要儲存變更嗎？</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="321"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="322"/>
         <source>File loaded successfully.</source>
         <translation>檔案載入成功。</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="398"/>
         <source>Open File</source>
         <translation>開啟檔案</translation>
     </message>
@@ -3349,9 +3349,9 @@ Do you want to save your changes?</source>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="177"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="237"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="396"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="398"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="432"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="479"/>
         <source>Panda files</source>
         <translation>Panda 檔案</translation>
     </message>
@@ -3361,38 +3361,38 @@ Do you want to save your changes?</source>
         <translation>儲存檔案（原始位置為唯讀）</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="430"/>
-        <location filename="../../UI/WorkspaceManager.cpp" line="477"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="432"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="479"/>
         <source>Save File as ...</source>
         <translation>另存為...</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="532"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="534"/>
         <source>File Conflict</source>
         <translation>檔案衝突</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="533"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="535"/>
         <source>The file &quot;%1&quot; is already open in another tab.</source>
         <translation>檔案「%1」已在另一個分頁中開啟。</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="536"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="538"/>
         <source>Switch to Tab</source>
         <translation>切換到分頁</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="610"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="612"/>
         <source>Error!</source>
         <translation>錯誤！</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="709"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="711"/>
         <source>Once your file is saved, close the tab again.</source>
         <translation>檔案儲存後，請再次關閉分頁。</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="722"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="724"/>
         <source>Error</source>
         <translation>錯誤</translation>
     </message>
