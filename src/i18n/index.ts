@@ -44,7 +44,8 @@ export * from './locales';
 
 export type TranslationKey = keyof typeof en;
 
-const translations: Record<Locale, Record<TranslationKey, string>> = {
+// Translators may not have reached every text yet
+const translations: Record<Locale, Partial<Record<TranslationKey, string>>> = {
   en,
   'pt-br': ptBr,
   es,
@@ -87,10 +88,11 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
 };
 
 /**
- * Get the translation function for a specific locale.
+ * Get the translation function for a specific locale. Texts without a translation are in English.
  */
 export function useTranslations(locale: Locale) {
   return function t(key: TranslationKey): string {
-    return translations[locale][key];
+    const text = translations[locale][key];
+    return text?.trim() ? text : en[key];
   };
 }
