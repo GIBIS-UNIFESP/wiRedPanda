@@ -523,13 +523,8 @@ The `ElementConstraints` are **validated at compile time** by the `constexpr val
 | `minOutputSize`       | Minimum number of output ports                                                  |
 | `maxOutputSize`       | Maximum number of output ports                                                  |
 | `canChangeAppearance` | Allows the user to assign a custom SVG appearance (e.g., ANSI/IEC)              |
-| `hasAudioBox`         | Has audio box capability (e.g., AudioBox)                                       |
 | `hasTrigger`          | Can be triggered via keyboard                                                   |
-| `hasFrequency`        | Configurable frequency (e.g., Clock)                                            |
-| `hasDelay`            | Has configurable delay                                                          |
 | `hasLabel`            | Displays a text label                                                           |
-| `hasTruthTable`       | Based on a truth table                                                          |
-| `hasVolume`           | Has volume control (e.g., Buzzer, AudioBox)                                     |
 | `rotatesGraphic`      | Rotating/flipping re-orients the graphic (false = icon fixed, ports still move) |
 
 `ElementTypeDescriptor` extends this with visual information: pixmap paths, translated names, and `defaultAppearances`/`alternativeAppearances` lists.
