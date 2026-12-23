@@ -151,6 +151,17 @@ void ICLoader::loadFile(IC &ic, const QString &fileName, const QString &contextD
     collectNestedFiles(ic, ic.m_nestedFiles, [&] { readFile(ic, fileName, contextDir, collected); });
 }
 
+QStringList ICLoader::externalFiles(const QString &fileName)
+{
+    const bool migrationEnabled = std::exchange(Application::migrationEnabled, false);
+    const auto migrationGuard = qScopeGuard([migrationEnabled] { Application::migrationEnabled = migrationEnabled; });
+    const QMap<QString, QByteArray> noFiles;
+    const RestoreScope fallBackOnFailedFiles(&noFiles);
+    IC ic;
+    loadFile(ic, fileName);
+    return ic.externalFiles();
+}
+
 void ICLoader::readFile(IC &ic, const QString &fileName, const QString &contextDir, QMap<QString, QByteArray> *collected)
 {
     qCDebug(zero) << "Reading IC.";
@@ -349,6 +360,18 @@ void ICLoader::processLoadedItems(IC &ic, QList<QGraphicsItem *> &items)
     });
     ic.m_previewPixmap = QPixmap();
     ic.m_previewRendered = (elementCount == 0) || (elementCount > ICPreviewPopup::MaxElementCount);
+
+    // An input or an output element, such as a switch with its pictures or an AudioBox with its sound, is gone below
+    ic.m_filesInside.clear();
+    for (const auto *item : std::as_const(items)) {
+        if (const auto *elm = qgraphicsitem_cast<const GraphicElement *>(item)) {
+            for (const QString &file : elm->externalFiles()) {
+                if (!ic.m_filesInside.contains(file)) {
+                    ic.m_filesInside.append(file);
+                }
+            }
+        }
+    }
 
     // Drain items one at a time: as ownership of each transfers (to
     // m_internalConnections/m_internalElements) or the item is deleted

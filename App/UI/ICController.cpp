@@ -3,6 +3,7 @@
 
 #include "App/UI/ICController.h"
 
+#include <exception>
 #include <memory>
 #include <utility>
 
@@ -14,6 +15,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QStringList>
 #include <QUndoStack>
 
 #include "App/Core/Application.h"
@@ -21,6 +23,7 @@
 #include "App/Core/Enums.h"
 #include "App/Core/SentryHelpers.h"
 #include "App/Element/IC.h"
+#include "App/Element/ICLoader.h"
 #include "App/IO/FileUtils.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
@@ -31,6 +34,28 @@
 #include "App/UI/ElementPalette.h"
 #include "App/UI/FileDialogProvider.h"
 #include "App/UI/MainWindowHost.h"
+
+namespace {
+
+/// Copies into \a destDir the pictures and sounds that the circuit in \a source, and the ICs nested in it, use.
+void copyFilesInside(const QFileInfo &source, const QString &destDir)
+{
+    QStringList files;
+    try {
+        files = ICLoader::externalFiles(source.absoluteFilePath());
+    } catch (const std::exception &e) {
+        // The circuit reports it where it is placed
+        qCDebug(zero) << "The files inside" << source.fileName() << "are not known:" << e.what();
+        return;
+    }
+    for (const QString &file : std::as_const(files)) {
+        if (!file.endsWith(".panda")) {
+            FileUtils::copyToDir(file, destDir);
+        }
+    }
+}
+
+} // namespace
 
 ICController::ICController(MainWindowHost &host, QObject *parent)
     : QObject(parent)
@@ -125,6 +150,7 @@ void ICController::addICFromFile()
             }
 
             Serialization::copyPandaFile(srcInfo, destPath);
+            copyFilesInside(srcInfo, destPath.absolutePath());
         }
 
         m_host.palette()->updateICList(m_host.icListFile());

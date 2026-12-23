@@ -71,6 +71,8 @@ private slots:
 
     // Regression: custom LED appearance survives a never-before-saved project's first save
     void testFirstSaveCopiesExternalAppearanceFile();
+    void testSaveCopiesTheFilesInsideAnIC_data();
+    void testSaveCopiesTheFilesInsideAnIC();
     // Opening a file reports a custom picture that does not load
     void testOpeningAFileWithAPictureThatIsGoneReportsIt();
 

@@ -13,6 +13,7 @@
 #include <QList>
 #include <QMap>
 #include <QString>
+#include <QStringList>
 #include <QVector>
 
 #include "App/Element/IC.h"
@@ -58,6 +59,10 @@ public:
 
     /// Loads \a ic from in-memory blob bytes (full .panda file format).
     static void loadFromBlob(IC &ic, const QByteArray &blob, const QString &contextDir);
+
+    /// Returns every file the circuit in \a fileName depends on, itself first, those of the ICs nested in it included.
+    /// No file is migrated, and a picture or a sound that is gone is left out. Throws if the circuit does not load.
+    static QStringList externalFiles(const QString &fileName);
 
     /// Scans \a elements for Input/Output groups, sorts by Y/X position, and builds labels.
     static IC::PortMetadata buildPortMetadata(const QVector<GraphicElement *> &elements);

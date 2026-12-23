@@ -57,6 +57,7 @@ private slots:
     void testMakeSelfContainedNoOpWhenProjectNotSavedAndDeclined();
     void testMakeSelfContainedSkipsNonFileBackedElements();
     void testMakeSelfContainedNamesFilesThatStaySeparate();
+    void testMakeSelfContainedNamesTheFilesInsideAnIC();
     void testMakeSelfContainedWarnsWhenFileMissing();
     void testMakeSelfContainedReportsPartialCompletionOnCancelledCollision();
     void testMakeSelfContainedSucceeds();
@@ -77,6 +78,8 @@ private slots:
     void testAddICFromFileNoOpWhenProjectNotSavedAndDeclined();
     void testAddICFromFileNoOpWhenDialogCancelled();
     void testAddICFromFileCopiesFile();
+    void testAddICFromFileCopiesTheFilesInsideIt_data();
+    void testAddICFromFileCopiesTheFilesInsideIt();
     void testAddICFromFileConflictKeepExisting();
     void testAddICFromFileConflictReplace();
     void testAddICFromFileConflictCancelled();

@@ -16,9 +16,12 @@
 #include "App/Core/Settings.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
+#include "App/Scene/ICRegistry.h"
 #include "App/Scene/Workspace.h"
+#include "Tests/Common/ICTestHelpers.h"
 #include "Tests/Common/TestUtils.h"
 
 void TestWorkspace::initTestCase()
@@ -1184,6 +1187,59 @@ void TestWorkspace::testFirstSaveCopiesExternalAppearanceFile()
         reloaded.load(saveFile);
     } catch (const Pandaception &e) {
         QFAIL(qPrintable(QString("Reloading the saved project should not throw: %1").arg(e.what())));
+    }
+}
+
+void TestWorkspace::testSaveCopiesTheFilesInsideAnIC_data()
+{
+    QTest::addColumn<QString>("file");
+    QTest::addColumn<bool>("embedded");
+
+    QTest::newRow("file") << "inner.panda" << false;
+    QTest::newRow("file, one IC deeper") << "outer.panda" << false;
+    QTest::newRow("embedded") << "inner.panda" << true;
+    QTest::newRow("embedded, one IC deeper") << "outer.panda" << true;
+}
+
+void TestWorkspace::testSaveCopiesTheFilesInsideAnIC()
+{
+    // A project saved in another folder takes along the pictures and sounds of its ICs' circuits, and opens there
+    // when the first folder is gone
+    QFETCH(QString, file);
+    QFETCH(bool, embedded);
+
+    QTemporaryDir projectDir;
+    QVERIFY(projectDir.isValid());
+    const QString saveFile = projectDir.filePath("circuit.panda");
+    {
+        QTemporaryDir sourceDir;
+        QVERIFY(sourceDir.isValid());
+        QVERIFY(!ICTestHelpers::writeCircuitsWithFilesInside(QDir(sourceDir.path())).isEmpty());
+
+        WorkSpace workspace;
+        auto *scene = workspace.scene();
+        scene->setContextDir(sourceDir.path());
+        auto *ic = new IC;
+        scene->addItem(ic);
+        if (embedded) {
+            QFile source(sourceDir.filePath(file));
+            QVERIFY(source.open(QIODevice::ReadOnly));
+            const QByteArray blob = scene->icRegistry()->selfContainedBlob("circuit", source.readAll());
+            ICTestHelpers::embedIC(ic, blob, "circuit", sourceDir.path(), scene->icRegistry());
+        } else {
+            ic->loadFile(sourceDir.filePath(file), sourceDir.path());
+        }
+        QCOMPARE(workspace.save(saveFile), WorkSpace::SaveOutcome::Saved);
+    }
+
+    QVERIFY2(QFile::exists(projectDir.filePath("picture.svg")), "the picture inside the IC was left out");
+    QVERIFY2(QFile::exists(projectDir.filePath("sound.wav")), "the sound inside the IC was left out");
+
+    WorkSpace reloaded;
+    try {
+        reloaded.load(saveFile);
+    } catch (const Pandaception &e) {
+        QFAIL(qPrintable(QString("the saved project does not open: %1").arg(e.what())));
     }
 }
 

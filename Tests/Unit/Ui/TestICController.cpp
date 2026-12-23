@@ -5,6 +5,7 @@
 
 #include <functional>
 #include <memory>
+#include <utility>
 
 #include <QDir>
 #include <QFile>
@@ -697,6 +698,26 @@ void TestICController::testMakeSelfContainedNamesFilesThatStaySeparate()
     QVERIFY2(!message.contains(QStringLiteral("dep.panda")), "the embedded IC is no longer a separate file");
 }
 
+void TestICController::testMakeSelfContainedNamesTheFilesInsideAnIC()
+{
+    // An embedded IC's pictures and sounds stay files of their own
+    ICControllerFixture f;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    saveProject(f.tab, f.host, dir);
+    QVERIFY(!ICTestHelpers::writeCircuitsWithFilesInside(QDir(dir.path())).isEmpty());
+    selectFileBackedIC(f.tab, QStringLiteral("outer.panda"));
+
+    ICController controller(f.host);
+    controller.makeSelfContained();
+
+    QCOMPARE(f.host.statusMessages.size(), 1);
+    const QString message = f.host.statusMessages.constFirst().message;
+    QVERIFY2(message.contains(QStringLiteral("picture.svg")), qPrintable(message));
+    QVERIFY2(message.contains(QStringLiteral("sound.wav")), qPrintable(message));
+    QVERIFY2(!message.contains(QStringLiteral(".panda")), qPrintable(message));
+}
+
 void TestICController::testMakeSelfContainedWarnsWhenFileMissing()
 {
     ICControllerFixture f;
@@ -1045,6 +1066,48 @@ void TestICController::testAddICFromFileCopiesFile()
     controller.addICFromFile();
 
     QVERIFY2(QFile::exists(projectDir.filePath("import.panda")), "the file must have been copied into the project directory");
+}
+
+void TestICController::testAddICFromFileCopiesTheFilesInsideIt_data()
+{
+    QTest::addColumn<bool>("pictureGone");
+
+    QTest::newRow("whole") << false;
+    QTest::newRow("its picture gone") << true;
+}
+
+void TestICController::testAddICFromFileCopiesTheFilesInsideIt()
+{
+    // The dialog says the circuit's dependencies are copied: its pictures and sounds are, those one IC deeper too. One
+    // that is gone does not keep the others back
+    QFETCH(bool, pictureGone);
+
+    ICControllerFixture f;
+    QTemporaryDir projectDir;
+    QVERIFY(projectDir.isValid());
+    saveProject(f.tab, f.host, projectDir);
+
+    QTemporaryDir sourceDir;
+    QVERIFY(sourceDir.isValid());
+    const QString source = ICTestHelpers::writeCircuitsWithFilesInside(QDir(sourceDir.path()));
+    QVERIFY(!source.isEmpty());
+    if (pictureGone) {
+        QVERIFY(QFile::remove(sourceDir.filePath("picture.svg")));
+    }
+
+    ICController controller(f.host);
+    ScopedFileDialogStub dialogStub;
+    dialogStub.stub.openResult = source;
+    auto dismisser = TestUtils::AutoDismisser::acceptMessageBox(); // the "will be copied" info dialog
+    controller.addICFromFile();
+
+    QStringList expected = {"inner.panda", "outer.panda", "picture.svg", "sound.wav"};
+    if (pictureGone) {
+        expected.removeOne("picture.svg");
+    }
+    for (const QString &file : std::as_const(expected)) {
+        QVERIFY2(QFile::exists(projectDir.filePath(file)), qPrintable(file + " was left out"));
+    }
 }
 
 void TestICController::testAddICFromFileConflictKeepExisting()

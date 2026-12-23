@@ -78,6 +78,7 @@ QStringList IC::externalFiles() const
     if (!isEmbedded() && !m_file.isEmpty()) {
         result.append(m_file);
     }
+    result.append(m_filesInside);
     return result;
 } // LCOV_EXCL_LINE — recurring pattern 1: compiler-generated cleanup for the returned QStringList, never reached after the return above.
 

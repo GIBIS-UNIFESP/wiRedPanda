@@ -9,6 +9,7 @@
 #include <QMessageBox>
 #include <QSaveFile>
 #include <QScrollBar>
+#include <QSet>
 #include <QStandardPaths>
 #include <QUuid>
 
@@ -345,8 +346,13 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
     // including when a new dependency was added since the last save to an already-saved project.
     const QString oldContextDir = m_scene.contextDir();
     const QString newContextDir = QFileInfo(fileName_).absolutePath();
+    QSet<QString> files;
     for (auto *elm : m_scene.elements()) {
         for (const QString &file : elm->externalFiles()) {
+            if (files.contains(file)) {
+                continue;
+            }
+            files.insert(file);
             if (file.endsWith(".panda")) {
                 // copyPandaFile copies the file itself and recursively copies any
                 // fileBackedICs it references (resolved against the source file's own

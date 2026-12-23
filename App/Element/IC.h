@@ -148,7 +148,7 @@ public:
 
     // --- External file dependencies ---
 
-    /// \reimp Returns IC .panda file path for file-backed ICs.
+    /// \reimp Returns a file-backed IC's .panda file, and the files its circuit's elements depend on, nested ICs' too.
     QStringList externalFiles() const override;
 
     // --- Serialization ---
@@ -192,6 +192,8 @@ private:
     QString m_file;
     QString m_blobName;
     QMap<QString, QByteArray> m_nestedFiles; ///< See takeNestedFiles().
+    /// The files the elements of the circuit loaded last depend on, those that became its pins included.
+    QStringList m_filesInside;
     /// Whether a sub-circuit has been loaded, from a file or a blob.
     bool m_loaded = false;
     /// Bytes last successfully loaded via loadFromBlob(), so IC::load() can skip re-loading

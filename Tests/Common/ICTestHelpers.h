@@ -4,14 +4,20 @@
 #pragma once
 
 #include <QDataStream>
+#include <QDir>
 #include <QFile>
 #include <QMap>
 #include <QRectF>
+#include <QString>
 #include <QVariant>
 
+#include "App/Element/GraphicElements/And.h"
+#include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/ICRegistry.h"
+#include "App/Scene/Scene.h"
+#include "App/Scene/Workspace.h"
 
 namespace ICTestHelpers {
 
@@ -51,6 +57,37 @@ inline void embedIC(IC *ic, const QByteArray &pandaBytes, const QString &blobNam
     reg->setBlob(blobName, pandaBytes);
     ic->setBlobName(blobName);
     ic->loadFromBlob(pandaBytes, contextDir);
+}
+
+/// Writes inner.panda into \a dir, a circuit with a gate and an AudioBox that use picture.svg and sound.wav, written
+/// there too, and outer.panda, a circuit with an IC on inner.panda. Returns outer.panda's path, or none on a failure.
+inline QString writeCircuitsWithFilesInside(const QDir &dir)
+{
+    const QString picture = dir.filePath("picture.svg");
+    QFile sound(dir.filePath("sound.wav"));
+    if (!QFile::copy(":/Components/Output/Led/WhiteLed.svg", picture) || !sound.open(QIODevice::WriteOnly)
+        || (sound.write("not a real sound") <= 0)) {
+        return {};
+    }
+    sound.close();
+    // The copy keeps the resource's read-only permissions, and Windows does not remove a read-only file
+    QFile::setPermissions(picture, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+
+    WorkSpace inner;
+    auto *gate = new And;
+    inner.scene()->addItem(gate);
+    gate->setAppearance(false, picture);
+    auto *box = new AudioBox;
+    inner.scene()->addItem(box);
+    box->setAudio(sound.fileName());
+    inner.save(dir.filePath("inner.panda"));
+
+    WorkSpace outer;
+    auto *ic = new IC;
+    outer.scene()->addItem(ic);
+    ic->loadFile(dir.filePath("inner.panda"), dir.path());
+    outer.save(dir.filePath("outer.panda"));
+    return dir.filePath("outer.panda");
 }
 
 } // namespace ICTestHelpers
