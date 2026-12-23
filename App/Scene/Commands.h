@@ -591,7 +591,9 @@ class RegisterBlobCommand : public QUndoCommand
     Q_DECLARE_TR_FUNCTIONS(RegisterBlobCommand)
 
 public:
-    RegisterBlobCommand(const QString &blobName, const QByteArray &data, Scene *scene, QUndoCommand *parent = nullptr);
+    /// \a containedData embeds every IC it depends on (ICRegistry::selfContainedBlob()): a file that does not read is
+    /// refused there, before there is a command, and redo() reads nothing.
+    RegisterBlobCommand(const QString &blobName, const QByteArray &containedData, Scene *scene, QUndoCommand *parent = nullptr);
 
     void redo() override;
     void undo() override;

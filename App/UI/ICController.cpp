@@ -406,7 +406,7 @@ void ICController::embedICByFile(const QString &fileName)
         auto *reg = scene->icRegistry();
         if (reg->embedICsByFile(absolutePath, fileBytes, blobName) == 0) {
             // No existing instances — register the blob only; don't add to scene.
-            scene->receiveCommand(new RegisterBlobCommand(blobName, fileBytes, scene));
+            scene->receiveCommand(new RegisterBlobCommand(blobName, reg->selfContainedBlob(blobName, fileBytes), scene));
         }
 
         m_host.palette()->updateEmbeddedICList(scene);
@@ -571,7 +571,8 @@ void ICController::addEmbeddedICFromFile()
             return;
         }
 
-        scene->receiveCommand(new RegisterBlobCommand(blobName, fileBytes, scene));
+        const QByteArray contained = scene->icRegistry()->selfContainedBlob(blobName, fileBytes);
+        scene->receiveCommand(new RegisterBlobCommand(blobName, contained, scene));
         m_host.palette()->updateEmbeddedICList(scene);
     });
 }

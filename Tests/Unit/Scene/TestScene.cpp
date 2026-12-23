@@ -2121,8 +2121,8 @@ void TestScene::testPasteLegacyUnversionedBlobRegistryFormat()
     // Older app versions wrote only the unversioned BlobRegistry format (no explicit
     // QDataStream version set); paste() must still parse it as a fallback when the newer
     // BlobRegistryV2 format isn't present. The blob value must be a real, parseable panda
-    // file: ICRegistry::registerBlob() (invoked via RegisterBlobCommand::redo(), which
-    // paste() triggers) validates it and would otherwise throw on garbage bytes.
+    // file: paste() makes it self-contained (ICRegistry::selfContainedBlob()), which reads it
+    // and would otherwise throw on garbage bytes.
     WorkSpace subWorkspace;
     auto *andGate = ElementFactory::buildElement(ElementType::And);
     subWorkspace.scene()->addItem(andGate);

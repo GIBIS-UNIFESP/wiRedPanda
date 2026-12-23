@@ -89,6 +89,7 @@ private slots:
     void testRemoveICFileNoOpWithNoCurrentTab();
     void testRemoveICFileThrowsWhenTrashFails();
     void testRemoveICFileDeletesInstancesAndSaves();
+    void testAddingAnEmbeddedICFromAFileThatDoesNotReadChangesNothing();
     void testUndoingAnICFileRemovalPutsTheFileBack();
     void testAnICFileThatCannotComeBackFromTheTrashIsReported();
 

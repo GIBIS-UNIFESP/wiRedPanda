@@ -1597,10 +1597,10 @@ QList<UpdateBlobCommand::ConnectionInfo> UpdateBlobCommand::captureConnections(c
 
 // --- RegisterBlobCommand ---
 
-RegisterBlobCommand::RegisterBlobCommand(const QString &blobName, const QByteArray &data, Scene *scene, QUndoCommand *parent)
+RegisterBlobCommand::RegisterBlobCommand(const QString &blobName, const QByteArray &containedData, Scene *scene, QUndoCommand *parent)
     : QUndoCommand(parent)
     , m_blobName(blobName)
-    , m_data(data)
+    , m_data(containedData)
     , m_scene(scene)
 {
     setText(tr("Register blob \"%1\"").arg(blobName));
@@ -1612,7 +1612,7 @@ RegisterBlobCommand::RegisterBlobCommand(const QString &blobName, const QByteArr
 
 void RegisterBlobCommand::redo()
 {
-    m_scene->icRegistry()->registerBlob(m_blobName, m_data);
+    m_scene->icRegistry()->setBlob(m_blobName, m_data);
 }
 
 void RegisterBlobCommand::undo()

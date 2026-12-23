@@ -1252,6 +1252,33 @@ void TestICController::testRemoveICFileDeletesInstancesAndSaves()
     QCOMPARE(f.host.requestSaveCallCount, 1);
 }
 
+void TestICController::testAddingAnEmbeddedICFromAFileThatDoesNotReadChangesNothing()
+{
+    // Both ways a file becomes an embedded IC with no instance: the file dialog, and a drop on the embedded section
+    TestUtils::ScopedInteractiveReports reporting;
+    ICControllerFixture f;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    auto *scene = f.tab.scene();
+    scene->setContextDir(dir.path());
+    const QString junk = dir.filePath("junk.panda");
+    {
+        QFile file(junk);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("not a circuit");
+    }
+    ICController controller(f.host);
+    ScopedFileDialogStub dialogStub;
+    dialogStub.stub.openResult = junk;
+
+    controller.addEmbeddedICFromFile();
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
+    controller.embedICByFile("junk.panda");
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 2);
+    QCOMPARE(scene->undoStack()->count(), 0);
+    QVERIFY(scene->icRegistry()->blobMap().isEmpty());
+}
+
 void TestICController::testUndoingAnICFileRemovalPutsTheFileBack()
 {
     // The removal is one step: its undo takes the file back out of the trash and restores the instances, which load it;
