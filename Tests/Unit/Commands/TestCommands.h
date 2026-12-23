@@ -31,6 +31,7 @@ private slots:
     void testChangeInputSizeCommandShrinkDropsAndRestoresConnection();
     void testChangeOutputSizeCommand();
     void testMorphCommand();
+    void testMorphUndoTextNamesTheTargetType();
     void testMorphPreservesFlip();
     void testMorphPreservesVolume();
     void testMorphCommandUndoPreservesConnectionAddedWhileMorphed();

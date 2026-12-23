@@ -31,7 +31,7 @@ private slots:
     void testOrientedICKeepsItsPortsAcrossAReopen();
 
     // Tooltip (1 test)
-    void testLoadedICKeepsNoToolTipAfterARetranslation();
+    void testALoadedIcHasNoHelpText();
 
     // Integration (4 tests)
     void testICInSimulation();
