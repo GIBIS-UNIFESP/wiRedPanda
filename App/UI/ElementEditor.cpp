@@ -59,7 +59,6 @@ ElementEditor::ElementEditor(QWidget *parent)
     // cycle through scene elements rather than moving focus between UI fields.
     m_tabNavigator = new ElementTabNavigator(this, this);
     m_ui->checkBoxLocked->installEventFilter(m_tabNavigator);
-    m_ui->comboBoxAudio->installEventFilter(m_tabNavigator);
     m_ui->comboBoxColor->installEventFilter(m_tabNavigator);
     m_ui->comboBoxInputSize->installEventFilter(m_tabNavigator);
     m_ui->comboBoxOutputSize->installEventFilter(m_tabNavigator);
@@ -98,7 +97,6 @@ ElementEditor::ElementEditor(QWidget *parent)
     // not held, takes a step of its own.
     connect(m_ui->lineEditElementLabel,   &QLineEdit::textChanged,                          this, &ElementEditor::labelChanged);
     connect(m_ui->comboBoxColor,          qOverload<int>(&QComboBox::currentIndexChanged),  this, &ElementEditor::colorChanged);
-    connect(m_ui->comboBoxAudio,          qOverload<int>(&QComboBox::currentIndexChanged),  this, &ElementEditor::audioChanged);
     connect(m_ui->doubleSpinBoxFrequency, qOverload<double>(&QDoubleSpinBox::valueChanged), this, &ElementEditor::frequencyChanged);
     connect(m_ui->sliderDelay,            qOverload<int>(&QSlider::valueChanged),           this, &ElementEditor::delayChanged);
     connect(m_ui->sliderVolume,           qOverload<int>(&QSlider::valueChanged),           this, &ElementEditor::volumeChanged);
@@ -333,14 +331,12 @@ void ElementEditor::retranslateUi()
 {
     m_ui->retranslateUi(this);
 
-    // These two combos keep their items from one selection to the next, so the old language's placeholder leaves them
-    // here; the others are filled again for each selection
-    const auto removePlaceholder = [](QComboBox *combo, const QString &placeholder) {
-        const QSignalBlocker blocker(combo);
-        combo->removeItem(combo->findText(placeholder));
-    };
-    removePlaceholder(m_ui->comboBoxAudio, m_manyAudios);
-    removePlaceholder(m_ui->comboBoxWirelessMode, m_manyWirelessModes);
+    // This combo keeps its items from one selection to the next, so the old language's placeholder leaves it here; the
+    // others are filled again for each selection
+    {
+        const QSignalBlocker blocker(m_ui->comboBoxWirelessMode);
+        m_ui->comboBoxWirelessMode->removeItem(m_ui->comboBoxWirelessMode->findText(m_manyWirelessModes));
+    }
     translatePlaceholders();
 
     // Color names are translated strings; rebuild the combo box so current-language
@@ -394,12 +390,6 @@ void ElementEditor::applyCapabilitiesToUi()
     setSection(c.hasColors, m_ui->labelColor, m_ui->comboBoxColor);
     if (prepareCombo(m_ui->comboBoxColor, c.hasColors, c.hasSameColors, m_manyColors)) {
         m_ui->comboBoxColor->setCurrentIndex(m_ui->comboBoxColor->findData(firstElement->color()));
-    }
-
-    /* Sound */
-    setSection(c.hasAudio, m_ui->labelAudio, m_ui->comboBoxAudio);
-    if (prepareCombo(m_ui->comboBoxAudio, c.hasAudio, c.hasSameAudio, m_manyAudios)) {
-        m_ui->comboBoxAudio->setCurrentText(firstElement->audio()); // LCOV_EXCL_LINE — c.hasAudio is always false: no element type currently sets hasAudio=true in its ElementInfo (see App/Scene/Commands.cpp's identical exclusion), so prepareCombo() never returns true here.
     }
 
     /* Volume */
@@ -599,7 +589,7 @@ void ElementEditor::applyCapabilitiesToUi()
     m_ui->groupBoxIdentity->setVisible(c.hasLabel || c.hasColors);
     m_ui->groupBoxPorts->setVisible(c.canChangeInputSize || c.canChangeOutputSize || c.hasLatchedValue || c.hasOnlyInputs);
     m_ui->groupBoxTiming->setVisible(c.hasFrequency || c.hasDelay);
-    m_ui->groupBoxSound->setVisible(c.hasAudio || c.hasAudioBox || c.hasVolume);
+    m_ui->groupBoxSound->setVisible(c.hasAudioBox || c.hasVolume);
     m_ui->groupBoxInteraction->setVisible(c.hasTrigger || c.hasTruthTable || c.hasWirelessMode);
     m_ui->groupBoxAppearanceSection->setVisible(c.canChangeAppearance || c.isEmbedded);
 }
@@ -710,16 +700,6 @@ void ElementEditor::colorChanged()
         setProperty(ElementProperty::Color, color.toString(), false);
     }
 }
-
-// LCOV_EXCL_START — no element type currently sets hasAudio=true in its ElementInfo (see
-// App/Scene/Commands.cpp's identical exclusion), so the sound field is never shown.
-void ElementEditor::audioChanged()
-{
-    if (m_ui->comboBoxAudio->currentText() != m_manyAudios) {
-        setProperty(ElementProperty::Audio, m_ui->comboBoxAudio->currentText(), false);
-    }
-}
-// LCOV_EXCL_STOP
 
 void ElementEditor::frequencyChanged(const double frequency)
 {

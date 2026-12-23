@@ -104,7 +104,7 @@ void Buzzer::setFrequency(double freq)
     }
 }
 
-void Buzzer::setAudio(const QString &note)
+void Buzzer::setNote(const QString &note)
 {
     if (note.isEmpty()) {
         return;
@@ -191,7 +191,7 @@ void Buzzer::applyTrailer(const ElementRecord &record, SerializationContext &con
     }
 
     if (!VersionInfo::hasQMapFormat(context.version)) {
-        setAudio(record.trailer.constFirst().toString());
+        setNote(record.trailer.constFirst().toString());
     }
 
     if (VersionInfo::hasQMapFormat(context.version)) {
@@ -202,7 +202,7 @@ void Buzzer::applyTrailer(const ElementRecord &record, SerializationContext &con
             setFrequency(map.value("frequency").toDouble());
         } else if (map.contains("note")) {
             // Old format: note name → convert to frequency
-            setAudio(map.value("note").toString());
+            setNote(map.value("note").toString());
         }
 
         if (map.contains("volume")) {

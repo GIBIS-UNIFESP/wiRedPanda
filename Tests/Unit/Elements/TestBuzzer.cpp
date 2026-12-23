@@ -116,16 +116,16 @@ void TestBuzzer::testSetFrequencyRejectsZeroAndNegative()
     QCOMPARE(buzzer.frequency(), 880.0);
 }
 
-void TestBuzzer::testSetAudioBackwardCompat()
+void TestBuzzer::testSetNote()
 {
     Buzzer buzzer;
 
-    // setAudio("C6") should set frequency to 1047
-    buzzer.setAudio("C6");
+    // setNote("C6") should set frequency to 1047
+    buzzer.setNote("C6");
     QCOMPARE(buzzer.frequency(), 1047.0);
 
-    // setAudio("A7") should set frequency to 3520
-    buzzer.setAudio("A7");
+    // setNote("A7") should set frequency to 3520
+    buzzer.setNote("A7");
     QCOMPARE(buzzer.frequency(), 3520.0);
 }
 
@@ -241,12 +241,12 @@ void TestBuzzer::testSetFrequencyRestartsPlaybackWhenPlaying()
     QVERIFY(buzzer.isPlaying());
 }
 
-void TestBuzzer::testSetAudioWithEmptyNoteIsNoOp()
+void TestBuzzer::testSetNoteWithEmptyNoteIsNoOp()
 {
     Buzzer buzzer;
     buzzer.setFrequency(880.0);
 
-    buzzer.setAudio("");
+    buzzer.setNote("");
     QCOMPARE(buzzer.frequency(), 880.0);
 }
 
@@ -306,6 +306,30 @@ void TestBuzzer::testLoadVersionOld()
     }
 
     pandaFile.close();
+}
+
+void TestBuzzer::testLoadNoteName()
+{
+    // Older files hold the tone as a note name: on its own before the key-value map, and then under "note"
+    QHash<quint64, Port *> portMap;
+    ElementRecord record;
+
+    Buzzer bare;
+    record.trailer = {QStringLiteral("E6")};
+    SerializationContext bareContext = {portMap, Versions::V_4_0, SerializationPurpose::PortableFile, {}};
+    bare.applyTrailer(record, bareContext);
+    QCOMPARE(bare.frequency(), 1319.0);
+
+    Buzzer mapped;
+    record.trailer = {QVariant::fromValue(QMap<QString, QVariant>{{"note", "A7"}})};
+    SerializationContext mapContext = {portMap, Versions::V_4_1, SerializationPurpose::PortableFile, {}};
+    mapped.applyTrailer(record, mapContext);
+    QCOMPARE(mapped.frequency(), 3520.0);
+
+    // A frequency beside the name is the tone
+    record.trailer = {QVariant::fromValue(QMap<QString, QVariant>{{"note", "A7"}, {"frequency", 440.0}})};
+    mapped.applyTrailer(record, mapContext);
+    QCOMPARE(mapped.frequency(), 440.0);
 }
 
 void TestBuzzer::testLoadVersionNew()

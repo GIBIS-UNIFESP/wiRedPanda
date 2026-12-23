@@ -139,9 +139,9 @@ A row that stays is caught by the boundary of each path it names.
 | `App/IO/Serialization.cpp:902` | `Serialization::copyPandaFile()`: a file that cannot be copied | Boundaries | E | Stays |
 | `App/IO/Serialization.cpp:921` | `Serialization::copyPandaFile()`: a file that cannot be copied | Boundaries | E | Stays |
 | `App/Scene/Commands.cpp:180` | `CommandUtils::abandon()`: a step whose elements are gone, after a drop left the history out of step | BUILD, UNDO, MCP | E | Kept, not thrown: `Scene` throws it once the stack has returned |
-| `App/Scene/Commands.cpp:1699` | `RemoveICFileCommand::moveToTrash()`: a redo whose file the trash refuses, or takes without naming a place | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
-| `App/Scene/Commands.cpp:1705` | `RemoveICFileCommand::moveToTrash()`: a redo whose file the trash refuses, or takes without naming a place | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
-| `App/Scene/Commands.cpp:1715` | `RemoveICFileCommand::takeOutOfTrash()`: an IC file that does not come back out of the trash | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
+| `App/Scene/Commands.cpp:1692` | `RemoveICFileCommand::moveToTrash()`: a redo whose file the trash refuses, or takes without naming a place | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
+| `App/Scene/Commands.cpp:1698` | `RemoveICFileCommand::moveToTrash()`: a redo whose file the trash refuses, or takes without naming a place | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
+| `App/Scene/Commands.cpp:1708` | `RemoveICFileCommand::takeOutOfTrash()`: an IC file that does not come back out of the trash | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
 | `App/Scene/ICRegistry.cpp:151` | `ICRegistry::onFileChanged()`: rethrow | Boundaries | — | Stays |
 | `App/Scene/ICRegistry.cpp:351` | `ICRegistry::extractToFile()`: a file that cannot be written | Boundaries | E | Stays |
 | `App/Scene/ICRegistry.cpp:358` | `ICRegistry::extractToFile()`: a file that cannot be written | Boundaries | E | Stays |
@@ -202,10 +202,10 @@ A row that stays is caught by the boundary of each path it names.
 | `App/Scene/Commands.cpp:654` | `UpdateCommand::UpdateCommand()` | An old state that does not read into copies: counted as a change of the wireless routing, which is then rebuilt | Stays: a fallback |
 | `App/Scene/Commands.cpp:675` | `UpdateCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
 | `App/Scene/Commands.cpp:695` | `UpdateCommand::redo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:1159` | `MorphCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:1491` | `ChangePortSizeCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:1798` | `UpdateBlobCommand::redo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:1821` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:1156` | `MorphCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:1484` | `ChangePortSizeCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:1791` | `UpdateBlobCommand::redo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:1814` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
 | `App/Scene/ICRegistry.cpp:148` | `ICRegistry::onFileChanged()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown | Stays: rethrows to its `guardedSlot()` (WATCH) |
 | `App/Scene/ICRegistry.cpp:424` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown | Stays: rolls back for its callers, `onFileChanged()`, the embedding and the extraction |
 | `App/Scene/SceneDropHandler.cpp:109` | `SceneDropHandler::previewPicture()` | An IC that does not load for the drag's ghost: no ghost, refused for the drag (the drop reports it where it lands) | Stays: a refusal; the drop reports the failure |
@@ -233,12 +233,12 @@ A row that stays is caught by the boundary of each path it names.
 | `MCP/Server/Handlers/BaseHandler.h:62` | `BaseHandler::tryCommand()` | Anything else: an error response | Stays, as the row above |
 | `MCP/Server/Handlers/ConnectionHandler.cpp:109` | `ConnectionHandler::handleConnectElements()` | A throw from pushing the wire's `AddItemsCommand`: an error response | Stays: MCP's boundary |
 | `MCP/Server/Handlers/ConnectionHandler.cpp:112` | `ConnectionHandler::handleConnectElements()` | Anything else, as the row above | Stays, as the row above |
-| `MCP/Server/Handlers/ElementHandler.cpp:260` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
-| `MCP/Server/Handlers/ElementHandler.cpp:263` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays |
-| `MCP/Server/Handlers/ElementHandler.cpp:293` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays: MCP's boundary |
-| `MCP/Server/Handlers/ElementHandler.cpp:297` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays, as the row above |
-| `MCP/Server/Handlers/ElementHandler.cpp:431` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays: MCP's boundary |
-| `MCP/Server/Handlers/ElementHandler.cpp:435` | `ElementHandler::handleMoveElement()` | Anything else, as the row above | Stays, as the row above |
+| `MCP/Server/Handlers/ElementHandler.cpp:250` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
+| `MCP/Server/Handlers/ElementHandler.cpp:253` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays |
+| `MCP/Server/Handlers/ElementHandler.cpp:283` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays: MCP's boundary |
+| `MCP/Server/Handlers/ElementHandler.cpp:287` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays, as the row above |
+| `MCP/Server/Handlers/ElementHandler.cpp:418` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays: MCP's boundary |
+| `MCP/Server/Handlers/ElementHandler.cpp:422` | `ElementHandler::handleMoveElement()` | Anything else, as the row above | Stays, as the row above |
 | `MCP/Server/Handlers/ICHandler.cpp:277` | `ICHandler::handleListICs()` | A listed IC file that does not load (`IC::loadFile()`): listed as without a valid definition | Stays: a fallback |
 | `MCP/Server/Handlers/ICHandler.cpp:288` | `ICHandler::handleListICs()` | A listed file whose header does not read: skipped | Stays: a fallback |
 
