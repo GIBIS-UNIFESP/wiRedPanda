@@ -169,7 +169,7 @@ needs. A macOS release build's minimum is read back with `vtool -show-build` (QC
 
 | Risk | Mitigation |
 |---|---|
-| Users lose the picture over the palette, over the IC trash buttons and drop zones, and outside the window, where `QDrag` showed it | The scene's picture shows the drop's result, which `QDrag`'s did not, wherever the drop is in the scene; over the IC trash buttons and drop zones the drag has no picture for its whole length (the drop zone's hint overlay partly makes up for it), and the user rules on accepting that (LEDGER_02b) |
+| Users lose the picture over the palette, over the IC trash buttons and drop zones, and outside the window, where `QDrag` showed it | The scene's picture shows the drop's result, which `QDrag`'s did not, wherever the drop is in the scene; over the IC trash buttons and drop zones the drag has no picture for its whole length (the drop zone's hint overlay partly makes up for it), which the user accepted on 2026-12-23 (QC.7) |
 | A Qt release carries regressions | Its suite runs on every CI platform before the plan lands; 6.12.1 replaced the `.0` release when it shipped (QC.9), and a later patch release is taken the same way |
 | Macs below 14.4 lose the updates, and the releases already out still offer them | macOS refuses to open the DMG's application and names the version it needs (`LSMinimumSystemVersion`); the READMEs and the release notes name the floor (QC.10) |
 | A golden changes with Qt's rendering | Each changed golden is read before it is regenerated |
