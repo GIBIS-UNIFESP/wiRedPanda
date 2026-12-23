@@ -715,40 +715,36 @@ Key differences from combinational gates:
 Input elements like `InputSwitch` are driven by user interaction, not by upstream logic:
 
 ```cpp
-// No updateLogic() — state is set by mouse events
+// No updateLogic() — the level is set by mouse events
 void InputSwitch::mousePressEvent(QGraphicsSceneMouseEvent *event) {
-    if (!m_locked && (event->button() == Qt::LeftButton)) {
-        // Snapshot the pre-toggle state so the toggle can be pushed onto the undo
-        // stack as an UpdateCommand, same as any other property edit.
-        QByteArray oldData;
-        auto *scene_ = qobject_cast<Scene *>(scene());
-        if (scene_) {
-            QDataStream stream(&oldData, QIODevice::WriteOnly);
-            Serialization::writePandaHeader(stream);
-            save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
-        }
-
-        setOn(!m_isOn);   // Toggle the switch
+    if (!isLocked() && (event->button() == Qt::LeftButton)) {
+        setOn(!isOn());   // Toggle the switch
         event->accept();
+    }
 
-        if (scene_) {
-            scene_->receiveCommand(new UpdateCommand({this}, oldData, scene_));
-        }
+    QGraphicsItem::mousePressEvent(event);
+}
+
+// setOn(bool, int) is inherited from ElementInput; the level is a parameter (ParamId::On):
+void ElementInput::setOn(const bool value, const int port) {
+    Q_UNUSED(port)
+    if (!setParam(ParamId::On, value)) {
+        showLevel();
     }
 }
 
-// setOn(bool, int) is inherited from ElementInput:
-void ElementInput::setOn(const bool value, const int port) {
-    Q_UNUSED(port)
-    m_isOn = value;
-    setPixmap(static_cast<int>(m_isOn));                      // Visual update
+// parameterChanged() calls it for a new level:
+void ElementInput::showLevel() {
+    const bool on = param<bool>(ParamId::On);
+    setPixmap(static_cast<int>(on));                  // Visual update
     if (auto *out = outputPort()) {
-        out->setStatus(static_cast<Status>(m_isOn));          // Electrical update
+        out->setStatus(static_cast<Status>(on));      // Electrical update
     }
 }
 ```
 
-Routing the toggle through `UpdateCommand` (rather than calling `setOn()` directly) makes it undoable and marks the tab modified.
+The scene records the change a click makes to an input as one `UpdateCommand`, so it is undoable and marks the tab
+modified.
 
 The `Clock` element is special: it is driven by wall-clock time via `updateClock()`, comparing elapsed time against a configurable frequency interval.
 

@@ -264,7 +264,7 @@ setOutputValue(StatusOps::statusAndAll(simInputs()));  // Zero delay
 // half-period so accumulated drift doesn't skew the frequency
 if (elapsed > m_interval) {
     m_startTime += m_interval;
-    setOn(!m_isOn);
+    setOn(!isOn());
 }
 ```
 

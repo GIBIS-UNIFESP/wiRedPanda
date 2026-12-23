@@ -11,7 +11,7 @@ class TestInputElements : public QObject
 
 private slots:
     /// A sweep resets every element for reproducibility, and InputRotary must take part.
-    /// m_currentPort is not an output value, and updateOutputs() republishes it onto the outputs
+    /// the selection is not an output value, and updateOutputs() republishes it onto the outputs
     /// every tick, so a reset that misses it is overwritten before anything reads it. A default
     /// all-zero waveform table cannot correct that either -- setWaveformValue() is deliberately a
     /// no-op for a low cell -- which would leave every column running at whatever position the

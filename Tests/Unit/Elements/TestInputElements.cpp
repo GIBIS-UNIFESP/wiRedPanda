@@ -210,7 +210,7 @@ void TestInputElements::testInputSwitchLoadNewVersion()
 
 void TestInputElements::testInputSwitchLockingMechanism()
 {
-    // setOn(bool) is the direct/programmatic API and deliberately ignores m_locked -- only
+    // setOn(bool) is the direct/programmatic API and deliberately ignores the lock (ParamId::Locked) -- only
     // mousePressEvent()'s interactive path checks the lock. Actually engage the lock here so
     // the "doesn't affect setOn(bool) directly" claim is demonstrated, not just asserted by
     // a comment.
@@ -451,7 +451,7 @@ void TestInputElements::testInputButtonLoadNewVersion()
 
 void TestInputElements::testInputButtonLockingMechanism()
 {
-    // setOn()/setOff() are the direct/programmatic API and deliberately ignore m_locked --
+    // setOn()/setOff() are the direct/programmatic API and deliberately ignore the lock (ParamId::Locked) --
     // only mousePressEvent()/mouseReleaseEvent()'s interactive paths check the lock. Actually
     // engage the lock here so that claim is demonstrated, not just asserted by a comment.
     InputButton inputButton;
@@ -726,7 +726,7 @@ void TestInputElements::testRotarySelectionIsResetAndRestoredWithSimState()
 
     rotary->setOn(true, 2);                 // as a user click would
     // A live tick is what puts the selection into the SIMULATION outputs; setOn() only writes
-    // m_currentPort and the port statuses. sweep() snapshots after the simulation has been
+    // the selection and the port statuses. sweep() snapshots after the simulation has been
     // running, so this mirrors the real ordering rather than saving an empty state.
     rotary->updateOutputs();
     QVERIFY(rotary->isOn(2));

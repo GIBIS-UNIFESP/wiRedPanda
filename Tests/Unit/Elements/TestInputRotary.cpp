@@ -436,8 +436,8 @@ void TestInputRotary::testInputRotary()
     }
 
     // Test locked state. setOn(bool, int) is the direct/programmatic API (used by load(),
-    // MCP, etc.) and deliberately ignores m_locked -- only mousePressEvent()'s interactive
-    // path checks the lock (see testMousePressWhileLockedDoesNotAdvance).
+    // MCP, etc.) and deliberately ignores the lock (ParamId::Locked) -- only mousePressEvent()'s
+    // interactive path checks it (see testMousePressWhileLockedDoesNotAdvance).
     inputRotary->setOutputSize(4);
     inputRotary->setLocked(true);
     QVERIFY(inputRotary->isLocked());
@@ -549,7 +549,7 @@ void TestInputRotary::testMousePressAdvancesPort()
 
 void TestInputRotary::testMousePressWhileLockedDoesNotAdvance()
 {
-    // mousePressEvent()'s "!m_locked && button==LeftButton" guard is the one place that
+    // mousePressEvent()'s "!isLocked() && button==LeftButton" guard is the one place that
     // actually respects the lock (setOn() itself deliberately bypasses it -- see
     // testInputRotary's locked-state section).
     Scene scene;
@@ -621,8 +621,8 @@ void TestInputRotary::testLoadOldFormatBareFields()
         writeStream << 0;
     }
     writeStream << quint64(0); // appearance-names count = 0 (hasAppearanceNames is true at V_3_1)
-    writeStream << 1;          // InputRotary::load()'s bare m_currentPort
-    writeStream << true;       // hasLockState is true at V_3_1 -- bare m_locked
+    writeStream << 1;          // InputRotary::load()'s bare selected port
+    writeStream << true;       // hasLockState is true at V_3_1 -- the bare lock flag
 
     QHash<quint64, Port *> portMap;
     SerializationContext context = {portMap, Versions::V_3_1, SerializationPurpose::PortableFile};
@@ -645,7 +645,7 @@ void TestInputRotary::testLoadLockedFlagFromMap()
     QDataStream saveStream(&data, QIODevice::WriteOnly);
     // InMemorySnapshot writes "locked" unconditionally (PortableFile elides a false-default,
     // but this test needs true to round-trip, which PortableFile would also write -- either
-    // purpose works here since m_locked is true; InMemorySnapshot is used for consistency
+    // purpose works here since the lock is true; InMemorySnapshot is used for consistency
     // with other whole-state round-trip tests).
     rotary1->save(saveStream, {.purpose = SerializationPurpose::InMemorySnapshot});
 

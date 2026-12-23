@@ -23,4 +23,9 @@ private slots:
     void testSetParamTakesAValueAsItsSpecDoes();
     void testSetParamRefusesAValueOfAnotherKind();
     void testParameterChangedFollowsEachChangeOnly();
+
+    // --- The inputs ---
+    void testAnInputsLevelAndLockAreItsParameters();
+    void testANewInputDrivesADefiniteLevel();
+    void testARotarysSelectionOutOfRangeIsTheFirst();
 };

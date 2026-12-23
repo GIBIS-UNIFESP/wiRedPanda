@@ -186,7 +186,7 @@ void writeOldElement(QDataStream &s, FuzzedDataProvider &fdp,
     // Element-type-specific fields in old format.
     // Formats exactly match what the element's loadOldFormat reads:
     if (etype == ET::Clock && !VI::hasQMapFormat(ver)) {
-        // Clock::load reads: float freq + (if hasLockState) bool m_locked
+        // Clock::load reads: float freq + (if hasLockState) bool locked
         s << fdp.ConsumeFloatingPoint<float>();   // float, NOT double
         if (VI::hasLockState(ver))
             s << fdp.ConsumeBool();               // locked — inside clock section
