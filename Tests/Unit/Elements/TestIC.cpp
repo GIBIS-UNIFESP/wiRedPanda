@@ -302,7 +302,8 @@ void TestICUnit::testGeneratePreviewPixmapWithNonFiniteBoundsIsNoOp()
 {
     IC ic;
     auto elm = std::make_unique<And>();
-    elm->setPos(std::numeric_limits<qreal>::quiet_NaN(), 0);
+    // Not NaN: debug builds of Qt replace it with 0 (QTransform::fromTranslate)
+    elm->setPos(std::numeric_limits<qreal>::infinity(), 0);
 
     QList<QGraphicsItem *> items{elm.get()};
     ICRenderer::generatePreviewPixmap(ic, items);
