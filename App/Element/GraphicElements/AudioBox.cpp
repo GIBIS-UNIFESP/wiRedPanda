@@ -187,12 +187,27 @@ void AudioBox::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void AudioBox::load(QDataStream &stream, SerializationContext &context)
+void AudioBox::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
 {
-    GraphicElement::load(stream, context);
-
     if (!VersionInfo::hasAudio(context.version)) {
         // Audio was added in v2.4; nothing to read for earlier files
+        return;
+    }
+
+    if (!VersionInfo::hasQMapFormat(context.version)) {
+        // v2.4–4.0 stored the path as a bare QString
+        record.trailer.append(Serialization::readBoundedString(stream));
+    }
+
+    if (VersionInfo::hasQMapFormat(context.version)) {
+        // v4.1+ uses a key-value map, so a property can be added without breaking old files
+        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
+    }
+}
+
+void AudioBox::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+{
+    if (!VersionInfo::hasAudio(context.version)) {
         return;
     }
 
@@ -203,13 +218,11 @@ void AudioBox::load(QDataStream &stream, SerializationContext &context)
     };
 
     if (!VersionInfo::hasQMapFormat(context.version)) {
-        // v2.4–4.0 stored the path as a bare QString
-        loadAudio(Serialization::readBoundedString(stream));
+        loadAudio(record.trailer.constFirst().toString());
     }
 
     if (VersionInfo::hasQMapFormat(context.version)) {
-        // v4.1+ uses a key-value map for forward-compatible extensibility
-        QMap<QString, QVariant> map = Serialization::readBoundedMetadata(stream);
+        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
 
         if (map.contains("audiobox")) {
             loadAudio(map.value("audiobox").toString());

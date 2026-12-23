@@ -187,16 +187,20 @@ void Node::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void Node::load(QDataStream &stream, SerializationContext &context)
+void Node::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
 {
-    GraphicElement::load(stream, context);
+    if (VersionInfo::hasWirelessMode(context.version)) {
+        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
+    }
+}
 
+void Node::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+{
     if (!VersionInfo::hasWirelessMode(context.version)) {
         return;
     }
 
-    QMap<QString, QVariant> map;
-    map = Serialization::readBoundedMetadata(stream);
+    const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
 
     // Clamp out-of-range values (e.g. corrupted file) to None.
     const int raw = map.value("wirelessMode", 0).toInt();

@@ -24,9 +24,13 @@ private slots:
     // loadOldFormat()'s pre-4.0.1 unused-priority field
     void testLoadOldFormatDrainsUnusedPriorityField();
 
-    // loadNewFormat()'s truncated-properties-map guard and appearance-index guard
-    void testLoadNewFormatPropertiesStreamErrorThrows();
-    void testLoadNewFormatAppearanceIndexOutOfRangeThrows();
+    // readRecord()'s truncated-properties-map guard and appearance-index guard
+    void testReadRecordPropertiesStreamErrorThrows();
+    void testReadRecordAppearanceIndexOutOfRangeThrows();
+    void testReadRecordCutShortInATypesOwnFieldsThrows();
+    // What readRecord() refuses changes nothing: a Demux's inputs, which its type checks, and the position
+    void testReadRecordDemuxPortCountMismatchChangesNothing();
+    void testLoadThatIsRefusedChangesNothing();
 
     // loadInputPorts()/loadOutputPorts()'s implausible-count guards (old format)
     void testLoadInputPortsImplausibleCountThrows();

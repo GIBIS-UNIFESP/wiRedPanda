@@ -23,6 +23,7 @@
 #include "App/Element/ElementOrientation.h"
 #include "App/Element/ElementPorts.h"
 #include "App/Element/ElementSimState.h"
+#include "App/Element/GraphicElementRecord.h"
 #include "App/Element/PropertyDescriptor.h"
 
 struct SerializationContext;
@@ -100,8 +101,23 @@ public:
      * \brief Loads the graphic element through a binary data stream.
      * \param stream Binary stream positioned at this element's serialized data.
      * \param context carries portMap, version, contextDir and optional copy-operation state.
+     *
+     * In the keyed-QMap format (4.1 on) it is applyRecord() of readRecord(); an older format is loaded field by field.
      */
     virtual void load(QDataStream &stream, SerializationContext &context);
+
+    /**
+     * \brief Reads and checks this element's stream, in the keyed-QMap format, changing nothing.
+     * \return The record applyRecord() sets the element from.
+     * \throws Pandaception if the stream is truncated or holds a value no element of this type can take.
+     */
+    GraphicElementRecord readRecord(QDataStream &stream, const SerializationContext &context) const;
+
+    /**
+     * \brief Sets this element from \a record, which its readRecord() returned: it reads no stream and cannot fail.
+     * \details So a restore that has read every element's record can apply them all.
+     */
+    void applyRecord(const GraphicElementRecord &record, SerializationContext &context);
 
     // --- Port Management ---
 
@@ -531,6 +547,18 @@ public:
     virtual void updateTheme();
 
 protected:
+    // --- Loading a type's own fields ---
+
+    /**
+     * \brief Reads the fields a type saves after the base ones into \a record.trailer, changing nothing.
+     * \details The base fields are in \a record already, the port counts the element will have among them, so a type can
+     * refuse them here by throwing. The default reads nothing.
+     */
+    virtual void readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const;
+
+    /// Sets the type's own fields from \a record.trailer, as readTrailer() read them. The default sets nothing.
+    virtual void applyTrailer(const GraphicElementRecord &record, SerializationContext &context);
+
     // --- Graphics & Rendering ---
 
     /// Returns the pixmap currently displayed by this element.

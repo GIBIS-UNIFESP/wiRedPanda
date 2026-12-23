@@ -16,6 +16,7 @@
 #include <QVariant>
 
 class GraphicElement;
+struct GraphicElementRecord;
 class Port;
 class QDataStream;
 class QPointF;
@@ -30,8 +31,8 @@ struct SerializationOptions;
  * \details Extracted from GraphicElement so persistence is a collaborator rather than a
  * cluster of methods on the element itself. A friend of GraphicElement, it reaches the
  * element's ports/orientation/appearance/context-directory state through that friendship.
- * The element keeps thin virtual save()/load() entry points that delegate here, so
- * subclasses (e.g. IC) can still extend the load via their override. All methods are
+ * The element keeps thin virtual save()/load() entry points that delegate here; a type
+ * with fields of its own reads and sets them in readTrailer() and applyTrailer(). All methods are
  * static and take the element explicitly; no serializer instance state is needed.
  */
 class GraphicElementSerializer
@@ -52,12 +53,22 @@ public:
     /// Writes \a element to \a stream (current keyed-QMap format).
     static void save(const GraphicElement &element, QDataStream &stream, SerializationOptions options);
 
-    /// Reads \a element from \a stream, dispatching on the format version in \a context.
-    static void load(GraphicElement &element, QDataStream &stream, SerializationContext &context);
+    /// Reads \a element's base fields from \a stream, in a format before the keyed QMap (4.1): flat and sequential, so
+    /// each field is set as it is read.
+    static void loadOldFormat(GraphicElement &element, QDataStream &stream, SerializationContext &context);
+
+    /// Reads \a element's base fields from \a stream, in the keyed-QMap format (4.1 on), checks each, and changes nothing.
+    static GraphicElementRecord readRecord(const GraphicElement &element, QDataStream &stream);
+
+    /// Rejects a record whose type-specific fields, read after the base ones, the end of \a stream cut short.
+    static void validateTrailer(const QDataStream &stream);
+
+    /// Sets \a element's base fields from \a record, which readRecord() checked: it reads nothing and cannot fail.
+    static void applyRecord(GraphicElement &element, const GraphicElementRecord &record, SerializationContext &context);
 
 private:
-    static void loadOldFormat(GraphicElement &element, QDataStream &stream, SerializationContext &context);
-    static void loadNewFormat(GraphicElement &element, QDataStream &stream, SerializationContext &context);
+    /// Brings \a element's ports and orientation up to date once its fields are set, as every load ends.
+    static void settle(GraphicElement &element);
 
     /// Rejects a non-finite (NaN / ±inf) element position read from a crafted file
     /// (fuzz-hardening) — see the .cpp for why this must abort load rather than proceed.
@@ -69,7 +80,7 @@ private:
 
     /// Rejects a port count above the element type's maximum, which no save writes
     /// (fuzz-hardening) — see the .cpp for why this must abort load rather than proceed.
-    static void validatePortCounts(const GraphicElement &element);
+    static void validatePortCounts(const GraphicElement &element, int inputCount, int outputCount);
 
     static void loadPos(GraphicElement &element, QDataStream &stream);
     static void loadRotation(GraphicElement &element, QDataStream &stream, const QVersionNumber &version);

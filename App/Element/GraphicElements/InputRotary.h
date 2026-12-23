@@ -87,7 +87,8 @@ public:
     // --- Serialization ---
 
     /// Deserializes the current port selection.
-    void load(QDataStream &stream, SerializationContext &context) override;
+    void readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const override;
+    void applyTrailer(const GraphicElementRecord &record, SerializationContext &context) override;
 
     /// Serializes the current port selection to \a stream.
     void save(QDataStream &stream, SerializationOptions options) const override;

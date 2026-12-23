@@ -2541,7 +2541,7 @@ void TestSerialization::testDeserializeTruncatedElementTypeThrows()
 
 void TestSerialization::testDeserializeTruncatedOldFormatElementLoadThrows()
 {
-    // Unlike the modern (4.1+) format's loadNewFormat(), which explicitly checks-and-throws
+    // Unlike the modern (4.1+) format's readRecord(), which explicitly checks-and-throws
     // on every truncation itself, the old-format loadOldFormat() path's very first step
     // (loadPos()) does a raw, unchecked `stream >> pos;` -- a truncated read there leaves
     // stream.status() silently bad (Qt zeroes the value rather than throwing), which only

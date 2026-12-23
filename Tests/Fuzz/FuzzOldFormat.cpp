@@ -5,7 +5,7 @@
  * \brief libFuzzer harness targeting the pre-4.1 flat binary load path.
  *
  * Every existing harness generates v5.1 or v4.7 panda files and routes through
- * GraphicElement::loadNewFormat (the QMap-based path introduced in 4.1).
+ * GraphicElement::readRecord() (the QMap-based path introduced in 4.1).
  * The original flat binary format (GraphicElement::loadOldFormat, versions 1.x
  * through 4.0.x) is entirely dark in all other harnesses.
  *

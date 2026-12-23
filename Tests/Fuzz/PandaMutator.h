@@ -176,7 +176,7 @@ inline constexpr uint8_t kMapKeys[][40] = {
 //   [37..44] UTF-16-BE       — "test"
 //
 // Splicing this sequence at the right position (after the output port list) exercises
-// the skinName reading path in GraphicElement::loadNewFormat.
+// the skinName path in GraphicElementSerializer::applyRecord().
 inline constexpr uint8_t kAppearanceEntry[] = {
     0,0,0,1,                                          // appearances count = 1
     0,0,0,1,                                          // QMap size = 1 entry

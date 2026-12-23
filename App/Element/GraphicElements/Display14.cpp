@@ -175,19 +175,27 @@ void Display14::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void Display14::load(QDataStream &stream, SerializationContext &context)
+void Display14::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
 {
-    GraphicElement::load(stream, context);
-
     if ((VersionInfo::hasLockState(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {
         // v3.1–4.0 stored color as a bare QString
-        const QString color_ = Serialization::readBoundedString(stream);
-        setColor(color_);
+        record.trailer.append(Serialization::readBoundedString(stream));
     }
 
     if (VersionInfo::hasQMapFormat(context.version)) {
-        // v4.1+ uses a key-value map
-        QMap<QString, QVariant> map = Serialization::readBoundedMetadata(stream);
+        // v4.1+ uses a key-value map, so a property can be added without breaking old files
+        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
+    }
+}
+
+void Display14::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+{
+    if ((VersionInfo::hasLockState(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {
+        setColor(record.trailer.constFirst().toString());
+    }
+
+    if (VersionInfo::hasQMapFormat(context.version)) {
+        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
 
         if (map.contains("color")) {
             setColor(map.value("color").toString());

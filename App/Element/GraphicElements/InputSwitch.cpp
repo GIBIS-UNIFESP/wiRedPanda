@@ -103,22 +103,39 @@ void InputSwitch::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void InputSwitch::load(QDataStream &stream, SerializationContext &context)
+void InputSwitch::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
 {
-    GraphicElement::load(stream, context);
-
     if (!VersionInfo::hasQMapFormat(context.version)) {
         // v1.x–4.0 stored isOn as a bare bool; locked flag added in v3.1
-        stream >> m_isOn;
+        bool isOn = m_isOn;
+        stream >> isOn;
+        record.trailer.append(isOn);
 
         if (VersionInfo::hasLockState(context.version)) {
-            stream >> m_locked;
+            bool locked = m_locked;
+            stream >> locked;
+            record.trailer.append(locked);
         }
     }
 
     if (VersionInfo::hasQMapFormat(context.version)) {
-        // v4.1+ uses a key-value map
-        QMap<QString, QVariant> map = Serialization::readBoundedMetadata(stream);
+        // v4.1+ uses a key-value map, so a property can be added without breaking old files
+        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
+    }
+}
+
+void InputSwitch::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+{
+    if (!VersionInfo::hasQMapFormat(context.version)) {
+        m_isOn = record.trailer.constFirst().toBool();
+
+        if (VersionInfo::hasLockState(context.version)) {
+            m_locked = record.trailer.at(1).toBool();
+        }
+    }
+
+    if (VersionInfo::hasQMapFormat(context.version)) {
+        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
 
         if (map.contains("isOn")) {
             m_isOn = map.value("isOn").toBool();

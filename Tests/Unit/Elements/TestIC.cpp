@@ -720,6 +720,9 @@ void TestICUnit::testReloadWithFewerPortsEvictsStalePortMapKeys()
     QHash<quint64, Port *> portMap;
     SerializationContext context = {portMap, oldFormat ? Versions::V_2_4 : FormatRev::current,
                                     SerializationPurpose::PortableFile, subDir.path()};
+    // What an element loaded before this one left: keys of its own ports, which are none of the IC's
+    context.loadedInputKeys = {1, 2};
+    context.loadedOutputKeys = {3};
 
     QDataStream readStream(data);
     ic->load(readStream, context);

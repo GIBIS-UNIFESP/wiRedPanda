@@ -253,13 +253,18 @@ void TruthTable::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void TruthTable::load(QDataStream &stream, SerializationContext &context)
+void TruthTable::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
 {
-    GraphicElement::load(stream, context);
-
     if (VersionInfo::hasTruthTableData(context.version)) {
         // Truth-table key (the output bit-array) was first serialized in v4.2
-        QMap<QString, QVariant> map = Serialization::readBoundedMetadata(stream);
+        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
+    }
+}
+
+void TruthTable::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+{
+    if (VersionInfo::hasTruthTableData(context.version)) {
+        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
 
         if (map.contains("key")) {
             setkey(map.value("key").toBitArray());

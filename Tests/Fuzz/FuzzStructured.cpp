@@ -144,12 +144,12 @@ struct PortIds {
 
 // Synthesise the two-map structure each element expects:
 //
-//   [1] Base map    — read by GraphicElement::loadNewFormat()
+//   [1] Base map    — read by GraphicElement::readRecord()
 //                     keys: pos, rotation, label, trigger, flippedX, flippedY
 //   [2] Port lists  — up to 9 ports per list, each with a serialId, written or
 //                     derived, so that context.portMap is populated and
 //                     connections can wire up
-//   [3] Secondary map — read by the element's own load() override
+//   [3] Secondary map — read by the element's own readTrailer()
 //                     keys vary by element type (see below)
 //
 // baseId: unique serial-ID base for this element (e.g. elemIndex * 4).
@@ -165,7 +165,7 @@ PortIds writeElementMap(QDataStream &s, FuzzedDataProvider &fdp,
     // serialId from the id and the port's position (Port::makeSerialId()). Rev101 files may hold either shape.
     const bool slim = VersionInfo::hasSlimPortablePayload(ver) && fdp.ConsumeBool();
 
-    // --- [1] Base map (GraphicElement::loadNewFormat reads these) ---
+    // --- [1] Base map (GraphicElement::readRecord() reads these) ---
     QMap<QString, QVariant> base;
     if (slim) base.insert("id", QVariant(elementId));
     const double x = consumeReal(fdp);
@@ -248,8 +248,7 @@ PortIds writeElementMap(QDataStream &s, FuzzedDataProvider &fdp,
 
     // All elements have m_alternativeAppearances.size() >= 1, so count=1 is
     // safe for every type.  Writing a skinName entry exercises the appearance
-    // loading path in GraphicElement::loadNewFormat (lines 338-342 of
-    // GraphicElementSerializer.cpp) which was entirely dark before this.
+    // loading path in GraphicElementSerializer::applyRecord(), which was entirely dark before this.
     if (fdp.ConsumeBool()) {
         s << quint32(1);
         QMap<QString, QVariant> appEntry;

@@ -3,6 +3,8 @@
 
 #include "Tests/Unit/Elements/TestGraphicElementSerializer.h"
 
+#include <limits>
+
 #include <QDataStream>
 #include <QKeySequence>
 #include <QPointF>
@@ -13,6 +15,7 @@
 #include "App/Core/Common.h"
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElements/And.h"
+#include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/Demux.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
@@ -170,7 +173,7 @@ void TestGraphicElementSerializer::testLoadOldFormatDrainsUnusedPriorityField()
     QCOMPARE(readStream.status(), QDataStream::Ok);
 }
 
-void TestGraphicElementSerializer::testLoadNewFormatPropertiesStreamErrorThrows()
+void TestGraphicElementSerializer::testReadRecordPropertiesStreamErrorThrows()
 {
     And gate;
 
@@ -188,14 +191,14 @@ void TestGraphicElementSerializer::testLoadNewFormatPropertiesStreamErrorThrows(
     QDataStream readStream(data);
     bool threw = false;
     try {
-        GraphicElementSerializer::loadNewFormat(gate, readStream, context);
+        gate.readRecord(readStream, context);
     } catch (const Pandaception &) {
         threw = true;
     }
     QVERIFY2(threw, "a truncated properties map must fail, not silently proceed with a partial map");
 }
 
-void TestGraphicElementSerializer::testLoadNewFormatAppearanceIndexOutOfRangeThrows()
+void TestGraphicElementSerializer::testReadRecordAppearanceIndexOutOfRangeThrows()
 {
     // Line has exactly 1 appearance slot; declare 2 entries in the stream.
     Line line;
@@ -216,11 +219,79 @@ void TestGraphicElementSerializer::testLoadNewFormatAppearanceIndexOutOfRangeThr
     QDataStream readStream(data);
     bool threw = false;
     try {
-        GraphicElementSerializer::loadNewFormat(line, readStream, context);
+        line.readRecord(readStream, context);
     } catch (const Pandaception &) {
         threw = true;
     }
     QVERIFY2(threw, "more appearance entries than the element's own slot count must be rejected");
+}
+
+void TestGraphicElementSerializer::testReadRecordCutShortInATypesOwnFieldsThrows()
+{
+    // A clock saves its own fields last, in a map: cut inside the map's last value, the base fields still read whole, and
+    // the map's reader stops at the end of the stream without a word
+    Clock clock;
+    clock.setFrequency(2.0);
+    QByteArray data;
+    QDataStream writeStream(&data, QIODevice::WriteOnly);
+    clock.save(writeStream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    data.chop(4);
+
+    clock.setFrequency(5.0);
+    QHash<quint64, Port *> portMap;
+    SerializationContext context = {portMap, FormatRev::current, SerializationPurpose::InMemorySnapshot};
+    QDataStream readStream(data);
+    QVERIFY_THROWS_EXCEPTION(Pandaception, clock.load(readStream, context));
+    QCOMPARE(clock.frequency(), 5.0);
+}
+
+void TestGraphicElementSerializer::testReadRecordDemuxPortCountMismatchChangesNothing()
+{
+    // Two outputs take one select line, so a Demux has two inputs: a record with three is refused, and one with two reads
+    const auto demuxRecord = [](const int inputs) {
+        QByteArray data;
+        QDataStream stream(&data, QIODevice::WriteOnly);
+        stream << QMap<QString, QVariant>{{"label", "loaded"}};
+        stream << QList<QMap<QString, QVariant>>(inputs);
+        stream << QList<QMap<QString, QVariant>>(2);
+        stream << QList<QMap<QString, QVariant>>();
+        return data;
+    };
+
+    Demux demux;
+    QHash<quint64, Port *> portMap;
+    SerializationContext context = {portMap, FormatRev::current, SerializationPurpose::PortableFile};
+
+    QDataStream refused(demuxRecord(3));
+    QVERIFY_THROWS_EXCEPTION(Pandaception, demux.load(refused, context));
+    QCOMPARE(demux.inputSize(), 2);
+    QCOMPARE(demux.label(), QString());
+
+    QDataStream accepted(demuxRecord(2));
+    demux.load(accepted, context);
+    QCOMPARE(demux.label(), QString("loaded"));
+}
+
+void TestGraphicElementSerializer::testLoadThatIsRefusedChangesNothing()
+{
+    // The rotation cannot be taken, and the position before it, the label and the third input after it can: none is set
+    QByteArray data;
+    QDataStream writeStream(&data, QIODevice::WriteOnly);
+    writeStream << QMap<QString, QVariant>{{"label", "loaded"}, {"pos", QPointF(64, 64)},
+                                           {"rotation", std::numeric_limits<double>::quiet_NaN()}};
+    writeStream << QList<QMap<QString, QVariant>>(3);
+    writeStream << QList<QMap<QString, QVariant>>(1);
+    writeStream << QList<QMap<QString, QVariant>>();
+
+    And gate;
+    QHash<quint64, Port *> portMap;
+    SerializationContext context = {portMap, FormatRev::current, SerializationPurpose::PortableFile};
+    QDataStream readStream(data);
+    QVERIFY_THROWS_EXCEPTION(Pandaception, gate.load(readStream, context));
+    QCOMPARE(gate.pos(), QPointF());
+    QCOMPARE(gate.label(), QString());
+    QCOMPARE(gate.inputSize(), 2);
+    QVERIFY(portMap.isEmpty());
 }
 
 void TestGraphicElementSerializer::testLoadInputPortsImplausibleCountThrows()
