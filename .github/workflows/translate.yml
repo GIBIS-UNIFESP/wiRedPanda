@@ -36,6 +36,10 @@ jobs:
     permissions:
       contents: write    # needed to create branches and PRs
       pull-requests: write
+    # Only the newest run matters, and an older one must not finish last
+    concurrency:
+      group: update-translation-sources
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && github.event.inputs.update_sources == 'true')
 
@@ -44,6 +48,7 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          ref: master
           fetch-depth: 0
 
       - name: Work around flaky packages.microsoft.com apt mirror
@@ -63,46 +68,51 @@ jobs:
           cmake -B build_translations
           cmake --build build_translations --target update_translations
 
-      - name: Create PR for translation updates
+      - name: Create or update the PR for translation updates
         run: |
           git config user.name "Translation Bot"
           git config user.email "translation-bot@users.noreply.github.com"
+          branch=translation-update
 
-          # Check if there are any changes
-          if ! git diff --quiet; then
-            # Create a new branch for the PR
-            branch_name="translation-update-$(date +%Y%m%d-%H%M%S)"
-            git checkout -b "$branch_name"
+          pr=$(gh pr list --head "$branch" --state open --json number,isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not))[0].number // empty')
 
-            git add App/Resources/Translations/
+          # Never overwrite commits that a person added to the open PR
+          if [[ -n "$pr" ]] && git log --format=%ae "origin/master..origin/$branch" | grep -qvxF "$(git config user.email)"; then
+            echo "::warning::#$pr has commits by someone else, so it was not updated. Merge or close it first."
+            exit 0
+          fi
 
-            # Create commit message
-            changed_files=$(git diff --cached --name-only | wc -l)
-            echo "Translation update: Updated $changed_files files"
+          # Line numbers alone aren't worth a PR; they go in with the next text change
+          git add App/Resources/Translations/
+          if [[ -z "$(git diff --cached -I '^ *<location ')" ]]; then
+            echo "No texts changed"
+            if [[ -n "$pr" ]]; then
+              gh pr close "$pr" --delete-branch --comment "The texts on master are up to date again."
+            fi
+            exit 0
+          fi
 
-            git commit -m "Update translation sources
+          git checkout -B "$branch"
+          git commit -m "Update translation sources
 
-            - Updated source strings with lupdate
+          - Updated source strings with lupdate
 
-            🤖 Automated translation update"
+          🤖 Automated translation update"
 
-            git push origin "$branch_name"
+          # Fails if someone pushed to the branch after the checkout above
+          git push --force-with-lease origin "$branch"
 
-            # Create PR using GitHub CLI
+          if [[ -z "$pr" ]]; then
             gh pr create \
+              --base master \
+              --head "$branch" \
               --title "🤖 Automated translation update" \
-              --body "## Summary
-            Automated update of translation files triggered by source code changes.
+              --body "Texts in the source code changed, so \`lupdate\` updated the translation files.
 
-            ## Changes
-            - Updated source strings with \`lupdate\`
+          Later changes on \`master\` update this PR, unless someone else adds commits to it.
 
-            ## Files Changed
-            $(git diff --name-only HEAD~1)
-
-            🤖 This PR was automatically created by the translation workflow."
-          else
-            echo "No translation updates needed"
+          🤖 This PR was automatically created by the translation workflow."
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
