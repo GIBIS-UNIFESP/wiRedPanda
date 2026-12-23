@@ -104,6 +104,8 @@ tests, the build) are under "For contributors" at the end.
 - **Embedding an IC takes the right circuits** (P2.143, P2.145) when it uses two files of one name, and works for files
   of format 4.6.
 - **Opening an IC file of an older format keeps the files it uses and its waveform** (P2.142).
+- **The pictures and sounds inside an IC go where the IC goes** (P2.150): a project saved to another folder, or an IC
+  file added to a project, left them behind, and the copy opened with each reported missing.
 
 ### Files
 
