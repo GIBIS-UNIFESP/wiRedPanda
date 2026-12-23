@@ -16,6 +16,7 @@ A relwithdebinfo build.
 | 02a, recreated (the migration) | `e507d539b4` | 6.9.3 | GCC 15 | 20,855,838,046 | 2,946,639,247 | 123,596,827 | 402,149,928 | 50,718,176,039 | 9,334,114,306 |
 | 02b, recreated (the migration) | `771ed0307a` | 6.9.3 | GCC 15 | 20,856,270,884 | 2,929,687,699 | 123,598,336 | 402,149,165 | 50,732,410,772 | 9,332,984,057 |
 | 02b, recreated (the migration) | `771ed0307a` | 6.12.1 | GCC 15 | 20,548,035,841 | 2,221,144,652 | 126,547,343 | 401,036,524 | 50,633,561,856 | 5,970,308,003 |
+| 02b, rebased on `master` at `2144602c2b` | `9b4a26d9be` | 6.12.1 | GCC 15 | 20,550,699,987 | 2,220,473,735 | 126,664,358 | 401,799,739 | 50,626,687,601 | 5,974,358,575 |
 | 02a | `fc75908cc` (the branch's copy of `3a8bfebb3`), off the stack | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
 | 02b | `b060c198a`, off the stack | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
 | 02c | `7d72bdf75`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
@@ -98,8 +99,11 @@ paint caches 85 MB and the paths kept from painting 58 MB. Plan 2 draws a previe
 
 ## Plan 02b
 
-- Open (QC.6): the row above is off the stack. The earlier note, from that row: within 0.4% of the floor; every row is
-  built with Qt 6.12.0, so the ceiling's move from 6.9.3 does not show here.
+- The recreated row on Qt 6.9.3 is within 0.6% of the floor's, and a copy of an IC holds what it did.
+- Qt 6.12.1 against 6.9.3, at the same commit: zoomed to fit, 24% less on `clocked_2000` and 36% less on `ic_heavy`;
+  the others within 2.4%. A copy of an IC holds 0.6% more.
+- The row after the rebase differs from it by less than 0.2%, and the memory by less than 0.01%: `master`'s fix for
+  ripple counters, which sweeps once more after a flip-flop changes, does not show. Later plans compare with this row.
 
 ## Plan 02c
 
