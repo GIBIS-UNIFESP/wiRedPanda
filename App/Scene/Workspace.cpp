@@ -4,6 +4,7 @@
 #include "App/Scene/Workspace.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <QHBoxLayout>
 #include <QMessageBox>
@@ -77,7 +78,7 @@ WorkSpace::WorkSpace(QWidget *parent)
     // disk and widens the window for partial-write corruption.
     m_autosaveDebounceTimer.setSingleShot(true);
     m_autosaveDebounceTimer.setInterval(500);
-    connect(&m_autosaveDebounceTimer, &QTimer::timeout, this, &WorkSpace::autosave);
+    connect(&m_autosaveDebounceTimer, &QTimer::timeout, this, &WorkSpace::autosaveOnTimer);
     connect(&m_scene, &Scene::circuitHasChanged, &m_autosaveDebounceTimer, qOverload<>(&QTimer::start));
 
     /// Refresh the parent's tab title (which shows "*" while dirty) whenever
@@ -708,32 +709,21 @@ void WorkSpace::autosave()
     }
     qCDebug(three) << "Autosavepath: " << path.absolutePath();
 
-    // Reuse a stable filename across writes so QSaveFile can replace the same
-    // target atomically. If the project's directory has changed (Save As to a
-    // new path), drop the old autosave file in the previous location first.
+    // One file for all of a project's autosaves, replaced atomically by each, until the project moves to another
+    // directory
+    const bool sameDirectory = !m_autosaveFileName.isEmpty()
+        && (QFileInfo(m_autosaveFileName).absolutePath() == path.absolutePath());
     const QString prefix = m_fileInfo.fileName().isEmpty() ? QStringLiteral(".") : "." + m_fileInfo.baseName() + ".";
-    if (!m_autosaveFileName.isEmpty() && QFileInfo(m_autosaveFileName).absolutePath() != path.absolutePath()) {
-        autosaves.removeAll(m_autosaveFileName);
-        QFile::remove(m_autosaveFileName);
-        m_autosaveFileName.clear();
-    }
-    if (m_autosaveFileName.isEmpty()) {
-        const QString tag = QUuid::createUuid().toString(QUuid::Id128);
-        m_autosaveFileName = path.absoluteFilePath(prefix + tag + ".panda");
-    }
-
-    // Drop the previous registry entry before writing so we don't double-list it.
-    if (autosaves.contains(m_autosaveFileName)) {
-        autosaves.removeAll(m_autosaveFileName);
-        Settings::setAutosaveFiles(autosaves);
-    }
+    const QString target = sameDirectory
+        ? m_autosaveFileName
+        : path.absoluteFilePath(prefix + QUuid::createUuid().toString(QUuid::Id128) + ".panda");
 
     qCDebug(three) << "Writing to autosave file.";
     // QSaveFile writes to a sibling temp file and atomically renames on commit,
     // truncating any prior contents. Both partial-write corruption (process
     // killed mid-write) and shrink-leftover-tail corruption (new circuit
     // shorter than the previous autosave) are eliminated.
-    QSaveFile autosaveFile(m_autosaveFileName);
+    QSaveFile autosaveFile(target);
     if (!autosaveFile.open(QIODevice::WriteOnly)) {
         throw PANDACEPTION("Error opening autosave file: %1", autosaveFile.errorString());
     }
@@ -749,6 +739,12 @@ void WorkSpace::autosave()
         throw PANDACEPTION("Could not commit autosave file: %1", autosaveFile.errorString());
     }
 
+    // The previous file stays, and stays listed for recovery, until this one is written
+    autosaves.removeAll(m_autosaveFileName);
+    if (!sameDirectory && !m_autosaveFileName.isEmpty()) {
+        QFile::remove(m_autosaveFileName);
+    }
+    m_autosaveFileName = target;
     autosaves.append(m_autosaveFileName);
     Settings::setAutosaveFiles(autosaves);
 
@@ -764,6 +760,21 @@ void WorkSpace::setAutosaveFile()
     // overwrite the project file directly rather than spawning a new
     // hidden temp file next to it. Surprising semantically but intentional.
     m_autosaveFileName = m_fileInfo.filePath();
+}
+
+void WorkSpace::autosaveOnTimer()
+{
+    try {
+        autosave();
+        m_autosaveFailing = false;
+    } catch (const std::exception &e) {
+        // A full disk fails every change: the first is reported, the rest logged, until an autosave goes through
+        if (std::exchange(m_autosaveFailing, true)) {
+            qCWarning(zero) << "Autosave failed again:" << e.what();
+            return;
+        }
+        Application::guardedSlot(this, [] { throw; });
+    }
 }
 
 void WorkSpace::flushPendingAutosave()

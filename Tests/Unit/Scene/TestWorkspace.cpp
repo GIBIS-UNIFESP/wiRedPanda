@@ -9,6 +9,7 @@
 #include <QFileDevice>
 #include <QLayout>
 #include <QResizeEvent>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 
@@ -703,4 +704,82 @@ void TestWorkspaceUnit::testAutosaveThrowsWhenCommitFails()
     }
     QVERIFY2(threw, "autosave() must throw when commit() fails");
 #endif
+}
+
+void TestWorkspaceUnit::testAFailedAutosaveKeepsThePreviousOne_data()
+{
+    QTest::addColumn<bool>("projectMoved");
+    QTest::newRow("same directory") << false;
+    QTest::newRow("project in another directory") << true;
+}
+
+void TestWorkspaceUnit::testAFailedAutosaveKeepsThePreviousOne()
+{
+#ifdef Q_OS_WIN
+    QSKIP("RLIMIT_FSIZE (used to force a deferred QSaveFile write failure) has no Windows equivalent");
+#else
+    QFETCH(bool, projectMoved);
+    QTemporaryDir dir;
+    QTemporaryDir otherDir;
+    QVERIFY(dir.isValid() && otherDir.isValid());
+    const auto restoreList = qScopeGuard([list = Settings::autosaveFiles()] { Settings::setAutosaveFiles(list); });
+
+    WorkSpace workspace;
+    workspace.m_fileInfo = QFileInfo(dir.filePath("project.panda"));
+    auto *scene = workspace.scene();
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    workspace.autosave();
+    const QString previous = workspace.m_autosaveFileName;
+    QVERIFY(QFile::exists(previous));
+
+    if (projectMoved) {
+        workspace.m_fileInfo = QFileInfo(otherDir.filePath("project.panda"));
+    }
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    {
+        TestUtils::ScopedTinyFsizeLimit tinyLimit;
+        QVERIFY_THROWS_EXCEPTION(std::exception, workspace.autosave());
+    }
+    QVERIFY(QFile::exists(previous));
+    QVERIFY(Settings::autosaveFiles().contains(previous));
+
+    workspace.autosave();
+    QCOMPARE(QFile::exists(previous), !projectMoved);
+    QCOMPARE(Settings::autosaveFiles().contains(previous), !projectMoved);
+    QVERIFY(Settings::autosaveFiles().contains(workspace.m_autosaveFileName));
+#endif
+}
+
+void TestWorkspaceUnit::testAutosaveTimerReportsAFailureOnceAndTriesAgain()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto restoreList = qScopeGuard([list = Settings::autosaveFiles()] { Settings::setAutosaveFiles(list); });
+    // A directory where the file goes: it cannot be opened for writing
+    QVERIFY(QDir(dir.path()).mkdir("autosave.panda"));
+
+    TestUtils::ScopedInteractiveReports reporting;
+    WorkSpace workspace;
+    workspace.m_fileInfo = QFileInfo(dir.filePath("project.panda"));
+    workspace.m_autosaveFileName = dir.filePath("autosave.panda");
+    auto *scene = workspace.scene();
+    const auto changeAndAutosave = [&] {
+        scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+        return TestUtils::waitFor([&] { return workspace.m_autosaveDebounceTimer.isActive(); })
+            && TestUtils::waitFor([&] { return !workspace.m_autosaveDebounceTimer.isActive(); });
+    };
+
+    QVERIFY(changeAndAutosave());
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
+    QVERIFY(changeAndAutosave());
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
+
+    // The cause gone, the next change writes the file, and a later failure is reported again
+    QVERIFY(QDir(dir.path()).rmdir("autosave.panda"));
+    QVERIFY(changeAndAutosave());
+    QVERIFY(QFileInfo(dir.filePath("autosave.panda")).isFile());
+    QVERIFY(QFile::remove(dir.filePath("autosave.panda")));
+    QVERIFY(QDir(dir.path()).mkdir("autosave.panda"));
+    QVERIFY(changeAndAutosave());
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 2);
 }

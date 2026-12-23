@@ -48,4 +48,8 @@ private slots:
     void testAutosaveRemovesPreviousFileWhenProjectDirChanges();
     void testAutosaveThrowsWhenFileCannotBeOpened();
     void testAutosaveThrowsWhenCommitFails();
+    /// A failed autosave leaves the previous one on disk and in the recovery list, in the same directory or another.
+    void testAFailedAutosaveKeepsThePreviousOne_data();
+    void testAFailedAutosaveKeepsThePreviousOne();
+    void testAutosaveTimerReportsAFailureOnceAndTriesAgain();
 };

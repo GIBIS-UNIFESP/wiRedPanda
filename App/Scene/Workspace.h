@@ -180,7 +180,11 @@ signals:
 private:
     // --- Internal methods ---
 
+    /// Writes the autosave file, or removes it once the circuit is saved. Throws when the file cannot be written, the
+    /// previous one left in place and listed for recovery.
     void autosave();
+    /// The debounce timer's slot: autosaves, and reports the first failure of a run of them. The next change tries again.
+    void autosaveOnTimer();
     void createVersionedBackup(const QString &fileName, const QVersionNumber &version);
     void setAutosaveFileName();
 
@@ -204,6 +208,7 @@ private:
     QString m_dolphinFileName;
     QString m_autosaveFileName;
     QTimer m_autosaveDebounceTimer;
+    bool m_autosaveFailing = false; ///< The last autosave on the timer failed, and that was reported.
     QVersionNumber m_loadedVersion;
     int m_lastId = 0;
 
