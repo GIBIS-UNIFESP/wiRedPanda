@@ -1,0 +1,336 @@
+<!doctype html>
+<!--
+Copyright 2015 - 2026, GIBIS-UNIFESP and the wiRedPanda contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+
+The web app's start page. make_start_page.cmake fills in the @...@ values after the build.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <!-- The app draws its own interface, so zooming the page would only cut it off -->
+    <meta name="viewport" content="width=device-width, height=device-height, user-scalable=0">
+    <title>wiRedPanda</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+      :root {
+        --background: #f0ece4;
+        --text: #1f2937;
+        --muted: #4b5563;
+        --accent: #134074;
+        --on-accent: #fff;
+        color-scheme: light;
+      }
+      :root.dark {
+        --background: #1a1a2e;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --accent: #2da6f4;
+        --on-accent: #111118;
+        color-scheme: dark;
+      }
+      html, body { margin: 0; height: 100%; overflow: hidden; }
+      #screen { width: 100%; height: 100%; }
+      #start {
+        box-sizing: border-box; height: 100%; overflow: auto; padding: 1.5rem;
+        display: grid; place-content: center; justify-items: center; gap: 1rem;
+        grid-template-columns: minmax(0, 28rem);
+        background: var(--background); color: var(--text);
+        font: 1rem/1.5 system-ui, sans-serif; text-align: center;
+      }
+      #start h1 { margin: 0; font-size: 1.5rem; line-height: 1.25; }
+      #start h1:focus { outline: none; } /* Only focused so that screen readers read it */
+      #start p { margin: 0; }
+      #start progress { width: 100%; accent-color: var(--accent); }
+      .muted { color: var(--muted); }
+      .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .75rem 1.5rem; }
+      a, summary { color: var(--accent); }
+      button {
+        padding: .625rem 1.25rem; border: 0; border-radius: .5rem; cursor: pointer;
+        background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600;
+      }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      details { width: 100%; }
+      pre { margin: .5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; font-size: .8125rem; }
+
+      /* Only what belongs to the current state is shown */
+      body:not([data-state="running"]) #screen, body[data-state="running"] #start,
+      body:not([data-state="loading"]) .loading, body:not([data-state="failed"]) .failed,
+      body:not([data-state="ended"], [data-state="failed"]) .ended { display: none; }
+      #computer { display: none; }
+      @media (max-width: 900px) { body[data-state="loading"] #computer { display: block; } }
+    </style>
+  </head>
+  <body data-state="loading">
+    <main id="start">
+      <img src="favicon.ico" width="64" height="64" alt="">
+      <h1 id="heading" tabindex="-1">wiRedPanda</h1>
+      <noscript>wiRedPanda needs JavaScript. Please turn it on and reload the page.</noscript>
+      <progress class="loading" id="progress" aria-labelledby="heading"></progress>
+      <p class="loading muted" id="status">&nbsp;</p>
+      <p class="muted" id="computer"></p>
+      <p class="failed" id="reason" role="alert"></p>
+      <div class="actions">
+        <button class="ended" id="again" type="button"></button>
+        <a class="failed" id="desktop" href="../download/"></a>
+        <a id="back" href="../"></a>
+      </div>
+      <details class="failed">
+        <summary id="details"></summary>
+        <pre id="message" dir="ltr"></pre>
+      </details>
+    </main>
+    <div id="screen"></div>
+
+    <script type="application/json" id="texts">@TEXTS@</script>
+    <script>
+      (() => {
+        const WASM_BYTES = Number('@WASM_BYTES@'); // Uncompressed: the browser counts the bytes after unpacking them
+        const STALLED_AFTER = 60_000; // ms without receiving anything
+        const element = (id) => document.getElementById(id);
+
+        /** A failure that has its own explanation in the texts. */
+        class StartError extends Error {
+          constructor(reason, message) {
+            super(message);
+            this.reason = reason;
+          }
+        }
+
+        // --- Language and theme, as on the site ---
+
+        const allTexts = JSON.parse(element('texts').textContent);
+
+        function readSetting(key) {
+          try {
+            return localStorage.getItem(key);
+          } catch {
+            return null; // Storage is blocked
+          }
+        }
+
+        function localeFor(language) {
+          const tag = language.toLowerCase();
+          if (/^zh-(tw|hk|mo|hant)\b/.test(tag)) return 'zh-hant';
+          if (/^(no|nn)\b/.test(tag)) return 'nb';
+          return [tag, tag.split('-')[0]].find((name) => Object.hasOwn(allTexts, name));
+        }
+
+        // The site's links say the language of their page, as in ?lang=de
+        const locale =
+          [new URLSearchParams(location.search).get('lang'), readSetting('locale'), ...navigator.languages]
+            .map((language) => localeFor(language ?? ''))
+            .find(Boolean) ?? 'en';
+        const texts = { ...allTexts.en, ...allTexts[locale] };
+        const language = { zh: 'zh-CN', 'zh-hant': 'zh-TW', 'pt-br': 'pt-BR' }[locale] ?? locale;
+        document.documentElement.lang = language;
+        // Not on the whole page: Qt places its windows from the left
+        element('start').dir = ['ar', 'fa', 'he'].includes(locale) ? 'rtl' : 'ltr';
+
+        const theme = readSetting('theme');
+        document.documentElement.classList.toggle(
+          'dark',
+          theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        );
+
+        element('heading').textContent = texts.loading;
+        for (const id of ['computer', 'desktop', 'back', 'details']) element(id).textContent = texts[id];
+        const site = locale === 'en' ? '../' : `../${locale}/`;
+        element('back').href = site;
+        element('desktop').href = `${site}download/`;
+        element('again').addEventListener('click', () => {
+          countReloads(0);
+          location.reload();
+        });
+
+        // --- What the visitor sees ---
+
+        /** Ends with a message instead of the app. Only the first failure counts: others follow from it. */
+        function end(state, heading, button) {
+          if (['failed', 'ended'].includes(document.body.dataset.state)) return false;
+          document.body.dataset.state = state;
+          element('heading').textContent = heading;
+          element('again').textContent = button;
+          element('heading').focus();
+          return true;
+        }
+
+        function fail(error) {
+          const crashed = error.reason === 'crashed';
+          if (!end('failed', crashed ? texts.crashed : texts.failed, texts.again)) return;
+          element('reason').textContent = crashed ? '' : (texts[error.reason] ?? '');
+          element('message').textContent = String(error.message || error);
+          console.error(error);
+        }
+
+        const formatPercent = new Intl.NumberFormat(language, { style: 'percent' });
+        const formatSize = new Intl.NumberFormat(language, {
+          style: 'unit',
+          unit: 'megabyte',
+          maximumFractionDigits: 0,
+        });
+
+        function showProgress(share, transferBytes) {
+          element('progress').value = share;
+          element('status').textContent =
+            `${formatPercent.format(share)} · ${formatSize.format(transferBytes / 1e6)}`;
+        }
+
+        // --- The steps ---
+
+        /** How many times the page reloaded itself, or sets it. */
+        function countReloads(value) {
+          try {
+            if (value === undefined) return Number(sessionStorage.getItem('startReloads'));
+            sessionStorage.setItem('startReloads', value);
+          } catch (error) {
+            // Without a count, the page could reload forever
+            if (value) throw new StartError('unsupported', `Storage is blocked: ${error.message}`);
+          }
+          return 0;
+        }
+
+        /**
+         * Threads need headers that GitHub Pages can't send. A service worker adds them, from the first
+         * reload that it controls.
+         */
+        async function isolate() {
+          if (!navigator.serviceWorker) {
+            throw new StartError('unsupported', 'Service workers are not available');
+          }
+          const reloads = countReloads();
+          if (reloads >= 2) {
+            throw new StartError('unsupported', 'The page is not cross-origin isolated');
+          }
+          await navigator.serviceWorker.register('coi-serviceworker.min.js').catch((error) => {
+            throw new StartError('unsupported', `Service worker: ${error.message}`);
+          });
+          await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise((_, reject) => {
+              setTimeout(() => reject(new StartError('unsupported', 'The service worker did not start')), 15_000);
+            }),
+          ]);
+          countReloads(reloads + 1);
+          location.reload();
+          await new Promise(() => {}); // Nothing more to do in this page
+        }
+
+        async function get(url, options) {
+          const response = await fetch(url, options).catch((error) => {
+            throw new StartError('download', `${url}: ${error.message}`);
+          });
+          if (!response.ok) throw new StartError('download', `${url}: ${response.status} ${response.statusText}`);
+          return response;
+        }
+
+        async function getProgram() {
+          const url = 'wiredpanda.wasm';
+          const stalled = new AbortController();
+          let timer;
+          const waitForMore = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => stalled.abort(new Error('The download stalled')), STALLED_AFTER);
+          };
+
+          let interrupted;
+          let received = 0;
+          try {
+            waitForMore();
+            const response = await get(url, { signal: stalled.signal });
+            const transferBytes = Number(response.headers.get('Content-Length')) || WASM_BYTES;
+            const reader = response.body.getReader();
+            showProgress(0, transferBytes);
+            const body = new ReadableStream({
+              async pull(controller) {
+                try {
+                  const { done, value } = await reader.read();
+                  if (done) {
+                    controller.close();
+                    return;
+                  }
+                  waitForMore();
+                  received += value.length;
+                  showProgress(Math.min(1, received / WASM_BYTES), transferBytes);
+                  controller.enqueue(value);
+                } catch (error) {
+                  interrupted = error;
+                  controller.error(error);
+                }
+              },
+            });
+            // Compiles while it downloads
+            return await WebAssembly.compileStreaming(
+              new Response(body, { headers: { 'Content-Type': 'application/wasm' } })
+            );
+          } catch (error) {
+            // Some browsers end a download that was cut off as if it were complete
+            if (interrupted || (received && received !== WASM_BYTES)) {
+              throw new StartError('download', `${url}: ${(interrupted ?? error).message}`);
+            }
+            throw error;
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        const loadScript = (url) =>
+          new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = url;
+            script.onload = resolve;
+            script.onerror = () => reject(new StartError('download', `${url} could not be loaded`));
+            document.head.append(script);
+          });
+
+        async function start() {
+          if (typeof WebAssembly !== 'object' || !window.isSecureContext) {
+            throw new StartError('unsupported', 'WebAssembly in a secure context is not available');
+          }
+          if (!window.crossOriginIsolated) await isolate();
+          countReloads(0);
+
+          const [program, examples] = await Promise.all([
+            getProgram(),
+            get('wiredpanda.data').then((response) => response.arrayBuffer()),
+            loadScript('wiredpanda.js'),
+            loadScript('qtloader.js'),
+          ]);
+
+          element('progress').removeAttribute('value');
+          element('status').textContent = texts.starting;
+          // Safari doesn't report a thread that couldn't load its script: the app just never starts
+          setTimeout(() => {
+            if (document.body.dataset.state === 'loading') fail(new Error('The app did not start in time'));
+          }, STALLED_AFTER);
+          await qtLoad({
+            getPreloadedPackage: () => examples,
+            qt: {
+              module: Promise.resolve(program),
+              entryFunction: window.wiredpanda_entry,
+              containerElements: [element('screen')],
+              onLoaded: () => {
+                document.body.dataset.state = 'running';
+              },
+              onExit: ({ code, text, crashed }) => {
+                if (crashed || code) fail(new StartError('crashed', text ?? `Exit code ${code}`));
+                else end('ended', texts.closed, texts.reopen);
+              },
+            },
+          });
+        }
+
+        // The app's threads report their errors here, not to start()
+        const failWhileStarting = (event) => {
+          if (document.body.dataset.state !== 'loading') return;
+          const error = event.reason ?? event.error;
+          fail(error instanceof Error ? error : new Error(event.message || 'A thread failed'));
+        };
+        window.addEventListener('error', failWhileStarting);
+        window.addEventListener('unhandledrejection', failWhileStarting);
+
+        start().catch(fail);
+      })();
+    </script>
+  </body>
+</html>

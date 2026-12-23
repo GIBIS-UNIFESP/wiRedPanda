@@ -517,7 +517,7 @@ add_custom_command(
 )
 add_custom_target(copy_mcp_schema ALL DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/schema-mcp.stamp)
 
-# Copy WASM support files and patch the HTML shell
+# Copy WASM support files and make the start page
 if(EMSCRIPTEN)
     set(WASM_RES_DIR "${CMAKE_SOURCE_DIR}/App/Resources/Wasm")
     add_custom_command(TARGET wiredpanda POST_BUILD
@@ -527,14 +527,20 @@ if(EMSCRIPTEN)
         COMMAND ${CMAKE_COMMAND} -E copy
             "${WASM_RES_DIR}/favicon.ico"
             "$<TARGET_FILE_DIR:wiredpanda>/favicon.ico"
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "$<TARGET_FILE_DIR:wiredpanda>/wiredpanda.html"
-            "$<TARGET_FILE_DIR:wiredpanda>/index.html"
         COMMAND ${CMAKE_COMMAND}
-            -DHTML_FILE=$<TARGET_FILE_DIR:wiredpanda>/index.html
-            -P "${WASM_RES_DIR}/patch_wasm_html.cmake"
-        COMMENT "Copying WASM support files and patching index.html"
+            -DWASM_FILE=$<TARGET_FILE_DIR:wiredpanda>/wiredpanda.wasm
+            -DOUTPUT=$<TARGET_FILE_DIR:wiredpanda>/index.html
+            -P "${WASM_RES_DIR}/make_start_page.cmake"
+        COMMENT "Copying WASM support files and making the start page"
         VERBATIM
+    )
+    # POST_BUILD only runs after linking, so changes to these files must link again
+    set_property(TARGET wiredpanda APPEND PROPERTY LINK_DEPENDS
+        "${WASM_RES_DIR}/coi-serviceworker.min.js"
+        "${WASM_RES_DIR}/favicon.ico"
+        "${WASM_RES_DIR}/index.html"
+        "${WASM_RES_DIR}/make_start_page.cmake"
+        "${WASM_RES_DIR}/start_page_texts.json"
     )
 endif()
 
