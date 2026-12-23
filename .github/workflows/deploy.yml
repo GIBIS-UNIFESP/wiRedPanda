@@ -348,6 +348,11 @@ jobs:
         # fallback through gtk2 → ubuntu → gtk3.
         sed -i 's/QT_QPA_PLATFORMTHEME=gtk2/QT_QPA_PLATFORMTHEME=gtk3/' appimage/AppRun
 
+        # AppRun puts the AppImage's share/ before XDG_DATA_DIRS. When that is unset, the folders it stands for are lost
+        # with the icon themes and the MIME database, and GTK aborts the application at its first icon, in the file
+        # dialog. Give it the default of the XDG Base Directory Specification.
+        sed -i 's|"${XDG_DATA_DIRS}"|"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"|' appimage/AppRun
+
         # Qt Multimedia probes pipewire-0.3 from a static initializer that fires
         # before main() — qInstallMessageHandler can't catch it.  Suppress at
         # the source via QT_LOGGING_RULES, set in AppRun so it's in the env
