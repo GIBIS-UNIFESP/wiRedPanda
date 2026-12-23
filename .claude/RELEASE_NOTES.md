@@ -236,11 +236,18 @@ that ships it (EB.D2, EB.3). Each item names the ledger row it comes from.
 - **Undo and Redo stay in step with the history** after a step that cannot be applied, so their menu items show the
   step that is really there (EB.21, COMMANDS-4).
 - **Removing an IC file from the palette moves it to the trash**, and undo takes it back out (EB.10).
-- **An IC restored by undo whose file has since been deleted loads the content its undo snapshot carries** (EB.D4).
-  Reopening the circuit still reports the file as missing.
+- **An IC restored by undo or pasted, whose file has since been deleted, has the circuit it had when the step or the
+  copy was made** (EB.D4, EB.22). Reopening the circuit still reports the file as missing.
+- **Saving to another folder brings every IC file the circuit needs**, those inside other ICs included, and one deleted
+  since is written again (EB.4).
+- **A file or a sub-circuit that does not open leaves the tab the user was on**, and Reload keeps the circuit on screen
+  when its file no longer reads (EB.6).
+- **A sub-circuit tab whose circuit its parent cannot take says so when saved**, and stays unsaved, where the save was
+  reported as done (EB.6).
+- **Undo of an edit to an embedded IC keeps its pins' names in the source language**, which exported code uses (EB.5).
 - **A failed trash move is reported and the IC file stays on disk.** If undo cannot take an IC file back out of the
   trash, it says so, and the restored sub-circuits load whatever is at the file's path now (EB.10).
-- **An autosave that fails is reported once**, and the next change or timer tick tries again (EB.7).
+- **An autosave that fails is reported once**, keeps the previous one, and is tried again at the next change (EB.7).
 
 ### For contributors
 

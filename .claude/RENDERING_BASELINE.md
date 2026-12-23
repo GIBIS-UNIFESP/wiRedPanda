@@ -17,9 +17,10 @@ A relwithdebinfo build.
 | 02b, recreated (the migration) | `771ed0307a` | 6.9.3 | GCC 15 | 20,856,270,884 | 2,929,687,699 | 123,598,336 | 402,149,165 | 50,732,410,772 | 9,332,984,057 |
 | 02b, recreated (the migration) | `771ed0307a` | 6.12.1 | GCC 15 | 20,548,035,841 | 2,221,144,652 | 126,547,343 | 401,036,524 | 50,633,561,856 | 5,970,308,003 |
 | 02b, rebased on `master` at `2144602c2b` | `9b4a26d9be` | 6.12.1 | GCC 15 | 20,550,699,987 | 2,220,473,735 | 126,664,358 | 401,799,739 | 50,626,687,601 | 5,974,358,575 |
+| 02c, recreated (the migration) | `93ab857e1c` | 6.12.1 | GCC 15 | 20,569,235,830 | 2,221,941,099 | 126,556,088 | 402,032,094 | 50,645,336,411 | 5,973,258,459 |
 | 02a | `fc75908cc` (the branch's copy of `3a8bfebb3`), off the stack | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
 | 02b | `b060c198a`, off the stack | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
-| 02c | `7d72bdf75`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
+| 02c | `7d72bdf75`, off the stack | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
 | 3 | `a85e40cb9`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,961,516,178 | 3,388,809,135 | 220,346,082 | 591,214,918 | 52,501,559,639 | 10,572,075,920 |
 
 Plan 1's row was first taken before the warm-up (the probe's counted frames then included the first paint after each
@@ -63,6 +64,9 @@ copies, over 9, rendering on, offscreen; the state and the undo snapshot are one
 | 02b | `771ed0307a` | 6.12.1 | `level9_cpu_16bit_risc` | 107,191,728 | 108,889,036 | 39,964 | 7,975 |
 | 02b | `771ed0307a` | 6.12.1 | `level9_single_cycle_cpu_8bit` | 47,433,127 | 48,265,699 | 17,880 | 4,911 |
 | 02b | `771ed0307a` | 6.12.1 | `level9_multi_cycle_cpu_8bit` | 47,500,181 | 48,332,682 | 17,924 | 4,951 |
+| 02c | `93ab857e1c` | 6.12.1 | `level9_cpu_16bit_risc` | 107,631,009 | 109,329,486 | 39,964 | 78,054 |
+| 02c | `93ab857e1c` | 6.12.1 | `level9_single_cycle_cpu_8bit` | 47,673,043 | 48,506,593 | 17,880 | 46,115 |
+| 02c | `93ab857e1c` | 6.12.1 | `level9_multi_cycle_cpu_8bit` | 47,740,008 | 48,574,328 | 17,924 | 46,318 |
 
 On `master` most of a copy is what drawing hover previews leaves behind: every IC nested in it draws its own as it
 loads. At massif's peak on the single-cycle CPU (two copies, 418 MB) the preview pictures hold 162 MB, Qt's per-item
@@ -107,8 +111,10 @@ paint caches 85 MB and the paths kept from painting 58 MB. Plan 2 draws a previe
 
 ## Plan 02c
 
-- Open: the row above is off the stack and not re-measured. The earlier note, from that row: within 0.4% of the
-  ceiling but `combinational_1000` zoomed to fit, 1.2% more.
+- The recreated row is within 0.1% of plan 02b's.
+- An undo snapshot of a file-backed IC is about ten times larger, 78 KB against 8 KB for the 16-bit CPU, since it
+  carries the files the IC read (EB.4, EB.D4). Each undo step that holds such an IC keeps its own copy. A loaded copy of
+  an IC holds 0.4 to 0.5% more, the record of those files.
 
 ## Plan 3
 

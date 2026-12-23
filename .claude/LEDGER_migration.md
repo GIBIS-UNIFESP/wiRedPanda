@@ -15,7 +15,7 @@ Status: `todo`, `doing`, `done`, `blocked`, `dropped`.
 | MG.2a | `02-master-fixes`, with P2.92a | done | 133 commits, then five more (P2.146, P2.148, P2.149), tip `b8c783deed`; suite 228 of 228, MCP client 111 of 111 (before the rebase of 2026-12-23). CI passed before that rebase (`LEDGER_02_master_fixes.md`'s log). Differences below |
 | MG.2b | `02a-qt-floor`, with QF.13 | done | 4 commits, tip `e507d539b4`; suite 228 of 228 on the two that change code. Pushed and landed 2026-12-23. Differences below |
 | MG.2c | `02b-qt-ceiling`, with QC.14; pushed once, QC.2g and QC.2h dispatched on that tip | doing | 4 commits; suite 228 of 228 on the three that change code. Pushed 2026-12-23 at `771ed0307a`, then rebased, tip `9b4a26d9be`, not pushed since. Differences below |
-| MG.2d | `02c-exception-boundaries` | todo | 33 commits change code |
+| MG.2d | `02c-exception-boundaries` | done | 15 commits, tip `93ab857e1c`; suite 229 of 229 on Qt 6.12.1 and 6.9.3. Not pushed. Differences below |
 | MG.3 | `03-element-model` and `04-element-presentation`, from `03-element-types` | todo | 68 commits change code (P3.31, P4.12) |
 | MG.4 | `05-ics-and-format`, then P5.20, P5.21, P5.22, P5.11 | todo | 13 commits change code, besides the new steps (P5.23) |
 | MG.5 | `06-semantics` | todo | 56 commits change code (P6.65) |
@@ -149,6 +149,38 @@ Read change against change, as 02a.
 - The old closing commit's build documents are in `7d28aa6efe`; its plan documents are on `00-plans`.
 - No behaviour: the wording of comments, of `CLAUDE.md` and of the developer guide.
 
+### `02c-exception-boundaries`
+
+Read change against change, as 02a. The old line's 33 commits that change code are 15; its later corrections are in the
+commits they correct.
+
+- Split and joined: EB.5's second slice is two commits, `986c1d090f` for reading an element whole and `b526b02cfc` for
+  the commands, which has EB.13 too. The opening fixes are one commit, as are the paste, palette, drag and drop fixes
+  and the missing sub-circuit's. EB.10 comes after EB.5.
+- `67fe7708ab`: `AudioBox::load()` has no `catch` of its own left.
+- `8f08273efd`: plan 2 kept each IC file's last bytes on the scene; the snapshot's replace them, so a restore gives what
+  the file held at the snapshot and not later. A preview is built from them too, a nested file that is gone included.
+- `b526b02cfc`: an IC keeps its circuit only when every file it read is unchanged, nested ones included, and the record
+  has the same pins, whose names stay in the source language. `UpdateCommand` reads the old wireless state into copies.
+- `98c82ef044`: a redo after an undo that could not take the file back leaves another file at its path alone.
+- `1289402dcf`: Reload loads the file into a new tab before it closes the old one. Tests for a cancelled and a clean
+  reload are new.
+- `153e2cbf0f`: the scene refuses a drag that does not read, which it took before; the drop, the add and the drag's
+  picture build the element in one place; the payload is tested cut at every length.
+- `11af9bfa6d`: the previous autosave outlives a failed write when the project changes directory too.
+- `433989b37c`: a save also copies the files nested ICs read, or writes those that are gone. The old line wrote only an
+  IC's own file.
+- `f6eb786f3a`: one function reads a stored type for both readers. The empty metadata a release build returns can be
+  asked for a picture's path, which in the old line threw `std::bad_function_call`.
+- `93ab857e1c`: the inventory names functions in its prose, since the check compares only the tables' first columns; the
+  check also fails on a row given twice.
+- Not brought: `c683199a7c` (EB.17), and its test, since P2.144 stopped the rename from reading other blobs; the
+  rollback `e1ea6ead00` put around a sub-circuit save's push, whose first redo reads nothing and cannot fail; the inline
+  label editor's and the MCP label's tests of a push that drops, for the same reason. Undo tests that plan 2 had already
+  are not repeated.
+- New tests besides those above: a refused load changes nothing, a wireless node whose old snapshot does not read, the
+  history handler's answer for a step given up, a label's undo with a changed nested file and its pins' names.
+
 ## Log
 
 - 2026-12-21: the migration approved by the user, with every commit recreated by hand and built in the main checkout.
@@ -188,3 +220,4 @@ Read change against change, as 02a.
   makes an open S, R or T Inactive has its golden from its own code. The other commits are unchanged. Built and run:
   those commits with their classes, and the whole suite on the tip (229 of 229, Qt 6.12.1); the others were not built
   one by one. The ledgers' rows have the new hashes; this file's older entries keep the old.
+- 2026-12-23: MG.2d done, each commit that changes code built and tested before the next. Not pushed.

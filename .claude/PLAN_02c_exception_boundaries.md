@@ -147,7 +147,8 @@ user's choice between workable options).
 
 - **The counts of §1** (EB.1): taken on `02-master-fixes` by the raw method §1 states; the inventory's script counts are
   the ones EB.1 recounts on the branch.
-- **Whether Windows ends the process too** for a throw through Qt's frames: not checked; the rule holds either way.
+- **Whether Windows ends the process too** for a throw through Qt's frames: it does not, for a frame Qt calls
+  synchronously (EB.15); the rule holds either way.
 
 ## 10. Risks
 
