@@ -112,5 +112,9 @@ using WirelessMode = Enums::WirelessMode;
 ElementType &operator++(ElementType &type);
 /// Deserializes an ElementType from \a stream into \a type.
 QDataStream &operator>>(QDataStream &stream, ElementType &type);
+
+/// Returns the type a file stores as \a stored, Unknown for a value wider than the enum, which a cast would wrap onto
+/// another type.
+ElementType elementTypeFromStored(quint64 stored);
 /// Serializes \a type into \a stream.
 QDataStream &operator<<(QDataStream &stream, const ElementType &type);

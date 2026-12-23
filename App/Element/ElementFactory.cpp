@@ -114,13 +114,12 @@ GraphicElement *ElementFactory::buildElement(const ElementType type)
 {
     qCDebug(four) << type;
 
-    if (type == ElementType::Unknown) {
-        throw PANDACEPTION("Unknown element type: %1", typeToText(type));
-    }
-
+    // Callers pass a type they know can be built, or ask hasCreator() of one they read. No element can stand in for
+    // another, so a release build throws to the boundary above the caller
     const auto it = instance().m_creatorMap.constFind(type);
 
     if (it == instance().m_creatorMap.constEnd()) {
+        Q_ASSERT_X(false, "ElementFactory::buildElement", "no creator is registered for the element type");
         throw PANDACEPTION("Unknown type: %1", typeToText(type));
     }
 

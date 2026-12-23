@@ -44,6 +44,8 @@ private slots:
     void testLegacyUncompressedPayloadLoads();
     void testImplausibleCompressedSizeRejected();
     void testEmptyPayloadDeclaringASizeIsRefusedBeforeAllocating();
+    void testAnElementOfATypeThisVersionDoesNotHaveIsRefused_data();
+    void testAnElementOfATypeThisVersionDoesNotHaveIsRefused();
     void testCompressedPayloadMustFillItsDeclaredSize_data();
     void testCompressedPayloadMustFillItsDeclaredSize();
     void testCompressedPayloadRoundTrips();

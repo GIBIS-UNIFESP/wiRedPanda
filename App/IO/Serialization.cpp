@@ -653,12 +653,19 @@ QList<QGraphicsItem *> Serialization::deserialize(QDataStream &stream, Serializa
 
         switch (type) {
         case GraphicElement::Type: {
-            ElementType elmType; stream >> elmType;
+            quint64 storedType = 0; stream >> storedType;
 
             // Check stream integrity after reading element type
             if (stream.status() != QDataStream::Ok) {
                 throw PANDACEPTION("Stream error reading element type at position %1: status %2",
                                    QString::number(stream.device()->pos()), QString::number(static_cast<int>(stream.status())));
+            }
+
+            // A type from a newer version, or a retired one, is refused here: it is the stream's failure, not the factory's
+            const auto elmType = elementTypeFromStored(storedType);
+            if (!ElementFactory::hasCreator(elmType)) {
+                throw PANDACEPTION("Unknown element type %1 at position %2",
+                                   QString::number(storedType), QString::number(stream.device()->pos()));
             }
 
             // Append before load() so cleanupGuard owns the element if load throws

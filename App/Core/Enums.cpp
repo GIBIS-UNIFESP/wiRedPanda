@@ -3,6 +3,8 @@
 
 #include "App/Core/Enums.h"
 
+#include <limits>
+
 #include <QDataStream>
 
 namespace {
@@ -73,11 +75,14 @@ ElementType &operator++(ElementType &type)
 // underlying type changes or new values are inserted in future versions.
 QDataStream &operator>>(QDataStream &stream, ElementType &type)
 {
-    // Read into a temporary so that a partially-read stream doesn't leave 'type'
-    // in an indeterminate state if the cast would produce an out-of-range value
-    quint64 temp; stream >> temp;
-    type = static_cast<ElementType>(temp);
+    quint64 stored = 0; stream >> stored;
+    type = elementTypeFromStored(stored);
     return stream;
+}
+
+ElementType elementTypeFromStored(const quint64 stored)
+{
+    return (stored <= static_cast<quint64>(std::numeric_limits<int>::max())) ? static_cast<ElementType>(stored) : ElementType::Unknown;
 }
 
 QDataStream &operator<<(QDataStream &stream, const ElementType &type)

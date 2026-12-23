@@ -198,9 +198,12 @@ void TestElementHandler::testHandleCreateElementRejectsInvalidType()
     MainWindow window;
     ElementHandler handler(&window, nullptr);
 
-    const QJsonObject response = handler.handleCommand("create_element", {{"type", "NotARealType"}, {"x", 0}, {"y", 0}}, 1);
-    QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
-    QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::ValidationError);
+    // JKLatch is a type old files name, which nothing builds
+    for (const QString &type : {QString("NotARealType"), QString("JKLatch")}) {
+        const QJsonObject response = handler.handleCommand("create_element", {{"type", type}, {"x", 0}, {"y", 0}}, 1);
+        QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
+        QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::ValidationError);
+    }
 }
 
 void TestElementHandler::testHandleCreateElementRejectsNoScene()
@@ -1549,9 +1552,11 @@ void TestElementHandler::testHandleMorphElementRejectsInvalidTargetType()
     ElementHandler handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
-    const QJsonObject response = handler.handleCommand("morph_element", {{"element_ids", QJsonArray{id}}, {"target_type", "NotReal"}}, 1);
-    QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
-    QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::ValidationError);
+    for (const QString &type : {QString("NotReal"), QString("JKLatch")}) {
+        const QJsonObject response = handler.handleCommand("morph_element", {{"element_ids", QJsonArray{id}}, {"target_type", type}}, 1);
+        QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
+        QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::ValidationError);
+    }
 }
 
 void TestElementHandler::testHandleMorphElementRejectsNonIntegerElementId()

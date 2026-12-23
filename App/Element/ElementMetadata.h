@@ -72,7 +72,8 @@ struct ElementMetadata {
 class ElementMetadataRegistry
 {
 public:
-    /// Returns the metadata for \a type. Asserts if \a type is not registered.
+    /// Returns the metadata for \a type. A type that is not registered is a broken invariant: an assertion, and
+    /// empty metadata in a release build.
     static const ElementMetadata &metadata(ElementType type);
     /// Registers \a meta in the global map (called once per element type at startup).
     static void registerMetadata(const ElementMetadata &meta);

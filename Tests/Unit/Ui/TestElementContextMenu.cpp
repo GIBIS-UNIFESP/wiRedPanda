@@ -569,8 +569,12 @@ void TestElementContextMenu::testMorphActionDispatchesMorphCommand()
     QCOMPARE(scene->elements().constFirst()->elementType(), ElementType::Or);
 }
 
-void TestElementContextMenu::testUnknownMenuOptionThrows()
+void TestElementContextMenu::testUnknownMenuOptionChangesNothing()
 {
+    // A broken invariant: an assertion, and a warning in a release build
+#ifndef QT_NO_DEBUG
+    QSKIP("A debug build stops at the assertion");
+#endif
     WorkSpace workspace;
     auto *scene = workspace.scene();
     auto *andGate = new And();
@@ -582,7 +586,7 @@ void TestElementContextMenu::testUnknownMenuOptionThrows()
     const SelectionCapabilities caps = computeCapabilities({andGate});
 
     // Inject a rogue action with unrecognized text/data into the real menu, then click it --
-    // none of exec()'s dispatch checks match, so it falls through to the final throw.
+    // none of exec()'s dispatch checks match, so it falls through to the end.
     TestUtils::AutoDismisser dismisser([](QWidget *w) {
         auto *menu = qobject_cast<QMenu *>(w);
         if (!menu) return false;
@@ -591,7 +595,9 @@ void TestElementContextMenu::testUnknownMenuOptionThrows()
         return true;
     });
 
-    QVERIFY_THROWS_EXCEPTION(std::exception, ElementContextMenu::exec(QPoint(0, 0), nullptr, caps, {andGate}, colorCombo, scene,
+    const int commands = scene->undoStack()->count();
+    ElementContextMenu::exec(QPoint(0, 0), nullptr, caps, {andGate}, colorCombo, scene,
         [scene](QUndoCommand *cmd) { scene->receiveCommand(cmd); },
-        [] {}, [] {}, [] {}, [] {}, [] {}));
+        [] {}, [] {}, [] {}, [] {}, [] {});
+    QCOMPARE(scene->undoStack()->count(), commands);
 }

@@ -80,7 +80,10 @@ void TestElementFactory::testBuildElement()
 
 void TestElementFactory::testBuildElementInvalidType()
 {
-    // Should throw exception for Unknown type
+    // A broken invariant: an assertion, and a throw in a release build
+#ifndef QT_NO_DEBUG
+    QSKIP("A debug build stops at the assertion");
+#endif
     bool exceptionThrown = false;
     try {
         auto elem = std::unique_ptr<GraphicElement>(ElementFactory::buildElement(ElementType::Unknown));
@@ -338,17 +341,19 @@ void TestElementFactory::testAllElementTypesRegistered()
     }
 }
 
-void TestElementFactory::testMetadataForUnknownTypeThrows()
+void TestElementFactory::testMetadataForUnknownTypeIsEmpty()
 {
     QVERIFY(!ElementMetadataRegistry::hasMetadata(ElementType::Unknown));
+    // A broken invariant: an assertion, and empty metadata in a release build
+#ifndef QT_NO_DEBUG
+    QSKIP("A debug build stops at the assertion");
+#endif
 
-    bool threw = false;
-    try {
-        ElementMetadataRegistry::metadata(ElementType::Unknown);
-    } catch (const Pandaception &) {
-        threw = true;
-    }
-    QVERIFY2(threw, "metadata() must throw for a type with no registered ElementInfo<>");
+    const auto &metadata = ElementMetadataRegistry::metadata(ElementType::Unknown);
+    QCOMPARE(metadata.type, ElementType::Unknown);
+    QCOMPARE(metadata.translatedName, nullptr);
+    QVERIFY(ElementFactory::pixmap(ElementType::JKLatch).isNull());
+    QVERIFY(ElementFactory::translatedName(ElementType::JKLatch).isEmpty());
 }
 
 void TestElementFactory::testTranslatedNameForUnknownType()
@@ -371,10 +376,11 @@ void TestElementFactory::testPixmapForUnknownType()
 void TestElementFactory::testBuildElementForRegisteredEnumValueWithNoCreatorThrows()
 {
     // JKLatch is a real (if deprecated) ElementType enum value kept only for backward
-    // compatibility -- no ElementInfo<> registers a creator for it, so unlike Unknown (which
-    // throws earlier, before ever consulting the creator map), this exercises the second,
-    // map-lookup-failure throw in buildElement().
+    // compatibility -- no ElementInfo<> registers a creator for it.
     QVERIFY(!ElementFactory::hasCreator(ElementType::JKLatch));
+#ifndef QT_NO_DEBUG
+    QSKIP("A debug build stops at the assertion");
+#endif
 
     bool threw = false;
     try {

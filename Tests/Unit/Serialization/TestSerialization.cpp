@@ -529,6 +529,37 @@ void TestSerialization::testImplausibleCompressedSizeRejected()
     QVERIFY2(threw, "Implausible decompressed payload size should be rejected");
 }
 
+void TestSerialization::testAnElementOfATypeThisVersionDoesNotHaveIsRefused_data()
+{
+    QTest::addColumn<quint64>("stored");
+    QTest::newRow("a newer version's") << quint64{9999};
+    QTest::newRow("a retired one") << static_cast<quint64>(ElementType::JKLatch);
+    // Cast to the enum as they are, these would be an And and a negative value
+    QTest::newRow("wider than the enum") << (quint64{1} << 32) + static_cast<quint64>(ElementType::And);
+    QTest::newRow("past the enum's range") << quint64{0xFFFFFFFF};
+}
+
+void TestSerialization::testAnElementOfATypeThisVersionDoesNotHaveIsRefused()
+{
+    QFETCH(quint64, stored);
+    QByteArray data;
+    QDataStream writeStream(&data, QIODevice::WriteOnly);
+    writeStream.setVersion(QDataStream::Qt_5_12);
+    writeStream << static_cast<int>(GraphicElement::Type) << stored;
+
+    QHash<quint64, Port *> portMap;
+    SerializationContext context{portMap, FormatRev::current, SerializationPurpose::PortableFile};
+    QDataStream readStream(data);
+    readStream.setVersion(QDataStream::Qt_5_12);
+    QString message;
+    try {
+        Serialization::deserialize(readStream, context);
+    } catch (const Pandaception &e) {
+        message = e.englishMessage();
+    }
+    QCOMPARE(message, QStringLiteral("Unknown element type %1 at position 12").arg(stored));
+}
+
 void TestSerialization::testEmptyPayloadDeclaringASizeIsRefusedBeforeAllocating()
 {
     // A payload that is only its size header, declaring 1 GiB, is refused before the loader allocates that many bytes.

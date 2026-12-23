@@ -27,10 +27,14 @@ const ElementMetadata &ElementMetadataRegistry::metadata(ElementType type)
     auto &reg = registry();
 
     if (!reg.contains(type)) {
-        throw PANDACEPTION_WITH_CONTEXT(
-            "ElementMetadataRegistry",
-            QT_TRANSLATE_NOOP("ElementMetadataRegistry", "No metadata registered for element type: %1"),
-            static_cast<int>(type));
+        Q_ASSERT_X(false, "ElementMetadataRegistry::metadata", "no metadata is registered for the element type");
+        qCWarning(zero) << "No metadata registered for element type" << static_cast<int>(type);
+        static const ElementMetadata none = [] {
+            ElementMetadata meta;
+            meta.pixmapPath = [] { return QString(); };
+            return meta;
+        }();
+        return none;
     }
 
     return reg[type];
