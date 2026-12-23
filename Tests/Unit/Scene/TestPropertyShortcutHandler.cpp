@@ -210,7 +210,7 @@ void TestPropertyShortcutHandler::testMorphSelectsTheMorphedElementWithAPortAtIt
     // element is the one selected
     QFETCH(bool, next);
     WorkSpace workspace;
-    auto *gate = next ? static_cast<GraphicElement *>(new And) : new Or;
+    auto *gate = next ? static_cast<Element *>(new And) : new Or;
     workspace.scene()->addItem(gate);
     const int id = gate->id();
     auto *neighbour = new And;

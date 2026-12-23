@@ -15,7 +15,7 @@
 
 #include "App/Scene/DragPreview.h"
 
-class GraphicElement;
+class Element;
 class QGraphicsSceneDragDropEvent;
 class QMimeData;
 class Scene;
@@ -63,7 +63,7 @@ public:
 
 private:
     /// Builds the element \a payload names and loads it; throws when it does not load.
-    std::unique_ptr<GraphicElement> buildElement(const DragDropPayload &payload);
+    std::unique_ptr<Element> buildElement(const DragDropPayload &payload);
 
     Scene *m_scene;
 };

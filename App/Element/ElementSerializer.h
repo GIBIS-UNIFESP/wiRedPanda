@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /** \file
- * \brief GraphicElementSerializer: reads/writes a GraphicElement to a versioned QDataStream.
+ * \brief ElementSerializer: reads/writes an Element to a versioned QDataStream.
  */
 
 #pragma once
@@ -15,8 +15,8 @@
 #include <QtGlobal>
 #include <QVariant>
 
-class GraphicElement;
-struct GraphicElementRecord;
+class Element;
+struct ElementRecord;
 class Port;
 class QDataStream;
 class QPointF;
@@ -25,17 +25,17 @@ struct SerializationContext;
 struct SerializationOptions;
 
 /**
- * \class GraphicElementSerializer
- * \brief Serializes a GraphicElement to/from a versioned QDataStream.
+ * \class ElementSerializer
+ * \brief Serializes an Element to/from a versioned QDataStream.
  *
- * \details Extracted from GraphicElement so persistence is a collaborator rather than a
- * cluster of methods on the element itself. A friend of GraphicElement, it reaches the
+ * \details Extracted from Element so persistence is a collaborator rather than a
+ * cluster of methods on the element itself. A friend of Element, it reaches the
  * element's ports/orientation/appearance/context-directory state through that friendship.
  * The element keeps thin virtual save()/load() entry points that delegate here; a type
  * with fields of its own reads and sets them in readTrailer() and applyTrailer(). All methods are
  * static and take the element explicitly; no serializer instance state is needed.
  */
-class GraphicElementSerializer
+class ElementSerializer
 {
     // tr context for the load-error PANDACEPTION throws. lupdate extracts the plain
     // PANDACEPTION(...) calls below under the "GraphicElementSerializer" context (the
@@ -47,28 +47,28 @@ class GraphicElementSerializer
     // are private helpers one level below the public load() entry point. Precisely truncating a
     // full element stream at the exact byte offset each one needs is far more fragile than
     // calling the helper directly with a minimal hand-built stream.
-    friend class TestGraphicElementSerializer;
+    friend class TestElementSerializer;
 
 public:
     /// Writes \a element to \a stream (current keyed-QMap format).
-    static void save(const GraphicElement &element, QDataStream &stream, SerializationOptions options);
+    static void save(const Element &element, QDataStream &stream, SerializationOptions options);
 
     /// Reads \a element's base fields from \a stream, in a format before the keyed QMap (4.1): flat and sequential, so
     /// each field is set as it is read.
-    static void loadOldFormat(GraphicElement &element, QDataStream &stream, SerializationContext &context);
+    static void loadOldFormat(Element &element, QDataStream &stream, SerializationContext &context);
 
     /// Reads \a element's base fields from \a stream, in the keyed-QMap format (4.1 on), checks each, and changes nothing.
-    static GraphicElementRecord readRecord(const GraphicElement &element, QDataStream &stream);
+    static ElementRecord readRecord(const Element &element, QDataStream &stream);
 
     /// Rejects a record whose type-specific fields, read after the base ones, the end of \a stream cut short.
     static void validateTrailer(const QDataStream &stream);
 
     /// Sets \a element's base fields from \a record, which readRecord() checked: it reads nothing and cannot fail.
-    static void applyRecord(GraphicElement &element, const GraphicElementRecord &record, SerializationContext &context);
+    static void applyRecord(Element &element, const ElementRecord &record, SerializationContext &context);
 
 private:
     /// Brings \a element's ports and orientation up to date once its fields are set, as every load ends.
-    static void settle(GraphicElement &element);
+    static void settle(Element &element);
 
     /// Rejects a non-finite (NaN / ±inf) element position read from a crafted file
     /// (fuzz-hardening) — see the .cpp for why this must abort load rather than proceed.
@@ -80,24 +80,24 @@ private:
 
     /// Rejects a port count above the element type's maximum, which no save writes
     /// (fuzz-hardening) — see the .cpp for why this must abort load rather than proceed.
-    static void validatePortCounts(const GraphicElement &element, int inputCount, int outputCount);
+    static void validatePortCounts(const Element &element, int inputCount, int outputCount);
 
-    static void loadPos(GraphicElement &element, QDataStream &stream);
-    static void loadRotation(GraphicElement &element, QDataStream &stream, const QVersionNumber &version);
-    static void loadLabel(GraphicElement &element, QDataStream &stream, const QVersionNumber &version);
+    static void loadPos(Element &element, QDataStream &stream);
+    static void loadRotation(Element &element, QDataStream &stream, const QVersionNumber &version);
+    static void loadLabel(Element &element, QDataStream &stream, const QVersionNumber &version);
     static void loadPortsSize(QDataStream &stream, const QVersionNumber &version);
-    static void loadTrigger(GraphicElement &element, QDataStream &stream, const QVersionNumber &version);
+    static void loadTrigger(Element &element, QDataStream &stream, const QVersionNumber &version);
 
-    static void loadInputPorts(GraphicElement &element, QDataStream &stream, SerializationContext &context);
-    static void loadInputPort(GraphicElement &element, QDataStream &stream, SerializationContext &context, int port);
-    static void loadOutputPorts(GraphicElement &element, QDataStream &stream, SerializationContext &context);
-    static void loadOutputPort(GraphicElement &element, QDataStream &stream, SerializationContext &context, int port);
+    static void loadInputPorts(Element &element, QDataStream &stream, SerializationContext &context);
+    static void loadInputPort(Element &element, QDataStream &stream, SerializationContext &context, int port);
+    static void loadOutputPorts(Element &element, QDataStream &stream, SerializationContext &context);
+    static void loadOutputPort(Element &element, QDataStream &stream, SerializationContext &context, int port);
 
-    static void removeSurplusInputs(GraphicElement &element, quint64 inputSize_, SerializationContext &context);
-    static void removeSurplusOutputs(GraphicElement &element, quint64 outputSize_, SerializationContext &context);
+    static void removeSurplusInputs(Element &element, quint64 inputSize_, SerializationContext &context);
+    static void removeSurplusOutputs(Element &element, quint64 outputSize_, SerializationContext &context);
 
-    static void loadPixmapAppearanceNames(GraphicElement &element, QDataStream &stream, SerializationContext &context);
-    static void loadPixmapAppearanceName(GraphicElement &element, QDataStream &stream, int index, const SerializationContext &context);
+    static void loadPixmapAppearanceNames(Element &element, QDataStream &stream, SerializationContext &context);
+    static void loadPixmapAppearanceName(Element &element, QDataStream &stream, int index, const SerializationContext &context);
 
     /// Reads a `QList<QMap<QString, QVariant>>` from \a stream, rejecting implausible counts up
     /// front (fuzz-hardening). A member (not a file-local helper) so its load-error throws extract

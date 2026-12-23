@@ -20,7 +20,7 @@
 #include <QTest>
 #include <QUndoStack>
 
-#include "App/Element/GraphicElement.h"
+#include "App/Element/Element.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
@@ -218,7 +218,7 @@ Q_NEVER_INLINE void phaseUndo(Probe &probe)
 }
 
 /// Moves \a element 64 units to the right as a drag does (the move, then its command), then the tick.
-Q_NEVER_INLINE void phaseMove(Probe &probe, GraphicElement *element)
+Q_NEVER_INLINE void phaseMove(Probe &probe, Element *element)
 {
     const QPointF oldPosition = element->pos();
     element->setPos(oldPosition + QPointF(64, 0));
@@ -245,7 +245,7 @@ QString probeKind()
 int clockCount(const Scene *scene)
 {
     const auto elements = scene->unsortedElements();
-    return static_cast<int>(std::count_if(elements.cbegin(), elements.cend(), [](const GraphicElement *element) {
+    return static_cast<int>(std::count_if(elements.cbegin(), elements.cend(), [](const Element *element) {
         return element->elementType() == ElementType::Clock;
     }));
 }

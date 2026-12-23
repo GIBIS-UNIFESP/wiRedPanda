@@ -47,7 +47,7 @@ struct ElementInfo<InputButton> {
 };
 
 InputButton::InputButton(QGraphicsItem *parent)
-    : GraphicElementInput(ElementType::InputButton, parent)
+    : ElementInput(ElementType::InputButton, parent)
 {
     InputButton::setOff();
 }
@@ -75,7 +75,7 @@ void InputButton::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 
 void InputButton::save(QDataStream &stream, SerializationOptions options) const
 {
-    GraphicElement::save(stream, options);
+    Element::save(stream, options);
 
     QMap<QString, QVariant> map;
     // PortableFile streams omit the default; fresh-loaded elements start there
@@ -87,7 +87,7 @@ void InputButton::save(QDataStream &stream, SerializationOptions options) const
     stream << map;
 }
 
-void InputButton::readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const
+void InputButton::readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const
 {
     if ((VersionInfo::hasLockState(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {
         // v3.1–4.0 stored the locked flag as a bare bool
@@ -102,7 +102,7 @@ void InputButton::readTrailer(QDataStream &stream, const SerializationContext &c
     }
 }
 
-void InputButton::applyTrailer(const GraphicElementRecord &record, SerializationContext &context)
+void InputButton::applyTrailer(const ElementRecord &record, SerializationContext &context)
 {
     if ((VersionInfo::hasLockState(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {
         m_locked = record.trailer.constFirst().toBool();

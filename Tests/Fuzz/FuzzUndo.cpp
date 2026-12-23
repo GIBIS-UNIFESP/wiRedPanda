@@ -61,8 +61,8 @@
 #include "App/Core/Application.h"
 #include "App/Core/Common.h"
 #include "App/Core/Enums.h"
+#include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
@@ -153,7 +153,7 @@ T pickFrom(const QList<T> &list, FuzzedDataProvider &fdp)
     return list.at(fdp.ConsumeIntegralInRange<int>(0, static_cast<int>(list.size()) - 1));
 }
 
-QList<IC *> icsOf(const QList<GraphicElement *> &elements, const bool embedded)
+QList<IC *> icsOf(const QList<Element *> &elements, const bool embedded)
 {
     QList<IC *> ics;
     for (auto *elm : elements) {
@@ -177,7 +177,7 @@ CircuitState stateOf(Scene *scene)
 {
     CircuitState state;
     for (auto *item : scene->items()) {
-        const auto *element = qgraphicsitem_cast<GraphicElement *>(item);
+        const auto *element = qgraphicsitem_cast<Element *>(item);
         const bool isWire = qgraphicsitem_cast<Connection *>(item) != nullptr;
         if (!element && !isWire) {
             continue;
@@ -225,7 +225,7 @@ bool applyRandomCommands(WorkSpace &workspace, FuzzedDataProvider &fdp, const QS
     for (int op = 0; op < numOps; ++op) {
         const auto elems = scene->elements();
         const auto pickElement = [&]() { return pickFrom(elems, fdp); };
-        const auto pickOneOrAll = [&]() { return fdp.ConsumeBool() ? elems : QList<GraphicElement *>{pickElement()}; };
+        const auto pickOneOrAll = [&]() { return fdp.ConsumeBool() ? elems : QList<Element *>{pickElement()}; };
 
         const int action = fdp.ConsumeIntegralInRange<int>(0, 16);
 
@@ -257,7 +257,7 @@ bool applyRandomCommands(WorkSpace &workspace, FuzzedDataProvider &fdp, const QS
             }
             case 3: { // MoveCommand: the elements moved, then the command given where they were, as a drag ends
                 if (elems.isEmpty()) break;
-                const QList<GraphicElement *> moved = pickOneOrAll();
+                const QList<Element *> moved = pickOneOrAll();
                 QList<QPointF> oldPositions;
                 const int dx = fdp.ConsumeIntegralInRange<int>(-8, 8);
                 const int dy = fdp.ConsumeIntegralInRange<int>(-8, 8);
@@ -343,7 +343,7 @@ bool applyRandomCommands(WorkSpace &workspace, FuzzedDataProvider &fdp, const QS
             case 12: { // SetPropertyCommand: one element or every one, in an edit session or not
                 if (elems.isEmpty()) break;
                 const auto property = kProperties[fdp.ConsumeIntegralInRange<size_t>(0, std::size(kProperties) - 1)];
-                const QList<GraphicElement *> targets = pickOneOrAll();
+                const QList<Element *> targets = pickOneOrAll();
                 const int session = fdp.ConsumeBool() ? 1 : -1;
                 // One to three edits in a row, as a field typed into or a slider dragged: in a session they merge
                 const int edits = fdp.ConsumeIntegralInRange<int>(1, 3);
@@ -489,7 +489,7 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv)
             // Writing it after serialize() ensures the element port serialIds are already
             // in the stream (portMap is populated by elements before connections are wired).
             //
-            // Port serialId formula (from GraphicElement::save):
+            // Port serialId formula (from Element::save):
             //   serialId = (element_id << 16) | portIndex
             // sw1 (id=2) output0: (2<<16)|0 = 131072
             // andG (id=1) input0:  (1<<16)|0 = 65536

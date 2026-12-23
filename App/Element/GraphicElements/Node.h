@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "App/Element/GraphicElement.h"
+#include "App/Element/Element.h"
 
 class QGraphicsPixmapItem;
 
@@ -20,7 +20,7 @@ class QGraphicsPixmapItem;
  * When configured with a WirelessMode, the node's label acts as a channel name:
  * a Tx node broadcasts its input signal wirelessly; an Rx node receives it.
  */
-class Node : public GraphicElement
+class Node : public Element
 {
     Q_OBJECT
 
@@ -58,8 +58,8 @@ public:
     // --- Serialization ---
 
     void save(QDataStream &stream, SerializationOptions options) const override;
-    void readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const override;
-    void applyTrailer(const GraphicElementRecord &record, SerializationContext &context) override;
+    void readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const override;
+    void applyTrailer(const ElementRecord &record, SerializationContext &context) override;
 
 private:
     void updateWirelessColor(Status status);

@@ -22,14 +22,14 @@
 #include "App/Element/ElementMetadata.h"
 #include "App/Element/ElementOrientation.h"
 #include "App/Element/ElementPorts.h"
+#include "App/Element/ElementRecord.h"
 #include "App/Element/ElementSimState.h"
-#include "App/Element/GraphicElementRecord.h"
 #include "App/Element/PropertyDescriptor.h"
 
 struct SerializationContext;
 struct SerializationOptions;
 
-class GraphicElement;
+class Element;
 class InputPort;
 class OutputPort;
 class Port;
@@ -39,7 +39,7 @@ class QSvgRenderer;
 class QWidget;
 
 /**
- * \class GraphicElement
+ * \class Element
  * \brief Abstract base class for all graphical circuit elements in wiRedPanda.
  *
  * \details Combines a QGraphicsObject (visual representation on the scene) with
@@ -57,7 +57,7 @@ class QWidget;
  * - Polymorphic hooks for clock frequency, audio, color, and truth-table
  *   features that only a subset of elements support.
  */
-class GraphicElement : public QGraphicsObject, public ItemWithId
+class Element : public QGraphicsObject, public ItemWithId
 {
     Q_OBJECT
 public:
@@ -71,17 +71,17 @@ public:
     // --- Lifecycle ---
 
     /// Constructs a graphic element of the given \a type, fetching all properties from the metadata registry.
-    explicit GraphicElement(ElementType type, QGraphicsItem *parent = nullptr);
+    explicit Element(ElementType type, QGraphicsItem *parent = nullptr);
 
     /// Out-of-line so the unique_ptr to the forward-declared QSvgRenderer can be destroyed.
-    ~GraphicElement() override;
+    ~Element() override;
 
 signals:
     /// Emitted on double-click for a labelable element (hasLabel()) whose type doesn't already
     /// claim double-click for something else (IC/TruthTable override mouseDoubleClickEvent()
     /// directly and this signal never fires for them). The owning Scene listens and drives the
     /// actual inline edit widget -- see InlineLabelEditor.
-    void inlineEditRequested(GraphicElement *element);
+    void inlineEditRequested(Element *element);
 
 public:
     // --- External file dependencies ---
@@ -111,13 +111,13 @@ public:
      * \return The record applyRecord() sets the element from.
      * \throws Pandaception if the stream is truncated or holds a value no element of this type can take.
      */
-    GraphicElementRecord readRecord(QDataStream &stream, const SerializationContext &context) const;
+    ElementRecord readRecord(QDataStream &stream, const SerializationContext &context) const;
 
     /**
      * \brief Sets this element from \a record, which its readRecord() returned: it reads no stream and cannot fail.
      * \details So a restore that has read every element's record can apply them all.
      */
-    void applyRecord(const GraphicElementRecord &record, SerializationContext &context);
+    void applyRecord(const ElementRecord &record, SerializationContext &context);
 
     // --- Port Management ---
 
@@ -469,7 +469,7 @@ public:
     void setOutputValue(const bool value) { m_sim.setOutputValue(0, value ? Status::Active : Status::Inactive); }
 
     /// Connects simulation input \a inputIndex to output \a outputPort of \a source element.
-    void connectPredecessor(const int inputIndex, GraphicElement *source, const int outputPort);
+    void connectPredecessor(const int inputIndex, Element *source, const int outputPort);
 
     /// Returns \c true if any simulation output changed since the flag was
     /// last cleared (it does NOT reset the flag — see clearOutputChanged()).
@@ -554,10 +554,10 @@ protected:
      * \details The base fields are in \a record already, the port counts the element will have among them, so a type can
      * refuse them here by throwing. The default reads nothing.
      */
-    virtual void readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const;
+    virtual void readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const;
 
     /// Sets the type's own fields from \a record.trailer, as readTrailer() read them. The default sets nothing.
-    virtual void applyTrailer(const GraphicElementRecord &record, SerializationContext &context);
+    virtual void applyTrailer(const ElementRecord &record, SerializationContext &context);
 
     // --- Graphics & Rendering ---
 
@@ -702,11 +702,11 @@ protected:
     int decodeSelectValue(int offset, int count) const { return m_sim.decodeSelectValue(offset, count); }
 
 private:
-    Q_DISABLE_COPY_MOVE(GraphicElement)
+    Q_DISABLE_COPY_MOVE(Element)
 
     /// Reaches ports/orientation/appearance/context-directory state to implement save()/load();
-    /// see GraphicElementSerializer.
-    friend class GraphicElementSerializer;
+    /// see ElementSerializer.
+    friend class ElementSerializer;
 
     /// Calls prepareGeometryChange() before its pixmap mutation resizes boundingRect(), and
     /// invalidateRenderCache() when that mutation changes the pixmap size;
@@ -717,7 +717,7 @@ private:
     /// a real QTest::mousePress(..., Qt::ControlModifier, ...) depends on the platform's actual
     /// keyboard-modifier state reaching the synthesized QGraphicsSceneMouseEvent, which this
     /// sandbox's offscreen/X11 setup does not reproduce reliably.
-    friend class TestGraphicElement;
+    friend class TestElement;
 
     /// Reads the displayed picture for the characterization goldens, so no production accessor
     /// exists only for tests; see Tests/Common/Goldens.h.

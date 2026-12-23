@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /** \file
- * \brief GraphicElementRecord: one element's stream, read and checked before the element changes.
+ * \brief ElementRecord: one element's stream, read and checked before the element changes.
  */
 
 #pragma once
@@ -15,14 +15,14 @@
 #include <QVariant>
 
 /**
- * \struct GraphicElementRecord
+ * \struct ElementRecord
  * \brief The values one element's keyed-QMap stream (4.1 on) holds, read out of it before any of them is applied.
  *
- * \details GraphicElement::readRecord() fills one from a stream and checks it; GraphicElement::applyRecord() sets the
+ * \details Element::readRecord() fills one from a stream and checks it; Element::applyRecord() sets the
  * element from it and cannot fail. A restore that reads every element's record before it applies any changes nothing
  * when the stream stops or holds a value no element can take.
  */
-struct GraphicElementRecord
+struct ElementRecord
 {
     /// The element's own metadata map: position, rotation, label, trigger, orientation and the saved id.
     QMap<QString, QVariant> map;

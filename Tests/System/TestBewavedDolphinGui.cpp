@@ -1108,7 +1108,7 @@ void TestBewavedDolphinGui::testSelectingARowOfAChangedCircuitSelectsNothing()
     auto ws = createAndCircuit();
     auto *scene = ws->scene();
     std::unique_ptr<BewavedDolphin> dolphin(createDolphin(ws.get()));
-    GraphicElement *deleted = input ? static_cast<GraphicElement *>(dolphin->inputElements().constFirst())
+    Element *deleted = input ? static_cast<Element *>(dolphin->inputElements().constFirst())
                                     : dolphin->outputElements().constFirst();
     scene->receiveCommand(new DeleteItemsCommand({deleted}, scene));
 

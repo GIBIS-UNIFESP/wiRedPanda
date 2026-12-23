@@ -10,8 +10,8 @@
 #include <QMetaMethod>
 #include <QTest>
 
-#include "App/Element/GraphicElement.h"
-#include "App/Element/GraphicElementInput.h"
+#include "App/Element/Element.h"
+#include "App/Element/ElementInput.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Simulation/Simulation.h"
@@ -37,7 +37,7 @@ public:
     }
 
     /// The elements of a type, from top to bottom and from left to right.
-    QList<GraphicElement *> all(const ElementType type) const
+    QList<Element *> all(const ElementType type) const
     {
         auto elements = sorted(type);
         std::stable_sort(elements.begin(), elements.end(),
@@ -46,10 +46,10 @@ public:
     }
 
     /// The elements of a type, from left to right.
-    QList<GraphicElement *> across(const ElementType type) const { return sorted(type); }
+    QList<Element *> across(const ElementType type) const { return sorted(type); }
 
     /// The only element with the label, not counting its line breaks.
-    GraphicElement *labeled(const QString &label) const
+    Element *labeled(const QString &label) const
     {
         for (auto *element : m_workspace.scene()->elements()) {
             if (element->label().simplified() == label) {
@@ -59,23 +59,23 @@ public:
         throw std::runtime_error(("No element is labeled " + label).toStdString());
     }
 
-    void set(GraphicElement *input, const bool value)
+    void set(Element *input, const bool value)
     {
-        dynamic_cast<GraphicElementInput &>(*input).setOn(value);
+        dynamic_cast<ElementInput &>(*input).setOn(value);
         settle();
     }
 
     void set(const QString &label, const bool value) { set(labeled(label), value); }
 
     /// Sets the inputs to a number, the first input being its highest bit.
-    void set(const QList<GraphicElement *> &inputs, const int number)
+    void set(const QList<Element *> &inputs, const int number)
     {
         for (int i = 0; i < inputs.size(); ++i) {
             set(inputs.at(i), (number >> (inputs.size() - 1 - i)) & 1);
         }
     }
 
-    void pulse(GraphicElement *input)
+    void pulse(Element *input)
     {
         set(input, true);
         set(input, false);
@@ -83,7 +83,7 @@ public:
 
     void pulse(const int clock = 0) { pulse(all(ElementType::Clock).at(clock)); }
 
-    static int value(GraphicElement *element, const int port = 0)
+    static int value(Element *element, const int port = 0)
     {
         switch (element->inputPort(port)->status()) {
         case Status::Active:   return 1;
@@ -92,7 +92,7 @@ public:
         }
     }
 
-    static Values values(const QList<GraphicElement *> &elements)
+    static Values values(const QList<Element *> &elements)
     {
         Values result;
         for (auto *element : elements) {
@@ -102,7 +102,7 @@ public:
     }
 
     /// The number from 0 to 15 that a 7-segment display shows, or -1 if it is none.
-    static int digit(GraphicElement *display)
+    static int digit(Element *display)
     {
         static const QStringList shapes{"abcdef", "bc",  "abdeg",   "abcdg",  "bcfg",   "acdfg", "acdefg", "abc",
                                         "abcdefg", "abcdfg", "abcefg", "cdefg", "adef", "bcdeg", "adefg",  "aefg"};
@@ -128,9 +128,9 @@ private:
         }
     }
 
-    QList<GraphicElement *> sorted(const ElementType type) const
+    QList<Element *> sorted(const ElementType type) const
     {
-        QList<GraphicElement *> result;
+        QList<Element *> result;
         for (auto *element : m_workspace.scene()->elements()) {
             if (element->elementType() == type) {
                 result.append(element);
@@ -160,7 +160,7 @@ Values bits(const int number, const int size)
 }
 
 /// Checks the preset and the clear, which act without the clock and when they are 0.
-void checkPresetAndClear(Example &example, const QList<GraphicElement *> &leds)
+void checkPresetAndClear(Example &example, const QList<Element *> &leds)
 {
     example.set("-Clear", false);
     QCOMPARE(Example::values(leds), q(0));
@@ -428,8 +428,8 @@ void TestExamples::testIC()
     // LEDs show too, and a counter
     const auto clocks = example.all(ElementType::Clock);
     QCOMPARE(clocks.size(), 6);
-    QList<GraphicElement *> column;
-    GraphicElement *counterClock = nullptr;
+    QList<Element *> column;
+    Element *counterClock = nullptr;
     const qreal left = example.across(ElementType::Clock).first()->pos().x();
     for (auto *clock : clocks) {
         if (qFuzzyCompare(clock->pos().x(), left)) {
@@ -539,7 +539,7 @@ void TestExamples::testSequential()
         example.set(slow, true);
         example.pulse(fast);
         if (count > 1) {
-            QList<GraphicElement *> leds;
+            QList<Element *> leds;
             for (const auto *label : {"l3", "l2", "l1", "l0"}) {
                 leds.append(example.labeled(label));
             }

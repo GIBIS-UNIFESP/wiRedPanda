@@ -47,7 +47,7 @@
 #include "Tests/Common/TestUtils.h"
 
 namespace {
-/// Test-only accessor: GraphicElement::pixmap() is protected, but a subclass may read it for its
+/// Test-only accessor: Element::pixmap() is protected, but a subclass may read it for its
 /// own instances. This exposes the currently displayed pixmap so flip-variant rendering can be
 /// asserted without widening the production API.
 template <typename Element>
@@ -97,7 +97,7 @@ private:
 /// Whether \a pos lies off the half grid elements snap to.
 bool offGrid(const QPointF &pos)
 {
-    return GraphicElement::snapToGrid(pos) != pos;
+    return Element::snapToGrid(pos) != pos;
 }
 
 /**
@@ -220,7 +220,7 @@ void TestCommands::testRotateCommand()
     const int initialRotation = static_cast<int>(andGate->rotation());
 
     // Rotate 90 degrees
-    QList<GraphicElement *> elements = scene->elements().toList();
+    QList<Element *> elements = scene->elements().toList();
     scene->receiveCommand(new RotateCommand(elements, 90, scene));
 
     QCOMPARE(static_cast<int>(andGate->rotation()), (initialRotation + 90) % 360);
@@ -249,7 +249,7 @@ void TestCommands::testMoveCommand()
     const QPointF posAfterAdd = andGate->pos();
 
     // Store old position and move the element
-    QList<GraphicElement *> elements = scene->elements().toList();
+    QList<Element *> elements = scene->elements().toList();
     QList<QPointF> oldPositions{posAfterAdd};
 
     // Move the element to a new position (relative offset)
@@ -293,10 +293,10 @@ void TestCommands::testFlipCommand()
     const QPointF pos2Before = gate2->pos();
 
     // Flip horizontally (axis = 0)
-    QList<GraphicElement *> elements = scene->elements().toList();
+    QList<Element *> elements = scene->elements().toList();
     scene->receiveCommand(new FlipCommand(elements, 0, scene));
 
-    // setPos() snaps to the 8px half-grid (GraphicElement::itemChange), so the elements'
+    // setPos() snaps to the 8px half-grid (Element::itemChange), so the elements'
     // actual pre-flip positions are (104,104)/(200,104), not the raw (100,100)/(200,100)
     // passed to setPos() above. FlipCommand mirrors x about [xmin,xmax] = [104,200] and
     // leaves y untouched: gate1 104 -> 104+(200-104) = 200, gate2 200 -> 104+(200-200) = 104.
@@ -406,7 +406,7 @@ void TestCommands::testFlipNonRotatablePorts()
     const QPointF buttonPos = button->pos();
 
     // Horizontal flip: the right-edge port (x=64) moves to the left edge (x=0).
-    scene->receiveCommand(new FlipCommand(QList<GraphicElement *>{button}, 0, scene));
+    scene->receiveCommand(new FlipCommand(QList<Element *>{button}, 0, scene));
     QVERIFY2(button->transform().isIdentity(), "Non-rotatable element must not get an item flip transform");
     QCOMPARE(button->pos(), buttonPos); // lone element on the grid: the position mirror is a no-op
     const QPointF portFlipped = button->outputPort(0)->scenePos();
@@ -418,7 +418,7 @@ void TestCommands::testFlipNonRotatablePorts()
     QCOMPARE(button->outputPort(0)->scenePos(), portBase);
 
     // Vertical flip: the single port sits on the vertical centre line, so it does not move.
-    scene->receiveCommand(new FlipCommand(QList<GraphicElement *>{button}, 1, scene));
+    scene->receiveCommand(new FlipCommand(QList<Element *>{button}, 1, scene));
     QCOMPARE(button->outputPort(0)->scenePos(), portBase);
     undoStack->undo();
 
@@ -429,7 +429,7 @@ void TestCommands::testFlipNonRotatablePorts()
     display->setPos(300, 100);
 
     const QPointF leftPinBase = display->inputPort(0)->scenePos(); // left column (x=0)
-    scene->receiveCommand(new FlipCommand(QList<GraphicElement *>{display}, 0, scene));
+    scene->receiveCommand(new FlipCommand(QList<Element *>{display}, 0, scene));
     QVERIFY2(display->transform().isIdentity(), "Non-rotatable display must not get an item flip transform");
     QVERIFY2(display->inputPort(0)->scenePos().x() > leftPinBase.x(),
              "Horizontal flip must move a left-column display pin to the right");
@@ -512,7 +512,7 @@ void TestCommands::testChangeInputSizeCommand()
     QCOMPARE(originalInputSize, 2);
 
     // Change to 4 inputs
-    QList<GraphicElement *> elements{andGate};
+    QList<Element *> elements{andGate};
     scene->receiveCommand(new ChangePortSizeCommand(elements, 4, scene, true));
 
     QCOMPARE(andGate->inputSize(), 4);
@@ -625,8 +625,8 @@ void TestCommands::testConnectionPreservation()
         QVERIFY2(startPort != nullptr, "Connection missing start port after undo");
         QVERIFY2(endPort != nullptr, "Connection missing end port after undo");
 
-        auto *startElm = startPort->graphicElement();
-        auto *endElm = endPort->graphicElement();
+        auto *startElm = startPort->element();
+        auto *endElm = endPort->element();
         QVERIFY(startElm);
         QVERIFY(endElm);
 
@@ -710,7 +710,7 @@ void TestCommands::testChangeOutputSizeCommand()
     QCOMPARE(originalOutputSize, 1);
 
     // Change to 4 outputs
-    QList<GraphicElement *> elements{truthTable};
+    QList<Element *> elements{truthTable};
     scene->receiveCommand(new ChangePortSizeCommand(elements, 4, scene, false));
 
     QCOMPARE(truthTable->outputSize(), 4);
@@ -739,7 +739,7 @@ void TestCommands::testMorphCommand()
     QCOMPARE(scene->elements().first()->elementType(), ElementType::And);
 
     // Morph to OR gate
-    QList<GraphicElement *> elements = scene->elements().toList();
+    QList<Element *> elements = scene->elements().toList();
     scene->receiveCommand(new MorphCommand(elements, ElementType::Or, scene));
 
     // After morph, should have 1 element of type OR
@@ -837,7 +837,7 @@ void TestCommands::testMorphCommandUndoPreservesConnectionAddedWhileMorphed()
 
     // Morph up to Display14 (15 inputs) — pure growth, nothing dropped.
     scene->receiveCommand(new MorphCommand({disp7}, ElementType::Display14, scene));
-    auto *disp14 = dynamic_cast<GraphicElement *>(scene->itemById(dispId));
+    auto *disp14 = dynamic_cast<Element *>(scene->itemById(dispId));
     QVERIFY(disp14 != nullptr);
     QCOMPARE(disp14->elementType(), ElementType::Display14);
     QCOMPARE(disp14->inputSize(), 15);
@@ -854,7 +854,7 @@ void TestCommands::testMorphCommandUndoPreservesConnectionAddedWhileMorphed()
     // Undo the morph: Display7 has no port 10, so the connection can't survive.
     undoStack->undo();
 
-    auto *restored7 = dynamic_cast<GraphicElement *>(scene->itemById(dispId));
+    auto *restored7 = dynamic_cast<Element *>(scene->itemById(dispId));
     QVERIFY(restored7 != nullptr);
     QCOMPARE(restored7->elementType(), ElementType::Display7);
     QCOMPARE(restored7->inputSize(), 8);
@@ -863,12 +863,12 @@ void TestCommands::testMorphCommandUndoPreservesConnectionAddedWhileMorphed()
     // Redo: back to Display14 — the connection must be restored, not lost forever.
     undoStack->redo();
 
-    auto *redisp14 = dynamic_cast<GraphicElement *>(scene->itemById(dispId));
+    auto *redisp14 = dynamic_cast<Element *>(scene->itemById(dispId));
     QVERIFY(redisp14 != nullptr);
     QCOMPARE(redisp14->elementType(), ElementType::Display14);
     QCOMPARE(redisp14->inputSize(), 15);
     QVERIFY(!redisp14->inputPort(10)->connections().isEmpty());
-    QCOMPARE(redisp14->inputPort(10)->connections().constFirst()->startPort()->graphicElement()->id(), swId);
+    QCOMPARE(redisp14->inputPort(10)->connections().constFirst()->startPort()->element()->id(), swId);
 }
 
 namespace {
@@ -911,7 +911,7 @@ void TestCommands::testSplitCommandRedoAbandonedWhenUpstreamMissing()
     const int connections = TestUtils::countConnections(scene);
 
     // forgetItemId() drops the registry entry, so the lookup of the switch fails while the switch stays
-    scene->forgetItemId(conn->startPort()->graphicElement()->id());
+    scene->forgetItemId(conn->startPort()->element()->id());
 
     undoStack->redo();
     QCOMPARE(undoStack->count(), count - 1);
@@ -1004,7 +1004,7 @@ void TestCommands::testUpdateCommand()
     QCOMPARE(andGate->label(), newLabel);
 
     // Create update command
-    QList<GraphicElement *> elements{andGate};
+    QList<Element *> elements{andGate};
     scene->receiveCommand(new UpdateCommand(elements, oldData, scene));
 
     // Verify label is still the new one
@@ -1040,7 +1040,7 @@ void TestCommands::testUpdateCommandPropertyEditDoesNotRebuild()
     andGate->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
 
     andGate->setLabel("Renamed"); // unrelated, non-structural property edit
-    scene->receiveCommand(new UpdateCommand(QList<GraphicElement *>{andGate}, oldData, scene));
+    scene->receiveCommand(new UpdateCommand(QList<Element *>{andGate}, oldData, scene));
 
     sim->update(); // a rebuild requested by the command would run here
     QVERIFY(!probe.rebuilt());
@@ -1083,7 +1083,7 @@ void TestCommands::testUpdateCommandWirelessLabelRewiresChannel()
     Serialization::writePandaHeader(stream);
     rx->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
     rx->setLabel("B");
-    scene->receiveCommand(new UpdateCommand(QList<GraphicElement *>{rx}, oldData, scene));
+    scene->receiveCommand(new UpdateCommand(QList<Element *>{rx}, oldData, scene));
 
     sim->update();
     QCOMPARE(rx->outputValue(0), Status::Inactive); // now listening on channel "B"
@@ -1115,7 +1115,7 @@ void TestCommands::testUpdateCommandNonWirelessNodeEditKeepsFastPath()
     Serialization::writePandaHeader(stream);
     node->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
     node->setLabel("junction-42"); // decorative label on a None-mode node — not a channel
-    scene->receiveCommand(new UpdateCommand(QList<GraphicElement *>{node}, oldData, scene));
+    scene->receiveCommand(new UpdateCommand(QList<Element *>{node}, oldData, scene));
 
     sim->update(); // a rebuild requested by the command would run here
     QVERIFY(!probe.rebuilt()); // no Simulation::initialize()
@@ -1142,7 +1142,7 @@ void TestCommands::testUpdateCommandKeepsAWiredPresetOnItsWire()
     Serialization::writePandaHeader(stream);
     flipFlop->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
     flipFlop->setLabel("FF");
-    scene->receiveCommand(new UpdateCommand(QList<GraphicElement *>{flipFlop}, oldData, scene));
+    scene->receiveCommand(new UpdateCommand(QList<Element *>{flipFlop}, oldData, scene));
     QCOMPARE(flipFlop->inputPort(2)->status(), Status::Inactive);
 
     scene->undoStack()->undo();
@@ -1181,7 +1181,7 @@ void TestCommands::testUpdateCommandKeepsOutputsAtTheirSimulatedValues()
     Serialization::writePandaHeader(stream);
     flipFlop->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
     flipFlop->setLabel("FF");
-    scene->receiveCommand(new UpdateCommand(QList<GraphicElement *>{flipFlop}, oldData, scene));
+    scene->receiveCommand(new UpdateCommand(QList<Element *>{flipFlop}, oldData, scene));
     QCOMPARE(statuses(), simulated);
 
     sim->update();
@@ -1239,7 +1239,7 @@ void TestCommands::testMorphNotToNodeAdjustsPosition()
     const int id = notGate->id();
 
     scene->receiveCommand(new MorphCommand({notGate}, ElementType::Node, scene));
-    auto *node = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    auto *node = dynamic_cast<Element *>(scene->itemById(id));
     QVERIFY(node);
     QCOMPARE(node->elementType(), ElementType::Node);
     QCOMPARE(node->pos(), QPointF(116, 116));
@@ -1256,7 +1256,7 @@ void TestCommands::testMorphNodeToNotAdjustsPosition()
     const int id = node->id();
 
     scene->receiveCommand(new MorphCommand({node}, ElementType::Not, scene));
-    auto *notGate = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    auto *notGate = dynamic_cast<Element *>(scene->itemById(id));
     QVERIFY(notGate);
     QCOMPARE(notGate->elementType(), ElementType::Not);
     QCOMPARE(notGate->pos(), QPointF(84, 84));
@@ -1309,7 +1309,7 @@ void TestCommands::testMorphDropsAndRestoresOutputConnection()
     const int andId = andGate->id();
 
     scene->receiveCommand(new MorphCommand({andGate}, ElementType::Display7, scene));
-    auto *disp7 = dynamic_cast<GraphicElement *>(scene->itemById(andId));
+    auto *disp7 = dynamic_cast<Element *>(scene->itemById(andId));
     QVERIFY(disp7);
     QCOMPARE(disp7->elementType(), ElementType::Display7);
     QCOMPARE(disp7->outputSize(), 0);
@@ -1317,12 +1317,12 @@ void TestCommands::testMorphDropsAndRestoresOutputConnection()
     QVERIFY(led->inputPort(0)->connections().isEmpty());
 
     undoStack->undo();
-    auto *restoredAnd = dynamic_cast<GraphicElement *>(scene->itemById(andId));
+    auto *restoredAnd = dynamic_cast<Element *>(scene->itemById(andId));
     QVERIFY(restoredAnd);
     QCOMPARE(restoredAnd->elementType(), ElementType::And);
     QVERIFY2(!led->inputPort(0)->connections().isEmpty(),
               "Undoing the morph must restore the dropped output connection");
-    QCOMPARE(led->inputPort(0)->connections().constFirst()->startPort()->graphicElement()->id(), andId);
+    QCOMPARE(led->inputPort(0)->connections().constFirst()->startPort()->element()->id(), andId);
 }
 
 void TestCommands::testMorphUndoSkipsRestoringConnectionToDeletedPeer()
@@ -1361,7 +1361,7 @@ void TestCommands::testMorphUndoSkipsRestoringConnectionToDeletedPeer()
     }
     QVERIFY2(!threw, "Undo must skip restoring a connection whose peer element is gone, not throw");
 
-    auto *restoredAnd = dynamic_cast<GraphicElement *>(scene->itemById(andId));
+    auto *restoredAnd = dynamic_cast<Element *>(scene->itemById(andId));
     QVERIFY(restoredAnd);
     QCOMPARE(restoredAnd->elementType(), ElementType::And);
 }
@@ -1381,7 +1381,7 @@ void TestCommands::testMorphUndoRestoresWhatTheNewTypeLacks()
     const int id = clock->id();
 
     scene->receiveCommand(new MorphCommand({clock}, ElementType::InputSwitch, scene));
-    auto *morphed = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    auto *morphed = dynamic_cast<Element *>(scene->itemById(id));
     QVERIFY(morphed);
     QCOMPARE(morphed->elementType(), ElementType::InputSwitch);
 
@@ -1395,7 +1395,7 @@ void TestCommands::testMorphUndoRestoresWhatTheNewTypeLacks()
 
     // Redo morphs the restored clock again
     scene->undoStack()->redo();
-    morphed = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    morphed = dynamic_cast<Element *>(scene->itemById(id));
     QVERIFY(morphed);
     QCOMPARE(morphed->elementType(), ElementType::InputSwitch);
     QCOMPARE(morphed->label(), QString("clk"));
@@ -1422,12 +1422,12 @@ void TestCommands::testMorphUndoRestoresInputsTheNewTypeCannotHave()
     const int id = andGate->id();
 
     scene->receiveCommand(new MorphCommand({andGate}, ElementType::Not, scene));
-    auto *morphed = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    auto *morphed = dynamic_cast<Element *>(scene->itemById(id));
     QVERIFY(morphed);
     QCOMPARE(morphed->inputSize(), 1);
 
     scene->undoStack()->undo();
-    auto *restored = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    auto *restored = dynamic_cast<Element *>(scene->itemById(id));
     QVERIFY(restored);
     QCOMPARE(restored->elementType(), ElementType::And);
     QCOMPARE(restored->inputSize(), 4);
@@ -1460,7 +1460,7 @@ void TestCommands::testMorphUndoWithAPictureThatIsGoneShowsTheDefault()
     scene->undoStack()->undo();
     QCOMPARE(scene->undoStack()->index(), 1);
     QCOMPARE(scene->elements().size(), 1);
-    const auto *restored = dynamic_cast<GraphicElement *>(scene->itemById(id));
+    const auto *restored = dynamic_cast<Element *>(scene->itemById(id));
     QVERIFY(restored);
     QCOMPARE(restored->elementType(), ElementType::InputSwitch);
     QCOMPARE(restored->externalFiles(), QStringList{png});
@@ -1471,7 +1471,7 @@ void TestCommands::testMorphUndoWithAPictureThatIsGoneShowsTheDefault()
 namespace TestCommandsHelpers {
 
 /// The state of \a elements, one after the other, as a command records it.
-QByteArray snapshotOf(const QList<GraphicElement *> &elements)
+QByteArray snapshotOf(const QList<Element *> &elements)
 {
     QByteArray data;
     QDataStream stream(&data, QIODevice::WriteOnly);
@@ -1482,9 +1482,9 @@ QByteArray snapshotOf(const QList<GraphicElement *> &elements)
     return data;
 }
 
-QByteArray snapshotOf(GraphicElement *element)
+QByteArray snapshotOf(Element *element)
 {
-    return snapshotOf(QList<GraphicElement *>{element});
+    return snapshotOf(QList<Element *>{element});
 }
 
 /// \a data without its last bytes: everything reads but the last value of the last item in it.
@@ -1494,7 +1494,7 @@ QByteArray cutShort(const QByteArray &data)
 }
 
 /// Labels every one of \a elements \a label and pushes the edit, whose undo reads \a before.
-void pushLabel(Scene *scene, const QList<GraphicElement *> &elements, const QString &label, const QByteArray &before)
+void pushLabel(Scene *scene, const QList<Element *> &elements, const QString &label, const QByteArray &before)
 {
     for (auto *element : elements) {
         element->setLabel(label);
@@ -1595,7 +1595,7 @@ void TestCommands::testAnUndoWhoseSnapshotDoesNotReadChangesNothing()
     QFETCH(ElementType, type);
     WorkSpace workspace;
     auto *scene = workspace.scene();
-    const QList<GraphicElement *> elements{ElementFactory::buildElement(type), ElementFactory::buildElement(type)};
+    const QList<Element *> elements{ElementFactory::buildElement(type), ElementFactory::buildElement(type)};
     for (auto *element : elements) {
         scene->addItem(element);
         element->setFrequency(3.0);
@@ -1728,7 +1728,7 @@ void TestCommands::testAnUpdateOfANodeWhoseOldStateDoesNotReadIsPushed()
     using namespace TestCommandsHelpers;
     WorkSpace workspace;
     auto *scene = workspace.scene();
-    const QList<GraphicElement *> nodes{new Node(), new Node()};
+    const QList<Element *> nodes{new Node(), new Node()};
     for (auto *node : nodes) {
         scene->addItem(node);
     }
@@ -2253,7 +2253,7 @@ void TestCommands::testSplitCommandUndoAbandonedWhenNodeMissing()
     const int count = undoStack->count();
     const int connections = TestUtils::countConnections(scene);
 
-    auto *node = conn->endPort()->graphicElement();
+    auto *node = conn->endPort()->element();
     QCOMPARE(node->elementType(), ElementType::Node);
     scene->forgetItemId(node->id());
 
@@ -2284,13 +2284,13 @@ void TestCommands::testOffGridElementRestoresExactly()
     WorkSpace workspace;
     TestUtils::loadCircuit(workspace, path);
     Scene *scene = workspace.scene();
-    const auto element = [scene, elementId = id] { return dynamic_cast<GraphicElement *>(scene->itemById(elementId)); };
+    const auto element = [scene, elementId = id] { return dynamic_cast<Element *>(scene->itemById(elementId)); };
     QVERIFY(element());
     const QPointF start = element()->pos();
     QVERIFY(offGrid(start));
 
     if (command == "move") {
-        element()->setPos(GraphicElement::snapToGrid(start + QPointF(40, 24)));
+        element()->setPos(Element::snapToGrid(start + QPointF(40, 24)));
         scene->receiveCommand(new MoveCommand({element()}, {start}, scene));
     } else if (command == "rotate") {
         scene->receiveCommand(new RotateCommand({element()}, 90, scene));
@@ -2645,11 +2645,11 @@ void TestCommands::testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC()
     // The circuits nested in an IC, outermost first, as the number of elements each holds
     const auto nesting = [scene] {
         QList<qsizetype> sizes;
-        const GraphicElement *circuit = scene->elements().value(0);
+        const Element *circuit = scene->elements().value(0);
         while (circuit) {
             const auto elements = static_cast<const IC *>(circuit)->internalElements();
             sizes.append(elements.size());
-            const auto next = std::find_if(elements.cbegin(), elements.cend(), [](const GraphicElement *element) {
+            const auto next = std::find_if(elements.cbegin(), elements.cend(), [](const Element *element) {
                 return element->elementType() == ElementType::IC;
             });
             circuit = (next != elements.cend()) ? *next : nullptr;
@@ -2739,13 +2739,13 @@ void TestCommands::testAStepWithAFileThatIsGoneRestoresWhatItDid()
         writeSwitchesAndLed(path, 1);
     }
 
-    const auto newElement = [&]() -> GraphicElement * {
+    const auto newElement = [&]() -> Element * {
         if (picture) {
             return new And();
         }
-        return sound ? static_cast<GraphicElement *>(new AudioBox()) : new IC();
+        return sound ? static_cast<Element *>(new AudioBox()) : new IC();
     };
-    const auto setFile = [&](GraphicElement *element) {
+    const auto setFile = [&](Element *element) {
         if (picture) {
             element->setAppearance(false, path);
         } else if (sound) {
@@ -2809,13 +2809,13 @@ void TestCommands::testAStepWithAFileThatIsGoneRestoresWhatItDid()
     // Each element, and each inside an IC, with its ports and the files it names
     const auto circuit = [scene] {
         QStringList elements;
-        const auto add = [&elements](const GraphicElement *element) {
+        const auto add = [&elements](const Element *element) {
             elements.append(QStringLiteral("%1 %2 %3 %4 %5")
                                 .arg(ElementFactory::typeToText(element->elementType()), element->label())
                                 .arg(element->inputSize()).arg(element->outputSize()).arg(element->externalFiles().join(',')));
         };
         auto live = scene->elements();
-        std::ranges::sort(live, {}, &GraphicElement::id);
+        std::ranges::sort(live, {}, &Element::id);
         for (const auto *element : std::as_const(live)) {
             add(element);
             if (element->elementType() == ElementType::IC) {
@@ -2850,7 +2850,7 @@ void TestCommands::testLoadListKeepsFirstSeenOrder()
     // other ids, one for each wire that reaches one.
     WorkSpace workspace;
     auto *scene = workspace.scene();
-    QList<GraphicElement *> gates;
+    QList<Element *> gates;
     QList<Connection *> wires;
     for (int i = 0; i < 4; ++i) {
         gates.append(ElementFactory::buildElement(ElementType::Not));
@@ -2891,7 +2891,7 @@ void TestCommands::testLoadListGrowsLinearly()
     const auto bestTimes = [](const int n) {
         WorkSpace workspace;
         auto *scene = workspace.scene();
-        GraphicElement *previous = nullptr;
+        Element *previous = nullptr;
         for (int i = 0; i < n; ++i) {
             auto *notGate = ElementFactory::buildElement(ElementType::Not);
             scene->addItem(notGate);
@@ -2930,7 +2930,7 @@ void TestCommands::testLoadListGrowsLinearly()
             QList<int> walkedIds;
             timer.start();
             for (auto *item : items) {
-                if (auto *elm = qgraphicsitem_cast<GraphicElement *>(item)) {
+                if (auto *elm = qgraphicsitem_cast<Element *>(item)) {
                     walked.append(item);
                     walkedIds.append(elm->id());
                     for (auto *port : elm->inputs()) {

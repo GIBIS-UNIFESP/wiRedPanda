@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "App/Element/GraphicElementInput.h"
+#include "App/Element/ElementInput.h"
 
 /**
  * \class InputRotary
@@ -16,7 +16,7 @@
  * \details Each mouse click advances the active output by one.  Only the
  * currently selected port is driven logic-1; all others remain logic-0.
  */
-class InputRotary : public GraphicElementInput
+class InputRotary : public ElementInput
 {
     Q_OBJECT
 
@@ -87,8 +87,8 @@ public:
     // --- Serialization ---
 
     /// Deserializes the current port selection.
-    void readTrailer(QDataStream &stream, const SerializationContext &context, GraphicElementRecord &record) const override;
-    void applyTrailer(const GraphicElementRecord &record, SerializationContext &context) override;
+    void readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const override;
+    void applyTrailer(const ElementRecord &record, SerializationContext &context) override;
 
     /// Serializes the current port selection to \a stream.
     void save(QDataStream &stream, SerializationOptions options) const override;

@@ -44,9 +44,9 @@
 #include "App/Core/Application.h"
 #include "App/Core/Common.h"
 #include "App/Core/Enums.h"
+#include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElement.h"
-#include "App/Element/GraphicElementInput.h"
+#include "App/Element/ElementInput.h"
 #include "App/Element/GraphicElements/TruthTable.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Scene.h"
@@ -92,7 +92,7 @@ void addEveryType(Scene *scene)
 
 // Gives every element values its load did not, through the setters the editor uses. A field that every load drops is
 // missing from every save of a loaded circuit, so no comparison of the saves shows it; one set here reaches a save.
-void setProperties(const QVector<GraphicElement *> &elements)
+void setProperties(const QVector<Element *> &elements)
 {
     int n = 0;
     for (auto *elm : elements) {
@@ -118,7 +118,7 @@ void setProperties(const QVector<GraphicElement *> &elements)
         if (elm->hasVolume()) {
             elm->setVolume(0.75f);
         }
-        if (auto *input = qobject_cast<GraphicElementInput *>(elm)) {
+        if (auto *input = qobject_cast<ElementInput *>(elm)) {
             input->setLocked(true);
         }
         if (auto *table = qobject_cast<TruthTable *>(elm)) {

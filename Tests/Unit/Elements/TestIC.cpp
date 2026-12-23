@@ -22,7 +22,7 @@
 #include "App/Core/Application.h"
 #include "App/Core/Common.h"
 #include "App/Core/Settings.h"
-#include "App/Element/GraphicElement.h"
+#include "App/Element/Element.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/InputRotary.h"
@@ -210,7 +210,7 @@ void TestICUnit::testDoubleClickOpensSubCircuitNotInlineEditor()
     workspace.scene()->addItem(ic);
 
     QSignalSpy openSpy(ic, &IC::requestOpenSubCircuit);
-    QSignalSpy inlineEditSpy(ic, &GraphicElement::inlineEditRequested);
+    QSignalSpy inlineEditSpy(ic, &Element::inlineEditRequested);
 
     QGraphicsSceneMouseEvent event(QEvent::GraphicsSceneMouseDoubleClick);
     event.setScenePos(ic->mapToScene(ic->boundingRect().center()));
@@ -349,7 +349,7 @@ namespace TestICPreviewHelpers {
 
 /// Saves a circuit of a switch, \a middle and an LED to \a path, \a middle wired between them when it has an input and
 /// an output. The caller keeps \a middle.
-void saveCircuitAround(GraphicElement *middle, const QString &path)
+void saveCircuitAround(Element *middle, const QString &path)
 {
     WorkSpace workspace;
     CircuitBuilder builder(workspace.scene());

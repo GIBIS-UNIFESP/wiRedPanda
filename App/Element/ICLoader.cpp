@@ -18,8 +18,8 @@
 
 #include "App/Core/Application.h"
 #include "App/Core/Common.h"
+#include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElement.h"
 #include "App/Element/ICPreviewPopup.h"
 #include "App/Element/ICRenderer.h"
 #include "App/IO/ExternalFilePath.h"
@@ -36,10 +36,10 @@ namespace {
 
 bool comparePorts(Port *port1, Port *port2)
 {
-    auto *elem1 = port1->graphicElement();
-    auto *elem2 = port2->graphicElement();
+    auto *elem1 = port1->element();
+    auto *elem2 = port2->element();
     if (!elem1 || !elem2) {
-        return false; // LCOV_EXCL_LINE — ElementPorts::addPort() unconditionally calls setGraphicElement() right after constructing a port, so every port reachable here already has a non-null owner.
+        return false; // LCOV_EXCL_LINE — ElementPorts::addPort() unconditionally calls setElement() right after constructing a port, so every port reachable here already has a non-null owner.
     }
 
     // Primary sort: top-to-bottom by parent element Y, then left-to-right by X.
@@ -69,7 +69,7 @@ void buildPortLabels(const QVector<Port *> &ports, QVector<QString> &labels, QVe
 {
     for (int i = 0; i < ports.size(); ++i) {
         auto *port = ports.at(i);
-        auto *elm = port->graphicElement();
+        auto *elm = port->element();
         if (!elm) {
             continue; // LCOV_EXCL_LINE — same invariant as comparePorts() above: every port has a non-null owner from construction onward.
         }
@@ -321,10 +321,10 @@ void ICLoader::migrateFile(const QFileInfo &fileInfo, const QList<QGraphicsItem 
     Serialization::createVersionedBackup(fileInfo.absoluteFilePath(), preamble.version);
 
     // Build port metadata for the migrated file header
-    QVector<GraphicElement *> elements;
+    QVector<Element *> elements;
     for (auto *item : items) {
-        if (item->type() == GraphicElement::Type) {
-            if (auto *elm = qgraphicsitem_cast<GraphicElement *>(item)) {
+        if (item->type() == Element::Type) {
+            if (auto *elm = qgraphicsitem_cast<Element *>(item)) {
                 elements.append(elm);
             }
         }
@@ -374,7 +374,7 @@ void ICLoader::processLoadedItems(IC &ic, QList<QGraphicsItem *> &items)
     // elements, or more than the popup draws, is never shown: marking it rendered now keeps the hover from reading the
     // definition again to find that out (ICRenderer::generatePreviewPixmap() applies the same limit).
     const auto elementCount = std::count_if(items.cbegin(), items.cend(), [](const QGraphicsItem *item) {
-        return item->type() == GraphicElement::Type;
+        return item->type() == Element::Type;
     });
     ic.m_previewPixmap = QPixmap();
     ic.m_previewRendered = (elementCount == 0) || (elementCount > ICPreviewPopup::MaxElementCount);
@@ -382,7 +382,7 @@ void ICLoader::processLoadedItems(IC &ic, QList<QGraphicsItem *> &items)
     // An input or an output element, such as a switch with its pictures or an AudioBox with its sound, is gone below
     ic.m_filesInside.clear();
     for (const auto *item : std::as_const(items)) {
-        if (const auto *elm = qgraphicsitem_cast<const GraphicElement *>(item)) {
+        if (const auto *elm = qgraphicsitem_cast<const Element *>(item)) {
             for (const QString &file : elm->externalFiles()) {
                 if (!ic.m_filesInside.contains(file)) {
                     ic.m_filesInside.append(file);
@@ -406,9 +406,9 @@ void ICLoader::processLoadedItems(IC &ic, QList<QGraphicsItem *> &items)
             continue;
         }
 
-        auto *elm = qgraphicsitem_cast<GraphicElement *>(item);
+        auto *elm = qgraphicsitem_cast<Element *>(item);
         if (!elm) {
-            continue; // LCOV_EXCL_LINE — the Connection case above already handled the only other type Serialization::deserialize() ever produces; every remaining item is a GraphicElement.
+            continue; // LCOV_EXCL_LINE — the Connection case above already handled the only other type Serialization::deserialize() ever produces; every remaining item is an Element.
         }
 
         // Input/Output elements become the IC's external ports; everything else is internal logic
@@ -587,7 +587,7 @@ void ICLoader::loadFromBlob(IC &ic, const QByteArray &blob, const QString &conte
     qCDebug(zero) << "Finished loading IC from blob.";
 }
 
-void ICLoader::loadBoundaryElement(IC &ic, GraphicElement *elm, const bool isInput)
+void ICLoader::loadBoundaryElement(IC &ic, Element *elm, const bool isInput)
 {
     // Each port of a boundary element (input or output) becomes one external pin on the IC.
     // A proxy Node element is inserted as a bridge between the IC's external port and the
@@ -691,7 +691,7 @@ void ICLoader::loadBoundaryPorts(IC &ic, const bool isInput, const QVector<QStri
                     << "current:" << (isInput ? ic.inputSize() : ic.outputSize());
 }
 
-IC::PortMetadata ICLoader::buildPortMetadata(const QVector<GraphicElement *> &elements)
+IC::PortMetadata ICLoader::buildPortMetadata(const QVector<Element *> &elements)
 {
     IC::PortMetadata meta;
     QVector<Port *> inputPorts, outputPorts;
