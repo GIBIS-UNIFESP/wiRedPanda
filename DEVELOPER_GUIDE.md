@@ -1397,7 +1397,7 @@ The project uses **GitHub Actions** for continuous integration:
 | `fresh-deps.yml`  | Builds from clean images with the install recipes `BUILD.md` documents, read from it, and at the declared CMake minimum, to catch package drift        |
 | `aur-publish.yml` | Publishes the Arch Linux AUR package (`Packaging/AUR/`)                                                                                                      |
 | `translate.yml`   | Translation management                                                                                                                                       |
-| `wasm.yml`        | WebAssembly build                                                                                                                                            |
+| `wasm.yml`        | WebAssembly build, on the pushes and pull requests `build.yml` runs on; a push to the `wasm` branch also publishes it to the site                             |
 
 ---
 

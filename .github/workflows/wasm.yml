@@ -3,10 +3,46 @@
 
 name: Build WebAssembly
 
+# Builds on the pushes and pull requests build.yml builds on, and on a push to wasm, which also publishes the site.
 on:
   push:
+    branches-ignore:
+      - master
+    paths-ignore:
+      - "**/*.md"
+      - LICENSE
+      - .github/codeql/**
+      - .github/dependabot.yml
+      - .github/workflows/build.yml
+      - .github/workflows/codeql.yml
+      - .github/workflows/coverage.yml
+      - .github/workflows/deploy.yml
+      - .github/workflows/lint.yml
+      - .github/workflows/sanitizers.yml
+      - .github/workflows/translate.yml
+      - Resources/Translations/**
+      - Scripts/**
+      - Tests/Fuzz/**
+
+  pull_request:
     branches:
-      - wasm
+      - master
+    types: [opened, synchronize, reopened]
+    paths-ignore:
+      - "**/*.md"
+      - LICENSE
+      - .github/codeql/**
+      - .github/dependabot.yml
+      - .github/workflows/build.yml
+      - .github/workflows/codeql.yml
+      - .github/workflows/coverage.yml
+      - .github/workflows/deploy.yml
+      - .github/workflows/lint.yml
+      - .github/workflows/sanitizers.yml
+      - .github/workflows/translate.yml
+      - Resources/Translations/**
+      - Scripts/**
+      - Tests/Fuzz/**
 
 jobs:
   build-wasm:
@@ -14,6 +50,7 @@ jobs:
       contents: write  # needed to push to site branch
       actions: write   # needed to trigger site deployment
     runs-on: ubuntu-26.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
 
     env:
       CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_ctime,include_file_mtime
@@ -81,8 +118,9 @@ jobs:
         qt-cmake -B build -DCMAKE_BUILD_TYPE=Release -G Ninja
         cmake --build build --target wiredpanda
 
+    # This step and the next publish the site, so only a push to wasm runs them.
     - name: Commit to site branch
-      if: success()
+      if: github.ref == 'refs/heads/wasm'
       run: |
         # Configure Git with your user details
         git config --global user.name "Rodrigo Torres"
@@ -119,6 +157,7 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Trigger site deployment workflow
+      if: github.ref == 'refs/heads/wasm'
       run: |
         curl -X POST \
           https://api.github.com/repos/${{ github.repository }}/actions/workflows/site.yml/dispatches \
