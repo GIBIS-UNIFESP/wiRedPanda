@@ -425,7 +425,7 @@ Wireless node modes: `None` (default), `Tx` (transmitter), or `Rx` (receiver).
 - **Dark**: dark theme
 - **System**: automatically follows the OS theme
 
-`ThemeManager` detects OS theme changes in real time by connecting to Qt's cross-platform `QStyleHints::colorSchemeChanged` signal (Qt 6.5+; a palette-lightness heuristic is used as a fallback on older Qt), with several version-gated workarounds for Qt 6.8/6.9/6.10 differences in how pending theme-change events get flushed.
+`ThemeManager` detects OS theme changes in real time by connecting to Qt's cross-platform `QStyleHints::colorSchemeChanged` signal. Switching back to the System theme also flushes the pending theme-change event, which Qt before 6.10 leaves for the event loop.
 
 ---
 
