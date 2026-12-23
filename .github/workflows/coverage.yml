@@ -9,7 +9,7 @@ on:
       - master
 
 jobs:
-  Ubuntu-Qt6_9_3-Code_Coverage:
+  Ubuntu-Qt6_12_1-Code_Coverage:
     permissions:
       contents: read
     runs-on: ubuntu-26.04
@@ -30,10 +30,17 @@ jobs:
     - name: Install Qt
       uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
       with:
-        version: 6.9.3
+        version: 6.12.1
         cache: true
-        aqtversion: ==3.3.0
+        # aqtinstall's master, for Qt 6.12 on Windows x64 (see build.yml)
+        aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
         modules: qtmultimedia qtimageformats
+
+    # Qt 6.12.1's libQt6Multimedia links libva, which the action's package list lacks: without it the link fails.
+    - name: Install libva (for Qt Multimedia)
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends libva2 libva-drm2
 
     - name: ccache
       uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28

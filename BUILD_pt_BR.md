@@ -2,8 +2,8 @@
 
 ## No Windows
 
-Instale o Qt 6.9.3 com o [instalador online do Qt](https://www.qt.io/download), selecionando estes componentes:
-![qt6](https://github.com/user-attachments/assets/aedc8749-8b5c-4f4d-9c65-651b703dccea)
+Instale o Qt 6.12.1 com o [instalador online do Qt](https://www.qt.io/download), selecionando em Qt 6.12.1 a compilação
+MSVC 2022 64-bit, que inclui o Qt SVG, e, em suas Additional Libraries, Qt Multimedia e Qt Image Formats.
 
 Em seguida, abra o CMakeLists.txt no Qt Creator e pressione Ctrl+R para compilar e executar.
 
@@ -12,10 +12,11 @@ Em seguida, abra o CMakeLists.txt no Qt Creator e pressione Ctrl+R para compilar
 ### Dependências
 
 O Qt 6.8.0+ com os módulos Multimedia e Svg, e o CMake 3.27 ou posterior, são necessários para compilar. O Qt
-recomendado é o 6.9.3, a versão que a CI testa e que as versões publicadas incluem, instalado com o
+recomendado é o 6.12.1, a versão que a CI testa e que as versões publicadas incluem, instalado com o
 [aqtinstall](https://github.com/miurahr/aqtinstall), que dá o mesmo Qt qualquer que seja a versão do seu sistema
-operacional. As receitas abaixo instalam o CMake 3.27 ou posterior no mesmo ambiente virtual, então o CMake do sistema
-não precisa ser tão novo.
+operacional. No Linux ele precisa da glibc 2.34 ou posterior, que o Debian 12, o Ubuntu 22.04 e as versões posteriores
+têm. As receitas abaixo instalam o CMake 3.27 ou posterior no mesmo ambiente virtual, então o CMake do sistema não
+precisa ser tão novo.
 
 * Debian e Ubuntu
 
@@ -23,26 +24,27 @@ não precisa ser tão novo.
 sudo apt-get update
 sudo apt-get install build-essential zlib1g-dev libgl1-mesa-dev libpulse-dev git python3 python3-pip python3-venv \
     libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxkbcommon-x11-0 \
-    libxrandr2 libwayland-cursor0 libwayland-egl1 -y
+    libxrandr2 libwayland-cursor0 libwayland-egl1 libva2 libva-drm2 -y
 python3 -m venv ~/venv
 ~/venv/bin/pip install "cmake>=3.27" "aqtinstall==3.*"
-~/venv/bin/aqt install-qt linux desktop 6.9.3 -m qtmultimedia qtimageformats --outputdir ~/Qt
-PATH=~/venv/bin:~/Qt/6.9.3/gcc_64/bin:$PATH
+~/venv/bin/aqt install-qt linux desktop 6.12.1 -m qtmultimedia qtimageformats --outputdir ~/Qt
+PATH=~/venv/bin:~/Qt/6.12.1/gcc_64/bin:$PATH
 export PATH
 ```
 
-`zlib1g-dev` são os cabeçalhos do zlib, com os quais o wiRedPanda lê seus arquivos. Os pacotes `libxcb-*`,
-`libxkbcommon-x11-0`, `libxrandr2` e `libwayland-*` são os que os plugins de plataforma X11 e Wayland do Qt e seu
-backend multimídia carregam em tempo de execução; uma instalação de desktop normalmente já os tem. Em outras
-distribuições, instale os equivalentes com o seu gerenciador de pacotes e depois execute as cinco últimas linhas.
+`zlib1g-dev` são os cabeçalhos do zlib, com os quais o wiRedPanda lê seus arquivos. `libva2` e `libva-drm2` são o que o
+Qt Multimedia liga: sem eles a compilação para na ligação. Os pacotes `libxcb-*`, `libxkbcommon-x11-0`, `libxrandr2` e
+`libwayland-*` são os que os plugins de plataforma X11 e Wayland do Qt e seu backend multimídia carregam em tempo de
+execução; uma instalação de desktop normalmente já os tem. Em outras distribuições, instale os equivalentes com o seu
+gerenciador de pacotes e depois execute as cinco últimas linhas.
 
 * macOS (com as ferramentas de linha de comando do Xcode: `xcode-select --install`)
 
 ```bash
 python3 -m venv ~/venv
 ~/venv/bin/pip install "cmake>=3.27" "aqtinstall==3.*"
-~/venv/bin/aqt install-qt mac desktop 6.9.3 -m qtmultimedia qtimageformats --outputdir ~/Qt
-PATH=~/venv/bin:~/Qt/6.9.3/macos/bin:$PATH
+~/venv/bin/aqt install-qt mac desktop 6.12.1 -m qtmultimedia qtimageformats --outputdir ~/Qt
+PATH=~/venv/bin:~/Qt/6.12.1/macos/bin:$PATH
 export PATH
 ```
 

@@ -7,14 +7,14 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Install build dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl wget ca-certificates python3 python3-pip \
-    && pip3 install --break-system-packages aqtinstall \
+    && pip3 install --break-system-packages "aqtinstall==3.*" \
     && mkdir -p /opt/Qt \
     && cd /opt/Qt \
-    && aqt install-qt linux desktop 6.9.3 linux_gcc_64 \
-        -m qtmultimedia \
-    && rm -rf /opt/Qt/6.9.3/gcc_64/doc \
-    && rm -rf /opt/Qt/6.9.3/gcc_64/examples \
-    && rm -rf /opt/Qt/6.9.3/gcc_64/qml \
+    && aqt install-qt linux desktop 6.12.1 linux_gcc_64 \
+        -m qtmultimedia qtimageformats \
+    && rm -rf /opt/Qt/6.12.1/gcc_64/doc \
+    && rm -rf /opt/Qt/6.12.1/gcc_64/examples \
+    && rm -rf /opt/Qt/6.12.1/gcc_64/qml \
     && find /opt/Qt -name "*.debug" -delete \
     && find /opt/Qt -name "*.pdb" -delete \
     && find /opt/Qt -name "*_debug*" -delete
@@ -36,6 +36,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     # System dependencies for Qt
     libfontconfig1 libgl1-mesa-dev libglu1-mesa-dev libpulse0 \
     libxcb-cursor0 libxkbcommon0 \
+    # Qt Multimedia links these
+    libva2 libva-drm2 \
     # Development tools
     git gdb nano \
     # Shell and utilities
@@ -60,7 +62,7 @@ RUN npm install -g @anthropic-ai/claude-code
 COPY --from=builder /opt/Qt /opt/Qt
 
 # Set Qt environment variables
-ENV QT_ROOT="/opt/Qt/6.9.3/gcc_64"
+ENV QT_ROOT="/opt/Qt/6.12.1/gcc_64"
 ENV PATH="${QT_ROOT}/bin:${PATH}"
 ENV LD_LIBRARY_PATH="${QT_ROOT}/lib"
 ENV PKG_CONFIG_PATH="${QT_ROOT}/lib/pkgconfig"

@@ -170,6 +170,7 @@ Deploy/
 *.orig
 *.rej
 *.patch
+!.github/patches/*.patch
 
 # wiRedPanda specific
 *.panda

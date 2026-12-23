@@ -1,0 +1,16 @@
+diff --git a/src/appimagetool/appdirtool.go b/src/appimagetool/appdirtool.go
+index 4a2be64..abfff21 100644
+--- a/src/appimagetool/appdirtool.go
++++ b/src/appimagetool/appdirtool.go
+@@ -557,8 +557,9 @@ func patchQtPrfxpath(appdir helpers.AppDir, lib string, libraryLocationsInAppDir
+ 	search := []byte("qt_prfxpath=")
+ 	prfxpathPos := ScanFile(f, search)
+ 	if prfxpathPos < 0 {
+-		helpers.PrintError("Could not find offset for " + string(search), errors.New("no " + string(search) + " token in binary"))
+-		os.Exit(1)
++		// Qt 6.12 and later have no such token: a relocatable Qt finds its prefix from the path libQt6Core was loaded from
++		log.Println("No", string(search), "token in", libFilename+", nothing to patch")
++		return
+ 	}
+ 	offset := prfxpathPos + int64(len(search))
+ 	log.Println("Offset of qt_prfxpath:", offset)

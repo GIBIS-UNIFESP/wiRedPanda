@@ -86,7 +86,7 @@ Advanced development features supported:
 
 - **CRITICAL**: Always use `cmake --build --preset debug --target update_translations` to refresh `.ts` files — never call `lupdate` directly or use any other target.
 - This target passes `-tr-function-alias tr+=PANDACEPTION` so strings wrapped in the `PANDACEPTION()` macro are correctly extracted. Using any other invocation silently discards those strings.
-- The translatable-strings golden reads `<preset build dir>/translatable_strings.ts`, which only the `translatable_strings_lupdate` target builds. A local run of the suite must build that target first; CI's Linux x86-64 Qt 6.9.3 job builds it before the suite.
+- The translatable-strings golden reads `<preset build dir>/translatable_strings.ts`, which only the `translatable_strings_lupdate` target builds. A local run of the suite must build that target first; CI's Linux x86-64 Qt 6.12.1 job builds it before the suite.
 - **Exercise/Tour content translations**: Exercise/Tour step text (`App/Resources/Exercises/*.json`, `App/Resources/Tours/*.json`) never passes through `tr()` — it's JSON, so `lupdate` can't see it. It goes through a *separate* Weblate "JSON file" component and a generated catalog, `App/Resources/Translations/ExerciseTour/en.json` (`Scripts/generate_exercise_tour_catalog.py`). Regenerating it is wired into the same `update_translations` target above — still one command. See "Exercise/Tour Content" below.
 
 ## Building and testing
@@ -119,8 +119,10 @@ What no single change owns: the pitfalls of building and testing this code base,
 - CI's Ubuntu 24.04 GCC 13.3 raises `-Wrange-loop-construct` where GCC 13.4 and 15 do not: a structured binding that
   copies a small pair from an initializer list (`for (const auto [a, b] : {std::pair(...), ...})`) binds by reference.
   The `ubuntu:24.04` image's `g++` reproduces it.
+- MSVC's C4702 (unreachable code) comes from its code generator, which `/external:W0` does not reach, so Qt 6.12's
+  overflow helpers raise it from Qt's own headers; the build disables it (`/wd4702`).
 - CI's Debian i386 job has a 32-bit `qsizetype`, so a `qint64` such as `QIODevice::pos()` passed where a `qsizetype` is
-  taken narrows (`-Wconversion`), while a `static_cast<qsizetype>` is a useless cast on 64-bit Qt 6.9, where
+  taken narrows (`-Wconversion`), while a `static_cast<qsizetype>` is a useless cast on 64-bit Qt, where
   `qsizetype` is `qint64`: a value known to be small is cast to `int`.
 - The libFuzzer build sees includes the GCC build hides, such as a header using `QPointF` and `QTransform` without
   including them.
@@ -358,7 +360,7 @@ See `App/Resources/Exercises/README.md` and `App/Resources/Tours/README.md` for 
 - **Ubuntu 24.04 LTS** based development environment
 - **Location**: `.devcontainer/` directory with full configuration
 - **Features**:
-  - GCC 13+ with C++20 support (Ubuntu 24.04's default `build-essential`), Qt 6.9.3 pinned
+  - GCC 13+ with C++20 support (Ubuntu 24.04's default `build-essential`), Qt 6.12.1 pinned
   - CMake and build tools pre-configured
   - VS Code extensions for C++/Qt development
 - **Usage**: Open project in VS Code and select "Reopen in Container"
