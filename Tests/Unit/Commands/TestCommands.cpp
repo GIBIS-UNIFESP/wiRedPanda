@@ -422,8 +422,7 @@ void TestCommands::testFlipNonRotatablePorts()
     QCOMPARE(button->outputPort(0)->scenePos(), portBase);
     undoStack->undo();
 
-    // --- Display7: overrides updatePortsProperties with off-centre, two-column ports ---
-    // Guards the path where the override bypasses the base updatePortsProperties().
+    // --- Display7: its attributes place its ports off centre, in two columns ---
     auto *display = new Display7();
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{display}, scene));
     display->setPos(300, 100);

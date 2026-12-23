@@ -704,7 +704,7 @@ Key differences from combinational gates:
 
 - Uses `simUpdateInputs()` (strict) instead of `simUpdateInputsAllowUnknown()`.
 - Stores `m_simLastClk` and `m_simLastValue` across cycles for edge detection.
-- Has custom port layout via `updatePortsProperties()` (Clock pin at bottom-left, Preset at top, etc.).
+- Places and names its ports via `inputAttributes()` and `outputAttributes()` (Clock pin at bottom-left, Preset at top, etc.).
 
 ### Anatomy of an Input Element
 

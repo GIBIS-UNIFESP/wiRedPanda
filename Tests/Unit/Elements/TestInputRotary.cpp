@@ -227,7 +227,7 @@ void TestInputRotary::testPortConfigurationWithStandardSize()
     rotary->setOutputSize(size);
     QCOMPARE(rotary->outputSize(), size);
 
-    // updatePortsProperties() names ports "0".."9" for index < 10, then single hex-style
+    // outputAttributes() names ports "0".."9" for index < 10, then single hex-style
     // letters "A".."F" for index >= 10 (12/16-port sizes only) to stay single-character --
     // assert the exact name, not just non-null/non-empty.
     for (int i = 0; i < size; ++i) {
@@ -471,10 +471,10 @@ void TestInputRotary::testSetOnNegativePortClamps()
 
 void TestInputRotary::testPortConfigurationWithNonStandardPortCount()
 {
-    // updatePortsProperties()'s switch only lists layouts for the "standard" rotary
+    // outputAttributes() only lists layouts for the "standard" rotary
     // sizes (2,3,4,6,8,10,12,16); the property-shortcut cycle changes output count one
     // step at a time through the full [minOutputSize, maxOutputSize] range, so a
-    // non-standard size (e.g. 5) is reachable in normal use and falls into its default case.
+    // non-standard size (e.g. 5) is reachable in normal use and takes the layout for any other count.
     WorkSpace workspace;
     auto *rotary = new InputRotary;
     workspace.scene()->addItem(rotary);

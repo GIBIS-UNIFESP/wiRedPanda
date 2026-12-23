@@ -57,4 +57,7 @@ private slots:
 
     // snapToGrid() rounds in floating point
     void testSnapToGridKeepsAPositionBeyondIntRange();
+
+    // updatePortsProperties() applies only the port attributes an element sets
+    void testPortUpdateKeepsFieldsAttributesLeaveUnset();
 };

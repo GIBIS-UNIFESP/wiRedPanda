@@ -223,13 +223,13 @@ void Led::updatePortsProperties()
     // inputs the color is determined entirely by the input bit pattern.
     setHasColors(inputSize() == 1);
 
-    for (auto *port : inputs()) {
-        port->setName(QString::number(inputs().indexOf(port) + 1));
-        port->setRequired(false);
-        port->setDefaultStatus(Status::Inactive);
-    }
-
     Element::updatePortsProperties();
+}
+
+std::optional<Element::PortAttributes> Led::inputAttributes(const int index) const
+{
+    // The inputs are numbered from 1, optional, and off when unconnected
+    return PortAttributes{.name = QString::number(index + 1), .required = false, .defaultStatus = Status::Inactive};
 }
 
 void Led::setAppearance(const bool useDefaultAppearance, const QString &fileName)
@@ -253,7 +253,7 @@ QList<std::pair<int, QString>> Led::appearanceStates() const
     QList<std::pair<int, QString>> states;
 
     // Builds "Port 1=0, Port 2=1, ..." from the bits of `code` (bit 0 = port 1, matching
-    // colorIndex()'s bit ordering and the "1"/"2"/... port names set in updatePortsProperties()).
+    // colorIndex()'s bit ordering and the "1"/"2"/... port names inputAttributes() gives).
     auto portStateLabel = [](const int numPorts, const int code) {
         QStringList parts;
         for (int port = 0; port < numPorts; ++port) {

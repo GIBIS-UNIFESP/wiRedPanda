@@ -44,7 +44,7 @@ private slots:
     // Regression: F13 — negative positions (from file) clamp to port 0
     void testSetOnNegativePortClamps();
 
-    // Non-standard output size (default branch of updatePortsProperties()'s switch)
+    // Non-standard output size (outputAttributes()'s layout for any other count)
     void testPortConfigurationWithNonStandardPortCount();
 
     // Painting
