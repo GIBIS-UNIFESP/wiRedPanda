@@ -283,3 +283,5 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-12-23: the branch rebased on `master` at `0a0222f77f` (`LEDGER_migration.md`), the rows' hashes the new ones, the
   log's the old. The view golden's fit row changes: `master`'s zoom-to-fit no longer counts the rubber band. Suite 228
   of 228 on the tip. Not pushed.
+- 2026-12-23: `a741a6db18` pushed. Sanitizers 51226260951, Lint 51226261003 and API docs 51226260961 passed; Build
+  51226260696 passed its nine jobs off macOS, and GitHub never gave its two macOS jobs a machine.

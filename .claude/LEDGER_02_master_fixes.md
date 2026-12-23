@@ -23,8 +23,8 @@ P2.148, P2.149 and the rest of P2.146, tip `b8c783deed` since its rebase on `mas
 are the old branch's, kept at the tag `archive/2026-12-21/02-master-fixes`; `LEDGER_migration.md` names what differs.
 The rows from P2.135 on, P2.92a, and the notes dated 2026-12-22 name the new branch's.
 
-**Not landed.** Every row is closed on a CI run of the recreated branch, `c3387b69bd`'s. The branch has since been
-rebased on `master` at `0a0222f77f`; plan 2 lands once CI passes on that tip too.
+**Landed 2026-12-23.** Every row is closed on a CI run of the recreated branch, `c3387b69bd`'s, and CI passed again on
+`b8c783deed`, the tip since the rebase on `master` at `0a0222f77f`.
 
 Each row's notes say how its test is shown to fail; "as on the branch" marks a break `gpu-canvas` ran and saw fail.
 
@@ -631,3 +631,5 @@ application code, and every later commit changes only `Tests/Fuzz/` and `.claude
 - 2026-12-23: the branch rebased on `master` at `0a0222f77f`, tip `b8c783deed`, the rows' hashes the new ones, the log's
   the old (`LEDGER_migration.md`). Suite 228 of 228 on the tip. P2.48 no longer covers zoom-to-fit, which `master` fixed
   itself. Not pushed.
+- 2026-12-23: `b8c783deed` pushed and green in CI, every job: Build 51226277721, Sanitizers 51226277739, Lint
+  51226277591, API docs 51226277625. The plan has landed.
