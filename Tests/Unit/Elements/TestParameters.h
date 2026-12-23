@@ -32,4 +32,7 @@ private slots:
     // --- The clock ---
     void testAClocksFrequencyAndDelayAreItsRules();
     void testAClockTicksAtItsFrequency();
+
+    // --- The colours ---
+    void testAColourIsAnyNameAndTheLedOffersItWithOneInput();
 };

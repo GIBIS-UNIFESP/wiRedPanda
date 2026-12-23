@@ -523,7 +523,6 @@ The `ElementConstraints` are **validated at compile time** by the `constexpr val
 | `minOutputSize`       | Minimum number of output ports                                                  |
 | `maxOutputSize`       | Maximum number of output ports                                                  |
 | `canChangeAppearance` | Allows the user to assign a custom SVG appearance (e.g., ANSI/IEC)              |
-| `hasColors`           | Has color option (e.g., LED)                                                    |
 | `hasAudioBox`         | Has audio box capability (e.g., AudioBox)                                       |
 | `hasTrigger`          | Can be triggered via keyboard                                                   |
 | `hasFrequency`        | Configurable frequency (e.g., Clock)                                            |

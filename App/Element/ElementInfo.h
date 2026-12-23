@@ -28,7 +28,6 @@ struct ElementConstraints {
     quint64 maxOutputSize = 0;
 
     bool canChangeAppearance = false;
-    bool hasColors = false;
     bool hasAudioBox = false;
     bool hasTrigger = false;
     bool hasFrequency = false;
@@ -86,7 +85,6 @@ inline ElementTypeDescriptor descriptorFromConstraints(const ElementConstraints 
     descriptor.minOutputSize = c.minOutputSize;
     descriptor.maxOutputSize = c.maxOutputSize;
     descriptor.canChangeAppearance = c.canChangeAppearance;
-    descriptor.hasColors = c.hasColors;
     descriptor.hasAudioBox = c.hasAudioBox;
     descriptor.hasTrigger = c.hasTrigger;
     descriptor.hasFrequency = c.hasFrequency;
