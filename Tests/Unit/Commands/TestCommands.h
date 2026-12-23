@@ -50,8 +50,14 @@ private slots:
     void testRedoEmptyStack();
     void testUndoLimit();
 
-    // Regression: D13 — SplitCommand::redo must throw before allocating
-    void testSplitCommandRedoThrowsBeforeAllocation();
+    // A command whose record no longer matches the scene, corrupted behind the stack's back, changes nothing, and the
+    // stack drops it
+    void testSplitCommandRedoAbandonedWhenUpstreamMissing();
+    void testSplitCommandRedoAbandonedWhenEndPortIsNull();
+    void testSplitCommandUndoAbandonedWhenNodeMissing();
+    void testAddItemsUndoAbandonedWhenItemMissing();
+    void testUpdateRedoAbandonedWhenElementMissing();
+    void testLoadItemsRefusesACountMismatch();
 
     // Regression: F17 — toggle position must be bounds-checked (OOB write)
     void testToggleTruthTableOutputCommandBounds();
@@ -95,21 +101,10 @@ private slots:
     void testUpdateBlobCommandWithNoElementsIsNoOp();
     void testFlipCommandWithEmptyItemsIsNoOp();
 
-    // SplitCommand's remaining upstream-lookup-fails throws
-    void testSplitCommandRedoThrowsWhenEndPortIsNull();
-    void testSplitCommandUndoThrowsWhenUpstreamMissing();
-
     // An undo restores an element off the grid exactly, and setPos() stores what it is given.
     void testOffGridElementRestoresExactly_data();
     void testOffGridElementRestoresExactly();
     void testSetPosIsExact();
-
-    // CommandUtils::findItems()/findElements() throw when scene state is corrupted
-    // independently of the undo stack (mirrors testSplitCommandRedoThrowsBeforeAllocation's
-    // forgetItemId technique).
-    void testFindItemsThrowsWhenItemMissing();
-    void testLoadItemsThrowsOnCountMismatch();
-    void testElementsCommandElementsThrowsWhenItemMissing();
 
     // CommandUtils::loadList() deduplicates a command's items in time linear in them, keeping their order.
     void testLoadListKeepsFirstSeenOrder();

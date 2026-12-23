@@ -434,7 +434,7 @@ MemoryUse measureCopies(const QString &file, const int copies)
         first->saveSimState(state);
         use.state = state.size() * static_cast<qint64>(sizeof(Status));
         QByteArray snapshot;
-        CommandUtils::saveItems(scene, snapshot, {first}, {});
+        CommandUtils::saveItems(snapshot, {}, {first});
         use.snapshot = snapshot.size();
     }
     return use;

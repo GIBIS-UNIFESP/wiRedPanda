@@ -868,21 +868,11 @@ void TestCommands::testMorphCommandUndoPreservesConnectionAddedWhileMorphed()
     QCOMPARE(redisp14->inputPort(10)->connections().constFirst()->startPort()->graphicElement()->id(), swId);
 }
 
-void TestCommands::testSplitCommandRedoThrowsBeforeAllocation()
-{
-    // Pre-fix SplitCommand::redo allocated conn2 + node BEFORE checking that
-    // the upstream items still existed. When the check failed, those two
-    // freshly-allocated objects were leaked. Reordering the check to run
-    // first means redo throws without ever calling new.
-    //
-    // The throw is exercised by calling SplitCommand::redo() directly rather
-    // than via QUndoStack::redo(): on macOS arm64, Qt's precompiled framework
-    // lacks the compact-unwind metadata for C++ exception propagation through
-    // QUndoStack::redo(), so any throw inside it calls std::terminate before
-    // the catch block in the test can execute.
-    WorkSpace workspace;
-    auto *scene = workspace.scene();
+namespace {
 
+/// Adds a switch, an LED and the wire between them to \a scene, splits the wire, and returns it.
+Connection *addSplitWire(Scene *scene)
+{
     auto *sw = new InputSwitch();
     auto *led = new Led();
     sw->setPos(0, 0);
@@ -894,35 +884,36 @@ void TestCommands::testSplitCommandRedoThrowsBeforeAllocation()
     conn->setEndPort(led->inputPort());
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{conn}, scene));
 
-    // Drive redo/undo directly on a stack-allocated command — never goes
-    // through QUndoStack so the exception propagates safely on all platforms.
-    SplitCommand cmd(conn, QPointF(100, 0), scene);
-    cmd.redo();
+    scene->receiveCommand(new SplitCommand(conn, QPointF(100, 0), scene));
+    return conn;
+}
+
+} // namespace
+
+void TestCommands::testSplitCommandRedoAbandonedWhenUpstreamMissing()
+{
+#ifndef QT_NO_DEBUG
+    QSKIP("A command whose record no longer matches the scene is an assertion, which stops a debug build");
+#endif
+    // A redo whose upstream element is gone is a broken invariant: it builds and changes nothing, and the stack drops the
+    // command
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *undoStack = scene->undoStack();
+    const auto *conn = addSplitWire(scene);
     QCOMPARE(scene->elements().size(), 3);
-
-    cmd.undo();
+    undoStack->undo();
     QCOMPARE(scene->elements().size(), 2);
+    const int count = undoStack->count();
+    const int connections = TestUtils::countConnections(scene);
 
-    // Make the upstream lookup fail. forgetItemId drops the registry entry
-    // so findElm(m_elm1Id) returns nullptr without freeing sw itself.
-    scene->forgetItemId(sw->id());
+    // forgetItemId() drops the registry entry, so the lookup of the switch fails while the switch stays
+    scene->forgetItemId(conn->startPort()->graphicElement()->id());
 
-    const auto elementsBefore = scene->elements().size();
-    const int connectionsBefore = TestUtils::countConnections(scene);
-
-    bool threw = false;
-    try {
-        cmd.redo();
-    } catch (const std::exception &) {
-        threw = true;
-    }
-    QVERIFY2(threw, "SplitCommand::redo() must throw when upstream item lookup fails");
-
-    // No conn2 / node should have been added — they're never allocated on the
-    // throw path now, and even on the old path they were leaked rather than
-    // attached, so scene counts staying flat is the load-bearing invariant.
-    QCOMPARE(scene->elements().size(), elementsBefore);
-    QCOMPARE(TestUtils::countConnections(scene), connectionsBefore);
+    undoStack->redo();
+    QCOMPARE(undoStack->count(), count - 1);
+    QCOMPARE(scene->elements().size(), 2);
+    QCOMPARE(TestUtils::countConnections(scene), connections);
 }
 
 void TestCommands::testSplitCommand()
@@ -1199,12 +1190,9 @@ void TestCommands::testToggleTruthTableOutputCommandBounds()
     // Regression test (F17): the command is the model boundary shared by the
     // UI and the MCP server, and undo() == redo(). The truth-table key holds
     // exactly 2048 bits; toggleBit on any position outside [0, 2048) is an
-    // out-of-bounds heap write in release builds. Out-of-range positions must
-    // throw instead.
-    //
-    // The throws are exercised by calling redo() directly rather than via
-    // QUndoStack::redo() — same macOS arm64 unwind limitation documented in
-    // testSplitCommandRedoThrowsBeforeAllocation.
+    // out-of-bounds heap write in release builds. An out-of-range position is
+    // a broken invariant, since both callers bound it: it changes nothing, and
+    // the stack drops the command; a debug build asserts.
     WorkSpace workspace;
     auto *scene = workspace.scene();
 
@@ -1224,20 +1212,15 @@ void TestCommands::testToggleTruthTableOutputCommandBounds()
     scene->undoStack()->undo();
     QVERIFY(!truthTable->key().at(2047));
 
-    const auto expectThrow = [&](const int position) {
-        ToggleTruthTableOutputCommand command(truthTable, position, scene);
-        bool threw = false;
-        try {
-            command.redo();
-        } catch (const std::exception &) {
-            threw = true;
-        }
-        QVERIFY2(threw, qPrintable(QString("position %1 did not throw").arg(position)));
-    };
-
-    expectThrow(2048);
-    expectThrow(99999);
-    expectThrow(-1);
+#ifdef QT_NO_DEBUG
+    const auto key = truthTable->key();
+    const int index = scene->undoStack()->index();
+    for (const int position : {2048, 99999, -1}) {
+        scene->receiveCommand(new ToggleTruthTableOutputCommand(truthTable, position, scene));
+        QCOMPARE(scene->undoStack()->index(), index);
+        QCOMPARE(truthTable->key(), key);
+    }
+#endif
 }
 
 void TestCommands::testMorphNotToNodeAdjustsPosition()
@@ -1774,75 +1757,48 @@ void TestCommands::testFlipCommandWithEmptyItemsIsNoOp()
     cmd.undo();
 }
 
-void TestCommands::testSplitCommandRedoThrowsWhenEndPortIsNull()
+void TestCommands::testSplitCommandRedoAbandonedWhenEndPortIsNull()
 {
+#ifndef QT_NO_DEBUG
+    QSKIP("A command whose record no longer matches the scene is an assertion, which stops a debug build");
+#endif
+    // A redo whose wire has lost its end port is a broken invariant: it changes nothing, and the stack drops the command
     WorkSpace workspace;
     auto *scene = workspace.scene();
+    auto *undoStack = scene->undoStack();
+    auto *conn = addSplitWire(scene);
+    undoStack->undo();
+    const int count = undoStack->count();
 
-    auto *sw = new InputSwitch();
-    auto *led = new Led();
-    sw->setPos(0, 0);
-    led->setPos(200, 0);
-    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{sw, led}, scene));
-
-    auto *conn = new Connection();
-    conn->setStartPort(sw->outputPort());
-    conn->setEndPort(led->inputPort());
-    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{conn}, scene));
-
-    SplitCommand cmd(conn, QPointF(100, 0), scene);
-    cmd.redo();
-    cmd.undo();
-
-    // conn1 (the original wire) survived the undo; corrupt its endPort directly -- something
-    // no current caller can do through normal interaction, but SplitCommand::redo() defends
-    // against it anyway.
+    // No caller can take the wire's end port, but the redo checks it
     conn->setEndPort(nullptr);
 
-    bool threw = false;
-    try {
-        cmd.redo();
-    } catch (const std::exception &) {
-        threw = true;
-    }
-    QVERIFY2(threw, "SplitCommand::redo() must throw when the original wire's endPort is null");
+    undoStack->redo();
+    QCOMPARE(undoStack->count(), count - 1);
+    QCOMPARE(scene->elements().size(), 2);
 }
 
-void TestCommands::testSplitCommandUndoThrowsWhenUpstreamMissing()
+void TestCommands::testSplitCommandUndoAbandonedWhenNodeMissing()
 {
+#ifndef QT_NO_DEBUG
+    QSKIP("A command whose record no longer matches the scene is an assertion, which stops a debug build");
+#endif
+    // An undo whose split node is gone is a broken invariant: it changes nothing, and the stack drops the command
     WorkSpace workspace;
     auto *scene = workspace.scene();
+    auto *undoStack = scene->undoStack();
+    const auto *conn = addSplitWire(scene);
+    const int count = undoStack->count();
+    const int connections = TestUtils::countConnections(scene);
 
-    auto *sw = new InputSwitch();
-    auto *led = new Led();
-    sw->setPos(0, 0);
-    led->setPos(200, 0);
-    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{sw, led}, scene));
+    auto *node = conn->endPort()->graphicElement();
+    QCOMPARE(node->elementType(), ElementType::Node);
+    scene->forgetItemId(node->id());
 
-    auto *conn = new Connection();
-    conn->setStartPort(sw->outputPort());
-    conn->setEndPort(led->inputPort());
-    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{conn}, scene));
-
-    SplitCommand cmd(conn, QPointF(100, 0), scene);
-    cmd.redo();
-
-    // Make the split node unfindable without freeing it, mirroring
-    // testSplitCommandRedoThrowsBeforeAllocation's forgetItemId technique.
-    for (auto *elm : scene->elements()) {
-        if (elm->elementType() == ElementType::Node) {
-            scene->forgetItemId(elm->id());
-            break;
-        }
-    }
-
-    bool threw = false;
-    try {
-        cmd.undo();
-    } catch (const std::exception &) {
-        threw = true;
-    }
-    QVERIFY2(threw, "SplitCommand::undo() must throw when an upstream item can no longer be found");
+    undoStack->undo();
+    QCOMPARE(undoStack->count(), count - 1);
+    QCOMPARE(scene->elements().size(), 3);
+    QCOMPARE(TestUtils::countConnections(scene), connections);
 }
 
 void TestCommands::testOffGridElementRestoresExactly_data()
@@ -1906,29 +1862,29 @@ void TestCommands::testSetPosIsExact()
     QCOMPARE(gate->pos(), QPointF(279.333, 311.5));
 }
 
-void TestCommands::testFindItemsThrowsWhenItemMissing()
+void TestCommands::testAddItemsUndoAbandonedWhenItemMissing()
 {
+#ifndef QT_NO_DEBUG
+    QSKIP("A command whose record no longer matches the scene is an assertion, which stops a debug build");
+#endif
+    // An undo of an addition whose item is gone is a broken invariant: it deletes nothing, and the stack drops the command
     WorkSpace workspace;
     auto *scene = workspace.scene();
-
+    auto *undoStack = scene->undoStack();
     auto *andGate = new And();
-    AddItemsCommand cmd(QList<QGraphicsItem *>{andGate}, scene);
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{andGate, new Or()}, scene));
+    const int count = undoStack->count();
 
-    // Drop the registry entry without freeing the object, so findItems() can't resolve the
-    // ID -- mirrors testSplitCommandRedoThrowsBeforeAllocation's forgetItemId technique.
     scene->forgetItemId(andGate->id());
 
-    bool threw = false;
-    try {
-        cmd.undo();
-    } catch (const std::exception &) {
-        threw = true;
-    }
-    QVERIFY2(threw, "AddItemsCommand::undo() must throw when a tracked item can no longer be found");
+    undoStack->undo();
+    QCOMPARE(undoStack->count(), count - 1);
+    QCOMPARE(scene->elements().size(), 2);
 }
 
-void TestCommands::testLoadItemsThrowsOnCountMismatch()
+void TestCommands::testLoadItemsRefusesACountMismatch()
 {
+    // A record holding other than the items it names restores none of them
     WorkSpace workspace;
     auto *scene = workspace.scene();
 
@@ -1947,20 +1903,19 @@ void TestCommands::testLoadItemsThrowsOnCountMismatch()
     const QList<int> ids{1, 2};
     QList<int> otherIds;
 
-    bool threw = false;
-    try {
-        CommandUtils::loadItems(scene, itemData, ids, otherIds);
-    } catch (const std::exception &) {
-        threw = true;
-    }
-    QVERIFY2(threw, "loadItems() must throw when the deserialized item count doesn't match the expected ID count");
+    QVERIFY(!CommandUtils::loadItems(scene, itemData, ids, otherIds));
+    QCOMPARE(scene->elements().size(), 1);
 }
 
-void TestCommands::testElementsCommandElementsThrowsWhenItemMissing()
+void TestCommands::testUpdateRedoAbandonedWhenElementMissing()
 {
+#ifndef QT_NO_DEBUG
+    QSKIP("A command whose record no longer matches the scene is an assertion, which stops a debug build");
+#endif
+    // A redo of an update whose element is gone is a broken invariant: it loads nothing, and the stack drops the command
     WorkSpace workspace;
     auto *scene = workspace.scene();
-
+    auto *undoStack = scene->undoStack();
     auto *andGate = new And();
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{andGate}, scene));
 
@@ -1968,17 +1923,17 @@ void TestCommands::testElementsCommandElementsThrowsWhenItemMissing()
     QDataStream stream(&oldData, QIODevice::WriteOnly);
     Serialization::writePandaHeader(stream);
     andGate->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    andGate->setLabel("new");
+    scene->receiveCommand(new UpdateCommand({andGate}, oldData, scene));
+    undoStack->undo();
+    QCOMPARE(andGate->label(), QString());
+    const int count = undoStack->count();
 
-    UpdateCommand cmd({andGate}, oldData, scene);
     scene->forgetItemId(andGate->id());
 
-    bool threw = false;
-    try {
-        cmd.redo();
-    } catch (const std::exception &) {
-        threw = true;
-    }
-    QVERIFY2(threw, "ElementsCommand::elements() must throw when a tracked element can no longer be found");
+    undoStack->redo();
+    QCOMPARE(undoStack->count(), count - 1);
+    QCOMPARE(andGate->label(), QString());
 }
 
 void TestCommands::testUndoWithAPictureThatIsGoneShowsTheDefault()
