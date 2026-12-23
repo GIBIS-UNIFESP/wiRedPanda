@@ -20,6 +20,8 @@
 #include <QString>
 #include <QVersionNumber>
 
+#include "App/Scene/DragPreview.h"
+
 class QGraphicsItem;
 class QImage;
 class QMimeData;
@@ -66,6 +68,10 @@ public:
     /// Initiates a clone-drag (Ctrl+drag) of the current selection.
     void cloneDrag(const QPointF &mousePos);
 
+    /// Returns the picture the scene draws while the selection is clone-dragged from \a mousePos: the selection alone,
+    /// at the view's zoom and the screen's pixel ratio. Null when nothing is selected.
+    DragPreview::Picture selectionDragPicture(const QPointF &mousePos);
+
     /// Maximum width/height (in device pixels) buildDragImage() will allocate. A drag ghost is
     /// a transient visual aid, not saved output, so a modest cap is enough — selection extent
     /// beyond this is scaled down to fit rather than sized proportionally.
@@ -79,13 +85,6 @@ public:
      * bounds them. Scaled down to fit rather than allocated proportionally. Exposed for testing.
      */
     static QImage buildDragImage(Scene *scene, const QTransform &viewTransform, const QRectF &sourceRect);
-
-    /**
-     * \brief Returns the drag cursor's hot spot in a drag image of \a imageSize for a press \a offset from its corner.
-     * \details The press is on the selection, so its offset normally lies within the image; it is held there before it
-     * becomes an int, since a selection spread past int's range gives an offset that does not fit. Exposed for testing.
-     */
-    static QPoint dragHotSpot(const QPointF &offset, const QSize &imageSize);
 
 private:
     /// Serializes \a items into \a stream (centroid + element data).

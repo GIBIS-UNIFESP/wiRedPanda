@@ -2809,17 +2809,6 @@ void TestScene::testBuildDragImageClampsAnExtentBeyondIntRange()
     QCOMPARE(ClipboardManager::buildDragImage(scene, QTransform(), rect).size(), expected);
 }
 
-void TestScene::testDragHotSpotIsHeldInsideTheImage()
-{
-    const QSize image(100, 50);
-    // A press on the selection, rounded to the nearest pixel
-    QCOMPARE(ClipboardManager::dragHotSpot(QPointF(20.4, 30.6), image), QPoint(20, 31));
-    // One further into a selection than its scaled-down image reaches, past int's range
-    QCOMPARE(ClipboardManager::dragHotSpot(QPointF(1e12, 30), image), QPoint(100, 30));
-    QCOMPARE(ClipboardManager::dragHotSpot(QPointF(20, 1e12), image), QPoint(20, 50));
-    QCOMPARE(ClipboardManager::dragHotSpot(QPointF(-1e12, -1e12), image), QPoint(0, 0));
-}
-
 namespace TestSceneGridHelpers {
 
 /// A paint engine that draws nothing and counts the points it is given.

@@ -147,7 +147,6 @@ private slots:
     void testBuildDragImageClampsExtremeSelectionExtent();
     void testBuildDragImageClampsAnExtentBeyondIntRange_data();
     void testBuildDragImageClampsAnExtentBeyondIntRange();
-    void testDragHotSpotIsHeldInsideTheImage();
     void testGridIsNotDrawnBeyondIntRange();
 
     // Regression: WIREDPANDA-KS — port/orientation geometry changes must reindex the scene BSP tree

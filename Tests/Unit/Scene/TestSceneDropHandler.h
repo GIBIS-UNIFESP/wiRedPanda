@@ -21,6 +21,17 @@ private slots:
     void testAddFromMimeDataKeepsDefaultPositionWhenScenePosOmitted();
     void testAddFromMimeDataThatDoesNotReadReclaimsTheMimeData();
 
+    // The picture of a drag over the scene (DragPreview), drawn where the drop will put what it shows
+    void testPaletteDragGhostIsWhereTheDropPutsTheElement();
+    void testIcDragGhostIsTheIcTheDropPuts();
+    void testIcDragGhostDoesNotMigrateTheFile();
+    void testDragWithNothingToShowHasNoGhost_data();
+    void testDragWithNothingToShowHasNoGhost();
+    void testCloneDragGhostIsWhereTheDropPutsTheCopies();
+    void testSelectionDragPictureKeepsHiddenItemsHidden();
+    void testDragGhostLeavesWithTheDrag();
+    void testBlankDragPixmapIsOneTransparentPixel();
+
     // What a drop or an add without a drag puts in the scene is in its rect, and the view stays where it was
     void testPaletteDropGrowsTheSceneOverTheElement();
     void testAddWithoutADragGrowsTheSceneOverTheElement();

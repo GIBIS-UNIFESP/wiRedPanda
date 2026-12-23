@@ -5,10 +5,15 @@
 
 #include <memory>
 
+#include <QGraphicsScene>
 #include <QGraphicsSceneDragDropEvent>
 #include <QMimeData>
+#include <QPainter>
+#include <QPixmap>
+#include <QScopeGuard>
 #include <QtGlobal>
 
+#include "App/Core/Application.h"
 #include "App/Core/Common.h"
 #include "App/Core/DragDropPayload.h"
 #include "App/Core/Enums.h"
@@ -21,6 +26,22 @@
 #include "App/Scene/Commands.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
+
+namespace {
+
+/// Returns the palette's payload in \a mimeData. Both MIME types carry the same one; the newer has a namespaced key.
+DragDropPayload readNewElementPayload(const QMimeData *mimeData)
+{
+    QByteArray itemData = mimeData->hasFormat(MimeType::DragDrop)
+        ? mimeData->data(MimeType::DragDrop)
+        : mimeData->data(MimeType::DragDropLegacy);
+    QDataStream stream(&itemData, QIODevice::ReadOnly);
+    Serialization::readPandaHeader(stream);
+
+    return readDragDropPayload(stream);
+}
+
+} // namespace
 
 SceneDropHandler::SceneDropHandler(Scene *scene)
     : m_scene(scene)
@@ -38,21 +59,7 @@ bool SceneDropHandler::isSupportedDropFormat(const QMimeData *mimeData)
 
 void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
 {
-    // Both MIME types carry the same payload; the newer format has a namespaced key
-    QByteArray itemData;
-
-    if (event->mimeData()->hasFormat(MimeType::DragDropLegacy)) {
-        itemData = event->mimeData()->data(MimeType::DragDropLegacy);
-    }
-
-    if (event->mimeData()->hasFormat(MimeType::DragDrop)) {
-        itemData = event->mimeData()->data(MimeType::DragDrop);
-    }
-
-    QDataStream stream(&itemData, QIODevice::ReadOnly);
-    Serialization::readPandaHeader(stream);
-
-    const auto payload = readDragDropPayload(stream);
+    const auto payload = readNewElementPayload(event->mimeData());
 
     // Subtract the drag offset so the element lands under the original grab point
     QPointF pos = event->scenePos() - payload.offset;
@@ -84,6 +91,46 @@ void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
     qCDebug(zero) << "Adjusting the position of the element.";
     raw->setPos(GraphicElement::snapToGrid(pos));
     m_scene->resizeScene();
+}
+
+DragPreview::Picture SceneDropHandler::previewPicture(const QMimeData *mimeData)
+{
+    if (!mimeData->hasFormat(MimeType::DragDrop) && !mimeData->hasFormat(MimeType::DragDropLegacy)) {
+        return {};
+    }
+
+    const bool migrationEnabled = Application::migrationEnabled;
+    const auto migrationGuard = qScopeGuard([migrationEnabled] { Application::migrationEnabled = migrationEnabled; });
+    Application::migrationEnabled = false;
+
+    try {
+        const auto payload = readNewElementPayload(mimeData);
+        if (payload.type != ElementType::IC) {
+            return {};
+        }
+
+        std::unique_ptr<GraphicElement> element(ElementFactory::buildElement(payload.type));
+        if (!payload.isEmbedded) {
+            element->loadFromDrop(payload.icFileName, m_scene->contextDir());
+        } else if (!m_scene->icRegistry()->initEmbeddedIC(static_cast<IC *>(element.get()), payload.blobName)) {
+            return {};
+        }
+
+        const QRectF bounds = element->sceneBoundingRect();
+        QGraphicsScene preview;
+        preview.addItem(element.release());
+
+        QPixmap pixmap(bounds.size().toSize());
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+        preview.render(&painter, QRectF(), bounds);
+        painter.end();
+
+        return {pixmap, QPointF(payload.offset), bounds.topLeft()};
+    } catch (const Pandaception &) {
+        return {};
+    }
 }
 
 void SceneDropHandler::handleCloneDrag(QGraphicsSceneDragDropEvent *event)
@@ -129,13 +176,7 @@ void SceneDropHandler::addFromMimeData(QMimeData *mimeData, std::optional<QPoint
     // Owned from the start, so a payload that does not read, or an element that does not load from it, does not leak it
     auto mimeGuard = qScopeGuard([mimeData]() { mimeData->deleteLater(); });
 
-    QByteArray itemData = mimeData->hasFormat(MimeType::DragDrop)
-        ? mimeData->data(MimeType::DragDrop)
-        : mimeData->data(MimeType::DragDropLegacy);
-    QDataStream stream(&itemData, QIODevice::ReadOnly);
-    Serialization::readPandaHeader(stream);
-
-    const auto payload = readDragDropPayload(stream);
+    const auto payload = readNewElementPayload(mimeData);
 
     std::unique_ptr<GraphicElement> element(ElementFactory::buildElement(payload.type));
     qCDebug(zero) << "Valid element.";

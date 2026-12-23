@@ -11,6 +11,8 @@
 
 #include <QPointF>
 
+#include "App/Scene/DragPreview.h"
+
 class QGraphicsSceneDragDropEvent;
 class QMimeData;
 class Scene;
@@ -35,6 +37,13 @@ public:
 
     /// Builds a new element from a palette drag payload and adds it under the cursor.
     void handleNewElementDrop(QGraphicsSceneDragDropEvent *event);
+
+    /**
+     * \brief Returns the picture of the IC that the palette's payload in \a mimeData names, drawn as the drop builds it.
+     * \details Null for any other payload, and for one that does not read or an IC that does not load, which the drop
+     * reports. The IC's file is read and never migrated: only a drop writes it.
+     */
+    DragPreview::Picture previewPicture(const QMimeData *mimeData);
 
     /// Re-instantiates a clone-dragged selection at the drop position.
     void handleCloneDrag(QGraphicsSceneDragDropEvent *event);
