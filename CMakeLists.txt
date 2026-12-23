@@ -1006,6 +1006,7 @@ add_test(NAME TestMUXDEMUXComprehensive COMMAND test_wiredpanda TestMUXDEMUXComp
 add_test(NAME TestMultiplexing COMMAND test_wiredpanda TestMultiplexing WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestNodeLogic COMMAND test_wiredpanda TestNodeLogic WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestNotifyCatch COMMAND test_wiredpanda TestNotifyCatch WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestParameters COMMAND test_wiredpanda TestParameters WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestPerfProbe COMMAND test_wiredpanda TestPerfProbe WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestPointerSnapshot COMMAND test_wiredpanda TestPointerSnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestPortLayoutSnapshot COMMAND test_wiredpanda TestPortLayoutSnapshot WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1152,7 +1153,7 @@ endforeach()
 foreach(TEST TestBewavedDolphinGui TestAudioBox TestBuzzer TestClock TestClocksAdvanced TestComponents TestDisplays
         TestElementAdvanced TestElementAppearance TestElementLabel TestElementProperties TestElementSerializer
         TestFeatures TestGeometry TestIcons TestInputElements TestInputRotary TestLED
-        TestLogicGates TestMultiplexing TestSequentialLogic TestTruthTable TestWaveform
+        TestLogicGates TestMultiplexing TestParameters TestSequentialLogic TestTruthTable TestWaveform
         TestWirelessNode)
     set_tests_properties(${TEST} PROPERTIES LABELS "unit")
 endforeach()
@@ -1241,7 +1242,7 @@ set(ALL_TESTS
     TestIcons TestWaveform TestAudioBox TestBuzzer TestClock TestClocksAdvanced
     TestComponents TestDisplays TestElementAdvanced TestElementAppearance TestElementLabel TestElementProperties
     TestElementSerializer TestFeatures TestGeometry TestInputElements TestInputRotary TestLED
-    TestLogicGates TestMultiplexing TestSequentialLogic TestTruthTable TestWirelessNode
+    TestLogicGates TestMultiplexing TestParameters TestSequentialLogic TestTruthTable TestWirelessNode
     TestElementFactory TestElementLogic TestElementLogicErrors TestNodeLogic TestStatusOps
     TestConnectionSerialization TestConnectionValidity TestConnections TestScene
     TestSceneConnections TestSceneState TestSceneUndoredo
