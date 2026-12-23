@@ -1148,6 +1148,9 @@ set_tests_properties(TestPointerSnapshot PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM
 # A zoom pivots on the system's cursor, which a native platform shares with the desktop: a hosted runner's moves it back
 # from where the test put it. Offscreen, the cursor is the process's own.
 set_tests_properties(TestGraphicsView PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+# The editor's focus tests need their window active, and native macOS does not activate a test's window: each wait for it
+# runs out. Offscreen, activateWindow() does.
+set_tests_properties(TestElementEditor PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # Serialization and Command Tests - Integration category
 foreach(TEST TestSerialization TestSimulationBlocker)

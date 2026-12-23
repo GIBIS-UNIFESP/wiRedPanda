@@ -23,7 +23,6 @@
 #include "App/Scene/Scene.h"
 #include "App/Scene/SceneDropHandler.h"
 #include "App/Scene/Workspace.h"
-#include "Tests/Common/TestUtils.h"
 
 namespace TestSceneDropHandlerHelpers {
 
@@ -284,7 +283,7 @@ void TestSceneDropHandler::testAddFromMimeDataThatDoesNotReadReclaimsTheMimeData
     mimeData->setData(MimeType::DragDrop, QByteArray("not a payload"));
     const QPointer<QMimeData> watcher(mimeData);
 
-    QVERIFY_THROWS(std::exception, handler.addFromMimeData(mimeData));
+    QVERIFY_THROWS_EXCEPTION(std::exception, handler.addFromMimeData(mimeData));
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 
     QVERIFY(watcher.isNull());

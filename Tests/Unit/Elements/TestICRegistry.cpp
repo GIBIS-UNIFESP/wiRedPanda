@@ -533,7 +533,7 @@ void TestICRegistry::testAFailedEmbedKeepsTheBlobOfItsName()
     scene->addItem(ic);
 
     // The metadata reads, the elements do not, so the blob fails when the IC loads it
-    QVERIFY_THROWS(std::exception, registry->embedICsByFile(path, buildBlobBytes({}, QByteArray("\x01\x02")), "held"));
+    QVERIFY_THROWS_EXCEPTION(std::exception, registry->embedICsByFile(path, buildBlobBytes({}, QByteArray("\x01\x02")), "held"));
     QCOMPARE(registry->blob("held"), held);
     QVERIFY(!ic->isEmbedded());
 }

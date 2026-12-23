@@ -1340,7 +1340,7 @@ ctest --preset debug --verbose
 - Method names start with `test`
 - Use `QVERIFY(condition)` for boolean assertions
 - Use `QCOMPARE(actual, expected)` for comparisons
-- Use `QVERIFY_THROWS(ExceptionType, expr)` for exception tests (a `TestUtils.h` macro wrapping `QVERIFY_THROWS_EXCEPTION` on Qt 6.7+ or `QVERIFY_EXCEPTION_THROWN` on older Qt)
+- Use `QVERIFY_THROWS_EXCEPTION(ExceptionType, expr)` for exception tests
 - **Always prefer fixing code over changing tests** to accept incorrect behavior
 
 ### Coverage and Sanitizers

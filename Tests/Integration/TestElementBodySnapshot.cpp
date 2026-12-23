@@ -13,19 +13,14 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QHash>
 #include <QImage>
-#include <QLibraryInfo>
 #include <QMetaEnum>
 #include <QPainter>
 #include <QPainterPath>
-#include <QRegularExpression>
 #include <QSet>
 #include <QStyleOptionGraphicsItem>
-#include <QSvgRenderer>
 #include <QTemporaryDir>
 #include <QTest>
-#include <QVersionNumber>
 
 #include "App/Core/ThemeManager.h"
 #include "App/Element/ElementFactory.h"
@@ -496,15 +491,6 @@ QRectF extent(const GraphicElement *element)
     return rect;
 }
 
-/// The resource path of the SVG \a element displays, or empty when it displays another kind of picture.
-QString displayedSvg(const GraphicElement *element)
-{
-    static const QRegularExpression oriented(QStringLiteral(":oriented$"));
-    QString source = SnapshotAccess::pixmapIdentity(element).section(':', 1);
-    source.remove(oriented);
-    return (source.startsWith(':') && source.endsWith(".svg")) ? source : QString();
-}
-
 /**
  * \brief Masks what this platform's font decides in \a element's cell \a cell of the atlas \a painter draws on,
  * \a offset taking the scene to the atlas.
@@ -524,99 +510,6 @@ void maskText(QPainter &painter, const GraphicElement *element, const QTransform
     QPainterPath kept;
     kept.addRect((element->sceneTransform() * offset).mapRect(picture));
     painter.fillPath(masked.subtracted(kept), QColor::fromRgb(TestUtils::kMaskColour));
-}
-
-/// Whether this Qt's SVG renderer draws a filter as the goldens' does: before 6.8, Qt SVG spreads a Gaussian blur
-/// differently, by up to 12 per channel.
-bool filtersDrawAsGoldens()
-{
-    return QLibraryInfo::version() >= QVersionNumber(6, 8);
-}
-
-/// The SVG \a svg rendered as a body draws it, at its own size.
-QImage renderSvg(const QByteArray &svg)
-{
-    QSvgRenderer renderer(svg);
-    QImage image(renderer.defaultSize(), QImage::Format_ARGB32_Premultiplied);
-    image.fill(Qt::transparent);
-    QPainter painter(&image);
-    painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
-    renderer.render(&painter, QRectF(QPointF(0, 0), QSizeF(renderer.defaultSize())));
-    painter.end();
-    return image;
-}
-
-/// kMaskColour over each pixel the filtered elements of the SVG at \a path change, and as far around it as the widest
-/// of its blurs reaches (three standard deviations, past which a blur adds less than the pixel tolerance) and
-/// kMaskPadding beyond, clear elsewhere, in the picture's pixels; null when it has no filtered element or cannot be
-/// read.
-const QImage &svgFilterMask(const QString &path)
-{
-    static QHash<QString, QImage> cache;
-    if (const auto it = cache.constFind(path); it != cache.constEnd()) {
-        return it.value();
-    }
-
-    QImage mask;
-    QFile file(path);
-    if (file.open(QIODevice::ReadOnly)) {
-        static const QRegularExpression filterStyle(QStringLiteral("\\bfilter\\s*:\\s*url\\([^)]*\\)"));
-        static const QRegularExpression filterAttribute(QStringLiteral("\\bfilter\\s*=\\s*\"url\\([^\"]*\\)\""));
-        const QByteArray svg = file.readAll();
-        const QString source = QString::fromUtf8(svg);
-        QString unfiltered = source;
-        unfiltered.replace(filterStyle, QStringLiteral("display:none"));
-        unfiltered.replace(filterAttribute, QStringLiteral("display=\"none\""));
-        if (unfiltered != source) {
-            static const QRegularExpression deviation(QStringLiteral("\\bstdDeviation\\s*=\\s*\"([^\"]*)\""));
-            static const QRegularExpression separator(QStringLiteral("[\\s,]+"));
-            double widest = 0.0;
-            for (auto matches = deviation.globalMatch(source); matches.hasNext();) {
-                const QStringList values = matches.next().captured(1).split(separator, Qt::SkipEmptyParts);
-                for (const QString &value : values) {
-                    widest = std::max(widest, value.toDouble());
-                }
-            }
-            const QSvgRenderer renderer(svg);
-            const double scale = std::max(renderer.defaultSize().width() / renderer.viewBoxF().width(),
-                                          renderer.defaultSize().height() / renderer.viewBoxF().height());
-            const int reach = static_cast<int>(std::ceil(3.0 * widest * scale)) + kMaskPadding;
-
-            const QImage filtered = renderSvg(svg);
-            const QImage plain = renderSvg(unfiltered.toUtf8());
-            mask = QImage(filtered.size(), QImage::Format_ARGB32_Premultiplied);
-            mask.fill(Qt::transparent);
-            QPainter maskPainter(&mask);
-            const int side = 2 * reach + 1;
-            for (int y = 0; y < filtered.height(); ++y) {
-                for (int x = 0; x < filtered.width(); ++x) {
-                    if (filtered.pixel(x, y) != plain.pixel(x, y)) {
-                        maskPainter.fillRect(QRect(x - reach, y - reach, side, side), QColor::fromRgb(TestUtils::kMaskColour));
-                    }
-                }
-            }
-        }
-    }
-    return cache.insert(path, mask).value();
-}
-
-/// Masks what the SVG filters of the picture \a element displays paint, turned with the element as the picture is,
-/// \a offset taking the scene to the atlas; only where filtersDrawAsGoldens() does not hold.
-void maskFilters(QPainter &painter, const GraphicElement *element, const QTransform &offset)
-{
-    if (filtersDrawAsGoldens()) {
-        return;
-    }
-    const QString svgPath = displayedSvg(element);
-    if (svgPath.isEmpty()) {
-        return;
-    }
-    if (const QImage &mask = svgFilterMask(svgPath); !mask.isNull()) {
-        painter.save();
-        painter.setTransform(element->sceneTransform() * offset);
-        painter.drawImage(QPoint(0, 0), mask);
-        painter.restore();
-    }
 }
 
 /// Paints \a element and its child items that draw onto \a painter, \a offset taking the scene to the image, as a
@@ -640,7 +533,7 @@ void drawBody(QPainter &painter, GraphicElement *element, const QTransform &offs
 }
 
 /// The atlas of \a bodyCase: a row per state and selection (unselected above selected), a column per orientation,
-/// a Text's text masked, and SVG filters where filtersDrawAsGoldens() does not hold.
+/// a Text's text masked.
 QImage drawAtlas(const BodyCase &bodyCase)
 {
     WorkSpace workspace;
@@ -676,7 +569,6 @@ QImage drawAtlas(const BodyCase &bodyCase)
             painter.setClipRect(QRect(corner, cell));
             drawBody(painter, element, offset);
             maskText(painter, element, offset, QRect(corner, cell));
-            maskFilters(painter, element, offset);
             painter.restore();
         }
     }

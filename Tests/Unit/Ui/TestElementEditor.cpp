@@ -81,21 +81,16 @@ TestUtils::AutoDismisser dismisserForMenuAction(const QString &actionText)
     });
 }
 
-// Shows `w` and makes its top-level window active -- required under the offscreen QPA
-// platform for hasFocus() to reliably reflect setFocus() calls (activateWindow() is a no-op
-// there since there is no window manager; mirrors TestMainWindowGui.cpp's createMW() helper).
-// ElementEditor is normally a child widget (parented to its WorkSpace), so
-// QApplication::setActiveWindow() -- which only operates on top-level widgets -- must target
+// Shows `w` and makes its top-level window active, which hasFocus() needs to reflect setFocus()
+// calls (mirrors TestMainWindowGui.cpp's createMW() helper). ElementEditor is normally a child
+// widget (parented to its WorkSpace), and only a top-level widget is activated, so it targets
 // w->window(), not w itself.
 void showAndActivate(QWidget *w)
 {
     QWidget *top = w->window();
     top->show();
     w->show();
-QT_WARNING_PUSH
-QT_WARNING_DISABLE_DEPRECATED
-    QApplication::setActiveWindow(top);
-QT_WARNING_POP
+    top->activateWindow();
     // Under parallel ctest execution (real CPU contention across processes), activation isn't
     // always synchronous even on the offscreen platform -- wait for it to actually land before
     // any caller relies on hasFocus() working (confirmed empirically: a fixed single
@@ -2387,7 +2382,6 @@ void TestElementEditor::testDestroyingTheEditorWithAFocusedField()
     workspace.scene()->clearSelection();
     input->setSelected(true);
     QVERIFY(editor->isWindow());
-    // Active as Qt sees it: macOS's windowing does not activate a test's window
     showAndActivate(editor);
     QCOMPARE(QApplication::activeWindow(), editor);
 

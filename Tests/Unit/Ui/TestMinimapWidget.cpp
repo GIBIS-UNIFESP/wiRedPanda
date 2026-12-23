@@ -363,11 +363,9 @@ protected:
             return qCeil(m_screenScale);
         case PdmDevicePixelRatioScaled:
             return qRound(m_screenScale * devicePixelRatioFScale());
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
         case PdmDevicePixelRatioF_EncodedA:
         case PdmDevicePixelRatioF_EncodedB:
             return encodeMetricF(metric, m_screenScale);
-#endif
         default:
             return MinimapWidget::metric(metric);
         }

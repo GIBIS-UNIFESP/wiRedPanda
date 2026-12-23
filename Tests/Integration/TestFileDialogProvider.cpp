@@ -40,17 +40,14 @@ static void createFixture(const QString &path)
 
 /// Creates a shown, focused MainWindow for keyboard-driven tests.
 /// Forces English locale so that translated keyboard shortcuts match QTest key events.
-/// Uses QApplication::setActiveWindow (deprecated but required for offscreen platform
-/// where activateWindow() is a no-op since there is no window manager).
+/// Waits for the activation, which shortcuts and key events need and which can land after the call.
 static MainWindow *createWindow()
 {
     Settings::setLanguage("en");
     auto *w = new MainWindow();
     w->show();
-QT_WARNING_PUSH
-QT_WARNING_DISABLE_DEPRECATED
-    QApplication::setActiveWindow(w);
-QT_WARNING_POP
+    w->activateWindow();
+    TestUtils::waitFor([w] { return QApplication::activeWindow() == w; });
     return w;
 }
 
