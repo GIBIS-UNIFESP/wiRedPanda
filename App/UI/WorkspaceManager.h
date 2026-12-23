@@ -56,7 +56,15 @@ public:
     // --- Headless operations (called by CLI batch mode, the MCP server, and tests) ---
 
     void createNewTab();
-    void loadPandaFile(const QString &fileName);
+    /// Loads \a fileName into a new tab, or shows the tab that has it open. \a replacing is a tab a reload replaces: it
+    /// does not count as having the file open, and is left for the caller to close. A file that does not load throws,
+    /// and the tab shown before is shown again.
+    void loadPandaFile(const QString &fileName, const WorkSpace *replacing = nullptr);
+    /// Opens \a fileName where the user asked for it (a menu, a drop, a link): one that does not load is reported there,
+    /// inside the slot.
+    void openPandaFile(const QString &fileName);
+    /// Opens the embedded IC \a icElementId of the current tab, whose circuit is \a blob, in a tab of its own. A blob that
+    /// does not load throws, and the current tab stays.
     void openICInTab(const QString &blobName, int icElementId, const QByteArray &blob);
 
     /// What became of a save() call. Errors are thrown instead.
@@ -103,6 +111,9 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    /// Closes the current tab, whose circuit did not load, and shows \a previousTab again.
+    void dropLoadingTab(WorkSpace *previousTab);
+
     int closeTabAnyway();
     [[nodiscard]] int findTabWithFile(const QString &fileName) const;
 

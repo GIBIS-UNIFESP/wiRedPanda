@@ -34,6 +34,9 @@ private slots:
     void testSaveAsConflictBlocksSave();
     void testSaveAsConflictSwitchToTab();
     void testReloadFile();
+    // A file or a sub-circuit that does not load is reported where the user opened it, and the tab they were on stays
+    void testOpeningAFileThatDoesNotReadReportsIt();
+    void testOpeningASubCircuitThatDoesNotReadReportsIt();
 
     // --- Simulation controls ---
 

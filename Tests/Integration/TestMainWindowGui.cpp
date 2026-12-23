@@ -59,6 +59,8 @@
 #include "App/UI/ElementPalette.h"
 #include "App/UI/FileDialogProvider.h"
 #include "App/UI/MainWindow.h"
+#include "App/UI/MainWindowUI.h"
+#include "App/UI/SceneUiBinder.h"
 #include "App/UI/TrashButton.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
@@ -492,6 +494,65 @@ void TestMainWindowGui::testReloadFile()
     QTest::keyClick(window.get(), Qt::Key_F5, Qt::ControlModifier);
 
     QCOMPARE(static_cast<int>(window->currentTab()->scene()->elements().size()), elemsBefore);
+}
+
+namespace TestMainWindowGuiHelpers {
+
+/// Whether \a open, run from \a entry, reported one failure, threw nothing, and left \a window's tabs, the shown one
+/// included, as they were.
+bool openIsReported(MainWindow &window, QTabWidget &tabs, const char *entry, const std::function<void()> &open)
+{
+    TestUtils::ScopedInteractiveReports reporting;
+    const int tabCount = tabs.count();
+    const auto *shown = window.currentTab();
+    try {
+        open();
+    } catch (const std::exception &e) {
+        qWarning() << entry << "threw:" << e.what();
+        return false;
+    }
+    const auto reports = TestUtils::visibleMessageBoxes().size();
+    if ((reports != 1) || (tabs.count() != tabCount) || (window.currentTab() != shown)) {
+        qWarning() << entry << "reports:" << reports << "tabs:" << tabs.count() << "same tab:" << (window.currentTab() == shown);
+        return false;
+    }
+    return true;
+}
+
+} // namespace TestMainWindowGuiHelpers
+
+void TestMainWindowGui::testOpeningAFileThatDoesNotReadReportsIt()
+{
+    using TestMainWindowGuiHelpers::openIsReported;
+    std::unique_ptr<MainWindow> window(createMW());
+    auto *tabs = findTabs(window.get());
+    // The first of three tabs is shown: closing a fourth would show the third
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    QCOMPARE(tabs->count(), 3);
+    tabs->setCurrentIndex(0);
+    const QString broken = m_fixtureDir + "/does_not_read.panda";
+    {
+        QFile file(broken);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("not a circuit");
+    }
+
+    QVERIFY(openIsReported(*window, *tabs, "a dropped file", [&] { emit window->m_binder->loadFileRequested(broken); }));
+    QVERIFY(openIsReported(*window, *tabs, "the element editor", [&] {
+        emit window->m_ui->elementEditor->openSubcircuitFileRequested(broken);
+    }));
+    QVERIFY(openIsReported(*window, *tabs, "the start-up file", [&] { window->openPandaFile(broken); }));
+    auto *recent = window->m_ui->menuRecentFiles->actions().constFirst();
+    recent->setData(broken);
+    QVERIFY(openIsReported(*window, *tabs, "Recent Files", [&] { recent->trigger(); }));
+    const auto examples = window->m_ui->menuExamples->actions();
+    const auto example = std::find_if(examples.cbegin(), examples.cend(), [](const QAction *action) {
+        return !action->data().toString().isEmpty();
+    });
+    QVERIFY(example != examples.cend());
+    (*example)->setData(broken);
+    QVERIFY(openIsReported(*window, *tabs, "Examples", [&] { (*example)->trigger(); }));
 }
 
 // ===========================================================================
@@ -2232,6 +2293,27 @@ void TestMainWindowGui::testEmbeddedICSaveReloadRoundTrip()
 // ===========================================================================
 // Inline IC tab operations
 // ===========================================================================
+
+void TestMainWindowGui::testOpeningASubCircuitThatDoesNotReadReportsIt()
+{
+    using TestMainWindowGuiHelpers::openIsReported;
+    std::unique_ptr<MainWindow> window(createMW());
+    auto *tabs = findTabs(window.get());
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    tabs->setCurrentIndex(0);
+    auto *scene = window->currentTab()->scene();
+    scene->setContextDir(m_fixtureDir);
+    const auto *ic = placeEmbeddedIC(scene, m_fixtureDir, "parent_ic");
+    scene->icRegistry()->setBlob("parent_ic", "not a circuit");
+
+    QVERIFY(openIsReported(*window, *tabs, "the scene", [&] {
+        emit window->m_binder->openICRequested("parent_ic", ic->id(), scene->icRegistry()->blob("parent_ic"));
+    }));
+    QVERIFY(openIsReported(*window, *tabs, "the element editor", [&] {
+        emit window->m_ui->elementEditor->editSubcircuitRequested("parent_ic", ic->id());
+    }));
+}
 
 void TestMainWindowGui::testInlineICDropSaveCloseReopen()
 {

@@ -110,8 +110,10 @@ MainWindow::MainWindow(const QString &fileName, QWidget *parent)
     // rebinds the chrome. The binder forwards scene-driven navigation back to the manager.
     connect(m_workspaceManager, &WorkspaceManager::currentTabChanged, this, &MainWindow::onCurrentTabChanged);
     connect(m_workspaceManager, &WorkspaceManager::titleChanged,      this, &MainWindow::updateWindowTitle);
-    connect(m_binder, &SceneUiBinder::openICRequested, m_workspaceManager, &WorkspaceManager::openICInTab);
-    connect(m_binder, &SceneUiBinder::loadFileRequested, m_workspaceManager, &WorkspaceManager::loadPandaFile);
+    connect(m_binder, &SceneUiBinder::openICRequested, this, [this](const QString &blobName, int icElementId, const QByteArray &blob) {
+        Application::guardedSlot(this, [&] { openICInTab(blobName, icElementId, blob); });
+    });
+    connect(m_binder, &SceneUiBinder::loadFileRequested, this, &MainWindow::openPandaFile);
 
     // Must be created before setupLanguage(): loading a translation can synchronously
     // emit translationChanged(), which retranslateUi() handles by calling isActive() here.
@@ -260,7 +262,7 @@ void MainWindow::setupExamplesMenu()
 
             connect(action, &QAction::triggered, this, [this] {
                 if (auto *senderAction = qobject_cast<QAction *>(sender())) {
-                    loadPandaFile(senderAction->data().toString());
+                    openPandaFile(senderAction->data().toString());
                 }
             });
 
@@ -384,11 +386,13 @@ void MainWindow::setupConnections()
 
     // ElementEditor IC sub-circuit actions
     connect(m_ui->elementEditor, &ElementEditor::editSubcircuitRequested, this, [this](const QString &blobName, int icElementId) {
-        if (currentTab()) {
-            openICInTab(blobName, icElementId, currentTab()->scene()->icRegistry()->blob(blobName));
-        }
+        Application::guardedSlot(this, [&] {
+            if (currentTab()) {
+                openICInTab(blobName, icElementId, currentTab()->scene()->icRegistry()->blob(blobName));
+            }
+        });
     });
-    connect(m_ui->elementEditor, &ElementEditor::openSubcircuitFileRequested, this, &MainWindow::loadPandaFile);
+    connect(m_ui->elementEditor, &ElementEditor::openSubcircuitFileRequested, this, &MainWindow::openPandaFile);
     connect(m_ui->elementEditor, &ElementEditor::embedSubcircuitRequested, m_icController, &ICController::embedSelectedIC);
     connect(m_ui->elementEditor, &ElementEditor::extractToFileRequested, m_icController, &ICController::extractSelectedIC);
     connect(m_ui->actionResetZoom,             &QAction::triggered,       this,                &MainWindow::on_actionResetZoom_triggered);
@@ -567,6 +571,11 @@ void MainWindow::on_actionRotateLeft_triggered()
 void MainWindow::loadPandaFile(const QString &fileName)
 {
     m_workspaceManager->loadPandaFile(fileName);
+}
+
+void MainWindow::openPandaFile(const QString &fileName)
+{
+    m_workspaceManager->openPandaFile(fileName);
 }
 
 void MainWindow::openICInTab(const QString &blobName, int icElementId, const QByteArray &blob)
@@ -981,7 +990,7 @@ void MainWindow::openRecentFile()
 {
     if (auto *action = qobject_cast<QAction *>(sender())) {
         sentryBreadcrumb("file", QStringLiteral("Open recent file"));
-        loadPandaFile(action->data().toString());
+        openPandaFile(action->data().toString());
     }
 }
 

@@ -90,6 +90,9 @@ public:
      */
     void loadPandaFile(const QString &fileName);
 
+    /// Opens \a fileName as the menus do: one that does not load is reported, and the window stays as it was.
+    void openPandaFile(const QString &fileName);
+
     /// Opens an embedded IC blob for editing in a new tab.
     void openICInTab(const QString &blobName, int icElementId, const QByteArray &blob);
 

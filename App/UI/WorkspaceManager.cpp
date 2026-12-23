@@ -288,29 +288,42 @@ void WorkspaceManager::newTab()
     });
 }
 
-void WorkspaceManager::loadPandaFile(const QString &fileName)
+void WorkspaceManager::dropLoadingTab(WorkSpace *previousTab)
+{
+    // The undo stack first, so closeTab() asks nothing about the partial load
+    m_currentTab->scene()->undoStack()->clear();
+    closeTab(m_tabIndex);
+    // Qt shows a neighbour of the tab it removes, which need not be the one the user was on
+    if (const int previousIndex = m_tab->indexOf(previousTab); previousIndex >= 0) {
+        m_tab->setCurrentIndex(previousIndex);
+    }
+}
+
+void WorkspaceManager::openPandaFile(const QString &fileName)
+{
+    Application::guardedSlot(this, [this, &fileName] { loadPandaFile(fileName); });
+}
+
+void WorkspaceManager::loadPandaFile(const QString &fileName, const WorkSpace *replacing)
 {
     const QFileInfo newFileInfo(fileName);
 
     for (int i = 0; i < m_tab->count(); ++i) {
         if (auto *workspace = qobject_cast<WorkSpace *>(m_tab->widget(i))) {
-            if (workspace->fileInfo() == newFileInfo) {
+            if ((workspace != replacing) && (workspace->fileInfo() == newFileInfo)) {
                 m_tab->setCurrentIndex(i);
                 return;
             }
         }
     }
 
+    auto *previousTab = m_currentTab;
     createNewTab();
     qCDebug(zero) << "Loading in editor.";
     try {
         m_currentTab->load(fileName);
     } catch (...) {
-        // Drop the half-populated tab so we don't leak an empty workspace
-        // into the tab bar. Clear the undo stack first so closeTab doesn't
-        // prompt the user to save the partial load.
-        m_currentTab->scene()->undoStack()->clear();
-        closeTab(m_tabIndex);
+        dropLoadingTab(previousTab);
         throw;
     }
     // Tighten the scene rect to the loaded items immediately so subsequent
@@ -349,7 +362,12 @@ void WorkspaceManager::openICInTab(const QString &blobName, int icElementId, con
 
     createNewTab();
 
-    m_currentTab->loadFromBlob(blob, parentWorkspace, icElementId, parentWorkspace->scene()->contextDir());
+    try {
+        m_currentTab->loadFromBlob(blob, parentWorkspace, icElementId, parentWorkspace->scene()->contextDir());
+    } catch (...) {
+        dropLoadingTab(parentWorkspace);
+        throw;
+    }
     // Tighten the scene rect to the loaded items immediately so subsequent
     // interactions (selection, drag release) don't cause a viewport jump.
     m_currentTab->scene()->resizeScene();
@@ -404,7 +422,8 @@ void WorkspaceManager::openFile()
                     return;
                 }
                 file.close();
-                loadPandaFile(fileName);
+                // The browser calls back later, outside the guarded slot that asked
+                openPandaFile(fileName);
             }
         };
         QFileDialog::getOpenFileContent("Panda files (*.panda)", fileContentReady);
@@ -519,8 +538,21 @@ void WorkspaceManager::reloadFile()
 
         const QString file = currentFile().absoluteFilePath();
 
-        closeTab(m_tabIndex);
-        loadPandaFile(file);
+        auto *reloaded = m_currentTab;
+        if (!reloaded->scene()->undoStack()->isClean()) {
+            // Closing asks about the unsaved changes first; an answer that keeps the tab keeps it as it is
+            if (closeTab(m_tabIndex)) {
+                loadPandaFile(file);
+            }
+            return;
+        }
+
+        // The file loads into a new tab before this one closes: if it no longer loads, the circuit on screen may be the
+        // only intact copy
+        loadPandaFile(file, reloaded);
+        auto *fresh = m_currentTab;
+        closeTab(m_tab->indexOf(reloaded));
+        m_tab->setCurrentIndex(m_tab->indexOf(fresh));
     });
 }
 

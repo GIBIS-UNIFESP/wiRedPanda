@@ -587,6 +587,67 @@ void TestWorkspaceManager::testReloadFileIsNoOpWithoutAnExistingFile()
     QCOMPARE(f.tabWidget.count(), 0);
 }
 
+void TestWorkspaceManager::testReloadOfACleanFileReplacesItsTab()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("reload.panda");
+    TestWorkspaceManagerTxHelpers::saveTxNodes(path, {"a", "b"});
+
+    WorkspaceManagerFixture f;
+    f.manager.loadPandaFile(path);
+    f.manager.createNewTab();
+    f.tabWidget.setCurrentIndex(0);
+    TestWorkspaceManagerTxHelpers::saveTxNodes(path, {"a", "b", "c"});
+
+    f.manager.reloadFile();
+    QCOMPARE(f.tabWidget.count(), 2);
+    QCOMPARE(f.manager.currentTab()->fileInfo(), QFileInfo(path));
+    QCOMPARE(f.manager.currentTab()->scene()->elements().size(), 3);
+}
+
+void TestWorkspaceManager::testReloadOfAFileThatNoLongerReadsKeepsTheCircuit()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("reload.panda");
+    TestWorkspaceManagerTxHelpers::saveTxNodes(path, {"a", "b"});
+
+    WorkspaceManagerFixture f;
+    f.manager.loadPandaFile(path);
+    {
+        QFile broken(path);
+        QVERIFY(broken.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        broken.write("not a circuit");
+    }
+
+    TestUtils::ScopedInteractiveReports reporting;
+    f.manager.reloadFile();
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
+    QCOMPARE(f.tabWidget.count(), 1);
+    QCOMPARE(f.manager.currentTab()->scene()->elements().size(), 2);
+}
+
+void TestWorkspaceManager::testReloadThatIsCancelledKeepsTheTab()
+{
+    // Unsaved changes: the prompt's Cancel keeps the tab, changes included, and loads nothing
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("reload.panda");
+    TestWorkspaceManagerTxHelpers::saveTxNodes(path, {"a", "b"});
+
+    WorkspaceManagerFixture f;
+    f.manager.loadPandaFile(path);
+    dirtyUndoStack(f.manager.currentTab());
+    const auto *tab = f.manager.currentTab();
+
+    auto dismisser = TestUtils::AutoDismisser::answerMessageBox(QMessageBox::Cancel);
+    f.manager.reloadFile();
+    QCOMPARE(f.tabWidget.count(), 1);
+    QCOMPARE(f.manager.currentTab(), tab);
+    QCOMPARE(tab->scene()->elements().size(), 3);
+}
+
 void TestWorkspaceManager::testCloseFilesClosesEveryTab()
 {
     WorkspaceManagerFixture f;

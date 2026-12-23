@@ -438,7 +438,8 @@ int main(int argc, char *argv[])
         window->show();
 
         if (!inputFile.isEmpty()) {
-            window->loadPandaFile(inputFile);
+            // A file that does not load is reported, and the window stays
+            window->openPandaFile(inputFile);
         }
     } catch (const std::exception &e) {
         if (Application::interactiveMode) {
