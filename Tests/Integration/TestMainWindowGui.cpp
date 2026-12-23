@@ -3711,10 +3711,9 @@ void TestMainWindowGui::testRemoveICFileIsUndoableA14()
 
     // The load-bearing regression: the IC removal went through the undo
     // stack — pre-fix it was a bare removeItem + delete with no command
-    // pushed. The file-restoration on undo is out of scope (the .panda was
-    // deleted by QFile::remove and isn't part of the undo command).
+    // pushed. Its undo is TestICController's.
     QVERIFY2(undoStack->count() > stackBefore,
-             "removeICFile must push a DeleteItemsCommand on the undo stack");
+             "removeICFile must push a command on the undo stack");
 
     Application::interactiveMode = prevInteractive;
     FileDialogs::setProvider(prevProvider);

@@ -185,18 +185,30 @@ void ICController::removeICFile(const QString &icFileName)
 
     // Move the source file to the system trash first: a mistaken removal stays recoverable
     // (unlike a hard delete), and bailing out here on failure means the scene instances are
-    // never deleted while the file is still present.
-    QFile file(m_host.currentDir().absolutePath() + "/" + icFileName);
-    if (file.exists() && !file.moveToTrash()) {
-        throw PANDACEPTION("Error moving file to trash: %1", file.errorString());
+    // never deleted while the file is still present. Undo takes it back out.
+    const QString filePath = m_host.currentDir().absoluteFilePath(icFileName);
+    QFile file(filePath);
+    const bool existed = file.exists();
+    QString pathInTrash;
+    if (existed) {
+        if (!file.moveToTrash()) {
+            throw PANDACEPTION("Error moving file to trash: %1", file.errorString());
+        }
+        pathInTrash = file.fileName();
+        if (pathInTrash.isEmpty()) {
+            // The system did not say where the file went: the removal goes through, and its push reports this
+            tab->scene()->keepCommandFailure(std::make_exception_ptr(PANDACEPTION(
+                "The IC file \"%1\" went to the trash, but Undo cannot take it back.", icFileName)));
+        }
     }
 
-    if (!toDelete.isEmpty()) {
-        tab->scene()->receiveCommand(new DeleteItemsCommand(toDelete, tab->scene()));
+    const auto updatePalette = [&host = m_host] { host.palette()->updateICList(host.icListFile()); };
+    if (existed || !toDelete.isEmpty()) {
+        tab->scene()->receiveCommand(new RemoveICFileCommand(filePath, pathInTrash, toDelete, tab->scene(), updatePalette));
         tab->simulation()->invalidate();
     }
 
-    m_host.palette()->updateICList(m_host.icListFile());
+    updatePalette();
     // Auto-save after removal so the scene no longer references the removed file.
     m_host.requestSave();
 }

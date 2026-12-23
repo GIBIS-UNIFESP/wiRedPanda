@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -624,6 +625,51 @@ private:
     QString m_blobName;
     QByteArray m_data;
     Scene *m_scene;
+};
+
+/**
+ * \class RemoveICFileCommand
+ * \brief Undo command for an IC file removed from the palette: its instances deleted and the file in the trash.
+ *
+ * \details The caller moves the file to the trash before pushing, so a file that cannot be moved is refused before
+ * anything changes, and the first redo deletes the instances only. Undo takes the file back out of the trash and restores
+ * the instances, which load it; a later redo removes both again. A file undo cannot take back stays in the trash and is
+ * reported: the instances then load what is at its path, or what their snapshots carry, and redo leaves that path alone.
+ */
+class RemoveICFileCommand : public QUndoCommand
+{
+    Q_DECLARE_TR_FUNCTIONS(RemoveICFileCommand)
+
+public:
+    /**
+     * \brief Constructs the command for an IC file already moved to the trash.
+     * \param filePath Where the file was.
+     * \param pathInTrash Where it is in the trash; empty when there was no file, or the system did not say.
+     * \param instances The ICs that use the file, deleted with it.
+     * \param scene Target scene.
+     * \param filesChanged Called after each undo and redo, when the folder's files have changed.
+     * \param parent Optional parent undo command.
+     */
+    RemoveICFileCommand(const QString &filePath, const QString &pathInTrash, const QList<QGraphicsItem *> &instances,
+                        Scene *scene, std::function<void()> filesChanged, QUndoCommand *parent = nullptr);
+
+    void redo() override;
+    void undo() override;
+
+    /// Returns where the file is in the trash, empty while it is not there.
+    const QString &pathInTrash() const { return m_pathInTrash; }
+
+private:
+    void moveToTrash();
+    void takeOutOfTrash();
+    /// Removes the record the freedesktop.org trash keeps of a file taken back out of it.
+    static void forgetTrashRecord(const QString &pathInTrash);
+
+    QString m_filePath;
+    QString m_pathInTrash;
+    bool m_putBack = false; ///< Whether undo put the file back, so that redo has it to remove.
+    Scene *m_scene;
+    std::function<void()> m_filesChanged;
 };
 
 /**

@@ -89,6 +89,8 @@ private slots:
     void testRemoveICFileNoOpWithNoCurrentTab();
     void testRemoveICFileThrowsWhenTrashFails();
     void testRemoveICFileDeletesInstancesAndSaves();
+    void testUndoingAnICFileRemovalPutsTheFileBack();
+    void testAnICFileThatCannotComeBackFromTheTrashIsReported();
 
     void testResolveUniqueBlobNameCollisionCancelled();
 };

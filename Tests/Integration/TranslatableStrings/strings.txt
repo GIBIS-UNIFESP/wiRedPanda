@@ -347,6 +347,7 @@ ICController	Replace
 ICController	Save required
 ICController	Select IC file to embed
 ICController	Selected files (and their dependencies) will be copied to the current project folder.
+ICController	The IC file "%1" went to the trash, but Undo cannot take it back.
 ICController	This action needs the project saved to a file first, so IC paths can be resolved.\n\nSave it now?
 ICDropZone	Drop a file-based IC here to embed it directly in the circuit.
 ICDropZone	Drop an embedded IC here to extract it to its own file.
@@ -532,6 +533,10 @@ QObject	Rotate left
 QObject	Rotate right
 RegisterBlobCommand	Register blob "%1"
 RemoveBlobCommand	Remove blob "%1"
+RemoveICFileCommand	Could not move the IC file "%1" to the trash. It stays on disk.
+RemoveICFileCommand	Could not take the IC file "%1" back out of the trash. The restored sub-circuits load what is at its path now: another file, or their own copies when there is none.
+RemoveICFileCommand	Remove IC file "%1"
+RemoveICFileCommand	The IC file "%1" went to the trash, but Undo cannot take it back.
 RenameBlobCommand	Rename IC "%1" to "%2"
 RotateCommand	Rotate %1 degrees
 SRFlipFlop	SR-FLIP-FLOP

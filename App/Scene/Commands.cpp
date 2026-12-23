@@ -11,6 +11,9 @@
 #include <vector>
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QIODevice>
 #include <QKeySequence>
 #include <QSet>
@@ -1642,6 +1645,93 @@ void RemoveBlobCommand::redo()
 void RemoveBlobCommand::undo()
 {
     m_scene->icRegistry()->setBlob(m_blobName, m_data);
+}
+
+// --- RemoveICFileCommand ---
+
+RemoveICFileCommand::RemoveICFileCommand(const QString &filePath, const QString &pathInTrash,
+                                         const QList<QGraphicsItem *> &instances, Scene *scene,
+                                         std::function<void()> filesChanged, QUndoCommand *parent)
+    : QUndoCommand(parent)
+    , m_filePath(filePath)
+    , m_pathInTrash(pathInTrash)
+    , m_scene(scene)
+    , m_filesChanged(std::move(filesChanged))
+{
+    setText(tr("Remove IC file \"%1\"").arg(QFileInfo(filePath).fileName()));
+    if (!instances.isEmpty()) {
+        new DeleteItemsCommand(instances, scene, this);
+    }
+}
+
+void RemoveICFileCommand::redo()
+{
+    QUndoCommand::redo();
+    if (std::exchange(m_putBack, false)) {
+        moveToTrash();
+    }
+    if (m_filesChanged) {
+        m_filesChanged();
+    }
+}
+
+void RemoveICFileCommand::undo()
+{
+    // The file first, so the instances restored next load it
+    if (!m_pathInTrash.isEmpty()) {
+        takeOutOfTrash();
+    }
+    QUndoCommand::undo();
+    if (m_filesChanged) {
+        m_filesChanged();
+    }
+}
+
+void RemoveICFileCommand::moveToTrash()
+{
+    QFile file(m_filePath);
+    if (!file.exists()) {
+        return;
+    }
+    const QString name = QFileInfo(m_filePath).fileName();
+    if (!file.moveToTrash()) {
+        qCWarning(zero) << "Could not move the IC file to the trash again:" << m_filePath << file.errorString();
+        m_scene->keepCommandFailure(std::make_exception_ptr(PANDACEPTION(
+            "Could not move the IC file \"%1\" to the trash. It stays on disk.", name)));
+        return;
+    }
+    m_pathInTrash = file.fileName();
+    if (m_pathInTrash.isEmpty()) {
+        m_scene->keepCommandFailure(std::make_exception_ptr(PANDACEPTION(
+            "The IC file \"%1\" went to the trash, but Undo cannot take it back.", name)));
+    }
+}
+
+void RemoveICFileCommand::takeOutOfTrash()
+{
+    // rename() refuses a path another file has taken
+    if (!QFile::rename(m_pathInTrash, m_filePath)) {
+        qCWarning(zero) << "Could not take the IC file back out of the trash:" << m_pathInTrash;
+        m_scene->keepCommandFailure(std::make_exception_ptr(PANDACEPTION(
+            "Could not take the IC file \"%1\" back out of the trash. The restored sub-circuits load what is at its "
+            "path now: another file, or their own copies when there is none.",
+            QFileInfo(m_filePath).fileName())));
+        return;
+    }
+    forgetTrashRecord(m_pathInTrash);
+    m_pathInTrash.clear();
+    m_putBack = true;
+}
+
+void RemoveICFileCommand::forgetTrashRecord(const QString &pathInTrash)
+{
+    // freedesktop.org's trash keeps each file under files/ and a record of where it came from under info/; Windows'
+    // recycle bin and macOS's trash leave their record behind, which this does not remove
+    const QFileInfo inTrash(pathInTrash);
+    QDir trash = inTrash.dir();
+    if ((trash.dirName() == QLatin1String("files")) && trash.cdUp()) {
+        QFile::remove(trash.filePath(QStringLiteral("info/%1.trashinfo").arg(inTrash.fileName())));
+    }
 }
 
 // --- RenameBlobCommand ---

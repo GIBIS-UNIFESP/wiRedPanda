@@ -19,6 +19,7 @@
 
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/IC.h"
+#include "App/Scene/Commands.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -1249,4 +1250,98 @@ void TestICController::testRemoveICFileDeletesInstancesAndSaves()
     QCOMPARE(f.tab.scene()->elements().size(), 1);
     QVERIFY(f.tab.scene()->elements().constFirst() == gate);
     QCOMPARE(f.host.requestSaveCallCount, 1);
+}
+
+void TestICController::testUndoingAnICFileRemovalPutsTheFileBack()
+{
+    // The removal is one step: its undo takes the file back out of the trash and restores the instances, which load it;
+    // its redo removes both again
+    ICControllerFixture f;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    f.host.currentDirValue = QDir(dir.path());
+    const QString filePath = dir.filePath("dep.panda");
+    QFile icFile(filePath);
+    QVERIFY(icFile.open(QIODevice::WriteOnly));
+    icFile.write(minimalPandaBytes());
+    icFile.close();
+
+    auto *scene = f.tab.scene();
+    auto *ic = new IC();
+    scene->addItem(ic);
+    ic->loadFile(filePath, dir.path());
+    const int id = ic->id();
+
+    ICController controller(f.host);
+    controller.removeICFile("dep.panda");
+    QVERIFY(!QFileInfo::exists(filePath));
+    QVERIFY(scene->elements().isEmpty());
+    QCOMPARE(scene->undoStack()->count(), 1);
+    const auto *command = dynamic_cast<const RemoveICFileCommand *>(scene->undoStack()->command(0));
+    QVERIFY(command);
+    const QFileInfo inTrash(command->pathInTrash());
+    QVERIFY(inTrash.exists());
+
+    scene->undo();
+    QVERIFY(QFileInfo::exists(filePath));
+    QVERIFY(!QFileInfo::exists(inTrash.filePath()));
+    // The freedesktop.org trash's record of the file goes with it
+    if (inTrash.dir().dirName() == "files") {
+        QVERIFY(!QFileInfo::exists(inTrash.dir().filePath("../info/" + inTrash.fileName() + ".trashinfo")));
+    }
+    const auto *restored = dynamic_cast<IC *>(scene->itemById(id));
+    QVERIFY(restored);
+    QCOMPARE(QFileInfo(restored->file()), QFileInfo(filePath));
+
+    scene->redo();
+    QVERIFY(!QFileInfo::exists(filePath));
+    QVERIFY(scene->elements().isEmpty());
+
+    scene->undo();
+    QVERIFY(QFileInfo::exists(filePath));
+    QCOMPARE(scene->elements().size(), 1);
+}
+
+void TestICController::testAnICFileThatCannotComeBackFromTheTrashIsReported()
+{
+    // Another file took the removed one's name: the undo reports it and the removed file stays in the trash, and a redo
+    // leaves the other file where it is
+    ICControllerFixture f;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    f.host.currentDirValue = QDir(dir.path());
+    const QString filePath = dir.filePath("dep.panda");
+    const auto writeFile = [&filePath] {
+        QFile file(filePath);
+        return file.open(QIODevice::WriteOnly) && (file.write(minimalPandaBytes()) > 0);
+    };
+    QVERIFY(writeFile());
+
+    auto *scene = f.tab.scene();
+    auto *ic = new IC();
+    scene->addItem(ic);
+    ic->loadFile(filePath, dir.path());
+
+    ICController controller(f.host);
+    controller.removeICFile("dep.panda");
+    const auto *command = dynamic_cast<const RemoveICFileCommand *>(scene->undoStack()->command(0));
+    QVERIFY(command);
+    const QString pathInTrash = command->pathInTrash();
+    QVERIFY(QFileInfo::exists(pathInTrash));
+
+    QVERIFY(writeFile());
+    QVERIFY_THROWS_EXCEPTION(Pandaception, scene->undo());
+    QCOMPARE(scene->elements().size(), 1);
+    QVERIFY(QFileInfo::exists(pathInTrash));
+    QCOMPARE(command->pathInTrash(), pathInTrash);
+
+    scene->redo();
+    QVERIFY(scene->elements().isEmpty());
+    QVERIFY(QFileInfo::exists(filePath));
+
+    // The name free again, the next undo takes the file back
+    QVERIFY(QFile::remove(filePath));
+    scene->undo();
+    QVERIFY(QFileInfo::exists(filePath));
+    QVERIFY(!QFileInfo::exists(pathInTrash));
 }
