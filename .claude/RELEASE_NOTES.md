@@ -119,6 +119,8 @@ tests, the build) are under "For contributors" at the end.
 
 - **A save on Windows no longer fails with "Access is denied"** while Qt's file watcher reads the file it replaces
   (P2.109).
+- **The Linux AppImage's file dialog no longer closes the application** (QC.18) under GNOME where `XDG_DATA_DIRS` is not
+  set.
 
 ### Waveforms (BeWavedDolphin)
 

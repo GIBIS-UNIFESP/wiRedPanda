@@ -638,3 +638,5 @@ application code, and every later commit changes only `Tests/Fuzz/` and `.claude
   the log's the old.
 - 2026-12-23: P2.150 fixed at the user's word ("lets fix things first") as `893ab0bb31`, on the tip. Suite 229 of 229 on
   Qt 6.9.3. The branch moved with plan 1's runner change below it, its rows' hashes the new ones. Not pushed.
+- 2026-12-23: `ad7c9d8a0a` added at the tip, `LEDGER_02b_qt_ceiling.md`'s QC.18: the AppImage's file dialog with
+  `XDG_DATA_DIRS` unset. The branch pushed at the user's word.
