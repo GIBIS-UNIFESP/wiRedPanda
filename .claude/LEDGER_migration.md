@@ -13,8 +13,8 @@ Status: `todo`, `doing`, `done`, `blocked`, `dropped`.
 | MG.1 | Every document of `.claude/` on `00-plans`, recreated from `master` | done | `EXCEPTION_INVENTORY.md` stays with the code from plan 2c on (the rules' §1) |
 | MG.2 | `01-characterization`, with P1.50b, P1.51 and P1.53 | done | 23 commits, tip `a741a6db18`; suite 228 of 228. Differences below |
 | MG.2a | `02-master-fixes`, with P2.92a | done | 133 commits, then five more (P2.146, P2.148, P2.149), tip `b8c783deed`; suite 228 of 228, MCP client 111 of 111 (before the rebase of 2026-12-23). CI passed before that rebase (`LEDGER_02_master_fixes.md`'s log). Differences below |
-| MG.2b | `02a-qt-floor`, with QF.13 | done | 4 commits, tip `e507d539b4`; suite 228 of 228 on the two that change code. Not pushed. Differences below |
-| MG.2c | `02b-qt-ceiling`, with QC.14; pushed once, QC.2g and QC.2h dispatched on that tip | todo | 3 commits change code |
+| MG.2b | `02a-qt-floor`, with QF.13 | done | 4 commits, tip `e507d539b4`; suite 228 of 228 on the two that change code. Pushed and landed 2026-12-23. Differences below |
+| MG.2c | `02b-qt-ceiling`, with QC.14; pushed once, QC.2g and QC.2h dispatched on that tip | doing | 4 commits, tip `771ed0307a`; suite 228 of 228 on the three that change code. Not pushed. Differences below |
 | MG.2d | `02c-exception-boundaries` | todo | 33 commits change code |
 | MG.3 | `03-element-model` and `04-element-presentation`, from `03-element-types` | todo | 68 commits change code (P3.31, P4.12) |
 | MG.4 | `05-ics-and-format`, then P5.20, P5.21, P5.22, P5.11 | todo | 13 commits change code, besides the new steps (P5.23) |
@@ -130,6 +130,24 @@ Read change against change, the old line's on the old plan 2 and the new one's o
 - No behaviour: the wording of comments in `ThemeManager`, `CMakeLists.txt`, `build.yml` and three tests, and of the
   developer guide's theme and workflow passages.
 
+### `02b-qt-ceiling`
+
+Read change against change, as 02a.
+
+- `a4fd699520`: previewing an IC turns the file migration off, where the old line's drag over the scene rewrote an
+  old-format file on disk; a drag whose payload does not read, or a copy-drag from another process, shows nothing
+  instead of throwing from the drag event; `ClipboardManager::dragHotSpot()`, which nothing calls any more, and its
+  test are gone.
+- `7d28aa6efe`: `libva2` and `libva-drm2` also in `BUILD.md`'s Ubuntu recipe, the dev container and the coverage and
+  CodeQL jobs. The advice to use Qt 6.9.3 on a system with an older glibc is gone, never having been tried, and what
+  6.12.1 needs is said instead. Qt SVG is named as part of the MSVC build in the three languages, two of which left it
+  out. The old commit's warning in two truncated-stream tests is not needed, and `fresh-deps.yml` names no Qt version
+  to change.
+- `3006364638`: the version comparison is Qt's own; the test adds patch releases and macOS 26.
+- `771ed0307a` is QC.14, new.
+- The old closing commit's build documents are in `7d28aa6efe`; its plan documents are on `00-plans`.
+- No behaviour: the wording of comments, of `CLAUDE.md` and of the developer guide.
+
 ## Log
 
 - 2026-12-21: the migration approved by the user, with every commit recreated by hand and built in the main checkout.
@@ -158,3 +176,5 @@ Read change against change, the old line's on the old plan 2 and the new one's o
   commits were not built one by one. The hashes here and in the ledgers' rows are the new ones.
 - 2026-12-23: MG.2b done, each commit that changes code built and tested before the next. Nothing of it pushed. MG.2c
   waits for the user's word.
+- 2026-12-23: MG.2b pushed, and landed at the user's word, who starts MG.2c. Its four commits made, each that changes
+  code built and tested before the next; not pushed.

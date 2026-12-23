@@ -11,7 +11,7 @@ every commit of the item. Every status change gets a dated line in the log.
 commits, the tests, the code, the documents and CI. The old line, created 2026-10-28, is the tag
 `archive/2026-12-21/02a-qt-floor`; the rows' hashes are the new branch's, the log's older ones the old line's.
 
-**Open:** the plan lands on the push's CI and on the fresh distro workflow, started by hand on the pushed branch (§4).
+**Landed** on 2026-12-23, at the user's word, with the macOS jobs not run (QF.15).
 
 Each row's notes say how its check is shown to fail; "as on the branch" marks a break `gpu-canvas` ran and saw fail.
 
@@ -31,6 +31,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | QF.12 | `FileUtils::commitWhenWritten()` and its test (P2.D9): kept on every Qt; its comments state the rule, not Qt 6.7 (§1.3) | done | `a1a29cfdb8` | Kept under P2.D9, plan 2's ruling. The comments gave Qt 6.7 as the reason, below the floor; they now state the rule. Qt 6.8.2, 6.8.3 and 6.9.3 refuse that commit themselves (P2.34), so the helper is defence in depth. |
 | QF.13 | The masks of the blurred pictures in plan 1's body goldens (P1.50b) removed, every supported Qt rendering the blur filters alike (§8) | done | `a0e588bb1c` | Added 2026-12-21 with P1.50b. In the tests' commit, not the code's: it changes tests alone. No golden changes: the masks were off from Qt 6.8 on, where every blurred pixel was compared already. The check on a Qt 6.7.3 was not run, no such build being left |
 | QF.14 | Each of the floor's commits that changes code built on its own and the suite run on it (the plans' rules, §3) | done | `a0e588bb1c`, `3b18063a54` | 228 of 228 on each, relwithdebinfo, with the changed sources compiled alone. The documents' and CI's commits change no code and were not built, but for the container build of QF.4 |
+| QF.15 | `BUILD.md`'s macOS recipe has not run on this branch: the fresh distro workflow's macOS job got no runner | todo | | Job 158477318386 of run 51301459662, cancelled before its first step, as were Build's two macOS jobs. Closes on that job's green run on `02b-qt-ceiling`'s tip (QC.2h), where the recipe installs Qt 6.12.1 |
 
 ## Log
 
@@ -72,3 +73,8 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   kind it is declared. Documentation only.
 - 2026-12-23: recreated by hand on `02-master-fixes` at `b8c783deed` (MG.2b): `a0e588bb1c`, `3b18063a54`, `f3ccfd8342`
   and `e507d539b4`. QF.7, QF.13 and QF.14 done. Not pushed.
+- 2026-12-23: pushed at the user's word. CI on `e507d539b4`: Build 51301455319, 9 of 11 jobs green, macos-26 and
+  macos-15 cancelled with no step run, for want of a runner; Sanitizers 51301455150, Lint 51301455344 and API docs
+  51301455416 green; the fresh distro workflow, started by hand, 51301459662, 4 of 5 green, its macOS job cancelled
+  alike. The user accepts it ("except for the macos runners that are unavailable all CI passed"): the floor has
+  landed. QF.15 added.

@@ -212,8 +212,8 @@ ships it (QC.2). Each item names the ledger row it comes from.
   at the drop position (QC.1). Before, the system drew it, and from Qt 6.10 on GNOME's Wayland session with Mutter before
   50.2 no picture followed the cursor.
 - **The releases are built with Qt 6.12** (QC.2).
-- **macOS 14.4 or later is the minimum** (QC.10): the macOS release declares it, and the update checker offers no release
-  to an older macOS.
+- **macOS 14.4 or later is the minimum** (QC.10): an older macOS does not open the application, and says which version it
+  needs. Earlier releases still offer the new one there.
 
 ### For contributors
 

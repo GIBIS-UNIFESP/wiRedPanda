@@ -14,8 +14,10 @@ A relwithdebinfo build.
 | 2 | `1994a642c` (before the warm-up) | 6.12.0 | GCC 15.2.0 | 21,970,251,552 | 3,463,272,333 | 225,322,558 | 620,623,122 | 52,511,646,927 | 10,642,411,072 |
 | 2, recreated (the migration) | `a957b9222f` | 6.9.3 | GCC 15 | 20,848,508,719 | 2,920,328,263 | 123,599,948 | 394,765,282 | 50,726,041,569 | 9,364,685,363 |
 | 02a, recreated (the migration) | `e507d539b4` | 6.9.3 | GCC 15 | 20,855,838,046 | 2,946,639,247 | 123,596,827 | 402,149,928 | 50,718,176,039 | 9,334,114,306 |
+| 02b, recreated (the migration) | `771ed0307a` | 6.9.3 | GCC 15 | 20,856,270,884 | 2,929,687,699 | 123,598,336 | 402,149,165 | 50,732,410,772 | 9,332,984,057 |
+| 02b, recreated (the migration) | `771ed0307a` | 6.12.1 | GCC 15 | 20,548,035,841 | 2,221,144,652 | 126,547,343 | 401,036,524 | 50,633,561,856 | 5,970,308,003 |
 | 02a | `fc75908cc` (the branch's copy of `3a8bfebb3`), off the stack | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
-| 02b | `b060c198a`, off the stack: open, not re-measured (QC.6) | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
+| 02b | `b060c198a`, off the stack | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
 | 02c | `7d72bdf75`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
 | 3 | `a85e40cb9`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,961,516,178 | 3,388,809,135 | 220,346,082 | 591,214,918 | 52,501,559,639 | 10,572,075,920 |
 
@@ -34,7 +36,8 @@ clock, so the baseline script exits 1. The other two circuits measured, `clocked
 the probe has changed since (the rows' "before the warm-up", the fixtures regenerated in `d6560ae41`, and the
 `combinational_1000` run's count, 225 M above, 117 M in plan 1's row). Settled on 2026-12-21: each circuit is checked by
 the kind it is declared (P1.53), and the baseline runs to its end; QF.7 took its row on the recreated branch, and QC.6
-takes its own there. Rows of the recreated stack are built with Qt 6.9.3, so they compare with each other, not with the
+takes its own there. Rows of the recreated stack are built with Qt 6.9.3 up to plan 02b, which has a row for
+each Qt: its 6.9.3 row compares with those before it, its 6.12.1 row with those after it. None compares with the older
 rows of Qt 6.12.0.
 
 ## Memory
@@ -53,6 +56,12 @@ copies, over 9, rendering on, offscreen; the state and the undo snapshot are one
 | 02a | `e507d539b4` | 6.9.3 | `level9_cpu_16bit_risc` | 106,587,720 | 108,284,599 | 39,964 | 7,975 |
 | 02a | `e507d539b4` | 6.9.3 | `level9_single_cycle_cpu_8bit` | 47,159,774 | 47,991,196 | 17,880 | 4,911 |
 | 02a | `e507d539b4` | 6.9.3 | `level9_multi_cycle_cpu_8bit` | 47,226,823 | 48,058,458 | 17,924 | 4,951 |
+| 02b | `771ed0307a` | 6.9.3 | `level9_cpu_16bit_risc` | 106,587,587 | 108,284,112 | 39,964 | 7,975 |
+| 02b | `771ed0307a` | 6.9.3 | `level9_single_cycle_cpu_8bit` | 47,160,330 | 47,991,832 | 17,880 | 4,911 |
+| 02b | `771ed0307a` | 6.9.3 | `level9_multi_cycle_cpu_8bit` | 47,226,391 | 48,058,120 | 17,924 | 4,951 |
+| 02b | `771ed0307a` | 6.12.1 | `level9_cpu_16bit_risc` | 107,191,728 | 108,889,036 | 39,964 | 7,975 |
+| 02b | `771ed0307a` | 6.12.1 | `level9_single_cycle_cpu_8bit` | 47,433,127 | 48,265,699 | 17,880 | 4,911 |
+| 02b | `771ed0307a` | 6.12.1 | `level9_multi_cycle_cpu_8bit` | 47,500,181 | 48,332,682 | 17,924 | 4,951 |
 
 On `master` most of a copy is what drawing hover previews leaves behind: every IC nested in it draws its own as it
 loads. At massif's peak on the single-cycle CPU (two copies, 418 MB) the preview pictures hold 162 MB, Qt's per-item

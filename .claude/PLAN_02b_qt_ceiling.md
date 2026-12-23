@@ -85,25 +85,27 @@ for a drag that has none (QC.12, checked on a macOS run).
 ### 2.2 Qt 6.12.1
 
 Every place §1.3 names moves to 6.12.1 in one commit, with what 6.12 needs: its deprecations under CI's `-Werror`, any
-golden it changes, the claims of §1.3's comments read again on 6.12, and the architectures `aqt list-qt` gives for
-6.12 on each release platform. CI installs Qt through a pinned commit of aqtinstall (QC.D4) until a release reads Qt
-6.11 and later's Windows x64 repository (QC.8). Two runs a push does not start are dispatched on the branch's tip
-(the user's go-ahead of 2026-12-21): the release build as a dry run (QC.2g), whose six upload and publish steps run
-only on a `release` event, and the fresh distro workflow (QC.2h). The WebAssembly build (QC.2f) cannot be dispatched:
-`wasm.yml` runs only on a push to the `wasm` branch, whose last two steps commit the build to `site` and start the
-site's deployment, and GitHub dispatches a workflow only when the default branch's copy declares `workflow_dispatch`,
-which `master`'s does not. So the WebAssembly build joins ordinary CI (QC.14): `wasm.yml` runs on the pushes and pull
-requests `build.yml` runs on, with the same paths ignored, and its two publishing steps run only on the `wasm`
-branch. A shipped target is then built on every C++ change, not first on the day it is published, and QC.2f closes on
-the branch's own push.
+golden it changes, the claims of §1.3's comments read again on 6.12, and the architectures `aqt list-qt` gives for 6.12
+on each release platform. CI installs Qt through a pinned commit of aqtinstall (QC.D4) until a release reads Qt 6.11 and
+later's Windows x64 repository (QC.8). Qt 6.12.1's Multimedia links libva, which a clean Ubuntu lacks, so the CI jobs
+that link the program, `BUILD.md`'s recipe and the dev container install it. Two runs a push does not start are
+dispatched on the branch's tip (the user's go-ahead of 2026-12-21): the release build as a dry run (QC.2g), whose six
+upload and publish steps run only on a `release` event, and the fresh distro workflow (QC.2h). The WebAssembly build
+(QC.2f) cannot be dispatched: `wasm.yml` runs only on a push to the `wasm` branch, whose last two steps commit the build
+to `site` and start the site's deployment, and GitHub dispatches a workflow only when the default branch's copy declares
+`workflow_dispatch`, which `master`'s does not. So the WebAssembly build joins ordinary CI (QC.14): `wasm.yml` runs on
+the pushes and pull requests `build.yml` runs on, with the same paths ignored, and its two publishing steps run only on
+the `wasm` branch. A shipped target is then built on every C++ change, not first on the day it is published, and QC.2f
+closes on the branch's own push.
 
 ### 2.3 The macOS floor
 
 Qt 6.12 supports macOS 14.4 and later (its `QT_SUPPORTED_MIN_MACOS_VERSION`), so the project's macOS floor is 14.4:
 `CMAKE_OSX_DEPLOYMENT_TARGET` is set to it before `project()`, `Info.plist.in` gives it as `LSMinimumSystemVersion`,
 the update checker offers no release to a Mac below it (`macOsMeetsFloor()`), and the READMEs and the release notes
-name it (QC.10). A Mac below 14.4 keeps the release it has. A macOS release build's minimum is read back with `vtool
--show-build` (QC.11).
+name it (QC.10). The checker's part speaks for a build made with a lower deployment target: the releases already out have
+no such check, so on an older Mac they go on offering the newest DMG, which macOS refuses to open, naming the version it
+needs. A macOS release build's minimum is read back with `vtool -show-build` (QC.11).
 
 ## 3. Pitfalls
 
@@ -169,7 +171,7 @@ name it (QC.10). A Mac below 14.4 keeps the release it has. A macOS release buil
 |---|---|
 | Users lose the picture over the palette, over the IC trash buttons and drop zones, and outside the window, where `QDrag` showed it | The scene's picture shows the drop's result, which `QDrag`'s did not, wherever the drop is in the scene; over the IC trash buttons and drop zones the drag has no picture for its whole length (the drop zone's hint overlay partly makes up for it), and the user rules on accepting that (LEDGER_02b) |
 | A Qt release carries regressions | Its suite runs on every CI platform before the plan lands; 6.12.1 replaced the `.0` release when it shipped (QC.9), and a later patch release is taken the same way |
-| Macs below 14.4 lose the updates | The update checker offers them none rather than a build that does not start; the READMEs and the release notes name the floor (QC.10) |
+| Macs below 14.4 lose the updates, and the releases already out still offer them | macOS refuses to open the DMG's application and names the version it needs (`LSMinimumSystemVersion`); the READMEs and the release notes name the floor (QC.10) |
 | A golden changes with Qt's rendering | Each changed golden is read before it is regenerated |
 
 ## 8. What other plans take from it
