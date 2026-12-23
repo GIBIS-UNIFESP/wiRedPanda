@@ -42,6 +42,7 @@ Tests/
 │   ├── Logic/                # Logic element tests
 │   │   └── TestMuxDemuxComprehensive.cpp
 │   ├── TestArduino.cpp       # Arduino code generation tests
+│   ├── TestExamples.cpp      # Runs every bundled example and checks what it does
 │   ├── TestFeedback.cpp      # Feedback loop and cycle detection tests
 │   ├── TestFiles.cpp         # File I/O and circuit file loading
 │   ├── TestIc.cpp            # IC creation, hierarchy, and simulation

@@ -1,0 +1,551 @@
+// Copyright 2015 - 2026, GIBIS-UNIFESP and the wiRedPanda contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "Tests/Integration/TestExamples.h"
+
+#include <algorithm>
+#include <stdexcept>
+
+#include <QDir>
+#include <QMetaMethod>
+#include <QTest>
+
+#include "App/Element/GraphicElement.h"
+#include "App/Element/GraphicElementInput.h"
+#include "App/Scene/Scene.h"
+#include "App/Scene/Workspace.h"
+#include "App/Simulation/Simulation.h"
+#include "App/Wiring/Port.h"
+#include "Tests/Common/TestUtils.h"
+
+namespace {
+
+using Values = QList<int>;
+
+/// An example circuit whose clocks are stopped, for the test to turn by hand.
+class Example
+{
+public:
+    explicit Example(const QString &name)
+    {
+        m_workspace.load(TestUtils::examplesDir() + name + ".panda");
+        m_workspace.simulation()->stop();
+        settle(); // The first update sets the clocks to 1
+        for (auto *clock : all(ElementType::Clock)) {
+            set(clock, false);
+        }
+    }
+
+    /// The elements of a type, from top to bottom and from left to right.
+    QList<GraphicElement *> all(const ElementType type) const
+    {
+        auto elements = sorted(type);
+        std::stable_sort(elements.begin(), elements.end(),
+                         [](const auto *a, const auto *b) { return a->pos().y() < b->pos().y(); });
+        return elements;
+    }
+
+    /// The elements of a type, from left to right.
+    QList<GraphicElement *> across(const ElementType type) const { return sorted(type); }
+
+    /// The only element with the label, not counting its line breaks.
+    GraphicElement *labeled(const QString &label) const
+    {
+        for (auto *element : m_workspace.scene()->elements()) {
+            if (element->label().simplified() == label) {
+                return element;
+            }
+        }
+        throw std::runtime_error(("No element is labeled " + label).toStdString());
+    }
+
+    void set(GraphicElement *input, const bool value)
+    {
+        dynamic_cast<GraphicElementInput &>(*input).setOn(value);
+        settle();
+    }
+
+    void set(const QString &label, const bool value) { set(labeled(label), value); }
+
+    /// Sets the inputs to a number, the first input being its highest bit.
+    void set(const QList<GraphicElement *> &inputs, const int number)
+    {
+        for (int i = 0; i < inputs.size(); ++i) {
+            set(inputs.at(i), (number >> (inputs.size() - 1 - i)) & 1);
+        }
+    }
+
+    void pulse(GraphicElement *input)
+    {
+        set(input, true);
+        set(input, false);
+    }
+
+    void pulse(const int clock = 0) { pulse(all(ElementType::Clock).at(clock)); }
+
+    static int value(GraphicElement *element, const int port = 0)
+    {
+        switch (element->inputPort(port)->status()) {
+        case Status::Active:   return 1;
+        case Status::Inactive: return 0;
+        default:               return -1;
+        }
+    }
+
+    static Values values(const QList<GraphicElement *> &elements)
+    {
+        Values result;
+        for (auto *element : elements) {
+            result.append(value(element));
+        }
+        return result;
+    }
+
+    /// The number from 0 to 15 that a 7-segment display shows, or -1 if it is none.
+    static int digit(GraphicElement *display)
+    {
+        static const QStringList shapes{"abcdef", "bc",  "abdeg",   "abcdg",  "bcfg",   "acdfg", "acdefg", "abc",
+                                        "abcdefg", "abcdfg", "abcefg", "cdefg", "adef", "bcdeg", "adefg",  "aefg"};
+        const QString ports = "gfedab.c";
+        QString shape;
+        for (int port = 0; port < ports.size(); ++port) {
+            if (ports.at(port) != '.' && value(display, port) == 1) {
+                shape.append(ports.at(port));
+            }
+        }
+        std::sort(shape.begin(), shape.end());
+        return static_cast<int>(shapes.indexOf(shape));
+    }
+
+    int digit(const int display = 0) const { return digit(across(ElementType::Display7).at(display)); }
+
+private:
+    void settle()
+    {
+        // Enough for a change to pass through all the flip-flops of the longest counter
+        for (int i = 0; i < 12; ++i) {
+            m_workspace.simulation()->update();
+        }
+    }
+
+    QList<GraphicElement *> sorted(const ElementType type) const
+    {
+        QList<GraphicElement *> result;
+        for (auto *element : m_workspace.scene()->elements()) {
+            if (element->elementType() == type) {
+                result.append(element);
+            }
+        }
+        std::sort(result.begin(), result.end(),
+                  [](const auto *a, const auto *b) { return a->pos().x() < b->pos().x(); });
+        return result;
+    }
+
+    WorkSpace m_workspace;
+};
+
+/// What a flip-flop's LEDs must show: Q and its inverse.
+Values q(const int value)
+{
+    return {value, 1 - value};
+}
+
+Values bits(const int number, const int size)
+{
+    Values result;
+    for (int i = size - 1; i >= 0; --i) {
+        result.append((number >> i) & 1);
+    }
+    return result;
+}
+
+/// Checks the preset and the clear, which act without the clock and when they are 0.
+void checkPresetAndClear(Example &example, const QList<GraphicElement *> &leds)
+{
+    example.set("-Clear", false);
+    QCOMPARE(Example::values(leds), q(0));
+    example.set("-Clear", true);
+    QCOMPARE(Example::values(leds), q(0));
+    example.set("-Preset", false);
+    QCOMPARE(Example::values(leds), q(1));
+    example.set("-Preset", true);
+    QCOMPARE(Example::values(leds), q(1));
+}
+
+} // namespace
+
+void TestExamples::testEveryExampleHasATest()
+{
+    QStringList tests;
+    for (int i = 0; i < metaObject()->methodCount(); ++i) {
+        tests.append(QString::fromLatin1(metaObject()->method(i).name()).toLower());
+    }
+    const auto files = QDir(TestUtils::examplesDir()).entryInfoList({"*.panda"});
+    QVERIFY(!files.isEmpty());
+    for (const auto &file : files) {
+        const QString name = "test" + file.baseName().remove('-').remove('_').toLower();
+        QVERIFY2(tests.contains(name), qPrintable(file.fileName() + " has no test"));
+    }
+}
+
+void TestExamples::testInput()
+{
+    Example example("input");
+    const auto buttons = example.all(ElementType::InputButton);
+    for (int i = 0; i < 4; ++i) {
+        const bool a = i & 2;
+        const bool b = i & 1;
+        example.set(buttons, i);
+        QCOMPARE(Example::value(example.labeled("not_x0")), int(!a));
+        QCOMPARE(Example::value(example.labeled("and")), int(a && b));
+        QCOMPARE(Example::value(example.labeled("or")), int(a || b));
+        QCOMPARE(Example::value(example.labeled("xor")), int(a != b));
+    }
+}
+
+void TestExamples::testDecoder()
+{
+    Example example("decoder");
+    for (int i = 0; i < 8; ++i) {
+        example.set(example.all(ElementType::InputSwitch), i);
+        QCOMPARE(Example::values(example.all(ElementType::Led)), bits(128 >> i, 8));
+    }
+}
+
+void TestExamples::testMuxDemux()
+{
+    Example example("mux_demux");
+    // The data switches are in a column, with the six address switches below them, in a row
+    auto data = example.all(ElementType::InputSwitch);
+    auto addresses = data.mid(8);
+    data = data.first(8);
+    std::sort(addresses.begin(), addresses.end(),
+              [](const auto *a, const auto *b) { return a->pos().x() < b->pos().x(); });
+    std::reverse(addresses.begin(), addresses.begin() + 3); // The lowest bit is the first one
+    std::reverse(addresses.begin() + 3, addresses.end());
+
+    for (int from = 0; from < 8; ++from) {
+        for (const int to : {from, 7 - from}) {
+            example.set(addresses.first(3), from);
+            example.set(addresses.last(3), to);
+            example.set(data, 128 >> from); // Only the chosen switch is on
+            QCOMPARE(Example::values(example.all(ElementType::Led)), bits(128 >> to, 8));
+            example.set(data, 255 - (128 >> from)); // All but the chosen one
+            QCOMPARE(Example::values(example.all(ElementType::Led)), bits(0, 8));
+        }
+    }
+}
+
+void TestExamples::testNested()
+{
+    Example example("nested");
+    for (int i = 0; i < 4; ++i) {
+        example.set("A", i & 2);
+        example.set("B", i & 1);
+        QCOMPARE(Example::value(example.labeled("NAND")), int(i != 3));
+    }
+}
+
+void TestExamples::testWirelessNodes()
+{
+    Example example("wireless-nodes");
+    for (int i = 0; i < 8; ++i) {
+        example.set(example.all(ElementType::InputSwitch), i);
+        QCOMPARE(Example::values(example.all(ElementType::Led)), bits(i, 3) + Values{int((i & 6) == 6)});
+    }
+}
+
+void TestExamples::testDisplay3Bits()
+{
+    Example example("display-3bits");
+    for (int i = 0; i < 8; ++i) {
+        example.set(example.all(ElementType::InputSwitch), i);
+        QCOMPARE(example.digit(), i);
+    }
+}
+
+void TestExamples::testDisplay4Bits()
+{
+    Example example("display-4bits");
+    for (int i = 0; i < 16; ++i) {
+        example.set(example.all(ElementType::InputSwitch), i);
+        QCOMPARE(example.digit(), i);
+    }
+}
+
+void TestExamples::testDLatch()
+{
+    Example example("dlatch");
+    const auto leds = example.all(ElementType::Led);
+    for (const int d : {1, 0, 1}) {
+        example.set("D", d);
+        example.set("CLK", true);
+        QCOMPARE(Example::values(leds), q(d));
+        example.set("D", !d); // Open while the clock is 1
+        QCOMPARE(Example::values(leds), q(1 - d));
+        example.set("CLK", false);
+        example.set("D", d); // Closed while it is 0
+        QCOMPARE(Example::values(leds), q(1 - d));
+    }
+}
+
+void TestExamples::testDFlipFlop()
+{
+    Example example("dflipflop");
+    const auto leds = example.all(ElementType::Led);
+    for (const int d : {1, 1, 0, 0, 1}) {
+        example.set("D", d);
+        example.set("CLK", true); // Takes D at this moment only
+        QCOMPARE(Example::values(leds), q(d));
+        example.set("D", !d);
+        QCOMPARE(Example::values(leds), q(d));
+        example.set("CLK", false);
+        QCOMPARE(Example::values(leds), q(d));
+    }
+    checkPresetAndClear(example, leds);
+}
+
+void TestExamples::testDFlipFlopMasterSlave()
+{
+    Example example("dflipflop-masterslave");
+    const auto leds = example.all(ElementType::Led);
+    int last = 0;
+    example.set("D", last);
+    example.pulse();
+    for (const int d : {1, 1, 0, 0, 1}) {
+        example.set("D", d);
+        example.set("CLK", true);
+        QCOMPARE(Example::values(leds), q(last));
+        example.set("CLK", false); // Two latches: the output changes when the clock falls
+        QCOMPARE(Example::values(leds), q(d));
+        last = d;
+    }
+}
+
+void TestExamples::testDFlipFlop2()
+{
+    // The app's own flip-flop and one made of gates, side by side
+    Example example("dflipflop2");
+    auto *d = example.all(ElementType::InputSwitch).first();
+    auto *clock = example.all(ElementType::Clock).first();
+    for (const int value : {0, 1, 1, 0, 1, 0}) {
+        example.set(d, value);
+        example.set(clock, true);
+        QCOMPARE(Example::values(example.all(ElementType::Led)), Values({value, value}));
+        example.set(d, !value);
+        example.set(clock, false);
+        QCOMPARE(Example::values(example.all(ElementType::Led)), Values({value, value}));
+    }
+}
+
+void TestExamples::testJKFlipFlop()
+{
+    Example example("jkflipflop");
+    const auto leds = example.all(ElementType::Led);
+    const auto clocked = [&example, &leds](const bool j, const bool k) {
+        example.set("J", j);
+        example.set("K", k);
+        example.pulse();
+        return Example::values(leds);
+    };
+    QCOMPARE(clocked(true, false), q(1));  // Set
+    QCOMPARE(clocked(false, false), q(1)); // Hold
+    QCOMPARE(clocked(false, true), q(0));  // Reset
+    QCOMPARE(clocked(false, false), q(0)); // Hold
+    QCOMPARE(clocked(true, true), q(1));   // Toggle
+    QCOMPARE(clocked(true, true), q(0));
+    checkPresetAndClear(example, leds);
+}
+
+void TestExamples::testTFlipFlop()
+{
+    Example example("tflipflop");
+    const auto leds = example.all(ElementType::Led);
+    checkPresetAndClear(example, leds);
+    int expected = 1;
+    for (const int t : {0, 1, 1, 1, 0, 1}) {
+        example.set("T", t);
+        example.pulse();
+        expected ^= t;
+        QCOMPARE(Example::values(leds), q(expected));
+    }
+}
+
+void TestExamples::testCounter()
+{
+    Example example("counter");
+    const auto count = [&example] {
+        int result = 0;
+        for (const int bit : Example::values(example.across(ElementType::Led))) {
+            result = result * 2 + bit;
+        }
+        return result;
+    };
+    const int start = count();
+    for (int i = 1; i <= 16; ++i) {
+        example.pulse();
+        QCOMPARE(count(), (start + i) % 8);
+    }
+}
+
+void TestExamples::testDisplay3BitsCounter()
+{
+    Example example("display-3bits-counter");
+    const int start = example.digit();
+    for (int i = 1; i <= 16; ++i) {
+        example.pulse();
+        QCOMPARE(example.digit(), (start + i) % 8);
+    }
+    example.set("Pause", true);
+    example.pulse();
+    QCOMPARE(example.digit(), start);
+    example.set("Pause", false);
+    example.pulse();
+    QCOMPARE(example.digit(), (start + 1) % 8);
+}
+
+void TestExamples::testDisplay4BitsCounter()
+{
+    Example example("display-4bits-counter");
+    const int start = example.digit();
+    QVERIFY2(start >= 0 && start <= 9, qPrintable(QString("Starts at %1").arg(start)));
+    for (int i = 1; i <= 20; ++i) {
+        example.pulse();
+        QCOMPARE(example.digit(), (start + i) % 10);
+    }
+    example.set("Pause", true);
+    example.pulse();
+    QCOMPARE(example.digit(), start);
+    example.set("Pause", false);
+    example.pulse();
+    QCOMPARE(example.digit(), (start + 1) % 10);
+}
+
+void TestExamples::testIC()
+{
+    Example example("ic");
+    // From left to right: the four clocks' number, their "or, and, xor" as a number, and a counter
+    const auto clocks = example.all(ElementType::Clock);
+    QCOMPARE(clocks.size(), 6);
+    QList<GraphicElement *> column;
+    GraphicElement *counterClock = nullptr;
+    const qreal left = example.across(ElementType::Clock).first()->pos().x();
+    for (auto *clock : clocks) {
+        if (qFuzzyCompare(clock->pos().x(), left)) {
+            column.append(clock);
+        } else {
+            counterClock = clock; // The lower one of the other two
+        }
+    }
+    QCOMPARE(column.size(), 4);
+
+    for (int i = 0; i < 16; ++i) {
+        example.set(column, i);
+        QCOMPARE(example.digit(0), i);
+        QVERIFY(example.digit(1) >= 0);
+    }
+
+    const int start = example.digit(2);
+    QVERIFY(start >= 0);
+    for (int i = 1; i <= 32; ++i) {
+        example.pulse(counterClock);
+        QCOMPARE(example.digit(2), (start + i) % 16);
+    }
+}
+
+void TestExamples::testNotes()
+{
+    Example example("notes");
+    const auto buzzers = example.all(ElementType::Buzzer);
+
+    // A scale from C6 to C7, with the frequencies of its notes
+    const QStringList names{"C6", "D6", "E6", "F6", "G6", "A6", "B6", "C7"};
+    const QList<double> frequencies{1047, 1175, 1319, 1397, 1568, 1760, 1976, 2093};
+    QCOMPARE(buzzers.size(), names.size());
+    for (int i = 0; i < buzzers.size(); ++i) {
+        QCOMPARE(buzzers.at(i)->label(), names.at(i));
+        QCOMPARE(buzzers.at(i)->frequency(), frequencies.at(i));
+    }
+
+    // Each note plays alone, for two turns of the clock
+    const auto playing = [&buzzers] {
+        const auto values = Example::values(buzzers);
+        return values.count(1) == 1 ? static_cast<int>(values.indexOf(1)) : -1;
+    };
+    const int first = playing();
+    for (int i = 0; i < 2 && playing() == first; ++i) {
+        example.pulse(); // To the beginning of a note
+    }
+    const int start = playing();
+    QVERIFY(start != first);
+    QVERIFY(start >= 0);
+    for (int i = 1; i <= 16; ++i) {
+        example.pulse();
+        QCOMPARE(playing(), (start + i / 2) % 8);
+    }
+}
+
+void TestExamples::testRegister()
+{
+    // The upper clock gives the data, the lower one moves it
+    Example example("register");
+    auto *data = example.all(ElementType::Clock).first();
+    Values expected;
+    for (const int value : {1, 0, 1, 1, 0, 0, 1, 0}) {
+        example.set(data, value);
+        example.pulse(1);
+        expected.prepend(value);
+        if (expected.size() >= 4) {
+            expected.resize(4);
+            QCOMPARE(Example::values(example.across(ElementType::Led)), expected);
+        }
+    }
+}
+
+void TestExamples::testSerialize()
+{
+    Example example("serialize");
+    const auto leds = example.all(ElementType::Led); // The output, and "loading"
+    auto *clock = example.labeled("Clock");
+    for (const int number : {5, 11, 8, 6}) {
+        const auto expected = bits(number, 4); // d3 to d0: the order in which they come out
+        for (int i = 0; i < 4; ++i) {
+            example.set(QString("d%1").arg(3 - i), expected.at(i));
+        }
+        example.set("Load -Shift", true);
+        QCOMPARE(Example::value(leds.at(1)), 1);
+        example.pulse(clock);
+        example.set("Load -Shift", false);
+        QCOMPARE(Example::value(leds.at(1)), 0);
+        for (const int bit : expected) {
+            QCOMPARE(Example::value(leds.first()), bit);
+            example.pulse(clock);
+        }
+    }
+}
+
+void TestExamples::testSequential()
+{
+    // A counter whose number travels bit by bit to a register: it is loaded while the slow clock
+    // is 1, and moved by four turns of the fast one while it is 0
+    Example example("sequential");
+    const auto clocks = example.all(ElementType::Clock);
+    auto *fast = clocks.first();
+    auto *slow = clocks.last();
+    example.pulse(example.labeled("RESET"));
+    for (int count = 1; count <= 18; ++count) {
+        example.set(slow, true);
+        example.pulse(fast);
+        if (count > 1) {
+            QList<GraphicElement *> leds;
+            for (const auto *label : {"l3", "l2", "l1", "l0"}) {
+                leds.append(example.labeled(label));
+            }
+            QCOMPARE(Example::values(leds), bits((count - 1) % 16, 4));
+        }
+        example.set(slow, false);
+        for (int i = 0; i < 4; ++i) {
+            example.pulse(fast);
+        }
+    }
+}
