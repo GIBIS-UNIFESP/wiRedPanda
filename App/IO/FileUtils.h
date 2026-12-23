@@ -3,9 +3,11 @@
 
 #pragma once
 
+#include <QByteArray>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QMap>
 #include <QSaveFile>
 #include <QString>
 
@@ -57,6 +59,10 @@ inline void copyToDir(const QString &srcPath, const QString &destDir)
  * refuses a reader of the target until \a file is destroyed, so its scope ends before the target is read.
  */
 bool commitWhenWritten(QSaveFile &file);
+
+/// Puts in \a destDir each file of \a contents, by absolute path, whose name it has no file of: copied, or written from
+/// \a contents when the file is gone from its path.
+void copyOrWriteFiles(const QMap<QString, QByteArray> &contents, const QString &destDir);
 
 /// Returns true if \a a and \a b are the same file on disk or hold identical bytes. Used to
 /// tell a harmless "same file, same name" re-add from a genuine name collision (a different

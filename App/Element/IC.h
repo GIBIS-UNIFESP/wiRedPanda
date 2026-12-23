@@ -67,6 +67,9 @@ signals:
 
 public:
 
+    /// Returns the IC files the circuit last read, nested ones included, by absolute path.
+    [[nodiscard]] const QMap<QString, QByteArray> &filesRead() const { return m_filesRead; }
+
     /// Loads the IC circuit from \a fileName and rebuilds the logic mapping.
     void loadFile(const QString &fileName, const QString &contextDir = {});
 

@@ -87,4 +87,23 @@ bool commitWhenWritten(QSaveFile &file)
     return file.commit();
 }
 
+void copyOrWriteFiles(const QMap<QString, QByteArray> &contents, const QString &destDir)
+{
+    for (const auto &[path, bytes] : contents.asKeyValueRange()) {
+        const QString target = QDir(destDir).absoluteFilePath(QFileInfo(path).fileName());
+        if (QFile::exists(target)) {
+            continue;
+        }
+        if (QFile::exists(path)) {
+            copyToDir(path, destDir);
+            continue;
+        }
+        QSaveFile file(target);
+        if (!file.open(QIODevice::WriteOnly) || (file.write(bytes) != bytes.size()) || !commitWhenWritten(file)) {
+            throw PANDACEPTION_WITH_CONTEXT("FileUtils", QT_TRANSLATE_NOOP("FileUtils", "Could not write %1: %2"),
+                                            target, file.errorString());
+        }
+    }
+}
+
 } // namespace FileUtils

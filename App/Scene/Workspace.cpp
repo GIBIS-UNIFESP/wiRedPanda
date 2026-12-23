@@ -350,6 +350,11 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
     const QString newContextDir = QFileInfo(fileName_).absolutePath();
     QSet<QString> files;
     for (auto *elm : m_scene.elements()) {
+        // An undo brings back an IC whose file was deleted since: what the IC read is then the only copy, and the way to
+        // the files nested in it
+        if (const auto *ic = qobject_cast<IC *>(elm); ic && !ic->isEmbedded()) {
+            FileUtils::copyOrWriteFiles(ic->filesRead(), newContextDir);
+        }
         for (const QString &file : elm->externalFiles()) {
             if (files.contains(file)) {
                 continue;

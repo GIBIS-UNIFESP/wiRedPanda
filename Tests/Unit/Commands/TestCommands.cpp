@@ -2673,6 +2673,27 @@ void TestCommands::testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC()
         scene->undoStack()->redo();
         QCOMPARE(scene->elements().size(), 0);
     }
+
+    // A save elsewhere takes every IC file along, those that are gone written from what the IC read, and opens again
+    scene->undoStack()->undo();
+    QTemporaryDir saved;
+    QVERIFY(saved.isValid());
+    QCOMPARE(workspace.save(saved.filePath("project.panda")), WorkSpace::SaveOutcome::Saved);
+    // So does the sound inside the innermost; one that is gone is kept nowhere, and the opening would report it
+    const QString savedSound = saved.filePath("custom.wav");
+    QCOMPARE(QFile::exists(savedSound), !gone.contains("custom.wav"));
+    if (gone.contains("custom.wav")) {
+        QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, savedSound));
+    }
+    WorkSpace reopened;
+    reopened.load(saved.filePath("project.panda"));
+    QCOMPARE(reopened.scene()->elements().size(), 1);
+    for (const QString &fileName : {QString("leaf.panda"), QString("mid.panda"), QString("top.panda")}) {
+        QVERIFY2(QFile::exists(saved.filePath(fileName)), qPrintable(fileName));
+    }
+
+    // So does one in place, which puts back the files that are gone
+    QCOMPARE(workspace.save(dir.filePath("project.panda")), WorkSpace::SaveOutcome::Saved);
 }
 
 void TestCommands::testLoadListKeepsFirstSeenOrder()

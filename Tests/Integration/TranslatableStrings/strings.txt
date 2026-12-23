@@ -297,6 +297,7 @@ ExportController	SystemVerilog file
 ExportController	The .panda file is empty.
 FileDialogProvider	This isn't available in the web version yet. Please use the desktop version of wiRedPanda.
 FileUtils	Could not copy %1 to %2: %3
+FileUtils	Could not write %1: %2
 FlipCommand	Flip %1 elements in axis %2
 GraphicElement	Default
 GraphicElementSerializer	%1 with %2 input ports, above its maximum of %3 — stream may be corrupt
