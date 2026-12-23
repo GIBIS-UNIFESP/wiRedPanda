@@ -2696,6 +2696,153 @@ void TestCommands::testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC()
     QCOMPARE(workspace.save(dir.filePath("project.panda")), WorkSpace::SaveOutcome::Saved);
 }
 
+void TestCommands::testAStepWithAFileThatIsGoneRestoresWhatItDid_data()
+{
+    QTest::addColumn<QString>("command");
+    QTest::addColumn<bool>("undoing");
+    QTest::addColumn<QString>("file");
+
+    const QStringList files{"custom.png", "custom.wav", "sub.panda"};
+    for (const QString &file : files) {
+        QTest::addRow("redo add, %s", qPrintable(file)) << "add" << false << file;
+        QTest::addRow("undo delete, %s", qPrintable(file)) << "delete" << true << file;
+        QTest::addRow("undo update, %s", qPrintable(file)) << "update from" << true << file;
+        QTest::addRow("redo update, %s", qPrintable(file)) << "update to" << false << file;
+        QTest::addRow("undo sub-circuit, %s", qPrintable(file)) << "sub-circuit from" << true << file;
+        QTest::addRow("redo sub-circuit, %s", qPrintable(file)) << "sub-circuit to" << false << file;
+    }
+    QTest::newRow("undo morph, custom.png") << "morph" << true << "custom.png";
+    QTest::newRow("undo morph, custom.wav") << "morph" << true << "custom.wav";
+    QTest::newRow("undo port size, custom.png") << "port size" << true << "custom.png";
+}
+
+void TestCommands::testAStepWithAFileThatIsGoneRestoresWhatItDid()
+{
+    // The step runs with the file in place, is taken back, and runs again with the file gone: the circuit is the same
+    using namespace TestCommandsHelpers;
+    QFETCH(QString, command);
+    QFETCH(bool, undoing);
+    QFETCH(QString, file);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(file);
+    const bool picture = file.endsWith(".png");
+    const bool sound = file.endsWith(".wav");
+    if (picture) {
+        QImage image(64, 64, QImage::Format_ARGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(path));
+    } else if (sound) {
+        QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, path));
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+    } else {
+        writeSwitchesAndLed(path, 1);
+    }
+
+    const auto newElement = [&]() -> GraphicElement * {
+        if (picture) {
+            return new And();
+        }
+        return sound ? static_cast<GraphicElement *>(new AudioBox()) : new IC();
+    };
+    const auto setFile = [&](GraphicElement *element) {
+        if (picture) {
+            element->setAppearance(false, path);
+        } else if (sound) {
+            static_cast<AudioBox *>(element)->setAudio(path);
+        } else {
+            static_cast<IC *>(element)->loadFile(path, dir.path());
+        }
+    };
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    scene->setContextDir(dir.path());
+    if (command.startsWith("sub-circuit")) {
+        const QString circuit = dir.filePath("circuit.panda");
+        {
+            WorkSpace source;
+            source.scene()->setContextDir(dir.path());
+            auto *element = newElement();
+            source.scene()->addItem(element);
+            setFile(element);
+            QCOMPARE(source.save(circuit), WorkSpace::SaveOutcome::Saved);
+        }
+        const QByteArray withFile = ICTestHelpers::readFile(circuit);
+        const QByteArray without = ICTestHelpers::minimalPandaBytes();
+        auto *ic = new IC();
+        scene->receiveCommand(new AddItemsCommand({ic}, scene));
+        ICTestHelpers::embedIC(ic, undoing ? withFile : without, "sub", dir.path(), scene->icRegistry());
+        workspace.saveChildICBlob(ic->id(), undoing ? without : withFile);
+    } else {
+        auto *element = newElement();
+        // An IC always has a file, before an update and after it
+        const bool isIC = !picture && !sound;
+        if (isIC || (command != "update to")) {
+            setFile(element);
+        }
+        scene->receiveCommand(new AddItemsCommand({element}, scene));
+        if (command == "delete") {
+            scene->receiveCommand(new DeleteItemsCommand({element}, scene));
+        } else if (command == "morph") {
+            scene->receiveCommand(new MorphCommand({element}, picture ? ElementType::Or : ElementType::Buzzer, scene));
+        } else if (command == "port size") {
+            scene->receiveCommand(new ChangePortSizeCommand({element}, 3, scene, true));
+        } else if (command.startsWith("update")) {
+            const QByteArray before = snapshotOf(element);
+            if (isIC) {
+                element->setLabel("changed");
+            } else if (command == "update to") {
+                setFile(element);
+            } else if (picture) {
+                element->setAppearance(true, {});
+            } else {
+                static_cast<AudioBox *>(element)->setAudio(QString::fromLatin1(AudioBox::kDefaultAudioPath));
+            }
+            scene->receiveCommand(new UpdateCommand({element}, before, scene));
+        }
+    }
+    if (!undoing) {
+        scene->undo();
+    }
+
+    // Each element, and each inside an IC, with its ports and the files it names
+    const auto circuit = [scene] {
+        QStringList elements;
+        const auto add = [&elements](const GraphicElement *element) {
+            elements.append(QStringLiteral("%1 %2 %3 %4 %5")
+                                .arg(ElementFactory::typeToText(element->elementType()), element->label())
+                                .arg(element->inputSize()).arg(element->outputSize()).arg(element->externalFiles().join(',')));
+        };
+        auto live = scene->elements();
+        std::ranges::sort(live, {}, &GraphicElement::id);
+        for (const auto *element : std::as_const(live)) {
+            add(element);
+            if (element->elementType() == ElementType::IC) {
+                for (const auto *inner : static_cast<const IC *>(element)->internalElements()) {
+                    add(inner);
+                }
+            }
+        }
+        return elements;
+    };
+    const auto step = [&] { undoing ? scene->undo() : scene->redo(); };
+    step();
+    const QStringList expected = circuit();
+    const int index = scene->undoStack()->index();
+    // An embedded circuit's sound box becomes an output of the IC, which keeps no element
+    if (!sound || !command.startsWith("sub-circuit")) {
+        QVERIFY2(expected.join('\n').contains(path), qPrintable(expected.join('\n')));
+    }
+    undoing ? scene->redo() : scene->undo();
+    QVERIFY(circuit() != expected);
+    QVERIFY(QFile::remove(path));
+
+    step();
+    QCOMPARE(circuit(), expected);
+    QCOMPARE(scene->undoStack()->index(), index);
+}
+
 void TestCommands::testLoadListKeepsFirstSeenOrder()
 {
     // A chain of four gates: the list holds each item given once, the elements in the order given, then their wires,

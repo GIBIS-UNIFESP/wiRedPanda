@@ -105,6 +105,9 @@ private slots:
     void testUndoOfADeleteWithAnICFileThatIsGoneRestoresWhatItHeldThen();
     void testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC_data();
     void testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC();
+    // Every step of the stack that reads a snapshot, with each kind of file one can name gone
+    void testAStepWithAFileThatIsGoneRestoresWhatItDid_data();
+    void testAStepWithAFileThatIsGoneRestoresWhatItDid();
 
     // SetPropertyCommand: one property of elements, its values before and after, merged within an edit session
     void testSetPropertyCommandUndoesEachElementsValue();
