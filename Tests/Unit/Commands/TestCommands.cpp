@@ -4,7 +4,9 @@
 #include "Tests/Unit/Commands/TestCommands.h"
 
 #include <algorithm>
+#include <exception>
 #include <limits>
+#include <stdexcept>
 #include <utility>
 
 #include <QDir>
@@ -41,6 +43,7 @@
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/Goldens.h"
+#include "Tests/Common/ICTestHelpers.h"
 #include "Tests/Common/TestUtils.h"
 
 namespace {
@@ -1463,6 +1466,465 @@ void TestCommands::testMorphUndoWithAPictureThatIsGoneShowsTheDefault()
     QCOMPARE(restored->externalFiles(), QStringList{png});
     const InputSwitch fresh;
     QCOMPARE(SnapshotAccess::pixmapIdentity(restored), SnapshotAccess::pixmapIdentity(&fresh));
+}
+
+namespace TestCommandsHelpers {
+
+/// The state of \a elements, one after the other, as a command records it.
+QByteArray snapshotOf(const QList<GraphicElement *> &elements)
+{
+    QByteArray data;
+    QDataStream stream(&data, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    for (const auto *element : elements) {
+        element->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    }
+    return data;
+}
+
+QByteArray snapshotOf(GraphicElement *element)
+{
+    return snapshotOf(QList<GraphicElement *>{element});
+}
+
+/// \a data without its last bytes: everything reads but the last value of the last item in it.
+QByteArray cutShort(const QByteArray &data)
+{
+    return data.chopped(3);
+}
+
+/// Labels every one of \a elements \a label and pushes the edit, whose undo reads \a before.
+void pushLabel(Scene *scene, const QList<GraphicElement *> &elements, const QString &label, const QByteArray &before)
+{
+    for (auto *element : elements) {
+        element->setLabel(label);
+    }
+    scene->receiveCommand(new UpdateCommand(elements, before, scene));
+}
+
+/// What \a step throws, or an empty string.
+template<typename Step>
+QString thrownBy(const Step &step)
+{
+    try {
+        step();
+    } catch (const std::exception &e) {
+        return QString("threw: %1").arg(e.what());
+    }
+    return {};
+}
+
+/// Whether undoing the last command throws, and the stack holds that command no more.
+bool undoGivesUp(Scene *scene)
+{
+    const int commands = scene->undoStack()->count();
+    return !thrownBy([scene] { scene->undo(); }).isEmpty() && (scene->undoStack()->count() == commands - 1);
+}
+
+/// A circuit file of \a switches switches and an LED, written to \a path.
+void writeSwitchesAndLed(const QString &path, const int switches)
+{
+    WorkSpace circuit;
+    circuit.scene()->addItem(new Led());
+    for (int added = 0; added < switches; ++added) {
+        circuit.scene()->addItem(new InputSwitch());
+    }
+    circuit.save(path);
+}
+
+/// Leaves a file at \a path that is no circuit.
+void writeGarbage(const QString &path)
+{
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QVERIFY(file.write("garbage") > 0);
+}
+
+/// A scene that holds one IC, read from a circuit file of one switch and an LED.
+struct SceneWithFileIC {
+    SceneWithFileIC()
+    {
+        writeSwitchesAndLed(path, 1);
+        scene->addItem(ic);
+        ic->loadFile(path, dir.path());
+    }
+
+    /// The label of the IC's first inner element: a test sets it to tell the circuit it has now from one rebuilt.
+    QString mark() const { return ic->internalElements().constFirst()->label(); }
+
+    QTemporaryDir dir;
+    const QString path = dir.filePath("circuit.panda");
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    IC *ic = new IC();
+};
+
+/// A command whose redo() gives up at once.
+class CommandThatGivesUp : public QUndoCommand
+{
+public:
+    explicit CommandThatGivesUp(Scene &scene)
+        : m_scene(scene)
+    {
+    }
+
+    void redo() override
+    {
+        m_scene.keepCommandFailure(std::make_exception_ptr(std::logic_error("no use")));
+        setObsolete(true);
+    }
+
+private:
+    Scene &m_scene;
+};
+
+} // namespace TestCommandsHelpers
+
+void TestCommands::testAnUndoWhoseSnapshotDoesNotReadChangesNothing_data()
+{
+    // The cut falls in the last value an element writes: a gate's own record, or the clock's map after its record
+    QTest::addColumn<ElementType>("type");
+    QTest::newRow("in the record every type has") << ElementType::And;
+    QTest::newRow("in the fields of a type's own") << ElementType::Clock;
+}
+
+void TestCommands::testAnUndoWhoseSnapshotDoesNotReadChangesNothing()
+{
+    // Only the second element's state is cut, and the first keeps its edit too
+    using namespace TestCommandsHelpers;
+    QFETCH(ElementType, type);
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const QList<GraphicElement *> elements{ElementFactory::buildElement(type), ElementFactory::buildElement(type)};
+    for (auto *element : elements) {
+        scene->addItem(element);
+        element->setFrequency(3.0);
+    }
+
+    const QByteArray before = cutShort(snapshotOf(elements));
+    for (auto *element : elements) {
+        element->setFrequency(7.0);
+    }
+    pushLabel(scene, elements, "edited", before);
+
+    QVERIFY(undoGivesUp(scene));
+    for (const auto *element : elements) {
+        QCOMPARE(element->label(), QString("edited"));
+        if (type == ElementType::Clock) {
+            QCOMPARE(element->frequency(), 7.0);
+        }
+    }
+}
+
+void TestCommands::testTheUndoActionReportsWhatItGivesUp()
+{
+    // Qt triggers the action, so nothing may be thrown out of its slot: one box says why the edit stays
+    using namespace TestCommandsHelpers;
+    const TestUtils::ScopedInteractiveReports reports;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *gate = new And();
+    scene->addItem(gate);
+    pushLabel(scene, {gate}, "edited", cutShort(snapshotOf(gate)));
+
+    QCOMPARE(thrownBy([scene] { scene->undoAction()->trigger(); }), QString());
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
+    QCOMPARE(gate->label(), QString("edited"));
+    QCOMPARE(scene->undoStack()->count(), 0);
+}
+
+void TestCommands::testAnItemThatDoesNotReadIsNotAddedNorItsNeighbourLoaded()
+{
+    // The record of a deletion: the state of an element wired to the deleted one, then the deleted one, cut short
+    using namespace TestCommandsHelpers;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *neighbour = new Not();
+    scene->addItem(neighbour);
+    QByteArray record = snapshotOf(neighbour);
+    {
+        Or deleted;
+        QDataStream stream(&record, QIODevice::Append);
+        Serialization::serialize({&deleted}, stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    }
+    record = cutShort(record);
+    neighbour->setLabel("edited");
+
+    QList<int> neighbours{neighbour->id()};
+    const QList<int> deletedIds{neighbour->id() + 1};
+    QVERIFY_THROWS_EXCEPTION(Pandaception, CommandUtils::loadItems(scene, record, deletedIds, neighbours));
+    QCOMPARE(scene->elements().size(), 1);
+    QCOMPARE(neighbour->label(), QString("edited"));
+}
+
+void TestCommands::testAnUpdateBlobUndoThatGivesUpKeepsTheNewBlob()
+{
+    // The old blob goes back before the elements are read, so giving up has to put the new one back
+    using namespace TestCommandsHelpers;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *registry = scene->icRegistry();
+    auto *ic = new IC();
+    scene->addItem(ic);
+    const QByteArray newBlob = ICTestHelpers::minimalPandaBytes();
+    ICTestHelpers::embedIC(ic, newBlob, "part", scene->contextDir(), registry);
+
+    const auto wires = UpdateBlobCommand::captureConnections({ic});
+    auto *command = new UpdateBlobCommand({ic}, cutShort(snapshotOf(ic)), wires, scene);
+    command->setOldBlob("what the blob was");
+    scene->receiveCommand(command);
+
+    QVERIFY(undoGivesUp(scene));
+    QCOMPARE(registry->blob("part"), newBlob);
+}
+
+void TestCommands::testAPortSizeUndoThatGivesUpKeepsTheSizeAndTheWiresGone()
+{
+    // Going from three inputs to two takes the third one's wire, which the command saves last
+    using namespace TestCommandsHelpers;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *gate = new And();
+    gate->setInputSize(3);
+    auto *input = new InputSwitch();
+    auto *wire = new Connection();
+    scene->addItem(gate);
+    scene->addItem(input);
+    scene->addItem(wire);
+    wire->setStartPort(input->outputPort());
+    wire->setEndPort(gate->inputPort(2));
+
+    auto *command = new ChangePortSizeCommand({gate}, 2, scene, true);
+    scene->receiveCommand(command);
+    QCOMPARE(TestUtils::countConnections(scene), 0);
+    command->m_oldData = cutShort(command->m_oldData);
+
+    QVERIFY(undoGivesUp(scene));
+    QCOMPARE(gate->inputSize(), 2);
+    QCOMPARE(TestUtils::countConnections(scene), 0);
+}
+
+void TestCommands::testAMorphUndoThatGivesUpKeepsTheNewElement()
+{
+    using namespace TestCommandsHelpers;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *gate = new And();
+    scene->addItem(gate);
+    auto *command = new MorphCommand({gate}, ElementType::Nor, scene);
+    scene->receiveCommand(command);
+    command->m_originals = cutShort(command->m_originals);
+
+    QVERIFY(undoGivesUp(scene));
+    const auto elements = scene->elements();
+    QCOMPARE(elements.size(), 1);
+    QCOMPARE(elements.constFirst()->elementType(), ElementType::Nor);
+}
+
+void TestCommands::testAnUpdateOfANodeWhoseOldStateDoesNotReadIsPushed()
+{
+    // The constructor reads the old state to see whether a wireless channel moved. When it cannot, it takes it that one
+    // did, and neither throws nor leaves what it read on the nodes
+    using namespace TestCommandsHelpers;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const QList<GraphicElement *> nodes{new Node(), new Node()};
+    for (auto *node : nodes) {
+        scene->addItem(node);
+    }
+    const QByteArray before = cutShort(snapshotOf(nodes));
+
+    QCOMPARE(thrownBy([&] { pushLabel(scene, nodes, "channel", before); }), QString());
+    QCOMPARE(scene->undoStack()->count(), 1);
+    for (const auto *node : nodes) {
+        QCOMPARE(node->label(), QString("channel"));
+    }
+}
+
+void TestCommands::testACircuitIsNotCleanAfterAnUndoThatGaveUp()
+{
+    // The stack ends where it was when saved, but the circuit still has the edit made since
+    using namespace TestCommandsHelpers;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *gate = new And();
+    scene->addItem(gate);
+    scene->undoStack()->setClean();
+    pushLabel(scene, {gate}, "edited", cutShort(snapshotOf(gate)));
+
+    QVERIFY(undoGivesUp(scene));
+    QCOMPARE(scene->undoStack()->index(), 0);
+    QVERIFY(!scene->undoStack()->isClean());
+}
+
+void TestCommands::testAPushThatGivesUpIsThrownOrReported()
+{
+    // pushCommand() throws it to its caller; receiveCommand(), the interface's way in, shows it. Either way the push
+    // has dropped the command that could be redone, which the Redo action has to follow
+    using namespace TestCommandsHelpers;
+    const TestUtils::ScopedInteractiveReports reports;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const auto leaveOneToRedo = [scene] {
+        scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{new And()}, scene));
+        scene->undo();
+        return scene->redoAction()->isEnabled();
+    };
+
+    QVERIFY(leaveOneToRedo());
+    QVERIFY_THROWS_EXCEPTION(std::logic_error, scene->pushCommand(new CommandThatGivesUp(*scene)));
+    QVERIFY(TestUtils::visibleMessageBoxes().isEmpty());
+    QVERIFY(!scene->redoAction()->isEnabled());
+
+    QVERIFY(leaveOneToRedo());
+    QCOMPARE(thrownBy([scene] { scene->receiveCommand(new CommandThatGivesUp(*scene)); }), QString());
+    QCOMPARE(TestUtils::visibleMessageBoxes().size(), 1);
+    QVERIFY(!scene->redoAction()->isEnabled());
+    QCOMPARE(scene->undoStack()->count(), 0);
+}
+
+void TestCommands::testAnEditIsPushedWhateverItsICsFileHolds()
+{
+    // The caller labelled the IC before the push. Were the push to read the snapshots, which this IC's file now keeps
+    // from reading, it would give up and leave the label with nothing to undo it
+    using namespace TestCommandsHelpers;
+    const TestUtils::ScopedInteractiveReports reports;
+    SceneWithFileIC circuit;
+    writeGarbage(circuit.path);
+    circuit.scene->icRegistry()->invalidate(circuit.path);
+
+    pushLabel(circuit.scene, {circuit.ic}, "edited", snapshotOf(circuit.ic));
+    QCOMPARE(circuit.scene->undoStack()->count(), 1);
+    QCOMPARE(circuit.ic->label(), QString("edited"));
+    QVERIFY(TestUtils::visibleMessageBoxes().isEmpty());
+}
+
+void TestCommands::testALabelsUndoKeepsAFileICsCircuitWhileItsFileIsTheSame()
+{
+    using namespace TestCommandsHelpers;
+    SceneWithFileIC circuit;
+    auto *scene = circuit.scene;
+    auto *ic = circuit.ic;
+    ic->internalElements().constFirst()->setLabel("marked");
+    const QString label = ic->label();
+    pushLabel(scene, {ic}, "edited", snapshotOf(ic));
+
+    scene->undo();
+    QCOMPARE(ic->label(), label);
+    QCOMPARE(circuit.mark(), QString("marked"));
+
+    // With no file to compare, the snapshot's copy of it decides
+    QVERIFY(QFile::remove(circuit.path));
+    scene->redo();
+    QCOMPARE(ic->label(), QString("edited"));
+    QCOMPARE(circuit.mark(), QString("marked"));
+
+    // Another circuit in the file, which the scene hears of from its watcher: the IC is built from it
+    writeSwitchesAndLed(circuit.path, 3);
+    scene->icRegistry()->invalidate(circuit.path);
+    scene->undo();
+    QCOMPARE(ic->label(), label);
+    QCOMPARE(ic->inputSize(), 3);
+}
+
+void TestCommands::testALabelsUndoRebuildsAFileICWhoseNestedFileChanged()
+{
+    // The IC's file only names the file that changed
+    using namespace TestCommandsHelpers;
+    SceneWithFileIC inner;
+    const QString outerPath = inner.dir.filePath("outer.panda");
+    inner.workspace.save(outerPath);
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *outer = new IC();
+    scene->addItem(outer);
+    outer->loadFile(outerPath, inner.dir.path());
+    const auto nestedInputs = [outer] { return outer->internalElements().constFirst()->inputSize(); };
+    QCOMPARE(nestedInputs(), 1);
+    pushLabel(scene, {outer}, "edited", snapshotOf(outer));
+
+    writeSwitchesAndLed(inner.path, 3);
+    scene->undo();
+    QCOMPARE(nestedInputs(), 3);
+}
+
+void TestCommands::testALabelsUndoKeepsTheNamesOfAnICsPins_data()
+{
+    QTest::addColumn<bool>("embedded");
+    QTest::newRow("in a file") << false;
+    QTest::newRow("embedded") << true;
+}
+
+void TestCommands::testALabelsUndoKeepsTheNamesOfAnICsPins()
+{
+    // Exported code takes a pin's name in the source language, which the record leaves out
+    using namespace TestCommandsHelpers;
+    QFETCH(bool, embedded);
+    SceneWithFileIC circuit;
+    auto *scene = circuit.scene;
+    auto *ic = circuit.ic;
+    if (embedded) {
+        QFile file(circuit.path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        ICTestHelpers::embedIC(ic, file.readAll(), "part", scene->contextDir(), scene->icRegistry());
+    }
+    auto *input = ic->inputPort(0);
+    auto *output = ic->outputPort(0);
+    const QString nameInFile = input->name();
+    input->setName("Eingang", "In");
+    output->setName("Ausgang", "Out");
+
+    pushLabel(scene, {ic}, "edited", snapshotOf(ic));
+    scene->undo();
+    QCOMPARE(ic->inputPort(0)->name(), QString("Eingang"));
+    QCOMPARE(ic->inputPort(0)->sourceName(), QString("In"));
+    QCOMPARE(ic->outputPort(0)->name(), QString("Ausgang"));
+    QCOMPARE(ic->outputPort(0)->sourceName(), QString("Out"));
+
+    // Pins the record does not describe belong to another circuit, so this one is built again, with the file's names
+    const QByteArray before = snapshotOf(ic);
+    ic->inputPort(0)->setName("Other", "Other");
+    pushLabel(scene, {ic}, "edited again", before);
+    scene->undo();
+    QCOMPARE(ic->inputPort(0)->name(), nameInFile);
+}
+
+void TestCommands::testAnUndoReadsAnICsFileFromTheScenesCache()
+{
+    // The file turns to garbage and the watcher has not told the scene, whose cache still has the circuit. The undo
+    // tries the snapshot on a copy of the IC first, which has to find the circuit there too
+    using namespace TestCommandsHelpers;
+    SceneWithFileIC circuit;
+    const QString label = circuit.ic->label();
+    pushLabel(circuit.scene, {circuit.ic}, "edited", snapshotOf(circuit.ic));
+    writeGarbage(circuit.path);
+
+    QCOMPARE(thrownBy([&] { circuit.scene->undo(); }), QString());
+    QCOMPARE(circuit.ic->label(), label);
+}
+
+void TestCommands::testARecordThatNoLongerMatchesIsReportedOnceAStepGaveUp()
+{
+    // The command given up left its effect in place, so a later record can miss what it names; that is no longer a
+    // defect to assert on. Here the redo of a deletion does not find its gate
+    using namespace TestCommandsHelpers;
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *gate = new And();
+    scene->addItem(gate);
+    scene->receiveCommand(new DeleteItemsCommand(QList<QGraphicsItem *>{gate}, scene));
+    scene->undo();
+    QVERIFY(!scene->historyDiverged());
+
+    scene->keepCommandFailure(std::make_exception_ptr(std::logic_error("no use")));
+    QVERIFY(scene->historyDiverged());
+
+    scene->forgetItemId(scene->elements().constFirst()->id());
+    QVERIFY_THROWS_EXCEPTION(Pandaception, scene->redo());
+    QCOMPARE(scene->elements().size(), 1);
+    QCOMPARE(scene->undoStack()->count(), 0);
+    QVERIFY(!scene->redoAction()->isEnabled());
 }
 
 void TestCommands::testSetPropertyCommandUndoesEachElementsValue()

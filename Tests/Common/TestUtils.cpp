@@ -229,6 +229,17 @@ char *toString(const Bits &bits)
     return QTest::toString(bits.text());
 }
 
+QList<QMessageBox *> visibleMessageBoxes()
+{
+    QList<QMessageBox *> boxes;
+    for (auto *widget : QApplication::topLevelWidgets()) {
+        if (auto *box = qobject_cast<QMessageBox *>(widget); box && box->isVisible()) {
+            boxes.append(box);
+        }
+    }
+    return boxes;
+}
+
 int countConnections(Scene *scene)
 {
     int count = 0;

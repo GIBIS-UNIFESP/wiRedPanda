@@ -9,6 +9,7 @@
 
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include <QByteArray>
@@ -30,15 +31,36 @@ namespace CommandUtils {
     std::optional<QList<QGraphicsItem *>> findItems(Scene *scene, const QList<int> &ids);
 
     /**
-     * \brief Gives up \a command, whose record no longer matches the scene: a broken invariant.
-     * \details An assertion; a release build logs \a what, the command changes nothing, and the undo stack drops it
-     * (QUndoCommand::setObsolete()), so the history stays in step with the scene.
+     * \brief Gives up \a command, whose record no longer matches the scene.
+     * \details The command changes nothing and marks itself obsolete, which the undo stack deletes, so the history stays
+     * in step with the scene. A broken invariant, so an assertion; a release build logs \a what. But once \a scene has
+     * dropped a command (Scene::historyDiverged()), what that command did stays on it, and the records of the commands
+     * around it can stop matching: then it is reported where the user acted, as a drop is.
      */
-    void abandon(QUndoCommand *command, const char *what);
+    void abandon(QUndoCommand *command, Scene *scene, const char *what);
+
+    /**
+     * \brief Drops \a command, whose snapshot did not read; called in the catch of what the read threw.
+     * \details The read changed nothing (restoreElements(), copiesOf()). The command marks itself obsolete, which the
+     * undo stack deletes, and \a scene keeps the exception to throw once the stack has returned
+     * (Scene::keepCommandFailure()).
+     */
+    void drop(QUndoCommand *command, Scene *scene);
+
+    // Restoring elements from a snapshot
+    /// New elements of the types of \a elements, outside any scene, for a snapshot to be read into before they are: one
+    /// that does not read throws there. An IC's copy builds no circuit for bytes the IC already built from.
+    std::vector<std::unique_ptr<GraphicElement>> copiesOf(const QList<GraphicElement *> &elements);
+    QList<GraphicElement *> pointers(const std::vector<std::unique_ptr<GraphicElement>> &copies);
+    /// Loads \a targets, one after the other, from \a itemData, whose elements they are: a throw leaves some loaded.
+    void readElements(Scene *scene, const QByteArray &itemData, const QList<GraphicElement *> &targets);
+    /// Loads \a elements from \a itemData, the snapshot of them. One that does not read throws and changes none.
+    void restoreElements(Scene *scene, const QByteArray &itemData, const QList<GraphicElement *> &elements);
 
     // Serialization helpers
     /// Restores the items \a itemData holds under \a ids and reloads the elements wired to them; none, and no item
-    /// added, when one of those elements is not on the scene or the data holds other than \a ids' items.
+    /// added, when one of those elements is not on the scene or the data holds other than \a ids' items. Data that does not
+    /// read throws, and the scene is as it was.
     std::optional<QList<QGraphicsItem *>> loadItems(Scene *scene, QByteArray &itemData, const QList<int> &ids, QList<int> &otherIds);
     const QList<QGraphicsItem *> loadList(const QList<QGraphicsItem *> &items, QList<int> &ids, QList<int> &otherIds);
     /// Saves \a others, the elements wired to \a items, and then \a items, into \a itemData.
@@ -232,12 +254,12 @@ public:
 private:
     // --- Helpers ---
     /// Loads \a elements, this command's targets, from \a itemData.
-    void loadData(const QList<GraphicElement *> &elements, QByteArray &itemData);
+    void loadData(const QList<GraphicElement *> &elements, const QByteArray &itemData);
+    static void selectElements(const QList<GraphicElement *> &elements);
 
     /// One wireless-capable element's channel-relevant state (mode + label), used to detect
     /// whether the old→new edit changes wireless routing (a genuine topology change).
     struct WirelessState {
-        GraphicElement *element = nullptr;
         WirelessMode mode = WirelessMode::None;
         QString label;
     };
@@ -259,8 +281,11 @@ private:
     /// True when old→new changes wireless routing. Precomputed once in the constructor (the
     /// (m_oldData, m_newData) pair is immutable, so undo()/redo() flip between the same two
     /// states forever) — computing it around loadData() instead would miss the FIRST redo(),
-    /// whose load is a no-op because the caller mutated the elements before pushing.
+    /// which loads nothing because the caller mutated the elements before pushing.
     bool m_wirelessTopologyChange = false;
+    /// The first redo() runs inside push(), after the caller changed the elements: it reads nothing, so a push cannot
+    /// drop, which would leave the change applied with no step to undo it.
+    bool m_firstRedo = true;
 };
 
 /// A property of an element that a SetPropertyCommand sets, through the element's own setter.
@@ -403,6 +428,8 @@ public:
     void undo() override;
 
 private:
+    friend class TestCommands;
+
     // --- Helpers ---
 
     /// Describes a connection that was deleted because its port was removed during a morph.
@@ -476,6 +503,12 @@ public:
     void undo() override;
 
 private:
+    friend class TestCommands;
+
+    /// Reads what redo() saved: \a saved, the elements in the order it saved them, and then the wires it removed, each
+    /// with its id, attached to \a saved's ports.
+    std::vector<std::pair<int, std::unique_ptr<Connection>>> readSaved(const QList<GraphicElement *> &saved) const;
+
     // --- Members ---
     QByteArray m_oldData;
     QList<int> m_order;
@@ -655,7 +688,9 @@ public:
 
 private:
     /// Loads \a elements, this command's targets, from \a itemData.
-    void loadData(const QList<GraphicElement *> &elements, QByteArray &itemData);
+    void loadData(const QList<GraphicElement *> &elements, const QByteArray &itemData);
+    /// Puts \a blob in the registry under the command's blob name, or removes the name when \a blob is empty.
+    void setBlob(const QByteArray &blob);
     void reconnectConnections();
 
     QByteArray m_oldData;
@@ -664,4 +699,7 @@ private:
     QByteArray m_newBlob;
     QString m_blobName;
     QList<ConnectionInfo> m_connections;
+    /// The first redo() runs inside push(), after the caller loaded the elements with the new circuit: it reads nothing,
+    /// so a push cannot drop.
+    bool m_firstRedo = true;
 };

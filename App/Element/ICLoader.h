@@ -23,6 +23,7 @@
 
 class GraphicElement;
 class QGraphicsItem;
+class Scene;
 
 /**
  * \class ICLoader
@@ -65,11 +66,18 @@ public:
     /// default for a picture or a sound that does not load, unreported. A load inside one inherits both.
     static void withCarriedFiles(const Files &files, const std::function<void()> &load);
 
+    /// Whether loading \a ic from \a fileName would build the circuit it has: it resolves to the file \a ic is on, and
+    /// that file and every one inside it still hold the bytes \a ic was built from. One that is gone or cannot be read
+    /// counts by the bytes carried for it.
+    static bool filesUnchanged(const IC &ic, const QString &fileName, const QString &contextDir);
+
     /// Renders \a ic's hover preview from the definition it loaded last, read again: its bytes, or its file. A
     /// definition that no longer loads leaves the preview null.
     static void renderPreview(IC &ic);
 
 private:
+    /// The scene whose file cache \a ic reads through: its own, or for a copy outside one, that of the IC it stands for.
+    static Scene *filesScene(const IC &ic);
     /// Loads \a ic as loadFile() does, from \a bytes read of \a fileInfo's file before.
     static void loadFileBytes(IC &ic, const QFileInfo &fileInfo, const QByteArray &bytes);
     static void loadFileDirectly(IC &ic, const QFileInfo &fileInfo);

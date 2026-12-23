@@ -4,6 +4,7 @@
 #include "App/Element/IC.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <QDataStream>
 #include <QFileInfo>
@@ -21,6 +22,7 @@
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/IO/VersionInfo.h"
+#include "App/Scene/Scene.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
 
@@ -108,7 +110,35 @@ void IC::save(QDataStream &stream, SerializationOptions options) const
 
 void IC::load(QDataStream &stream, SerializationContext &context)
 {
+    // The pins of the circuit this IC has, each with its source-language name, which a record does not hold
+    using PinNames = QList<std::pair<QString, QString>>;
+    const auto pinNames = [](const auto &ports) {
+        PinNames names;
+        for (const auto *port : ports) {
+            names.append({port->name(), port->sourceName()});
+        }
+        return names;
+    };
+    const PinNames inputNames = pinNames(inputs());
+    const PinNames outputNames = pinNames(outputs());
+
     GraphicElement::load(stream, context);
+
+    // The circuit can be kept only where the record describes its pins: one of another circuit, or in another language,
+    // has set this IC's pins to its own. A copy has no circuit whose pins could differ.
+    const auto describesPins = [](const auto &ports, const PinNames &names) {
+        return std::equal(ports.cbegin(), ports.cend(), names.cbegin(), names.cend(),
+                          [](const auto *port, const auto &pin) { return port->name() == pin.first; });
+    };
+    const bool pinsUnchanged = !m_loaded || (describesPins(inputs(), inputNames) && describesPins(outputs(), outputNames));
+    const auto keepCircuit = [&] {
+        for (qsizetype i = 0; m_loaded && (i < inputNames.size()); ++i) {
+            inputs().at(i)->setName(inputNames.at(i).first, inputNames.at(i).second);
+        }
+        for (qsizetype i = 0; m_loaded && (i < outputNames.size()); ++i) {
+            outputs().at(i)->setName(outputNames.at(i).first, outputNames.at(i).second);
+        }
+    };
 
     // Save the portMap keys for each port that GraphicElement::load() just
     // registered.  Loading the sub-circuit below destroys and recreates all
@@ -180,11 +210,13 @@ void IC::load(QDataStream &stream, SerializationContext &context)
                 // is required for correctness: UpdateBlobCommand's undo/redo replaces the
                 // registry's bytes under this same name to restore/reapply a sub-circuit edit, and
                 // that must still reload.
-                const bool blobUnchanged = (m_blobName == name) && !m_internalElements.isEmpty()
+                const bool blobUnchanged = (m_blobName == name) && (m_loaded || m_circuitAdopted) && pinsUnchanged
                                          && (m_loadedBlobSnapshot == blobBytes);
 
                 m_blobName = name;
-                if (!blobUnchanged) {
+                if (blobUnchanged) {
+                    keepCircuit();
+                } else {
                     loadFromBlob(blobBytes, context.contextDir);
                 }
             } else if (baseMatch) {
@@ -195,8 +227,13 @@ void IC::load(QDataStream &stream, SerializationContext &context)
                 // real file — ICLoader::loadFile() itself sets ic.m_file, but only once validated,
                 // so a name that resolves to neither a blob nor a file (e.g. an unrelated rename
                 // elsewhere in the registry) throws cleanly without leaving m_file holding a
-                // bogus non-path string.
-                loadFile(name, context.contextDir);
+                // bogus non-path string. An IC whose files hold the bytes it was built from keeps its
+                // circuit, as an embedded one does above.
+                if (pinsUnchanged && ICLoader::filesUnchanged(*this, name, context.contextDir)) {
+                    keepCircuit();
+                } else {
+                    loadFile(name, context.contextDir);
+                }
             }
         };
 
@@ -265,6 +302,16 @@ void IC::resetInternalState()
     Q_ASSERT(m_internalInputs.isEmpty());
     Q_ASSERT(m_internalOutputs.isEmpty());
     Q_ASSERT(m_boundaryInputElements.isEmpty());
+}
+
+void IC::adoptLoadedCircuit(const IC &live)
+{
+    m_blobName = live.m_blobName;
+    m_loadedBlobSnapshot = live.m_loadedBlobSnapshot;
+    m_file = live.m_file;
+    m_filesRead = live.m_filesRead;
+    m_circuitAdopted = live.m_loaded;
+    m_filesScene = qobject_cast<Scene *>(live.scene());
 }
 
 void IC::loadFile(const QString &fileName, const QString &contextDir)

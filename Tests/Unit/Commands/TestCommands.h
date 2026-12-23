@@ -58,6 +58,28 @@ private slots:
     void testAddItemsUndoAbandonedWhenItemMissing();
     void testUpdateRedoAbandonedWhenElementMissing();
     void testLoadItemsRefusesACountMismatch();
+    // Once a step has been given up, a record that does not match the scene is reported, not asserted on
+    void testARecordThatNoLongerMatchesIsReportedOnceAStepGaveUp();
+
+    // A step whose snapshot does not read is given up: it changes nothing, leaves the stack, and the scene throws why
+    void testAnUndoWhoseSnapshotDoesNotReadChangesNothing_data();
+    void testAnUndoWhoseSnapshotDoesNotReadChangesNothing();
+    void testTheUndoActionReportsWhatItGivesUp();
+    void testAnItemThatDoesNotReadIsNotAddedNorItsNeighbourLoaded();
+    void testAnUpdateBlobUndoThatGivesUpKeepsTheNewBlob();
+    void testAPortSizeUndoThatGivesUpKeepsTheSizeAndTheWiresGone();
+    void testAMorphUndoThatGivesUpKeepsTheNewElement();
+    void testAnUpdateOfANodeWhoseOldStateDoesNotReadIsPushed();
+    void testACircuitIsNotCleanAfterAnUndoThatGaveUp();
+    void testAPushThatGivesUpIsThrownOrReported();
+    void testAnEditIsPushedWhateverItsICsFileHolds();
+
+    // An edit's undo builds an IC's circuit again only if a file it was read from changed, and keeps its pins with it
+    void testALabelsUndoKeepsAFileICsCircuitWhileItsFileIsTheSame();
+    void testALabelsUndoRebuildsAFileICWhoseNestedFileChanged();
+    void testALabelsUndoKeepsTheNamesOfAnICsPins_data();
+    void testALabelsUndoKeepsTheNamesOfAnICsPins();
+    void testAnUndoReadsAnICsFileFromTheScenesCache();
 
     // Regression: F17 — toggle position must be bounds-checked (OOB write)
     void testToggleTruthTableOutputCommandBounds();

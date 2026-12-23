@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <exception>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -22,8 +23,10 @@
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/GraphicElements/TruthTable.h"
+#include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
+#include "App/IO/VersionInfo.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Simulation/Simulation.h"
@@ -163,11 +166,92 @@ std::optional<QList<GraphicElement *>> findElements(Scene *scene, const QList<in
     return items;
 }
 
-void abandon(QUndoCommand *command, const char *what)
+void abandon(QUndoCommand *command, Scene *scene, const char *what)
 {
     qCWarning(zero) << "Undo command" << command->text() << "abandoned:" << what;
-    Q_ASSERT_X(false, "CommandUtils::abandon", what);
+    if (!scene->historyDiverged()) {
+        Q_ASSERT_X(false, "CommandUtils::abandon", what);
+    } else {
+        // Past a drop, the records below may be out of step with the scene: the step changes nothing, and its failure is
+        // thrown where the user acted, as a drop's is
+        scene->keepCommandFailure(std::make_exception_ptr(PANDACEPTION_WITH_CONTEXT(
+            "CommandUtils", QT_TRANSLATE_NOOP("CommandUtils", "The step could not be applied: "
+                                                              "an element it changes is gone."))));
+    }
     command->setObsolete(true);
+}
+
+void drop(QUndoCommand *command, Scene *scene)
+{
+    qCWarning(zero) << "Undo command" << command->text() << "dropped: its snapshot does not read";
+    command->setObsolete(true);
+    scene->keepCommandFailure(std::current_exception());
+}
+
+std::vector<std::unique_ptr<GraphicElement>> copiesOf(const QList<GraphicElement *> &elements)
+{
+    std::vector<std::unique_ptr<GraphicElement>> copies;
+    copies.reserve(static_cast<std::size_t>(elements.size()));
+    for (const auto *elm : elements) {
+        copies.emplace_back(ElementFactory::buildElement(elm->elementType()));
+        if (const auto *ic = qobject_cast<const IC *>(elm)) {
+            static_cast<IC *>(copies.back().get())->adoptLoadedCircuit(*ic);
+        }
+    }
+    return copies;
+}
+
+QList<GraphicElement *> pointers(const std::vector<std::unique_ptr<GraphicElement>> &copies)
+{
+    QList<GraphicElement *> elements;
+    elements.reserve(static_cast<qsizetype>(copies.size()));
+    for (const auto &copy : copies) {
+        elements.append(copy.get());
+    }
+    return elements;
+}
+
+void readElements(Scene *scene, const QByteArray &itemData, const QList<GraphicElement *> &targets)
+{
+    QDataStream stream(itemData);
+    const QVersionNumber version = Serialization::readPandaHeader(stream);
+
+    QHash<quint64, Port *> portMap;
+    auto context = scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+
+    for (auto *elm : targets) {
+        elm->load(stream, context);
+    }
+}
+
+void restoreElements(Scene *scene, const QByteArray &itemData, const QList<GraphicElement *> &elements)
+{
+    QDataStream stream(itemData);
+    const QVersionNumber version = Serialization::readPandaHeader(stream);
+
+    // An IC builds its circuit as it reads, and an older format is loaded field by field: neither can be checked whole
+    // before it changes the element, so copies are read first
+    const bool holdsIC = std::any_of(elements.cbegin(), elements.cend(), [](const GraphicElement *elm) {
+        return elm->elementType() == ElementType::IC;
+    });
+    if (holdsIC || !VersionInfo::hasQMapFormat(version)) {
+        const auto copies = copiesOf(elements);
+        readElements(scene, itemData, pointers(copies));
+        readElements(scene, itemData, elements);
+        return;
+    }
+
+    QHash<quint64, Port *> portMap;
+    auto context = scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+
+    QList<GraphicElementRecord> records;
+    records.reserve(elements.size());
+    for (const auto *elm : elements) {
+        records.append(elm->readRecord(stream, context));
+    }
+    for (qsizetype i = 0; i < elements.size(); ++i) {
+        elements.at(i)->applyRecord(records.at(i), context);
+    }
 }
 
 Connection *findConn(Scene *scene, const int id)
@@ -206,6 +290,36 @@ void addItems(Scene *scene, const QList<QGraphicsItem *> &items)
     }
 }
 
+/// Reads \a itemData: \a others, the elements wired to its items, in place, and then its items, built afresh.
+static QList<QGraphicsItem *> readItems(Scene *scene, const QByteArray &itemData, const QList<GraphicElement *> &others)
+{
+    QDataStream stream(itemData);
+    const QVersionNumber version = Serialization::readPandaHeader(stream);
+
+    QHash<quint64, Port *> portMap;
+    auto context = scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+
+    for (auto *elm : others) {
+        elm->load(stream, context);
+    }
+
+    return Serialization::deserialize(stream, context);
+}
+
+/// Frees \a items, read and never added to a scene, the wires first: a wire still on a port is freed with it.
+static void freeRead(const QList<QGraphicsItem *> &items)
+{
+    QList<QGraphicsItem *> elements;
+    for (auto *item : items) {
+        if (item->type() == Connection::Type) {
+            delete item;
+        } else {
+            elements.append(item);
+        }
+    }
+    qDeleteAll(elements);
+}
+
 std::optional<QList<QGraphicsItem *>> loadItems(Scene *scene, QByteArray &itemData, const QList<int> &ids, QList<int> &otherIds)
 {
     if (itemData.isEmpty()) {
@@ -217,25 +331,19 @@ std::optional<QList<QGraphicsItem *>> loadItems(Scene *scene, QByteArray &itemDa
         return std::nullopt;
     }
 
-    QDataStream stream(&itemData, QIODevice::ReadOnly);
-    QVersionNumber version = Serialization::readPandaHeader(stream);
-
-    QHash<quint64, Port *> portMap;
-    auto context = scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
-
-    for (auto *elm : *others) {
-        elm->load(stream, context);
+    // Read first into copies of the elements wired to the items, and what is read freed: a record that does not read
+    // throws, and one that holds other than ids' items is refused, before the scene changes
+    {
+        const auto copies = copiesOf(*others);
+        const auto read = readItems(scene, itemData, pointers(copies));
+        const bool matches = (read.size() == ids.size());
+        freeRead(read);
+        if (!matches) {
+            return std::nullopt;
+        }
     }
 
-    /* Assuming that all connections are stored after the elements, we will deserialize the elements first.
-     * We will store one additional information: The element IDs! */
-    const auto items = Serialization::deserialize(stream, context);
-
-    if (items.size() != ids.size()) {
-        // None of these items were added to the scene yet, so they'd otherwise leak.
-        qDeleteAll(items);
-        return std::nullopt;
-    }
+    const auto items = readItems(scene, itemData, *others);
 
     // Re-assign the original IDs so undo/redo chains that store IDs remain valid
     for (int i = 0; i < items.size(); ++i) {
@@ -307,7 +415,7 @@ std::optional<QList<GraphicElement *>> ElementsCommand::elements()
 {
     auto found = CommandUtils::findElements(m_scene, m_ids);
     if (!found) {
-        CommandUtils::abandon(this, "an element it recorded is not on the scene");
+        CommandUtils::abandon(this, m_scene, "an element it recorded is not on the scene");
     }
     return found;
 }
@@ -335,7 +443,7 @@ void AddItemsCommand::undo()
     const auto items = CommandUtils::findItems(m_scene, m_ids);
     const auto others = CommandUtils::findElements(m_scene, m_otherIds);
     if (!items || !others) {
-        CommandUtils::abandon(this, "an item it added, or an element wired to one, is not on the scene");
+        CommandUtils::abandon(this, m_scene, "an item it added, or an element wired to one, is not on the scene");
         return;
     }
     CommandUtils::saveItems(m_itemData, *others, *items);
@@ -347,8 +455,13 @@ void AddItemsCommand::redo()
 {
     qCDebug(zero) << text();
     SimulationBlocker blocker(m_scene->simulation());
-    if (!CommandUtils::loadItems(m_scene, m_itemData, m_ids, m_otherIds)) {
-        CommandUtils::abandon(this, "an element wired to its items is not on the scene, or its record holds others");
+    try {
+        if (!CommandUtils::loadItems(m_scene, m_itemData, m_ids, m_otherIds)) {
+            CommandUtils::abandon(this, m_scene, "an element wired to its items is not on the scene, or its record holds others");
+            return;
+        }
+    } catch (const std::exception &) {
+        CommandUtils::drop(this, m_scene);
         return;
     }
     m_scene->setCircuitUpdateRequired();
@@ -366,8 +479,13 @@ void DeleteItemsCommand::undo()
 {
     qCDebug(zero) << text();
     SimulationBlocker blocker(m_scene->simulation());
-    if (!CommandUtils::loadItems(m_scene, m_itemData, m_ids, m_otherIds)) {
-        CommandUtils::abandon(this, "an element wired to its items is not on the scene, or its record holds others");
+    try {
+        if (!CommandUtils::loadItems(m_scene, m_itemData, m_ids, m_otherIds)) {
+            CommandUtils::abandon(this, m_scene, "an element wired to its items is not on the scene, or its record holds others");
+            return;
+        }
+    } catch (const std::exception &) {
+        CommandUtils::drop(this, m_scene);
         return;
     }
     m_scene->setCircuitUpdateRequired();
@@ -380,7 +498,7 @@ void DeleteItemsCommand::redo()
     const auto items = CommandUtils::findItems(m_scene, m_ids);
     const auto others = CommandUtils::findElements(m_scene, m_otherIds);
     if (!items || !others) {
-        CommandUtils::abandon(this, "an item it deletes, or an element wired to one, is not on the scene");
+        CommandUtils::abandon(this, m_scene, "an item it deletes, or an element wired to one, is not on the scene");
         return;
     }
     CommandUtils::saveItems(m_itemData, *others, *items);
@@ -518,18 +636,21 @@ UpdateCommand::UpdateCommand(const QList<GraphicElement *> &elements, const QByt
     }
 
     // Precompute once whether old→new changes wireless routing (a mode, or the label of a
-    // Tx/Rx node — the label IS the channel). The live elements currently hold the NEW
-    // state, so briefly round-trip through oldData to observe the OLD one. This cannot be
-    // detected inside redo()/undo() around loadData(): the first redo()'s load is a no-op
-    // (the caller mutated the elements before pushing), so old and new would compare equal
-    // exactly when the escalation matters most. Only selections containing a
-    // wireless-capable element pay for the round-trip.
-    const auto newState = snapshotWirelessState(elements);
-    if (!newState.isEmpty()) {
-        SimulationBlocker blocker(m_scene->simulation());
-        loadData(elements, m_oldData);
-        m_wirelessTopologyChange = wirelessStateDiffers(snapshotWirelessState(elements), newState);
-        loadData(elements, m_newData);
+    // Tx/Rx node — the label IS the channel). The live elements hold the NEW state, so the
+    // OLD one is read from oldData into copies. This cannot be detected inside redo()/undo():
+    // the caller changed the elements before the push, so the first redo() finds the new
+    // state in place, exactly when the escalation matters most. Only selections containing a
+    // wireless-capable element pay for the read. One that does not read counts as a change:
+    // a needless rebuild, where a missed one would leave the old routing live.
+    if (const auto newState = snapshotWirelessState(elements); !newState.isEmpty()) {
+        const auto copies = CommandUtils::copiesOf(elements);
+        const auto before = CommandUtils::pointers(copies);
+        try {
+            CommandUtils::readElements(m_scene, m_oldData, before);
+            m_wirelessTopologyChange = wirelessStateDiffers(snapshotWirelessState(before), newState);
+        } catch (const std::exception &) {
+            m_wirelessTopologyChange = true;
+        }
     }
 
     setText(tr("Update %1 elements").arg(elements.size()));
@@ -546,7 +667,12 @@ void UpdateCommand::undo()
     if (!found) {
         return;
     }
-    loadData(*found, m_oldData);
+    try {
+        loadData(*found, m_oldData);
+    } catch (const std::exception &) {
+        CommandUtils::drop(this, m_scene);
+        return;
+    }
     refreshRuntimeState();
 }
 
@@ -558,7 +684,16 @@ void UpdateCommand::redo()
     if (!found) {
         return;
     }
-    loadData(*found, m_newData);
+    if (std::exchange(m_firstRedo, false)) {
+        selectElements(*found);
+    } else {
+        try {
+            loadData(*found, m_newData);
+        } catch (const std::exception &) {
+            CommandUtils::drop(this, m_scene);
+            return;
+        }
+    }
     refreshRuntimeState();
 }
 
@@ -567,7 +702,7 @@ QVector<UpdateCommand::WirelessState> UpdateCommand::snapshotWirelessState(const
     QVector<WirelessState> state;
     for (auto *elm : elements) {
         if (elm && elm->hasWirelessMode()) {
-            state.append({elm, elm->wirelessMode(), elm->label()});
+            state.append({elm->wirelessMode(), elm->label()});
         }
     }
     return state;
@@ -586,7 +721,7 @@ bool UpdateCommand::wirelessStateDiffers(const QVector<WirelessState> &before,
     for (int i = 0; i < before.size(); ++i) {
         const auto &b = before.at(i);
         const auto &a = after.at(i);
-        if (b.element != a.element || b.mode != a.mode) {
+        if (b.mode != a.mode) {
             return true;
         }
         if (b.label != a.label && a.mode != WirelessMode::None) {
@@ -613,20 +748,19 @@ void UpdateCommand::refreshRuntimeState()
     m_scene->setPropertyUpdateRequired();
 }
 
-void UpdateCommand::loadData(const QList<GraphicElement *> &elements, QByteArray &itemData)
+void UpdateCommand::loadData(const QList<GraphicElement *> &elements, const QByteArray &itemData)
 {
     if (elements.isEmpty()) {
         return;
     }
 
-    QDataStream stream(&itemData, QIODevice::ReadOnly);
-    QVersionNumber version = Serialization::readPandaHeader(stream);
+    CommandUtils::restoreElements(m_scene, itemData, elements);
+    selectElements(elements);
+}
 
-    QHash<quint64, Port *> portMap;
-    auto context = m_scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
-
+void UpdateCommand::selectElements(const QList<GraphicElement *> &elements)
+{
     for (auto *elm : elements) {
-        elm->load(stream, context);
         elm->setSelected(true);
     }
 }
@@ -847,7 +981,7 @@ SplitCommand::SplitCommand(Connection *conn, QPointF mousePos, Scene *scene, QUn
     if (!startElement || !endElement) {
         delete node; // LCOV_EXCL_LINE — unreachable, as above
         setText(tr("Wire split")); // LCOV_EXCL_LINE
-        CommandUtils::abandon(this, "the wire it splits lacks a port or an element"); // LCOV_EXCL_LINE
+        CommandUtils::abandon(this, m_scene, "the wire it splits lacks a port or an element"); // LCOV_EXCL_LINE
         return; // LCOV_EXCL_LINE
     }
 
@@ -888,7 +1022,7 @@ void SplitCommand::redo()
     // Checked before anything is built or changed, so an abandoned redo leaves the scene as it was
     auto *endPort = conn1 ? conn1->endPort() : nullptr;
     if (!endPort || !elm1 || !elm2) {
-        CommandUtils::abandon(this, "the wire it splits, its end port or an element it joins is not on the scene");
+        CommandUtils::abandon(this, m_scene, "the wire it splits, its end port or an element it joins is not on the scene");
         return;
     }
 
@@ -936,7 +1070,7 @@ void SplitCommand::undo()
     auto *elm2 = CommandUtils::findElm(m_scene, m_elm2Id);
 
     if (!conn1 || !conn2 || !elm1 || !elm2 || !node) {
-        CommandUtils::abandon(this, "a wire, the node or an element of the split is not on the scene");
+        CommandUtils::abandon(this, m_scene, "a wire, the node or an element of the split is not on the scene");
         return;
     }
 
@@ -1010,18 +1144,18 @@ void MorphCommand::undo()
 
     // The originals come back whole, from what redo() saved: what the new type does not share (a delay, a lock, a
     // picture, inputs it cannot have) is not lost
-    QDataStream stream(&m_originals, QIODevice::ReadOnly);
-    const QVersionNumber version = Serialization::readPandaHeader(stream);
-    QHash<quint64, Port *> portMap;
-    auto context = m_scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
-
     // Owned here until replaceElements() puts them in the scene, so a load that throws frees the ones already rebuilt
     // and leaves the scene as it was
     std::vector<std::unique_ptr<GraphicElement>> originals;
     originals.reserve(static_cast<std::size_t>(m_types.size()));
     for (const auto type : std::as_const(m_types)) {
         originals.emplace_back(ElementFactory::buildElement(type));
-        originals.back()->load(stream, context);
+    }
+    try {
+        CommandUtils::readElements(m_scene, m_originals, CommandUtils::pointers(originals));
+    } catch (const std::exception &) {
+        CommandUtils::drop(this, m_scene);
+        return;
     }
 
     m_deletedConnectionsOnUndo.clear();
@@ -1342,34 +1476,53 @@ void ChangePortSizeCommand::undo()
     const auto &elements = *found;
     const auto serializationOrder = CommandUtils::findElements(m_scene, m_order);
     if (!serializationOrder) {
-        CommandUtils::abandon(this, "an element whose wires it removed is not on the scene");
+        CommandUtils::abandon(this, m_scene, "an element whose wires it removed is not on the scene");
         return;
     }
 
-    QDataStream stream(&m_oldData, QIODevice::ReadOnly);
-    QVersionNumber version = Serialization::readPandaHeader(stream);
-
-    QHash<quint64, Port *> portMap;
-    auto context = m_scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
-
-    for (auto *elm : *serializationOrder) {
-        elm->load(stream, context);
+    try {
+        // Copies first, the wires read onto them freed before them: a snapshot that does not read throws before a live
+        // element changes
+        const auto copies = CommandUtils::copiesOf(*serializationOrder);
+        readSaved(CommandUtils::pointers(copies));
+    } catch (const std::exception &) {
+        CommandUtils::drop(this, m_scene);
+        return;
     }
 
+    for (auto &[connId, conn] : readSaved(*serializationOrder)) {
+        m_scene->updateItemId(conn.get(), connId);
+        m_scene->addItem(conn.release());
+    }
     for (auto *elm : elements) {
-        int connCount; stream >> connCount;
-        for (int i = 0; i < connCount; ++i) {
-            int connId; stream >> connId;
-            auto *conn = new Connection();
-            conn->load(stream, context);
-            m_scene->updateItemId(conn, connId);
-            m_scene->addItem(conn);
-        }
-
         elm->setSelected(true);
     }
 
     m_scene->setCircuitUpdateRequired();
+}
+
+std::vector<std::pair<int, std::unique_ptr<Connection>>> ChangePortSizeCommand::readSaved(const QList<GraphicElement *> &saved) const
+{
+    QDataStream stream(m_oldData);
+    const QVersionNumber version = Serialization::readPandaHeader(stream);
+
+    QHash<quint64, Port *> portMap;
+    auto context = m_scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
+
+    for (auto *elm : saved) {
+        elm->load(stream, context);
+    }
+
+    std::vector<std::pair<int, std::unique_ptr<Connection>>> wires;
+    for (qsizetype elm = 0; elm < m_ids.size(); ++elm) {
+        int connCount; stream >> connCount;
+        for (int i = 0; i < connCount; ++i) {
+            int connId; stream >> connId;
+            wires.emplace_back(connId, std::make_unique<Connection>());
+            wires.back().second->load(stream, context);
+        }
+    }
+    return wires;
 }
 
 ToggleTruthTableOutputCommand::ToggleTruthTableOutputCommand(GraphicElement *element, int pos, Scene *scene, QUndoCommand *parent)
@@ -1387,7 +1540,7 @@ void ToggleTruthTableOutputCommand::redo()
 
     auto *truthtable = qobject_cast<TruthTable *>(CommandUtils::findElm(m_scene, m_id));
     if (!truthtable) {
-        CommandUtils::abandon(this, "the truth table it toggles is not on the scene");
+        CommandUtils::abandon(this, m_scene, "the truth table it toggles is not on the scene");
         return;
     }
 
@@ -1395,7 +1548,7 @@ void ToggleTruthTableOutputCommand::redo()
     // TruthTable.cpp; toggleBit outside it is an out-of-bounds write. Both callers (the editor and the MCP server)
     // bound the position first, and undo() == redo(), so the bound is checked here regardless of caller.
     if (m_pos < 0 || m_pos >= truthtable->key().size()) {
-        CommandUtils::abandon(this, "the position it toggles is outside the truth table's key");
+        CommandUtils::abandon(this, m_scene, "the position it toggles is outside the truth table's key");
         return;
     }
 
@@ -1543,16 +1696,22 @@ void UpdateBlobCommand::redo()
     if (!found) {
         return;
     }
-    auto *reg = m_scene->icRegistry();
 
-    if (!m_blobName.isEmpty()) {
-        if (m_newBlob.isEmpty()) {
-            reg->removeBlob(m_blobName);
-        } else {
-            reg->setBlob(m_blobName, m_newBlob);
+    setBlob(m_newBlob);
+    if (std::exchange(m_firstRedo, false)) {
+        for (auto *elm : *found) {
+            elm->setSelected(true);
+        }
+    } else {
+        try {
+            loadData(*found, m_newData);
+        } catch (const std::exception &) {
+            // The registry goes back with the elements, which the read did not reach
+            setBlob(m_oldBlob);
+            CommandUtils::drop(this, m_scene);
+            return;
         }
     }
-    loadData(*found, m_newData);
     reconnectConnections();
     m_scene->setCircuitUpdateRequired();
 }
@@ -1565,34 +1724,40 @@ void UpdateBlobCommand::undo()
     if (!found) {
         return;
     }
-    auto *reg = m_scene->icRegistry();
 
-    if (!m_blobName.isEmpty()) {
-        if (m_oldBlob.isEmpty()) {
-            reg->removeBlob(m_blobName);
-        } else {
-            reg->setBlob(m_blobName, m_oldBlob);
-        }
+    setBlob(m_oldBlob);
+    try {
+        loadData(*found, m_oldData);
+    } catch (const std::exception &) {
+        setBlob(m_newBlob);
+        CommandUtils::drop(this, m_scene);
+        return;
     }
-    loadData(*found, m_oldData);
     reconnectConnections();
     m_scene->setCircuitUpdateRequired();
 }
 
-void UpdateBlobCommand::loadData(const QList<GraphicElement *> &elements, QByteArray &itemData)
+void UpdateBlobCommand::setBlob(const QByteArray &blob)
+{
+    if (m_blobName.isEmpty()) {
+        return;
+    }
+    auto *reg = m_scene->icRegistry();
+    if (blob.isEmpty()) {
+        reg->removeBlob(m_blobName);
+    } else {
+        reg->setBlob(m_blobName, blob);
+    }
+}
+
+void UpdateBlobCommand::loadData(const QList<GraphicElement *> &elements, const QByteArray &itemData)
 {
     if (elements.isEmpty()) {
         return;
     }
 
-    QDataStream stream(&itemData, QIODevice::ReadOnly);
-    QVersionNumber version = Serialization::readPandaHeader(stream);
-
-    QHash<quint64, Port *> portMap;
-    auto context = m_scene->deserializationContext(portMap, version, SerializationPurpose::InMemorySnapshot);
-
+    CommandUtils::restoreElements(m_scene, itemData, elements);
     for (auto *elm : elements) {
-        elm->load(stream, context);
         elm->setSelected(true);
     }
 }

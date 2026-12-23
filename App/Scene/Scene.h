@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <exception>
 #include <functional>
 #include <optional>
 
@@ -390,8 +391,26 @@ public:
     QAction *redoAction() const;
     /// Returns the undo QAction bound to the undo stack.
     QAction *undoAction() const;
-    /// Pushes \a cmd onto the undo stack (immediately executes its redo()).
+    /// Pushes \a cmd onto the undo stack (immediately executes its redo()). What a command given up kept is reported here,
+    /// where the user acted, and nothing is thrown: the interface pushes from slots and event handlers Qt calls.
     void receiveCommand(QUndoCommand *cmd);
+    /// Pushes \a cmd as receiveCommand() does, but throws what a command given up kept, for a caller that fails as a
+    /// whole: the MCP server, a sub-circuit tab's save into its parent.
+    void pushCommand(QUndoCommand *cmd);
+    /// Undoes the last command; throws what a command given up kept.
+    void undo();
+    /// Redoes the next command; throws what a command given up kept.
+    void redo();
+    /**
+     * \brief Keeps \a failure, the reason a command gave itself up while the undo stack ran it.
+     * \details A command's undo() and redo() run inside QUndoStack, whose frames an exception cannot pass on macOS: the
+     * command changes nothing, marks itself obsolete and keeps what it caught here. pushCommand(), undo() and redo()
+     * throw it once the stack has returned.
+     */
+    void keepCommandFailure(std::exception_ptr failure);
+    /// Whether a command has been given up in this scene: what it did, or did not do, stays, so the records of the
+    /// commands around it may no longer match.
+    bool historyDiverged() const { return m_historyDiverged; }
     /**
      * \brief Runs \a operation, a click or a trigger key that goes to \a elements, and records what it changed.
      * \details The elements whose saved state the operation changed get one UpdateCommand, so the operation can be
@@ -536,6 +555,11 @@ private:
     void checkUpdateRequest();
     void updateUndoText(const QString &text);
     void updateRedoText(const QString &text);
+    /// Sets the Undo and Redo actions from the stack, which emits no signal when a push it gives up discards the steps
+    /// that could be redone, nor, in Qt 6.9, when it gives up a redo.
+    void syncHistoryActions();
+    /// Throws what a command given up kept, if one did.
+    void throwCommandFailure();
     void drawBackground(QPainter *painter, const QRectF &rect) override;
     void rotate(const int angle);
     void setDots(const QPen &dots);
@@ -556,6 +580,8 @@ private:
 
     // Undo/redo
     QUndoStack m_undoStack;
+    std::exception_ptr m_commandFailure; ///< What a command given up kept, until it is thrown.
+    bool m_historyDiverged = false;
     QAction *m_redoAction;
     QAction *m_undoAction;
 

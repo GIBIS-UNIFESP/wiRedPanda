@@ -11,6 +11,7 @@
 #include <QMap>
 #include <QPixmap>
 #include <QPoint>
+#include <QPointer>
 #include <QSet>
 
 #include "App/Element/GraphicElement.h"
@@ -18,6 +19,7 @@
 
 class QGraphicsSceneHoverEvent;
 class Connection;
+class Scene;
 
 /**
  * \class IC
@@ -70,6 +72,11 @@ public:
 
     /// Loads the IC from in-memory blob bytes (full .panda file format).
     void loadFromBlob(const QByteArray &blob, const QString &contextDir);
+
+    /// Takes over the record of the circuit \a live built, not the circuit: this IC, a copy a snapshot is read into before
+    /// \a live is (CommandUtils::copiesOf()), then builds only from bytes \a live did not, which are the ones that may
+    /// not read.
+    void adoptLoadedCircuit(const IC &live);
 
     void loadFromDrop(const QString &fileName, const QString &contextDir) override;
 
@@ -192,6 +199,10 @@ private:
     QStringList m_filesInside;
     /// Whether a sub-circuit has been loaded, from a file or a blob.
     bool m_loaded = false;
+    /// Whether this IC, a copy, took over the record of the circuit another built (adoptLoadedCircuit()).
+    bool m_circuitAdopted = false;
+    /// The scene whose file cache this IC, a copy outside any scene, reads through, as the IC it stands for does.
+    QPointer<Scene> m_filesScene;
     /// Bytes last successfully loaded via loadFromBlob(), so IC::load() can skip re-loading
     /// an embedded sub-circuit whose blob reference and content are both unchanged (a
     /// label-only property edit) instead of always tearing down and rebuilding it.

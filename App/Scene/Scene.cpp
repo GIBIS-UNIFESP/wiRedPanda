@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 #include <QClipboard>
 #include <QDrag>
@@ -21,6 +22,7 @@
 #include <QSet>
 #include <QUrl>
 
+#include "App/Core/Application.h"
 #include "App/Core/Common.h"
 #include "App/Core/Constants.h"
 #include "App/Core/ItemWithId.h"
@@ -89,7 +91,9 @@ Scene::Scene(QObject *parent)
     m_undoAction->setShortcut(QKeySequence::Undo);
     connect(&m_undoStack, &QUndoStack::canUndoChanged, m_undoAction, &QAction::setEnabled);
     connect(&m_undoStack, &QUndoStack::undoTextChanged, this, &Scene::updateUndoText);
-    connect(m_undoAction, &QAction::triggered, &m_undoStack, &QUndoStack::undo);
+    connect(m_undoAction, &QAction::triggered, this, [this] {
+        Application::guardedSlot(this, [this] { undo(); });
+    });
 
     m_redoAction = new QAction(tr("&Redo"), this);
     m_redoAction->setEnabled(false);
@@ -97,7 +101,9 @@ Scene::Scene(QObject *parent)
     m_redoAction->setShortcut(QKeySequence::Redo);
     connect(&m_undoStack, &QUndoStack::canRedoChanged, m_redoAction, &QAction::setEnabled);
     connect(&m_undoStack, &QUndoStack::redoTextChanged, this, &Scene::updateRedoText);
-    connect(m_redoAction, &QAction::triggered, &m_undoStack, &QUndoStack::redo);
+    connect(m_redoAction, &QAction::triggered, this, [this] {
+        Application::guardedSlot(this, [this] { redo(); });
+    });
 
     connect(&ThemeManager::instance(), &ThemeManager::themeChanged, this, &Scene::updateTheme);
     // Emit autosave signal only after each undo-stack index change (not on every internal state update)
@@ -668,9 +674,49 @@ Port *Scene::portAt(const QPointF pos) const
 
 void Scene::receiveCommand(QUndoCommand *cmd)
 {
+    Application::guardedSlot(this, [this, cmd] { pushCommand(cmd); });
+}
+
+void Scene::pushCommand(QUndoCommand *cmd)
+{
     sentryBreadcrumb("command", QStringLiteral("Command: %1").arg(cmd->text()));
     m_undoStack.push(cmd);
     update();
+    syncHistoryActions();
+    throwCommandFailure();
+}
+
+void Scene::undo()
+{
+    const int count = m_undoStack.count();
+    m_undoStack.undo();
+    // An undo that gave its command up changed nothing, yet the stack moved down to the state before it, which may be
+    // the clean state of a saved file: the scene still holds what the command did, so it must not read as saved
+    if ((m_undoStack.count() < count) || m_commandFailure) {
+        m_undoStack.resetClean();
+    }
+    syncHistoryActions();
+    throwCommandFailure();
+}
+
+void Scene::redo()
+{
+    m_undoStack.redo();
+    syncHistoryActions();
+    throwCommandFailure();
+}
+
+void Scene::keepCommandFailure(std::exception_ptr failure)
+{
+    m_commandFailure = std::move(failure);
+    m_historyDiverged = true;
+}
+
+void Scene::throwCommandFailure()
+{
+    if (const auto failure = std::exchange(m_commandFailure, nullptr)) {
+        std::rethrow_exception(failure);
+    }
 }
 
 void Scene::recordOperation(const QList<GraphicElement *> &elements, const std::function<void()> &operation)
@@ -985,7 +1031,14 @@ QAction *Scene::redoAction() const
 
 void Scene::retranslateUi()
 {
+    syncHistoryActions();
+}
+
+void Scene::syncHistoryActions()
+{
+    m_undoAction->setEnabled(m_undoStack.canUndo());
     updateUndoText(m_undoStack.undoText());
+    m_redoAction->setEnabled(m_undoStack.canRedo());
     updateRedoText(m_undoStack.redoText());
 }
 

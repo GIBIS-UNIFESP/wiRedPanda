@@ -93,6 +93,22 @@ void TestHistoryHandler::testHandleUndoPerformsRealUndo()
     QVERIFY(!scene->itemById(elementId));
 }
 
+void TestHistoryHandler::testHandleUndoAnswersAnErrorForAStepGivenUp()
+{
+    MainWindow window;
+    auto *scene = window.currentTab()->scene();
+    auto *andGate = new And();
+    scene->addItem(andGate);
+    // No snapshot the undo could read
+    scene->receiveCommand(new UpdateCommand({andGate}, "not a snapshot", scene));
+
+    HistoryHandler handler(&window, nullptr);
+    const QJsonObject response = handler.handleCommand("undo", {}, 1);
+    QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
+    QCOMPARE(scene->undoStack()->count(), 0);
+    QVERIFY(scene->elements().contains(andGate));
+}
+
 void TestHistoryHandler::testHandleRedoReportsNothingToRedo()
 {
     MainWindow window;

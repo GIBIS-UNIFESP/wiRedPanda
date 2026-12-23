@@ -619,6 +619,21 @@ struct ScopedInteractiveMode {
     }
 };
 
+/// The message boxes shown now.
+QList<QMessageBox *> visibleMessageBoxes();
+
+/// Shows what Application::handleException() reports, as the running application does, and closes it at the end.
+struct ScopedInteractiveReports : ScopedInteractiveMode {
+    ScopedInteractiveReports() { Application::interactiveMode = true; }
+
+    ~ScopedInteractiveReports()
+    {
+        for (auto *box : visibleMessageBoxes()) {
+            box->close();
+        }
+    }
+};
+
 /**
  * @brief Renders @a elm's scene footprint into an image; @a centerOut receives the centre of
  * the element's body (where drawBody() centres its logo/icon) in image coordinates.

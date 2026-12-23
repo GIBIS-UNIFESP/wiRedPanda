@@ -16,6 +16,7 @@ private slots:
 
     void testHandleUndoReportsNothingToUndo();
     void testHandleUndoPerformsRealUndo();
+    void testHandleUndoAnswersAnErrorForAStepGivenUp();
     void testHandleRedoReportsNothingToRedo();
     void testHandleRedoPerformsRealRedo();
 

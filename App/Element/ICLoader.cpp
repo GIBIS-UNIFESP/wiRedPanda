@@ -149,7 +149,7 @@ void ICLoader::loadFile(IC &ic, const QString &fileName, const QString &contextD
     ic.m_blobName.clear();
 
     // Use cached file bytes from ICRegistry when available (avoids re-reading from disk)
-    if (auto *scene_ = qobject_cast<Scene *>(ic.scene())) {
+    if (auto *scene_ = filesScene(ic)) {
         auto *reg = scene_->icRegistry();
         const QByteArray &cached = reg->cachedFileBytes(fileInfo.absoluteFilePath());
         if (!cached.isEmpty()) {
@@ -176,6 +176,49 @@ QStringList ICLoader::externalFiles(const QString &fileName)
     IC ic;
     withCarriedFiles({}, [&] { loadFile(ic, fileName); });
     return ic.externalFiles();
+}
+
+Scene *ICLoader::filesScene(const IC &ic)
+{
+    auto *scene = qobject_cast<Scene *>(ic.scene());
+    return scene ? scene : ic.m_filesScene.data();
+}
+
+bool ICLoader::filesUnchanged(const IC &ic, const QString &fileName, const QString &contextDir)
+{
+    if (!(ic.m_loaded || ic.m_circuitAdopted) || !ic.m_blobName.isEmpty()) {
+        return false;
+    }
+
+    QFileInfo own(ExternalFilePath::resolve(fileName, contextDir));
+    if (!own.isFile()) {
+        const auto carried = carriedFile(own, fileName);
+        if (!carried) {
+            return false;
+        }
+        own = *carried;
+    }
+    if (own != QFileInfo(ic.m_file)) {
+        return false;
+    }
+
+    // Each file's bytes from where a load would take them: the IC's own through the scene's cache, one inside it from
+    // disk, and either from the carried files when it is not there
+    const auto bytesNow = [&](const QString &path) {
+        if (const QFileInfo info(path); info.isFile()) {
+            if (auto *scene = filesScene(ic); scene && (path == ic.m_file)) {
+                if (const QByteArray cached = scene->icRegistry()->cachedFileBytes(path); !cached.isEmpty()) {
+                    return cached;
+                }
+            } else if (QFile file(path); file.open(QIODevice::ReadOnly)) {
+                return file.readAll();
+            }
+        }
+        return s_carriedFiles ? s_carriedFiles->value(path) : QByteArray();
+    };
+    return ic.m_filesRead.contains(ic.m_file)
+        && std::all_of(ic.m_filesRead.constKeyValueBegin(), ic.m_filesRead.constKeyValueEnd(),
+                       [&](const auto &read) { return bytesNow(read.first) == read.second; });
 }
 
 void ICLoader::loadFileBytes(IC &ic, const QFileInfo &fileInfo, const QByteArray &bytes)
