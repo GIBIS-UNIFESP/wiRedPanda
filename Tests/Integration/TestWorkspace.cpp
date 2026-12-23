@@ -4,6 +4,7 @@
 #include "Tests/Integration/TestWorkspace.h"
 
 #include <QDataStream>
+#include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QSignalSpy>
@@ -15,6 +16,7 @@
 #include "App/Core/Common.h"
 #include "App/Core/Settings.h"
 #include "App/Element/ElementFactory.h"
+#include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
@@ -1271,4 +1273,33 @@ void TestWorkspace::testOpeningAFileWithAPictureThatIsGoneReportsIt()
         message = QString::fromUtf8(e.what());
     }
     QVERIFY2(message.contains("custom_led.svg") && message.contains("does not exist"), qPrintable(message));
+}
+
+void TestWorkspace::testOpeningAFileWithASoundThatIsGoneReportsIt()
+{
+    // An undo plays the default in place of a sound that is gone, but opening a file reports it
+    QTemporaryDir projectDir;
+    QVERIFY(projectDir.isValid());
+    const QString sound = projectDir.filePath("custom.wav");
+    QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, sound));
+    const QString saveFile = projectDir.filePath("circuit.panda");
+
+    {
+        WorkSpace workspace;
+        auto *audioBox = new AudioBox();
+        workspace.scene()->addItem(audioBox);
+        audioBox->setAudio(sound);
+        QCOMPARE(workspace.save(saveFile), WorkSpace::SaveOutcome::Saved);
+    }
+    QFile::setPermissions(sound, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    QVERIFY(QFile::remove(sound));
+
+    WorkSpace reloaded;
+    QString message;
+    try {
+        reloaded.load(saveFile);
+    } catch (const Pandaception &e) {
+        message = QString::fromUtf8(e.what());
+    }
+    QVERIFY2(message.contains("custom.wav") && message.contains("does not exist"), qPrintable(message));
 }

@@ -2096,6 +2096,10 @@ void TestCommands::testUndoOfASoundThatIsGoneKeepsItsPath()
     scene->undoStack()->undo();
     QCOMPARE(scene->undoStack()->index(), 1);
     QCOMPARE(audioBox->audio(), sound);
+
+    scene->undoStack()->redo();
+    QCOMPARE(scene->undoStack()->index(), 2);
+    QCOMPARE(audioBox->audio(), QString::fromLatin1(AudioBox::kDefaultAudioPath));
 }
 
 void TestCommands::testUndoOfADeleteWithAnICFileThatIsGoneRestoresTheIC()
