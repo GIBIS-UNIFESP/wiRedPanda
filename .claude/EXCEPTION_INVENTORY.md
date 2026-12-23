@@ -92,7 +92,7 @@ A row that stays is caught by the boundary of each path it names.
 | `App/Element/ElementSerializer.cpp:695` | `ElementSerializer::loadOutputPorts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ElementSerializer.cpp:761` | `ElementSerializer::loadPixmapAppearanceNames()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ElementSerializer.cpp:790` | `ElementSerializer::loadPixmapAppearanceName()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/GraphicElements/AudioBox.cpp:165` | `AudioBox::reportFailedFiles()`: a sound that does not load, when a file opens; a restore plays the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
+| `App/Element/GraphicElements/AudioBox.cpp:186` | `AudioBox::reportFailedFiles()`: a sound that does not load, when a file opens; a restore plays the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
 | `App/Element/GraphicElements/Demux.cpp:248` | `Demux::readTrailer()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/IC.cpp:188` | `IC::load()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ICLoader.cpp:144` | `ICLoader::loadFile()`: an IC's file that is gone or does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E | Stays |
