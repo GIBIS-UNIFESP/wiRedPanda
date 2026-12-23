@@ -179,7 +179,7 @@ void TestClock::testSetDelay()
     clock.setDelay(-3.0);
     QCOMPARE(clock.delay(), -1.0);
 
-    // Non-finite values are rejected and leave m_delay unchanged.
+    // Non-finite values are rejected and leave the delay unchanged.
     clock.setDelay(0.25);
     clock.setDelay(std::numeric_limits<double>::infinity());
     QCOMPARE(clock.delay(), 0.25);
