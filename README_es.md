@@ -6,7 +6,7 @@ wiRedPanda es un software gratuito diseñado para ayudar a los estudiantes a apr
 
 Las principales características del software son:
 
-- Funciona en Windows, macOS y Linux;
+- Funciona en Windows, Linux y macOS 14.4 o posterior;
 - Simulación lógica en tiempo real;
 - Interfaz amigable;
 - Es intuitivo y fácil de usar;

@@ -10,6 +10,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QOperatingSystemVersion>
 #include <QRegularExpression>
 #include <QSignalSpy>
 #include <QSslError>
@@ -103,6 +104,20 @@ void TestUpdateChecker::testReleaseAssetKey()
 
     // Unknown platform resolves to no key at all.
     QVERIFY(releaseAssetKey("BeOS", "x86_64").isEmpty());
+}
+
+void TestUpdateChecker::testMacOsFloor()
+{
+    // The floor is 14.4, CMakeLists.txt's CMAKE_OSX_DEPLOYMENT_TARGET.
+    const auto macOs = [](const int major, const int minor, const int micro = -1) {
+        return QOperatingSystemVersion(QOperatingSystemVersion::MacOS, major, minor, micro);
+    };
+    QVERIFY(!macOsMeetsFloor(macOs(13, 7)));
+    QVERIFY(!macOsMeetsFloor(macOs(14, 3, 1)));
+    QVERIFY(macOsMeetsFloor(macOs(14, 4)));
+    QVERIFY(macOsMeetsFloor(macOs(14, 4, 1)));
+    QVERIFY(macOsMeetsFloor(macOs(15, 0)));
+    QVERIFY(macOsMeetsFloor(macOs(26, 1)));
 }
 
 void TestUpdateChecker::testSafeGitHubUrl()

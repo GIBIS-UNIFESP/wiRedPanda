@@ -767,7 +767,7 @@ jobs:
       if: runner.os == 'macOS'
       run: |
         git clone --recursive https://github.com/getsentry/sentry-native.git
-        cmake -S sentry-native -B sentry-native/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSENTRY_BACKEND=breakpad -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
+        cmake -S sentry-native -B sentry-native/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSENTRY_BACKEND=breakpad -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=14.4 -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
         cmake --build sentry-native/build
         cmake --install sentry-native/build --prefix thirdparty/sentry
 
@@ -1021,6 +1021,23 @@ jobs:
         # Check architecture
         ARCH_INFO=$(file "$EXECUTABLE_PATH" | grep -o "x86_64\|arm64\|universal")
         echo "✓ Architecture: $ARCH_INFO"
+
+        # Every binary in the bundle must run on the oldest macOS that Info.plist declares
+        FLOOR=$(plutil -extract LSMinimumSystemVersion raw build-sentry-breakpad/wiredpanda.app/Contents/Info.plist)
+        CHECKED=0
+        while IFS= read -r binary; do
+          case "$(file -b "$binary")" in Mach-O*) ;; *) continue ;; esac
+          VERSIONS=$(vtool -show-build "$binary" | awk '$1 == "minos" || ($1 == "version" && old) { print $2 }
+            $1 == "cmd" { old = ($2 == "LC_VERSION_MIN_MACOSX") }' | sort -uV)
+          NEWEST=$(printf '%s\n' "$VERSIONS" | tail -1)
+          if [ -z "$NEWEST" ] || [ "$(printf '%s\n%s\n' "$NEWEST" "$FLOOR" | sort -V | tail -1)" != "$FLOOR" ]; then
+            echo "Error: $binary needs macOS ${NEWEST:-(unknown)}, newer than the declared minimum, $FLOOR"
+            exit 1
+          fi
+          if [ "$binary" = "$EXECUTABLE_PATH" ]; then echo "✓ The executable's minimum macOS: $VERSIONS"; fi
+          CHECKED=$((CHECKED + 1))
+        done < <(find build-sentry-breakpad/wiredpanda.app/Contents -type f)
+        echo "✓ $CHECKED binaries run on macOS $FLOOR and later"
 
         # Verify code signing (basic check)
         CODESIGN_STATUS=$(codesign -dv "$EXECUTABLE_PATH" 2>&1 | grep -o "adhoc\|signed" || echo "unsigned")

@@ -9,6 +9,7 @@
 
 #include <QNetworkAccessManager>
 #include <QObject>
+#include <QOperatingSystemVersion>
 #include <QString>
 #include <QUrl>
 #include <QVersionNumber>
@@ -78,6 +79,12 @@ QString releaseAssetKey(const QString &platform, const QString &arch);
 ///
 /// \details Exposed for testing.
 QString releaseAssetKeyForThisBuild();
+
+/// \brief True when the macOS \p version is one the released DMG starts on: 14.4 or later.
+///
+/// \details Exposed for testing. The checker offers no release below it. Only a build made with a lower deployment
+/// target than the release's runs there to ask.
+bool macOsMeetsFloor(const QOperatingSystemVersion &version);
 
 /// \brief True when the release tagged \p tagName should be offered to a user
 /// running \p currentVersion who may have suppressed \p skippedVersion.
