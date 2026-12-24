@@ -25,7 +25,6 @@
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/IC.h"
-#include "App/Element/ICRenderer.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Workspace.h"
 #include "App/Versions.h"
@@ -1078,33 +1077,28 @@ IC *loadExampleIC(Scene *scene)
 
 } // namespace
 
-void TestIC::testICRotationKeepsSizingPixmap()
+void TestIC::testICRotationKeepsTheFootprint()
 {
-    // IC::drawBody() computes the whole body geometry from the render pixmap, and the IC has
-    // no base pixmap (its metadata pixmapPath is empty) — only the sizing pixmap installed
-    // by generatePixmap(). Rotating must not replace it, or the body collapses to a
-    // degenerate rect and the mascot lands on the element's top-left corner.
-    // pixmapCenter() is the public window onto that pixmap's geometry.
+    // An IC has no picture to measure, only the footprint its ports give: were a turn to measure the picture, the body
+    // would shrink to nothing and the mascot be drawn at the corner
     WorkSpace workspace;
     auto *ic = loadExampleIC(workspace.scene());
     QVERIFY(ic);
+    const BodyShape upright = ic->body();
+    QVERIFY(upright.body.width() >= 64);
+    QVERIFY(upright.body.height() >= 64);
+    QVERIFY(upright.centre == upright.body.center());
 
-    const QPointF footprintCenter = ic->pixmapCenter();
-    QVERIFY(footprintCenter != QPointF(0, 0));
-
-    ic->setRotation(90);
-    QVERIFY2(ic->pixmapCenter() != QPointF(0, 0),
-             "Rotation replaced the IC sizing pixmap with the null base pixmap");
-    QCOMPARE(ic->pixmapCenter(), footprintCenter);
-
-    ic->setRotation(0);
-    QCOMPARE(ic->pixmapCenter(), footprintCenter);
+    for (const int angle : {90, 180, 270, 0}) {
+        ic->setRotation(angle);
+        QVERIFY2(ic->body() == upright, qPrintable(QString::number(angle)));
+    }
 }
 
 void TestIC::testICRotationPivotsAtFootprintCenter()
 {
-    // The transform origin is normally set when a base pixmap is loaded; the IC only ever
-    // installs a sizing pixmap, so it must set the origin itself or rotation orbits (0,0).
+    // The transform origin is normally set when a picture is loaded; the IC has none, so its
+    // body is measured from its footprint, which must set the origin or rotation orbits (0,0).
     WorkSpace workspace;
     auto *ic = loadExampleIC(workspace.scene());
     QVERIFY(ic);
@@ -1178,7 +1172,7 @@ IC *TestIC::buildBigIC(Scene *scene)
     scene->addItem(ic);
 
     // Mirrors ICLoader::loadBoundaryPorts()'s lock-then-set sequence (widen min/max together,
-    // then set the size) followed by the same ICRenderer::generatePixmap() call loadFile()
+    // then set the size) followed by the same pictureReplaced() call loadFile()
     // makes — port count chosen well past what fits in the 64px body.
     constexpr int portCount = 12;
     ic->setMaxInputSize(portCount);
@@ -1187,7 +1181,7 @@ IC *TestIC::buildBigIC(Scene *scene)
     ic->setMaxOutputSize(portCount);
     ic->setMinOutputSize(portCount);
     ic->setOutputSize(portCount);
-    ICRenderer::generatePixmap(*ic);
+    ic->pictureReplaced();
 
     return ic;
 }

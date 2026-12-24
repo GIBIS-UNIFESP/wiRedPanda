@@ -12,8 +12,6 @@
 #include <QSvgRenderer>
 
 #include "App/Element/Element.h"
-#include "App/Element/ElementAppearance.h"
-#include "App/Presentation/PicturePresenters.h"
 
 namespace FootprintPresentersDetail {
 
@@ -22,6 +20,45 @@ QSvgRenderer &truthTableLogoRenderer()
 {
     static QSvgRenderer renderer(QStringLiteral(":/Components/Logic/truthtable-rotated.svg"));
     return renderer;
+}
+
+/// Returns the renderer of the IC's mascot, drawn as vectors so it stays crisp at any zoom. GUI-thread only.
+QSvgRenderer &icLogoRenderer()
+{
+    static QSvgRenderer renderer(QStringLiteral(":/Components/Logic/ic-panda2.svg"));
+    return renderer;
+}
+
+/// Draws \a element's body in \a footprint as a DIP package of colour \a fill outlined in \a outline, with \a logo in
+/// the middle and a shadow along the bottom. Leaves the painter with the outline's pen and brush.
+void drawPackage(QPainter &painter, const Element &element, const QRectF &footprint, const QColor &fill,
+                 const QColor &outline, QSvgRenderer &logo)
+{
+    painter.setRenderHints(QPainter::SmoothPixmapTransform | QPainter::TextAntialiasing);
+
+    // A rounded rectangle inset 7 on each side, so the ports' connectors sit on top of the body's border rather than
+    // floating in empty space
+    painter.setBrush(fill);
+    painter.setPen(QPen(outline, 0.5, Qt::SolidLine));
+    const QRectF body(7, 0, footprint.width() - 14, footprint.height());
+    painter.drawRoundedRect(body, 3, 3);
+
+    // The logo at its native size, centred in the body. It is decoration, like the pin text of a picture, so it is
+    // counter-oriented about its own centre (rotate outer, flip inner: the inverse of the item's Flip∘Rotate) and reads
+    // upright at any orientation of the element
+    QRectF logoRect(QPointF(), QSizeF(logo.defaultSize()));
+    logoRect.moveCenter(body.center());
+    painter.save();
+    painter.translate(logoRect.center());
+    painter.rotate(-element.rotation());
+    painter.scale(element.isFlippedX() ? -1 : 1, element.isFlippedY() ? -1 : 1);
+    painter.translate(-logoRect.center());
+    logo.render(&painter, logoRect);
+    painter.restore();
+
+    // A strip along the bottom of the body as its shadow, for a subtle depth
+    painter.setBrush(outline);
+    painter.drawRoundedRect(QRectF(body.left(), body.bottom() - 3, body.width(), 3), 3, 3);
 }
 
 /// Draws a multiplexer's trapezoid between x = 22 and x = 42, from \a top to \a bottom: its narrow side, the right one
@@ -82,43 +119,20 @@ void DemuxPresenter::paintFootprint(QPainter &painter, const Element &element, c
 
 void TruthTablePresenter::paintFootprint(QPainter &painter, const Element &element, const QRectF &footprint) const
 {
-    painter.setRenderHints(QPainter::SmoothPixmapTransform | QPainter::TextAntialiasing);
-
-    // Main body: mid-gray rounded rectangle inset 7 on each side, so the ports' connectors sit on top of the body's
-    // border rather than floating in empty space
-    painter.setBrush(QColor(126, 126, 126));
-    painter.setPen(QPen(QColor(78, 78, 78), 0.5, Qt::SolidLine));
-    const QRectF body(7, 0, footprint.width() - 14, footprint.height());
-    painter.drawRoundedRect(body, 3, 3);
-
-    // The table's icon at its native size, centred in the body. It is decoration, like the pin text of a picture, so it
-    // is counter-oriented about its own centre (rotate outer, flip inner: the inverse of the item's Flip∘Rotate) and
-    // reads upright at any orientation of the element
-    QSvgRenderer &logo = FootprintPresentersDetail::truthTableLogoRenderer();
-    QRectF logoRect(QPointF(), QSizeF(logo.defaultSize()));
-    logoRect.moveCenter(body.center());
-    painter.save();
-    painter.translate(logoRect.center());
-    painter.rotate(-element.rotation());
-    painter.scale(element.isFlippedX() ? -1 : 1, element.isFlippedY() ? -1 : 1);
-    painter.translate(-logoRect.center());
-    logo.render(&painter, logoRect);
-    painter.restore();
-
-    // A strip along the bottom of the body as its shadow, for a subtle depth
-    painter.setBrush(QColor(78, 78, 78));
-    painter.drawRoundedRect(QRectF(body.left(), body.bottom() - 3, body.width(), 3), 3, 3);
+    using namespace FootprintPresentersDetail;
+    drawPackage(painter, element, footprint, QColor(126, 126, 126), QColor(78, 78, 78), truthTableLogoRenderer());
 }
 
-BodyShape ICPresenter::measure(const Element &element) const
+void ICPresenter::paintFootprint(QPainter &painter, const Element &element, const QRectF &footprint) const
 {
-    const QRectF footprint = element.renderBodyBounds();
-    const bool rendered = element.appearance().hasRenderPixmap();
-    return {footprint, rendered ? footprint.center() : PicturePresenter::pictureRect(element).center()};
-}
+    using namespace FootprintPresentersDetail;
 
-void ICPresenter::paintBody(QPainter &painter, const Element &element, const BodyContext &context) const
-{
-    Q_UNUSED(context)
-    element.drawBody(painter);
+    const bool embedded = element.isEmbedded();
+    const QColor outline = embedded ? QColor(58, 82, 110) : QColor(78, 78, 78);
+    drawPackage(painter, element, footprint, embedded ? QColor(90, 126, 160) : QColor(126, 126, 126), outline,
+                icLogoRenderer());
+
+    // The pin-1 notch of a DIP package, the lower half of a circle at the middle of the top (Qt's angles are in
+    // sixteenths of a degree), in the outline's colour as the shadow was
+    painter.drawChord(QRectF(25, -12, 24, 24), 0, -180 * 16);
 }

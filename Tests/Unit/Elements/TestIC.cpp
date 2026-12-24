@@ -14,9 +14,11 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QImage>
 #include <QKeySequence>
+#include <QPainter>
 #include <QPointF>
 #include <QSaveFile>
 #include <QSignalSpy>
+#include <QStyleOptionGraphicsItem>
 #include <QTemporaryDir>
 #include <QVersionNumber>
 
@@ -226,6 +228,60 @@ void TestICUnit::testDoubleClickOpensSubCircuitNotInlineEditor()
     QVERIFY(!TestUtils::inlineLabelEditor(*workspace.scene()));
 }
 
+void TestICUnit::testAnICNotYetLoadedTurnsAboutItsSquare()
+{
+    // A file sets an IC's rotation before the IC loads its circuit. The square it has until then gives it a pivot of
+    // the same kind as its footprint will
+    const IC ic;
+    const QRectF square(0, 0, 64, 64);
+    QCOMPARE(ic.body().body, square);
+    QCOMPARE(ic.body().centre, square.center());
+    QCOMPARE(ic.transformOriginPoint(), square.center());
+}
+
+void TestICUnit::testAnICWithPortsOnOneSideTurnsAboutItsFootprint()
+{
+    // The ports of its other side are not there to balance the footprint, whose centre is then not the square's
+    WorkSpace circuit;
+    circuit.scene()->addItem(new InputSwitch);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("only_an_input.panda");
+    QCOMPARE(circuit.save(path), WorkSpace::SaveOutcome::Saved);
+
+    IC ic;
+    ic.loadFile(path, dir.path());
+    QCOMPARE(ic.inputSize(), 1);
+    QCOMPARE(ic.outputSize(), 0);
+
+    const QRectF footprint = ic.renderBodyBounds();
+    QVERIFY(footprint.center() != QPointF(32, 32));
+    QCOMPARE(ic.body().body, footprint);
+    QCOMPARE(ic.body().centre, footprint.center());
+    QCOMPARE(ic.transformOriginPoint(), footprint.center());
+}
+
+void TestICUnit::testAnICNotYetLoadedIsDrawnAsAPackage()
+{
+    IC ic;
+    QImage drawn(64, 64, QImage::Format_RGB32);
+    drawn.fill(Qt::white);
+    {
+        QPainter painter(&drawn);
+        const QStyleOptionGraphicsItem option;
+        ic.paint(&painter, &option, nullptr);
+    }
+
+    // The package leaves 7 clear at each side for the ports. The two points in it are to the left of the mascot, below
+    // the notch and above the shadow
+    for (const QPoint &clear : {QPoint(2, 30), QPoint(61, 30)}) {
+        QCOMPARE(drawn.pixelColor(clear), QColor(Qt::white));
+    }
+    for (const QPoint &package : {QPoint(11, 8), QPoint(11, 54)}) {
+        QCOMPARE(drawn.pixelColor(package), QColor(126, 126, 126));
+    }
+}
+
 void TestICUnit::testUnloadedIcSimulationMethodsAreNoOps()
 {
     // A freshly-constructed, never-loaded IC has 0 internal elements -- ICSimulation::initialize()/
@@ -278,31 +334,6 @@ void TestICUnit::testLoadedIcWithDisconnectedInputIsUnknown()
 
     ic->resettleCombinational();
     QCOMPARE(ic->outputValue(0), Status::Unknown);
-}
-
-void TestICUnit::testGeneratePixmapWithNonFiniteBoundsIsNoOp()
-{
-    // Defense-in-depth: a non-finite port position makes renderBodyBounds() NaN, and
-    // QSizeF::toSize() asserts (!qIsNaN) on that -> process abort. The load-side guards
-    // (validateFinitePos/validateFiniteAngle) reject this on a real load, so it's forced
-    // directly via the port's own public setPos() to exercise the guard deterministically.
-    QTemporaryDir subDir;
-    QVERIFY(subDir.isValid());
-    WorkSpace subWorkspace;
-    CircuitBuilder subBuilder(subWorkspace.scene());
-    InputSwitch sw;
-    Led led;
-    subBuilder.add(&sw, &led);
-    subBuilder.connect(&sw, 0, &led, 0);
-    const QString subPath = subDir.path() + "/nonfinite_pixmap_probe.panda";
-    QCOMPARE(subWorkspace.save(subPath), WorkSpace::SaveOutcome::Saved);
-
-    auto ic = std::make_unique<IC>();
-    ic->loadFile(subPath, subDir.path());
-    QVERIFY(ic->inputSize() >= 1);
-
-    ic->inputPort(0)->setPos(std::numeric_limits<qreal>::quiet_NaN(), 0);
-    ICRenderer::generatePixmap(*ic); // must return early rather than abort
 }
 
 void TestICUnit::testGeneratePreviewPixmapWithNonFiniteBoundsIsNoOp()

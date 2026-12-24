@@ -13,7 +13,7 @@ class QRectF;
 
 /**
  * \class FootprintPresenter
- * \brief The base of the presenters of Mux, Demux and TruthTable, whose body is their footprint.
+ * \brief The base of the presenters of Mux, Demux, TruthTable and IC, whose body is their footprint.
  * \details That is a square of 64x64, larger where the ports reach past it (Element::renderBodyBounds()). It changes
  * only as the ports do, which the element reports once it has laid them out.
  */
@@ -50,11 +50,10 @@ protected:
     void paintFootprint(QPainter &painter, const Element &element, const QRectF &footprint) const override;
 };
 
-/// Shows IC, which draws its own body in its footprint (IC::drawBody()). One with no circuit yet has drawn nothing, and
-/// turns about the picture it has in the meantime.
-class ICPresenter final : public ElementPresenter
+/// Draws IC as a chip: a package with its first pin marked by a notch and the panda on it, kept upright. The colour of an
+/// embedded one tells it from one read from a file. One with no circuit yet is the empty square.
+class ICPresenter final : public FootprintPresenter
 {
-public:
-    BodyShape measure(const Element &element) const override;
-    void paintBody(QPainter &painter, const Element &element, const BodyContext &context) const override;
+protected:
+    void paintFootprint(QPainter &painter, const Element &element, const QRectF &footprint) const override;
 };

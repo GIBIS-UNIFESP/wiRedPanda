@@ -8,13 +8,11 @@
 
 #include <QDataStream>
 #include <QFileInfo>
-#include <QPainter>
 
 #include "App/Core/Common.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
 #include "App/Element/ICLoader.h"
-#include "App/Element/ICRenderer.h"
 #include "App/Element/ICSimulation.h"
 #include "App/IO/ExternalFilePath.h"
 #include "App/IO/Serialization.h"
@@ -382,11 +380,6 @@ bool IC::isCursorOverPort(const QPointF &localPos) const
     return std::any_of(ports.cbegin(), ports.cend(), [&](const Port *port) {
         return port->contains(mapToItem(port, localPos));
     });
-}
-
-void IC::drawBody(QPainter &painter) const
-{
-    ICRenderer::drawBody(*this, painter);
 }
 
 void IC::initializeSimulation(const bool keepOutputs)

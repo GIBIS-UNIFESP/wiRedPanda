@@ -22,12 +22,16 @@ private slots:
     // A double-click on an IC opens its sub-circuit, though it has a label a double-click could edit
     void testDoubleClickOpensSubCircuitNotInlineEditor();
 
+    // The footprint, before and after the definition loads
+    void testAnICNotYetLoadedTurnsAboutItsSquare();
+    void testAnICWithPortsOnOneSideTurnsAboutItsFootprint();
+    void testAnICNotYetLoadedIsDrawnAsAPackage();
+
     // ICSimulation's empty-IC and disconnected-input guards
     void testUnloadedIcSimulationMethodsAreNoOps();
     void testLoadedIcWithDisconnectedInputIsUnknown();
 
     // ICRenderer's non-finite/degenerate-geometry defense-in-depth guards
-    void testGeneratePixmapWithNonFiniteBoundsIsNoOp();
     void testGeneratePreviewPixmapWithNonFiniteBoundsIsNoOp();
     void testGeneratePreviewPixmapWithDegenerateAspectRatioIsEmpty();
     void testGeneratePreviewPixmapFitsAnExtentBeyondIntRange();
