@@ -233,12 +233,12 @@ A row that stays is caught by the boundary of each path it names.
 | `MCP/Server/Handlers/BaseHandler.h:62` | `BaseHandler::tryCommand()` | Anything else: an error response | Stays, as the row above |
 | `MCP/Server/Handlers/ConnectionHandler.cpp:109` | `ConnectionHandler::handleConnectElements()` | A throw from pushing the wire's `AddItemsCommand`: an error response | Stays: MCP's boundary |
 | `MCP/Server/Handlers/ConnectionHandler.cpp:112` | `ConnectionHandler::handleConnectElements()` | Anything else, as the row above | Stays, as the row above |
-| `MCP/Server/Handlers/ElementHandler.cpp:250` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
-| `MCP/Server/Handlers/ElementHandler.cpp:253` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays |
-| `MCP/Server/Handlers/ElementHandler.cpp:283` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays: MCP's boundary |
-| `MCP/Server/Handlers/ElementHandler.cpp:287` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays, as the row above |
-| `MCP/Server/Handlers/ElementHandler.cpp:418` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays: MCP's boundary |
-| `MCP/Server/Handlers/ElementHandler.cpp:422` | `ElementHandler::handleMoveElement()` | Anything else, as the row above | Stays, as the row above |
+| `MCP/Server/Handlers/ElementHandler.cpp:325` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
+| `MCP/Server/Handlers/ElementHandler.cpp:328` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays |
+| `MCP/Server/Handlers/ElementHandler.cpp:358` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays: MCP's boundary |
+| `MCP/Server/Handlers/ElementHandler.cpp:362` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays, as the row above |
+| `MCP/Server/Handlers/ElementHandler.cpp:480` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays: MCP's boundary |
+| `MCP/Server/Handlers/ElementHandler.cpp:484` | `ElementHandler::handleMoveElement()` | Anything else, as the row above | Stays, as the row above |
 | `MCP/Server/Handlers/ICHandler.cpp:277` | `ICHandler::handleListICs()` | A listed IC file that does not load (`IC::loadFile()`): listed as without a valid definition | Stays: a fallback |
 | `MCP/Server/Handlers/ICHandler.cpp:288` | `ICHandler::handleListICs()` | A listed file whose header does not read: skipped | Stays: a fallback |
 

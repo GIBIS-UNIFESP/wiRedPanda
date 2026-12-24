@@ -821,6 +821,9 @@ void TestElementHandler::testSetElementPropertiesRefusesAValueOfTheWrongKind()
     QVERIFY(refuses(window, handler, {{"element_id", input}, {"appearance", 1}}));
     QVERIFY(refuses(window, handler, {{"element_id", node}, {"wireless_mode", "Tx"}}));
     QVERIFY(refuses(window, handler, {{"element_id", node}, {"wireless_mode", 1.5}}));
+    // Beyond int's range, which toInt() would turn into 0, a mode
+    QVERIFY(refuses(window, handler, {{"element_id", node}, {"wireless_mode", 4294967296.0}}));
+    QVERIFY(refuses(window, handler, {{"element_id", node}, {"wireless_mode", 3}}));
     QVERIFY(refuses(window, handler, {{"element_id", buzzer}, {"volume", "loud"}}));
     QVERIFY(refuses(window, handler, {{"element_id", buzzer}, {"frequency", "440"}}));
 }
@@ -851,13 +854,17 @@ void TestElementHandler::testSetElementPropertiesRefusesAFrequencyTheClockCannot
 
 void TestElementHandler::testSetElementPropertiesRefusesAColourTheEditorDoesNotOffer()
 {
+    // The spec's choices, for an LED and each display
     MainWindow window;
     ElementHandler handler(&window, nullptr);
-    const int id = createElement(handler, "Led");
-
-    QVERIFY(refuses(window, handler, {{"element_id", id}, {"color", "Orange"}}));
-    QVERIFY(refuses(window, handler, {{"element_id", id}, {"color", "blue"}}));
-    QVERIFY(refuses(window, handler, {{"element_id", id}, {"color", ""}}));
+    for (const QString type : {"Led", "Display7", "Display14", "Display16"}) {
+        const int id = createElement(handler, type);
+        for (const QString color : {"Orange", "blue", ""}) {
+            QVERIFY2(refuses(window, handler, {{"element_id", id}, {"color", color}}), qPrintable(type + ' ' + color));
+        }
+        const QJsonObject taken{{"element_id", id}, {"color", "Purple"}};
+        QVERIFY2(handler.handleCommand("set_element_properties", taken, 1).contains("result"), qPrintable(type));
+    }
 }
 
 void TestElementHandler::testSetElementPropertiesRefusesATriggerTheEditorDoesNotTake()

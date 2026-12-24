@@ -33,6 +33,7 @@ class ElementInfo(BaseModel):
     trigger: str | None = None
     volume: float | None = None
     locked: bool | None = None
+    wireless_mode: int | None = None
 
     model_config = ConfigDict(extra="forbid")
 

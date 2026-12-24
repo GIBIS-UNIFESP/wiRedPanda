@@ -361,9 +361,12 @@ public:
     /// shared before.
     [[nodiscard]] static SetPropertyCommand *putBack(const QList<PropertyEdit> &edits, Scene *scene, int session);
 
-    /// Returns whether \a element has \a property: a parameter it offers for editing, or a label or a trigger key it
-    /// shows.
+    /// Returns whether \a element has \a property: a parameter it offers for editing, its label (every element keeps
+    /// one, shown or not: MCP and the IC generators label gates), or the trigger key of a type that shows one.
     static bool appliesTo(const Element &element, ElementProperty property);
+
+    /// Returns the value of \a property of \a element.
+    static ParamValue read(const Element &element, ElementProperty property);
 
     /// Returns the property an input's value is, which the editor sets: a rotary switch's selected output, a latching
     /// input's level; nothing for an element with neither, a button among them.
@@ -388,9 +391,6 @@ private:
 
     /// Sets \a edits for apply(), and for putBack(), which does not refuse a second Tx on a channel.
     static Applied set(const QList<PropertyEdit> &edits, Scene *scene, int session, bool refusesSecondTx);
-
-    /// Returns the value of \a property of \a element.
-    static ParamValue read(const Element &element, ElementProperty property);
 
     /// Sets \a property of \a element to \a value.
     static void write(Element &element, ElementProperty property, const ParamValue &value);
