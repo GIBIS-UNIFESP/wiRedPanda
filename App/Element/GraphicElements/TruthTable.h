@@ -35,10 +35,9 @@ public:
 
     // --- Visual ---
 
-    /// \reimp
-    QRectF measureBoundingRect() const override;
-    /// \reimp
-    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
+    /// Draws the IC-style body and its icon straight onto \a painter as vectors, so it stays crisp at any
+    /// zoom instead of blitting a fixed-resolution pixmap.
+    void drawBody(QPainter &painter) const override;
 
     /// Looks up the current input pattern in the truth table and drives outputs.
     void updateLogic() override;
@@ -58,7 +57,4 @@ private:
 
     void generatePixmap();
 
-    /// Draws the truth-table body (DIP rect, table icon, shadow) straight onto \a painter as
-    /// vectors, so it stays crisp at any zoom instead of blitting a fixed-resolution pixmap.
-    void drawBody(QPainter *painter);
 };

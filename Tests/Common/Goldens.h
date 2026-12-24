@@ -337,9 +337,6 @@ public:
      */
     static QTransform labelSceneTransform(const Element *element);
 
-    /// The pictures of \a element's appearance slots, its own and its type's.
-    static const ElementAppearance &appearance(const Element *element);
-
     /// The child item that draws \a element's label, so a dump of the scene's items can name it.
     static const QGraphicsItem *label(const Element *element);
 

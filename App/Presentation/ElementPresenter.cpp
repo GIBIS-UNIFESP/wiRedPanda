@@ -1,0 +1,215 @@
+// Copyright 2015 - 2026, GIBIS-UNIFESP and the wiRedPanda contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "App/Presentation/ElementPresenter.h"
+
+#include <initializer_list>
+#include <utility>
+
+#include <QHash>
+#include <QPainter>
+#include <QPen>
+#include <QRectF>
+#include <QTransform>
+
+#include "App/Core/ThemeManager.h"
+#include "App/Element/BodyPainter.h"
+#include "App/Element/Element.h"
+#include "App/Element/ElementAppearance.h"
+#include "App/Element/GraphicElements/InputRotary.h"
+
+namespace ElementPresenterDetail {
+
+/// The space of the picture \a element shows, whose corner is the element's origin.
+QRectF pictureRect(const Element &element)
+{
+    return element.appearance().pixmap().rect();
+}
+
+/// The presenter of most types, whose body is the picture alone.
+class PicturePresenter : public ElementPresenter
+{
+public:
+    BodyShape measure(const Element &element) const override
+    {
+        const QRectF picture = pictureRect(element);
+        return {.body = picture, .centre = picture.center()};
+    }
+
+    void paintBody(QPainter &painter, const Element &element, const BodyContext &) const override
+    {
+        element.drawBody(painter);
+    }
+};
+
+/// The presenter of the segment displays. Their segments are drawn in the 64x64 of the built-in picture, and past the
+/// edges of a custom one that is smaller.
+class SegmentDisplayPresenter : public PicturePresenter
+{
+public:
+    BodyShape measure(const Element &element) const override
+    {
+        BodyShape shape = PicturePresenter::measure(element);
+        shape.body |= QRectF(0, 0, 64, 64);
+        return shape;
+    }
+};
+
+/// The presenter of the rotary switch. A mark for each position, and the arrow at one of them, go around the picture's
+/// centre at a distance that is right for the built-in dial and takes them out of a small custom picture.
+class RotaryPresenter : public PicturePresenter
+{
+public:
+    BodyShape measure(const Element &element) const override
+    {
+        BodyShape shape = PicturePresenter::measure(element);
+        const int positions = element.outputSize();
+        for (int position = 0; position < positions; ++position) {
+            const auto turn = QTransform::fromTranslate(shape.centre.x(), shape.centre.y())
+                                  .rotate(360.0 * position / positions)
+                                  .translate(-shape.centre.x(), -shape.centre.y());
+            shape.body |= turn.mapRect(InputRotary::paintedRect());
+        }
+        return shape;
+    }
+};
+
+/// The presenter of the packages drawn as vectors to fit their ports: IC, Mux, Demux and TruthTable.
+class FootprintPresenter : public PicturePresenter
+{
+public:
+    BodyShape measure(const Element &element) const override
+    {
+        // An IC with no circuit yet has drawn no package: it still turns about the picture it has in the meantime
+        const QRectF footprint = element.renderBodyBounds();
+        const QRectF turned = element.appearance().hasRenderPixmap() ? footprint : pictureRect(element);
+        return {.body = footprint, .centre = turned.center()};
+    }
+};
+
+/// The presenter of Text, whose label and hint are items of its own below its picture: a click on them is on the text.
+class TextPresenter : public PicturePresenter
+{
+public:
+    BodyShape measure(const Element &element) const override
+    {
+        BodyShape shape = PicturePresenter::measure(element);
+        shape.body |= element.childrenBoundingRect();
+        return shape;
+    }
+};
+
+/// The model's BodyMeasure.
+class PresenterBodyMeasure final : public BodyMeasure
+{
+public:
+    BodyShape measure(const Element &element) const override
+    {
+        return ElementPresenter::of(element.elementType()).measure(element);
+    }
+};
+
+/// The model's BodyPainter: the selection, which looks the same whatever the type, and the body over it.
+class PresenterBodyPainter final : public BodyPainter
+{
+public:
+    void paint(QPainter &painter, const Element &element) const override
+    {
+        const ThemeAttributes &theme = ThemeManager::attributes();
+        if (element.isSelected()) {
+            paintSelection(painter, element.boundingRect(), theme);
+        }
+        ElementPresenter::of(element.elementType()).paintBody(painter, element, BodyContext{theme});
+    }
+
+private:
+    static void paintSelection(QPainter &painter, const QRectF &around, const ThemeAttributes &theme)
+    {
+        // A thin line, and corners about as round as those of the bodies
+        painter.save();
+        painter.setPen(QPen(theme.m_selectionPen, 0.5));
+        painter.setBrush(theme.m_selectionBrush);
+        painter.drawRoundedRect(around, 5, 5);
+        painter.restore();
+    }
+};
+
+/// What installPresenters() registers.
+QHash<ElementType, const ElementPresenter *> &registry()
+{
+    static QHash<ElementType, const ElementPresenter *> presenters;
+    return presenters;
+}
+
+} // namespace ElementPresenterDetail
+
+const ElementPresenter *ElementPresenter::find(const ElementType type)
+{
+    return ElementPresenterDetail::registry().value(type);
+}
+
+const ElementPresenter &ElementPresenter::of(const ElementType type)
+{
+    if (const ElementPresenter *registered = find(type)) {
+        return *registered;
+    }
+    // LCOV_EXCL_START -- TestElementPresenters finds a type that installPresenters() leaves out
+    Q_ASSERT_X(false, "ElementPresenter::of()", "installPresenters() registers nothing for this type");
+    static const ElementPresenterDetail::PicturePresenter plain;
+    return plain;
+    // LCOV_EXCL_STOP
+}
+
+void installPresenters()
+{
+    using namespace ElementPresenterDetail;
+    static const PicturePresenter picture;
+    static const SegmentDisplayPresenter segmentDisplay;
+    static const RotaryPresenter rotary;
+    static const FootprintPresenter footprint;
+    static const TextPresenter text;
+
+    // One row for each type, those shown as their picture too, so that a new type needs a choice made here
+    const std::initializer_list<std::pair<ElementType, const ElementPresenter *>> presenters = {
+        {ElementType::And, &picture},
+        {ElementType::AudioBox, &picture},
+        {ElementType::Buzzer, &picture},
+        {ElementType::Clock, &picture},
+        {ElementType::DFlipFlop, &picture},
+        {ElementType::DLatch, &picture},
+        {ElementType::Demux, &footprint},
+        {ElementType::Display14, &segmentDisplay},
+        {ElementType::Display16, &segmentDisplay},
+        {ElementType::Display7, &segmentDisplay},
+        {ElementType::IC, &footprint},
+        {ElementType::InputButton, &picture},
+        {ElementType::InputGnd, &picture},
+        {ElementType::InputRotary, &rotary},
+        {ElementType::InputSwitch, &picture},
+        {ElementType::InputVcc, &picture},
+        {ElementType::JKFlipFlop, &picture},
+        {ElementType::Led, &picture},
+        {ElementType::Line, &picture},
+        {ElementType::Mux, &footprint},
+        {ElementType::Nand, &picture},
+        {ElementType::Node, &picture},
+        {ElementType::Nor, &picture},
+        {ElementType::Not, &picture},
+        {ElementType::Or, &picture},
+        {ElementType::SRFlipFlop, &picture},
+        {ElementType::SRLatch, &picture},
+        {ElementType::TFlipFlop, &picture},
+        {ElementType::Text, &text},
+        {ElementType::TruthTable, &footprint},
+        {ElementType::Xnor, &picture},
+        {ElementType::Xor, &picture},
+    };
+    for (const auto &[type, presenter] : presenters) {
+        registry().insert(type, presenter);
+    }
+
+    static const PresenterBodyMeasure measure;
+    static const PresenterBodyPainter painter;
+    BodyMeasure::install(&measure);
+    BodyPainter::install(&painter);
+}

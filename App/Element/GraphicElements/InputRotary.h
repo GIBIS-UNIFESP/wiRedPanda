@@ -69,11 +69,12 @@ public:
 
     // --- Visual ---
 
-    /// The base bounds plus every turn of the marks and the arrow, which a custom picture need not cover.
-    QRectF measureBoundingRect() const override;
+    /// Draws the rotary wheel with the indicator arrow pointing to the active port.
+    void drawBody(QPainter &painter) const override;
 
-    /// Paints the rotary wheel with the indicator arrow pointing to the active port.
-    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
+    /// What the position mark and the arrow paint in the top position; each other one is it turned about the picture's
+    /// centre, whatever the picture.
+    static QRectF paintedRect();
 
     /// Refreshes the arrow direction and port positions.
     void refresh() override;

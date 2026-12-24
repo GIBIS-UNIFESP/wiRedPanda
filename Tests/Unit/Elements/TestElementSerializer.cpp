@@ -32,7 +32,6 @@
 #include "App/Scene/Workspace.h"
 #include "App/Versions.h"
 #include "App/Wiring/Port.h"
-#include "Tests/Common/Goldens.h"
 #include "Tests/Common/TestUtils.h"
 
 namespace TestElementSerializerHelpers {
@@ -111,10 +110,10 @@ AppearanceEntries savedAppearances(const Element &element, const SerializationPu
 }
 
 /// Returns the picture each of \a element's appearance slots shows.
-QStringList pictures(const Element &element) { return SnapshotAccess::appearance(&element).alternativeAppearances(); }
+QStringList pictures(const Element &element) { return element.appearance().alternativeAppearances(); }
 
 /// Returns the built-in picture of each of \a element's appearance slots.
-QStringList builtInPictures(const Element &element) { return SnapshotAccess::appearance(&element).defaultAppearances(); }
+QStringList builtInPictures(const Element &element) { return element.appearance().defaultAppearances(); }
 
 /// Writes a 64x64 picture to \a path and returns whether it was written.
 bool writePicture(const QString &path)

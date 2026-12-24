@@ -891,6 +891,7 @@ add_test(NAME TestDisplays COMMAND test_wiredpanda TestDisplays WORKING_DIRECTOR
 add_test(NAME TestElementAdvanced COMMAND test_wiredpanda TestElementAdvanced WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementAppearance COMMAND test_wiredpanda TestElementAppearance WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementChanges COMMAND test_wiredpanda TestElementChanges WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestElementPresenters COMMAND test_wiredpanda TestElementPresenters WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementFactory COMMAND test_wiredpanda TestElementFactory WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestBaseHandler COMMAND test_wiredpanda TestBaseHandler WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestConnectionHandler COMMAND test_wiredpanda TestConnectionHandler WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1153,7 +1154,7 @@ endforeach()
 
 # Element and Component Unit Tests - Unit category
 foreach(TEST TestBewavedDolphinGui TestAudioBox TestBuzzer TestClock TestClocksAdvanced TestComponents TestDisplays
-        TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel TestElementProperties
+        TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel TestElementPresenters TestElementProperties
         TestElementSerializer TestFeatures TestGeometry TestIcons TestInputElements TestInputRotary TestLED
         TestLogicGates TestMultiplexing TestParameters TestSequentialLogic TestTruthTable TestWaveform
         TestWirelessNode)
@@ -1242,7 +1243,7 @@ set(ALL_TESTS
     TestArduino TestElementBodySnapshot TestExamples TestFeedback TestFiles TestIC TestICInline TestIcPreviewSnapshot
     TestLabelSnapshot TestPointerSnapshot TestPortLayoutSnapshot TestSceneSnapshot TestSimulation TestSimulationTraceSnapshot TestStackingSnapshot TestSystemVerilogExport TestWirePixelSnapshot TestWorkspace TestWorkspaceFileops
     TestIcons TestWaveform TestAudioBox TestBuzzer TestClock TestClocksAdvanced
-    TestComponents TestDisplays TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel
+    TestComponents TestDisplays TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel TestElementPresenters
     TestElementProperties
     TestElementSerializer TestFeatures TestGeometry TestInputElements TestInputRotary TestLED
     TestLogicGates TestMultiplexing TestParameters TestSequentialLogic TestTruthTable TestWirelessNode
