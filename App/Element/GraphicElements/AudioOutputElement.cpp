@@ -5,11 +5,7 @@
 
 #include <cmath>
 
-#include <QAudioDevice>
-#include <QMediaDevices>
 #include <QString>
-
-#include "App/Wiring/Port.h"
 
 double AudioOutputElement::volumeTaken(const double volume)
 {
@@ -44,83 +40,32 @@ ParamSpec AudioOutputElement::volumeSpec(const double defaultVolume)
     };
 }
 
+ParamSpec AudioOutputElement::playingSpec()
+{
+    return {.id = ParamId::Playing, .defaultValue = false};
+}
+
 AudioOutputElement::AudioOutputElement(ElementType type, QGraphicsItem *parent)
     : Element(type, parent)
 {
     // Position label to the right of the 64×64 body, vertically centred
     setLabelAnchor(QPointF(64, 34));
-
-    // Detect audio hardware once per process; subsequent calls are guarded by
-    // m_hasOutputDevice so the element works silently in headless/CI environments.
-    static const bool hasOutputDevice = !QMediaDevices::defaultAudioOutput().description().isEmpty();
-    m_hasOutputDevice = hasOutputDevice;
 }
 
 void AudioOutputElement::refresh()
 {
-    if (!isValid()) {
-        stop();
-        return;
-    }
-
-    const Status inputValue = inputs().constFirst()->status();
-
-    (inputValue == Status::Active) ? play() : stop();
+    setPixmap(static_cast<int>(isPlaying()));
 }
 
 bool AudioOutputElement::isPlaying() const
 {
-    return m_isPlaying;
-}
-
-bool AudioOutputElement::isMuted() const
-{
-    return m_muted;
-}
-
-void AudioOutputElement::mute(const bool mute)
-{
-    m_muted = mute;
-    if (!m_hasOutputDevice) {
-        return;
-    }
-    applyMute();
+    return param<bool>(ParamId::Playing);
 }
 
 void AudioOutputElement::parameterChanged(const ParamId id, const ParamValue &previous)
 {
     Element::parameterChanged(id, previous);
-    if ((id == ParamId::Volume) && m_hasOutputDevice) {
-        applyVolume();
+    if (id == ParamId::Playing) {
+        refresh();
     }
-}
-
-void AudioOutputElement::play()
-{
-    if (m_isPlaying) {
-        return;
-    }
-
-    setPixmap(1);
-
-    if (m_hasOutputDevice) {
-        startAudio();
-    }
-
-    m_isPlaying = true;
-}
-
-void AudioOutputElement::stop()
-{
-    if (!m_isPlaying) {
-        return;
-    }
-
-    setPixmap(0);
-
-    if (m_hasOutputDevice) {
-        stopAudio();
-    }
-
-    m_isPlaying = false;
 }

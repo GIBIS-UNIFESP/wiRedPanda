@@ -14,13 +14,10 @@
 #include "App/Element/ElementRecord.h"
 #include "App/Element/ElementSerializer.h"
 #include "App/Element/GraphicElements/Buzzer.h"
-#include "App/Element/GraphicElements/InputGND.h"
-#include "App/Element/GraphicElements/InputVCC.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Workspace.h"
 #include "App/Versions.h"
-#include "App/Wiring/Connection.h"
 #include "Tests/Common/TestUtils.h"
 #include "Tests/Unit/Elements/TestAudioElementHelpers.h"
 
@@ -152,95 +149,6 @@ void TestBuzzer::testToneScaleIsMonotonic()
     // Legacy note names remain resolvable to their true (higher-octave) pitches.
     QCOMPARE(Buzzer::noteToFrequency("A7"), 3520);
     QCOMPARE(Buzzer::noteToFrequency("B7"), 3951);
-}
-
-// ============================================================================
-// Playback Control Tests
-// ============================================================================
-
-void TestBuzzer::testPlayStopTransition()
-{
-    Buzzer buzzer;
-    AudioElementTestHelpers::testPlayStopTransition(buzzer);
-}
-
-void TestBuzzer::testPlayIdempotency()
-{
-    Buzzer buzzer;
-    AudioElementTestHelpers::testPlayIdempotency(buzzer);
-}
-
-void TestBuzzer::testStopIdempotency()
-{
-    Buzzer buzzer;
-    AudioElementTestHelpers::testStopIdempotency(buzzer);
-}
-
-void TestBuzzer::testRefreshWithActiveInput()
-{
-    Buzzer buzzer;
-    AudioElementTestHelpers::testRefreshWithActiveInput(buzzer);
-}
-
-void TestBuzzer::testRefreshWithInactiveInput()
-{
-    Buzzer buzzer;
-    AudioElementTestHelpers::testRefreshWithInactiveInput(buzzer);
-}
-
-// ============================================================================
-// Mute Control Tests
-// ============================================================================
-
-void TestBuzzer::testMute()
-{
-    Buzzer buzzer;
-    AudioElementTestHelpers::testMute(buzzer);
-}
-
-void TestBuzzer::testUnmute()
-{
-    Buzzer buzzer;
-    AudioElementTestHelpers::testUnmute(buzzer);
-}
-
-// ============================================================================
-// Hardware-detection seam tests
-// ============================================================================
-// This test machine has a real (virtual) ALSA device, so m_hasOutputDevice is always
-// true from construction — the "!m_hasOutputDevice" guards below are otherwise
-// unreachable here (and would be reachable-but-untested the other way around on a
-// headless CI box with no device). Force it false post-construction to deterministically
-// exercise those guards regardless of which machine runs the test.
-
-void TestBuzzer::testMuteWithoutOutputDevice()
-{
-    Buzzer buzzer;
-    buzzer.setHasOutputDeviceForTesting(false);
-
-    buzzer.mute(true);
-    QVERIFY(buzzer.isMuted());
-}
-
-void TestBuzzer::testSetFrequencyWithoutOutputDevice()
-{
-    Buzzer buzzer;
-    buzzer.setHasOutputDeviceForTesting(false);
-
-    buzzer.setFrequency(880.0);
-    QCOMPARE(buzzer.frequency(), 880.0);
-}
-
-void TestBuzzer::testSetFrequencyRestartsPlaybackWhenPlaying()
-{
-    Buzzer buzzer;
-    AudioElementTestHelpers::testRefreshWithActiveInput(buzzer);
-    QVERIFY(buzzer.isPlaying());
-
-    // Changing frequency while already playing must restart the tone at the new pitch.
-    buzzer.setFrequency(2000.0);
-    QCOMPARE(buzzer.frequency(), 2000.0);
-    QVERIFY(buzzer.isPlaying());
 }
 
 void TestBuzzer::testSetNoteWithEmptyNoteIsNoOp()

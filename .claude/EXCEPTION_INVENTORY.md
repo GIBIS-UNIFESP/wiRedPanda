@@ -92,7 +92,7 @@ A row that stays is caught by the boundary of each path it names.
 | `App/Element/ElementSerializer.cpp:827` | `ElementSerializer::loadOutputPorts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ElementSerializer.cpp:893` | `ElementSerializer::loadPixmapAppearanceNames()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ElementSerializer.cpp:925` | `ElementSerializer::loadPixmapAppearanceName()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/GraphicElements/AudioBox.cpp:190` | `AudioBox::reportFailedFiles()`: a sound that does not load, when a file opens; a restore plays the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
+| `App/Element/GraphicElements/AudioBox.cpp:129` | `AudioBox::reportFailedFiles()`: a sound that does not load, when a file opens; a restore plays the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
 | `App/Element/GraphicElements/Demux.cpp:246` | `Demux::checkRecord()`: input ports that do not fit the outputs | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/IC.cpp:188` | `IC::loadState()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ICLoader.cpp:144` | `ICLoader::loadFile()`: an IC's file that is gone or does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E | Stays |
@@ -147,7 +147,7 @@ A row that stays is caught by the boundary of each path it names.
 | `App/Scene/ICRegistry.cpp:358` | `ICRegistry::extractToFile()`: a file that cannot be written | Boundaries | E | Stays |
 | `App/Scene/ICRegistry.cpp:426` | `ICRegistry::reloadTargetsAtomically()`: rethrow | Boundaries | — | Stays |
 | `App/Scene/ICRegistry.cpp:433` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN, PASTE | E | Stays |
-| `App/Scene/Scene.cpp:741` | `Scene::throwCommandFailure()`: the failure a command kept, once the stack has returned | UNDO, BUILD, MCP, CHILD | — | Stays |
+| `App/Scene/Scene.cpp:747` | `Scene::throwCommandFailure()`: the failure a command kept, once the stack has returned | UNDO, BUILD, MCP, CHILD | — | Stays |
 | `App/Scene/SceneDropHandler.cpp:50` | `SceneDropHandler::buildElement()`: a sub-circuit this circuit does not hold, dropped or added from the palette | Boundaries | E | Stays |
 | `App/Scene/SceneDropHandler.cpp:159` | `SceneDropHandler::addFromMimeData()`: data that names no element to add | Boundaries | E | Stays |
 | `App/Scene/Workspace.cpp:272` | `WorkSpace::save()`: a sub-circuit tab whose parent circuit was closed: the save fails, the tab stays unsaved | Boundaries | E | Stays |
@@ -278,9 +278,9 @@ Each is the boundary of the slot whose body it wraps. It does not cover a comman
 | `App/Scene/ICRegistry.cpp:102` | `ICRegistry::onFileChanged()` |
 | `App/Scene/Scene.cpp:95` | `Scene::Scene()`: the Undo action's lambda |
 | `App/Scene/Scene.cpp:105` | `Scene::Scene()`: the Redo action's lambda |
-| `App/Scene/Scene.cpp:700` | `Scene::receiveCommand()`: every push of the interface |
-| `App/Scene/Scene.cpp:1105` | `Scene::contextMenu()`: the canvas menu's Paste |
-| `App/Scene/Scene.cpp:1543` | `Scene::dropEvent()`: the drop's handlers |
+| `App/Scene/Scene.cpp:706` | `Scene::receiveCommand()`: every push of the interface |
+| `App/Scene/Scene.cpp:1111` | `Scene::contextMenu()`: the canvas menu's Paste |
+| `App/Scene/Scene.cpp:1562` | `Scene::dropEvent()`: the drop's handlers |
 | `App/Scene/Workspace.cpp:781` | `WorkSpace::autosaveOnTimer()`: the first failure of a run |
 | `App/Simulation/Simulation.cpp:54` | `Simulation::Simulation()` |
 | `App/UI/ExportController.cpp:114` | `ExportController::exportArduinoDialog()` |

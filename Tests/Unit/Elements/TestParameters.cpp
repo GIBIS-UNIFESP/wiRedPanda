@@ -7,8 +7,6 @@
 #include <limits>
 #include <memory>
 
-#include <QAudioOutput>
-#include <QAudioSink>
 #include <QDataStream>
 #include <QFile>
 #include <QHash>
@@ -31,7 +29,6 @@
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/GraphicElements/Node.h"
-#include "App/Element/GraphicElements/ToneGenerator.h"
 #include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/Parameters.h"
 #include "App/IO/SerializationContext.h"
@@ -80,6 +77,7 @@ QString name(const ParamId id)
     case ParamId::AudioFile: return QStringLiteral("AudioFile");
     case ParamId::Wireless:  return QStringLiteral("Wireless");
     case ParamId::Table:     return QStringLiteral("Table");
+    case ParamId::Playing:   return QStringLiteral("Playing");
     }
     return {};
 }
@@ -163,8 +161,9 @@ void TestParameters::testEachTypeHasTheParametersOfItsSchema_data()
         {ElementType::Display7, {"Colour \"Red\" color"}},
         {ElementType::Display14, {"Colour \"Red\" color"}},
         {ElementType::Display16, {"Colour \"Red\" color"}},
-        {ElementType::Buzzer, {"Frequency 1047 frequency", "Volume 0.34999999999999998 volume"}},
-        {ElementType::AudioBox, {"AudioFile \":/Components/Output/Audio/wiredpanda.wav\" audiobox", "Volume 0.5 volume"}},
+        {ElementType::Buzzer, {"Frequency 1047 frequency", "Volume 0.34999999999999998 volume", "Playing false -"}},
+        {ElementType::AudioBox,
+         {"AudioFile \":/Components/Output/Audio/wiredpanda.wav\" audiobox", "Volume 0.5 volume", "Playing false -"}},
         {ElementType::TruthTable, {"Table bits 0/2048 key"}},
     };
 
@@ -530,19 +529,6 @@ void TestParameters::testAnAudioOutputsFrequencyFileAndVolumeAreItsRules()
     QCOMPARE(box.externalFiles(), QStringList{gone});
     box.setVolume(0.75);
     QCOMPARE(box.volume(), 0.75);
-
-    // With an output device, a new frequency and volume reach it
-    if (auto *tone = buzzer.findChild<ToneGenerator *>()) {
-        buzzer.setFrequency(880.0);
-        QCOMPARE(tone->frequency(), 880.0);
-        buzzer.setVolume(0.2);
-        // The sink keeps a float
-        QCOMPARE(static_cast<float>(buzzer.findChild<QAudioSink *>()->volume()), static_cast<float>(buzzer.volume()));
-    }
-    if (auto *output = box.findChild<QAudioOutput *>()) {
-        box.setVolume(0.3);
-        QCOMPARE(output->volume(), 0.3F);
-    }
 
     // A type without them has none and takes none
     const std::unique_ptr<Element> gate(ElementFactory::buildElement(ElementType::And));

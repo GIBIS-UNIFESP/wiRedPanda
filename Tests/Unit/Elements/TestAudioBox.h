@@ -24,22 +24,6 @@ private slots:
     void testSetAudioWithValidPath();
     void testAudioPathPreservedAfterMultipleSets();
 
-    // Playback control tests
-    void testPlayStopTransition();
-    void testPlayIdempotency();
-    void testStopIdempotency();
-    void testRefreshWithActiveInput();
-    void testRefreshWithInactiveInput();
-
-    // Mute control tests
-    void testMute();
-    void testUnmute();
-
-    // Hardware-detection seam tests (deterministic, environment-independent)
-    void testMuteWithoutOutputDevice();
-    void testSetAudioWithoutOutputDeviceSkipsHardwareSetup();
-    void testSetAudioRestartsPlaybackWhenPlaying();
-
     // Serialization tests
     void testSaveAudioPath();
     void testLoadVersionOld();
@@ -50,7 +34,7 @@ private slots:
     // Path resolution (mechanics tested directly in Tests/Unit/Core/TestExternalFilePath.cpp;
     // these confirm AudioBox itself is wired to it correctly)
     void testSetAudioWithAbsolutePath();
-    void testSetAudioWithNonExistentPathKeepsItAndPlaysTheDefault();
+    void testSetAudioWithNonExistentPathKeepsItAndReportsIt();
     void testLoadResolvesBareFilenameAgainstContextDir();
     void testLoadResolvesForeignPathViaBareFilenameFallback();
     void testSaveStoresFilenameOnlyInProjectDir();

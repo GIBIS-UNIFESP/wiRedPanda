@@ -165,6 +165,7 @@ wiRedPanda/
 │   ├── Main.cpp                            #   Entry point
 │   ├── Core/                               #   Central infrastructure
 │   │   ├── Application.cpp/h               #     Custom QApplication
+│   │   ├── AudioService.cpp/h              #     Plays the buzzers and audio boxes
 │   │   ├── Enums.cpp/h                     #     Central enums (ElementType, Status, etc.)
 │   │   ├── Settings.cpp/h                  #     Persistent settings management
 │   │   ├── ThemeManager.cpp/h              #     Theme system (light/dark/system)
@@ -806,7 +807,8 @@ flowchart TD
     step3["3. updatePort()
     Propagate values via connections (out→in)"]
     step4["4. Update outputs
-    LEDs, displays, buzzers redraw"]
+    LEDs, displays, buzzers redraw;
+    the audio service plays or stops"]
     wait(["Wait for next tick (1 ms)"])
 
     timer --> step1 --> step2 --> feedback
@@ -1729,6 +1731,7 @@ Ordered by difficulty:
 | `App/Core/Enums.h`                    | All enums: `ElementType`, `ElementGroup`, `Status`    |
 | `App/Core/StatusOps.h`                | Four-state logic operations (AND, OR, NOT, XOR)       |
 | `App/Core/Application.h`              | Custom QApplication with theme and i18n setup         |
+| `App/Core/AudioService.h`             | Playback of every document's buzzers and audio boxes   |
 | `App/Core/Settings.h`                 | Persistent settings management                        |
 | `App/Core/ThemeManager.h`             | Theme system (light/dark/system)                      |
 | `App/Core/Priorities.h`               | Topological sorting and feedback detection            |
