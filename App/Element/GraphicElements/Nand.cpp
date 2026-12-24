@@ -24,7 +24,7 @@ struct ElementInfo<ElementType::Nand> {
     {
         auto descriptor = descriptorFromConstraints(constraints);
         descriptor.kernel = KernelKind::Nand;
-        descriptor.pixmapPath = []{ return QStringLiteral(":/Components/Logic/nand.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Logic/nand.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("Nand", "NAND");
         descriptor.translatedName = QT_TRANSLATE_NOOP("Nand", "Nand");
         descriptor.trContext = "Nand";

@@ -25,6 +25,7 @@
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Presentation/ElementPictures.h"
+#include "App/Presentation/ElementPresenter.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
 #include "Tests/Common/TestUtils.h"
@@ -627,47 +628,8 @@ void TestSequentialLogic::testTFlipFlopResetSimState()
 }
 
 // ============================================================================
-// updateTheme() Tests
+// Theme Tests
 // ============================================================================
-
-void TestSequentialLogic::testSequentialElementsUpdateTheme()
-{
-    // Each shows a picture before and after a theme change.
-    const auto showsAPicture = [](const Element &element) {
-        const PictureVariant *picture = ElementPictures::instance().shown(element);
-        return (picture != nullptr) && !picture->pixmap.isNull();
-    };
-
-    DFlipFlop dff;
-    QVERIFY(showsAPicture(dff));
-    dff.updateTheme();
-    QVERIFY(showsAPicture(dff));
-
-    JKFlipFlop jkff;
-    QVERIFY(showsAPicture(jkff));
-    jkff.updateTheme();
-    QVERIFY(showsAPicture(jkff));
-
-    SRFlipFlop srff;
-    QVERIFY(showsAPicture(srff));
-    srff.updateTheme();
-    QVERIFY(showsAPicture(srff));
-
-    TFlipFlop tff;
-    QVERIFY(showsAPicture(tff));
-    tff.updateTheme();
-    QVERIFY(showsAPicture(tff));
-
-    DLatch dlatch;
-    QVERIFY(showsAPicture(dlatch));
-    dlatch.updateTheme();
-    QVERIFY(showsAPicture(dlatch));
-
-    SRLatch srlatch;
-    QVERIFY(showsAPicture(srlatch));
-    srlatch.updateTheme();
-    QVERIFY(showsAPicture(srlatch));
-}
 
 namespace TestSequentialLogicHelpers {
 
@@ -683,6 +645,17 @@ QImage drawn(Element &element)
     element.paint(&painter, &option, nullptr);
     painter.end();
     element.setSelected(selected);
+    return image;
+}
+
+/// What \a element's presenter draws of its body in \a theme, whichever theme is current.
+QImage drawnIn(const Element &element, const ThemeAttributes &theme)
+{
+    QImage image(96, 96, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    ElementPresenter::of(element.elementType()).paintBody(painter, element, BodyContext{theme});
+    painter.end();
     return image;
 }
 
@@ -706,8 +679,41 @@ QImage drawnNew(const std::function<Element *()> &make, const Theme theme)
 } // namespace TestSequentialLogicHelpers
 
 using TestSequentialLogicHelpers::drawn;
+using TestSequentialLogicHelpers::drawnIn;
 using TestSequentialLogicHelpers::drawnNew;
 using TestSequentialLogicHelpers::themedTypes;
+
+void TestSequentialLogic::testABodyIsDrawnInTheThemeHandedNotTheCurrentOne()
+{
+    const auto restore = qScopeGuard([theme = ThemeManager::theme()] { ThemeManager::setTheme(theme); });
+    ThemeAttributes light;
+    light.setTheme(Theme::Light);
+    ThemeAttributes dark;
+    dark.setTheme(Theme::Dark);
+
+    for (const auto &make : themedTypes()) {
+        ThemeManager::setTheme(Theme::Light);
+        const std::unique_ptr<Element> element(make());
+        const QByteArray name = element->translatedName().toUtf8();
+        const BodyShape body = element->body();
+        const QImage inLight = drawnIn(*element, light);
+        const QImage inDark = drawnIn(*element, dark);
+        QVERIFY2(inLight != inDark, name.constData());
+
+        ThemeManager::setTheme(Theme::Dark);
+        element->updateTheme();
+        QVERIFY2(drawnIn(*element, light) == inLight, name.constData());
+        QVERIFY2(drawnIn(*element, dark) == inDark, name.constData());
+        QVERIFY2(element->body() == body, name.constData());
+
+        // The body is the size of the picture, the same in both
+        for (const Theme theme : {Theme::Light, Theme::Dark}) {
+            const PictureVariant *picture = ElementPictures::instance().shown(*element, theme);
+            QVERIFY2(picture, name.constData());
+            QVERIFY2(body.body == QRectF(picture->pixmap.rect()), name.constData());
+        }
+    }
+}
 
 void TestSequentialLogic::testThemedPictureFollowsTheThemeThroughARefresh()
 {

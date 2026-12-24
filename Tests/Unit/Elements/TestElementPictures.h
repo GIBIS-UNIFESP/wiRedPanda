@@ -6,7 +6,7 @@
 #include <QObject>
 
 /// ElementPictures: what it loads, and the variants it makes and keeps of each picture;
-/// and which slot an element shows.
+/// and which of them an element shows, by its slot and by the theme.
 class TestElementPictures : public QObject
 {
     Q_OBJECT
@@ -24,4 +24,8 @@ private slots:
     void testAStateShowsTheSecondSlot();
     void testAnLedShowsItsInputsAsItRefreshes();
     void testASlotWhosePictureDoesNotLoadShowsItsOwnDefault();
+    void testTheTwoThemesPicturesAreOfOneSize();
+    void testOnlyABuiltInPictureWithADarkSiblingIsThemed();
+    void testAPreviewIsOfTheThemeAskedFor();
+    void testATypesPictureFollowsTheCurrentTheme();
 };

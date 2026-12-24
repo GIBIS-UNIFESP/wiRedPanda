@@ -24,12 +24,12 @@ struct ElementInfo<ElementType::DLatch> {
     {
         auto descriptor = descriptorFromConstraints(constraints);
         descriptor.kernel = KernelKind::DLatch;
-        descriptor.pixmapPath = []{ return DLatch::pixmapPath(); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Memory/Light/D-latch.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("DLatch", "D-LATCH");
         descriptor.translatedName = QT_TRANSLATE_NOOP("DLatch", "D-Latch");
         descriptor.trContext = "DLatch";
-        // The pixmap path is the picture for the current theme, so the slot has none of its own
-        descriptor.appearanceSlots = {{"body", {}}};
+        // The Light theme's picture; presentation shows its Dark sibling in the Dark theme (ElementPictures::themed())
+        descriptor.appearanceSlots = {{"body", descriptor.pixmapPath}};
         return descriptor;
     }
 

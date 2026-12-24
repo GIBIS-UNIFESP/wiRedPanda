@@ -20,7 +20,8 @@ public:
     BodyShape measure(const Element &element) const override;
     void paintBody(QPainter &painter, const Element &element, const BodyContext &context) const override;
 
-    /// The space of the picture \a element shows, whose corner is the element's origin; empty while it shows none.
+    /// The space of the picture \a element shows, in any theme, whose corner is the element's origin; empty while it
+    /// shows none.
     static QRectF pictureRect(const Element &element);
 
 protected:

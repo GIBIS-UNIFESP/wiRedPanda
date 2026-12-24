@@ -24,7 +24,7 @@ struct ElementInfo<ElementType::Nor> {
     {
         auto descriptor = descriptorFromConstraints(constraints);
         descriptor.kernel = KernelKind::Nor;
-        descriptor.pixmapPath = []{ return QStringLiteral(":/Components/Logic/nor.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Logic/nor.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("Nor", "NOR");
         descriptor.translatedName = QT_TRANSLATE_NOOP("Nor", "Nor");
         descriptor.trContext = "Nor";

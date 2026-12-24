@@ -27,7 +27,7 @@ struct ElementInfo<ElementType::Demux> {
     {
         auto descriptor = descriptorFromConstraints(constraints);
         descriptor.kernel = KernelKind::Demux;
-        descriptor.pixmapPath = []{ return QStringLiteral(":/Components/Logic/demux.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Logic/demux.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("Demux", "DEMULTIPLEXER");
         descriptor.translatedName = QT_TRANSLATE_NOOP("Demux", "Demux");
         descriptor.trContext = "Demux";

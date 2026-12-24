@@ -24,7 +24,7 @@ struct ElementInfo<ElementType::Xnor> {
     {
         auto descriptor = descriptorFromConstraints(constraints);
         descriptor.kernel = KernelKind::Xnor;
-        descriptor.pixmapPath = []{ return QStringLiteral(":/Components/Logic/xnor.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Logic/xnor.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("Xnor", "XNOR");
         descriptor.translatedName = QT_TRANSLATE_NOOP("Xnor", "Xnor");
         descriptor.trContext = "Xnor";

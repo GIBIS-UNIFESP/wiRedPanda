@@ -24,7 +24,7 @@ struct ElementInfo<ElementType::And> {
     {
         auto descriptor = descriptorFromConstraints(constraints);
         descriptor.kernel = KernelKind::And;
-        descriptor.pixmapPath = []{ return QStringLiteral(":/Components/Logic/and.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Logic/and.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("And", "AND");
         descriptor.translatedName = QT_TRANSLATE_NOOP("And", "And");
         descriptor.trContext = "And";

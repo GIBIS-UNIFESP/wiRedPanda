@@ -198,7 +198,7 @@ BodyShape PicturePresenter::measure(const Element &element) const
 
 void PicturePresenter::paintBody(QPainter &painter, const Element &element, const BodyContext &context) const
 {
-    if (const PictureVariant *picture = ElementPictures::instance().shown(element)) {
+    if (const PictureVariant *picture = ElementPictures::instance().shown(element, context.theme.theme())) {
         ElementPictures::draw(painter, *picture);
     }
     paintOverlay(painter, element, context);
@@ -206,7 +206,8 @@ void PicturePresenter::paintBody(QPainter &painter, const Element &element, cons
 
 QRectF PicturePresenter::pictureRect(const Element &element)
 {
-    const PictureVariant *picture = ElementPictures::instance().shown(element);
+    // In whichever theme: both pictures are of one size
+    const PictureVariant *picture = ElementPictures::instance().shown(element, Theme::Light);
     return picture ? QRectF(picture->pixmap.rect()) : QRectF();
 }
 

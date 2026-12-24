@@ -5,16 +5,19 @@
 
 #include <memory>
 
+#include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QHash>
 #include <QImage>
 #include <QPainter>
 #include <QPixmap>
+#include <QScopeGuard>
 #include <QSize>
 #include <QTemporaryDir>
 #include <QTest>
 
+#include "App/Core/ThemeManager.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
@@ -47,7 +50,7 @@ qsizetype writeSvg(const QString &path, const int side, const QByteArray &shapes
 /// The size of the picture \a element shows, none if it shows none.
 QSize shownSize(const Element &element)
 {
-    const PictureVariant *variant = ElementPictures::instance().shown(element);
+    const PictureVariant *variant = ElementPictures::instance().shown(element, Theme::Light);
     return variant ? variant->pixmap.size() : QSize();
 }
 
@@ -76,7 +79,7 @@ void TestElementPictures::testAFileIsLoadedOnceForAllItsElements()
     input.setAppearance(false, path);
     QCOMPARE(shownSize(gate), QSize(80, 72));
     QVERIFY(gate.appearance().picture(0) == input.appearance().picture(0));
-    QCOMPARE(ElementPictures::instance().shown(gate), ElementPictures::instance().shown(input));
+    QCOMPARE(ElementPictures::instance().shown(gate, Theme::Light), ElementPictures::instance().shown(input, Theme::Light));
 }
 
 void TestElementPictures::testAFileChangedOnDiskIsANewVersion()
@@ -108,11 +111,11 @@ void TestElementPictures::testTurningAnElementDoesNotNeedItsFile()
     QVERIFY(writeSvg(path, 64, R"(<text x="20" y="40" font-size="30">R</text>)") > 0);
     And gate;
     gate.setAppearance(false, path);
-    QVERIFY(!ElementPictures::instance().shown(gate)->oriented);
+    QVERIFY(!ElementPictures::instance().shown(gate, Theme::Light)->oriented);
 
     QVERIFY(QFile::remove(path));
     gate.setRotation(90);
-    const PictureVariant *turned = ElementPictures::instance().shown(gate);
+    const PictureVariant *turned = ElementPictures::instance().shown(gate, Theme::Light);
     QVERIFY(turned && turned->renderer);
     QVERIFY(turned->oriented);
 }
@@ -134,7 +137,7 @@ void TestElementPictures::testAnotherFormatNamedSvgIsDrawnFromItsRaster()
     gate.setAppearance(false, path);
     for (const int angle : {0, 90, 215}) {
         gate.setRotation(angle);
-        const PictureVariant *variant = ElementPictures::instance().shown(gate);
+        const PictureVariant *variant = ElementPictures::instance().shown(gate, Theme::Light);
         QVERIFY(variant != nullptr);
         QVERIFY(!variant->renderer);
         QVERIFY(!variant->oriented);
@@ -162,7 +165,7 @@ void TestElementPictures::testTheVariantsLeastRecentlyShownGoPastTheBudget()
     const PictureId id = gate.appearance().picture(0).value();
     const auto showAt = [&gate](const int angle) {
         gate.setRotation(angle);
-        return ElementPictures::instance().shown(gate)->renderer;
+        return ElementPictures::instance().shown(gate, Theme::Light)->renderer;
     };
 
     // Each variant is charged its raster, of four bytes a pixel, and the tree its renderer parsed
@@ -186,7 +189,7 @@ void TestElementPictures::testTheVariantsLeastRecentlyShownGoPastTheBudget()
     const auto rebuilt = showAt(1);
     QVERIFY(rebuilt != nullptr);
     QVERIFY(rebuilt != first);
-    QVERIFY(ElementPictures::instance().shown(gate)->oriented);
+    QVERIFY(ElementPictures::instance().shown(gate, Theme::Light)->oriented);
     QCOMPARE(ElementPictures::variantCount(id), count);
 }
 
@@ -205,7 +208,7 @@ void TestElementPictures::testAPictureLargerThanTheBudgetIsShown()
     gate.setRotation(90);
 
     const PictureId id = gate.appearance().picture(0).value();
-    QVERIFY(ElementPictures::instance().shown(gate) != nullptr);
+    QVERIFY(ElementPictures::instance().shown(gate, Theme::Light) != nullptr);
     QCOMPARE(shownSize(gate), QSize(side, side));
     QCOMPARE(ElementPictures::variantCount(id), 1);
     QCOMPARE(ElementPictures::variantBytes(), ElementPictures::variantBudget);
@@ -221,16 +224,16 @@ void TestElementPictures::testAPictureWithoutLabelsIsTheSameInEveryOrientation()
     QVERIFY(writeSvg(path, 64, R"(<path d="M8 32 H56 L40 16"/>)") > 0);
     And gate;
     gate.setAppearance(false, path);
-    const auto renderer = ElementPictures::instance().shown(gate)->renderer;
+    const auto renderer = ElementPictures::instance().shown(gate, Theme::Light)->renderer;
     QVERIFY(renderer != nullptr);
 
     gate.setRotation(135);
-    QCOMPARE(ElementPictures::instance().shown(gate)->renderer, renderer);
+    QCOMPARE(ElementPictures::instance().shown(gate, Theme::Light)->renderer, renderer);
     gate.setFlippedX(true);
-    QCOMPARE(ElementPictures::instance().shown(gate)->renderer, renderer);
+    QCOMPARE(ElementPictures::instance().shown(gate, Theme::Light)->renderer, renderer);
     gate.setFlippedY(true);
-    QCOMPARE(ElementPictures::instance().shown(gate)->renderer, renderer);
-    QVERIFY(!ElementPictures::instance().shown(gate)->oriented);
+    QCOMPARE(ElementPictures::instance().shown(gate, Theme::Light)->renderer, renderer);
+    QVERIFY(!ElementPictures::instance().shown(gate, Theme::Light)->oriented);
     QCOMPARE(ElementPictures::variantCount(gate.appearance().picture(0).value()), 1);
 }
 
@@ -250,7 +253,7 @@ void TestElementPictures::testTheEditorsOrientationsOfEveryBundledPictureFitTheB
             gate.setRotation(90 * (orientation / 4));
             gate.setFlippedX((orientation & 1) != 0);
             gate.setFlippedY((orientation & 2) != 0);
-            const PictureVariant *variant = ElementPictures::instance().shown(gate);
+            const PictureVariant *variant = ElementPictures::instance().shown(gate, Theme::Light);
             QVERIFY2(variant != nullptr, qPrintable(path));
             labelled[*id] = labelled.value(*id) || variant->oriented;
         }
@@ -340,4 +343,77 @@ void TestElementPictures::testASlotWhosePictureDoesNotLoadShowsItsOwnDefault()
     QVERIFY(appearance.picture(1).has_value());
     QCOMPARE(appearance.picture(1), plain.appearance().picture(1));
     QVERIFY(appearance.picture(1) != appearance.picture(0));
+}
+
+void TestElementPictures::testTheTwoThemesPicturesAreOfOneSize()
+{
+    // An element's body is measured on the picture for Light and drawn with either
+    QStringList themed;
+    for (QDirIterator files(":/Components", QDir::Files, QDirIterator::Subdirectories); files.hasNext();) {
+        const QString path = files.next();
+        const QString dark = ElementPictures::themed(path, Theme::Dark);
+        if (dark != path) {
+            themed.append(path);
+            QVERIFY2(!QPixmap(path).isNull(), qPrintable(path));
+            QVERIFY2(QPixmap(path).size() == QPixmap(dark).size(), qPrintable(path));
+        }
+    }
+    // The latches' and the flip-flops'
+    QVERIFY2(themed.size() >= 6, qPrintable(themed.join(' ')));
+}
+
+void TestElementPictures::testOnlyABuiltInPictureWithADarkSiblingIsThemed()
+{
+    const QString latch = ":/Components/Memory/Light/SR-latch.svg";
+    QCOMPARE(ElementPictures::themed(latch, Theme::Dark), ":/Components/Memory/Dark/SR-latch.svg");
+    QCOMPARE(ElementPictures::themed(latch, Theme::Light), latch);
+    QCOMPARE(ElementPictures::themed(latch, Theme::System), latch);
+
+    // One in no such folder, and one whose sibling does not exist
+    for (const QString &path : {QString(":/Components/Logic/xor.svg"), QString(":/Components/Memory/Light/none.svg")}) {
+        QCOMPARE(ElementPictures::themed(path, Theme::Dark), path);
+    }
+
+    // A user's file is what the user picked, whatever the folders around it are called
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString mine = dir.filePath("Light/mine.png");
+    for (const char *folder : {"Light", "Dark"}) {
+        QVERIFY(QDir(dir.path()).mkdir(folder));
+        QVERIFY(ElementPicturesTestDetail::writeImage(dir.filePath(folder) + "/mine.png", {40, 40}));
+    }
+    QCOMPARE(ElementPictures::themed(mine, Theme::Dark), mine);
+    And gate;
+    gate.setAppearance(false, mine);
+    const auto id = gate.appearance().picture(0);
+    const PictureVariant *inLight = ElementPictures::instance().shown(gate, Theme::Light);
+    QVERIFY(id.has_value() && (inLight != nullptr));
+    QCOMPARE(ElementPictures::instance().shown(gate, Theme::Dark), inLight);
+}
+
+void TestElementPictures::testAPreviewIsOfTheThemeAskedFor()
+{
+    const QSize size(32, 32);
+    const auto preview = [&size](const char *folder, const Theme theme) {
+        const QString path = QString(":/Components/Memory/%1/T-flipflop.svg").arg(folder);
+        return ElementPictures::preview(path, theme, size).toImage();
+    };
+    QVERIFY(!preview("Light", Theme::Light).isNull());
+    QVERIFY(preview("Light", Theme::Light) != preview("Light", Theme::Dark));
+    QCOMPARE(preview("Light", Theme::Dark), preview("Dark", Theme::Dark));
+}
+
+void TestElementPictures::testATypesPictureFollowsTheCurrentTheme()
+{
+    const auto restore = qScopeGuard([theme = ThemeManager::theme()] { ThemeManager::setTheme(theme); });
+    const auto picture = [](const Theme theme) {
+        ThemeManager::setTheme(theme);
+        return ElementPictures::typePicture(ElementType::JKFlipFlop).toImage();
+    };
+    QCOMPARE(picture(Theme::Light), QPixmap(":/Components/Memory/Light/JK-flipflop.svg").toImage());
+    QCOMPARE(picture(Theme::Dark), QPixmap(":/Components/Memory/Dark/JK-flipflop.svg").toImage());
+
+    // An IC draws its own body, and no element is of an unknown type
+    QVERIFY(ElementPictures::typePicture(ElementType::IC).isNull());
+    QVERIFY(ElementPictures::typePicture(ElementType::Unknown).isNull());
 }

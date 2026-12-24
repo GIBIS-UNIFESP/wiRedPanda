@@ -11,6 +11,8 @@
 
 #include <QPixmap>
 
+#include "App/Core/Enums.h"
+#include "App/Core/ThemeManager.h"
 #include "App/Element/PictureLibrary.h"
 
 class Element;
@@ -34,6 +36,9 @@ struct PictureVariant {
  * readable, each label of an SVG (a `<text>`, or whatever is marked `class="pin-label"`) is turned back about its own
  * centre first: such a picture has a variant for each orientation it is shown in, and any other has one. An angle can
  * be any number, as MCP can set it, so the variants are kept within variantBudget. All of it is the GUI thread's.
+ *
+ * Of the built-in pictures, the latches' and the flip-flops' are drawn once for each theme. An element names the one for
+ * Light, and is shown the other in the Dark theme (themed()). Both are of one size, so its body stays the same.
  */
 class ElementPictures final : public PictureLibrary
 {
@@ -42,15 +47,23 @@ public:
 
     std::optional<PictureId> load(const QString &path) const override;
 
-    /// The picture \a element shows, as its orientation needs it; null if it shows none. The next call may drop what
-    /// this one returned.
-    const PictureVariant *shown(const Element &element) const;
+    /// The picture \a element shows in \a theme, as its orientation needs it; null if it shows none. The next call may
+    /// drop what this one returned.
+    const PictureVariant *shown(const Element &element, Theme theme) const;
 
     /// Draws \a variant with \a painter, its corner at the origin.
     static void draw(QPainter &painter, const PictureVariant &variant);
 
-    /// The picture at \a path, as large as fits in \a size; null if it does not load.
-    static QPixmap preview(const QString &path, const QSize &size);
+    /// The picture at \a path in \a theme, as large as fits in \a size; null if it does not load.
+    static QPixmap preview(const QString &path, Theme theme, const QSize &size);
+
+    /// The picture that \a theme shows for the one at \a path. For Dark, that is the file of the same name in the Dark
+    /// folder next to the Light one that holds it, if the program was built with both; for anything else, \a path itself.
+    static QString themed(const QString &path, Theme theme);
+
+    /// The picture that stands for \a type in the palette and the menus, in the current theme; null for one that has
+    /// none, as IC, and for ElementType::Unknown.
+    static QPixmap typePicture(ElementType type);
 
     /// The bytes all variants may take together, past which those not shown for the longest go, and are made again when
     /// they are next shown. Every bundled picture fits in the sixteen orientations the editor can give it, with room

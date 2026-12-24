@@ -205,7 +205,8 @@ void ElementEditor::rebuildAppearanceStateTiles(const QList<std::pair<int, QStri
         tile->setAutoRaise(true);
         tile->setFixedSize(tileSize);
         tile->setIconSize(iconSize);
-        tile->setIcon(QIcon(ElementPictures::preview(m_elements[0]->appearance().alternativeAppearances().value(index), iconSize)));
+        tile->setIcon(QIcon(ElementPictures::preview(m_elements[0]->appearance().alternativeAppearances().value(index),
+                                                     ThemeManager::attributes().theme(), iconSize)));
         tile->setToolTip(label);
         tile->setProperty("appearanceStateIndex", index);
         m_ui->buttonGroupAppearanceStates->addButton(tile);
@@ -262,7 +263,7 @@ void ElementEditor::updateElementAppearance()
         // until the element is reselected (which rebuilds the whole grid).
         if (auto *checked = qobject_cast<QToolButton *>(m_ui->buttonGroupAppearanceStates->checkedButton())) {
             const QString path = m_elements[0]->appearance().alternativeAppearances().value(appearanceIndex);
-            checked->setIcon(QIcon(ElementPictures::preview(path, checked->iconSize())));
+            checked->setIcon(QIcon(ElementPictures::preview(path, ThemeManager::attributes().theme(), checked->iconSize())));
         }
         return;
     }

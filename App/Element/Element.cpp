@@ -736,11 +736,6 @@ void Element::updateTheme()
     const ThemeAttributes theme = ThemeManager::attributes();
 
     m_label->setBrush(theme.m_elementLabelColor);
-    // A slot with no picture of its own shows the type's pixmap path, the current theme's picture (the latches and
-    // flip-flops)
-    if (!m_descriptor.appearanceSlots.isEmpty() && m_descriptor.appearanceSlots.constFirst().picture.isEmpty()) {
-        m_appearance.setDefaultPixmapPath(m_descriptor.pixmapPath());
-    }
 
     for (auto *input : m_ports.inputs()) {
         input->updateTheme();

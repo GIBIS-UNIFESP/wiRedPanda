@@ -24,12 +24,12 @@ struct ElementInfo<ElementType::JKFlipFlop> {
     {
         auto descriptor = descriptorFromConstraints(constraints);
         descriptor.kernel = KernelKind::JKFlipFlop;
-        descriptor.pixmapPath = []{ return JKFlipFlop::pixmapPath(); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Memory/Light/JK-flipflop.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("JKFlipFlop", "JK-FLIP-FLOP");
         descriptor.translatedName = QT_TRANSLATE_NOOP("JKFlipFlop", "JK-Flip-Flop");
         descriptor.trContext = "JKFlipFlop";
-        // The pixmap path is the picture for the current theme, so the slot has none of its own
-        descriptor.appearanceSlots = {{"body", {}}};
+        // The Light theme's picture; presentation shows its Dark sibling in the Dark theme (ElementPictures::themed())
+        descriptor.appearanceSlots = {{"body", descriptor.pixmapPath}};
         return descriptor;
     }
 

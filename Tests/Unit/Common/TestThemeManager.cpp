@@ -16,7 +16,7 @@ void TestThemeManager::cleanup()
 }
 
 // ============================================================
-// Theme Loading Tests (5 tests)
+// Theme Loading Tests (4 tests)
 // ============================================================
 
 void TestThemeManager::testDefaultThemeInitialization()
@@ -68,20 +68,22 @@ void TestThemeManager::testThemePersistence()
     QCOMPARE(savedValue, lightValue);
 }
 
-void TestThemeManager::testThemePathLight()
+void TestThemeManager::testTheAttributesSayWhichThemeTheyAreOf()
 {
-    // Test themePath() returns "Light" for Light theme
-    ThemeManager::setTheme(Theme::Light);
-    QString path = ThemeManager::themePath();
-    QCOMPARE(path, QString("Light"));
-}
+    // Whoever draws is handed the attributes alone and picks the pictures by them
+    ThemeAttributes attributes;
+    QCOMPARE(attributes.theme(), Theme::Light);
+    for (const Theme theme : {Theme::Dark, Theme::Light, Theme::Dark}) {
+        attributes.setTheme(theme);
+        QCOMPARE(attributes.theme(), theme);
+    }
 
-void TestThemeManager::testThemePathDark()
-{
-    // Test themePath() returns "Dark" for Dark theme
-    ThemeManager::setTheme(Theme::Dark);
-    QString path = ThemeManager::themePath();
-    QCOMPARE(path, QString("Dark"));
+    // The manager's are never of System, but of the theme it stands for
+    for (const Theme theme : {Theme::Light, Theme::Dark, Theme::System}) {
+        ThemeManager::setTheme(theme);
+        QCOMPARE(ThemeManager::attributes().theme(), ThemeManager::effectiveTheme());
+        QVERIFY(ThemeManager::attributes().theme() != Theme::System);
+    }
 }
 
 // ============================================================
@@ -97,7 +99,7 @@ void TestThemeManager::testSetThemeLight()
     // Switch to Light
     ThemeManager::setTheme(Theme::Light);
     QCOMPARE(ThemeManager::theme(), Theme::Light);
-    QCOMPARE(ThemeManager::themePath(), QString("Light"));
+    QCOMPARE(ThemeManager::attributes().theme(), Theme::Light);
 
     // Verify attributes changed
     ThemeAttributes attrs = ThemeManager::attributes();
@@ -113,7 +115,7 @@ void TestThemeManager::testSetThemeDark()
     // Switch to Dark
     ThemeManager::setTheme(Theme::Dark);
     QCOMPARE(ThemeManager::theme(), Theme::Dark);
-    QCOMPARE(ThemeManager::themePath(), QString("Dark"));
+    QCOMPARE(ThemeManager::attributes().theme(), Theme::Dark);
 
     // Verify attributes changed
     ThemeAttributes attrs = ThemeManager::attributes();

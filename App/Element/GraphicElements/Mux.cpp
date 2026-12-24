@@ -26,7 +26,7 @@ struct ElementInfo<ElementType::Mux> {
     {
         auto descriptor = descriptorFromConstraints(constraints);
         descriptor.kernel = KernelKind::Mux;
-        descriptor.pixmapPath = []{ return QStringLiteral(":/Components/Logic/mux.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Logic/mux.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("Mux", "MULTIPLEXER");
         descriptor.translatedName = QT_TRANSLATE_NOOP("Mux", "Mux");
         descriptor.trContext = "Mux";

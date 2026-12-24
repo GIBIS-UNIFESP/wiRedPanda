@@ -17,7 +17,9 @@
 #include <QRegularExpression>
 #include <QSvgRenderer>
 
+#include "App/Core/ThemeManager.h"
 #include "App/Element/Element.h"
+#include "App/Element/ElementTypeDescriptor.h"
 #include "App/Presentation/ElementPresenter.h"
 
 namespace ElementPicturesDetail {
@@ -145,9 +147,11 @@ size_t qHash(const VariantKey &key, const size_t seed = 0)
 
 /// A picture as it was loaded.
 struct Picture {
+    QString path;
     QPixmap pixmap;
     QByteArray svg;        ///< The source, if its name says it is an SVG.
     bool labelled = false; ///< Whether there are labels in that.
+    std::optional<PictureId> dark; ///< The one to show in the Dark theme, once shown in it: a sibling, or itself.
 };
 
 /// Every picture loaded, and the variants shown lately.
@@ -204,6 +208,23 @@ PictureVariant makeVariant(const Picture &picture, const Orientation &orientatio
     return variant;
 }
 
+/// The picture to show for \a id in \a theme.
+PictureId inTheme(const PictureId id, const Theme theme)
+{
+    if (theme != Theme::Dark) {
+        return id;
+    }
+    const auto index = static_cast<size_t>(id);
+    if (!library().pictures.at(index).dark) {
+        const QString path = library().pictures.at(index).path;
+        const QString darkPath = ElementPictures::themed(path, theme);
+        // Loading it can move the pictures in memory, so this one is looked up again
+        const PictureId dark = (darkPath != path) ? ElementPictures::instance().load(darkPath).value_or(id) : id;
+        library().pictures.at(index).dark = dark;
+    }
+    return *library().pictures.at(index).dark;
+}
+
 /// The bytes \a variant takes besides those of \a picture: its own pixels, if it has any, and what its renderer made of
 /// the source, which came to 2.67 bytes for each of its own, over the bundled pictures (Qt 6.12).
 qsizetype bytesOf(const PictureVariant &variant, const Picture &picture)
@@ -254,6 +275,7 @@ std::optional<PictureId> ElementPictures::load(const QString &path) const
     }
 
     Picture picture;
+    picture.path = path;
     if (!picture.pixmap.load(path)) {
         return std::nullopt;
     }
@@ -278,11 +300,12 @@ std::optional<PictureId> ElementPictures::load(const QString &path) const
     return id;
 }
 
-const PictureVariant *ElementPictures::shown(const Element &element) const
+const PictureVariant *ElementPictures::shown(const Element &element, const Theme theme) const
 {
+    using namespace ElementPicturesDetail;
     const int slot = ElementPresenter::of(element.elementType()).pictureSlot(element);
     const std::optional<PictureId> id = element.appearance().picture(slot);
-    return id ? ElementPicturesDetail::variantFor(*id, ElementPicturesDetail::orientationOf(element)) : nullptr;
+    return id ? variantFor(inTheme(*id, theme), orientationOf(element)) : nullptr;
 }
 
 void ElementPictures::draw(QPainter &painter, const PictureVariant &variant)
@@ -298,9 +321,9 @@ void ElementPictures::draw(QPainter &painter, const PictureVariant &variant)
     painter.restore();
 }
 
-QPixmap ElementPictures::preview(const QString &path, const QSize &size)
+QPixmap ElementPictures::preview(const QString &path, const Theme theme, const QSize &size)
 {
-    const QPixmap picture(path);
+    const QPixmap picture(themed(path, theme));
     return picture.isNull() ? picture : picture.scaled(size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
 }
 
@@ -327,4 +350,22 @@ qsizetype ElementPictures::variantBytes(const PictureId id)
         }
     }
     return bytes;
+}
+
+QString ElementPictures::themed(const QString &path, const Theme theme)
+{
+    constexpr QLatin1String light("/Light/");
+    const qsizetype folder = path.startsWith(QLatin1String(":/")) ? path.indexOf(light) : -1;
+    if ((theme != Theme::Dark) || (folder < 0)) {
+        return path;
+    }
+    const QString sibling = path.first(folder) + QLatin1String("/Dark/") + path.sliced(folder + light.size());
+    return QFileInfo::exists(sibling) ? sibling : path;
+}
+
+QPixmap ElementPictures::typePicture(const ElementType type)
+{
+    // No type is described for the elements of an unknown one
+    const QString path = (type != ElementType::Unknown) ? ElementTypeDescriptor::of(type).pixmapPath : QString();
+    return path.isEmpty() ? QPixmap() : QPixmap(themed(path, ThemeManager::attributes().theme()));
 }

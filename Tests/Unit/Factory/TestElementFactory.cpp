@@ -20,6 +20,7 @@
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInput.h"
 #include "App/Element/ElementTypeDescriptor.h"
+#include "App/Presentation/ElementPictures.h"
 #include "App/Scene/Scene.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/TestUtils.h"
@@ -308,7 +309,7 @@ void TestElementFactory::testDescriptorRegistry()
     // Test 1: Properties should be retrievable and non-empty via the descriptor registry
     for (const auto type : typesToTest) {
         const auto &descriptor = ElementTypeDescriptor::of(type);
-        QVERIFY2(!descriptor.pixmapPath().isEmpty(),
+        QVERIFY2(!descriptor.pixmapPath.isEmpty(),
                  qPrintable(QString("%1 should have non-empty pixmap path").arg(ElementFactory::typeToText(type))));
         QVERIFY2(descriptor.translatedName != nullptr && descriptor.translatedName[0] != '\0',
                  qPrintable(QString("%1 should have non-empty translated name").arg(ElementFactory::typeToText(type))));
@@ -318,7 +319,7 @@ void TestElementFactory::testDescriptorRegistry()
     for (const auto type : typesToTest) {
         const auto &descriptor1 = ElementTypeDescriptor::of(type);
         const auto &descriptor2 = ElementTypeDescriptor::of(type);
-        QCOMPARE(descriptor1.pixmapPath(), descriptor2.pixmapPath());
+        QCOMPARE(descriptor1.pixmapPath, descriptor2.pixmapPath);
         QCOMPARE(descriptor1.translatedName, descriptor2.translatedName);
     }
 
@@ -493,8 +494,8 @@ void TestElementFactory::testEachTypesAppearancePositionsAndKeysAreFixed_data()
         {ElementType::AudioBox, {{"off", "Output/AudioBox/audioboxOff.svg"}, {"on", "Output/AudioBox/audioboxOn.svg"}}},
         {ElementType::Buzzer, {{"off", "Output/Buzzer/BuzzerOff.svg"}, {"on", "Output/Buzzer/BuzzerOn.svg"}}},
         {ElementType::Clock, {{"off", "Input/clock0.svg"}, {"on", "Input/clock1.svg"}}},
-        {ElementType::DFlipFlop, {{"body", {}}}},
-        {ElementType::DLatch, {{"body", {}}}},
+        {ElementType::DFlipFlop, {{"body", "Memory/Light/D-flipflop.svg"}}},
+        {ElementType::DLatch, {{"body", "Memory/Light/D-latch.svg"}}},
         {ElementType::Demux, {{"body", "Logic/demux.svg"}}},
         {ElementType::Display14, {
             {"off", "Output/Counter/counter_14_off.svg"},
@@ -551,7 +552,7 @@ void TestElementFactory::testEachTypesAppearancePositionsAndKeysAreFixed_data()
         {ElementType::InputRotary, {{"body", "Input/rotary.svg"}, {"arrow", "Input/rotary_arrow.svg"}}},
         {ElementType::InputSwitch, {{"off", "Input/switchOff.svg"}, {"on", "Input/switchOn.svg"}}},
         {ElementType::InputVcc, {{"body", "Input/1.svg"}}},
-        {ElementType::JKFlipFlop, {{"body", {}}}},
+        {ElementType::JKFlipFlop, {{"body", "Memory/Light/JK-flipflop.svg"}}},
         {ElementType::Led, {
             {"white-off", "Output/Led/LedOff.svg"},
             {"white-on", "Output/Led/WhiteLed.svg"},
@@ -587,9 +588,9 @@ void TestElementFactory::testEachTypesAppearancePositionsAndKeysAreFixed_data()
         {ElementType::Nor, {{"body", "Logic/nor.svg"}}},
         {ElementType::Not, {{"body", "Logic/not.svg"}}},
         {ElementType::Or, {{"body", "Logic/or.svg"}}},
-        {ElementType::SRFlipFlop, {{"body", {}}}},
-        {ElementType::SRLatch, {{"body", {}}}},
-        {ElementType::TFlipFlop, {{"body", {}}}},
+        {ElementType::SRFlipFlop, {{"body", "Memory/Light/SR-flipflop.svg"}}},
+        {ElementType::SRLatch, {{"body", "Memory/Light/SR-latch.svg"}}},
+        {ElementType::TFlipFlop, {{"body", "Memory/Light/T-flipflop.svg"}}},
         {ElementType::Text, {{"body", "Misc/no_text.png"}, {"text", "Misc/text.png"}}},
         {ElementType::TruthTable, {{"body", "Logic/truthtable-rotated.svg"}}},
         {ElementType::Xnor, {{"body", "Logic/xnor.svg"}}},
@@ -624,7 +625,7 @@ void TestElementFactory::testEachTypesAppearancePositionsAndKeysAreFixed()
         const int slot = descriptor.appearanceSlot(key);
         QCOMPARE(slot < 0, dropped.contains(key));
         if (slot >= 0) {
-            QCOMPARE(descriptor.appearanceSlots.at(slot).picture, picture.isEmpty() ? QString() : ":/Components/" + picture);
+            QCOMPARE(descriptor.appearanceSlots.at(slot).picture, ":/Components/" + picture);
             QCOMPARE(descriptor.appearancePosition(key), position);
         }
     }
@@ -652,7 +653,7 @@ void TestElementFactory::testDescriptorForUnknownTypeIsEmpty()
     const auto &descriptor = ElementTypeDescriptor::of(ElementType::Unknown);
     QCOMPARE(descriptor.type, ElementType::Unknown);
     QCOMPARE(descriptor.translatedName, nullptr);
-    QVERIFY(ElementFactory::pixmap(ElementType::JKLatch).isNull());
+    QVERIFY(ElementPictures::typePicture(ElementType::JKLatch).isNull());
     QVERIFY(ElementFactory::translatedName(ElementType::JKLatch).isEmpty());
 }
 
@@ -666,11 +667,6 @@ void TestElementFactory::testDescriptionForTypeWithoutOwnCase()
     // IC is a real, always-registered type, but description()'s switch has no case for it --
     // it falls into the default (empty description), unlike every element type listed there.
     QVERIFY(ElementFactory::description(ElementType::IC).isEmpty());
-}
-
-void TestElementFactory::testPixmapForUnknownType()
-{
-    QVERIFY(ElementFactory::pixmap(ElementType::Unknown).isNull());
 }
 
 void TestElementFactory::testBuildElementForRegisteredEnumValueWithNoCreatorThrows()

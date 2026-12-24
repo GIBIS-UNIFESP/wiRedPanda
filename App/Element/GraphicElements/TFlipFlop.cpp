@@ -24,12 +24,12 @@ struct ElementInfo<ElementType::TFlipFlop> {
     {
         auto descriptor = descriptorFromConstraints(constraints);
         descriptor.kernel = KernelKind::TFlipFlop;
-        descriptor.pixmapPath = []{ return TFlipFlop::pixmapPath(); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Memory/Light/T-flipflop.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("TFlipFlop", "T-FLIP-FLOP");
         descriptor.translatedName = QT_TRANSLATE_NOOP("TFlipFlop", "T-Flip-Flop");
         descriptor.trContext = "TFlipFlop";
-        // The pixmap path is the picture for the current theme, so the slot has none of its own
-        descriptor.appearanceSlots = {{"body", {}}};
+        // The Light theme's picture; presentation shows its Dark sibling in the Dark theme (ElementPictures::themed())
+        descriptor.appearanceSlots = {{"body", descriptor.pixmapPath}};
         return descriptor;
     }
 

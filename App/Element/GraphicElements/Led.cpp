@@ -28,7 +28,7 @@ struct ElementInfo<ElementType::Led> {
     static ElementTypeDescriptor describe()
     {
         auto descriptor = descriptorFromConstraints(constraints);
-        descriptor.pixmapPath = []{ return QStringLiteral(":/Components/Output/Led/LedOff.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Output/Led/LedOff.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("Led", "LED");
         descriptor.translatedName = QT_TRANSLATE_NOOP("Led", "LED");
         descriptor.trContext = "Led";

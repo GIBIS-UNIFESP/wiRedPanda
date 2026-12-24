@@ -26,11 +26,7 @@ const ElementTypeDescriptor &ElementTypeDescriptor::of(ElementType type)
     if (!reg.contains(type)) {
         Q_ASSERT_X(false, "ElementTypeDescriptor::of", "the element type has no descriptor");
         qCWarning(zero) << "No descriptor for element type" << static_cast<int>(type);
-        static const ElementTypeDescriptor none = [] {
-            ElementTypeDescriptor descriptor;
-            descriptor.pixmapPath = [] { return QString(); };
-            return descriptor;
-        }();
+        static const ElementTypeDescriptor none;
         return none;
     }
 
@@ -47,7 +43,7 @@ QStringList ElementTypeDescriptor::defaultAppearances() const
     QStringList pictures;
     pictures.reserve(appearanceSlots.size());
     for (const AppearanceSlot &slot : appearanceSlots) {
-        pictures.append(slot.picture.isEmpty() ? pixmapPath() : slot.picture);
+        pictures.append(slot.picture);
     }
     return pictures;
 }

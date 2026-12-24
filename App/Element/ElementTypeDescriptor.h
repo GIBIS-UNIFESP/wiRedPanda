@@ -63,7 +63,7 @@ using ElementOperation = std::function<void(Element &element)>;
 /// One slot of a type's appearance: the key a file saves the slot's picture by, and the slot's built-in picture.
 struct AppearanceSlot {
     QString key;     ///< The slot's name in a file, unique among the type's slots.
-    QString picture; ///< The slot's built-in picture, a resource path; empty for the type's pixmapPath, the theme's.
+    QString picture; ///< The slot's built-in picture, a resource path: the Light theme's where it has one per theme.
 };
 
 /**
@@ -73,8 +73,7 @@ struct AppearanceSlot {
  * \details Each element .cpp adds its type's descriptor through its ElementInfo<Type>
  * specialization's describe(); of(), add() and has() are the registry of every
  * type's. All fields are populated at static-initialization time (before
- * QApplication) except \c pixmapPath, which is a callable invoked lazily at
- * construction time.
+ * QApplication).
  */
 struct ElementTypeDescriptor {
     /// Returns the descriptor of \a type. A type that has none is a broken invariant: an assertion, and an empty
@@ -90,7 +89,7 @@ struct ElementTypeDescriptor {
 
     // --- Display properties ---
 
-    std::function<QString()> pixmapPath; ///< Callable returning the default pixmap resource path (lazily evaluated).
+    QString pixmapPath;                  ///< The type's picture, a resource path: the Light theme's where it has one per theme.
     const char *titleText = nullptr;     ///< Untranslated title shown in the element palette (QT_TRANSLATE_NOOP).
     const char *translatedName = nullptr; ///< Untranslated element name used for tooltips (QT_TRANSLATE_NOOP).
     const char *trContext = nullptr;     ///< Translation context string for QCoreApplication::translate().
@@ -148,7 +147,7 @@ struct ElementTypeDescriptor {
     /// so an older file reads as it did, and a dropped slot's key, which no slot has any longer, is skipped.
     QStringList appearancePositions;
 
-    /// Returns each slot's built-in picture, in the slots' order: the current theme's for a slot that has one per theme.
+    /// Returns each slot's built-in picture, in the slots' order: the Light theme's for a slot that has one per theme.
     QStringList defaultAppearances() const;
 
     /// Returns the index of the slot keyed \a key; -1 if the type has no such slot.

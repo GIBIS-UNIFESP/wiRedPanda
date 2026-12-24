@@ -15,6 +15,8 @@
 #include "App/Core/ThemeManager.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementLabel.h"
+#include "App/Element/ElementTypeDescriptor.h"
+#include "App/Presentation/ElementPictures.h"
 #include "App/UI/ElementPalette.h"
 #include "App/UI/MainWindowUI.h"
 #include "Tests/Common/TestUtils.h"
@@ -63,7 +65,7 @@ void TestElementPalette::testPaletteRebuild()
 void TestElementPalette::testElementLabelHasDescriptiveTooltip()
 {
     // A gate label describes what the element does and how to place it.
-    ElementLabel andLabel(ElementFactory::pixmap(ElementType::And), ElementType::And, QString());
+    ElementLabel andLabel(ElementPictures::typePicture(ElementType::And), ElementType::And, QString());
     QVERIFY2(andLabel.toolTip().contains(QStringLiteral("AND")), qPrintable(andLabel.toolTip()));
     QVERIFY2(andLabel.toolTip().contains(QStringLiteral("double-click")), qPrintable(andLabel.toolTip()));
 
@@ -75,9 +77,43 @@ void TestElementPalette::testElementLabelHasDescriptiveTooltip()
     }
 
     // Descriptions are element-specific.
-    ElementLabel switchLabel(ElementFactory::pixmap(ElementType::InputSwitch), ElementType::InputSwitch, QString());
+    ElementLabel switchLabel(ElementPictures::typePicture(ElementType::InputSwitch), ElementType::InputSwitch, QString());
     QVERIFY(!switchLabel.toolTip().isEmpty());
     QVERIFY(switchLabel.toolTip() != andLabel.toolTip());
+}
+
+void TestElementPalette::testTheMemoryTabsIconsFollowTheTheme()
+{
+    const auto restore = qScopeGuard([theme = ThemeManager::theme()] { ThemeManager::setTheme(theme); });
+    ThemeManager::setTheme(Theme::Light);
+    QMainWindow window;
+    MainWindowUi ui;
+    ui.setupUi(&window);
+    ElementPalette palette(&ui);
+    palette.populate();
+    const auto icons = [&ui] {
+        QMap<ElementType, QImage> images;
+        for (const auto *label : ui.memory->findChildren<ElementLabel *>()) {
+            images[label->elementType()] = label->pixmap().toImage();
+        }
+        return images;
+    };
+
+    const auto inLight = icons();
+    QCOMPARE(inLight.size(), 5);
+    ThemeManager::setTheme(Theme::Dark);
+    palette.updateTheme();
+    const auto inDark = icons();
+    QCOMPARE(inDark.keys(), inLight.keys());
+    for (auto it = inDark.cbegin(); it != inDark.cend(); ++it) {
+        const QByteArray name = ElementFactory::typeToText(it.key()).toUtf8();
+        QVERIFY2(it.value() == ElementPictures::typePicture(it.key()).toImage(), name.constData());
+        QVERIFY2(it.value() != inLight.value(it.key()), name.constData());
+    }
+
+    ThemeManager::setTheme(Theme::Light);
+    palette.updateTheme();
+    QVERIFY(icons() == inLight);
 }
 
 void TestElementPalette::testAccessibleNameSet()
@@ -264,7 +300,7 @@ void TestElementPalette::testEveryLabelFollowsTheTheme()
             QVERIFY2(picture == light.value(label), "an IC's label must keep its picture");
             continue;
         }
-        QVERIFY2(picture == ElementFactory::pixmap(label->elementType()).toImage(), qPrintable(label->objectName()));
+        QVERIFY2(picture == ElementPictures::typePicture(label->elementType()).toImage(), qPrintable(label->objectName()));
         changed += (picture != light.value(label)) ? 1 : 0;
     }
     QCOMPARE(ofICs, 2); // the IC tab's and the search tab's

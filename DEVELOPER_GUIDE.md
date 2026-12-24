@@ -651,8 +651,7 @@ struct ElementInfo<ElementType::And> {
 
     static ElementTypeDescriptor describe() {
         auto descriptor = descriptorFromConstraints(constraints);
-        descriptor.kernel = KernelKind::And;
-        descriptor.pixmapPath = [] { return QStringLiteral(":/Components/Logic/and.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Logic/and.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("And", "AND");
         descriptor.translatedName = QT_TRANSLATE_NOOP("And", "And");
         descriptor.trContext = "And";
@@ -1471,8 +1470,7 @@ struct ElementInfo<ElementType::Buffer> {
 
     static ElementTypeDescriptor describe() {
         auto descriptor = descriptorFromConstraints(constraints);
-        descriptor.kernel = KernelKind::Buffer;
-        descriptor.pixmapPath = [] { return QStringLiteral(":/Components/Logic/buffer.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Logic/buffer.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("Buffer", "BUFFER");
         descriptor.translatedName = QT_TRANSLATE_NOOP("Buffer", "Buffer");
         descriptor.trContext = "Buffer";

@@ -28,7 +28,7 @@ struct ElementInfo<ElementType::InputSwitch> {
         descriptor.kernel = KernelKind::Input;
         descriptor.kernelParameters = {ParamId::On};
         descriptor.sourceLevel = ElementInput::onLevel;
-        descriptor.pixmapPath = []{ return QStringLiteral(":/Components/Input/switchOn.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Input/switchOn.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("InputSwitch", "INPUT SWITCH");
         descriptor.translatedName = QT_TRANSLATE_NOOP("InputSwitch", "Input Switch");
         descriptor.trContext = "InputSwitch";

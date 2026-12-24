@@ -28,7 +28,7 @@ struct ElementInfo<ElementType::InputButton> {
         descriptor.kernel = KernelKind::Input;
         descriptor.kernelParameters = {ParamId::On};
         descriptor.sourceLevel = ElementInput::onLevel;
-        descriptor.pixmapPath = []{ return QStringLiteral(":/Components/Input/buttonOff.svg"); };
+        descriptor.pixmapPath = QStringLiteral(":/Components/Input/buttonOff.svg");
         descriptor.titleText = QT_TRANSLATE_NOOP("InputButton", "PUSH BUTTON");
         descriptor.translatedName = QT_TRANSLATE_NOOP("InputButton", "Push Button");
         descriptor.trContext = "InputButton";

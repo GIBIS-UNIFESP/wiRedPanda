@@ -25,6 +25,7 @@
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
+#include "App/Presentation/ElementPictures.h"
 #include "App/Scene/ClipboardManager.h"
 #include "App/Scene/DragPreview.h"
 #include "App/Scene/GraphicsView.h"
@@ -91,7 +92,7 @@ QGraphicsPixmapItem *dragGhost(const Scene *scene)
 /// Drops an And dragged from the palette on \a scene at \a scenePos.
 void dropFromPalette(Scene *scene, const QPointF scenePos)
 {
-    const ElementLabel label(ElementFactory::pixmap(ElementType::And), ElementType::And, "");
+    const ElementLabel label(ElementPictures::typePicture(ElementType::And), ElementType::And, "");
     const std::unique_ptr<QMimeData> mimeData(label.mimeData());
     sendDragEvent(scene, QEvent::GraphicsSceneDragEnter, mimeData.get(), scenePos);
     sendDragEvent(scene, QEvent::GraphicsSceneDrop, mimeData.get(), scenePos);
@@ -291,7 +292,7 @@ void TestSceneDropHandler::testHandleNewElementDropAddsElementAtScenePosition()
 
     const qsizetype countBefore = scene->elements().size();
 
-    const QPixmap pixmap = ElementFactory::pixmap(ElementType::And);
+    const QPixmap pixmap = ElementPictures::typePicture(ElementType::And);
     ElementLabel label(pixmap, ElementType::And, "");
     auto mimeData = std::unique_ptr<QMimeData>(label.mimeData());
 
@@ -334,7 +335,7 @@ void TestSceneDropHandler::testAddFromMimeDataAddsElementAtGivenScenePos()
 
     const qsizetype countBefore = scene->elements().size();
 
-    const QPixmap pixmap = ElementFactory::pixmap(ElementType::Or);
+    const QPixmap pixmap = ElementPictures::typePicture(ElementType::Or);
     ElementLabel label(pixmap, ElementType::Or, "");
     QMimeData *mimeData = label.mimeData(); // addFromMimeData() takes ownership (deleteLater)
 
@@ -362,7 +363,7 @@ void TestSceneDropHandler::testAddFromMimeDataKeepsDefaultPositionWhenScenePosOm
     Scene *scene = workspace.scene();
     SceneDropHandler handler(scene);
 
-    const QPixmap pixmap = ElementFactory::pixmap(ElementType::Not);
+    const QPixmap pixmap = ElementPictures::typePicture(ElementType::Not);
     ElementLabel label(pixmap, ElementType::Not, "");
     QMimeData *mimeData = label.mimeData();
 
@@ -399,7 +400,7 @@ void TestSceneDropHandler::testPaletteDragGhostIsWhereTheDropPutsTheElement()
     using namespace TestSceneDropHandlerHelpers;
     WorkSpace workspace;
     Scene *scene = workspace.scene();
-    const ElementLabel label(ElementFactory::pixmap(ElementType::And), ElementType::And, "");
+    const ElementLabel label(ElementPictures::typePicture(ElementType::And), ElementType::And, "");
     const std::unique_ptr<QMimeData> mimeData(label.mimeData());
     const DragPreview::Scope preview(label.dragPicture());
 
@@ -500,7 +501,7 @@ void TestSceneDropHandler::testDragWithNothingToShowHasNoGhost_data()
         const std::unique_ptr<QMimeData> mimeData(label.mimeData());
         return mimeData->data(MimeType::DragDrop);
     };
-    const QPixmap icon = ElementFactory::pixmap(ElementType::And);
+    const QPixmap icon = ElementPictures::typePicture(ElementType::And);
     // Another process's drag sets no picture here
     QTest::newRow("another process's element")
         << MimeType::DragDrop << payloadOf(ElementLabel(icon, ElementType::And, "")) << true;
@@ -631,7 +632,7 @@ void TestSceneDropHandler::testDragGhostLeavesWithTheDrag()
     using namespace TestSceneDropHandlerHelpers;
     WorkSpace workspace;
     Scene *scene = workspace.scene();
-    const ElementLabel label(ElementFactory::pixmap(ElementType::And), ElementType::And, "");
+    const ElementLabel label(ElementPictures::typePicture(ElementType::And), ElementType::And, "");
     const std::unique_ptr<QMimeData> mimeData(label.mimeData());
     const DragPreview::Scope preview(label.dragPicture());
 
@@ -683,7 +684,7 @@ void TestSceneDropHandler::testAddWithoutADragGrowsTheSceneOverTheElement()
     const QPointF pos = view->mapToScene(QPoint(view->viewport()->width() - 40, view->viewport()->height() - 40));
 
     SceneDropHandler handler(scene);
-    ElementLabel label(ElementFactory::pixmap(ElementType::And), ElementType::And, "");
+    ElementLabel label(ElementPictures::typePicture(ElementType::And), ElementType::And, "");
     handler.addFromMimeData(label.mimeData(), pos);
 
     QCOMPARE(scene->elements().size(), 1);
