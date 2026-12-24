@@ -15,7 +15,11 @@ private slots:
     void testAnElementIsBuiltWithTheBodyItsPresenterMeasures();
     void testANonFiniteFootprintIsDrawn();
     void testARotarysBodyHoldsItsDialPastASmallPicture();
+    void testABodyIsWhatTheInstalledMeasureSays();
     void testBuildingMeasuresOnceMoreThanThePicture();
+    void testAProgramWithNoMeasureStopsInADebugBuild();
+    /// What that test runs in a process of its own; skipped otherwise.
+    void buildWithNoMeasure();
     void testTextDrawsItsHintAsASimpleTextItemDid();
     void testALabelGoesWhereItsTypePutsIt_data();
     void testALabelGoesWhereItsTypePutsIt();

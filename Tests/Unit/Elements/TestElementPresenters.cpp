@@ -15,6 +15,8 @@
 #include <QList>
 #include <QMetaEnum>
 #include <QPainter>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QScopeGuard>
 #include <QStyleOptionGraphicsItem>
 #include <QTemporaryDir>
@@ -68,6 +70,19 @@ public:
 private:
     mutable int m_measures = 0;
 };
+
+/// The body FixedMeasure gives, which no presenter does.
+const BodyShape fixedShape{.body = {-3, -4, 30, 20}, .centre = {7, 5}};
+
+/// Measures every element alike, as a test of the model without its presentation could.
+class FixedMeasure final : public BodyMeasure
+{
+public:
+    BodyShape measure(const Element &) const override { return fixedShape; }
+};
+
+/// In the environment of a process, has buildWithNoMeasure() run in it.
+constexpr const char *childVariable = "WIREDPANDA_TEST_NO_MEASURE";
 
 } // namespace TestElementPresentersDetail
 
@@ -155,6 +170,18 @@ void TestElementPresenters::testARotarysBodyHoldsItsDialPastASmallPicture()
     }
 }
 
+void TestElementPresenters::testABodyIsWhatTheInstalledMeasureSays()
+{
+    static const TestElementPresentersDetail::FixedMeasure fixed;
+    const auto restore = qScopeGuard([] { installPresenters(); });
+    BodyMeasure::install(&fixed);
+    for (const ElementType type : {ElementType::And, ElementType::Led, ElementType::Mux}) {
+        const std::unique_ptr<Element> element(ElementFactory::buildElement(type));
+        QCOMPARE(element->body(), TestElementPresentersDetail::fixedShape);
+        QCOMPARE(element->transformOriginPoint(), TestElementPresentersDetail::fixedShape.centre);
+    }
+}
+
 void TestElementPresenters::testBuildingMeasuresOnceMoreThanThePicture()
 {
     // A gate's first picture is measured for the pivot it gives. The ports, the theme and the picture are then one
@@ -162,6 +189,40 @@ void TestElementPresenters::testBuildingMeasuresOnceMoreThanThePicture()
     const TestElementPresentersDetail::MeasureCounter counter;
     const std::unique_ptr<Element> gate(ElementFactory::buildElement(ElementType::And));
     QCOMPARE(counter.measures(), 2);
+}
+
+void TestElementPresenters::testAProgramWithNoMeasureStopsInADebugBuild()
+{
+    // The assertion ends the process that fails it, so another one runs buildWithNoMeasure()
+    QProcess child;
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(TestElementPresentersDetail::childVariable, "1");
+    environment.insert("QTEST_DISABLE_STACK_DUMP", "1");
+    child.setProcessEnvironment(environment);
+    child.setProcessChannelMode(QProcess::MergedChannels);
+    child.start(QCoreApplication::applicationFilePath(), {"TestElementPresenters", "buildWithNoMeasure"});
+    QVERIFY2(child.waitForFinished(120000), qPrintable(child.errorString()));
+
+    const QByteArray output = child.readAll();
+    const bool passed = (child.exitStatus() == QProcess::NormalExit) && (child.exitCode() == 0);
+#ifdef QT_NO_DEBUG
+    QVERIFY2(passed, output.constData());
+    // Passed, and not skipped
+    QVERIFY2(output.contains("PASS   : TestElementPresenters::buildWithNoMeasure()"), output.constData());
+#else
+    QVERIFY2(!passed, output.constData());
+    QVERIFY2(output.contains("no BodyMeasure is installed"), output.constData());
+#endif
+}
+
+void TestElementPresenters::buildWithNoMeasure()
+{
+    if (!qEnvironmentVariableIsSet(TestElementPresentersDetail::childVariable)) {
+        QSKIP("For the process testAProgramWithNoMeasureStopsInADebugBuild() starts");
+    }
+    BodyMeasure::install(nullptr);
+    const std::unique_ptr<Element> gate(ElementFactory::buildElement(ElementType::And));
+    QCOMPARE(gate->body(), BodyShape());
 }
 
 void TestElementPresenters::testTextDrawsItsHintAsASimpleTextItemDid()
