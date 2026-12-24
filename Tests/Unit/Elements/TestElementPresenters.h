@@ -13,6 +13,7 @@ class TestElementPresenters : public QObject
 private slots:
     void testTheTypesWithAPresenterAreThoseThatCanBeBuilt();
     void testAnElementIsBuiltWithTheBodyItsPresenterMeasures();
+    void testANonFiniteFootprintIsDrawn();
     void testARotarysBodyHoldsItsDialPastASmallPicture();
     void testBuildingMeasuresOnceMoreThanThePicture();
 };

@@ -14,30 +14,11 @@
 #include "App/Core/ThemeManager.h"
 #include "App/Element/BodyPainter.h"
 #include "App/Element/Element.h"
-#include "App/Element/ElementAppearance.h"
 #include "App/Presentation/ElementPictures.h"
+#include "App/Presentation/FootprintPresenters.h"
 #include "App/Presentation/PicturePresenters.h"
 
 namespace ElementPresenterDetail {
-
-/// The presenter of the packages drawn as vectors to fit their ports: IC, Mux, Demux and TruthTable.
-class FootprintPresenter : public ElementPresenter
-{
-public:
-    BodyShape measure(const Element &element) const override
-    {
-        // An IC with no circuit yet has drawn no package: it still turns about the picture it has in the meantime
-        const QRectF footprint = element.renderBodyBounds();
-        const bool drawn = element.appearance().hasRenderPixmap();
-        const QRectF turned = drawn ? footprint : PicturePresenter::pictureRect(element);
-        return {.body = footprint, .centre = turned.center()};
-    }
-
-    void paintBody(QPainter &painter, const Element &element, const BodyContext &) const override
-    {
-        element.drawBody(painter);
-    }
-};
 
 /// The model's BodyMeasure.
 class PresenterBodyMeasure final : public BodyMeasure
@@ -118,7 +99,10 @@ void installPresenters()
     static const SegmentDisplayPresenter display7({7, 6, 5, 4, 1, 2, 8, 3});
     static const SegmentDisplayPresenter display14({7, 6, 5, 4, 1, 2, 15, 3, 8, 9, 10, 11, 12, 13, 14});
     static const SegmentDisplayPresenter display16({9, 8, 7, 5, 6, 1, 2, 3, 17, 4, 10, 11, 12, 13, 14, 15, 16});
-    static const FootprintPresenter footprint;
+    static const MuxPresenter mux;
+    static const DemuxPresenter demux;
+    static const TruthTablePresenter truthTable;
+    static const ICPresenter ic;
     static const TextPresenter text;
 
     // One row for each type, those shown as their picture too, so that a new type needs a choice made here
@@ -129,11 +113,11 @@ void installPresenters()
         {ElementType::Clock, &level},
         {ElementType::DFlipFlop, &picture},
         {ElementType::DLatch, &picture},
-        {ElementType::Demux, &footprint},
+        {ElementType::Demux, &demux},
         {ElementType::Display14, &display14},
         {ElementType::Display16, &display16},
         {ElementType::Display7, &display7},
-        {ElementType::IC, &footprint},
+        {ElementType::IC, &ic},
         {ElementType::InputButton, &level},
         {ElementType::InputGnd, &picture},
         {ElementType::InputRotary, &rotary},
@@ -142,7 +126,7 @@ void installPresenters()
         {ElementType::JKFlipFlop, &picture},
         {ElementType::Led, &led},
         {ElementType::Line, &picture},
-        {ElementType::Mux, &footprint},
+        {ElementType::Mux, &mux},
         {ElementType::Nand, &picture},
         {ElementType::Node, &picture},
         {ElementType::Nor, &picture},
@@ -152,7 +136,7 @@ void installPresenters()
         {ElementType::SRLatch, &picture},
         {ElementType::TFlipFlop, &picture},
         {ElementType::Text, &text},
-        {ElementType::TruthTable, &footprint},
+        {ElementType::TruthTable, &truthTable},
         {ElementType::Xnor, &picture},
         {ElementType::Xor, &picture},
     };

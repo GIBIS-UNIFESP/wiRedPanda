@@ -3,12 +3,15 @@
 
 #include "Tests/Unit/Elements/TestElementPresenters.h"
 
+#include <cmath>
+#include <limits>
 #include <memory>
 
 #include <QImage>
 #include <QList>
 #include <QMetaEnum>
 #include <QPainter>
+#include <QScopeGuard>
 #include <QStyleOptionGraphicsItem>
 #include <QTemporaryDir>
 #include <QTest>
@@ -17,6 +20,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Presentation/ElementPresenter.h"
+#include "App/Wiring/Port.h"
 
 namespace TestElementPresentersDetail {
 
@@ -74,6 +78,26 @@ void TestElementPresenters::testAnElementIsBuiltWithTheBodyItsPresenterMeasures(
         QVERIFY2(BodyMeasure::installed().measure(*element) == body, name.constData());
         QVERIFY2(element->body() == body, name.constData());
         QVERIFY2(element->pixmapCenter() == body.centre, name.constData());
+    }
+}
+
+void TestElementPresenters::testANonFiniteFootprintIsDrawn()
+{
+    // A port at a position that is not finite (no file reaches one: the loader refuses it) makes a footprint that is not
+    // finite. It is measured and drawn as it is, never converted to whole numbers (a cast of NaN to an int is undefined)
+    for (const ElementType type : {ElementType::Mux, ElementType::Demux, ElementType::TruthTable}) {
+        const std::unique_ptr<Element> element(ElementFactory::buildElement(type));
+        QVERIFY(element->inputSize() > 0);
+        element->inputPort(0)->setPos(std::numeric_limits<qreal>::quiet_NaN(), 0);
+        element->setFlippedX(true); // measures the body again
+
+        QVERIFY2(std::isnan(element->body().body.width()), qPrintable(ElementFactory::typeToText(type)));
+        QImage image(QSize(200, 200), QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        QStyleOptionGraphicsItem option;
+        element->paint(&painter, &option, nullptr);
+        painter.end();
     }
 }
 

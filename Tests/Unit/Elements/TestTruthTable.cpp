@@ -367,27 +367,25 @@ void TestTruthTable::testLoadKeyOldVersion()
 // Rendering Under Rotation Tests
 // ============================================================================
 
-void TestTruthTable::testRotationKeepsSizingPixmap()
+void TestTruthTable::testRotationKeepsTheFootprint()
 {
-    // TruthTable::drawBody() sizes its body from the render pixmap — the sizing pixmap
-    // installed by generatePixmap(), which grows with the port count. Rotating must not
-    // swap it back for the fixed 64×64 base skin, or the body is drawn at the wrong size.
-    // pixmapCenter() is the public window onto that pixmap's geometry.
+    // The body is the footprint, which grows with the port count, and turns about its centre. Rotating must not
+    // measure it again as the fixed 64×64 square, or the body is drawn at the wrong size.
     TruthTable truthTable;
     truthTable.setInputSize(8);
 
     // Inputs sit at x=0 and outputs at x=64 at any port count, so the body stays symmetric
-    // about (32,32) on both axes — the centre point can't distinguish "grew past the base
-    // skin" from "still the base skin"; height can.
-    QVERIFY(truthTable.boundingRect().height() > 64);
-
-    const QPointF footprintCenter = truthTable.pixmapCenter();
+    // about (32,32) on both axes — the centre point can't distinguish "grew past the square"
+    // from "still the square"; height can.
+    const BodyShape footprint = truthTable.body();
+    QVERIFY(footprint.body.height() > 64);
+    QCOMPARE(footprint.centre, footprint.body.center());
 
     truthTable.setRotation(90);
-    QCOMPARE(truthTable.pixmapCenter(), footprintCenter);
+    QCOMPARE(truthTable.body(), footprint);
 
     truthTable.setRotation(0);
-    QCOMPARE(truthTable.pixmapCenter(), footprintCenter);
+    QCOMPARE(truthTable.body(), footprint);
 }
 
 void TestTruthTable::testRotatedIconStaysUpright()
