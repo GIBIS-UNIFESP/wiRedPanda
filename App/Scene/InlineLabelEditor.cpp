@@ -95,7 +95,7 @@ void InlineLabelEditor::commit()
     auto *lineEdit = qobject_cast<QLineEdit *>(m_proxy->widget());
     const QString newText = lineEdit ? lineEdit->text() : m_target->label();
 
-    // Only an element that shows a label starts an inline edit (Element::mouseDoubleClickEvent())
+    // Only an element that shows a label starts an inline edit (Scene::doubleClicked())
     const auto [command, duplicate] = SetPropertyCommand::apply({m_target}, ElementProperty::label(), newText, m_scene);
     if (command) {
         m_scene->receiveCommand(command);

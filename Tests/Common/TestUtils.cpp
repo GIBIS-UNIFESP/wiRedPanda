@@ -17,7 +17,9 @@
 #include <QAbstractButton>
 #include <QCoreApplication>
 #include <QDir>
+#include <QGraphicsProxyWidget>
 #include <QGraphicsScene>
+#include <QLineEdit>
 #include <QPainter>
 #include <QRandomGenerator>
 #include <QSet>
@@ -724,6 +726,19 @@ ScopedWatcherOpen::~ScopedWatcherOpen()
         CloseHandle(m_handle);
     }
 #endif
+}
+
+QLineEdit *inlineLabelEditor(const QGraphicsScene &scene)
+{
+    const auto items = scene.items();
+    for (auto *item : items) {
+        if (auto *proxy = qgraphicsitem_cast<QGraphicsProxyWidget *>(item)) {
+            if (auto *lineEdit = qobject_cast<QLineEdit *>(proxy->widget())) {
+                return lineEdit;
+            }
+        }
+    }
+    return nullptr;
 }
 } // namespace TestUtils
 

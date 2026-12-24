@@ -9,6 +9,7 @@
 
 #include <QEnterEvent>
 #include <QFile>
+#include <QGraphicsRectItem>
 #include <QGraphicsSceneEvent>
 #include <QGraphicsSceneMouseEvent>
 #include <QImage>
@@ -33,6 +34,7 @@
 #include "App/Element/ICRenderer.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
+#include "App/Scene/GraphicsView.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -209,8 +211,8 @@ void TestICUnit::testDoubleClickOpensSubCircuitNotInlineEditor()
     QVERIFY(ic->hasLabel()); // otherwise this test wouldn't distinguish the two code paths
     workspace.scene()->addItem(ic);
 
-    QSignalSpy openSpy(ic, &IC::requestOpenSubCircuit);
-    QSignalSpy inlineEditSpy(ic, &Element::inlineEditRequested);
+    const QSignalSpy openSpy(workspace.scene(), &Scene::icOpenRequested);
+    const QSignalSpy cancelSpy(workspace.scene(), &Scene::icPreviewCancelRequested);
 
     QGraphicsSceneMouseEvent event(QEvent::GraphicsSceneMouseDoubleClick);
     event.setScenePos(ic->mapToScene(ic->boundingRect().center()));
@@ -219,7 +221,9 @@ void TestICUnit::testDoubleClickOpensSubCircuitNotInlineEditor()
     QCoreApplication::sendEvent(workspace.scene(), &event);
 
     QCOMPARE(openSpy.count(), 1);
-    QCOMPARE(inlineEditSpy.count(), 0);
+    QCOMPARE(openSpy.constFirst().constFirst().toInt(), ic->id());
+    QCOMPARE(cancelSpy.count(), 1);
+    QVERIFY(!TestUtils::inlineLabelEditor(*workspace.scene()));
 }
 
 void TestICUnit::testUnloadedIcSimulationMethodsAreNoOps()
@@ -823,12 +827,285 @@ void TestICUnit::testLoadGrowsLinearlyInICs()
              qPrintable(QString("reloading an IC took %1 times as long among 256 times the ports").arg(growth)));
 }
 
+namespace TestICHoverHelpers {
+
+/// Adds to \a workspace an IC of a switch and an LED, whose file is in \a dir, at \a pos.
+IC *hoverProbe(WorkSpace &workspace, const QTemporaryDir &dir, const QPointF &pos = {})
+{
+    const QString path = dir.filePath("hover_probe.panda");
+    if (!QFile::exists(path)) {
+        WorkSpace sub;
+        CircuitBuilder builder(sub.scene());
+        auto *input = new InputSwitch;
+        auto *led = new Led;
+        builder.add(input, led);
+        builder.connect(input, 0, led, 0);
+        if (sub.save(path) != WorkSpace::SaveOutcome::Saved) {
+            return nullptr;
+        }
+    }
+    auto *ic = new IC;
+    workspace.scene()->addItem(ic);
+    ic->loadFile(path, dir.path());
+    ic->setPos(pos);
+    return ic;
+}
+
+/// Sends \a scene a mouse event of \a type at \a scenePos, at the screen point of the same coordinates, with
+/// \a buttons down after it and \a button the one pressed or released.
+void sendMouse(Scene *scene, const QEvent::Type type, const QPointF &scenePos, const Qt::MouseButtons buttons,
+               const Qt::MouseButton button = Qt::NoButton)
+{
+    QGraphicsSceneMouseEvent event(type);
+    event.setScenePos(scenePos);
+    event.setScreenPos(scenePos.toPoint());
+    event.setButton(button);
+    event.setButtons(buttons);
+    QCoreApplication::sendEvent(scene, &event);
+}
+
+/// Sends \a scene a mouse move to \a scenePos with \a buttons down.
+void moveTo(Scene *scene, const QPointF &scenePos, const Qt::MouseButtons buttons = Qt::NoButton)
+{
+    sendMouse(scene, QEvent::GraphicsSceneMouseMove, scenePos, buttons);
+}
+
+/// The middle of \a ic's body, away from its ports, in scene coordinates.
+QPointF bodyOf(const IC &ic)
+{
+    return ic.mapToScene(ic.boundingRect().center());
+}
+
+} // namespace TestICHoverHelpers
+
+using TestICHoverHelpers::bodyOf;
+using TestICHoverHelpers::hoverProbe;
+using TestICHoverHelpers::moveTo;
+
+void TestICUnit::testHoverOverTheBodyAsksForAPreviewAndFollowsThePointer()
+{
+    // The pointer coming over an IC's body asks for its preview there, a move over it follows the pointer, and leaving
+    // it hides the preview
+    const QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const IC *ic = hoverProbe(workspace, dir);
+    QVERIFY(ic);
+    const QSignalSpy shown(scene, &Scene::icPreviewRequested);
+    const QSignalSpy moved(scene, &Scene::icPreviewMoved);
+    const QSignalSpy hidden(scene, &Scene::icPreviewHideRequested);
+    const QPointF body = bodyOf(*ic);
+
+    moveTo(scene, body);
+    QCOMPARE(shown.count(), 1);
+    QCOMPARE(qvariant_cast<IC *>(shown.constFirst().at(0)), ic);
+    QCOMPARE(shown.constFirst().at(1).toPoint(), body.toPoint());
+
+    const QPointF further = body + QPointF(1, 1);
+    moveTo(scene, further);
+    QCOMPARE(shown.count(), 1);
+    QCOMPARE(qvariant_cast<IC *>(moved.constLast().at(0)), ic);
+    QCOMPARE(moved.constLast().at(1).toPoint(), further.toPoint());
+    QCOMPARE(hidden.count(), 0);
+
+    moveTo(scene, ic->sceneBoundingRect().bottomRight() + QPointF(100, 100));
+    QCOMPARE(hidden.count(), 1);
+    moveTo(scene, ic->sceneBoundingRect().bottomRight() + QPointF(120, 120));
+    QCOMPARE(hidden.count(), 1);
+}
+
+void TestICUnit::testHoverFromOneICToAnotherHidesTheFirst()
+{
+    // Going straight from one IC to another hides the first one's preview and asks for the second one's
+    const QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const IC *first = hoverProbe(workspace, dir);
+    QVERIFY(first);
+    const qreal width = first->boundingRect().width();
+    const IC *second = hoverProbe(workspace, dir, first->pos() + QPointF(width / 2, 0));
+    QVERIFY(second);
+    const QSignalSpy shown(scene, &Scene::icPreviewRequested);
+    const QSignalSpy hidden(scene, &Scene::icPreviewHideRequested);
+
+    moveTo(scene, bodyOf(*first) - QPointF(width / 4, 0));
+    QCOMPARE(shown.count(), 1);
+    QCOMPARE(qvariant_cast<IC *>(shown.constLast().at(0)), first);
+    moveTo(scene, bodyOf(*second));
+    QCOMPARE(shown.count(), 2);
+    QCOMPARE(qvariant_cast<IC *>(shown.constLast().at(0)), second);
+    QCOMPARE(hidden.count(), 1);
+}
+
+void TestICUnit::testHoverLooksThroughOtherElementsToAnIC()
+{
+    // Another element asks for no preview, and one over an IC's body leaves the hover to the IC: it takes no hover
+    // events
+    const QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const IC *ic = hoverProbe(workspace, dir);
+    QVERIFY(ic);
+    auto *other = new InputSwitch;
+    scene->addItem(other);
+    other->setPos(ic->sceneBoundingRect().bottomRight() + QPointF(200, 200));
+    const QSignalSpy shown(scene, &Scene::icPreviewRequested);
+
+    moveTo(scene, other->sceneBoundingRect().center());
+    QCOMPARE(shown.count(), 0);
+
+    const QPointF body = bodyOf(*ic);
+    other->setZValue(ic->zValue() + 1);
+    other->setPos(other->pos() + (body - other->sceneBoundingRect().center()));
+    QCOMPARE(scene->items(body, Qt::IntersectsItemShape, Qt::DescendingOrder).constFirst(), other);
+    moveTo(scene, body);
+    QCOMPARE(shown.count(), 1);
+    QCOMPARE(qvariant_cast<IC *>(shown.constFirst().at(0)), ic);
+}
+
+void TestICUnit::testHoverStopsAtAnItemThatTakesIt()
+{
+    // An item over an IC that takes hover events itself, as the inline label editor does, keeps the hover from the IC
+    const QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const IC *ic = hoverProbe(workspace, dir);
+    QVERIFY(ic);
+    const QPointF body = bodyOf(*ic);
+    QGraphicsRectItem cover(QRectF(body - QPointF(2, 2), QSizeF(4, 4)));
+    cover.setAcceptHoverEvents(true);
+    cover.setZValue(ic->zValue() + 1000);
+    scene->addItem(&cover);
+    const QSignalSpy shown(scene, &Scene::icPreviewRequested);
+    const QSignalSpy hidden(scene, &Scene::icPreviewHideRequested);
+
+    moveTo(scene, body);
+    QCOMPARE(shown.count(), 0);
+    moveTo(scene, body + QPointF(6, 6));
+    QCOMPARE(shown.count(), 1);
+    moveTo(scene, body);
+    QCOMPARE(hidden.count(), 1);
+    scene->removeItem(&cover);
+}
+
+void TestICUnit::testHoverWaitsWhileAButtonIsDown()
+{
+    // Nothing is hovered while a button is down and nothing holds the mouse, as in a rubber-band selection
+    const QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const IC *ic = hoverProbe(workspace, dir);
+    QVERIFY(ic);
+    const QSignalSpy shown(scene, &Scene::icPreviewRequested);
+
+    moveTo(scene, bodyOf(*ic), Qt::LeftButton);
+    QCOMPARE(shown.count(), 0);
+    moveTo(scene, bodyOf(*ic));
+    QCOMPARE(shown.count(), 1);
+}
+
+void TestICUnit::testAPressOverAnICHoversIt()
+{
+    // A press while nothing holds the mouse hovers what is under the pointer first, as a move would, and the release
+    // of the last button of the IC holding the mouse hovers again
+    const QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const IC *ic = hoverProbe(workspace, dir);
+    QVERIFY(ic);
+    const QSignalSpy shown(scene, &Scene::icPreviewRequested);
+    const QSignalSpy moved(scene, &Scene::icPreviewMoved);
+    const QPointF body = bodyOf(*ic);
+
+    TestICHoverHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, body, Qt::LeftButton, Qt::LeftButton);
+    QCOMPARE(shown.count(), 1);
+    QCOMPARE(qvariant_cast<IC *>(shown.constFirst().at(0)), ic);
+    QCOMPARE(moved.count(), 1);
+    QCOMPARE(scene->mouseGrabberItem(), ic);
+
+    TestICHoverHelpers::sendMouse(scene, QEvent::GraphicsSceneMouseRelease, body, Qt::NoButton, Qt::LeftButton);
+    QCOMPARE(shown.count(), 1);
+    QCOMPARE(moved.count(), 2);
+}
+
+void TestICUnit::testLeavingTheViewHidesThePreview()
+{
+    // The pointer leaving the view hides the preview, and coming back asks for it again
+    const QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const IC *ic = hoverProbe(workspace, dir);
+    QVERIFY(ic);
+    const QSignalSpy shown(scene, &Scene::icPreviewRequested);
+    const QSignalSpy hidden(scene, &Scene::icPreviewHideRequested);
+    moveTo(scene, bodyOf(*ic));
+
+    QGraphicsSceneEvent leave(QEvent::GraphicsSceneLeave);
+    leave.setWidget(workspace.view()->viewport());
+    QCoreApplication::sendEvent(scene, &leave);
+    QCOMPARE(hidden.count(), 1);
+
+    moveTo(scene, bodyOf(*ic));
+    QCOMPARE(shown.count(), 2);
+}
+
+void TestICUnit::testARemovedICIsForgottenWithoutAHide()
+{
+    // An IC that leaves the scene while hovered, as a deletion takes it, is forgotten without a hide: the pointer
+    // moving on over where it was hides nothing
+    const QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    IC *ic = hoverProbe(workspace, dir);
+    QVERIFY(ic);
+    const QSignalSpy hidden(scene, &Scene::icPreviewHideRequested);
+    const QPointF body = bodyOf(*ic);
+    moveTo(scene, body);
+
+    scene->removeItem(ic);
+    const std::unique_ptr<IC> removed(ic);
+    QCOMPARE(hidden.count(), 0);
+    moveTo(scene, body + QPointF(1, 1));
+    QCOMPARE(hidden.count(), 0);
+}
+
+void TestICUnit::testHoverThroughAZoomedView()
+{
+    // Through a view the hover is of what is under the pointer's pixel, mapped through the view's transform
+    const QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const IC *ic = hoverProbe(workspace, dir, QPointF(200, 120));
+    QVERIFY(ic);
+    GraphicsView view;
+    view.setScene(scene);
+    view.resize(400, 300);
+    view.zoomIn();
+    view.zoomIn();
+    view.centerOn(ic);
+    const QSignalSpy shown(scene, &Scene::icPreviewRequested);
+
+    const QPoint pixel = view.mapFromScene(bodyOf(*ic));
+    QMouseEvent move(QEvent::MouseMove, pixel, view.viewport()->mapToGlobal(pixel), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(view.viewport(), &move);
+    QCOMPARE(shown.count(), 1);
+    QCOMPARE(qvariant_cast<IC *>(shown.constFirst().at(0)), ic);
+}
+
 void TestICUnit::testHoverOverPortRequestsPreviewHide()
 {
     // isCursorOverPort() checks the hover position against each port's own small circular
-    // shape; the IC's own hover handlers must request the preview be hidden (not shown) while
-    // hovering directly over a pin, since the ports are child items that don't themselves
-    // consume hover events -- the IC receives them even over the pins.
+    // shape; the scene must request the preview be hidden (not shown) while hovering directly over
+    // a pin, which hovers the IC, since the ports take no hover events.
     QTemporaryDir subDir;
     QVERIFY(subDir.isValid());
     WorkSpace subWorkspace;
@@ -846,17 +1123,15 @@ void TestICUnit::testHoverOverPortRequestsPreviewHide()
     ic->loadFile(subPath, subDir.path());
     QVERIFY(ic->inputSize() >= 1);
 
-    QSignalSpy hideSpy(ic, &IC::previewHideRequested);
-    QSignalSpy showSpy(ic, &IC::previewRequested);
+    const QSignalSpy hideSpy(workspace.scene(), &Scene::icPreviewHideRequested);
+    const QSignalSpy showSpy(workspace.scene(), &Scene::icPreviewRequested);
 
     QGraphicsSceneHoverEvent enterEvent(QEvent::GraphicsSceneHoverEnter);
     enterEvent.setPos(ic->inputPort(0)->pos()); // IC-local position exactly at the port's own origin
     enterEvent.setScenePos(ic->mapToScene(ic->inputPort(0)->pos()));
     QCoreApplication::sendEvent(workspace.scene(), &enterEvent);
 
-    // QGraphicsScene synthesizes an immediate hoverMove alongside hoverEnter, so both handlers'
-    // "over port" branches (hoverEnterEvent's and hoverMoveEvent's) may already have fired once
-    // each from this single dispatch -- assert at least one hide, never a show.
+    // At least one hide, never a show
     const auto hideCountAfterEnter = hideSpy.count();
     QVERIFY2(hideCountAfterEnter >= 1, "hovering over a port must request the preview be hidden");
     QCOMPARE(showSpy.count(), 0);

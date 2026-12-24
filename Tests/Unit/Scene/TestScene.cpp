@@ -1386,7 +1386,7 @@ void TestScene::testInlineLabelEditorStartWithNullElementIsNoOp()
 
 void TestScene::testInlineLabelEditorStartWhileEditingCommitsPrevious()
 {
-    // Elements that show a label, the only ones an inline edit starts on (Element::mouseDoubleClickEvent())
+    // Elements that show a label, the only ones an inline edit starts on (Scene::doubleClicked())
     WorkSpace workspace;
     auto *elmA = new InputSwitch;
     elmA->setLabel("Original A");
@@ -1450,7 +1450,7 @@ void TestScene::testPressOnTheEditedElementMakesOneUndoStep()
     inputSwitch->setPos(100, 100);
     scene->addItem(inputSwitch);
 
-    emit inputSwitch->inlineEditRequested(inputSwitch);
+    scene->doubleClicked(*inputSwitch);
     auto *proxy = TestSceneHelpers::inlineEditor(*scene);
     QVERIFY(proxy);
     auto *lineEdit = qobject_cast<QLineEdit *>(proxy->widget());
@@ -1480,7 +1480,7 @@ void TestScene::testPressInsideTheInlineLabelEditorKeepsItOpen()
     led->setPos(100, 100);
     scene->addItem(led);
 
-    emit led->inlineEditRequested(led);
+    scene->doubleClicked(*led);
     auto *proxy = TestSceneHelpers::inlineEditor(*scene);
     QVERIFY(proxy);
     auto *lineEdit = qobject_cast<QLineEdit *>(proxy->widget());
@@ -1517,13 +1517,13 @@ void TestScene::testKeysTypedInTheInlineLabelEditorAreText()
     button->setPos(0, 100);
     scene->addItem(button);
     button->setOn(true);
-    auto *gate = new And;
-    gate->setLabel("Gate");
-    gate->setPos(100, 100);
-    scene->addItem(gate);
-    gate->setSelected(true);
+    auto *led = new Led;
+    led->setLabel("Led");
+    led->setPos(100, 100);
+    scene->addItem(led);
+    led->setSelected(true);
 
-    emit gate->inlineEditRequested(gate);
+    scene->doubleClicked(*led);
     auto *proxy = TestSceneHelpers::inlineEditor(*scene);
     QVERIFY(proxy);
     auto *lineEdit = qobject_cast<QLineEdit *>(proxy->widget());
@@ -1541,7 +1541,7 @@ void TestScene::testKeysTypedInTheInlineLabelEditorAreText()
     QCOMPARE(lineEdit->cursorPosition(), 0);
     QVERIFY2(!inputSwitch->isOn(), "a letter typed in the label editor does not toggle the switch");
     QVERIFY2(button->isOn(), "the release of a typed letter does not release the button");
-    QCOMPARE(gate->pos(), QPointF(100, 100));
+    QCOMPARE(led->pos(), QPointF(100, 100));
     QCOMPARE(scene->undoStack()->count(), 0);
 }
 
@@ -1553,15 +1553,15 @@ void TestScene::testAButtonHeldByItsKeyIsReleasedInTheInlineLabelEditor()
     auto *button = new InputButton;
     button->setTrigger(QKeySequence(Qt::Key_A));
     scene->addItem(button);
-    auto *gate = new And;
-    gate->setPos(100, 100);
-    scene->addItem(gate);
+    auto *led = new Led;
+    led->setPos(100, 100);
+    scene->addItem(led);
 
     QKeyEvent press(QEvent::KeyPress, Qt::Key_A, Qt::NoModifier, QStringLiteral("a"));
     QApplication::sendEvent(scene, &press);
     QVERIFY(button->isOn());
 
-    emit gate->inlineEditRequested(gate);
+    scene->doubleClicked(*led);
     QVERIFY(TestSceneHelpers::inlineEditor(*scene));
     QKeyEvent release(QEvent::KeyRelease, Qt::Key_A, Qt::NoModifier, QStringLiteral("a"));
     QApplication::sendEvent(scene, &release);

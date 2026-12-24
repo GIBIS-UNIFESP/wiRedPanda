@@ -199,12 +199,6 @@ void TruthTable::paint(QPainter *painter, const QStyleOptionGraphicsItem *option
     drawBody(painter);
 }
 
-void TruthTable::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
-{
-    event->accept();
-    emit requestOpenTruthTableEditor();
-}
-
 const QBitArray &TruthTable::key() const
 {
     return param<QBitArray>(ParamId::Table);

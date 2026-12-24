@@ -19,9 +19,7 @@ private slots:
     void testICPreviewPopupRespectsDisabledSetting();
     void testPreviewPopupClampsToScreen();
 
-    // Element::mouseDoubleClickEvent() (added for #7/#38 inline rename) must never
-    // shadow IC's own double-click override -- ordinary virtual dispatch should guarantee
-    // this, but it's asserted directly rather than assumed.
+    // A double-click on an IC opens its sub-circuit, though it has a label a double-click could edit
     void testDoubleClickOpensSubCircuitNotInlineEditor();
 
     // ICSimulation's empty-IC and disconnected-input guards
@@ -56,7 +54,16 @@ private slots:
     void testReloadWithFewerPortsEvictsStalePortMapKeys();
     void testLoadGrowsLinearlyInICs();
 
-    // hoverEnterEvent()/hoverMoveEvent()'s "cursor over a port" branch
+    // The scene's hover tracking over an IC (Scene::trackHover())
+    void testHoverOverTheBodyAsksForAPreviewAndFollowsThePointer();
+    void testHoverFromOneICToAnotherHidesTheFirst();
+    void testHoverLooksThroughOtherElementsToAnIC();
+    void testHoverStopsAtAnItemThatTakesIt();
+    void testHoverWaitsWhileAButtonIsDown();
+    void testAPressOverAnICHoversIt();
+    void testLeavingTheViewHidesThePreview();
+    void testARemovedICIsForgottenWithoutAHide();
+    void testHoverThroughAZoomedView();
     void testHoverOverPortRequestsPreviewHide();
 
     // displayName() for an embedded (blob-backed) IC

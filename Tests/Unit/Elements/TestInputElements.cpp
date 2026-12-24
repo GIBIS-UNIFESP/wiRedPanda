@@ -10,7 +10,6 @@
 #include <QFile>
 #include <QGraphicsSceneMouseEvent>
 #include <QKeyEvent>
-#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -818,20 +817,19 @@ void TestInputElements::testADoubleClickOnAnotherSwitchIsOneUndoableCommand()
     second->setPos(0, 128);
     scene.addItem(first);
     scene.addItem(second);
-    const QSignalSpy editRequests(second, &Element::inlineEditRequested);
 
     TestInputElementsHelpers::click(scene, *first);
     QCOMPARE(scene.undoStack()->count(), 1);
     TestInputElementsHelpers::doubleClick(scene, *second);
     QVERIFY(second->isOn());
     QCOMPARE(scene.undoStack()->count(), 2);
-    QCOMPARE(editRequests.count(), 0);
+    QVERIFY(!TestUtils::inlineLabelEditor(scene));
 
     TestInputElementsHelpers::click(scene, *second);
     TestInputElementsHelpers::doubleClick(scene, *second);
     QVERIFY(!second->isOn());
     QCOMPARE(scene.undoStack()->count(), 3);
-    QCOMPARE(editRequests.count(), 1);
+    QVERIFY(TestUtils::inlineLabelEditor(scene));
 
     scene.undoStack()->undo();
     QVERIFY(second->isOn());
@@ -992,12 +990,11 @@ void TestInputElements::testADoubleClickOnTheElementJustPressedEditsItsLabel()
     Scene scene;
     auto *inputSwitch = new InputSwitch;
     scene.addItem(inputSwitch);
-    const QSignalSpy editRequests(inputSwitch, &Element::inlineEditRequested);
 
     TestInputElementsHelpers::click(scene, *inputSwitch);
     TestInputElementsHelpers::doubleClick(scene, *inputSwitch);
     QVERIFY(inputSwitch->isOn());
-    QCOMPARE(editRequests.count(), 1);
+    QVERIFY(TestUtils::inlineLabelEditor(scene));
 }
 
 void TestInputElements::testADoubleClickAfterAPressNothingTookEditsTheLabel()
@@ -1010,7 +1007,6 @@ void TestInputElements::testADoubleClickAfterAPressNothingTookEditsTheLabel()
     second->setPos(0, 128);
     scene.addItem(first);
     scene.addItem(second);
-    const QSignalSpy editRequests(second, &Element::inlineEditRequested);
     const QPointF away = second->sceneBoundingRect().bottomRight() + QPointF(200, 200);
 
     TestInputElementsHelpers::click(scene, *first);
@@ -1020,7 +1016,7 @@ void TestInputElements::testADoubleClickAfterAPressNothingTookEditsTheLabel()
 
     QVERIFY(!second->isOn());
     QCOMPARE(scene.undoStack()->count(), 1);
-    QCOMPARE(editRequests.count(), 1);
+    QVERIFY(TestUtils::inlineLabelEditor(scene));
 }
 
 void TestInputElements::testADoubleClickAfterTheLastHolderLeftEditsTheLabel()
@@ -1033,7 +1029,6 @@ void TestInputElements::testADoubleClickAfterTheLastHolderLeftEditsTheLabel()
     second->setPos(0, 128);
     scene.addItem(first);
     scene.addItem(second);
-    const QSignalSpy editRequests(second, &Element::inlineEditRequested);
 
     TestInputElementsHelpers::click(scene, *first);
     QVERIFY(first->isOn());
@@ -1044,7 +1039,7 @@ void TestInputElements::testADoubleClickAfterTheLastHolderLeftEditsTheLabel()
 
     QVERIFY(!second->isOn());
     QCOMPARE(scene.undoStack()->count(), 1);
-    QCOMPARE(editRequests.count(), 1);
+    QVERIFY(TestUtils::inlineLabelEditor(scene));
 }
 
 void TestInputElements::testADoubleClickAfterTheLastHolderCameBackEditsTheLabel()
@@ -1057,7 +1052,6 @@ void TestInputElements::testADoubleClickAfterTheLastHolderCameBackEditsTheLabel(
     second->setPos(0, 128);
     scene.addItem(first);
     scene.addItem(second);
-    const QSignalSpy editRequests(second, &Element::inlineEditRequested);
 
     TestInputElementsHelpers::click(scene, *first);
     QVERIFY(first->isOn());
@@ -1067,7 +1061,7 @@ void TestInputElements::testADoubleClickAfterTheLastHolderCameBackEditsTheLabel(
 
     QVERIFY(!second->isOn());
     QCOMPARE(scene.undoStack()->count(), 1);
-    QCOMPARE(editRequests.count(), 1);
+    QVERIFY(TestUtils::inlineLabelEditor(scene));
 }
 
 void TestInputElements::testTriggerKeyIsOneUndoableCommandKeepingTheSelection()

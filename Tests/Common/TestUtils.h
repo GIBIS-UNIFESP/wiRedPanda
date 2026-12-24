@@ -121,6 +121,7 @@ class Led;
 class Connection;
 class Simulation;
 class QGraphicsScene;
+class QLineEdit;
 
 /**
  * @brief Macro for accessing test data directory
@@ -577,6 +578,9 @@ private:
 #endif
     bool m_open = false;
 };
+
+/// Returns the line edit of the label edit open in \a scene (InlineLabelEditor), or null when none is.
+QLineEdit *inlineLabelEditor(const QGraphicsScene &scene);
 
 /**
  * @brief Saves Settings::language() on construction and restores it on destruction (including

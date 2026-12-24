@@ -3,6 +3,7 @@
 
 #include "Tests/Unit/Elements/TestTruthTable.h"
 
+#include <QCoreApplication>
 #include <QDataStream>
 #include <QGraphicsScene>
 #include <QGraphicsSceneMouseEvent>
@@ -14,6 +15,7 @@
 
 #include "App/Element/GraphicElements/TruthTable.h"
 #include "App/IO/SerializationContext.h"
+#include "App/Scene/Scene.h"
 #include "Tests/Common/TestUtils.h"
 
 // ============================================================================
@@ -432,14 +434,21 @@ void TestTruthTable::testPaintingSelected()
 
 void TestTruthTable::testMouseDoubleClickRequestsEditor()
 {
-    TruthTable truthTable;
-    QSignalSpy spy(&truthTable, &TruthTable::requestOpenTruthTableEditor);
+    // The scene opens a truth table's editor on a double-click on it, and edits no label
+    Scene scene;
+    auto *truthTable = new TruthTable;
+    scene.addItem(truthTable);
+    const QSignalSpy spy(&scene, &Scene::openTruthTableRequested);
 
     QGraphicsSceneMouseEvent event(QEvent::GraphicsSceneMouseDoubleClick);
-    truthTable.mouseDoubleClickEvent(&event);
+    event.setScenePos(truthTable->sceneBoundingRect().center());
+    event.setButton(Qt::LeftButton);
+    event.setButtons(Qt::LeftButton);
+    QCoreApplication::sendEvent(&scene, &event);
 
     QCOMPARE(spy.count(), 1);
     QVERIFY(event.isAccepted());
+    QVERIFY(!TestUtils::inlineLabelEditor(scene));
 }
 
 void TestTruthTable::testDisconnectedInputsAreUnknown()
