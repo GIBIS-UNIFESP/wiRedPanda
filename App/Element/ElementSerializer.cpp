@@ -9,7 +9,10 @@
 
 #include "App/Element/ElementSerializer.h"
 
+#include <algorithm>
 #include <cmath>
+#include <optional>
+#include <variant>
 
 #include <QKeySequence>
 #include <QMetaType>
@@ -17,6 +20,7 @@
 
 #include "App/Core/Common.h"
 #include "App/Element/Element.h"
+#include "App/Element/ElementTypeDescriptor.h"
 #include "App/IO/ExternalFilePath.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
@@ -85,6 +89,7 @@ void ElementSerializer::removePortFromMap(Port *deletedPort, QHash<quint64, Port
 void Element::save(QDataStream &stream, SerializationOptions options) const
 {
     ElementSerializer::save(*this, stream, options);
+    ElementSerializer::saveParameters(*this, stream, options);
 }
 
 void Element::load(QDataStream &stream, SerializationContext &context)
@@ -94,40 +99,33 @@ void Element::load(QDataStream &stream, SerializationContext &context)
         return;
     }
 
-    // An older format is loaded field by field, the type's own fields after the base ones
+    // An older format is loaded field by field, the type's parameters after the base fields
     ElementSerializer::loadOldFormat(*this, stream, context);
     ElementRecord record;
     record.inputCount = inputSize();
     record.outputCount = outputSize();
-    readTrailer(stream, context, record);
-    applyTrailer(record, context);
+    checkRecord(record);
+    ElementSerializer::loadParametersBeforeMap(*this, stream, context);
 }
 
 ElementRecord Element::readRecord(QDataStream &stream, const SerializationContext &context) const
 {
     ElementRecord record = ElementSerializer::readRecord(*this, stream);
-    readTrailer(stream, context, record);
-    ElementSerializer::validateTrailer(stream);
+    checkRecord(record);
+    ElementSerializer::readParameters(*this, stream, context, record);
+    ElementSerializer::validateRead(stream);
     return record;
 }
 
 void Element::applyRecord(const ElementRecord &record, SerializationContext &context)
 {
     ElementSerializer::applyRecord(*this, record, context);
-    applyTrailer(record, context);
+    ElementSerializer::applyParameters(*this, record, context);
 }
 
-void Element::readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const
-{
-    Q_UNUSED(stream)
-    Q_UNUSED(context)
-    Q_UNUSED(record)
-}
-
-void Element::applyTrailer(const ElementRecord &record, SerializationContext &context)
+void Element::checkRecord(const ElementRecord &record) const
 {
     Q_UNUSED(record)
-    Q_UNUSED(context)
 }
 
 // ========== save / load ==========
@@ -260,6 +258,120 @@ void ElementSerializer::settle(Element &element)
     element.m_orientation.applyLoadedOrientation();
 
     qCDebug(four) << "Finished loading element.";
+}
+
+// ========== Keyed parameters ==========
+
+namespace ElementSerializerDetail {
+
+/// Returns whether \a schema has a parameter a file keeps.
+bool hasKeyed(const QList<ParamSpec> &schema)
+{
+    return std::any_of(schema.cbegin(), schema.cend(), [](const ParamSpec &spec) { return spec.key != nullptr; });
+}
+
+/// Returns \a value as a file holds it.
+QVariant toVariant(const ParamValue &value)
+{
+    return std::visit([](const auto &held) { return QVariant::fromValue(held); }, value);
+}
+
+/// Returns \a stored, a file's value, as \a spec's kind: nothing for a number that does not read as one, so the
+/// parameter keeps its value; for a flag, a string or a bit array, whatever QVariant converts the value to.
+std::optional<ParamValue> fromVariant(const ParamSpec &spec, const QVariant &stored)
+{
+    bool ok = true;
+    switch (spec.defaultValue.index()) {
+    case 0: return ParamValue(stored.toBool());
+    case 1: {
+        const int number = stored.toInt(&ok);
+        return ok ? std::optional<ParamValue>(number) : std::nullopt;
+    }
+    case 2: {
+        const double number = stored.toDouble(&ok);
+        return ok ? std::optional<ParamValue>(number) : std::nullopt;
+    }
+    case 3: return ParamValue(stored.toString());
+    default: return ParamValue(stored.toBitArray());
+    }
+}
+
+} // namespace ElementSerializerDetail
+
+void ElementSerializer::saveParameters(const Element &element, QDataStream &stream, const SerializationOptions options)
+{
+    const QList<ParamSpec> &schema = ElementTypeDescriptor::of(element.elementType()).parameters;
+    if (!ElementSerializerDetail::hasKeyed(schema)) {
+        return;
+    }
+
+    // A portable file omits what a fresh element starts with; a snapshot is loaded back into a live element, where a
+    // missing key would keep the current value
+    const bool slim = (options.purpose == SerializationPurpose::PortableFile);
+    QMap<QString, QVariant> map;
+    for (const ParamSpec &spec : schema) {
+        if (spec.key == nullptr) {
+            continue;
+        }
+        const ParamValue &value = element.parameters().value(spec.id);
+        if (spec.fileReference) {
+            const QString path = ExternalFilePath::forWriting(std::get<QString>(value), options.purpose);
+            if (!slim || !path.startsWith(":/")) {
+                map.insert(spec.key, path);
+            }
+            continue;
+        }
+        if (!slim || spec.keepsDefault || (value != spec.defaultValue)) {
+            map.insert(spec.key, ElementSerializerDetail::toVariant(value));
+        }
+    }
+    stream << map;
+}
+
+void ElementSerializer::readParameters(const Element &element, QDataStream &stream, const SerializationContext &context,
+                                       ElementRecord &record)
+{
+    const ElementTypeDescriptor &descriptor = ElementTypeDescriptor::of(element.elementType());
+    if (ElementSerializerDetail::hasKeyed(descriptor.parameters) && (context.version >= descriptor.mapSince)) {
+        record.parameters = Serialization::readBoundedMetadata(stream);
+    }
+}
+
+void ElementSerializer::applyParameters(Element &element, const ElementRecord &record, const SerializationContext &context)
+{
+    const ElementTypeDescriptor &descriptor = ElementTypeDescriptor::of(element.elementType());
+    for (const ParamSpec &spec : descriptor.parameters) {
+        if ((spec.key == nullptr) || !record.parameters.contains(spec.key) || (context.version < spec.since)) {
+            continue;
+        }
+        const QVariant stored = record.parameters.value(spec.key);
+        if (spec.fileReference) {
+            if (const auto path = ExternalFilePath::forReading(stored.toString(), context.contextDir, context.purpose)) {
+                element.setParam(spec.id, *path);
+            }
+            continue;
+        }
+        if (const auto value = ElementSerializerDetail::fromVariant(spec, stored)) {
+            element.setParam(spec.id, *value);
+        }
+    }
+    if (descriptor.readOlderKeys) {
+        descriptor.readOlderKeys(element, record.parameters);
+    }
+    if (descriptor.loaded) {
+        descriptor.loaded(element);
+    }
+}
+
+void ElementSerializer::loadParametersBeforeMap(Element &element, QDataStream &stream, const SerializationContext &context)
+{
+    const ElementTypeDescriptor &descriptor = ElementTypeDescriptor::of(element.elementType());
+    if (descriptor.readBeforeMap) {
+        descriptor.readBeforeMap(element, stream, context);
+    }
+    if (descriptor.loaded) {
+        descriptor.loaded(element);
+    }
 }
 
 // ========== Old format (pre-4.1) ==========
@@ -591,9 +703,9 @@ void ElementSerializer::validatePortCounts(const Element &element, const int inp
     }
 }
 
-/// Rejects a record whose type-specific fields were cut short. readBoundedMetadata() stops at the end of the stream
+/// Rejects a record whose fields were cut short. readBoundedMetadata() stops at the end of the stream
 /// without reporting it, so the stream's status is the only sign.
-void ElementSerializer::validateTrailer(const QDataStream &stream)
+void ElementSerializer::validateRead(const QDataStream &stream)
 {
     if (stream.status() != QDataStream::Ok) {
         throw PANDACEPTION("Stream error reading parameters at position %1",

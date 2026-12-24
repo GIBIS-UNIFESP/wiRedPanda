@@ -18,6 +18,8 @@
 
 #include "App/Core/Common.h"
 #include "App/Element/ElementFactory.h"
+#include "App/Element/ElementRecord.h"
+#include "App/Element/ElementSerializer.h"
 #include "App/Element/ElementTypeDescriptor.h"
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/Buzzer.h"
@@ -87,6 +89,34 @@ QStringList written(const Element &element)
                                                spec.key ? QString::fromLatin1(spec.key) : QStringLiteral("-"));
     }
     return lines;
+}
+
+/// Returns the map \a element's parameters are written as for \a purpose.
+QMap<QString, QVariant> savedMap(const Element &element, const SerializationPurpose purpose)
+{
+    QByteArray bytes;
+    QDataStream out(&bytes, QIODevice::WriteOnly);
+    ElementSerializer::saveParameters(element, out, {.purpose = purpose});
+    QDataStream in(bytes);
+    QMap<QString, QVariant> map;
+    in >> map;
+    return map;
+}
+
+/// Reads \a map into \a element's parameters as a portable file of \a version holds it; returns whether the load read
+/// it.
+bool loadMap(Element &element, const QMap<QString, QVariant> &map, const QVersionNumber &version)
+{
+    QByteArray bytes;
+    QDataStream out(&bytes, QIODevice::WriteOnly);
+    out << map;
+    QDataStream in(bytes);
+    QHash<quint64, Port *> portMap;
+    SerializationContext context = {portMap, version, SerializationPurpose::PortableFile, {}};
+    ElementRecord record;
+    ElementSerializer::readParameters(element, in, context, record);
+    ElementSerializer::applyParameters(element, record, context);
+    return in.device()->pos() > 0;
 }
 
 /// A node counting what it is told of its parameters.
@@ -568,4 +598,122 @@ void TestParameters::testATruthTablesBitsAreAlwaysAWholeTable()
 
     // The same table again is no change
     QVERIFY(!table.setParam(ParamId::Table, QBitArray(2048, true)));
+}
+
+// --- Files ---
+
+void TestParameters::testAPortableFileOmitsDefaultsButASnapshotWritesEveryKey()
+{
+    // A portable file omits a default, except the truth table's, and a sound file that is a resource; a snapshot,
+    // loaded back into a live element, writes every keyed parameter and no transient one
+    Clock clock;
+    QCOMPARE(savedMap(clock, SerializationPurpose::PortableFile), (QMap<QString, QVariant>{}));
+    QCOMPARE(savedMap(clock, SerializationPurpose::InMemorySnapshot).keys(),
+             (QStringList{"delay", "frequency", "locked"}));
+    clock.setFrequency(4.0);
+    QCOMPARE(savedMap(clock, SerializationPurpose::PortableFile), (QMap<QString, QVariant>{{"frequency", 4.0}}));
+
+    TruthTable table;
+    QCOMPARE(savedMap(table, SerializationPurpose::PortableFile).keys(), QStringList{"key"});
+
+    AudioBox box;
+    QCOMPARE(savedMap(box, SerializationPurpose::PortableFile), (QMap<QString, QVariant>{}));
+    const QMap<QString, QVariant> snapshot = savedMap(box, SerializationPurpose::InMemorySnapshot);
+    QCOMPARE(snapshot.value("audiobox").toString(), QString::fromLatin1(AudioBox::kDefaultAudioPath));
+    QCOMPARE(snapshot.value("volume").toDouble(), 0.5);
+
+    // A type without keyed parameters writes nothing, not even an empty map
+    const std::unique_ptr<Element> gate(ElementFactory::buildElement(ElementType::And));
+    QByteArray bytes;
+    QDataStream out(&bytes, QIODevice::WriteOnly);
+    ElementSerializer::saveParameters(*gate, out, {.purpose = SerializationPurpose::InMemorySnapshot});
+    QVERIFY(bytes.isEmpty());
+}
+
+void TestParameters::testALoadReadsEachValueFromTheVersionItMeansSomething()
+{
+    // The clock's delay before 4.3 had another meaning and is dropped
+    Clock clock;
+    QVERIFY(loadMap(clock, {{"frequency", 2.0}, {"delay", 0.5}}, QVersionNumber(4, 2)));
+    QCOMPARE(clock.frequency(), 2.0);
+    QCOMPARE(clock.delay(), 0.0);
+    QVERIFY(loadMap(clock, {{"delay", 0.5}}, QVersionNumber(4, 3)));
+    QCOMPARE(clock.delay(), 0.5);
+
+    // A node's map came in 4.4 and a truth table's in 4.2: an older file holds none, and nothing is read
+    Node node;
+    QVERIFY(!loadMap(node, {{"wirelessMode", 1}}, QVersionNumber(4, 3)));
+    QCOMPARE(node.wirelessMode(), WirelessMode::None);
+    QVERIFY(loadMap(node, {{"wirelessMode", 1}}, QVersionNumber(4, 4)));
+    QCOMPARE(node.wirelessMode(), WirelessMode::Tx);
+    TruthTable table;
+    QVERIFY(!loadMap(table, {{"key", QBitArray(2048, true)}}, QVersionNumber(4, 1)));
+    QCOMPARE(table.key().count(true), 0);
+    QVERIFY(loadMap(table, {{"key", QBitArray(2048, true)}}, QVersionNumber(4, 2)));
+    QCOMPARE(table.key().count(true), 2048);
+
+    // A number that does not read as one is dropped
+    InputRotary rotary;
+    rotary.setOn(true, 1);
+    QVERIFY(loadMap(rotary, {{"currentPort", "first"}}, QVersionNumber(4, 1)));
+    QCOMPARE(rotary.outputValue(), 1);
+}
+
+void TestParameters::testAnOldFilesBareColourIsRead()
+{
+    // Before 4.1 a colour was a bare string after the base fields: an LED's from 1.1, a display's from 3.1. No fixture
+    // of those versions holds a display of another colour than the default
+    const auto loadBare = [](Element &element, const QVersionNumber &version) {
+        QByteArray data;
+        QDataStream out(&data, QIODevice::WriteOnly);
+        out << QPointF(10.0, 20.0) << 0.0 << QString();              // position, rotation, label
+        out << quint64(1) << quint64(1) << quint64(1) << quint64(1); // port counts, from 1.3
+        out << QKeySequence();                                       // trigger, from 1.9
+        out << quint64(0) << quint64(0) << quint64(0);               // inputs, outputs, appearance names
+        out << QStringLiteral("Blue");
+        QDataStream in(data);
+        QHash<quint64, Port *> portMap;
+        SerializationContext context = {portMap, version, SerializationPurpose::PortableFile, {}};
+        element.load(in, context);
+        QCOMPARE(in.status(), QDataStream::Ok);
+    };
+
+    for (const ElementType type : {ElementType::Led, ElementType::Display7, ElementType::Display14, ElementType::Display16}) {
+        const std::unique_ptr<Element> element(ElementFactory::buildElement(type));
+        const QString before = element->color();
+        QVERIFY(before != QStringLiteral("Blue"));
+
+        // At 3.0 a display's stream has no colour, so what follows is left unread
+        loadBare(*element, Versions::V_3_0);
+        QCOMPARE(element->color(), (type == ElementType::Led) ? QStringLiteral("Blue") : before);
+        loadBare(*element, Versions::V_4_0);
+        QCOMPARE(element->color(), QStringLiteral("Blue"));
+    }
+}
+
+void TestParameters::testAFilesVolumeIsTheNearestFloat()
+{
+    Buzzer buzzer;
+    QVERIFY(loadMap(buzzer, {{"volume", 0.1}}, QVersionNumber(4, 1)));
+    QCOMPARE(buzzer.param<double>(ParamId::Volume), kNearestFloatToATenth);
+}
+
+void TestParameters::testEveryLoadDrivesASwitchsLevelAndARotarysSelection()
+{
+    // A load that leaves the level or the selection as it was still drives it, on the outputs the load added too
+    InputSwitch toggle;
+    toggle.outputPort(0)->setStatus(Status::Unknown);
+    QVERIFY(loadMap(toggle, {}, QVersionNumber(4, 1)));
+    QCOMPARE(toggle.outputPort(0)->status(), Status::Inactive);
+
+    InputRotary rotary;
+    rotary.setOutputSize(4);
+    for (int port = 0; port < rotary.outputSize(); ++port) {
+        rotary.outputPort(port)->setStatus(Status::Unknown);
+    }
+    QVERIFY(loadMap(rotary, {}, QVersionNumber(4, 1)));
+    QCOMPARE(rotary.outputPort(0)->status(), Status::Active);
+    for (int port = 1; port < rotary.outputSize(); ++port) {
+        QCOMPARE(rotary.outputPort(port)->status(), Status::Inactive);
+    }
 }

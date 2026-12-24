@@ -605,17 +605,11 @@ public:
     virtual void updateTheme();
 
 protected:
-    // --- Loading a type's own fields ---
+    // --- Loading ---
 
-    /**
-     * \brief Reads the fields a type saves after the base ones into \a record.trailer, changing nothing.
-     * \details The base fields are in \a record already, the port counts the element will have among them, so a type can
-     * refuse them here by throwing. The default reads nothing.
-     */
-    virtual void readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const;
-
-    /// Sets the type's own fields from \a record.trailer, as readTrailer() read them. The default sets nothing.
-    virtual void applyTrailer(const ElementRecord &record, SerializationContext &context);
+    /// Refuses, by throwing, a \a record the type cannot take, before any of it is applied: its port counts are those
+    /// the element will have. The default refuses none.
+    virtual void checkRecord(const ElementRecord &record) const;
 
     // --- Graphics & Rendering ---
 

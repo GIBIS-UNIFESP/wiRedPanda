@@ -49,9 +49,23 @@ struct ElementInfo<AudioBox> {
                     const QString &path = std::get<QString>(value);
                     return path.isEmpty() ? std::nullopt : std::optional<ParamValue>(QFileInfo(path).filePath());
                 },
+                .fileReference = true,
             },
             AudioOutputElement::volumeSpec(AudioOutputElement::kDefaultVolume),
         };
+        descriptor.readBeforeMap = [](Element &element, QDataStream &stream, const SerializationContext &context) {
+            // From 2.4 to 4.0 the sound file was a bare path
+            if (!VersionInfo::hasAudio(context.version)) {
+                return;
+            }
+            const QString stored = Serialization::readBoundedString(stream);
+            if (const auto path = ExternalFilePath::forReading(stored, context.contextDir, context.purpose)) {
+                element.setParam(ParamId::AudioFile, *path);
+            }
+        };
+        // Every load reads the sound file again: one restored with the path the box has can have gone, or come back,
+        // since
+        descriptor.loaded = [](Element &element) { static_cast<AudioBox &>(element).loadAudio(); };
         return descriptor;
     } // LCOV_EXCL_LINE — recurring pattern 1: compiler-generated cleanup for the returned ElementTypeDescriptor's QString/QStringList members, never reached after the return above.
 
@@ -81,18 +95,10 @@ void AudioBox::parameterChanged(const ParamId id, const ParamValue &previous)
     }
 }
 
-void AudioBox::takeAudio(const QString &audioPath)
-{
-    // The same path is loaded again: its file can have gone, or come back, since
-    if (!audioPath.isEmpty() && !setParam(ParamId::AudioFile, audioPath)) {
-        loadAudio();
-    }
-}
-
 void AudioBox::loadAudio()
 {
     // Resolution against contextDir already happened once, at load time (see
-    // ExternalFilePath::forReading(), called from load() below) -- by the time a
+    // ExternalFilePath::forReading(), called by ElementSerializer) -- by the time a
     // path reaches here it's either a resource reference or already directly
     // usable (a fresh absolute path from a file picker, or an already-resolved
     // one read back from a saved project). Nothing here may throw: a snapshot's
@@ -182,76 +188,4 @@ void AudioBox::reportFailedFiles() const
                                ? tr("File does not exist")
                                : tr("File is not readable");
     throw PANDACEPTION("Couldn't load audio: %1 (%2)", m_failedAudioPath, reason);
-}
-
-void AudioBox::save(QDataStream &stream, SerializationOptions options) const
-{
-    Element::save(stream, options);
-
-    const bool slim = (options.purpose == SerializationPurpose::PortableFile);
-    const QString audioPath = ExternalFilePath::forWriting(audio(), options.purpose);
-
-    QMap<QString, QVariant> map;
-    // PortableFile streams omit resource paths outright — forReading() discards
-    // them on load anyway (the default source is the bundled kDefaultAudioPath
-    // resource, which a fresh element already has), matching the appearance
-    // rule in ElementSerializer::save(). Snapshots write unconditionally.
-    if (!slim || !audioPath.startsWith(":/")) {
-        map.insert("audiobox", audioPath);
-    }
-    if (!slim || volume() != kDefaultVolume) {
-        map.insert("volume", static_cast<double>(volume()));
-    }
-
-    stream << map;
-}
-
-void AudioBox::readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const
-{
-    if (!VersionInfo::hasAudio(context.version)) {
-        // Audio was added in v2.4; nothing to read for earlier files
-        return;
-    }
-
-    if (!VersionInfo::hasQMapFormat(context.version)) {
-        // v2.4–4.0 stored the path as a bare QString
-        record.trailer.append(Serialization::readBoundedString(stream));
-    }
-
-    if (VersionInfo::hasQMapFormat(context.version)) {
-        // v4.1+ uses a key-value map, so a property can be added without breaking old files
-        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
-    }
-}
-
-void AudioBox::applyTrailer(const ElementRecord &record, SerializationContext &context)
-{
-    if (!VersionInfo::hasAudio(context.version)) {
-        return;
-    }
-
-    const auto takeSaved = [&](const QString &savedPath) {
-        if (const auto resolved = ExternalFilePath::forReading(savedPath, context.contextDir, context.purpose)) {
-            takeAudio(*resolved);
-        }
-    };
-
-    if (!VersionInfo::hasQMapFormat(context.version)) {
-        takeSaved(record.trailer.constFirst().toString());
-    }
-
-    if (VersionInfo::hasQMapFormat(context.version)) {
-        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
-
-        if (map.contains("audiobox")) {
-            takeSaved(map.value("audiobox").toString());
-        }
-        if (map.contains("volume")) {
-            bool ok = false;
-            const float vol = map.value("volume").toFloat(&ok);
-            if (ok) {
-                setVolume(vol);
-            }
-        }
-    }
 }

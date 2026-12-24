@@ -31,9 +31,9 @@ struct SerializationOptions;
  * \details Extracted from Element so persistence is a collaborator rather than a
  * cluster of methods on the element itself. A friend of Element, it reaches the
  * element's ports/orientation/appearance/context-directory state through that friendship.
- * The element keeps thin virtual save()/load() entry points that delegate here; a type
- * with fields of its own reads and sets them in readTrailer() and applyTrailer(). All methods are
- * static and take the element explicitly; no serializer instance state is needed.
+ * The element keeps thin virtual save()/load() entry points that delegate here; a type's own
+ * fields are its keyed parameters, saved and loaded by its schema (ElementTypeDescriptor). All
+ * methods are static and take the element explicitly; no serializer instance state is needed.
  */
 class ElementSerializer
 {
@@ -60,11 +60,35 @@ public:
     /// Reads \a element's base fields from \a stream, in the keyed-QMap format (4.1 on), checks each, and changes nothing.
     static ElementRecord readRecord(const Element &element, QDataStream &stream);
 
-    /// Rejects a record whose type-specific fields, read after the base ones, the end of \a stream cut short.
-    static void validateTrailer(const QDataStream &stream);
+    /// Rejects a record the end of \a stream cut short, once all its fields are read.
+    static void validateRead(const QDataStream &stream);
 
     /// Sets \a element's base fields from \a record, which readRecord() checked: it reads nothing and cannot fail.
     static void applyRecord(Element &element, const ElementRecord &record, SerializationContext &context);
+
+    /**
+     * \brief Writes \a element's keyed parameters as a map after the base fields, when its type has any.
+     * \details A snapshot writes every key; a portable file omits a default its spec does not keep, and a file
+     * reference to a resource.
+     */
+    static void saveParameters(const Element &element, QDataStream &stream, SerializationOptions options);
+
+    /// Reads \a element's keyed parameters from \a stream into \a record, in the keyed-QMap format (4.1 on), and changes
+    /// nothing. A type without any, or a file older than the type's map (ElementTypeDescriptor::mapSince), has none.
+    static void readParameters(const Element &element, QDataStream &stream, const SerializationContext &context,
+                               ElementRecord &record);
+
+    /**
+     * \brief Sets \a element's keyed parameters from \a record, each through Element::setParam().
+     * \details A key is read from the version its spec means something, as its spec's kind: a number that does not
+     * read as one keeps the element's value; a flag, a string and a bit array are what QVariant converts the value to.
+     * The descriptor's readOlderKeys and loaded follow.
+     */
+    static void applyParameters(Element &element, const ElementRecord &record, const SerializationContext &context);
+
+    /// Reads and sets \a element's parameters as a format before the keyed QMap (4.1) holds them, by its descriptor's
+    /// readBeforeMap; its loaded follows.
+    static void loadParametersBeforeMap(Element &element, QDataStream &stream, const SerializationContext &context);
 
 private:
     /// Brings \a element's ports and orientation up to date once its fields are set, as every load ends.

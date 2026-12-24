@@ -71,6 +71,12 @@ struct ElementInfo<Led> {
             .key = "color",
             .offered = [](const Element &element) { return element.inputSize() == 1; },
         }};
+        descriptor.readBeforeMap = [](Element &element, QDataStream &stream, const SerializationContext &context) {
+            // From 1.1 to 4.0 the colour was a bare string
+            if (VersionInfo::hasClock(context.version)) {
+                element.setParam(ParamId::Colour, Serialization::readBoundedString(stream));
+            }
+        };
         return descriptor;
     } // LCOV_EXCL_LINE — recurring pattern 1: compiler-generated cleanup for the returned ElementTypeDescriptor's QString/QStringList members, never reached after the return above.
 
@@ -168,48 +174,6 @@ void Led::parameterChanged(const ParamId id, const ParamValue &previous)
         // m_colorIndex is the base offset into the single-input appearance list.
         // Each color occupies two consecutive entries: [base]=Off, [base+1]=On.
         m_colorIndex = 2 * colorNameToIndex(color());
-    }
-}
-
-void Led::save(QDataStream &stream, SerializationOptions options) const
-{
-    Element::save(stream, options);
-
-    QMap<QString, QVariant> map;
-    // PortableFile streams omit the default; fresh-loaded elements start there
-    // anyway. Snapshots write unconditionally (reloaded into live elements).
-    if (options.purpose != SerializationPurpose::PortableFile || color() != kDefaultColor) {
-        map.insert("color", color());
-    }
-
-    stream << map;
-}
-
-void Led::readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const
-{
-    if ((VersionInfo::hasClock(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {
-        // v1.1–4.0 stored color as a bare QString
-        record.trailer.append(Serialization::readBoundedString(stream));
-    }
-
-    if (VersionInfo::hasQMapFormat(context.version)) {
-        // v4.1+ uses a key-value map, so a property can be added without breaking old files
-        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
-    }
-}
-
-void Led::applyTrailer(const ElementRecord &record, SerializationContext &context)
-{
-    if ((VersionInfo::hasClock(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {
-        setColor(record.trailer.constFirst().toString());
-    }
-
-    if (VersionInfo::hasQMapFormat(context.version)) {
-        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
-
-        if (map.contains("color")) {
-            setColor(map.value("color").toString());
-        }
     }
 }
 

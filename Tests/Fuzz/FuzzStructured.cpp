@@ -149,7 +149,7 @@ struct PortIds {
 //   [2] Port lists  — up to 9 ports per list, each with a serialId, written or
 //                     derived, so that context.portMap is populated and
 //                     connections can wire up
-//   [3] Secondary map — read by the element's own readTrailer()
+//   [3] Secondary map — read by ElementSerializer::readParameters()
 //                     keys vary by element type (see below)
 //
 // baseId: unique serial-ID base for this element (e.g. elemIndex * 4).

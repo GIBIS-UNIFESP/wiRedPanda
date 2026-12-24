@@ -11,6 +11,8 @@
 #include <QTest>
 
 #include "App/Element/ElementFactory.h"
+#include "App/Element/ElementRecord.h"
+#include "App/Element/ElementSerializer.h"
 #include "App/Element/GraphicElements/Buzzer.h"
 #include "App/Element/GraphicElements/InputGND.h"
 #include "App/Element/GraphicElements/InputVCC.h"
@@ -312,23 +314,26 @@ void TestBuzzer::testLoadNoteName()
 {
     // Older files hold the tone as a note name: on its own before the key-value map, and then under "note"
     QHash<quint64, Port *> portMap;
-    ElementRecord record;
+    QByteArray bytes;
+    QDataStream out(&bytes, QIODevice::WriteOnly);
+    out << QStringLiteral("E6");
 
     Buzzer bare;
-    record.trailer = {QStringLiteral("E6")};
+    QDataStream in(bytes);
     SerializationContext bareContext = {portMap, Versions::V_4_0, SerializationPurpose::PortableFile, {}};
-    bare.applyTrailer(record, bareContext);
+    ElementSerializer::loadParametersBeforeMap(bare, in, bareContext);
     QCOMPARE(bare.frequency(), 1319.0);
 
     Buzzer mapped;
-    record.trailer = {QVariant::fromValue(QMap<QString, QVariant>{{"note", "A7"}})};
+    ElementRecord record;
+    record.parameters = {{"note", "A7"}};
     SerializationContext mapContext = {portMap, Versions::V_4_1, SerializationPurpose::PortableFile, {}};
-    mapped.applyTrailer(record, mapContext);
+    ElementSerializer::applyParameters(mapped, record, mapContext);
     QCOMPARE(mapped.frequency(), 3520.0);
 
     // A frequency beside the name is the tone
-    record.trailer = {QVariant::fromValue(QMap<QString, QVariant>{{"note", "A7"}, {"frequency", 440.0}})};
-    mapped.applyTrailer(record, mapContext);
+    record.parameters = {{"note", "A7"}, {"frequency", 440.0}};
+    ElementSerializer::applyParameters(mapped, record, mapContext);
     QCOMPARE(mapped.frequency(), 440.0);
 }
 

@@ -1601,10 +1601,10 @@ private:
 
 void TestCommands::testAnUndoWhoseSnapshotDoesNotReadChangesNothing_data()
 {
-    // The cut falls in the last value an element writes: a gate's own record, or the clock's map after its record
+    // The cut falls in the last value an element writes: a gate's own record, or a clock's parameters after it
     QTest::addColumn<ElementType>("type");
     QTest::newRow("in the record every type has") << ElementType::And;
-    QTest::newRow("in the fields of a type's own") << ElementType::Clock;
+    QTest::newRow("in the parameters") << ElementType::Clock;
 }
 
 void TestCommands::testAnUndoWhoseSnapshotDoesNotReadChangesNothing()

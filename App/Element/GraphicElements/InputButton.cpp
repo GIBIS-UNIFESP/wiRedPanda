@@ -7,7 +7,6 @@
 
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
-#include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/IO/VersionInfo.h"
 
@@ -38,6 +37,14 @@ struct ElementInfo<InputButton> {
         });
         // A button is held only while pressed: its level is no state of the circuit
         descriptor.parameters = {ElementInput::levelSpec(nullptr), ElementInput::lockSpec()};
+        descriptor.readBeforeMap = [](Element &element, QDataStream &stream, const SerializationContext &context) {
+            // From 3.1 to 4.0 the lock was a bare bool
+            if (VersionInfo::hasLockState(context.version)) {
+                bool locked = false;
+                stream >> locked;
+                element.setParam(ParamId::Locked, locked);
+            }
+        };
         return descriptor;
     } // LCOV_EXCL_LINE — recurring pattern 1: compiler-generated cleanup for the returned ElementTypeDescriptor's QString/QStringList members, never reached after the return above.
 
@@ -73,50 +80,6 @@ void InputButton::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
     }
 
     QGraphicsItem::mouseReleaseEvent(event);
-}
-
-void InputButton::save(QDataStream &stream, SerializationOptions options) const
-{
-    Element::save(stream, options);
-
-    QMap<QString, QVariant> map;
-    // PortableFile streams omit the default; fresh-loaded elements start there
-    // anyway. Snapshots write unconditionally (reloaded into live elements).
-    if (options.purpose != SerializationPurpose::PortableFile || isLocked()) {
-        map.insert("locked", isLocked());
-    }
-
-    stream << map;
-}
-
-void InputButton::readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const
-{
-    if ((VersionInfo::hasLockState(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {
-        // v3.1–4.0 stored the locked flag as a bare bool
-        bool locked = isLocked();
-        stream >> locked;
-        record.trailer.append(locked);
-    }
-
-    if (VersionInfo::hasQMapFormat(context.version)) {
-        // v4.1+ uses a key-value map, so a property can be added without breaking old files
-        record.trailer.append(QVariant::fromValue(Serialization::readBoundedMetadata(stream)));
-    }
-}
-
-void InputButton::applyTrailer(const ElementRecord &record, SerializationContext &context)
-{
-    if ((VersionInfo::hasLockState(context.version)) && (!VersionInfo::hasQMapFormat(context.version))) {
-        setLocked(record.trailer.constFirst().toBool());
-    }
-
-    if (VersionInfo::hasQMapFormat(context.version)) {
-        const auto map = record.trailer.constFirst().value<QMap<QString, QVariant>>();
-
-        if (map.contains("locked")) {
-            setLocked(map.value("locked").toBool());
-        }
-    }
 }
 
 bool InputButton::isOn(const int port) const

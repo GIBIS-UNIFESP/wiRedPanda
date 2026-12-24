@@ -52,7 +52,7 @@ public:
     // --- Serialization ---
 
     /// \reimp Refuses inputs other than the data input and the select lines the outputs need.
-    void readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const override;
+    void checkRecord(const ElementRecord &record) const override;
 
 private:
     void generatePixmap();

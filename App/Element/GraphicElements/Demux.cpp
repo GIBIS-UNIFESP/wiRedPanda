@@ -235,11 +235,8 @@ void Demux::updateLogic()
     }
 }
 
-void Demux::readTrailer(QDataStream &stream, const SerializationContext &context, ElementRecord &record) const
+void Demux::checkRecord(const ElementRecord &record) const
 {
-    Q_UNUSED(stream)
-    Q_UNUSED(context)
-
     // The loader takes the port lists as the file gives them, and updateLogic() reads every
     // select line the outputs need; a save always writes exactly those inputs. The counts are
     // the ones the ports will have, so a refusal comes before the element changes.
