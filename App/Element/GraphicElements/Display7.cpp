@@ -34,7 +34,7 @@ QByteArray recoloredSegmentSvg(const QByteArray &svgBytes, const QColor &color)
 } // namespace
 
 template<>
-struct ElementInfo<Display7> {
+struct ElementInfo<ElementType::Display7> {
     static constexpr ElementConstraints constraints{
         .type = ElementType::Display7,
         .group = ElementGroup::Output,
