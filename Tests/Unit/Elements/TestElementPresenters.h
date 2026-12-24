@@ -27,5 +27,7 @@ private slots:
     void testALabelsBoxIsTheRoomItsTextIsDrawnIn_data();
     void testALabelsBoxIsTheRoomItsTextIsDrawnIn();
     void testALabelsBoxGoesWithItsText();
+    void testATextMeasuredBeforeIsNotLaidOutAgain();
+    void testTheBoxesKeptTakeNoMoreThanTheirBudget();
     void testATextsBodyGrowsWithItsLabel();
 };

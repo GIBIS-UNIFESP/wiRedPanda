@@ -5,10 +5,29 @@
 
 #include <algorithm>
 
+#include <QCache>
 #include <QFont>
 #include <QPointF>
 #include <QString>
 #include <QTextLayout>
+
+namespace LabelMetricsDetail {
+
+/// The box of each text measured lately. Labels are measured on the GUI thread alone.
+QCache<QString, QSizeF> &boxes()
+{
+    static QCache<QString, QSizeF> kept(LabelMetrics::boxesBudget);
+    return kept;
+}
+
+/// The bytes that keeping the box of \a text takes: the characters, and 140 for the box, the string's header and the
+/// cache's node and slot, by the heap that ten thousand texts of 10 and of 40 characters took.
+qsizetype bytesFor(const QString &text)
+{
+    return 140 + (text.size() * qsizetype(sizeof(QChar)));
+}
+
+} // namespace LabelMetricsDetail
 
 const QFont &LabelMetrics::font()
 {
@@ -48,7 +67,17 @@ QSizeF LabelMetrics::size(const QString &text)
     if (text.isEmpty()) {
         return {};
     }
+    if (const QSizeF *kept = LabelMetricsDetail::boxes().object(text)) {
+        return *kept;
+    }
     // A layout breaks a line at this separator, not at a line feed
     QTextLayout layout(QString(text).replace(u'\n', QChar::LineSeparator), font());
-    return layOut(layout).size();
+    const QSizeF box = layOut(layout).size();
+    LabelMetricsDetail::boxes().insert(text, new QSizeF(box), LabelMetricsDetail::bytesFor(text));
+    return box;
+}
+
+qsizetype LabelMetrics::boxesHeld()
+{
+    return LabelMetricsDetail::boxes().totalCost();
 }

@@ -3,6 +3,7 @@
 
 #include "Tests/Unit/Elements/TestElementPresenters.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <memory>
@@ -18,6 +19,7 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QScopeGuard>
+#include <QStringList>
 #include <QStyleOptionGraphicsItem>
 #include <QTemporaryDir>
 #include <QTest>
@@ -351,6 +353,58 @@ void TestElementPresenters::testALabelsBoxGoesWithItsText()
     button.setTrigger(Qt::Key_R);
     QCOMPARE(button.labelShape().text, "reset (R)");
     QVERIFY(button.labelShape().box.width() > width);
+}
+
+void TestElementPresenters::testATextMeasuredBeforeIsNotLaidOutAgain()
+{
+    // By how long the same texts take a second time, against the first; the least of several runs, each with texts of
+    // its own
+    using TestUtils::ThreadCpuTimer;
+    const auto timeToMeasure = [](const QStringList &texts) {
+        ThreadCpuTimer timer;
+        timer.start();
+        for (const QString &text : texts) {
+            LabelMetrics::size(text);
+        }
+        return std::max<qint64>(timer.elapsed(), 1);
+    };
+
+    // Texts no other run in this process had, were the test repeated
+    static int next = 0;
+    qint64 first = std::numeric_limits<qint64>::max();
+    qint64 second = first;
+    for (int run = 0; run < 9; ++run) {
+        QStringList texts;
+        for (int i = 0; i < 500; ++i) {
+            texts.append(QString("register %1").arg(next++));
+        }
+        first = std::min(first, timeToMeasure(texts));
+        second = std::min(second, timeToMeasure(texts));
+    }
+    QVERIFY2(first > second * 5, qPrintable(QString("%1 the first time, %2 the second").arg(first).arg(second)));
+}
+
+void TestElementPresenters::testTheBoxesKeptTakeNoMoreThanTheirBudget()
+{
+    const QString early = "measured early";
+    const QSizeF box = LabelMetrics::size(early);
+
+    // Four budgets' worth of texts, counting their characters alone
+    const QString padding(512, 'x');
+    const qsizetype count = 4 * LabelMetrics::boxesBudget / (padding.size() * qsizetype(sizeof(QChar)));
+    qsizetype most = 0;
+    for (qsizetype i = 0; i < count; ++i) {
+        LabelMetrics::size(padding + QString::number(i));
+        most = std::max(most, LabelMetrics::boxesHeld());
+    }
+    QVERIFY2(most <= LabelMetrics::boxesBudget, qPrintable(QString::number(most)));
+    QVERIFY2(most > LabelMetrics::boxesBudget * 9 / 10, qPrintable(QString::number(most)));
+
+    // The early one was given up, and measures the same again
+    const qsizetype held = LabelMetrics::boxesHeld();
+    QCOMPARE(LabelMetrics::size(early), box);
+    QVERIFY(LabelMetrics::boxesHeld() != held);
+    QCOMPARE(LabelMetrics::size("early").height(), box.height());
 }
 
 void TestElementPresenters::testATextsBodyGrowsWithItsLabel()

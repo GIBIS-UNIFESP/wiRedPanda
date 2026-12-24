@@ -9,6 +9,7 @@
 
 #include <QRectF>
 #include <QSizeF>
+#include <QtGlobal>
 
 class QFont;
 class QString;
@@ -23,7 +24,15 @@ const QFont &font();
 /// Gives \a layout its lines, one below the other from the origin, and returns the rectangle they fill.
 QRectF layOut(QTextLayout &layout);
 
-/// The room \a text takes in font(), each line feed in it ending a line; empty for no text.
+/// The room \a text takes in font(), each line feed in it ending a line; empty for no text. Texts repeat, as those inside
+/// each instance of an IC do, so the box of a text is kept for the next element that has it.
 QSizeF size(const QString &text);
+
+/// The bytes the boxes kept may take together, each with its text and what keeping it takes: room for about six thousand
+/// short labels. Past it, those longest unused go, which costs measuring their texts again.
+constexpr qsizetype boxesBudget = 1024 * 1024;
+
+/// The bytes the boxes kept take now.
+qsizetype boxesHeld();
 
 } // namespace LabelMetrics
