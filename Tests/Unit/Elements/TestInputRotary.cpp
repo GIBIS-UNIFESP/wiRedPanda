@@ -545,6 +545,15 @@ void TestInputRotary::testMousePressAdvancesPort()
     QCoreApplication::sendEvent(&scene, &pressEvent);
 
     QCOMPARE(rotary->outputValue(), 1);
+
+    // A new rotary has two outputs, and from the last one a press selects the first again
+    QCOMPARE(rotary->outputSize(), 2);
+    QGraphicsSceneMouseEvent releaseEvent(QEvent::GraphicsSceneMouseRelease);
+    releaseEvent.setScenePos(rotary->scenePos());
+    releaseEvent.setButton(Qt::LeftButton);
+    QCoreApplication::sendEvent(&scene, &releaseEvent);
+    QCoreApplication::sendEvent(&scene, &pressEvent);
+    QCOMPARE(rotary->param<int>(ParamId::Position), 0);
 }
 
 void TestInputRotary::testMousePressWhileLockedDoesNotAdvance()

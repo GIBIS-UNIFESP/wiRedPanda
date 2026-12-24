@@ -705,28 +705,20 @@ Key differences from combinational gates:
 
 ### Anatomy of an Input Element
 
-Input elements like `InputSwitch` are driven by user interaction, not by upstream logic:
+Input elements like `InputSwitch` are driven by user interaction, not by upstream logic. What a press and its release
+do is an operation in the type's descriptor, which sets the element's parameters:
 
 ```cpp
-// No updateLogic() — the level is set by mouse events
-void InputSwitch::mousePressEvent(QGraphicsSceneMouseEvent *event) {
-    if (!isLocked() && (event->button() == Qt::LeftButton)) {
-        setOn(!isOn());   // Toggle the switch
-        event->accept();
-    }
+// InputSwitch's descriptor: a press toggles the level (ParamId::On); a switch has no release operation
+descriptor.pressOperation = [](Element &element) {
+    element.setParam(ParamId::On, !element.param<bool>(ParamId::On));
+};
 
-    QGraphicsItem::mousePressEvent(event);
-}
+// InputButton's: momentary, down on a press and up on its release
+descriptor.pressOperation = [](Element &element) { element.setParam(ParamId::On, true); };
+descriptor.releaseOperation = [](Element &element) { element.setParam(ParamId::On, false); };
 
-// setOn(bool, int) is inherited from ElementInput; the level is a parameter (ParamId::On):
-void ElementInput::setOn(const bool value, const int port) {
-    Q_UNUSED(port)
-    if (!setParam(ParamId::On, value)) {
-        showLevel();
-    }
-}
-
-// parameterChanged() calls it for a new level:
+// ElementInput::parameterChanged() calls it for a new level:
 void ElementInput::showLevel() {
     const bool on = param<bool>(ParamId::On);
     setPixmap(static_cast<int>(on));                  // Visual update
@@ -736,8 +728,13 @@ void ElementInput::showLevel() {
 }
 ```
 
-The scene records the change a click makes to an input as one `UpdateCommand`, so it is undoable and marks the tab
-modified.
+No input handles the mouse itself. The scene runs the operations (`Scene::mousePressEvent()`, `mouseReleaseEvent()`,
+`mouseDoubleClickEvent()`, `keyPressEvent()`, `keyReleaseEvent()`): a left press operates the unlocked element that took
+it, a left release the unlocked element holding the mouse, and a trigger key every unlocked element it names.
+`Element::operate()` runs an operation and ignores the lock, which the scene checks. Each goes through
+`Scene::recordOperation()`, which records what the operation changed in the element's saved state as one
+`UpdateCommand`: a toggle is undoable and marks the tab modified, and a held button, whose level is not saved, records
+nothing.
 
 The `Clock` element is special: it is driven by wall-clock time via `updateClock()`, comparing elapsed time against a configurable frequency interval.
 

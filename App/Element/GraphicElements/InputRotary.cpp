@@ -3,7 +3,6 @@
 
 #include "App/Element/GraphicElements/InputRotary.h"
 
-#include <QGraphicsSceneMouseEvent>
 #include <QPainter>
 #include <QSvgRenderer>
 #include <QTransform>
@@ -62,6 +61,10 @@ struct ElementInfo<InputRotary> {
                 },
             },
             ElementInput::lockSpec(),
+        };
+        // A press steps the dial to the next output, the last one back to the first
+        descriptor.pressOperation = [](Element &element) {
+            element.setParam(ParamId::Position, (element.param<int>(ParamId::Position) + 1) % element.outputSize());
         };
         descriptor.readBeforeMap = [](Element &element, QDataStream &stream, const SerializationContext &context) {
             // Before 4.1 the selection was a bare int, then from 3.1 the lock a bare bool
@@ -309,16 +312,6 @@ void InputRotary::setWaveformValue(const bool value, const int port)
     if (value) {
         setOn(true, port);
     }
-}
-
-void InputRotary::mousePressEvent(QGraphicsSceneMouseEvent *event)
-{
-    if (!isLocked() && (event->button() == Qt::LeftButton)) {
-        setOn(true, (outputValue() + 1) % outputSize());
-        event->accept();
-    }
-
-    QGraphicsItem::mousePressEvent(event);
 }
 
 void InputRotary::applyAppearance(const bool defaultAppearance, const QString &fileName)
