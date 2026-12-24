@@ -369,7 +369,7 @@ void TestTruthTable::testLoadKeyOldVersion()
 
 void TestTruthTable::testRotationKeepsSizingPixmap()
 {
-    // TruthTable::drawBody() sizes its body from pixmap().rect() — the sizing pixmap
+    // TruthTable::drawBody() sizes its body from the render pixmap — the sizing pixmap
     // installed by generatePixmap(), which grows with the port count. Rotating must not
     // swap it back for the fixed 64×64 base skin, or the body is drawn at the wrong size.
     // pixmapCenter() is the public window onto that pixmap's geometry.

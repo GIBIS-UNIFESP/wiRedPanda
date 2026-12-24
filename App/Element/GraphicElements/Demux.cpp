@@ -125,7 +125,7 @@ std::optional<Element::PortAttributes> Demux::outputAttributes(const int index) 
 
 void Demux::generatePixmap()
 {
-    // The body is drawn as vectors in drawBody(); m_pixmap is kept only so the base
+    // The body is drawn as vectors in drawBody(); the render pixmap is kept only so the base
     // body() and pixmapCenter() have the right size (its image content is never displayed).
     const int height = static_cast<int>(renderBodyBounds().height());
 
@@ -142,7 +142,7 @@ void Demux::drawBody(QPainter &painter) const
     // local origin with it so the body lands exactly where the old rasterised pixmap was blitted.
     painter.translate(boundingRect().topLeft());
 
-    const int height = pixmap().rect().height();
+    const int height = renderPixmap().rect().height();
 
     // Trapezoid body: narrower on left (input side), wider on right (output side)
     const int bodyTop = 8;

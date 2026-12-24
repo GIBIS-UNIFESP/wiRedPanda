@@ -60,7 +60,7 @@ public:
 
     // --- Visual ---
 
-    /// Draws the off-state picture, then the lit segments over it as vectors.
+    /// Draws the lit segments over the off-state picture as vectors.
     void drawBody(QPainter &painter) const override;
 
     /// Refreshes the displayed segments based on current input states.

@@ -17,16 +17,19 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementAppearance.h"
 #include "App/Element/GraphicElements/InputRotary.h"
+#include "App/Presentation/ElementPictures.h"
 
 namespace ElementPresenterDetail {
 
-/// The space of the picture \a element shows, whose corner is the element's origin.
+/// The space of the picture \a element shows, whose corner is the element's origin; empty while it shows none.
 QRectF pictureRect(const Element &element)
 {
-    return element.appearance().pixmap().rect();
+    const PictureVariant *picture = ElementPictures::instance().shown(element);
+    return picture ? QRectF(picture->pixmap.rect()) : QRectF();
 }
 
-/// The presenter of most types, whose body is the picture alone.
+/// The presenter of most types, whose body is the picture. An element draws what it has over it: a display its segments,
+/// a rotary switch its marks.
 class PicturePresenter : public ElementPresenter
 {
 public:
@@ -38,6 +41,9 @@ public:
 
     void paintBody(QPainter &painter, const Element &element, const BodyContext &) const override
     {
+        if (const PictureVariant *picture = ElementPictures::instance().shown(element)) {
+            ElementPictures::draw(painter, *picture);
+        }
         element.drawBody(painter);
     }
 };
@@ -75,7 +81,7 @@ public:
 };
 
 /// The presenter of the packages drawn as vectors to fit their ports: IC, Mux, Demux and TruthTable.
-class FootprintPresenter : public PicturePresenter
+class FootprintPresenter : public ElementPresenter
 {
 public:
     BodyShape measure(const Element &element) const override
@@ -84,6 +90,11 @@ public:
         const QRectF footprint = element.renderBodyBounds();
         const QRectF turned = element.appearance().hasRenderPixmap() ? footprint : pictureRect(element);
         return {.body = footprint, .centre = turned.center()};
+    }
+
+    void paintBody(QPainter &painter, const Element &element, const BodyContext &) const override
+    {
+        element.drawBody(painter);
     }
 };
 
@@ -212,4 +223,5 @@ void installPresenters()
     static const PresenterBodyPainter painter;
     BodyMeasure::install(&measure);
     BodyPainter::install(&painter);
+    PictureLibrary::install(&ElementPictures::instance());
 }

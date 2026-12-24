@@ -1,0 +1,22 @@
+// Copyright 2015 - 2026, GIBIS-UNIFESP and the wiRedPanda contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#pragma once
+
+#include <QObject>
+
+/// ElementPictures: what it loads, and the variants it makes and keeps of each picture.
+class TestElementPictures : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void testAFileIsLoadedOnceForAllItsElements();
+    void testAFileChangedOnDiskIsANewVersion();
+    void testTurningAnElementDoesNotNeedItsFile();
+    void testAnotherFormatNamedSvgIsDrawnFromItsRaster();
+    void testTheVariantsLeastRecentlyShownGoPastTheBudget();
+    void testAPictureLargerThanTheBudgetIsShown();
+    void testAPictureWithoutLabelsIsTheSameInEveryOrientation();
+    void testTheEditorsOrientationsOfEveryBundledPictureFitTheBudget();
+};

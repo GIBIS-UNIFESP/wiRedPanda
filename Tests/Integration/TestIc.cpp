@@ -1080,7 +1080,7 @@ IC *loadExampleIC(Scene *scene)
 
 void TestIC::testICRotationKeepsSizingPixmap()
 {
-    // IC::drawBody() computes the whole body geometry from pixmap().rect(), and the IC has
+    // IC::drawBody() computes the whole body geometry from the render pixmap, and the IC has
     // no base pixmap (its metadata pixmapPath is empty) — only the sizing pixmap installed
     // by generatePixmap(). Rotating must not replace it, or the body collapses to a
     // degenerate rect and the mascot lands on the element's top-left corner.

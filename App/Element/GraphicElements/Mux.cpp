@@ -91,7 +91,7 @@ std::optional<Element::PortAttributes> Mux::outputAttributes(const int index) co
 
 void Mux::generatePixmap()
 {
-    // The body is drawn as vectors in drawBody(); m_pixmap is kept only so the base
+    // The body is drawn as vectors in drawBody(); the render pixmap is kept only so the base
     // body() and pixmapCenter() have the right size (its image content is never displayed).
     const int height = static_cast<int>(renderBodyBounds().height());
 
@@ -108,7 +108,7 @@ void Mux::drawBody(QPainter &painter) const
     // local origin with it so the body lands exactly where the old rasterised pixmap was blitted.
     painter.translate(boundingRect().topLeft());
 
-    const int height = pixmap().rect().height();
+    const int height = renderPixmap().rect().height();
 
     // Trapezoid body: wider on left (input side), narrower on right (output side)
     const int bodyTop = 8;

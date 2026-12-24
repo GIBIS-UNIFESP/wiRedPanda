@@ -31,8 +31,4 @@ private slots:
 
     // A custom picture's text is turned upright once, whatever its groups are called
     void testCustomPictureTextInAGroupNamedLabelIsTurnedOnce();
-
-    // orientSvgLabels()/orientedSvgPixmap()/sharedSvgRenderer() failure paths
-    void testRotatedMalformedSvgFallsBackToBasePixmap();
-    void testRotatedMalformedSvgFallsBackToBasePixmapContent();
 };

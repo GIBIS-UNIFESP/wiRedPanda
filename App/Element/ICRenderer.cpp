@@ -27,7 +27,7 @@ static QSvgRenderer &icLogoRenderer()
 
 void ICRenderer::generatePixmap(IC &ic)
 {
-    // The body is now drawn as vectors in drawBody(); m_pixmap is kept only so that the
+    // The body is now drawn as vectors in drawBody(); the render pixmap is kept only so that the
     // base body() and pixmapCenter() have the right size (its image content is never displayed).
     // It must encompass both the 64×64 body and any ports that extend beyond it.
     const QSizeF boundsSize = ic.renderBodyBounds().size();
@@ -52,9 +52,9 @@ void ICRenderer::drawBody(const IC &ic, QPainter &painter)
     // boundingRect()'s top-left may be negative when ports extend past the 64×64 body; align the
     // local origin with it so the body lands exactly where the old rasterised pixmap was blitted.
     painter.translate(ic.boundingRect().topLeft());
-    // The body footprint is the (correctly-sized) m_pixmap rect — exactly the area the old raster
+    // The body footprint is the (correctly-sized) render pixmap's rect — exactly the area the old raster
     // occupied — so the geometry is reproduced 1:1 at any zoom.
-    const QRectF bounds(ic.pixmap().rect());
+    const QRectF bounds(ic.renderPixmap().rect());
 
     const QColor bodyColor = ic.isEmbedded() ? QColor(90, 126, 160) : QColor(126, 126, 126);
     const QColor outlineColor = ic.isEmbedded() ? QColor(58, 82, 110) : QColor(78, 78, 78);

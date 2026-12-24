@@ -62,7 +62,7 @@ private slots:
     void testICFileMigrationDisabledSkips();         // no backup when migration disabled
 
     // Rendering under rotation (4 tests)
-    void testICRotationKeepsSizingPixmap();          // drawBody() sizes the body from pixmap().rect()
+    void testICRotationKeepsSizingPixmap();          // drawBody() sizes the body from the render pixmap
     void testICRotationPivotsAtFootprintCenter();
     void testICRotatedBodyStillPaintsMascot();
     void testICRotatedMascotStaysUpright();

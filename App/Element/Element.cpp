@@ -18,7 +18,6 @@
 #include <QPixmap>
 #include <QRegularExpression>
 #include <QStyleOptionGraphicsItem>
-#include <QSvgRenderer>
 #include <QThread>
 
 #include "App/Core/Common.h"
@@ -105,9 +104,9 @@ ElementGroup Element::elementGroup() const
     return m_elementGroup;
 }
 
-QPixmap Element::pixmap() const
+QPixmap Element::renderPixmap() const
 {
-    return m_appearance.pixmap();
+    return m_appearance.renderPixmap();
 }
 
 QStringList Element::externalFiles() const
@@ -234,13 +233,22 @@ void Element::measureBody()
     m_body = BodyMeasure::installed().measure(*this);
 }
 
-void Element::measureBodyAndPivot()
+void Element::pictureReplaced()
 {
+    const QSizeF previousSize = m_body.body.size();
     measureBody();
+
+    // DeviceCoordinateCache keeps the old device tile on a plain update(), so a body of another size resets the cache
+    // to force a full re-render, which leaves no ghost of the previous picture.
+    if (m_body.body.size() != previousSize) {
+        invalidateRenderCache();
+    }
+
     // The transform origin follows the body's centre, so rotation stays centred on it; a flip, or a non-rotatable
     // element's oriented ports, are applied about it again
     setTransformOriginPoint(m_body.centre);
     recentreOrientation();
+    pictureChanged();
 }
 
 bool Element::syncBoundingRect()
@@ -347,7 +355,7 @@ void Element::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, Q
 
 void Element::drawBody(QPainter &painter) const
 {
-    m_appearance.render(painter);
+    Q_UNUSED(painter)
 }
 
 void Element::invalidateRenderCache()
@@ -433,11 +441,6 @@ QList<std::pair<int, QString>> Element::appearanceStates() const
 {
     // Default: single appearance at index 0, translated in the "GraphicElement" context the catalogues hold
     return {{0, QCoreApplication::translate("GraphicElement", "Default")}};
-}
-
-QPixmap Element::appearancePreviewPixmap(const int index, const QSize &size) const
-{
-    return m_appearance.previewPixmapAt(index, size);
 }
 
 namespace ElementPortLayout {

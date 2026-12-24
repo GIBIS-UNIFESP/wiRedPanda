@@ -124,7 +124,7 @@ static QSvgRenderer &truthTableLogoRenderer()
 void TruthTable::generatePixmap()
 {
     // The TruthTable renders a custom IC-style body, now drawn as vectors in drawBody().
-    // m_pixmap is kept only so the base body() and pixmapCenter() have the right size (its image
+    // The render pixmap is kept only so the base body() and pixmapCenter() have the right size (its image
     // content is never displayed); a transparent pixmap of the body footprint is enough. It is
     // regenerated whenever the port count changes because the body height grows with the port layout.
     const QSize size = renderBodyBounds().size().toSize();
@@ -140,9 +140,9 @@ void TruthTable::drawBody(QPainter &painter) const
     // boundingRect()'s top-left may be negative when ports extend past the 64×64 body; align the
     // local origin with it so the body lands exactly where the old rasterised pixmap was blitted.
     painter.translate(boundingRect().topLeft());
-    // The body footprint is the (correctly-sized) m_pixmap rect — exactly the area the old raster
+    // The body footprint is the (correctly-sized) render pixmap's rect — exactly the area the old raster
     // occupied — so the geometry is reproduced 1:1 at any zoom.
-    const QRectF bounds(pixmap().rect());
+    const QRectF bounds(renderPixmap().rect());
 
     // Main body: mid-gray rounded rectangle inset 7px on each side (14px total) so port connector
     // dots sit on top of the body border rather than floating in empty space.

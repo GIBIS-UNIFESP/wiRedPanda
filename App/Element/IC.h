@@ -39,7 +39,7 @@ class IC : public Element
     friend class TestICController;
 
     /// Reach ic's internal-element/port vectors and protected Element members
-    /// (pixmap(), portsBoundingRect(), setMax/MinInputSize/OutputSize(), etc.) directly;
+    /// (renderPixmap(), portsBoundingRect(), setMax/MinInputSize/OutputSize(), etc.) directly;
     /// see ICLoader / ICRenderer / ICSimulation.
     friend class ICLoader;
     friend class ICRenderer;
