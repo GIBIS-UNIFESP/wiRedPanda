@@ -49,6 +49,8 @@ private slots:
     void testAPortableFileOmitsDefaultsButASnapshotWritesEveryKey();
     void testALoadReadsEachValueFromTheVersionItMeansSomething();
     void testAnOldFilesBareColourIsRead();
-    void testAFilesVolumeIsTheNearestFloat();
+    void testAnOlderFilesVolumeIsTheValueItsFloatNamed();
+    void testTheVolumesRuleTakesEachFloatOnce();
+    void testAnOlderFilesVolumeSavesAsItsDecimal();
     void testEveryLoadDrivesASwitchsLevelAndARotarysSelection();
 };

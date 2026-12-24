@@ -75,8 +75,8 @@ std::unique_ptr<QTemporaryDir> g_dir;
 // is only loaded, so a round's time goes to mutations
 constexpr qsizetype kMaxCircuitElements = 250;
 
-// Returns whether \a a and \a b are the same value, a NaN the same as a NaN: a volume takes any value, and a file can hold
-// a NaN one, which reads back as itself.
+// Returns whether \a a and \a b are the same value, a NaN the same as a NaN. No parameter takes a value that is not
+// finite, so the NaN case only guards a spec that would.
 bool sameValue(const ParamValue &a, const ParamValue &b)
 {
     const auto *x = std::get_if<double>(&a);
@@ -133,7 +133,7 @@ void setProperties(const QVector<Element *> &elements)
             elm->setDelay(0.25);
         }
         if (elm->hasVolume()) {
-            elm->setVolume(0.75f);
+            elm->setVolume(0.75);
         }
         if (auto *input = qobject_cast<ElementInput *>(elm)) {
             input->setLocked(true);

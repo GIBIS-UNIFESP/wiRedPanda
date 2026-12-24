@@ -820,19 +820,19 @@ void TestCommands::testMorphPreservesVolume()
     auto *buzzer = new Buzzer();
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{buzzer}, scene));
     QVERIFY(buzzer->hasVolume());
-    buzzer->setVolume(0.25F);
+    buzzer->setVolume(0.25);
 
     scene->receiveCommand(new MorphCommand(scene->elements().toList(), ElementType::AudioBox, scene));
     auto *morphed = scene->elements().first();
     QCOMPARE(morphed->elementType(), ElementType::AudioBox);
     QVERIFY(morphed->hasVolume());
-    QCOMPARE(morphed->volume(), 0.25F);
+    QCOMPARE(morphed->volume(), 0.25);
 
     // Undo restores the Buzzer with its volume intact.
     undoStack->undo();
     auto *restored = scene->elements().first();
     QCOMPARE(restored->elementType(), ElementType::Buzzer);
-    QCOMPARE(restored->volume(), 0.25F);
+    QCOMPARE(restored->volume(), 0.25);
 }
 
 void TestCommands::testMorphCommandUndoPreservesConnectionAddedWhileMorphed()
@@ -2606,7 +2606,7 @@ void TestCommands::testUndoOfADeleteWithASoundThatIsGoneKeepsItsPath()
     auto *audioBox = new AudioBox();
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{audioBox}, scene));
     audioBox->setAudio(sound);
-    audioBox->setVolume(0.25f);
+    audioBox->setVolume(0.25);
     scene->receiveCommand(new DeleteItemsCommand(QList<QGraphicsItem *>{audioBox}, scene));
     QCOMPARE(scene->elements().size(), 0);
     QFile::setPermissions(sound, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
@@ -2617,7 +2617,7 @@ void TestCommands::testUndoOfADeleteWithASoundThatIsGoneKeepsItsPath()
     QCOMPARE(scene->elements().size(), 1);
     const auto *restored = scene->elements().constFirst();
     QCOMPARE(restored->audio(), sound);
-    QCOMPARE(restored->volume(), 0.25f);
+    QCOMPARE(restored->volume(), 0.25);
 }
 
 void TestCommands::testUndoOfASoundThatIsGoneKeepsItsPath()
