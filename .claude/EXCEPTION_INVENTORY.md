@@ -94,14 +94,14 @@ A row that stays is caught by the boundary of each path it names.
 | `App/Element/ElementSerializer.cpp:927` | `ElementSerializer::loadPixmapAppearanceName()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/GraphicElements/AudioBox.cpp:129` | `AudioBox::reportFailedFiles()`: a sound that does not load, when a file opens; a restore plays the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
 | `App/Element/GraphicElements/Demux.cpp:170` | `Demux::checkRecord()`: input ports that do not fit the outputs | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/IC.cpp:180` | `IC::loadState()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/IC.cpp:177` | `IC::loadState()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ICLoader.cpp:144` | `ICLoader::loadFile()`: an IC's file that is gone or does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E | Stays |
 | `App/Element/ICLoader.cpp:245` | `ICLoader::loadFileDirectly()`: an IC's file that is gone or does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E | Stays |
 | `App/Element/ICLoader.cpp:256` | `ICLoader::loadFileDirectly()`: an IC's file that is gone or does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E | Stays |
 | `App/Element/ICLoader.cpp:263` | `ICLoader::loadFileDirectly()`: an IC's file that is gone or does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E | Stays |
 | `App/Element/ICLoader.cpp:357` | `ICLoader::migrateFile()`: an IC's file that cannot be migrated or backed up | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E | Stays |
 | `App/Element/ICLoader.cpp:366` | `ICLoader::migrateFile()`: an IC's file that cannot be migrated or backed up | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E | Stays |
-| `App/Element/ICLoader.cpp:451` | `ICLoader::deserializeAndLoad()`: an IC's file that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E | Stays |
+| `App/Element/ICLoader.cpp:448` | `ICLoader::deserializeAndLoad()`: an IC's file that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E | Stays |
 | `App/IO/FileUtils.cpp:103` | `copyOrWriteFiles()`: an IC file that is gone, not written into a save's folder | Boundaries | E | Stays |
 | `App/IO/FileUtils.h:39` | `copyToDir()`: a file that cannot be copied | Boundaries | E | Stays |
 | `App/IO/Serialization.cpp:43` | `readVersionNumber()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
@@ -192,7 +192,7 @@ A row that stays is caught by the boundary of each path it names.
 | `App/Core/Application.cpp:134` | `Application::notify()` | Any `std::exception` from an event's dispatch: reported | Stays: the last-resort reporter ; nothing relies on it |
 | `App/Core/Application.h:146` | `Application::guardedSlot()` | Any `std::exception` from the slot's body: reported | Stays: the boundary of every guarded slot |
 | `App/Core/DragDropPayload.cpp:41` | `readDragDropPayload(const QMimeData *)` | A payload that does not read: no payload, the drag refused | Stays |
-| `App/Element/ICLoader.cpp:570` | `ICLoader::renderPreview()` | A definition that no longer loads: no preview | Stays: a fallback |
+| `App/Element/ICLoader.cpp:567` | `ICLoader::renderPreview()` | A definition that no longer loads: no preview | Stays: a fallback |
 | `App/IO/Serialization.cpp:967` | `Serialization::copyPandaFile()` | A copied file whose preamble does not read: its sub-circuits not followed | Stays: a fallback |
 | `App/Main.cpp:448` | `main()` | Any `std::exception` from the command-line modes: a message box or stderr | Stays: CLI's boundary |
 | `App/Scene/ClipboardManager.cpp:142` | `ClipboardManager::paste()` | A blob registry that does not read: pasted without it | Stays: a fallback; the items' own read refuses the paste when they need a missing blob |

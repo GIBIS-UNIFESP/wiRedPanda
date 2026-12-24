@@ -16,6 +16,7 @@ private slots:
 
     // --- Reporting ---
     void testEachChangeIsReportedOnce();
+    void testNewPortsAreAChangeOfTheLabelOnlyWhereTheyMoveIt();
     void testBoundsThatMoveAreReportedAsBody();
     void testThePictureAloneIsNotReported();
     void testAMomentaryPictureIsShown();

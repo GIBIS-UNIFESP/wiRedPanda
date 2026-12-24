@@ -7,6 +7,7 @@
 #include <QColor>
 #include <QPainter>
 #include <QPen>
+#include <QPointF>
 #include <QPolygonF>
 #include <QRectF>
 #include <QSvgRenderer>
@@ -85,6 +86,12 @@ void drawTrapezoid(QPainter &painter, const qreal top, const qreal bottom, const
     }));
 }
 
+/// A label's place below a package, which reaches as far down as its ports need, in from its left side.
+QPointF belowTheFootprint(const Element &element)
+{
+    return {30, element.renderBodyBounds().bottom() + 5};
+}
+
 } // namespace FootprintPresentersDetail
 
 BodyShape FootprintPresenter::measure(const Element &element) const
@@ -117,10 +124,20 @@ void DemuxPresenter::paintFootprint(QPainter &painter, const Element &element, c
     FootprintPresentersDetail::drawTrapezoid(painter, 8, footprint.height() - 10, false);
 }
 
+LabelPlacement TruthTablePresenter::label(const Element &element) const
+{
+    return {.anchor = FootprintPresentersDetail::belowTheFootprint(element)};
+}
+
 void TruthTablePresenter::paintFootprint(QPainter &painter, const Element &element, const QRectF &footprint) const
 {
     using namespace FootprintPresentersDetail;
     drawPackage(painter, element, footprint, QColor(126, 126, 126), QColor(78, 78, 78), truthTableLogoRenderer());
+}
+
+LabelPlacement ICPresenter::label(const Element &element) const
+{
+    return {.anchor = FootprintPresentersDetail::belowTheFootprint(element), .rotation = 90};
 }
 
 void ICPresenter::paintFootprint(QPainter &painter, const Element &element, const QRectF &footprint) const

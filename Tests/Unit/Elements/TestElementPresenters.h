@@ -5,7 +5,7 @@
 
 #include <QObject>
 
-/// The registry of presenters, and the body an element gets from its own.
+/// The registry of presenters, and the body and the label an element gets from its own.
 class TestElementPresenters : public QObject
 {
     Q_OBJECT
@@ -17,4 +17,11 @@ private slots:
     void testARotarysBodyHoldsItsDialPastASmallPicture();
     void testBuildingMeasuresOnceMoreThanThePicture();
     void testTextDrawsItsHintAsASimpleTextItemDid();
+    void testALabelGoesWhereItsTypePutsIt_data();
+    void testALabelGoesWhereItsTypePutsIt();
+    void testAFootprintsLabelGoesBelowIt();
+    void testALabelsBoxIsTheRoomItsTextIsDrawnIn_data();
+    void testALabelsBoxIsTheRoomItsTextIsDrawnIn();
+    void testALabelsBoxGoesWithItsText();
+    void testATextsBodyGrowsWithItsLabel();
 };

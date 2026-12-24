@@ -48,8 +48,6 @@ ParamSpec AudioOutputElement::playingSpec()
 AudioOutputElement::AudioOutputElement(ElementType type, QGraphicsItem *parent)
     : Element(type, parent)
 {
-    // Position label to the right of the 64×64 body, vertically centred
-    setLabelAnchor(QPointF(64, 34));
 }
 
 bool AudioOutputElement::isPlaying() const

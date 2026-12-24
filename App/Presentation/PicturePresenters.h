@@ -41,6 +41,9 @@ class AudioPresenter final : public PicturePresenter
 {
 public:
     int pictureSlot(const Element &element) const override;
+
+    /// Beside the body.
+    LabelPlacement label(const Element &element) const override;
 };
 
 /// Shows an LED in the colour it was last lit in, or as unlit.
@@ -91,6 +94,9 @@ class NodePresenter final : public PicturePresenter
 {
 public:
     BodyShape measure(const Element &element) const override;
+
+    /// Below the node's small body.
+    LabelPlacement label(const Element &element) const override;
 
 protected:
     void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const override;

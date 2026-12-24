@@ -33,6 +33,7 @@
 #include "App/Element/GraphicElements/Text.h"
 #include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
+#include "App/Element/LabelMeasure.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Scene.h"
 #include "App/Versions.h"
@@ -397,6 +398,8 @@ void TestElementChanges::testEveryChangeOfEveryTypeIsReported()
                          qPrintable(QStringLiteral("%1: %2").arg(where, ElementChangesTestDetail::bounds(*element))));
                 // The body the element keeps is the one it has now
                 QVERIFY2(element->body() == BodyMeasure::installed().measure(*element), qPrintable(where + ": body"));
+                // And the label's shape, which follows the text, the trigger and the ports
+                QVERIFY2(element->labelShape() == LabelMeasure::installed().measure(*element), qPrintable(where + ": label"));
             }
             delete element;
         }
@@ -409,6 +412,32 @@ void TestElementChanges::testEveryChangeOfEveryTypeIsReported()
 }
 
 // --- Reporting ---
+
+void TestElementChanges::testNewPortsAreAChangeOfTheLabelOnlyWhereTheyMoveIt()
+{
+    // More inputs leave a gate's label where it was, and push a truth table's down with the footprint it goes below
+    Scene scene;
+    ElementChangesTestDetail::Recorder recorder(scene);
+    const auto reportedOnGrowing = [&](Element *element) {
+        scene.addItem(element);
+        recorder.reports.clear();
+        element->setInputSize(element->maxInputSize());
+        return recorder.reportedFor(element->id());
+    };
+
+    const ElementChanges ofGate = reportedOnGrowing(new And());
+    QVERIFY(ofGate.testFlag(ElementChange::Ports));
+    QVERIFY(!ofGate.testFlag(ElementChange::Label));
+
+    auto *table = new TruthTable();
+    const qreal before = table->labelShape().anchor.y();
+    const ElementChanges ofTable = reportedOnGrowing(table);
+    QVERIFY(ofTable.testFlag(ElementChange::Ports));
+    QVERIFY(ofTable.testFlag(ElementChange::Label));
+    QVERIFY(table->labelShape().anchor.y() > before);
+    // As one change, not the ports' and then the label's
+    QCOMPARE(recorder.countFor(table->id()), 1);
+}
 
 void TestElementChanges::testEachChangeIsReportedOnce()
 {

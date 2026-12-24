@@ -11,6 +11,7 @@
 #include <QFont>
 #include <QGraphicsSimpleTextItem>
 #include <QImage>
+#include <QKeySequence>
 #include <QList>
 #include <QMetaEnum>
 #include <QPainter>
@@ -23,9 +24,14 @@
 #include "App/Element/BodyMeasure.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
+#include "App/Element/GraphicElements/And.h"
+#include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/Text.h"
+#include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
+#include "App/Element/LabelMeasure.h"
 #include "App/Presentation/ElementPresenter.h"
+#include "App/Presentation/LabelMetrics.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/TestUtils.h"
 
@@ -193,4 +199,105 @@ void TestElementPresenters::testTextDrawsItsHintAsASimpleTextItemDid()
     blank.fill(Qt::transparent);
     QVERIFY2(expected.copy(below) != blank, "the item drew its text");
     QCOMPARE(drawn.copy(below), expected.copy(below));
+}
+
+void TestElementPresenters::testALabelGoesWhereItsTypePutsIt_data()
+{
+    QTest::addColumn<ElementType>("type");
+    QTest::addColumn<QPointF>("anchor");
+    QTest::newRow("below a gate") << ElementType::And << QPointF(0, 64);
+    QTest::newRow("below a multiplexer") << ElementType::Mux << QPointF(0, 64);
+    QTest::newRow("below a node, half as high") << ElementType::Node << QPointF(0, 32);
+    QTest::newRow("beside a buzzer") << ElementType::Buzzer << QPointF(64, 34);
+    QTest::newRow("beside an audio box") << ElementType::AudioBox << QPointF(64, 34);
+}
+
+void TestElementPresenters::testALabelGoesWhereItsTypePutsIt()
+{
+    QFETCH(ElementType, type);
+    QFETCH(QPointF, anchor);
+    const std::unique_ptr<Element> element(ElementFactory::buildElement(type));
+    element->setLabel("name");
+    QCOMPARE(element->labelShape().anchor, anchor);
+    QCOMPARE(element->labelShape().rotation, 0);
+    QCOMPARE(element->labelSceneBoundingRect().topLeft(), anchor);
+}
+
+void TestElementPresenters::testAFootprintsLabelGoesBelowIt()
+{
+    const auto below = [](const Element &element) { return QPointF(30, element.renderBodyBounds().bottom() + 5); };
+    TruthTable table;
+    QCOMPARE(table.labelShape().anchor, below(table));
+    QCOMPARE(table.labelShape().rotation, 0);
+
+    // An IC's reads down the page, loaded or not
+    IC ic;
+    for (const bool loaded : {false, true}) {
+        if (loaded) {
+            ic.loadFile(TestUtils::cpuComponentsDir() + "level1_d_latch.panda", TestUtils::cpuComponentsDir());
+        }
+        ic.setLabel("a long name");
+        QCOMPARE(ic.labelShape().anchor, below(ic));
+        QCOMPARE(ic.labelShape().rotation, 90);
+        QVERIFY(ic.labelSceneBoundingRect().height() > ic.labelSceneBoundingRect().width());
+    }
+}
+
+void TestElementPresenters::testALabelsBoxIsTheRoomItsTextIsDrawnIn_data()
+{
+    QTest::addColumn<QString>("text");
+    QTest::newRow("a word") << "carry";
+    QTest::newRow("lines of two lengths") << "a\nlonger one\nb";
+    QTest::newRow("a line left empty") << "a\n\nb";
+    QTest::newRow("marks over their letters") << QString::fromUtf8("a\xCC\x81 \xE0\xA4\x95\xE0\xA5\x8D\xE0\xA4\xB7");
+}
+
+void TestElementPresenters::testALabelsBoxIsTheRoomItsTextIsDrawnIn()
+{
+    QFETCH(QString, text);
+    And gate;
+    gate.setLabel(text);
+    QGraphicsSimpleTextItem drawn(text);
+    drawn.setFont(LabelMeasure::installed().font());
+    QVERIFY(drawn.font().bold());
+    QCOMPARE(gate.labelShape().box, drawn.boundingRect().size());
+    QCOMPARE(gate.labelBoundingRect(), gate.labelSceneBoundingRect());
+
+    gate.setLabel({});
+    QVERIFY(gate.labelShape().box.isEmpty());
+    QVERIFY(gate.labelBoundingRect().isNull());
+}
+
+void TestElementPresenters::testALabelsBoxGoesWithItsText()
+{
+    // The text the box was measured for is kept with it, and a change of anything else leaves both
+    And gate;
+    const auto measuredFor = [&gate](const QString &text) {
+        return (gate.labelShape().text == text) && (gate.labelShape().box == LabelMetrics::size(text));
+    };
+    gate.setLabel("sum");
+    QVERIFY(measuredFor("sum"));
+    gate.setInputSize(6);
+    gate.setRotation(180);
+    QVERIFY(measuredFor("sum"));
+    gate.setLabel("the sum of both");
+    QVERIFY(measuredFor("the sum of both"));
+
+    // The key that works an input is part of the text
+    InputButton button;
+    button.setLabel("reset");
+    const qreal width = button.labelShape().box.width();
+    button.setTrigger(Qt::Key_R);
+    QCOMPARE(button.labelShape().text, "reset (R)");
+    QVERIFY(button.labelShape().box.width() > width);
+}
+
+void TestElementPresenters::testATextsBodyGrowsWithItsLabel()
+{
+    // So that a click anywhere on the text is on the element
+    Text text;
+    const QRectF body = text.body().body;
+    text.setLabel(QString(100, 'w'));
+    QVERIFY(!body.contains(text.labelBoundingRect()));
+    QVERIFY(text.body().body.contains(text.labelBoundingRect()));
 }

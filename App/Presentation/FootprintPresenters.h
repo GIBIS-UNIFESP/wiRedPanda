@@ -46,6 +46,10 @@ protected:
 /// Draws TruthTable as a grey package with a table on it, kept upright.
 class TruthTablePresenter final : public FootprintPresenter
 {
+public:
+    /// Below the footprint.
+    LabelPlacement label(const Element &element) const override;
+
 protected:
     void paintFootprint(QPainter &painter, const Element &element, const QRectF &footprint) const override;
 };
@@ -54,6 +58,10 @@ protected:
 /// embedded one tells it from one read from a file. One with no circuit yet is the empty square.
 class ICPresenter final : public FootprintPresenter
 {
+public:
+    /// Below the footprint, turned 90 degrees to stand along the side of the chip, as a package's name does.
+    LabelPlacement label(const Element &element) const override;
+
 protected:
     void paintFootprint(QPainter &painter, const Element &element, const QRectF &footprint) const override;
 };

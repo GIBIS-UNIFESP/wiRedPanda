@@ -29,6 +29,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementAppearance.h"
 #include "App/Presentation/ElementPictures.h"
+#include "App/Presentation/LabelMetrics.h"
 #include "App/Wiring/Port.h"
 
 namespace PicturePresentersDetail {
@@ -145,27 +146,6 @@ QColor wireColor(const Status level, const ThemeAttributes &theme)
     return theme.m_connectionUnknown;
 }
 
-/// Lays \a layout out with each line right below the last, as an item of simple text does, and returns the space it
-/// takes from the origin.
-QRectF layOutLines(QTextLayout &layout)
-{
-    layout.setCacheEnabled(true);
-    layout.beginLayout();
-    while (layout.createLine().isValid()) {
-    }
-    layout.endLayout();
-
-    // Only now has every line its text, and its size
-    QRectF taken;
-    for (int i = 0; i < layout.lineCount(); ++i) {
-        QTextLine line = layout.lineAt(i);
-        line.setPosition(taken.bottomLeft());
-        taken.setWidth(std::max(taken.width(), line.naturalTextWidth()));
-        taken.setBottom(taken.bottom() + line.height());
-    }
-    return taken;
-}
-
 /// What an empty Text says to do with it, in the current language.
 QString textHint()
 {
@@ -179,7 +159,7 @@ struct HintLayout {
         font.setItalic(true);
         layout.setFont(font);
         layout.setText(textHint());
-        box = layOutLines(layout).translated(place);
+        box = LabelMetrics::layOut(layout).translated(place);
     }
 
     static constexpr QPointF place{0, 64}; ///< Where the label goes that it stands in for.
@@ -226,6 +206,13 @@ int LevelPresenter::pictureSlot(const Element &element) const
 int AudioPresenter::pictureSlot(const Element &element) const
 {
     return element.param<bool>(ParamId::Playing) ? 1 : 0;
+}
+
+LabelPlacement AudioPresenter::label(const Element &element) const
+{
+    // Halfway down the 64x64 body, on its right, where no port is
+    Q_UNUSED(element)
+    return {.anchor = {64, 34}};
 }
 
 int LedPresenter::pictureSlot(const Element &element) const
@@ -305,6 +292,13 @@ BodyShape NodePresenter::measure(const Element &element) const
     return shape;
 }
 
+LabelPlacement NodePresenter::label(const Element &element) const
+{
+    // A node is 32x32
+    Q_UNUSED(element)
+    return {.anchor = {0, 32}};
+}
+
 void NodePresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
 {
     using namespace PicturePresentersDetail;
@@ -333,7 +327,7 @@ BodyShape TextPresenter::measure(const Element &element) const
     // With the hint's place even while there is a label, whose text may be short
     const PicturePresentersDetail::HintLayout hint;
     BodyShape shape = PicturePresenter::measure(element);
-    shape.body |= element.childrenBoundingRect();
+    shape.body |= element.labelBoundingRect();
     shape.body |= hint.box;
     return shape;
 }

@@ -51,9 +51,6 @@ struct ElementInfo<ElementType::IC> {
 IC::IC(QGraphicsItem *parent)
     : Element(ElementType::IC, parent)
 {
-    // ICs display their label vertically alongside the chip body, matching the physical
-    // convention of reading IC labels along the side of a physical DIP package
-    m_label->setRotation(90);
 }
 
 IC::~IC()

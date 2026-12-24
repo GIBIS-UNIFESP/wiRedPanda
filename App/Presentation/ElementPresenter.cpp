@@ -9,13 +9,18 @@
 #include <QHash>
 #include <QPainter>
 #include <QPen>
+#include <QPointF>
 #include <QRectF>
+#include <QSizeF>
+#include <QString>
 
 #include "App/Core/ThemeManager.h"
 #include "App/Element/BodyPainter.h"
 #include "App/Element/Element.h"
+#include "App/Element/LabelMeasure.h"
 #include "App/Presentation/ElementPictures.h"
 #include "App/Presentation/FootprintPresenters.h"
+#include "App/Presentation/LabelMetrics.h"
 #include "App/Presentation/PicturePresenters.h"
 
 namespace ElementPresenterDetail {
@@ -55,6 +60,23 @@ private:
     }
 };
 
+/// The model's LabelMeasure: a label goes where its element's presenter puts it, and takes the room LabelMetrics finds.
+class PresenterLabelMeasure final : public LabelMeasure
+{
+public:
+    LabelShape measure(const Element &element) const override
+    {
+        const LabelPlacement place = ElementPresenter::of(element.elementType()).label(element);
+        LabelShape shape{place.anchor, place.rotation, {}, element.labelShown()};
+        // An element is measured at each of its changes, and few of them are of its text, whose layout costs the most
+        const LabelShape &before = element.labelShape();
+        shape.box = (shape.text == before.text) ? before.box : LabelMetrics::size(shape.text);
+        return shape;
+    }
+
+    const QFont &font() const override { return LabelMetrics::font(); }
+};
+
 /// What installPresenters() registers.
 QHash<ElementType, const ElementPresenter *> &registry()
 {
@@ -68,6 +90,12 @@ int ElementPresenter::pictureSlot(const Element &element) const
 {
     Q_UNUSED(element)
     return 0;
+}
+
+LabelPlacement ElementPresenter::label(const Element &element) const
+{
+    Q_UNUSED(element)
+    return {.anchor = {0, 64}};
 }
 
 const ElementPresenter *ElementPresenter::find(const ElementType type)
@@ -147,7 +175,9 @@ void installPresenters()
 
     static const PresenterBodyMeasure measure;
     static const PresenterBodyPainter painter;
+    static const PresenterLabelMeasure labelMeasure;
     BodyMeasure::install(&measure);
     BodyPainter::install(&painter);
+    LabelMeasure::install(&labelMeasure);
     PictureLibrary::install(&ElementPictures::instance());
 }
