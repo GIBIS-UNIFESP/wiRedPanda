@@ -13,7 +13,10 @@ class TestElementPictures : public QObject
 
 private slots:
     void testAFileIsLoadedOnceForAllItsElements();
-    void testAFileChangedOnDiskIsANewVersion();
+    void testEveryElementShowsTheFileAsLastLoaded();
+    void testAFileGoneIsTheDefaultForEveryElement();
+    void testOnlyElementsShowingAFileAreKeptByIt();
+    void testAnElementLeavesAFileInConstantTime();
     void testTurningAnElementDoesNotNeedItsFile();
     void testAnotherFormatNamedSvgIsDrawnFromItsRaster();
     void testTheVariantsLeastRecentlyShownGoPastTheBudget();

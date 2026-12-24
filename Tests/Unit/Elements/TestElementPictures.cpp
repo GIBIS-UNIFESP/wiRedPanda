@@ -3,7 +3,11 @@
 
 #include "Tests/Unit/Elements/TestElementPictures.h"
 
+#include <algorithm>
+#include <cstddef>
+#include <limits>
 #include <memory>
+#include <vector>
 
 #include <QDir>
 #include <QDirIterator>
@@ -17,13 +21,16 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include "App/Core/Common.h"
 #include "App/Core/ThemeManager.h"
+#include "App/Element/ElementAppearance.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Presentation/ElementPictures.h"
 #include "App/Wiring/Port.h"
+#include "Tests/Common/TestUtils.h"
 
 namespace ElementPicturesTestDetail {
 
@@ -82,24 +89,133 @@ void TestElementPictures::testAFileIsLoadedOnceForAllItsElements()
     QCOMPARE(ElementPictures::instance().shown(gate, Theme::Light), ElementPictures::instance().shown(input, Theme::Light));
 }
 
-void TestElementPictures::testAFileChangedOnDiskIsANewVersion()
+void TestElementPictures::testEveryElementShowsTheFileAsLastLoaded()
 {
     using namespace ElementPicturesTestDetail;
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString path = dir.filePath("mine.png");
-    QVERIFY(writeImage(path, {40, 40}));
-    And early;
-    early.setAppearance(false, path);
-    QCOMPARE(shownSize(early), QSize(40, 40));
+    const QString path = dir.filePath("edited.png");
+    const QString another = dir.filePath("another.png");
+    QVERIFY(writeImage(path, {40, 40}) && writeImage(another, {48, 48}));
+    InputSwitch first;
+    first.setAppearance(false, path);
+    InputSwitch bystander;
+    bystander.setAppearance(false, another);
+    QVERIFY(shows(first, {40, 40}));
 
-    // Another picture is saved over it: that is what it now holds for whoever loads it, and nothing changes for the
-    // gate that has it already
+    // Edited in another program, it is read again as another element is given it
+    QVERIFY(QFile::remove(path) && writeImage(path, {100, 60}));
+    QVERIFY(shows(first, {40, 40}));
+    InputSwitch second;
+    second.setAppearance(false, path);
+    for (const InputSwitch *element : {&first, &second}) {
+        QVERIFY(shows(*element, {100, 60}));
+    }
+    QCOMPARE(first.appearance().picture(0), second.appearance().picture(0));
+    QVERIFY(shows(bystander, {48, 48}));
+
+    // The slot that is not shown takes the new one too
+    QVERIFY(QFile::remove(path) && writeImage(path, {80, 120}));
+    InputSwitch third;
+    third.setAppearanceAt(1, path);
+    QCOMPARE(third.appearance().picture(1), first.appearance().picture(0));
+    QVERIFY(shows(first, {80, 120}));
+}
+
+void TestElementPictures::testAFileGoneIsTheDefaultForEveryElement()
+{
+    using namespace ElementPicturesTestDetail;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("removed.png");
     QVERIFY(writeImage(path, {100, 60}));
-    And late;
-    late.setAppearance(false, path);
-    QCOMPARE(shownSize(late), QSize(100, 60));
-    QCOMPARE(shownSize(early), QSize(40, 40));
+    const InputSwitch plain;
+    InputSwitch first;
+    first.setAppearance(false, path);
+
+    QVERIFY(QFile::remove(path));
+    InputSwitch second;
+    second.setAppearance(false, path);
+    for (const InputSwitch *element : {&first, &second}) {
+        QVERIFY(shows(*element, shownSize(plain)));
+        QCOMPARE(element->appearance().picture(0), plain.appearance().picture(0));
+        QCOMPARE(element->appearance().alternativeAppearances().at(0), path);
+        QVERIFY_THROWS_EXCEPTION(Pandaception, element->appearance().reportFailedPicture());
+    }
+
+    QVERIFY(writeImage(path, {100, 60}));
+    InputSwitch third;
+    third.setAppearance(false, path);
+    for (const InputSwitch *element : {&first, &second, &third}) {
+        QVERIFY(shows(*element, {100, 60}));
+        element->appearance().reportFailedPicture();
+    }
+}
+
+void TestElementPictures::testOnlyElementsShowingAFileAreKeptByIt()
+{
+    using namespace ElementPicturesTestDetail;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("kept.png");
+    QVERIFY(writeImage(path, {40, 40}));
+    const auto showing = [&path] { return ElementAppearance::countShowing(path); };
+
+    InputSwitch first;
+    QCOMPARE(ElementAppearance::countShowing(first.appearance().picturePath(0)), 0);
+    {
+        InputSwitch second;
+        first.setAppearance(false, path);
+        second.setAppearanceAt(0, path);
+        second.setAppearanceAt(1, path);
+        QCOMPARE(showing(), 2);
+        // Until none of its slots does
+        second.setAppearanceAt(0, {});
+        QCOMPARE(showing(), 2);
+        second.setAppearanceAt(1, {});
+        QCOMPARE(showing(), 1);
+        second.setAppearanceAt(1, path);
+        QCOMPARE(showing(), 2);
+    }
+    // One destroyed is not told of a new version, which ASan would report
+    QCOMPARE(showing(), 1);
+    QVERIFY(QFile::remove(path) && writeImage(path, {100, 60}));
+    InputSwitch third;
+    third.setAppearance(false, path);
+    QVERIFY(shows(first, {100, 60}));
+
+    first.setAppearance(true, {});
+    third.setAppearance(true, {});
+    QCOMPARE(showing(), 0);
+}
+
+void TestElementPictures::testAnElementLeavesAFileInConstantTime()
+{
+    // As a scene of elements with one custom picture is closed. The time each takes to go, among many against among
+    // few, the best of several runs: the same, where looking for it among the others would take 60 times as much
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("popular.png");
+    QVERIFY(ElementPicturesTestDetail::writeImage(path, {40, 40}));
+    const auto timeEach = [&path](const std::size_t count) {
+        std::vector<std::unique_ptr<InputSwitch>> elements(count);
+        for (auto &element : elements) {
+            element = std::make_unique<InputSwitch>();
+            element->setAppearance(false, path);
+        }
+        TestUtils::ThreadCpuTimer timer;
+        timer.start();
+        elements.clear();
+        return static_cast<double>(std::max<qint64>(timer.elapsed(), 1)) / static_cast<double>(count);
+    };
+
+    double few = std::numeric_limits<double>::max();
+    double many = few;
+    for (int run = 0; run < 5; ++run) {
+        few = std::min(few, timeEach(200));
+        many = std::min(many, timeEach(12000));
+    }
+    QVERIFY2(many < few * 8, qPrintable(QString("%1 each among few, %2 among many").arg(few).arg(many)));
 }
 
 void TestElementPictures::testTurningAnElementDoesNotNeedItsFile()

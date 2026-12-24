@@ -4,21 +4,96 @@
 #include "App/Element/ElementAppearance.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <QFileInfo>
+#include <QHash>
+#include <QSet>
 
 #include "App/Core/Common.h"
 #include "App/Element/Element.h"
+
+namespace ElementAppearanceDetail {
+
+/// A picture file that elements show, by the path they have for it.
+struct ShownFile {
+    std::optional<PictureId> version;  ///< What it last loaded as; none if it did not load.
+    QSet<ElementAppearance *> shownBy; ///< The appearances with a slot for it.
+};
+
+/// The files shown, on the GUI thread alone. One is dropped as the last element showing it goes, there being none left
+/// to tell of another version.
+QHash<QString, ShownFile> &shownFiles()
+{
+    static QHash<QString, ShownFile> files;
+    return files;
+}
+
+/// Whether \a path is that of a file, which can change under the program. A resource cannot.
+bool isFile(const QString &path)
+{
+    return !path.isEmpty() && !path.startsWith(QLatin1String(":/"));
+}
+
+} // namespace ElementAppearanceDetail
 
 ElementAppearance::ElementAppearance(Element *owner)
     : m_owner(owner)
 {
 }
 
+ElementAppearance::~ElementAppearance()
+{
+    leaveFiles();
+}
+
+void ElementAppearance::enterFiles()
+{
+    for (const Slot &slot : std::as_const(m_slots)) {
+        if (ElementAppearanceDetail::isFile(slot.asked)) {
+            ElementAppearanceDetail::shownFiles()[slot.asked].shownBy.insert(this);
+        }
+    }
+}
+
+void ElementAppearance::leaveFiles()
+{
+    auto &files = ElementAppearanceDetail::shownFiles();
+    for (const Slot &slot : std::as_const(m_slots)) {
+        // Not there for a resource, nor for a file that an earlier slot shows too and was the last to
+        const auto file = files.find(slot.asked);
+        if (file == files.end()) {
+            continue;
+        }
+        file->shownBy.remove(this);
+        if (file->shownBy.isEmpty()) {
+            files.erase(file);
+        }
+    }
+}
+
+qsizetype ElementAppearance::countShowing(const QString &path)
+{
+    return ElementAppearanceDetail::shownFiles().value(path).shownBy.size();
+}
+
 void ElementAppearance::seed(const QStringList &defaultAppearances)
 {
     m_defaultAppearances = defaultAppearances;
     m_alternativeAppearances = defaultAppearances;
+}
+
+void ElementAppearance::Slot::show(const std::optional<PictureId> loaded, const QString &fallback)
+{
+    shown = asked;
+    picture = loaded;
+    if (!picture) {
+        qCDebug(zero) << "Picture does not load, its slot shows the default:" << asked;
+        if (!fallback.isEmpty()) {
+            shown = fallback;
+            picture = PictureLibrary::installed().load(fallback);
+        }
+    }
 }
 
 bool ElementAppearance::reload(Slot &slot, const QString &path, const QString &fallback)
@@ -35,41 +110,74 @@ bool ElementAppearance::reload(Slot &slot, const QString &path, const QString &f
     // read (ExternalFilePath::forReading()), and a file picker's are absolute. A failure is no exception: this runs in
     // Qt's event handlers and in QUndoStack, which none may pass on macOS. The slot shows its default, and having been
     // asked for this path, does not try it again.
-    slot.shown = path;
-    slot.picture = PictureLibrary::installed().load(path);
-    if (!slot.picture) {
-        qCDebug(zero) << "Picture does not load, its slot shows the default:" << path;
-        if (!fallback.isEmpty()) {
-            slot.shown = fallback;
-            slot.picture = PictureLibrary::installed().load(fallback);
+    slot.show(PictureLibrary::installed().load(path), fallback);
+    return true;
+}
+
+void ElementAppearance::tellOthers(const QString &path, const std::optional<PictureId> version)
+{
+    ElementAppearanceDetail::ShownFile &file = ElementAppearanceDetail::shownFiles()[path];
+    if (file.version == version) {
+        return;
+    }
+    file.version = version;
+    // A copy, which stays as it is whatever a change of an element leads to
+    const QSet<ElementAppearance *> shownBy = file.shownBy;
+    for (ElementAppearance *other : shownBy) {
+        if (other != this) {
+            other->takeVersion(path, version);
         }
     }
-    return true;
+}
+
+void ElementAppearance::takeVersion(const QString &path, const std::optional<PictureId> version)
+{
+    const Element::ChangeBatch batch(*m_owner);
+    for (qsizetype i = 0; i < m_slots.size(); ++i) {
+        if (m_slots.at(i).asked == path) {
+            m_slots[i].show(version, m_defaultAppearances.value(i));
+        }
+    }
+    m_owner->pictureReplaced();
 }
 
 void ElementAppearance::appearanceChanged()
 {
     const QStringList &paths = m_usingDefaultAppearance ? m_defaultAppearances : m_alternativeAppearances;
-    m_slots.resize(paths.size());
 
+    leaveFiles();
+    m_slots.resize(paths.size());
+    QHash<QString, std::optional<PictureId>> loaded; // The files among what is loaded now, and as what
     bool replaced = false;
     for (qsizetype i = 0; i < paths.size(); ++i) {
-        replaced |= reload(m_slots[i], paths.at(i), m_defaultAppearances.value(i));
+        Slot &slot = m_slots[i];
+        if (!reload(slot, paths.at(i), m_defaultAppearances.value(i))) {
+            continue;
+        }
+        replaced = true;
+        if (ElementAppearanceDetail::isFile(slot.asked)) {
+            loaded.insert(slot.asked, slot.failed() ? std::nullopt : slot.picture);
+        }
     }
+    enterFiles();
     if (!replaced) {
         return;
     }
 
-    // The element shows a picture again, not a body drawn as vectors. That, the picture's body and the pivot it moves
-    // are one change.
-    const Element::ChangeBatch batch(*m_owner);
-    m_owner->pictureReplaced();
+    {
+        // The new pictures, the body they give and the pivot it moves are one change
+        const Element::ChangeBatch batch(*m_owner);
+        m_owner->pictureReplaced();
+    }
+    for (auto file = loaded.cbegin(); file != loaded.cend(); ++file) {
+        tellOthers(file.key(), file.value());
+    }
 }
 
 void ElementAppearance::reportFailedPicture() const
 {
     for (const Slot &slot : m_slots) {
-        if (slot.asked.isEmpty() || (slot.picture && (slot.shown == slot.asked))) {
+        if (!slot.failed()) {
             continue;
         }
         const QFileInfo info(slot.asked);

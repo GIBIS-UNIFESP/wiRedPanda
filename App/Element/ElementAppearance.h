@@ -35,6 +35,9 @@ class ElementAppearance
 public:
     /// Constructs the appearance bound to its owning \a owner element.
     explicit ElementAppearance(Element *owner);
+    ~ElementAppearance();
+
+    Q_DISABLE_COPY_MOVE(ElementAppearance)
 
     /// Starts both appearance lists as \a defaultAppearances, the type's built-in pictures, so each slot of the active
     /// list has a default to fall back to.
@@ -60,7 +63,8 @@ public:
      * \brief Loads the picture of each slot of the active list whose path changed, and reports the pictures replaced.
      * \details Called whenever the lists change. A picture that does not load (its file gone, or not an image) gives
      * its slot the slot's default and the slot keeps its path: a state change or an undo goes on. Opening a file
-     * reports it (reportFailedPicture()).
+     * reports it (reportFailedPicture()). A file loaded as another version than it last was, having been edited, gone or
+     * come back, is shown so by every element that shows it, which this has them do.
      */
     void appearanceChanged();
 
@@ -100,6 +104,8 @@ public:
     QStringList externalFiles() const;
 
 private:
+    friend class TestElementPictures;
+
     Element *m_owner = nullptr;
 
     /// One slot of the active list as it was last loaded.
@@ -107,11 +113,28 @@ private:
         QString asked;                    ///< The path the slot had, which it is not loaded from twice.
         QString shown;                    ///< The path its picture comes from: that one, or its default when that fails.
         std::optional<PictureId> picture; ///< The picture, as the PictureLibrary loaded it.
+
+        /// Shows what \a asked loaded as, or \a fallback's picture if it did not load.
+        void show(std::optional<PictureId> loaded, const QString &fallback);
+        /// Whether \a asked did not load.
+        bool failed() const { return !asked.isEmpty() && (!picture || (shown != asked)); }
     };
 
     /// Loads \a slot from \a path if it was asked for another, or from \a fallback when that fails; returns whether its
     /// picture was replaced. An empty path leaves the picture as it is.
     static bool reload(Slot &slot, const QString &path, const QString &fallback);
+
+    /// Has the files the slots show know this appearance as one that shows them.
+    void enterFiles();
+    /// Undoes enterFiles(), in a time that does not grow with how many appearances show the same files.
+    void leaveFiles();
+    /// How many appearances the file \a path knows; none for a resource, which never changes and so knows none.
+    static qsizetype countShowing(const QString &path);
+
+    /// Has every other appearance that shows the file \a path show \a version of it, if it last loaded as another.
+    void tellOthers(const QString &path, std::optional<PictureId> version);
+    /// Shows \a version of the file \a path, none if it did not load, in each slot that was asked for it.
+    void takeVersion(const QString &path, std::optional<PictureId> version);
 
     QList<Slot> m_slots; ///< Each slot of the active list.
 
