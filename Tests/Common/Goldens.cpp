@@ -462,6 +462,11 @@ QString SnapshotAccess::pixmapIdentity(const Element *element)
     return QString::number(size.width()) + 'x' + QString::number(size.height()) + ':' + source + (oriented ? ":oriented" : "");
 }
 
+const ElementAppearance &SnapshotAccess::appearance(const Element *element)
+{
+    return element->m_appearance;
+}
+
 const QGraphicsItem *SnapshotAccess::label(const Element *element)
 {
     return element->m_label;

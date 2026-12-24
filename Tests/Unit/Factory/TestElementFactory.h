@@ -38,6 +38,10 @@ private slots:
     void testEachTypeNamesItsKernel();
     void testAnInputsSourceLevelComesFromItsParameters();
 
+    // Appearance slots
+    void testEachTypesAppearancePositionsAndKeysAreFixed_data();
+    void testEachTypesAppearancePositionsAndKeysAreFixed();
+
     // Unregistered type
     void testDescriptorForUnknownTypeIsEmpty();
     void testTranslatedNameForUnknownType();

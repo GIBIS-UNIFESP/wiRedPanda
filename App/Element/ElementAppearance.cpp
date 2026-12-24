@@ -230,20 +230,10 @@ ElementAppearance::ElementAppearance(Element *owner)
 
 ElementAppearance::~ElementAppearance() = default;
 
-void ElementAppearance::seed(const QStringList &defaultAppearances, const QString &pixmapPath)
+void ElementAppearance::seed(const QStringList &defaultAppearances)
 {
     m_defaultAppearances = defaultAppearances;
-    m_pixmapPath = pixmapPath;
-
-    // For elements whose pixmapPath is theme-dependent (e.g. memory elements),
-    // defaultAppearances may be left empty in the descriptor to avoid evaluating the
-    // theme path during static initialisation (before QApplication exists).
-    // Populate it lazily here from the now-correct pixmapPath.
-    if (m_defaultAppearances.isEmpty() && !m_pixmapPath.isEmpty()) {
-        m_defaultAppearances = QStringList({m_pixmapPath});
-    }
-
-    m_alternativeAppearances = m_defaultAppearances;
+    m_alternativeAppearances = defaultAppearances;
 }
 
 QPointF ElementAppearance::pixmapCenter() const
@@ -425,7 +415,6 @@ void ElementAppearance::setDefaultPixmapPath(const QString &pixmapPath)
     }
 
     const QString previous = m_defaultAppearances.value(0);
-    m_pixmapPath = pixmapPath;
     m_defaultAppearances = QStringList{pixmapPath};
     if (m_alternativeAppearances.value(0) == previous) {
         m_alternativeAppearances = m_defaultAppearances;
@@ -466,8 +455,8 @@ void ElementAppearance::setAlternativeAppearanceAt(const int index, const QStrin
     // Unreachable: every call site passes a provably in-range index -- ElementInput
     // (static_cast<int>(isOn()), always 0/1 for its always-2-slot appearance list),
     // InputRotary (hardcoded 0), Led (colorIndex(), always in its own valid range), and
-    // ElementSerializer's two appearance-name loaders (which already throw on an
-    // out-of-range index *before* ever reaching this call).
+    // ElementSerializer's two appearance loaders (which already refuse or skip an entry
+    // that names no slot *before* ever reaching this call).
     if (index < 0 || index >= m_alternativeAppearances.size()) { // LCOV_EXCL_LINE
         return; // LCOV_EXCL_LINE
     }

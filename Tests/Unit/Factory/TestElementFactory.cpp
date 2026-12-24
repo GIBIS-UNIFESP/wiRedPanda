@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include <QList>
@@ -22,6 +23,15 @@
 #include "App/Scene/Scene.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/TestUtils.h"
+
+namespace TestElementFactoryHelpers {
+
+/// The key and built-in picture of the slot at each position of a type's appearance list.
+using AppearancePositions = QList<std::pair<QString, QString>>;
+
+} // namespace TestElementFactoryHelpers
+
+using TestElementFactoryHelpers::AppearancePositions;
 
 void TestElementFactory::initTestCase()
 {
@@ -465,6 +475,169 @@ void TestElementFactory::testAnInputsSourceLevelComesFromItsParameters()
         for (int port = 0; port < rotary->outputSize(); ++port) {
             QVERIFY2(agrees(*rotary, port, port == position), qPrintable(QStringLiteral("%1 at %2").arg(port).arg(position)));
         }
+    }
+}
+
+void TestElementFactory::testEachTypesAppearancePositionsAndKeysAreFixed_data()
+{
+    QTest::addColumn<ElementType>("type");
+    QTest::addColumn<AppearancePositions>("positions");
+    QTest::addColumn<QStringList>("dropped");
+
+    // The slot at each position of each type's appearance list when files saved it by position, before slots had keys:
+    // its key, and its picture then, empty for the theme's. This table is the released format: a key renamed loses that
+    // slot's picture from every file saved before, and a row extended is a slot added, which every older version
+    // refuses a file customising, not a stale fixture brought up to date
+    const QMap<ElementType, AppearancePositions> table{
+        {ElementType::And, {{"body", "Logic/and.svg"}}},
+        {ElementType::AudioBox, {{"off", "Output/AudioBox/audioboxOff.svg"}, {"on", "Output/AudioBox/audioboxOn.svg"}}},
+        {ElementType::Buzzer, {{"off", "Output/Buzzer/BuzzerOff.svg"}, {"on", "Output/Buzzer/BuzzerOn.svg"}}},
+        {ElementType::Clock, {{"off", "Input/clock0.svg"}, {"on", "Input/clock1.svg"}}},
+        {ElementType::DFlipFlop, {{"body", {}}}},
+        {ElementType::DLatch, {{"body", {}}}},
+        {ElementType::Demux, {{"body", "Logic/demux.svg"}}},
+        {ElementType::Display14, {
+            {"off", "Output/Counter/counter_14_off.svg"},
+            {"a", "Output/Counter/counter_a.svg"},
+            {"b", "Output/Counter/counter_b.svg"},
+            {"c", "Output/Counter/counter_c.svg"},
+            {"d", "Output/Counter/counter_d.svg"},
+            {"e", "Output/Counter/counter_e.svg"},
+            {"f", "Output/Counter/counter_f.svg"},
+            {"g1", "Output/Counter/counter_g1.svg"},
+            {"g2", "Output/Counter/counter_g2.svg"},
+            {"h", "Output/Counter/counter_h.svg"},
+            {"j", "Output/Counter/counter_j.svg"},
+            {"k", "Output/Counter/counter_k.svg"},
+            {"l", "Output/Counter/counter_l.svg"},
+            {"m", "Output/Counter/counter_m.svg"},
+            {"n", "Output/Counter/counter_n.svg"},
+            {"dp", "Output/Counter/counter_dp.svg"},
+        }},
+        {ElementType::Display16, {
+            {"off", "Output/Counter/counter_16_off.svg"},
+            {"a1", "Output/Counter/counter_a1.svg"},
+            {"a2", "Output/Counter/counter_a2.svg"},
+            {"b", "Output/Counter/counter_b.svg"},
+            {"c", "Output/Counter/counter_c.svg"},
+            {"d1", "Output/Counter/counter_d1.svg"},
+            {"d2", "Output/Counter/counter_d2.svg"},
+            {"e", "Output/Counter/counter_e.svg"},
+            {"f", "Output/Counter/counter_f.svg"},
+            {"g1", "Output/Counter/counter_g1.svg"},
+            {"g2", "Output/Counter/counter_g2.svg"},
+            {"h", "Output/Counter/counter_h.svg"},
+            {"j", "Output/Counter/counter_j.svg"},
+            {"k", "Output/Counter/counter_k.svg"},
+            {"l", "Output/Counter/counter_l.svg"},
+            {"m", "Output/Counter/counter_m.svg"},
+            {"n", "Output/Counter/counter_n.svg"},
+            {"dp", "Output/Counter/counter_dp.svg"},
+        }},
+        {ElementType::Display7, {
+            {"off", "Output/Counter/counter_off.svg"},
+            {"a", "Output/Counter/counter_a.svg"},
+            {"b", "Output/Counter/counter_b.svg"},
+            {"c", "Output/Counter/counter_c.svg"},
+            {"d", "Output/Counter/counter_d.svg"},
+            {"e", "Output/Counter/counter_e.svg"},
+            {"f", "Output/Counter/counter_f.svg"},
+            {"g", "Output/Counter/counter_g.svg"},
+            {"dp", "Output/Counter/counter_dp.svg"},
+        }},
+        {ElementType::IC, {}},
+        {ElementType::InputButton, {{"off", "Input/buttonOff.svg"}, {"on", "Input/buttonOn.svg"}}},
+        {ElementType::InputGnd, {{"body", "Input/0.svg"}}},
+        {ElementType::InputRotary, {{"body", "Input/rotary.svg"}, {"arrow", "Input/rotary_arrow.svg"}}},
+        {ElementType::InputSwitch, {{"off", "Input/switchOff.svg"}, {"on", "Input/switchOn.svg"}}},
+        {ElementType::InputVcc, {{"body", "Input/1.svg"}}},
+        {ElementType::JKFlipFlop, {{"body", {}}}},
+        {ElementType::Led, {
+            {"white-off", "Output/Led/LedOff.svg"},
+            {"white-on", "Output/Led/WhiteLed.svg"},
+            {"red-off", "Output/Led/LedOff.svg"},
+            {"red-on", "Output/Led/RedLed.svg"},
+            {"green-off", "Output/Led/LedOff.svg"},
+            {"green-on", "Output/Led/GreenLed.svg"},
+            {"blue-off", "Output/Led/LedOff.svg"},
+            {"blue-on", "Output/Led/BlueLed.svg"},
+            {"purple-off", "Output/Led/LedOff.svg"},
+            {"purple-on", "Output/Led/PurpleLed.svg"},
+            {"code-0", "Output/Led//BlackLed.png"},
+            {"code-1", "Output/Led//NavyBlueLed.png"},
+            {"code-2", "Output/Led//GreenLed.png"},
+            {"code-3", "Output/Led//TealLed.png"},
+            {"code-4", "Output/Led//DarkRedLed.png"},
+            {"code-5", "Output/Led//MagentaLed.png"},
+            {"code-6", "Output/Led//OrangeLed.png"},
+            {"code-7", "Output/Led//LightGrayLed.png"},
+            {"code-8", "Output/Led/LedOff.svg"},
+            {"code-9", "Output/Led/RoyalLed.png"},
+            {"code-10", "Output/Led/LimeGreenLed.png"},
+            {"code-11", "Output/Led/AquaLightLed.png"},
+            {"code-12", "Output/Led/RedLed.png"},
+            {"code-13", "Output/Led/HotPinkLed.png"},
+            {"code-14", "Output/Led/YellowLed.png"},
+            {"code-15", "Output/Led/WhiteLed.png"},
+        }},
+        {ElementType::Line, {{"body", "Misc/line.svg"}}},
+        {ElementType::Mux, {{"body", "Logic/mux.svg"}}},
+        {ElementType::Nand, {{"body", "Logic/nand.svg"}}},
+        {ElementType::Node, {{"body", "Logic/node.svg"}}},
+        {ElementType::Nor, {{"body", "Logic/nor.svg"}}},
+        {ElementType::Not, {{"body", "Logic/not.svg"}}},
+        {ElementType::Or, {{"body", "Logic/or.svg"}}},
+        {ElementType::SRFlipFlop, {{"body", {}}}},
+        {ElementType::SRLatch, {{"body", {}}}},
+        {ElementType::TFlipFlop, {{"body", {}}}},
+        {ElementType::Text, {{"body", "Misc/no_text.png"}, {"text", "Misc/text.png"}}},
+        {ElementType::TruthTable, {{"body", "Logic/truthtable-rotated.svg"}}},
+        {ElementType::Xnor, {{"body", "Logic/xnor.svg"}}},
+        {ElementType::Xor, {{"body", "Logic/xor.svg"}}},
+    };
+    // The slots dropped since, whose keys an older file's positions still read as
+    const QMap<ElementType, QStringList> droppedSlots{{ElementType::InputRotary, {"arrow"}}, {ElementType::Text, {"text"}}};
+
+    // Every registered type is in the table: older files hold its positions
+    const QMetaEnum metaEnum = QMetaEnum::fromType<ElementType>();
+    for (int i = 0; i < metaEnum.keyCount(); ++i) {
+        const auto type = static_cast<ElementType>(metaEnum.value(i));
+        if (ElementTypeDescriptor::has(type)) {
+            QVERIFY2(table.contains(type), metaEnum.key(i));
+            QTest::newRow(metaEnum.key(i)) << type << table.value(type) << droppedSlots.value(type);
+        }
+    }
+}
+
+void TestElementFactory::testEachTypesAppearancePositionsAndKeysAreFixed()
+{
+    QFETCH(ElementType, type);
+    QFETCH(AppearancePositions, positions);
+    QFETCH(QStringList, dropped);
+
+    // Each position reads as the key of the slot it named, and that slot, unless dropped since, still has the picture
+    // and the position; a position past them reads as nothing
+    const auto &descriptor = ElementTypeDescriptor::of(type);
+    for (qsizetype position = 0; position < positions.size(); ++position) {
+        const auto &[key, picture] = positions.at(position);
+        QCOMPARE(descriptor.appearanceKeyAt(position), std::optional(key));
+        const int slot = descriptor.appearanceSlot(key);
+        QCOMPARE(slot < 0, dropped.contains(key));
+        if (slot >= 0) {
+            QCOMPARE(descriptor.appearanceSlots.at(slot).picture, picture.isEmpty() ? QString() : ":/Components/" + picture);
+            QCOMPARE(descriptor.appearancePosition(key), position);
+        }
+    }
+    QVERIFY(!descriptor.appearanceKeyAt(positions.size()).has_value());
+
+    // Each slot has a key of its own, and a position: a released version refuses a file holding an entry past its
+    // type's slots, so a slot added with no position would make every older version refuse a file customising it
+    QSet<QString> keys;
+    for (const AppearanceSlot &slot : descriptor.appearanceSlots) {
+        QVERIFY(!slot.key.isEmpty());
+        QVERIFY2(!keys.contains(slot.key), qPrintable(slot.key));
+        keys.insert(slot.key);
+        QVERIFY2(descriptor.appearancePosition(slot.key) >= 0, qPrintable(slot.key));
     }
 }
 

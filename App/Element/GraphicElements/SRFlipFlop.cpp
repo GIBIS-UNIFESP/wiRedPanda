@@ -28,6 +28,8 @@ struct ElementInfo<SRFlipFlop> {
         descriptor.titleText = QT_TRANSLATE_NOOP("SRFlipFlop", "SR-FLIP-FLOP");
         descriptor.translatedName = QT_TRANSLATE_NOOP("SRFlipFlop", "SR-Flip-Flop");
         descriptor.trContext = "SRFlipFlop";
+        // The pixmap path is the picture for the current theme, so the slot has none of its own
+        descriptor.appearanceSlots = {{"body", {}}};
         return descriptor;
     }
 

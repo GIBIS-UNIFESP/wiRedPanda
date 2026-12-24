@@ -28,6 +28,8 @@ struct ElementInfo<SRLatch> {
         descriptor.titleText = QT_TRANSLATE_NOOP("SRLatch", "SR-LATCH");
         descriptor.translatedName = QT_TRANSLATE_NOOP("SRLatch", "SR-Latch");
         descriptor.trContext = "SRLatch";
+        // The pixmap path is the picture for the current theme, so the slot has none of its own
+        descriptor.appearanceSlots = {{"body", {}}};
         return descriptor;
     }
 

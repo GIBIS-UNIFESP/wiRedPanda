@@ -28,7 +28,9 @@ struct ElementRecord
     QMap<QString, QVariant> map;
     QList<QMap<QString, QVariant>> inputs;      ///< The input ports, in the order the stream holds them.
     QList<QMap<QString, QVariant>> outputs;     ///< The output ports, in the order the stream holds them.
-    QList<QMap<QString, QVariant>> appearances; ///< One entry per appearance slot the stream names.
+    QList<QMap<QString, QVariant>> appearances; ///< The appearance list, an entry or an empty map per position.
+    /// The slot each entry of appearances applies to, by position in that list; -1 for an entry the type has no slot for.
+    QList<int> appearanceSlots;
     QMap<QString, QVariant> parameters;         ///< The type's keyed parameters, by key; none for a type without.
     int inputCount = 0;                         ///< The input ports the element has once the record is applied.
     int outputCount = 0;                        ///< The output ports the element has once the record is applied.

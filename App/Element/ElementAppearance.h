@@ -42,9 +42,9 @@ public:
     /// Out-of-line so the unique_ptr to the forward-declared QSvgRenderer can be destroyed.
     ~ElementAppearance();
 
-    /// Seeds the appearance lists from the type's descriptor: the defaults are \a defaultAppearances, or \a pixmapPath
-    /// alone when that is empty, and the active list starts as them, so each of its slots has a default to fall back to.
-    void seed(const QStringList &defaultAppearances, const QString &pixmapPath);
+    /// Starts both appearance lists as \a defaultAppearances, the type's built-in pictures, so each slot of the active
+    /// list has a default to fall back to.
+    void seed(const QStringList &defaultAppearances);
 
     // --- Pixmap access ---
 
@@ -94,8 +94,8 @@ public:
     const QStringList &alternativeAppearances() const { return m_alternativeAppearances; }
 
     /**
-     * \brief Makes \a pixmapPath the default appearance of a type with no built-in appearances, which shows its pixmap
-     * path's picture: a path that names the theme's picture changes with the theme.
+     * \brief Makes \a pixmapPath the default appearance of a type whose one slot has no picture of its own and shows
+     * the type's pixmap path, the theme's picture, which changes with the theme.
      * \details The slot follows it unless it holds a custom appearance, and the picture reloads. Nothing changes when
      * \a pixmapPath is empty or already the default.
      */
@@ -148,7 +148,6 @@ private:
     bool m_hasCustomRenderPixmap = false; ///< True while m_pixmap is a procedural render pixmap, not derived from m_basePixmap.
     std::shared_ptr<QSvgRenderer> m_svgRenderer; ///< Vector renderer for the current SVG appearance (null for raster); shared with every other element resolving to the same path/orientation, see sharedSvgRenderer() in the .cpp.
 
-    QString m_pixmapPath;         ///< Resource/file path of the default pixmap (from the descriptor).
     QString m_currentPixmapPath;  ///< Path last requested via setPixmap() (change guard).
     QString m_resolvedPixmapPath; ///< Resolved path of m_basePixmap; used to build orientation variants.
     QString m_failedPixmapPath;   ///< The picture last applied when it did not load, else empty.
