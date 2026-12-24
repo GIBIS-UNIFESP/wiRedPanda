@@ -129,13 +129,10 @@
           "type": "string"
         },
         "frequency": {
-          "type": "number",
-          "minimum": 0
+          "type": "number"
         },
         "delay": {
-          "type": "number",
-          "minimum": -1,
-          "maximum": 1
+          "type": "number"
         },
         "trigger": {
           "type": "string"
@@ -1632,13 +1629,12 @@
                 },
                 "color": {
                   "type": "string",
-                  "description": "Element color",
+                  "description": "Element color (LED, displays)",
                   "enum": ["White", "Red", "Green", "Blue", "Purple"]
                 },
                 "frequency": {
                   "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Clock frequency in Hz"
+                  "description": "Frequency in Hz (Clock, Buzzer); the element refuses one it does not take"
                 },
                 "rotation": {
                   "type": "number",
@@ -1833,13 +1829,12 @@
                 },
                 "color": {
                   "type": "string",
-                  "description": "Element color",
+                  "description": "Element color (LED, displays)",
                   "enum": ["White", "Red", "Green", "Blue", "Purple"]
                 },
                 "frequency": {
                   "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Clock frequency in Hz"
+                  "description": "Frequency in Hz (Clock, Buzzer); the element refuses one it does not take"
                 },
                 "rotation": {
                   "type": "number",
