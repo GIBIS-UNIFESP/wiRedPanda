@@ -7,17 +7,14 @@
 #include <utility>
 
 #include <QHash>
-#include <QPainter>
-#include <QPen>
 #include <QPointF>
-#include <QRectF>
 #include <QSizeF>
 #include <QString>
 
-#include "App/Core/ThemeManager.h"
 #include "App/Element/BodyPainter.h"
 #include "App/Element/Element.h"
 #include "App/Element/LabelMeasure.h"
+#include "App/Presentation/ElementPainter.h"
 #include "App/Presentation/ElementPictures.h"
 #include "App/Presentation/FootprintPresenters.h"
 #include "App/Presentation/LabelMetrics.h"
@@ -32,31 +29,6 @@ public:
     BodyShape measure(const Element &element) const override
     {
         return ElementPresenter::of(element.elementType()).measure(element);
-    }
-};
-
-/// The model's BodyPainter: the selection, which looks the same whatever the type, and the body over it.
-class PresenterBodyPainter final : public BodyPainter
-{
-public:
-    void paint(QPainter &painter, const Element &element) const override
-    {
-        const ThemeAttributes &theme = ThemeManager::attributes();
-        if (element.isSelected()) {
-            paintSelection(painter, element.outlineRect(), theme);
-        }
-        ElementPresenter::of(element.elementType()).paintBody(painter, element, BodyContext{theme});
-    }
-
-private:
-    static void paintSelection(QPainter &painter, const QRectF &around, const ThemeAttributes &theme)
-    {
-        // A thin line, and corners about as round as those of the bodies
-        painter.save();
-        painter.setPen(QPen(theme.m_selectionPen, 0.5));
-        painter.setBrush(theme.m_selectionBrush);
-        painter.drawRoundedRect(around, 5, 5);
-        painter.restore();
     }
 };
 
@@ -174,10 +146,9 @@ void installPresenters()
     }
 
     static const PresenterBodyMeasure measure;
-    static const PresenterBodyPainter painter;
     static const PresenterLabelMeasure labelMeasure;
     BodyMeasure::install(&measure);
-    BodyPainter::install(&painter);
+    BodyPainter::install(&ElementPainter::inCurrentTheme());
     LabelMeasure::install(&labelMeasure);
     PictureLibrary::install(&ElementPictures::instance());
 }

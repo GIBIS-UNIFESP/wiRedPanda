@@ -891,6 +891,7 @@ add_test(NAME TestDisplays COMMAND test_wiredpanda TestDisplays WORKING_DIRECTOR
 add_test(NAME TestElementAdvanced COMMAND test_wiredpanda TestElementAdvanced WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementAppearance COMMAND test_wiredpanda TestElementAppearance WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementChanges COMMAND test_wiredpanda TestElementChanges WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestElementPainter COMMAND test_wiredpanda TestElementPainter WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementPictures COMMAND test_wiredpanda TestElementPictures WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementPresenters COMMAND test_wiredpanda TestElementPresenters WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementFactory COMMAND test_wiredpanda TestElementFactory WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1156,8 +1157,8 @@ endforeach()
 
 # Element and Component Unit Tests - Unit category
 foreach(TEST TestBewavedDolphinGui TestAudioBox TestBuzzer TestClock TestClocksAdvanced TestComponents TestDisplays
-        TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel TestElementPictures
-        TestElementPresenters TestElementProperties TestElementSerializer TestFeatures TestGeometry TestIcons
+        TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel TestElementPainter
+        TestElementPictures TestElementPresenters TestElementProperties TestElementSerializer TestFeatures TestGeometry TestIcons
         TestInputElements TestInputRotary TestLED
         TestLogicGates TestMultiplexing TestParameters TestSequentialLogic TestTruthTable TestWaveform
         TestWirelessNode)
@@ -1247,7 +1248,7 @@ set(ALL_TESTS
     TestLabelSnapshot TestPointerSnapshot TestPortLayoutSnapshot TestSceneSnapshot TestSimulation TestSimulationTraceSnapshot TestStackingSnapshot TestSystemVerilogExport TestWirePixelSnapshot TestWorkspace TestWorkspaceFileops
     TestIcons TestWaveform TestAudioBox TestBuzzer TestClock TestClocksAdvanced
     TestComponents TestDisplays TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel
-    TestElementPictures TestElementPresenters TestElementProperties
+    TestElementPainter TestElementPictures TestElementPresenters TestElementProperties
     TestElementSerializer TestFeatures TestGeometry TestInputElements TestInputRotary TestLED
     TestLogicGates TestMultiplexing TestParameters TestSequentialLogic TestTruthTable TestWirelessNode
     TestElementFactory TestElementLogic TestElementLogicErrors TestNodeLogic TestStatusOps

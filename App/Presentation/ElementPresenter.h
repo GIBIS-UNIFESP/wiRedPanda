@@ -31,7 +31,7 @@ struct LabelPlacement {
  * \class ElementPresenter
  * \brief Measures and draws the body of any element of the types it is registered for.
  * \details It has no state: all it needs it reads from the element it is handed, each time. The model reaches the
- * presenters through BodyMeasure, LabelMeasure and BodyPainter alone.
+ * presenters through BodyMeasure, LabelMeasure and BodyPainter alone, the last by way of ElementPainter.
  */
 class ElementPresenter
 {
