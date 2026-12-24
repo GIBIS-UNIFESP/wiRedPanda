@@ -10,96 +10,15 @@
 #include <QPainter>
 #include <QPen>
 #include <QRectF>
-#include <QTransform>
 
 #include "App/Core/ThemeManager.h"
 #include "App/Element/BodyPainter.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementAppearance.h"
-#include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Presentation/ElementPictures.h"
+#include "App/Presentation/PicturePresenters.h"
 
 namespace ElementPresenterDetail {
-
-/// The space of the picture \a element shows, whose corner is the element's origin; empty while it shows none.
-QRectF pictureRect(const Element &element)
-{
-    const PictureVariant *picture = ElementPictures::instance().shown(element);
-    return picture ? QRectF(picture->pixmap.rect()) : QRectF();
-}
-
-/// The presenter of most types, whose body is the picture. An element draws what it has over it: a display its segments,
-/// a rotary switch its marks.
-class PicturePresenter : public ElementPresenter
-{
-public:
-    BodyShape measure(const Element &element) const override
-    {
-        const QRectF picture = pictureRect(element);
-        return {.body = picture, .centre = picture.center()};
-    }
-
-    void paintBody(QPainter &painter, const Element &element, const BodyContext &) const override
-    {
-        if (const PictureVariant *picture = ElementPictures::instance().shown(element)) {
-            ElementPictures::draw(painter, *picture);
-        }
-        element.drawBody(painter);
-    }
-};
-
-/// Shows an input's level: the first slot's picture while it is off, the second's while it is on.
-class LevelPresenter : public PicturePresenter
-{
-public:
-    int pictureSlot(const Element &element) const override { return element.param<bool>(ParamId::On) ? 1 : 0; }
-};
-
-/// Shows whether an audio output plays: the first slot's picture in silence, the second's as it plays.
-class AudioPresenter : public PicturePresenter
-{
-public:
-    int pictureSlot(const Element &element) const override { return element.param<bool>(ParamId::Playing) ? 1 : 0; }
-};
-
-/// Shows an LED's light: the slot is a parameter, since the LED works it out only as it reads its inputs.
-class LedPresenter : public PicturePresenter
-{
-public:
-    int pictureSlot(const Element &element) const override { return element.param<int>(ParamId::Lit); }
-};
-
-/// The presenter of the segment displays. Their segments are drawn in the 64x64 of the built-in picture, and past the
-/// edges of a custom one that is smaller.
-class SegmentDisplayPresenter : public PicturePresenter
-{
-public:
-    BodyShape measure(const Element &element) const override
-    {
-        BodyShape shape = PicturePresenter::measure(element);
-        shape.body |= QRectF(0, 0, 64, 64);
-        return shape;
-    }
-};
-
-/// The presenter of the rotary switch. A mark for each position, and the arrow at one of them, go around the picture's
-/// centre at a distance that is right for the built-in dial and takes them out of a small custom picture.
-class RotaryPresenter : public PicturePresenter
-{
-public:
-    BodyShape measure(const Element &element) const override
-    {
-        BodyShape shape = PicturePresenter::measure(element);
-        const int positions = element.outputSize();
-        for (int position = 0; position < positions; ++position) {
-            const auto turn = QTransform::fromTranslate(shape.centre.x(), shape.centre.y())
-                                  .rotate(360.0 * position / positions)
-                                  .translate(-shape.centre.x(), -shape.centre.y());
-            shape.body |= turn.mapRect(InputRotary::paintedRect());
-        }
-        return shape;
-    }
-};
 
 /// The presenter of the packages drawn as vectors to fit their ports: IC, Mux, Demux and TruthTable.
 class FootprintPresenter : public ElementPresenter
@@ -109,25 +28,14 @@ public:
     {
         // An IC with no circuit yet has drawn no package: it still turns about the picture it has in the meantime
         const QRectF footprint = element.renderBodyBounds();
-        const QRectF turned = element.appearance().hasRenderPixmap() ? footprint : pictureRect(element);
+        const bool drawn = element.appearance().hasRenderPixmap();
+        const QRectF turned = drawn ? footprint : PicturePresenter::pictureRect(element);
         return {.body = footprint, .centre = turned.center()};
     }
 
     void paintBody(QPainter &painter, const Element &element, const BodyContext &) const override
     {
         element.drawBody(painter);
-    }
-};
-
-/// The presenter of Text, whose label and hint are items of its own below its picture: a click on them is on the text.
-class TextPresenter : public PicturePresenter
-{
-public:
-    BodyShape measure(const Element &element) const override
-    {
-        BodyShape shape = PicturePresenter::measure(element);
-        shape.body |= element.childrenBoundingRect();
-        return shape;
     }
 };
 
@@ -193,7 +101,7 @@ const ElementPresenter &ElementPresenter::of(const ElementType type)
     }
     // LCOV_EXCL_START -- TestElementPresenters finds a type that installPresenters() leaves out
     Q_ASSERT_X(false, "ElementPresenter::of()", "installPresenters() registers nothing for this type");
-    static const ElementPresenterDetail::PicturePresenter plain;
+    static const PicturePresenter plain;
     return plain;
     // LCOV_EXCL_STOP
 }
@@ -205,8 +113,11 @@ void installPresenters()
     static const LevelPresenter level;
     static const AudioPresenter audio;
     static const LedPresenter led;
-    static const SegmentDisplayPresenter segmentDisplay;
     static const RotaryPresenter rotary;
+    // Each input's segment, as the slot of the display's default appearance list
+    static const SegmentDisplayPresenter display7({7, 6, 5, 4, 1, 2, 8, 3});
+    static const SegmentDisplayPresenter display14({7, 6, 5, 4, 1, 2, 15, 3, 8, 9, 10, 11, 12, 13, 14});
+    static const SegmentDisplayPresenter display16({9, 8, 7, 5, 6, 1, 2, 3, 17, 4, 10, 11, 12, 13, 14, 15, 16});
     static const FootprintPresenter footprint;
     static const TextPresenter text;
 
@@ -219,9 +130,9 @@ void installPresenters()
         {ElementType::DFlipFlop, &picture},
         {ElementType::DLatch, &picture},
         {ElementType::Demux, &footprint},
-        {ElementType::Display14, &segmentDisplay},
-        {ElementType::Display16, &segmentDisplay},
-        {ElementType::Display7, &segmentDisplay},
+        {ElementType::Display14, &display14},
+        {ElementType::Display16, &display16},
+        {ElementType::Display7, &display7},
         {ElementType::IC, &footprint},
         {ElementType::InputButton, &level},
         {ElementType::InputGnd, &picture},

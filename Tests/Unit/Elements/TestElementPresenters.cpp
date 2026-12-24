@@ -5,8 +5,12 @@
 
 #include <memory>
 
+#include <QImage>
 #include <QList>
 #include <QMetaEnum>
+#include <QPainter>
+#include <QStyleOptionGraphicsItem>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include "App/Element/BodyMeasure.h"
@@ -70,6 +74,44 @@ void TestElementPresenters::testAnElementIsBuiltWithTheBodyItsPresenterMeasures(
         QVERIFY2(BodyMeasure::installed().measure(*element) == body, name.constData());
         QVERIFY2(element->body() == body, name.constData());
         QVERIFY2(element->pixmapCenter() == body.centre, name.constData());
+    }
+}
+
+void TestElementPresenters::testARotarysBodyHoldsItsDialPastASmallPicture()
+{
+    // The marks and the arrow keep their places whatever picture the dial shows: over a small clear one they are all
+    // that is drawn, past its edges, and the body holds them
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("small.png");
+    QImage clear(QSize(16, 16), QImage::Format_ARGB32);
+    clear.fill(Qt::transparent);
+    QVERIFY(clear.save(path, "PNG"));
+
+    const std::unique_ptr<Element> rotary(ElementFactory::buildElement(ElementType::InputRotary));
+    rotary->setAppearance(false, path);
+    for (const int outputs : {2, 4, 8}) {
+        rotary->setOutputSize(outputs);
+        QImage canvas(QSize(256, 256), QImage::Format_ARGB32);
+        canvas.fill(Qt::transparent);
+        const QPoint origin(96, 96);
+        QPainter painter(&canvas);
+        painter.translate(origin);
+        QStyleOptionGraphicsItem option;
+        rotary->paint(&painter, &option, nullptr);
+        painter.end();
+
+        QRect drawn;
+        for (int y = 0; y < canvas.height(); ++y) {
+            for (int x = 0; x < canvas.width(); ++x) {
+                if (canvas.pixelColor(x, y).alpha() != 0) {
+                    drawn |= QRect(x, y, 1, 1);
+                }
+            }
+        }
+        drawn.translate(-origin);
+        QVERIFY2(!QRect(0, 0, 16, 16).contains(drawn), "the dial is drawn past the picture");
+        QVERIFY2(rotary->body().body.toAlignedRect().contains(drawn), qPrintable(QString::number(outputs)));
     }
 }
 

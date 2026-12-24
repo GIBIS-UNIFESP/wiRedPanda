@@ -3,9 +3,6 @@
 
 #include "App/Element/GraphicElements/InputRotary.h"
 
-#include <QPainter>
-#include <QSvgRenderer>
-
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
 #include "App/IO/SerializationContext.h"
@@ -156,68 +153,6 @@ std::optional<Element::PortAttributes> InputRotary::outputAttributes(const int i
 
     // Any other count, which the size shortcut steps through, lists its ports from the top
     return PortAttributes{.name = QString::number(index + 1), .position = QPointF(32, index * 16)};
-}
-
-/// Shared, lazily-constructed vector renderer for the active-position arrow -- drawn directly in
-/// drawBody() so it stays crisp at any zoom instead of blitting a fixed-resolution pixmap. The arrow
-/// asset is a fixed built-in (never user-customizable, unlike the dial face), so one renderer
-/// suffices for every InputRotary instance. GUI-thread only, like pixmapCache().
-static QSvgRenderer &rotaryArrowRenderer()
-{
-    static QSvgRenderer renderer(QStringLiteral(":/Components/Input/rotary_arrow.svg"));
-    return renderer;
-}
-
-/// A position's mark, at the top position; each other one is it turned about the picture's centre.
-/// 30.2, 8.727 = top-centre of the dial face (horizontally centred on the 64px body,
-///               placed near the rim rather than the hub so it's visible on the SVG).
-/// 3.6 × 6.4 = small rectangular pip sized to match the tick marks on the SVG artwork.
-static constexpr QRectF rotaryMark{30.2, 8.727, 3.6, 6.4};
-
-/// What the arrow asset paints of its 64x64 box, pointing to the top position.
-static constexpr QRectF rotaryArrow{23.7, 16.4, 16.6, 23.9};
-
-QRectF InputRotary::paintedRect()
-{
-    return rotaryMark.adjusted(-0.5, -0.5, 0.5, 0.5).united(rotaryArrow); // the mark has a 1 px outline
-}
-
-void InputRotary::drawBody(QPainter &painter) const
-{
-    // Draw a small position mark for every output port, evenly spaced around the dial.
-    // The active port also gets the arrow overlay drawn on top.
-    for (int port = 0; port < outputSize(); ++port) {
-        painter.save();
-
-        // Distribute marks evenly: port 0 is at the top (12 o'clock), increasing clockwise
-        const double angle = 360. / outputSize() * port;
-        const QPointF center = pixmapCenter();
-
-        // Off-white / cream colour matches the dial face artwork, making the tick marks blend naturally
-        painter.setBrush(QBrush{QColor{255, 246, 213}});
-        // rotaryMark is in the top position: the painter transform turns the entire coordinate
-        // system around the dial center.
-        painter.translate(center.x(), center.y());
-        painter.rotate(angle);
-        painter.translate(-center.x(), -center.y());
-        painter.drawRect(rotaryMark);
-
-        painter.restore();
-
-        if (outputValue() != port) {
-            continue;
-        }
-
-        // Overlay the arrow at the same rotation as the active mark
-        painter.save();
-
-        painter.translate(center.x(), center.y());
-        painter.rotate(angle);
-        painter.translate(-center.x(), -center.y());
-        rotaryArrowRenderer().render(&painter, QRectF(0, 0, 64, 64));
-
-        painter.restore();
-    }
 }
 
 bool InputRotary::isOn(const int port) const

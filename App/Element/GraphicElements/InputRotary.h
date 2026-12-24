@@ -69,13 +69,6 @@ public:
 
     // --- Visual ---
 
-    /// Draws the position marks over the dial's picture, and the arrow pointing to the active port.
-    void drawBody(QPainter &painter) const override;
-
-    /// What the position mark and the arrow paint in the top position; each other one is it turned about the picture's
-    /// centre, whatever the picture.
-    static QRectF paintedRect();
-
     /// Refreshes the arrow direction and port positions.
     void refresh() override;
 
