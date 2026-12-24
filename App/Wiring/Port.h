@@ -18,6 +18,7 @@
 
 #include <QBrush>
 #include <QGraphicsPathItem>
+#include <QPainterPath>
 #include <QPen>
 #include <QSet>
 
@@ -230,6 +231,12 @@ protected:
     /// Hit-area / glyph half-size in pixels. ±kRadius gives a 10×10 px clickable square,
     /// large enough to hit reliably without obscuring nearby elements.
     static constexpr int kRadius = 5;
+
+    /// The circle an input port draws, where a signal ends: the one path every input port holds, as copies of a
+    /// QPainterPath share its data.
+    static const QPainterPath &inputGlyph();
+    /// The triangle an output port draws, pointing the way the signal leaves: likewise the one for all of them.
+    static const QPainterPath &outputGlyph();
 
     // --- Members ---
 

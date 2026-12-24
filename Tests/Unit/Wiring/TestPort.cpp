@@ -11,6 +11,8 @@
 #include <vector>
 
 #include <QList>
+#include <QPainterPath>
+#include <QPolygonF>
 #include <QString>
 
 #include "App/Core/ThemeManager.h"
@@ -88,6 +90,30 @@ void TestPort::testPortCurrentPenTracksStatusColor()
     port.setStatus(Status::Unknown);
     QCOMPARE(port.currentPen(), theme.m_portUnknownPen);
     QVERIFY(holds(theme.m_portUnknownPen));
+}
+
+void TestPort::testTheGlyphTellsAnInputFromAnOutput()
+{
+    // Ten across both. A circle has no corners, and the triangle's third is where the wire leaves
+    const InputPort input;
+    const OutputPort output;
+    const QRectF bounds(-5, -5, 10, 10);
+    QCOMPARE(input.path().boundingRect(), bounds);
+    QCOMPARE(output.path().boundingRect(), bounds);
+
+    for (const QPointF &corner : {QPointF(-4.5, -4.5), QPointF(-4.5, 4.5)}) {
+        QVERIFY(!input.path().contains(corner));
+    }
+    for (const QPointF &side : {QPointF(-4.5, 0), QPointF(4.5, 0), QPointF(0, -4.5), QPointF(0, 4.5)}) {
+        QVERIFY(input.path().contains(side));
+    }
+    const QPolygonF triangle({{-5, -5}, {5, 0}, {-5, 5}, {-5, -5}});
+    QCOMPARE(output.path().toFillPolygon(), triangle);
+    QCOMPARE(output.path().currentPosition(), triangle.first()); // Its outline is closed, not its filling alone
+
+    // Every port of a kind has the same one
+    QCOMPARE(InputPort().path(), input.path());
+    QCOMPARE(OutputPort().path(), output.path());
 }
 
 void TestPort::testNameGetterSetter()

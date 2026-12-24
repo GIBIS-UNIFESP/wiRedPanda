@@ -20,6 +20,7 @@ private slots:
 
     void testPortCurrentPenTracksStatusColor();
 
+    void testTheGlyphTellsAnInputFromAnOutput();
     void testNameGetterSetter();
     void testDefaultValueGetterSetter();
     void testDefaultSetWhileConnectedLeavesTheInputOnItsWire();
