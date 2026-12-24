@@ -23,6 +23,7 @@ struct ElementInfo<DFlipFlop> {
     static ElementTypeDescriptor describe()
     {
         auto descriptor = descriptorFromConstraints(constraints);
+        descriptor.kernel = KernelKind::DFlipFlop;
         descriptor.pixmapPath = []{ return DFlipFlop::pixmapPath(); };
         descriptor.titleText = QT_TRANSLATE_NOOP("DFlipFlop", "D-FLIP-FLOP");
         descriptor.translatedName = QT_TRANSLATE_NOOP("DFlipFlop", "D-Flip-Flop");

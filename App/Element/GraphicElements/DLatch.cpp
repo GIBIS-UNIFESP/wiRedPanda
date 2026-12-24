@@ -23,6 +23,7 @@ struct ElementInfo<DLatch> {
     static ElementTypeDescriptor describe()
     {
         auto descriptor = descriptorFromConstraints(constraints);
+        descriptor.kernel = KernelKind::DLatch;
         descriptor.pixmapPath = []{ return DLatch::pixmapPath(); };
         descriptor.titleText = QT_TRANSLATE_NOOP("DLatch", "D-LATCH");
         descriptor.translatedName = QT_TRANSLATE_NOOP("DLatch", "D-Latch");
