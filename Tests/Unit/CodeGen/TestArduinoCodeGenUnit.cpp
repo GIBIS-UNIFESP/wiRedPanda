@@ -13,6 +13,7 @@
 
 #include "App/CodeGen/ArduinoCodeGen.h"
 #include "App/Element/GraphicElements/And.h"
+#include "App/Element/GraphicElements/Buzzer.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/Demux.h"
 #include "App/Element/GraphicElements/DFlipFlop.h"
@@ -462,6 +463,50 @@ void TestArduinoCodeGenUnit::testGenerateTestbenchNonSequentialSettleLoop()
     // Purely combinational: no g_sample/commitFlipFlops, just a plain settle loop.
     QVERIFY(!content.contains("g_sample"));
     QVERIFY2(content.contains("for (int s = 0; s <"), qPrintable(content));
+}
+
+void TestArduinoCodeGenUnit::testClockIntervalFollowsItsFrequency()
+{
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+
+    auto *clock = new Clock;
+    auto *led = new Led;
+    builder.add(clock, led);
+    builder.connect(clock, 0, led, 0);
+    clock->setFrequency(4.0); // not the default, which the sketch would show all the same
+
+    const QTemporaryDir dir;
+    const QString path = dir.filePath("clock.ino");
+    ArduinoCodeGen codegen(path, arduinoSceneElements(workspace.scene()));
+    codegen.generate();
+
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadOnly | QIODevice::Text));
+    const QString content = file.readAll();
+    QVERIFY2(content.contains("_interval = 250;"), qPrintable(content));
+}
+
+void TestArduinoCodeGenUnit::testBuzzerToneFollowsItsFrequency()
+{
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+
+    auto *input = new InputSwitch;
+    auto *buzzer = new Buzzer;
+    builder.add(input, buzzer);
+    builder.connect(input, 0, buzzer, 0);
+    buzzer->setFrequency(880.0); // not the default, which the sketch would show all the same
+
+    const QTemporaryDir dir;
+    const QString path = dir.filePath("buzzer.ino");
+    ArduinoCodeGen codegen(path, arduinoSceneElements(workspace.scene()));
+    codegen.generate();
+
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadOnly | QIODevice::Text));
+    const QString content = file.readAll();
+    QVERIFY2(QRegularExpression(R"(tone\(\w+, 880\);)").match(content).hasMatch(), qPrintable(content));
 }
 
 void TestArduinoCodeGenUnit::testDemuxWithFourOutputsUsesTwoSelectLines()

@@ -32,8 +32,6 @@ public:
     const QBitArray &key() const;
     /// Sets the truth-table output bit-array to \a key, padded with zeros or truncated to the table's size.
     void setkey(const QBitArray &key);
-    /// Sets bit \a index of the truth-table output bit-array to \a value; \a index must be within the key.
-    void setKeyBit(int index, bool value);
 
     // --- Visual ---
 

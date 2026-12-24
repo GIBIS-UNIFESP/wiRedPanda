@@ -283,7 +283,9 @@ QList<Operation> operations(const QString &image, const QString &audio)
              if (!truthTable) {
                  return false;
              }
-             truthTable->setKeyBit(0, !truthTable->key().testBit(0));
+             QBitArray table = truthTable->key();
+             table.toggleBit(0);
+             truthTable->setkey(table);
              return true;
          }},
         {"truth table", Change::Parameter, [](Element &element, Scene &) {

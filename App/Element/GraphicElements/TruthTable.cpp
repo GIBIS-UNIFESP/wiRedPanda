@@ -209,14 +209,6 @@ void TruthTable::setkey(const QBitArray &key)
     setParam(ParamId::Table, key);
 }
 
-void TruthTable::setKeyBit(const int index, const bool value)
-{
-    Q_ASSERT((index >= 0) && (index < key().size()));
-    QBitArray table = key();
-    table.setBit(index, value);
-    setkey(table);
-}
-
 void TruthTable::updateLogic()
 {
     if (!simUpdateInputsAllowUnknown()) {

@@ -1242,6 +1242,13 @@ void TestCommands::testToggleTruthTableOutputCommandBounds()
         QCOMPARE(scene->undoStack()->index(), index);
         QCOMPARE(truthTable->key(), key);
     }
+
+    // So is an element that is no truth table, since both callers check its type
+    auto *notGate = new Not();
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{notGate}, scene));
+    const int added = scene->undoStack()->index();
+    scene->receiveCommand(new ToggleTruthTableOutputCommand(notGate, 0, scene));
+    QCOMPARE(scene->undoStack()->index(), added);
 #endif
 }
 
