@@ -20,6 +20,9 @@ public:
     BodyShape measure(const Element &element) const override;
     void paintBody(QPainter &painter, const Element &element, const BodyContext &context) const override;
 
+    /// The picture alone. A presenter that draws over it adds what it draws.
+    AppearanceKey appearanceKey(const Element &element) const override;
+
     /// The space of the picture \a element shows, in any theme, whose corner is the element's origin; empty while it
     /// shows none.
     static QRectF pictureRect(const Element &element);
@@ -62,6 +65,7 @@ class RotaryPresenter final : public PicturePresenter
 {
 public:
     BodyShape measure(const Element &element) const override;
+    AppearanceKey appearanceKey(const Element &element) const override;
 
 protected:
     void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const override;
@@ -78,6 +82,7 @@ public:
     explicit SegmentDisplayPresenter(QList<int> segments);
 
     BodyShape measure(const Element &element) const override;
+    AppearanceKey appearanceKey(const Element &element) const override;
 
 protected:
     void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const override;
@@ -94,6 +99,7 @@ class NodePresenter final : public PicturePresenter
 {
 public:
     BodyShape measure(const Element &element) const override;
+    AppearanceKey appearanceKey(const Element &element) const override;
 
     /// Below the node's small body.
     LabelPlacement label(const Element &element) const override;
@@ -111,6 +117,7 @@ class TextPresenter final : public PicturePresenter
 {
 public:
     BodyShape measure(const Element &element) const override;
+    AppearanceKey appearanceKey(const Element &element) const override;
 
 protected:
     void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const override;

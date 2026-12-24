@@ -345,9 +345,10 @@ void TestElementPictures::testASlotWhosePictureDoesNotLoadShowsItsOwnDefault()
     QVERIFY(appearance.picture(1) != appearance.picture(0));
 }
 
-void TestElementPictures::testTheTwoThemesPicturesAreOfOneSize()
+void TestElementPictures::testTheTwoThemesPicturesAreAlikeInSizeAndLabels()
 {
-    // An element's body is measured on the picture for Light and drawn with either
+    // An element's body is measured on the picture for Light and drawn with either, and its key says whether the one for
+    // Light has labels
     QStringList themed;
     for (QDirIterator files(":/Components", QDir::Files, QDirIterator::Subdirectories); files.hasNext();) {
         const QString path = files.next();
@@ -356,6 +357,10 @@ void TestElementPictures::testTheTwoThemesPicturesAreOfOneSize()
             themed.append(path);
             QVERIFY2(!QPixmap(path).isNull(), qPrintable(path));
             QVERIFY2(QPixmap(path).size() == QPixmap(dark).size(), qPrintable(path));
+            const auto inLight = ElementPictures::instance().load(path);
+            const auto inDark = ElementPictures::instance().load(dark);
+            QVERIFY2(inLight && inDark, qPrintable(path));
+            QVERIFY2(ElementPictures::isLabelled(*inLight) == ElementPictures::isLabelled(*inDark), qPrintable(path));
         }
     }
     // The latches' and the flip-flops'

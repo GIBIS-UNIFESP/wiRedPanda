@@ -24,7 +24,7 @@ private slots:
     void testAStateShowsTheSecondSlot();
     void testAnLedShowsItsInputsAsItRefreshes();
     void testASlotWhosePictureDoesNotLoadShowsItsOwnDefault();
-    void testTheTwoThemesPicturesAreOfOneSize();
+    void testTheTwoThemesPicturesAreAlikeInSizeAndLabels();
     void testOnlyABuiltInPictureWithADarkSiblingIsThemed();
     void testAPreviewIsOfTheThemeAskedFor();
     void testATypesPictureFollowsTheCurrentTheme();

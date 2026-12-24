@@ -7,6 +7,7 @@
 #include <utility>
 
 #include <QHash>
+#include <QHashFunctions>
 #include <QPointF>
 #include <QSizeF>
 #include <QString>
@@ -57,6 +58,22 @@ QHash<ElementType, const ElementPresenter *> &registry()
 }
 
 } // namespace ElementPresenterDetail
+
+void AppearanceKey::setOrientation(const Element &element)
+{
+    rotation = ElementPictures::canonicalTurn(element.rotation());
+    flipX = element.isFlippedX();
+    flipY = element.isFlippedY();
+}
+
+size_t qHash(const AppearanceKey &key, const size_t seed)
+{
+    // A number that is -0 equals one that is 0, and Qt gives both one hash
+    const qint64 picture = key.picture ? qint64(*key.picture) : qint64(-1);
+    const auto &[left, top, width, height] = key.footprint;
+    return qHashMulti(seed, qToUnderlying(key.type), picture, key.state, left, top, width, height, key.rotation,
+                      key.flipX, key.flipY, key.text);
+}
 
 int ElementPresenter::pictureSlot(const Element &element) const
 {

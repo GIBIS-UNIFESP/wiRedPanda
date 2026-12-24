@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include <QBrush>
@@ -184,6 +185,21 @@ void PicturePresenter::paintBody(QPainter &painter, const Element &element, cons
     paintOverlay(painter, element, context);
 }
 
+AppearanceKey PicturePresenter::appearanceKey(const Element &element) const
+{
+    // No type: a picture looks the same whichever type shows it
+    AppearanceKey key;
+    const std::optional<ShownPicture> picture = ElementPictures::instance().shownPicture(element);
+    if (!picture) {
+        return key;
+    }
+    key.picture = picture->id;
+    if (picture->oriented) {
+        key.setOrientation(element);
+    }
+    return key;
+}
+
 QRectF PicturePresenter::pictureRect(const Element &element)
 {
     // In whichever theme: both pictures are of one size
@@ -234,6 +250,17 @@ BodyShape RotaryPresenter::measure(const Element &element) const
     return {body, picture.center()};
 }
 
+AppearanceKey RotaryPresenter::appearanceKey(const Element &element) const
+{
+    // The marks around the dial, and which of them the arrow is on
+    const auto marks = static_cast<quint32>(element.outputSize());
+    const auto position = static_cast<quint32>(element.param<int>(ParamId::Position));
+    AppearanceKey key = PicturePresenter::appearanceKey(element);
+    key.type = element.elementType();
+    key.state = (position << 16) | marks;
+    return key;
+}
+
 void RotaryPresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
 {
     Q_UNUSED(context)
@@ -267,6 +294,23 @@ BodyShape SegmentDisplayPresenter::measure(const Element &element) const
     return {picture.united(PicturePresentersDetail::segmentBox), picture.center()};
 }
 
+AppearanceKey SegmentDisplayPresenter::appearanceKey(const Element &element) const
+{
+    AppearanceKey key = PicturePresenter::appearanceKey(element);
+    for (int segment = 0; segment < std::min(int(m_segments.size()), element.inputSize()); ++segment) {
+        const bool lit = (element.inputPort(segment)->status() == Status::Active);
+        key.state |= lit ? (1U << segment) : 0U;
+    }
+    if (key.state == 0) {
+        // Nothing is drawn over the picture, so neither the type nor the colour shows
+        return key;
+    }
+    // The colour goes above the segments' bits, one for each input
+    key.type = element.elementType();
+    key.state |= static_cast<quint32>(Element::colorNameToIndex(element.color())) << m_segments.size();
+    return key;
+}
+
 void SegmentDisplayPresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
 {
     Q_UNUSED(context)
@@ -290,6 +334,20 @@ BodyShape NodePresenter::measure(const Element &element) const
     BodyShape shape = PicturePresenter::measure(element);
     shape.decoration = PicturePresentersDetail::wavesRect(WirelessMode(element.param<int>(ParamId::Wireless)));
     return shape;
+}
+
+AppearanceKey NodePresenter::appearanceKey(const Element &element) const
+{
+    AppearanceKey key = PicturePresenter::appearanceKey(element);
+    const auto mode = static_cast<WirelessMode>(element.param<int>(ParamId::Wireless));
+    if (mode == WirelessMode::None) {
+        return key;
+    }
+    // An indicator is placed by the mode and coloured by the level it carries, which is negative when it is unknown
+    const auto carried = static_cast<quint8>(element.param<int>(ParamId::Carried));
+    key.type = element.elementType();
+    key.state = (static_cast<quint32>(carried) << 8) | static_cast<quint32>(mode);
+    return key;
 }
 
 LabelPlacement NodePresenter::label(const Element &element) const
@@ -330,6 +388,17 @@ BodyShape TextPresenter::measure(const Element &element) const
     shape.body |= element.labelBoundingRect();
     shape.body |= hint.box;
     return shape;
+}
+
+AppearanceKey TextPresenter::appearanceKey(const Element &element) const
+{
+    // The label is an item of its own; the hint that stands in for an empty one is in the body
+    AppearanceKey key = PicturePresenter::appearanceKey(element);
+    if (element.label().isEmpty()) {
+        key.type = element.elementType();
+        key.text = PicturePresentersDetail::textHint();
+    }
+    return key;
 }
 
 void TextPresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const

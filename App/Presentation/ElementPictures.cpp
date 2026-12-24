@@ -176,9 +176,8 @@ Orientation orientationOf(const Element &element)
     if (!element.rotatesGraphic()) {
         return {};
     }
-    // From 0 up to 360: MCP can ask for any angle, and turning left gives negative ones
-    const qreal angle = std::fmod(std::fmod(element.rotation(), 360) + 360, 360);
-    return {.angle = angle, .flipX = element.isFlippedX(), .flipY = element.isFlippedY()};
+    // MCP can ask for any angle, and turning left gives negative ones
+    return {.angle = ElementPictures::canonicalTurn(element.rotation()), .flipX = element.isFlippedX(), .flipY = element.isFlippedY()};
 }
 
 /// Makes the variant of \a picture for \a orientation, whose labels are turned if it is not the default one.
@@ -308,6 +307,17 @@ const PictureVariant *ElementPictures::shown(const Element &element, const Theme
     return id ? variantFor(inTheme(*id, theme), orientationOf(element)) : nullptr;
 }
 
+std::optional<ShownPicture> ElementPictures::shownPicture(const Element &element) const
+{
+    const int slot = ElementPresenter::of(element.elementType()).pictureSlot(element);
+    const std::optional<PictureId> id = element.appearance().picture(slot);
+    if (!id) {
+        return std::nullopt;
+    }
+    const bool turned = (ElementPicturesDetail::orientationOf(element) != ElementPicturesDetail::Orientation());
+    return ShownPicture{.id = *id, .oriented = turned && isLabelled(*id)};
+}
+
 void ElementPictures::draw(QPainter &painter, const PictureVariant &variant)
 {
     if (!variant.renderer) {
@@ -325,6 +335,18 @@ QPixmap ElementPictures::preview(const QString &path, const Theme theme, const Q
 {
     const QPixmap picture(themed(path, theme));
     return picture.isNull() ? picture : picture.scaled(size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+}
+
+qreal ElementPictures::canonicalTurn(const qreal degrees)
+{
+    const qreal turn = std::fmod(degrees, 360);
+    // Adding a whole turn to a tiny negative one rounds to 360, which is no turn
+    return (turn < 0) ? std::fmod(turn + 360, 360) : turn;
+}
+
+bool ElementPictures::isLabelled(const PictureId id)
+{
+    return ElementPicturesDetail::library().picture(id).labelled;
 }
 
 qsizetype ElementPictures::variantCount(const PictureId id)

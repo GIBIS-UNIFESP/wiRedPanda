@@ -112,6 +112,15 @@ void FootprintPresenter::paintBody(QPainter &painter, const Element &element, co
     painter.restore();
 }
 
+AppearanceKey FootprintPresenter::appearanceKey(const Element &element) const
+{
+    const QRectF body = element.body().body;
+    AppearanceKey key;
+    key.type = element.elementType();
+    key.footprint = {body.x(), body.y(), body.width(), body.height()};
+    return key;
+}
+
 void MuxPresenter::paintFootprint(QPainter &painter, const Element &element, const QRectF &footprint) const
 {
     Q_UNUSED(element)
@@ -124,6 +133,14 @@ void DemuxPresenter::paintFootprint(QPainter &painter, const Element &element, c
     FootprintPresentersDetail::drawTrapezoid(painter, 8, footprint.height() - 10, false);
 }
 
+AppearanceKey TruthTablePresenter::appearanceKey(const Element &element) const
+{
+    // Its icon stays upright
+    AppearanceKey key = FootprintPresenter::appearanceKey(element);
+    key.setOrientation(element);
+    return key;
+}
+
 LabelPlacement TruthTablePresenter::label(const Element &element) const
 {
     return {.anchor = FootprintPresentersDetail::belowTheFootprint(element)};
@@ -133,6 +150,15 @@ void TruthTablePresenter::paintFootprint(QPainter &painter, const Element &eleme
 {
     using namespace FootprintPresentersDetail;
     drawPackage(painter, element, footprint, QColor(126, 126, 126), QColor(78, 78, 78), truthTableLogoRenderer());
+}
+
+AppearanceKey ICPresenter::appearanceKey(const Element &element) const
+{
+    // The mascot stays upright, and an embedded circuit's package is of another colour
+    AppearanceKey key = FootprintPresenter::appearanceKey(element);
+    key.setOrientation(element);
+    key.state = element.isEmbedded() ? 1 : 0;
+    return key;
 }
 
 LabelPlacement ICPresenter::label(const Element &element) const

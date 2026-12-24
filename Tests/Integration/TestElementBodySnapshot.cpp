@@ -10,9 +10,13 @@
 #include <utility>
 #include <vector>
 
+#include <QByteArray>
+#include <QCryptographicHash>
+#include <QDataStream>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QImage>
 #include <QMetaEnum>
 #include <QPainter>
@@ -28,6 +32,7 @@
 #include "App/Element/ElementInput.h"
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/IC.h"
+#include "App/Presentation/ElementPresenter.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Simulation/Simulation.h"
@@ -582,6 +587,45 @@ QImage drawAtlas(const BodyCase &bodyCase)
     return atlas;
 }
 
+/// What a body draws in its element's coordinates.
+struct DrawnBody {
+    QByteArray digest;    ///< Of every pixel that is not clear and where it is: the same for the same drawing.
+    bool inBounds = true; ///< Whether each of those is in the element's bounds, or next to them as antialiasing goes.
+};
+
+/// Has \a element's presenter draw its body alone in \a theme.
+DrawnBody drawnBody(const Element &element, const ThemeAttributes &theme)
+{
+    const QRect bounds = element.boundingRect().toAlignedRect();
+    const QRect area = bounds.marginsAdded({kMargin, kMargin, kMargin, kMargin});
+    QImage image(area.size(), QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    {
+        QPainter painter(&image);
+        painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
+        painter.translate(-area.topLeft());
+        ElementPresenter::of(element.elementType()).paintBody(painter, element, BodyContext{theme});
+    }
+
+    DrawnBody drawn;
+    const QRect allowed = bounds.marginsAdded({1, 1, 1, 1});
+    QByteArray pixels;
+    QDataStream stream(&pixels, QIODevice::WriteOnly);
+    for (int row = 0; row < image.height(); ++row) {
+        const auto *line = reinterpret_cast<const QRgb *>(image.constScanLine(row));
+        for (int column = 0; column < image.width(); ++column) {
+            if (qAlpha(line[column]) == 0) {
+                continue;
+            }
+            const QPoint place = area.topLeft() + QPoint(column, row);
+            stream << place << line[column];
+            drawn.inBounds &= allowed.contains(place);
+        }
+    }
+    drawn.digest = QCryptographicHash::hash(pixels, QCryptographicHash::Sha256);
+    return drawn;
+}
+
 } // namespace ElementBodySnapshotDetail
 
 using namespace ElementBodySnapshotDetail;
@@ -683,4 +727,65 @@ void TestElementBodySnapshot::testPixelsMatchGoldens()
 
     const QString mismatch = TestUtils::compareWithGoldenImage(atlasGolden(caseName + suffix + ".png"), drawAtlas(*found));
     QVERIFY2(mismatch.isEmpty(), qPrintable(mismatch));
+}
+
+void TestElementBodySnapshot::testAKeyIsEqualWhereTheBodyDrawnIs_data()
+{
+    QTest::addColumn<Theme>("theme");
+    QTest::newRow("light") << Theme::Light;
+    QTest::newRow("dark") << Theme::Dark;
+}
+
+void TestElementBodySnapshot::testAKeyIsEqualWhereTheBodyDrawnIs()
+{
+    // Over every case, state and orientation: one key never has two drawings. And one drawing never has two keys in an
+    // orientation; in two it may, as a half turn draws what both flips do
+    QFETCH(Theme, theme);
+    ThemeAttributes attributes;
+    attributes.setTheme(theme);
+    const CustomPictures custom;
+    QVERIFY(custom.isValid());
+
+    struct Seen {
+        AppearanceKey key;
+        QByteArray digest;
+        QString where;
+    };
+    QHash<AppearanceKey, Seen> byKey;
+    QHash<std::pair<qsizetype, QByteArray>, Seen> byDrawing;
+    const auto firstSeen = [](auto &all, const auto &by, const Seen &now) -> Seen {
+        const auto before = all.constFind(by);
+        return (before != all.constEnd()) ? *before : *all.insert(by, now);
+    };
+
+    const auto orientations = TestUtils::orientations();
+    const auto cases = bodyCases(custom);
+    for (const auto &bodyCase : cases) {
+        // configure() leaves what drives the inputs on the scene
+        WorkSpace workspace;
+        Scene *scene = workspace.scene();
+        for (const auto &state : bodyCase.states) {
+            for (qsizetype i = 0; i < orientations.size(); ++i) {
+                const QString where = QString("%1, %2, orientation %3").arg(bodyCase.name, state.name).arg(i);
+                const auto element = configure(scene, bodyCase, state, orientations.at(i));
+                const ElementPresenter &presenter = ElementPresenter::of(element->elementType());
+                const AppearanceKey key = presenter.appearanceKey(*element);
+                const DrawnBody drawn = drawnBody(*element, attributes);
+                QVERIFY2(drawn.inBounds, qPrintable(where));
+
+                element->setPos(120, -40);
+                element->setSelected(true);
+                QVERIFY2(presenter.appearanceKey(*element) == key, qPrintable(where));
+
+                const Seen seen{key, drawn.digest, where};
+                const Seen sameKey = firstSeen(byKey, key, seen);
+                QVERIFY2(sameKey.digest == drawn.digest,
+                         qPrintable("One key, two drawings: " + sameKey.where + "; " + where));
+                const Seen sameDrawing = firstSeen(byDrawing, std::pair(i, drawn.digest), seen);
+                QVERIFY2(sameDrawing.key == key,
+                         qPrintable("One drawing, two keys: " + sameDrawing.where + "; " + where));
+                scene->removeItem(element.get());
+            }
+        }
+    }
 }

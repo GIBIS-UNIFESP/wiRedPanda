@@ -8,6 +8,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 
 #include <QPixmap>
 
@@ -25,6 +26,13 @@ struct PictureVariant {
     QPixmap pixmap;                         ///< Its pixels, whose size is the picture's.
     std::shared_ptr<QSvgRenderer> renderer; ///< Draws an SVG sharp at any zoom; null for a picture that is not one.
     bool oriented = false;                  ///< Whether its labels were turned, rather than left as the file has them.
+};
+
+/// The picture an element shows, by what tells it from another: which it is, and whether labels in it are turned to
+/// stay upright, without which it is the same in every orientation.
+struct ShownPicture {
+    PictureId id;
+    bool oriented = false;
 };
 
 /**
@@ -51,6 +59,10 @@ public:
     /// drop what this one returned.
     const PictureVariant *shown(const Element &element, Theme theme) const;
 
+    /// The picture \a element shows now, for its appearance key; none while it shows none. In the Dark theme the id is
+    /// still the Light one's, whose sibling is shown (themed()).
+    std::optional<ShownPicture> shownPicture(const Element &element) const;
+
     /// Draws \a variant with \a painter, its corner at the origin.
     static void draw(QPainter &painter, const PictureVariant &variant);
 
@@ -60,6 +72,10 @@ public:
     /// The picture that \a theme shows for the one at \a path. For Dark, that is the file of the same name in the Dark
     /// folder next to the Light one that holds it, if the program was built with both; for anything else, \a path itself.
     static QString themed(const QString &path, Theme theme);
+
+    /// The turn of \a degrees as one from 0 up to 360, so that -90 and 270, which look the same, are the same: to a
+    /// picture's variants and to an appearance key.
+    static qreal canonicalTurn(qreal degrees);
 
     /// The picture that stands for \a type in the palette and the menus, in the current theme; null for one that has
     /// none, as IC, and for ElementType::Unknown.
@@ -74,6 +90,9 @@ private:
     friend class TestElementPictures;
 
     ElementPictures() = default;
+
+    /// Whether the picture \a id is an SVG with labels in it, which are turned to stay upright.
+    static bool isLabelled(PictureId id);
 
     /// How many variants of the picture \a id there are now.
     static qsizetype variantCount(PictureId id);

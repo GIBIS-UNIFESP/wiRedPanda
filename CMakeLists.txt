@@ -863,6 +863,7 @@ if(ENABLE_FUZZER)
 endif()
 
 add_test(NAME TestArduino COMMAND test_wiredpanda TestArduino WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestAppearanceKey COMMAND test_wiredpanda TestAppearanceKey WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestAudioBox COMMAND test_wiredpanda TestAudioBox WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestBewavedDolphinGui COMMAND test_wiredpanda TestBewavedDolphinGui WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestBuzzer COMMAND test_wiredpanda TestBuzzer WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1156,8 +1157,8 @@ foreach(TEST TestArduino TestElementBodySnapshot TestExamples TestFeedback TestF
 endforeach()
 
 # Element and Component Unit Tests - Unit category
-foreach(TEST TestBewavedDolphinGui TestAudioBox TestBuzzer TestClock TestClocksAdvanced TestComponents TestDisplays
-        TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel TestElementPainter
+foreach(TEST TestBewavedDolphinGui TestAppearanceKey TestAudioBox TestBuzzer TestClock TestClocksAdvanced TestComponents
+        TestDisplays TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel TestElementPainter
         TestElementPictures TestElementPresenters TestElementProperties TestElementSerializer TestFeatures TestGeometry TestIcons
         TestInputElements TestInputRotary TestLED
         TestLogicGates TestMultiplexing TestParameters TestSequentialLogic TestTruthTable TestWaveform
@@ -1246,7 +1247,7 @@ set(ALL_TESTS
     TestMUXDEMUXComprehensive
     TestArduino TestElementBodySnapshot TestExamples TestFeedback TestFiles TestIC TestICInline TestIcPreviewSnapshot
     TestLabelSnapshot TestPointerSnapshot TestPortLayoutSnapshot TestSceneSnapshot TestSimulation TestSimulationTraceSnapshot TestStackingSnapshot TestSystemVerilogExport TestWirePixelSnapshot TestWorkspace TestWorkspaceFileops
-    TestIcons TestWaveform TestAudioBox TestBuzzer TestClock TestClocksAdvanced
+    TestIcons TestWaveform TestAppearanceKey TestAudioBox TestBuzzer TestClock TestClocksAdvanced
     TestComponents TestDisplays TestElementAdvanced TestElementAppearance TestElementChanges TestElementLabel
     TestElementPainter TestElementPictures TestElementPresenters TestElementProperties
     TestElementSerializer TestFeatures TestGeometry TestInputElements TestInputRotary TestLED

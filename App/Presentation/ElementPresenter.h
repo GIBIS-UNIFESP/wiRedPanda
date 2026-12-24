@@ -7,10 +7,15 @@
 
 #pragma once
 
+#include <array>
+#include <optional>
+
 #include <QPointF>
+#include <QString>
 
 #include "App/Core/Enums.h"
 #include "App/Element/BodyMeasure.h"
+#include "App/Element/PictureLibrary.h"
 
 class Element;
 class QPainter;
@@ -20,6 +25,32 @@ class ThemeAttributes;
 struct BodyContext {
     const ThemeAttributes &theme;
 };
+
+/**
+ * \brief Everything paintBody() draws an element's body from, but the theme.
+ * \details Two elements whose keys are equal draw the same body in the same theme, so one drawing does for both. A
+ * presenter sets what its body depends on and leaves the rest alone; it leaves out what does not show, so that bodies
+ * that look the same in an orientation share a key. An element's place and its selection, which ElementPainter draws,
+ * are no part of its body. The key is these values and not a hash of them, since two bodies of one hash would show one
+ * for the other, and they are compared exactly.
+ */
+struct AppearanceKey {
+    ElementType type = ElementType::Unknown; ///< The type, where it draws more than a picture.
+    std::optional<PictureId> picture;        ///< The picture the element names, the one for the Light theme.
+    quint32 state = 0;                       ///< What the presenter draws by the element's state, as it packs it.
+    std::array<qreal, 4> footprint{};        ///< Left, top, width and height of a body drawn to fit its ports.
+    qreal rotation = 0;                      ///< The turn that labels or an icon in the body are kept upright in.
+    bool flipX = false;                      ///< Likewise, the flips.
+    bool flipY = false;
+    QString text;                            ///< A text drawn in the body, as translated.
+
+    /// Takes the turn and the flips of \a element, for a body with something in it to keep upright.
+    void setOrientation(const Element &element);
+
+    friend bool operator==(const AppearanceKey &, const AppearanceKey &) = default;
+};
+
+size_t qHash(const AppearanceKey &key, size_t seed = 0);
 
 /// Where a type puts its elements' labels.
 struct LabelPlacement {
@@ -44,6 +75,9 @@ public:
     /// Draws the body of \a element in \a context with \a painter, whose origin is the element's. The selection is no
     /// part of it.
     virtual void paintBody(QPainter &painter, const Element &element, const BodyContext &context) const = 0;
+
+    /// What paintBody() draws \a element from as it is now.
+    virtual AppearanceKey appearanceKey(const Element &element) const = 0;
 
     /// The slot of the appearance list whose picture \a element shows in its present state: the first, unless its type
     /// has more. Only its parameters may be read for it, since the first measure comes before the element is built.
