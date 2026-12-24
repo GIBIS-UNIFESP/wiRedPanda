@@ -54,8 +54,7 @@ Element::Element(ElementType type, QGraphicsItem *parent)
 
     qCDebug(four) << "Setting attributes.";
     m_label->setVisible(descriptor.hasLabel);
-    // Font is applied lazily in updateLabel() to avoid expensive text layout
-    // passes for elements that never display a label (e.g. IC sub-elements).
+    // The font comes with the label's first text, in a scene (showLabelText())
     m_label->setParentItem(this);
     m_label->setBrush(Qt::black);
     // Where the label goes is measured with the body (flushChanges())
@@ -534,6 +533,7 @@ QVariant Element::itemChange(QGraphicsItem::GraphicsItemChange change, const QVa
         m_boundsLatched = (scene() != nullptr);
         if (m_boundsLatched) {
             m_bounds = measureBoundingRect();
+            showLabelText();
         }
     }
 
@@ -620,14 +620,23 @@ void Element::updateLabel()
         label += QString("(%1)").arg(trigger().toString());
     }
 
-    // Apply the shared font on first use — deferred from the constructor to
-    // avoid an expensive QTextDocumentLayout pass for elements that never show a label.
-    if (!label.isEmpty() && m_label->font() != LabelMeasure::installed().font()) {
-        m_label->setFont(LabelMeasure::installed().font());
-    }
-
-    m_label->setText(label);
+    m_labelShownText = label;
+    showLabelText();
     changed(ElementChange::Label);
+}
+
+void Element::showLabelText(const bool outOfScene) const
+{
+    const bool drawable = outOfScene || (scene() != nullptr);
+    if (!drawable || (m_label->text() == m_labelShownText)) {
+        return;
+    }
+    // The font first, so that the text is laid out once. An item that never has a text never needs the font
+    const QFont &font = LabelMeasure::installed().font();
+    if (m_label->font() != font) {
+        m_label->setFont(font);
+    }
+    m_label->setText(m_labelShownText);
 }
 
 void Element::placeLabel()
@@ -690,12 +699,13 @@ QString Element::label() const
 
 QRectF Element::labelSceneBoundingRect() const
 {
+    showLabelText(true);
     return m_label->sceneBoundingRect();
 }
 
 QString Element::labelShown() const
 {
-    return m_label->text();
+    return m_labelShownText;
 }
 
 QRectF Element::labelBoundingRect() const

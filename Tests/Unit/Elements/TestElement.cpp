@@ -12,6 +12,7 @@
 #include <QFile>
 #include <QFontDatabase>
 #include <QFontInfo>
+#include <QGraphicsScene>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsSimpleTextItem>
 #include <QLineEdit>
@@ -28,10 +29,13 @@
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/Display14.h"
 #include "App/Element/GraphicElements/Display16.h"
+#include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/GraphicElements/Line.h"
 #include "App/Element/GraphicElements/Text.h"
+#include "App/Element/LabelMeasure.h"
 #include "App/IO/SerializationContext.h"
+#include "App/Presentation/LabelMetrics.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Wiring/Connection.h"
@@ -291,6 +295,9 @@ void TestElement::testLabelFontIsAFamilyThePlatformHas()
     // A label asks for a family the platform has under that name: one it lacks is matched through Qt's table of family
     // aliases, which Qt builds on first use (costly on macOS, where "Sans Serif" is no family)
     And gate;
+    QGraphicsScene scene;
+    scene.addItem(&gate);
+    const auto leaveScene = qScopeGuard([&] { scene.removeItem(&gate); });
     gate.setLabel("label");
     const QGraphicsSimpleTextItem *label = nullptr;
     for (auto *child : gate.childItems()) {
@@ -303,6 +310,40 @@ void TestElement::testLabelFontIsAFamilyThePlatformHas()
     QVERIFY2(QFontDatabase::families().contains(font.family()), qPrintable(font.family()));
     QCOMPARE(QFontInfo(font).family(), font.family());
     QVERIFY(font.bold());
+}
+
+void TestElement::testALabelsItemHasItsTextOnlyInAScene()
+{
+    // The elements inside an IC are in no scene, and would lay out labels that are never drawn
+    InputButton button;
+    const auto children = button.childItems();
+    const auto label = std::find_if(children.cbegin(), children.cend(), [](const QGraphicsItem *child) {
+        return child->type() == QGraphicsSimpleTextItem::Type;
+    });
+    QVERIFY(label != children.cend());
+    const auto *item = qgraphicsitem_cast<QGraphicsSimpleTextItem *>(*label);
+
+    button.setLabel("start");
+    button.setTrigger(Qt::Key_S);
+    QCOMPARE(button.labelShown(), "start (S)");
+    QCOMPARE(item->text(), QString());
+
+    {
+        QGraphicsScene scene;
+        scene.addItem(&button);
+        const auto leave = qScopeGuard([&] { scene.removeItem(&button); });
+        QCOMPARE(item->text(), "start (S)");
+        QCOMPARE(item->font(), LabelMeasure::installed().font());
+        button.setLabel("stop");
+        QCOMPARE(item->text(), "stop (S)");
+    }
+
+    // Out of the scene it falls behind again, until something asks where the label is drawn
+    button.setLabel("pause");
+    QCOMPARE(button.labelShown(), "pause (S)");
+    QCOMPARE(item->text(), "stop (S)");
+    QCOMPARE(button.labelSceneBoundingRect().size(), LabelMetrics::size("pause (S)"));
+    QCOMPARE(item->text(), "pause (S)");
 }
 
 void TestElement::testBundledPicturesDrawTheirTextAsOutlines()
