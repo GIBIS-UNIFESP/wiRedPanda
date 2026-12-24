@@ -3,9 +3,6 @@
 
 #include "App/Element/GraphicElements/Text.h"
 
-#include <QFont>
-
-#include "App/Core/ThemeManager.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
 
@@ -25,7 +22,7 @@ struct ElementInfo<ElementType::Text> {
         descriptor.titleText = QT_TRANSLATE_NOOP("Text", "TEXT");
         descriptor.translatedName = QT_TRANSLATE_NOOP("Text", "Text");
         descriptor.trContext = "Text";
-        // The transparent placeholder, under the label and the empty text's hint (labelContentChanged()); an older
+        // The transparent placeholder, under the label and the empty text's hint (TextPresenter); an older
         // file's second position named a picture nothing showed
         descriptor.appearanceSlots = {{"body", ":/Components/Misc/no_text.png"}};
         descriptor.appearancePositions = {"body", "text"};
@@ -44,43 +41,10 @@ struct ElementInfo<ElementType::Text> {
 Text::Text(QGraphicsItem *parent)
     : Element(ElementType::Text, parent)
 {
-    QFont hintFont = m_emptyHint->font();
-    hintFont.setItalic(true);
-    m_emptyHint->setFont(hintFont);
-    // Matches the default label anchor (Element's own constructor, since Text never
-    // calls setLabelAnchor() to override it) -- the hint stands in for the label until there's
-    // real content to show.
-    m_emptyHint->setPos(0, 64);
-    retranslateHint();
-    updateTheme();
-    labelContentChanged(); // a fresh Text starts with an empty label -- show the hint explicitly
-                            // rather than relying on QGraphicsSimpleTextItem's default visibility
-}
-
-void Text::updateTheme()
-{
-    Element::updateTheme();
-
-    // A faded, italic variant of the label color -- distinguishable from real content at a
-    // glance, but not so loud it reads as an actual (empty) label.
-    QColor hintColor = ThemeManager::attributes().m_elementLabelColor;
-    hintColor.setAlpha(140);
-    m_emptyHint->setBrush(hintColor);
 }
 
 void Text::languageChanged()
 {
-    retranslateHint();
-}
-
-void Text::labelContentChanged()
-{
-    m_emptyHint->setVisible(label().isEmpty());
-}
-
-void Text::retranslateHint()
-{
-    // The hint's width feeds the bounds through childrenBoundingRect().
-    m_emptyHint->setText(tr("Double-click to add text"));
+    // The hint TextPresenter draws while the label is empty is part of the body, its width the language's
     pictureChanged();
 }

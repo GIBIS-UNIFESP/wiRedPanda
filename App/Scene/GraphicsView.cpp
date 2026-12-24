@@ -15,6 +15,7 @@
 #include <QScrollBar>
 
 #include "App/Core/SentryHelpers.h"
+#include "App/Element/Element.h"
 #include "App/Scene/Scene.h"
 
 namespace {
@@ -285,7 +286,9 @@ void GraphicsView::zoomToFit()
 
     QRectF target;
     for (auto *item : selected) {
-        target |= item->sceneBoundingRect();
+        // An element's outline, without what its body draws beyond it (a wireless node's indicator)
+        const auto *element = qgraphicsitem_cast<Element *>(item);
+        target |= element ? element->sceneOutlineRect() : item->sceneBoundingRect();
     }
     fitTarget(target, kMaxViewZoomLevel);
 }

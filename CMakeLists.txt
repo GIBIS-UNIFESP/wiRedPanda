@@ -1067,6 +1067,7 @@ add_test(NAME TestDragDropPayload COMMAND test_wiredpanda TestDragDropPayload WO
 add_test(NAME TestElement COMMAND test_wiredpanda TestElement WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementContextMenu COMMAND test_wiredpanda TestElementContextMenu WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementEditor COMMAND test_wiredpanda TestElementEditor WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestElementOutline COMMAND test_wiredpanda TestElementOutline WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementPalette COMMAND test_wiredpanda TestElementPalette WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestElementTabNavigator COMMAND test_wiredpanda TestElementTabNavigator WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestExportController COMMAND test_wiredpanda TestExportController WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1170,7 +1171,7 @@ foreach(TEST TestElementFactory TestElementLogic TestElementLogicErrors TestNode
 endforeach()
 
 # Connection and Scene Tests - Integration category
-foreach(TEST TestConnections TestConnectionSerialization TestConnectionValidity TestScene 
+foreach(TEST TestConnections TestConnectionSerialization TestConnectionValidity TestElementOutline TestScene
         TestSceneConnections TestSceneState TestSceneUndoredo)
     set_tests_properties(${TEST} PROPERTIES LABELS "integration")
 endforeach()
@@ -1263,7 +1264,8 @@ set(ALL_TESTS
     TestElementTabNavigator TestExportController TestICController TestICDropZone TestLabeledSlider
     TestLanguageManager TestMinimapWidget TestSceneUiBinder TestSelectionCapabilities
     TestTrashButton TestWorkspaceManager
-    TestConnection TestConnectionManager TestGraphicsView TestPropertyShortcutHandler TestPort TestSceneDropHandler
+    TestConnection TestConnectionManager TestElementOutline TestGraphicsView TestPropertyShortcutHandler TestPort
+    TestSceneDropHandler
     TestDemux TestDisplay TestDisplay7 TestElement TestICRegistry TestICUnit TestMux
     TestDolphinClipboard TestDolphinEdits TestDolphinExporter TestDolphinFile TestDolphinModelBuilder
     TestDolphinSerializer TestDolphinZoom TestSignalDelegate TestWaveformSimulator TestFileUtils TestRecentFilesUnit

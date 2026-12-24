@@ -38,7 +38,7 @@ public:
     {
         const ThemeAttributes &theme = ThemeManager::attributes();
         if (element.isSelected()) {
-            paintSelection(painter, element.boundingRect(), theme);
+            paintSelection(painter, element.outlineRect(), theme);
         }
         ElementPresenter::of(element.elementType()).paintBody(painter, element, BodyContext{theme});
     }
@@ -95,6 +95,7 @@ void installPresenters()
     static const AudioPresenter audio;
     static const LedPresenter led;
     static const RotaryPresenter rotary;
+    static const NodePresenter node;
     // Each input's segment, as the slot of the display's default appearance list
     static const SegmentDisplayPresenter display7({7, 6, 5, 4, 1, 2, 8, 3});
     static const SegmentDisplayPresenter display14({7, 6, 5, 4, 1, 2, 15, 3, 8, 9, 10, 11, 12, 13, 14});
@@ -128,7 +129,7 @@ void installPresenters()
         {ElementType::Line, &picture},
         {ElementType::Mux, &mux},
         {ElementType::Nand, &picture},
-        {ElementType::Node, &picture},
+        {ElementType::Node, &node},
         {ElementType::Nor, &picture},
         {ElementType::Not, &picture},
         {ElementType::Or, &picture},

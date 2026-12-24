@@ -16,4 +16,5 @@ private slots:
     void testANonFiniteFootprintIsDrawn();
     void testARotarysBodyHoldsItsDialPastASmallPicture();
     void testBuildingMeasuresOnceMoreThanThePicture();
+    void testTextDrawsItsHintAsASimpleTextItemDid();
 };

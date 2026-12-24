@@ -7,9 +7,7 @@
 
 #include <QDir>
 #include <QFileInfo>
-#include <QGraphicsPixmapItem>
 #include <QGraphicsRectItem>
-#include <QGraphicsSimpleTextItem>
 #include <QImage>
 #include <QPainter>
 #include <QStyle>
@@ -80,15 +78,7 @@ QString itemName(const QGraphicsItem *item)
         if (item == SnapshotAccess::label(element)) {
             return "label of " + owner;
         }
-        // A Node's wireless indicator is a picture; a Text's hint, a line of text.
-        switch (item->type()) {
-        case QGraphicsPixmapItem::Type:
-            return "picture child of " + owner;
-        case QGraphicsSimpleTextItem::Type:
-            return "text child of " + owner;
-        default:
-            return QString("child type %1 of %2").arg(QString::number(item->type()), owner);
-        }
+        return QString("child type %1 of %2").arg(QString::number(item->type()), owner);
     }
     if (const auto *rect = qgraphicsitem_cast<const QGraphicsRectItem *>(item)) {
         const QRectF r = rect->rect();

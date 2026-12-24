@@ -24,8 +24,8 @@ public:
     static QRectF pictureRect(const Element &element);
 
 protected:
-    /// Called with the picture drawn: draws what the type has over it. Nothing, unless overridden.
-    virtual void paintOverlay(QPainter &painter, const Element &element) const;
+    /// Called with the picture drawn: draws what the type has over it and around it. Nothing, unless overridden.
+    virtual void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const;
 };
 
 /// Shows an input's level: InputButton, InputSwitch and Clock have a picture for off and one for on.
@@ -60,7 +60,7 @@ public:
     BodyShape measure(const Element &element) const override;
 
 protected:
-    void paintOverlay(QPainter &painter, const Element &element) const override;
+    void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const override;
 };
 
 /**
@@ -76,15 +76,35 @@ public:
     BodyShape measure(const Element &element) const override;
 
 protected:
-    void paintOverlay(QPainter &painter, const Element &element) const override;
+    void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const override;
 
 private:
     QList<int> m_segments;
 };
 
-/// Shows Text, whose label and hint are items of its own below its picture: a click on them is on the text.
+/**
+ * \brief Shows Node, and waves over the port that a wireless one does without, in the colour of the level it carries.
+ * \details The waves are beyond the body (BodyShape::decoration): the node is not hit, selected or aligned by them.
+ */
+class NodePresenter final : public PicturePresenter
+{
+public:
+    BodyShape measure(const Element &element) const override;
+
+protected:
+    void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const override;
+};
+
+/**
+ * \brief Shows Text, with a hint to write something while its label is empty.
+ * \details The label is an item of its own below the picture, and its box belongs to the body, so that a click on it is
+ * on the text. So does the place of the hint, shown or not.
+ */
 class TextPresenter final : public PicturePresenter
 {
 public:
     BodyShape measure(const Element &element) const override;
+
+protected:
+    void paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const override;
 };

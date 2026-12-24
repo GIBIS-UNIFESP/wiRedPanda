@@ -12,14 +12,20 @@
 #include <QColor>
 #include <QCoreApplication>
 #include <QFile>
+#include <QFont>
 #include <QHash>
 #include <QPainter>
+#include <QPen>
+#include <QPixmap>
+#include <QPointF>
 #include <QRectF>
 #include <QRegularExpression>
 #include <QSvgRenderer>
+#include <QTextLayout>
 #include <QThread>
 #include <QTransform>
 
+#include "App/Core/ThemeManager.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementAppearance.h"
 #include "App/Presentation/ElementPictures.h"
@@ -94,6 +100,94 @@ QTransform rotaryTurn(const QPointF centre, const int port, const int positions)
     return turn;
 }
 
+/// The waves that mark a wireless node, in \a color. Each color, of which a theme has one for each level, is drawn once.
+/// GUI-thread only.
+const QPixmap &wirelessWaves(const QColor &color)
+{
+    Q_ASSERT(QCoreApplication::instance()->thread() == QThread::currentThread());
+
+    static QHash<QRgb, QPixmap> drawn;
+    QPixmap &waves = drawn[color.rgba()];
+    if (waves.isNull()) {
+        // Three quarter circles around a dot at the lower left
+        QByteArray svg = R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+<circle cx="1.5" cy="14.5" r="1.5" fill="COLOR"/>
+<g fill="none" stroke="COLOR" stroke-width="1.5" stroke-linecap="round">
+<path d="M1.5,11 A3.5,3.5 0 0 1 5,14.5"/>
+<path d="M1.5,7 A7.5,7.5 0 0 1 9,14.5"/>
+<path d="M1.5,3 A11.5,11.5 0 0 1 13,14.5"/>
+</g></svg>)";
+        svg.replace("COLOR", color.name().toUtf8());
+        waves = QPixmap(20, 20);
+        waves.fill(Qt::transparent);
+        QPainter painter(&waves);
+        QSvgRenderer(svg).render(&painter);
+    }
+    return waves;
+}
+
+/// The place of the waves: over the port that \a mode does away with, on the right of a Tx and on the left of an Rx.
+/// None for a node that is not wireless.
+QRectF wavesRect(const WirelessMode mode)
+{
+    return (mode == WirelessMode::None) ? QRectF() : QRectF((mode == WirelessMode::Tx) ? 30 : -18, -6, 20, 20);
+}
+
+/// The color of a wire at \a level in \a theme.
+QColor wireColor(const Status level, const ThemeAttributes &theme)
+{
+    switch (level) {
+    case Status::Active:   return theme.m_connectionActive;
+    case Status::Inactive: return theme.m_connectionInactive;
+    case Status::Error:    return theme.m_connectionError;
+    case Status::Unknown:  break;
+    }
+    return theme.m_connectionUnknown;
+}
+
+/// Lays \a layout out with each line right below the last, as an item of simple text does, and returns the space it
+/// takes from the origin.
+QRectF layOutLines(QTextLayout &layout)
+{
+    layout.setCacheEnabled(true);
+    layout.beginLayout();
+    while (layout.createLine().isValid()) {
+    }
+    layout.endLayout();
+
+    // Only now has every line its text, and its size
+    QRectF taken;
+    for (int i = 0; i < layout.lineCount(); ++i) {
+        QTextLine line = layout.lineAt(i);
+        line.setPosition(taken.bottomLeft());
+        taken.setWidth(std::max(taken.width(), line.naturalTextWidth()));
+        taken.setBottom(taken.bottom() + line.height());
+    }
+    return taken;
+}
+
+/// What an empty Text says to do with it, in the current language.
+QString textHint()
+{
+    return QCoreApplication::translate("Text", "Double-click to add text").replace(u'\n', QChar::LineSeparator);
+}
+
+/// The hint laid out, in italics to tell it from a label.
+struct HintLayout {
+    HintLayout()
+    {
+        font.setItalic(true);
+        layout.setFont(font);
+        layout.setText(textHint());
+        box = layOutLines(layout).translated(place);
+    }
+
+    static constexpr QPointF place{0, 64}; ///< Where the label goes that it stands in for.
+    QFont font;
+    QTextLayout layout;
+    QRectF box; ///< The space it takes there.
+};
+
 } // namespace PicturePresentersDetail
 
 BodyShape PicturePresenter::measure(const Element &element) const
@@ -104,11 +198,10 @@ BodyShape PicturePresenter::measure(const Element &element) const
 
 void PicturePresenter::paintBody(QPainter &painter, const Element &element, const BodyContext &context) const
 {
-    Q_UNUSED(context)
     if (const PictureVariant *picture = ElementPictures::instance().shown(element)) {
         ElementPictures::draw(painter, *picture);
     }
-    paintOverlay(painter, element);
+    paintOverlay(painter, element, context);
 }
 
 QRectF PicturePresenter::pictureRect(const Element &element)
@@ -117,10 +210,11 @@ QRectF PicturePresenter::pictureRect(const Element &element)
     return picture ? QRectF(picture->pixmap.rect()) : QRectF();
 }
 
-void PicturePresenter::paintOverlay(QPainter &painter, const Element &element) const
+void PicturePresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
 {
     Q_UNUSED(painter)
     Q_UNUSED(element)
+    Q_UNUSED(context)
 }
 
 int LevelPresenter::pictureSlot(const Element &element) const
@@ -152,8 +246,9 @@ BodyShape RotaryPresenter::measure(const Element &element) const
     return {body, picture.center()};
 }
 
-void RotaryPresenter::paintOverlay(QPainter &painter, const Element &element) const
+void RotaryPresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
 {
+    Q_UNUSED(context)
     using namespace PicturePresentersDetail;
 
     // A mark for every position, evenly spaced around the dial from the top; the selected one gets the arrow over it
@@ -184,8 +279,9 @@ BodyShape SegmentDisplayPresenter::measure(const Element &element) const
     return {picture.united(PicturePresentersDetail::segmentBox), picture.center()};
 }
 
-void SegmentDisplayPresenter::paintOverlay(QPainter &painter, const Element &element) const
+void SegmentDisplayPresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
 {
+    Q_UNUSED(context)
     using namespace PicturePresentersDetail;
 
     // A lit segment is the built-in one whatever picture the display shows
@@ -201,8 +297,60 @@ void SegmentDisplayPresenter::paintOverlay(QPainter &painter, const Element &ele
     }
 }
 
+BodyShape NodePresenter::measure(const Element &element) const
+{
+    BodyShape shape = PicturePresenter::measure(element);
+    shape.decoration = PicturePresentersDetail::wavesRect(WirelessMode(element.param<int>(ParamId::Wireless)));
+    return shape;
+}
+
+void NodePresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
+{
+    using namespace PicturePresentersDetail;
+
+    const WirelessMode mode{element.param<int>(ParamId::Wireless)};
+    if (mode == WirelessMode::None) {
+        return;
+    }
+    const Status carried{element.param<int>(ParamId::Carried)};
+    const QRectF waves = wavesRect(mode);
+
+    painter.save();
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
+    painter.translate(waves.topLeft());
+    if (mode == WirelessMode::Rx) {
+        // They come in from the left: the same picture, mirrored in its place
+        painter.translate(waves.width(), 0);
+        painter.scale(-1, 1);
+    }
+    painter.drawPixmap(0, 0, wirelessWaves(wireColor(carried, context.theme)));
+    painter.restore();
+}
+
 BodyShape TextPresenter::measure(const Element &element) const
 {
-    const QRectF picture = pictureRect(element);
-    return {picture.united(element.childrenBoundingRect()), picture.center()};
+    // With the hint's place even while there is a label, whose text may be short
+    const PicturePresentersDetail::HintLayout hint;
+    BodyShape shape = PicturePresenter::measure(element);
+    shape.body |= element.childrenBoundingRect();
+    shape.body |= hint.box;
+    return shape;
+}
+
+void TextPresenter::paintOverlay(QPainter &painter, const Element &element, const BodyContext &context) const
+{
+    if (!element.label().isEmpty()) {
+        return;
+    }
+    // Fainter than a label, so that it does not pass for one
+    QColor color = context.theme.m_elementLabelColor;
+    color.setAlpha(140);
+
+    const PicturePresentersDetail::HintLayout hint;
+    painter.save();
+    painter.setFont(hint.font);
+    painter.setPen(color);
+    painter.setBrush(Qt::NoBrush);
+    hint.layout.draw(&painter, hint.place);
+    painter.restore();
 }

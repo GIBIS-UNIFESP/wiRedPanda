@@ -14,8 +14,9 @@ class Element;
 
 /// The space an element's body takes, in the element's coordinates.
 struct BodyShape {
-    QRectF body;    ///< All of what the body draws.
-    QPointF centre; ///< The point the element turns and flips about.
+    QRectF body;            ///< What is hit, selected and aligned.
+    QPointF centre;         ///< The point the element turns and flips about.
+    QRectF decoration = {}; ///< What is drawn beyond that and is none of it (a wireless node's indicator); mostly none.
 
     friend bool operator==(const BodyShape &, const BodyShape &) = default;
 };
