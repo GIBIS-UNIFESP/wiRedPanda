@@ -75,7 +75,7 @@ A row that stays is caught by the boundary of each path it names.
 | `App/CodeGen/SystemVerilogCodeGen.cpp:39` | `SystemVerilogCodeGen::SystemVerilogCodeGen()`: a file that cannot be opened | MCP | E | Stays |
 | `App/CodeGen/SystemVerilogCodeGen.cpp:1216` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | Stays |
 | `App/CodeGen/SystemVerilogCodeGen.cpp:1274` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | Stays |
-| `App/Element/ElementAppearance.cpp:336` | `ElementAppearance::reportFailedPicture()`: a picture that does not load, when a file opens; a restore shows the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
+| `App/Element/ElementAppearance.cpp:334` | `ElementAppearance::reportFailedPicture()`: a picture that does not load, when a file opens; a restore shows the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
 | `App/Element/ElementFactory.cpp:123` | `ElementFactory::buildElement()`: a type with no creator; the reader, a drag and the MCP server ask before | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | I | An assertion; a release build throws to the boundary above the caller |
 | `App/Element/ElementSerializer.cpp:52` | `ElementSerializer::readPortList()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ElementSerializer.cpp:56` | `ElementSerializer::readPortList()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |

@@ -50,7 +50,7 @@ Element::Element(ElementType type, QGraphicsItem *parent)
     , m_parameters(m_descriptor.parameters)
 {
     const ElementTypeDescriptor &descriptor = m_descriptor;
-    m_appearance.seed(descriptor.defaultAppearances, descriptor.alternativeAppearances, descriptor.pixmapPath());
+    m_appearance.seed(descriptor.defaultAppearances, descriptor.pixmapPath());
     m_elementGroup = descriptor.group;
     m_maxInputSize = descriptor.maxInputSize;
     m_maxOutputSize = descriptor.maxOutputSize;

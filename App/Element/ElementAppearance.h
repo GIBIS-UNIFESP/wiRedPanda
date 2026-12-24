@@ -42,11 +42,9 @@ public:
     /// Out-of-line so the unique_ptr to the forward-declared QSvgRenderer can be destroyed.
     ~ElementAppearance();
 
-    /// Seeds the appearance lists from the type's descriptor (lazily deriving defaults from
-    /// \a pixmapPath when \a defaultAppearances is empty; alternatives default to the defaults).
-    void seed(const QStringList &defaultAppearances,
-              const QStringList &alternativeAppearances,
-              const QString &pixmapPath);
+    /// Seeds the appearance lists from the type's descriptor: the defaults are \a defaultAppearances, or \a pixmapPath
+    /// alone when that is empty, and the active list starts as them, so each of its slots has a default to fall back to.
+    void seed(const QStringList &defaultAppearances, const QString &pixmapPath);
 
     // --- Pixmap access ---
 

@@ -230,9 +230,7 @@ ElementAppearance::ElementAppearance(Element *owner)
 
 ElementAppearance::~ElementAppearance() = default;
 
-void ElementAppearance::seed(const QStringList &defaultAppearances,
-                             const QStringList &alternativeAppearances,
-                             const QString &pixmapPath)
+void ElementAppearance::seed(const QStringList &defaultAppearances, const QString &pixmapPath)
 {
     m_defaultAppearances = defaultAppearances;
     m_pixmapPath = pixmapPath;
@@ -245,7 +243,7 @@ void ElementAppearance::seed(const QStringList &defaultAppearances,
         m_defaultAppearances = QStringList({m_pixmapPath});
     }
 
-    m_alternativeAppearances = alternativeAppearances.isEmpty() ? m_defaultAppearances : alternativeAppearances;
+    m_alternativeAppearances = m_defaultAppearances;
 }
 
 QPointF ElementAppearance::pixmapCenter() const
