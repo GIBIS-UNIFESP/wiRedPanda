@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QGraphicsSceneMouseEvent>
 #include <QKeyEvent>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -758,12 +759,14 @@ void TestInputElements::testRotarySelectionIsResetAndRestoredWithSimState()
 
 namespace TestInputElementsHelpers {
 
-void sendMouse(Scene &scene, const QEvent::Type type, const QPointF &pos, const Qt::MouseButton button = Qt::LeftButton)
+/// Sends \a type of \a button at \a pos, with \a others held down all along.
+void sendMouse(Scene &scene, const QEvent::Type type, const QPointF &pos, const Qt::MouseButton button = Qt::LeftButton,
+               const Qt::MouseButtons others = Qt::NoButton)
 {
     QGraphicsSceneMouseEvent event(type);
     event.setScenePos(pos);
     event.setButton(button);
-    event.setButtons((type == QEvent::GraphicsSceneMouseRelease) ? Qt::NoButton : button);
+    event.setButtons((type == QEvent::GraphicsSceneMouseRelease) ? others : (others | button));
     QCoreApplication::sendEvent(&scene, &event);
 }
 
@@ -815,17 +818,20 @@ void TestInputElements::testADoubleClickOnAnotherSwitchIsOneUndoableCommand()
     second->setPos(0, 128);
     scene.addItem(first);
     scene.addItem(second);
+    const QSignalSpy editRequests(second, &Element::inlineEditRequested);
 
     TestInputElementsHelpers::click(scene, *first);
     QCOMPARE(scene.undoStack()->count(), 1);
     TestInputElementsHelpers::doubleClick(scene, *second);
     QVERIFY(second->isOn());
     QCOMPARE(scene.undoStack()->count(), 2);
+    QCOMPARE(editRequests.count(), 0);
 
     TestInputElementsHelpers::click(scene, *second);
     TestInputElementsHelpers::doubleClick(scene, *second);
     QVERIFY(!second->isOn());
     QCOMPARE(scene.undoStack()->count(), 3);
+    QCOMPARE(editRequests.count(), 1);
 
     scene.undoStack()->undo();
     QVERIFY(second->isOn());
@@ -891,6 +897,177 @@ void TestInputElements::testMiddlePressLeavesTheSwitchNotHoldingTheMouse()
 
     QVERIFY(!inputSwitch->isOn());
     QCOMPARE(scene.undoStack()->count(), 0);
+}
+
+void TestInputElements::testMiddlePressOnAHeldSwitchTogglesNothing()
+{
+    // Qt gives a middle press made while the left button holds a switch to the switch, and only a left press operates it
+    Scene scene;
+    auto *inputSwitch = new InputSwitch;
+    scene.addItem(inputSwitch);
+    const QPointF at = inputSwitch->sceneBoundingRect().center();
+
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, at);
+    QVERIFY(inputSwitch->isOn());
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, at, Qt::MiddleButton, Qt::LeftButton);
+    QCOMPARE(scene.mouseGrabberItem(), inputSwitch);
+    QVERIFY(inputSwitch->isOn());
+    QCOMPARE(scene.undoStack()->count(), 1);
+}
+
+void TestInputElements::testMiddleReleaseLeavesAHeldButtonPressed()
+{
+    // Only the left button's release lets a held button go
+    Scene scene;
+    auto *button = new InputButton;
+    scene.addItem(button);
+    const QPointF at = button->sceneBoundingRect().center();
+
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, at);
+    QVERIFY(button->isOn());
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMouseRelease, at, Qt::MiddleButton, Qt::LeftButton);
+    QVERIFY(button->isOn());
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMouseRelease, at);
+    QVERIFY(!button->isOn());
+}
+
+void TestInputElements::testAButtonLockedWhileHeldStaysPressed()
+{
+    // A locked input takes no operation, the release among them
+    Scene scene;
+    auto *button = new InputButton;
+    scene.addItem(button);
+    const QPointF at = button->sceneBoundingRect().center();
+
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, at);
+    QVERIFY(button->isOn());
+    button->setLocked(true);
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMouseRelease, at);
+    QVERIFY(button->isOn());
+}
+
+void TestInputElements::testLockedInputsIgnoreTheirTriggerKeys()
+{
+    Scene scene;
+    auto *inputSwitch = new InputSwitch;
+    auto *button = new InputButton;
+    inputSwitch->setTrigger(QKeySequence(Qt::Key_A));
+    button->setTrigger(QKeySequence(Qt::Key_B));
+    button->setPos(0, 128);
+    scene.addItem(inputSwitch);
+    scene.addItem(button);
+
+    // A locked switch's key toggles nothing
+    inputSwitch->setLocked(true);
+    TestInputElementsHelpers::sendKey(scene, QEvent::KeyPress, Qt::Key_A);
+    QVERIFY(!inputSwitch->isOn());
+    QCOMPARE(scene.undoStack()->count(), 0);
+
+    // A button locked while its key is held stays pressed when the key is let go
+    TestInputElementsHelpers::sendKey(scene, QEvent::KeyPress, Qt::Key_B);
+    QVERIFY(button->isOn());
+    button->setLocked(true);
+    TestInputElementsHelpers::sendKey(scene, QEvent::KeyRelease, Qt::Key_B);
+    QVERIFY(button->isOn());
+}
+
+void TestInputElements::testTheReleaseGoesToTheElementHoldingTheMouse()
+{
+    // A button held by the mouse lets go when the left button is released anywhere
+    Scene scene;
+    auto *button = new InputButton;
+    scene.addItem(button);
+
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, button->sceneBoundingRect().center());
+    QVERIFY(button->isOn());
+    const QPointF away = button->sceneBoundingRect().bottomRight() + QPointF(300, 300);
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMouseRelease, away);
+    QVERIFY(!button->isOn());
+}
+
+void TestInputElements::testADoubleClickOnTheElementJustPressedEditsItsLabel()
+{
+    // Qt sends press, release, double-click, release: the switch toggles once, and the double-click on the element
+    // that held the mouse asks to edit its label
+    Scene scene;
+    auto *inputSwitch = new InputSwitch;
+    scene.addItem(inputSwitch);
+    const QSignalSpy editRequests(inputSwitch, &Element::inlineEditRequested);
+
+    TestInputElementsHelpers::click(scene, *inputSwitch);
+    TestInputElementsHelpers::doubleClick(scene, *inputSwitch);
+    QVERIFY(inputSwitch->isOn());
+    QCOMPARE(editRequests.count(), 1);
+}
+
+void TestInputElements::testADoubleClickAfterAPressNothingTookEditsTheLabel()
+{
+    // A press no item takes leaves no element having last held the mouse, so Qt gives a double-click that follows to
+    // the element under it as a double-click: it edits the label and operates nothing
+    Scene scene;
+    auto *first = new InputSwitch;
+    auto *second = new InputSwitch;
+    second->setPos(0, 128);
+    scene.addItem(first);
+    scene.addItem(second);
+    const QSignalSpy editRequests(second, &Element::inlineEditRequested);
+    const QPointF away = second->sceneBoundingRect().bottomRight() + QPointF(200, 200);
+
+    TestInputElementsHelpers::click(scene, *first);
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, away);
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMouseRelease, away);
+    TestInputElementsHelpers::doubleClick(scene, *second);
+
+    QVERIFY(!second->isOn());
+    QCOMPARE(scene.undoStack()->count(), 1);
+    QCOMPARE(editRequests.count(), 1);
+}
+
+void TestInputElements::testADoubleClickAfterTheLastHolderLeftEditsTheLabel()
+{
+    // Qt forgets the element that last held the mouse when it leaves the scene, as a deletion kept for undo does, so a
+    // double-click on another element is a double-click of it: it edits the label and operates nothing
+    Scene scene;
+    auto *first = new InputSwitch;
+    auto *second = new InputSwitch;
+    second->setPos(0, 128);
+    scene.addItem(first);
+    scene.addItem(second);
+    const QSignalSpy editRequests(second, &Element::inlineEditRequested);
+
+    TestInputElementsHelpers::click(scene, *first);
+    QVERIFY(first->isOn());
+    // Through QGraphicsScene's own removeItem(), as Qt's code removes an item, past Scene::removeItem()
+    static_cast<QGraphicsScene &>(scene).removeItem(first);
+    const std::unique_ptr<InputSwitch> removed(first);
+    TestInputElementsHelpers::doubleClick(scene, *second);
+
+    QVERIFY(!second->isOn());
+    QCOMPARE(scene.undoStack()->count(), 1);
+    QCOMPARE(editRequests.count(), 1);
+}
+
+void TestInputElements::testADoubleClickAfterTheLastHolderCameBackEditsTheLabel()
+{
+    // An element that left the scene and came back, as a deletion undone does, is not the one that last held the
+    // mouse, which Qt forgot when it left: a double-click on another element is a double-click of it
+    Scene scene;
+    auto *first = new InputSwitch;
+    auto *second = new InputSwitch;
+    second->setPos(0, 128);
+    scene.addItem(first);
+    scene.addItem(second);
+    const QSignalSpy editRequests(second, &Element::inlineEditRequested);
+
+    TestInputElementsHelpers::click(scene, *first);
+    QVERIFY(first->isOn());
+    scene.removeItem(first);
+    scene.addItem(first);
+    TestInputElementsHelpers::doubleClick(scene, *second);
+
+    QVERIFY(!second->isOn());
+    QCOMPARE(scene.undoStack()->count(), 1);
+    QCOMPARE(editRequests.count(), 1);
 }
 
 void TestInputElements::testTriggerKeyIsOneUndoableCommandKeepingTheSelection()

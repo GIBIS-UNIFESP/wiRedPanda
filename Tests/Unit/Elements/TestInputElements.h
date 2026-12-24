@@ -52,6 +52,18 @@ private slots:
     void testRotaryClickIsOneUndoableCommand();
     void testRotaryClickThroughAZoomedViewIsOneUndoableCommand();
     void testMiddlePressLeavesTheSwitchNotHoldingTheMouse();
+
+    // How the scene gives an input its presses, releases, double-clicks and trigger keys
+    void testMiddlePressOnAHeldSwitchTogglesNothing();
+    void testMiddleReleaseLeavesAHeldButtonPressed();
+    void testAButtonLockedWhileHeldStaysPressed();
+    void testLockedInputsIgnoreTheirTriggerKeys();
+    void testTheReleaseGoesToTheElementHoldingTheMouse();
+    void testADoubleClickOnTheElementJustPressedEditsItsLabel();
+    void testADoubleClickAfterAPressNothingTookEditsTheLabel();
+    void testADoubleClickAfterTheLastHolderLeftEditsTheLabel();
+    void testADoubleClickAfterTheLastHolderCameBackEditsTheLabel();
+
     void testTriggerKeyIsOneUndoableCommandKeepingTheSelection();
     void testButtonPressIsNotRecorded();
 
