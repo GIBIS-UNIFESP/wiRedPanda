@@ -1056,6 +1056,8 @@ void TestElementEditor::testApplyVolumeProperty()
     slider->setValue(80);
 
     QCOMPARE(audiobox->volume(), 0.8f);
+    // The volume's spec takes a float, widened (AudioOutputElement::volumeSpec())
+    QCOMPARE(audiobox->param<double>(ParamId::Volume), static_cast<double>(0.8f));
 }
 
 void TestElementEditor::testVolumeShownAsNearestPercent()
@@ -1378,6 +1380,43 @@ void TestElementEditor::testARefusedTxLabelTakesBackWhatWasTypedBeforeIt()
     scene->undoStack()->undo();
     QCOMPARE(second->label(), QString("y"));
     QCOMPARE(third->label(), QString("z"));
+}
+
+void TestElementEditor::testARefusedTxLabelTakesBackALabelTwoTxNodesShared()
+{
+    // Two Tx nodes share "dup", as a file or a paste may leave them: a refused label puts back the shared one, which is
+    // no edit to refuse, with no undo step left
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const auto addTx = [scene](const QString &label) {
+        auto *node = new Node();
+        node->setWirelessMode(WirelessMode::Tx);
+        node->setLabel(label);
+        scene->addItem(node);
+        return node;
+    };
+    addTx("bus");
+    addTx("dup");
+    auto *second = addTx("dup");
+
+    ElementEditor editor(&workspace);
+    editor.setScene(scene);
+    scene->clearSelection();
+    second->setSelected(true);
+    const int commands = scene->undoStack()->count();
+
+    auto *lineEdit = editor.findChild<QLineEdit *>("lineEditElementLabel");
+    QVERIFY(lineEdit);
+    auto dismisser = TestUtils::AutoDismisser::acceptMessageBox();
+    lineEdit->selectAll();
+    QTest::keyClicks(lineEdit, "bu");
+    QCOMPARE(second->label(), QString("bu"));
+    QTest::keyClicks(lineEdit, "s");
+    QTest::keyClick(lineEdit, Qt::Key_Return);
+
+    QCOMPARE(dismisser.dismissCount(), 1);
+    QCOMPARE(second->label(), QString("dup"));
+    QCOMPARE(scene->undoStack()->count(), commands);
 }
 
 void TestElementEditor::testTabLeavingARefusedTxLabelWarns()

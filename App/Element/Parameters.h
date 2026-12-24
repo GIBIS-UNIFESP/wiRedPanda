@@ -13,6 +13,7 @@
 #include <variant>
 
 #include <QBitArray>
+#include <QKeySequence>
 #include <QList>
 #include <QString>
 #include <QVersionNumber>
@@ -37,7 +38,9 @@ enum class ParamId {
 inline constexpr int kParamIdCount = static_cast<int>(ParamId::Table) + 1;
 
 /// A parameter's value: one kind per parameter, the kind of its default.
-using ParamValue = std::variant<bool, int, double, QString, QBitArray>;
+using ParamValue = std::variant<bool, int, double, QString, QBitArray, QKeySequence>;
+// Each alternative's kind is the index ElementSerializer's fromVariant() switches on, so one that is added is loaded too
+static_assert(std::variant_size_v<ParamValue> == 6, "fromVariant() must load every alternative of ParamValue");
 
 /**
  * \struct ParamSpec

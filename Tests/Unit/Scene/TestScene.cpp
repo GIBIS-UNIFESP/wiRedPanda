@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <exception>
 #include <limits>
 #include <memory>
 #include <tuple>
@@ -1387,11 +1388,12 @@ void TestScene::testInlineLabelEditorStartWithNullElementIsNoOp()
 
 void TestScene::testInlineLabelEditorStartWhileEditingCommitsPrevious()
 {
+    // Elements that show a label, the only ones an inline edit starts on (Element::mouseDoubleClickEvent())
     WorkSpace workspace;
-    auto *elmA = new And;
+    auto *elmA = new InputSwitch;
     elmA->setLabel("Original A");
     workspace.scene()->addItem(elmA);
-    auto *elmB = new And;
+    auto *elmB = new InputSwitch;
     elmB->setLabel("Original B");
     elmB->setPos(200, 0);
     workspace.scene()->addItem(elmB);
@@ -1475,12 +1477,12 @@ void TestScene::testPressInsideTheInlineLabelEditorKeepsItOpen()
     // A press or a double-click in the text being edited places the cursor or selects a word; it does not end the edit
     WorkSpace workspace;
     Scene *scene = workspace.scene();
-    auto *gate = new And;
-    gate->setLabel("Original");
-    gate->setPos(100, 100);
-    scene->addItem(gate);
+    auto *led = new Led;
+    led->setLabel("Original");
+    led->setPos(100, 100);
+    scene->addItem(led);
 
-    emit gate->inlineEditRequested(gate);
+    emit led->inlineEditRequested(led);
     auto *proxy = TestSceneHelpers::inlineEditor(*scene);
     QVERIFY(proxy);
     auto *lineEdit = qobject_cast<QLineEdit *>(proxy->widget());
@@ -1494,12 +1496,12 @@ void TestScene::testPressInsideTheInlineLabelEditorKeepsItOpen()
     doubleClick.setButton(Qt::LeftButton);
     doubleClick.setButtons(Qt::LeftButton);
     QCoreApplication::sendEvent(scene, &doubleClick);
-    QCOMPARE(gate->label(), QString("Original"));
+    QCOMPARE(led->label(), QString("Original"));
     QCOMPARE(scene->undoStack()->count(), 0);
 
     // The edit is still the one that a press elsewhere ends
     TestSceneHelpers::leftPress(*scene, QPointF(-400, -400));
-    QCOMPARE(gate->label(), QString("Renamed"));
+    QCOMPARE(led->label(), QString("Renamed"));
     QCOMPARE(scene->undoStack()->count(), 1);
 }
 
@@ -1652,6 +1654,51 @@ void TestScene::testInlineLabelEditorRefusesADuplicateTxLabel()
     QVERIFY(messages.constFirst().constFirst().toString().contains("\"x\""));
 }
 
+void TestScene::testInlineLabelEditorRelabelsAnICWithoutReadingItsFile()
+{
+    // Return in the inline editor is a slot Qt calls, which pushes the label's change: the label alone, so a file-backed
+    // IC whose file changed to bytes that do not read, its cache dropped, takes it, its file not read, and nothing throws
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("sub.panda");
+    {
+        WorkSpace subcircuit;
+        subcircuit.scene()->addItem(new InputSwitch());
+        subcircuit.scene()->addItem(new Led());
+        subcircuit.save(path);
+    }
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *ic = new IC();
+    scene->addItem(ic);
+    ic->loadFile(path, dir.path());
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    file.write("not a circuit");
+    file.close();
+    scene->icRegistry()->invalidate(path);
+    const int undoCount = scene->undoStack()->count();
+
+    InlineLabelEditor editor(scene);
+    editor.start(ic);
+    auto *proxy = TestSceneHelpers::inlineEditor(*scene);
+    QVERIFY(proxy);
+    auto *lineEdit = qobject_cast<QLineEdit *>(proxy->widget());
+    QVERIFY(lineEdit);
+    lineEdit->setText("renamed");
+    // Emitted, not typed: a key event goes through notify(), whose last-resort catch would hide a throw
+    try {
+        emit lineEdit->returnPressed();
+    } catch (const std::exception &e) {
+        QFAIL(qPrintable(QString("the label's edit threw: %1").arg(e.what())));
+    }
+    QCOMPARE(scene->undoStack()->count(), undoCount + 1);
+    QVERIFY(scene->elements().contains(ic));
+    QCOMPARE(ic->label(), QString("renamed"));
+    scene->undoStack()->undo();
+    QVERIFY(ic->label() != QString("renamed"));
+}
+
 namespace TestSceneTxHelpers {
 
 Node *addWirelessNode(Scene *scene, const QString &label, const WirelessMode mode, const QPointF pos)
@@ -1798,7 +1845,7 @@ void TestScene::testInlineLabelEditorEmptyLabelUsesElementBoundingRectFallback()
     // labelSceneBoundingRect() is empty when the label has no text yet; start() must fall
     // back to the element's own sceneBoundingRect() to position the editor.
     WorkSpace workspace;
-    auto *elm = new And;
+    auto *elm = new InputSwitch;
     elm->setPos(100, 50);
     workspace.scene()->addItem(elm);
     QVERIFY(elm->label().isEmpty());

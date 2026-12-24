@@ -65,7 +65,7 @@ QString refusal(const Element &element, const QJsonObject &params, const Scene *
         return kind("rotation", "a finite number");
     }
     if (params.contains("color")) {
-        if (!has(ElementProperty::Color)) {
+        if (!has(ElementProperty::parameter(ParamId::Colour))) {
             return lacks("color");
         }
         if (!params.value("color").isString() || !kColors.contains(params.value("color").toString())) {
@@ -73,7 +73,7 @@ QString refusal(const Element &element, const QJsonObject &params, const Scene *
         }
     }
     if (params.contains("frequency")) {
-        if (!has(ElementProperty::Frequency)) {
+        if (!has(ElementProperty::parameter(ParamId::Frequency))) {
             return lacks("frequency");
         }
         if (!number("frequency")) {
@@ -85,7 +85,7 @@ QString refusal(const Element &element, const QJsonObject &params, const Scene *
         }
     }
     if (params.contains("delay")) {
-        if (!has(ElementProperty::Delay)) {
+        if (!has(ElementProperty::parameter(ParamId::Delay))) {
             return lacks("delay");
         }
         if (!within("delay", -1.0, 1.0)) {
@@ -93,7 +93,7 @@ QString refusal(const Element &element, const QJsonObject &params, const Scene *
         }
     }
     if (params.contains("trigger")) {
-        if (!has(ElementProperty::Trigger)) {
+        if (!has(ElementProperty::trigger())) {
             return lacks("trigger");
         }
         // The editor's field takes one letter, digit or space, or none. \z, since $ also matches before a final newline
@@ -103,7 +103,7 @@ QString refusal(const Element &element, const QJsonObject &params, const Scene *
         }
     }
     if (params.contains("locked")) {
-        if (!has(ElementProperty::Locked)) {
+        if (!has(ElementProperty::parameter(ParamId::Locked))) {
             return lacks("locked");
         }
         if (!params.value("locked").isBool()) {
@@ -111,7 +111,7 @@ QString refusal(const Element &element, const QJsonObject &params, const Scene *
         }
     }
     if (params.contains("volume")) {
-        if (!has(ElementProperty::Volume)) {
+        if (!has(ElementProperty::parameter(ParamId::Volume))) {
             return lacks("volume");
         }
         if (!within("volume", 0.0, 1.0)) {
@@ -145,7 +145,7 @@ QString refusal(const Element &element, const QJsonObject &params, const Scene *
         }
     }
     if (params.contains("wireless_mode")) {
-        if (!has(ElementProperty::Wireless)) {
+        if (!has(ElementProperty::parameter(ParamId::Wireless))) {
             return lacks("wireless_mode");
         }
         if (!whole("wireless_mode") || !within("wireless_mode", 0.0, 2.0)) {

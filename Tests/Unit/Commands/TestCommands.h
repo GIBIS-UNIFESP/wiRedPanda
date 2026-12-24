@@ -110,10 +110,11 @@ private slots:
     void testAStepWithAFileThatIsGoneRestoresWhatItDid_data();
     void testAStepWithAFileThatIsGoneRestoresWhatItDid();
 
-    // SetPropertyCommand: one property of elements, its values before and after, merged within an edit session
+    // SetPropertyCommand: properties of elements, their values before and after, merged within an edit session
     void testSetPropertyCommandUndoesEachElementsValue();
     void testSetPropertyCommandNamesEveryElementThatHasTheProperty();
     void testSetPropertyCommandSetsAnInputsLockAndValue();
+    void testSetPropertyCommandSetsSeveralPropertiesAsOneStep();
     void testSetPropertyCommandRestoresAKeyWithNoText();
     void testSetPropertyCommandFirstRedoLeavesTheValues();
     void testSetPropertyCommandMergesASession();
@@ -121,6 +122,7 @@ private slots:
     void testSetPropertyCommandMergesOnlyTheSameChanges();
     void testSetPropertyCommandRxLabelRewiresChannel();
     void testSetPropertyCommandNonWirelessLabelDoesNotRebuild();
+    void testSetPropertyCommandRefusesASecondTxOnAChannel();
 
     // Empty-target no-ops
     void testUpdateCommandWithNoElementsIsNoOp();

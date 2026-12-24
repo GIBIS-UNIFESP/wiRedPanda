@@ -15,9 +15,11 @@
 
 #include <QByteArray>
 #include <QCoreApplication>
-#include <QVariant>
+#include <QList>
+#include <QString>
 
 #include "App/Element/Element.h"
+#include "App/Element/Parameters.h"
 #include "App/Scene/Scene.h"
 
 class Connection;
@@ -289,46 +291,83 @@ private:
     bool m_firstRedo = true;
 };
 
-/// A property of an element that a SetPropertyCommand sets, through the element's own setter.
-enum class ElementProperty {
-    Label,
-    Color,
-    Frequency,
-    Delay,
-    Volume,
-    Trigger,        ///< Held as the QKeySequence itself, so a key with no text survives undo.
-    Wireless,       ///< A node's wireless mode; held as the WirelessMode's integer.
-    Locked,         ///< An input's.
-    Value,          ///< An input's output value: a rotary switch's position, any other input's level.
+/// A property of an element that a SetPropertyCommand sets: a parameter of its type's schema, its label or its trigger
+/// key.
+struct ElementProperty {
+    enum class Kind : quint8 {
+        Parameter, ///< The parameter id names.
+        Label,
+        Trigger,   ///< Held as the QKeySequence itself, so a key with no text survives undo.
+    };
+    Kind kind = Kind::Parameter;
+    ParamId id = ParamId::On; ///< The parameter, for Kind::Parameter.
+
+    /// Returns the parameter \a id.
+    static constexpr ElementProperty parameter(const ParamId id) { return {Kind::Parameter, id}; }
+    /// Returns the label.
+    static constexpr ElementProperty label() { return {Kind::Label, ParamId::On}; }
+    /// Returns the trigger key.
+    static constexpr ElementProperty trigger() { return {Kind::Trigger, ParamId::On}; }
+
+    friend constexpr bool operator==(const ElementProperty &a, const ElementProperty &b)
+    {
+        return (a.kind == b.kind) && ((a.kind != Kind::Parameter) || (a.id == b.id));
+    }
+};
+
+/// One value a SetPropertyCommand sets: \a property of \a element to \a value, of the property's kind (a parameter's
+/// kind, the label's text, the trigger key).
+struct PropertyEdit {
+    Element *element = nullptr;
+    ElementProperty property;
+    ParamValue value;
 };
 
 /**
  * \class SetPropertyCommand
- * \brief Undo command that sets one property of elements (ElementProperty), holding each one's value before and after.
+ * \brief Undo command that sets properties of elements (ElementProperty), holding each one's value before and after.
  *
  * \details Undo and redo write those values and nothing else of the elements. A command pushed in an edit session
- * merges into the one on top of the stack from the same session when both set the same property of the same
+ * merges into the one on top of the stack from the same session when both set the same properties of the same
  * elements, so a field typed into or a slider dragged is one undo step; a merge back to the values before is no step.
+ * The editors' writers of a property go through apply(), which holds the rule between elements: a Tx node's label is
+ * its channel, and a channel has one Tx.
  */
 class SetPropertyCommand : public ElementsCommand
 {
 public:
+    /// What apply() did: the command that holds the change, or the reason it undid every edit.
+    struct Applied {
+        SetPropertyCommand *command = nullptr; ///< The change, to push; null when no value changed or the edits were refused.
+        QString duplicateTxLabel;              ///< When the edits were refused: the channel they would give two Tx nodes.
+    };
+
     /**
-     * \brief Sets \a property of each of \a elements that has it to \a value, as the element takes it, and returns the
-     * command that holds the change, to push; null when no value changed.
-     * \details Every element that has the property stays in the command, one whose value did not change included, so
-     * the commands of an edit session name the same elements and merge. \a session is the edit session, a number
-     * the caller chooses: commands of one session merge; -1 is none.
+     * \brief Sets each of \a edits, as its element takes it, and returns the command that holds the change, to push.
+     * \details Edits that leave a node whose channel they moved (its label or its mode) a Tx sharing its label with
+     * another Tx node of \a scene are refused (Scene::duplicateTxLabel()): every edit is undone, and the result names
+     * the channel. Tx nodes that already share one (from a file or a paste) refuse no edit that leaves their channels.
+     * Every edit stays in the command, one that changed no value included, so the commands of an edit session name the
+     * same elements and properties and merge. \a session is the edit session, a number the caller chooses: commands
+     * of one session merge; -1 is none. Each edit names a property its element has (appliesTo()).
      */
-    [[nodiscard]] static SetPropertyCommand *apply(const QList<Element *> &elements, ElementProperty property,
-                                                   const QVariant &value, Scene *scene, int session = -1);
+    [[nodiscard]] static Applied apply(const QList<PropertyEdit> &edits, Scene *scene, int session = -1);
 
-    /// As apply(), with a value of its own for each of \a elements, in \a values.
-    [[nodiscard]] static SetPropertyCommand *applyEach(const QList<Element *> &elements, ElementProperty property,
-                                                       const QVariantList &values, Scene *scene, int session = -1);
+    /// Sets \a property of each of \a elements that has it to \a value, as apply() sets edits.
+    [[nodiscard]] static Applied apply(const QList<Element *> &elements, ElementProperty property,
+                                       const ParamValue &value, Scene *scene, int session = -1);
 
-    /// Returns whether \a element has \a property.
+    /// As apply(), for edits that put back values the elements had: none is refused, not even a label two Tx nodes
+    /// shared before.
+    [[nodiscard]] static SetPropertyCommand *putBack(const QList<PropertyEdit> &edits, Scene *scene, int session);
+
+    /// Returns whether \a element has \a property: a parameter it offers for editing, or a label or a trigger key it
+    /// shows.
     static bool appliesTo(const Element &element, ElementProperty property);
+
+    /// Returns the property an input's value is, which the editor sets: a rotary switch's selected output, a latching
+    /// input's level; nothing for an element with neither, a button among them.
+    static std::optional<ElementProperty> valueProperty(const Element &element);
 
     /// Sets the values after; the first redo(), as the command is pushed, finds them set.
     void redo() override;
@@ -339,28 +378,31 @@ public:
     /// Returns the merge id, or -1 for a command of no session.
     int id() const override;
 
-    /// Takes the values after from \a other when it is of the same session and sets the same property of the same
+    /// Takes the values after from \a other when it is of the same session and sets the same properties of the same
     /// elements; with every value back to its value before, the command is obsolete.
     bool mergeWith(const QUndoCommand *other) override;
 
 private:
-    SetPropertyCommand(const QList<Element *> &elements, ElementProperty property, const QVariantList &before,
-                       const QVariantList &after, Scene *scene, int session);
+    SetPropertyCommand(const QList<Element *> &elements, const QList<ElementProperty> &properties,
+                       const QList<ParamValue> &before, const QList<ParamValue> &after, Scene *scene, int session);
+
+    /// Sets \a edits for apply(), and for putBack(), which does not refuse a second Tx on a channel.
+    static Applied set(const QList<PropertyEdit> &edits, Scene *scene, int session, bool refusesSecondTx);
 
     /// Returns the value of \a property of \a element.
-    static QVariant read(const Element &element, ElementProperty property);
+    static ParamValue read(const Element &element, ElementProperty property);
 
     /// Sets \a property of \a element to \a value.
-    static void write(Element &element, ElementProperty property, const QVariant &value);
+    static void write(Element &element, ElementProperty property, const ParamValue &value);
 
     /// Sets each element's value before or after, then selects the elements and reports the change to the scene.
     void write(bool after);
 
-    ElementProperty m_property;
-    QVariantList m_before;    ///< One for each of elements(), in order.
-    QVariantList m_after;     ///< One for each of elements(), in order.
-    int m_session = -1;       ///< The edit session, or -1.
-    bool m_firstRedo = true;  ///< apply() set the values after, so the first redo() leaves them.
+    QList<ElementProperty> m_properties; ///< The property of each edit; its element is elements()'s at its index.
+    QList<ParamValue> m_before;          ///< One for each edit, in order.
+    QList<ParamValue> m_after;           ///< One for each edit, in order.
+    int m_session = -1;                  ///< The edit session, or -1.
+    bool m_firstRedo = true;             ///< apply() set the values after, so the first redo() leaves them.
 
     /// Whether the change moves a wireless channel (a node's mode, or the label of a Tx or Rx node), which the
     /// simulation reads only as it is rebuilt.

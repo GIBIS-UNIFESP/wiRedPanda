@@ -68,6 +68,7 @@ private slots:
     void testTypingPastAnotherTxsLabelDoesNotWarn();
     void testLeavingTheFieldOnAnotherTxsLabelWarnsAndRestoresIt();
     void testARefusedTxLabelTakesBackWhatWasTypedBeforeIt();
+    void testARefusedTxLabelTakesBackALabelTwoTxNodesShared();
     void testTabLeavingARefusedTxLabelWarns();
     void testLeavingTheFieldOnASharedLabelDoesNotWarn();
 
