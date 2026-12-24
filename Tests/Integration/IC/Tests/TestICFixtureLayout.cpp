@@ -58,7 +58,7 @@ void TestICFixtureLayout::testLayout()
         }
     }
 
-    // Labels aren't part of Element::boundingRect() (it unions only ports and
+    // Labels aren't part of Element::measureBoundingRect() (it unions only ports and
     // the pixmap), so a label can visually collide with a neighboring element or
     // another label even when every element-body check above passes.
     QList<QRectF> labelRects(elements.size());

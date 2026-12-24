@@ -47,7 +47,7 @@ enum class SerializationPurpose {
 
 /**
  * \struct SerializationContext
- * \brief Bundles all per-deserialization state so that load() overrides receive it
+ * \brief Bundles all per-deserialization state so that loadState() overrides receive it
  *        through one explicit parameter instead of several globals.
  *
  * \details
@@ -75,8 +75,8 @@ struct SerializationContext {
     /// The files a circuit's metadata lists its ICs as on (its "fileBackedICs"): each is loaded from its file, even beside
     /// a blob of the file's base name. A circuit made self-contained lists none, and there the blob stands for the file.
     QStringList fileBackedICs = {};
-    /// The keys under which Element::load() last registered an element's input ports in portMap, in port order,
-    /// so IC::load() finds its own ports' keys without searching the whole map.
+    /// The keys under which Element::loadState() last registered an element's input ports in portMap, in port order,
+    /// so IC::loadState() finds its own ports' keys without searching the whole map.
     QList<quint64> loadedInputKeys = {};
     QList<quint64> loadedOutputKeys = {}; ///< As loadedInputKeys, for the output ports.
     /// An IC's circuit read inside a snapshot's restore, or a preview's read: a picture or a sound that does not load

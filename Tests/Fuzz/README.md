@@ -234,7 +234,7 @@ test requires the message of the check that refuses its input.
   - `bugB`: its embedded IC's blob no longer decompresses, so the load stops
     there, before the IC shrinks its ports. `testFuzzRegressionICBlobShrink`
     builds the case instead: a real save whose IC's circuit is swapped for one
-    with fewer inputs than the host wires. It crashes with `IC::load()`'s
+    with fewer inputs than the host wires. It crashes with `IC::loadState()`'s
     eviction of the stale `portMap` keys taken out.
   - `bugE`: a boundary element's wires on ports it does not route, freed with
     it. Only an input element with an input or an output element with an output

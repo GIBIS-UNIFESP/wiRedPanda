@@ -1967,7 +1967,7 @@ void TestSerialization::testFuzzRegressionCleanupUAF()
 void TestSerialization::testFuzzRegressionICBlobShrink()
 {
     // A file may list more inputs on an IC than its embedded circuit defines. The IC shrinks to the circuit's, freeing
-    // the ports beyond them, and the wires the file holds to those must not find them: IC::load() takes their keys out
+    // the ports beyond them, and the wires the file holds to those must not find them: IC::loadState() takes their keys out
     // of the port map. The file is a real save, three switches wired to a three-input IC, with the circuit swapped for
     // one of a single input.
     const auto circuitWithInputs = [this](const int inputs) {

@@ -80,7 +80,7 @@ struct ElementInfo<InputRotary> {
 InputRotary::InputRotary(QGraphicsItem *parent)
     : ElementInput(ElementType::InputRotary, parent)
 {
-    InputRotary::updatePortsProperties();
+    updatePortsProperties();
 
     // The dial starts at position 0, which drives HIGH while every other
     // position drives LOW: push those definite levels to the output ports,
@@ -95,12 +95,12 @@ void InputRotary::refresh()
         storeParam(ParamId::Position, 0);
     }
 
-    update();
+    pictureChanged();
 }
 
-void InputRotary::updatePortsProperties()
+void InputRotary::layoutPorts()
 {
-    Element::updatePortsProperties();
+    Element::layoutPorts();
     InputRotary::refresh();
 }
 
@@ -163,13 +163,13 @@ static constexpr QRectF rotaryMark{30.2, 8.727, 3.6, 6.4};
 /// What the arrow asset paints of its 64x64 box, pointing to the top position.
 static constexpr QRectF rotaryArrow{23.7, 16.4, 16.6, 23.9};
 
-QRectF InputRotary::boundingRect() const
+QRectF InputRotary::measureBoundingRect() const
 {
     // The marks and the arrow turn about the picture's centre in the built-in dial's coordinates whatever the picture,
     // so the bounds take in each turn of them. The built-in dial covers them all; a small picture does not.
     const QRectF painted = rotaryMark.adjusted(-0.5, -0.5, 0.5, 0.5).united(rotaryArrow); // the mark has a 1 px outline
     const QPointF center = pixmapCenter();
-    QRectF bounds = Element::boundingRect();
+    QRectF bounds = Element::measureBoundingRect();
     for (int port = 0; port < outputSize(); ++port) {
         QTransform turn;
         turn.translate(center.x(), center.y());
@@ -259,7 +259,7 @@ void InputRotary::parameterChanged(const ParamId id, const ParamValue &previous)
 
 void InputRotary::showSelection()
 {
-    update();
+    pictureChanged();
 
     // Exactly one output port is Active (the selected position); all others are Inactive
     for (int index = 0; index < outputSize(); ++index) {
@@ -309,7 +309,7 @@ void InputRotary::mousePressEvent(QGraphicsSceneMouseEvent *event)
     QGraphicsItem::mousePressEvent(event);
 }
 
-void InputRotary::setAppearance(const bool defaultAppearance, const QString &fileName)
+void InputRotary::applyAppearance(const bool defaultAppearance, const QString &fileName)
 {
     if (defaultAppearance) {
         m_appearance.resetAlternativeToDefault();

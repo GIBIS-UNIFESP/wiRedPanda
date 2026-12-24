@@ -489,7 +489,7 @@ QByteArray ICRegistry::makeBlobSelfContained(const QString &name, const QByteArr
             }
 
             // The file is embedded under its base name, or, when another circuit has that name, under its own whole
-            // name, which is how its ICs name it: a load looks for the whole name first (IC::load()).
+            // name, which is how its ICs name it: a load looks for the whole name first (IC::loadState()).
             const QByteArray &contained = walk.files[path];
             const QString baseName = fi.baseName();
             if (!embeddedICs.contains(baseName)) {
