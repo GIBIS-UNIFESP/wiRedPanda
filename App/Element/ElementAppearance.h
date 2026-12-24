@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /** \file
- * \brief Owns an Element's appearance lists and the picture it shows.
+ * \brief Owns an Element's appearance lists and the pictures it can show.
  */
 
 #pragma once
@@ -10,6 +10,7 @@
 #include <optional>
 
 #include <QCoreApplication>
+#include <QList>
 #include <QPixmap>
 #include <QStringList>
 
@@ -19,12 +20,13 @@ class Element;
 
 /**
  * \class ElementAppearance
- * \brief Owns which picture an Element shows: the default/alternative appearance lists, the picture shown from them,
- * and the procedural render pixmap of a body drawn as vectors.
+ * \brief Owns the pictures an Element can show: the default/alternative appearance lists, the picture each slot of
+ * them loaded, and the procedural render pixmap of a body drawn as vectors.
  *
  * \details The pictures are loaded, oriented, sized and drawn by presentation, through the installed PictureLibrary:
- * this keeps only the id each picture is loaded as. Orientation state (rotation/flip) stays on the owning element;
- * this type reaches it through a narrow owner reference, which it also uses to report the picture's changes.
+ * this keeps only the id each slot's picture is loaded as. Which slot an element shows is its presenter's to pick from
+ * the element's state. Orientation state (rotation/flip) stays on the owning element; this type reaches it through a
+ * narrow owner reference, which it also uses to report the picture's changes.
  */
 class ElementAppearance
 {
@@ -38,13 +40,18 @@ public:
     /// list has a default to fall back to.
     void seed(const QStringList &defaultAppearances);
 
-    // --- The picture shown ---
+    // --- The pictures ---
 
-    /// Returns the picture shown, as the installed PictureLibrary loaded it; nothing before one loads.
-    std::optional<PictureId> picture() const { return m_picture; }
+    /// Returns the picture of slot \a slot, as the installed PictureLibrary loaded it; nothing for a slot out of range
+    /// or one with no picture.
+    std::optional<PictureId> picture(int slot) const
+    {
+        return ((slot >= 0) && (slot < m_slots.size())) ? m_slots.at(slot).picture : std::nullopt;
+    }
 
-    /// Returns the path of the picture shown; empty before one loads.
-    const QString &picturePath() const { return m_picturePath; }
+    /// Returns the path of the picture of slot \a slot: the one asked for, or the slot's default when that did not
+    /// load; empty for a slot out of range or one with no picture.
+    QString picturePath(int slot) const { return m_slots.value(slot).shown; }
 
     /// Returns the procedural render pixmap (setRenderPixmap()); null for an element that shows a picture.
     QPixmap renderPixmap() const { return m_hasCustomRenderPixmap ? m_renderPixmap : QPixmap(); }
@@ -56,13 +63,14 @@ public:
     bool hasDefaultAppearances() const { return !m_defaultAppearances.isEmpty(); }
 
     /**
-     * \brief Shows the appearance at position \a index in the active list.
-     * \details A picture that does not load (its file gone, or not an image) shows the slot's default in its place and
-     * the slot keeps its path: a state change or an undo goes on. Opening a file reports it (reportFailedPicture()).
+     * \brief Loads the picture of each slot of the active list whose path changed, and reports the pictures replaced.
+     * \details Called whenever the lists change. A picture that does not load (its file gone, or not an image) gives
+     * its slot the slot's default and the slot keeps its path: a state change or an undo goes on. Opening a file
+     * reports it (reportFailedPicture()).
      */
-    void setPixmap(const int index);
+    void appearanceChanged();
 
-    /// Throws a Pandaception naming the picture last applied and why, when it did not load and its default is shown.
+    /// Throws a Pandaception naming the first slot's picture that did not load, and why.
     void reportFailedPicture() const;
 
     /// Replaces the picture with a procedurally-built body pixmap (Mux/Demux/TruthTable/IC).
@@ -113,13 +121,21 @@ public:
 private:
     Element *m_owner = nullptr;
 
-    std::optional<PictureId> m_picture;   ///< The picture shown, as the PictureLibrary loaded it.
-    QString m_picturePath;                ///< The path of the picture shown: the one asked for, or the slot's default.
+    /// One slot of the active list as it was last loaded.
+    struct Slot {
+        QString asked;                    ///< The path the slot had, which it is not loaded from twice.
+        QString shown;                    ///< The path its picture comes from: that one, or its default when that fails.
+        std::optional<PictureId> picture; ///< The picture, as the PictureLibrary loaded it.
+    };
+
+    /// Loads \a slot from \a path if it was asked for another, or from \a fallback when that fails; returns whether its
+    /// picture was replaced. An empty path leaves the picture as it is.
+    static bool reload(Slot &slot, const QString &path, const QString &fallback);
+
+    QList<Slot> m_slots; ///< Each slot of the active list.
+
     QPixmap m_renderPixmap;               ///< Procedural body pixmap; only its size is used (setRenderPixmap()).
     bool m_hasCustomRenderPixmap = false; ///< True while the owner draws m_renderPixmap's footprint instead of the picture.
-
-    QString m_currentPixmapPath;  ///< Path last requested via setPixmap() (change guard).
-    QString m_failedPixmapPath;   ///< The picture last applied when it did not load, else empty.
 
     QStringList m_defaultAppearances;     ///< Built-in appearance paths (resource files).
     QStringList m_alternativeAppearances; ///< Active appearance paths (user paths override defaults).

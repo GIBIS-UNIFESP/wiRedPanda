@@ -48,6 +48,27 @@ public:
     }
 };
 
+/// Shows an input's level: the first slot's picture while it is off, the second's while it is on.
+class LevelPresenter : public PicturePresenter
+{
+public:
+    int pictureSlot(const Element &element) const override { return element.param<bool>(ParamId::On) ? 1 : 0; }
+};
+
+/// Shows whether an audio output plays: the first slot's picture in silence, the second's as it plays.
+class AudioPresenter : public PicturePresenter
+{
+public:
+    int pictureSlot(const Element &element) const override { return element.param<bool>(ParamId::Playing) ? 1 : 0; }
+};
+
+/// Shows an LED's light: the slot is a parameter, since the LED works it out only as it reads its inputs.
+class LedPresenter : public PicturePresenter
+{
+public:
+    int pictureSlot(const Element &element) const override { return element.param<int>(ParamId::Lit); }
+};
+
 /// The presenter of the segment displays. Their segments are drawn in the 64x64 of the built-in picture, and past the
 /// edges of a custom one that is smaller.
 class SegmentDisplayPresenter : public PicturePresenter
@@ -154,6 +175,12 @@ QHash<ElementType, const ElementPresenter *> &registry()
 
 } // namespace ElementPresenterDetail
 
+int ElementPresenter::pictureSlot(const Element &element) const
+{
+    Q_UNUSED(element)
+    return 0;
+}
+
 const ElementPresenter *ElementPresenter::find(const ElementType type)
 {
     return ElementPresenterDetail::registry().value(type);
@@ -175,6 +202,9 @@ void installPresenters()
 {
     using namespace ElementPresenterDetail;
     static const PicturePresenter picture;
+    static const LevelPresenter level;
+    static const AudioPresenter audio;
+    static const LedPresenter led;
     static const SegmentDisplayPresenter segmentDisplay;
     static const RotaryPresenter rotary;
     static const FootprintPresenter footprint;
@@ -183,9 +213,9 @@ void installPresenters()
     // One row for each type, those shown as their picture too, so that a new type needs a choice made here
     const std::initializer_list<std::pair<ElementType, const ElementPresenter *>> presenters = {
         {ElementType::And, &picture},
-        {ElementType::AudioBox, &picture},
-        {ElementType::Buzzer, &picture},
-        {ElementType::Clock, &picture},
+        {ElementType::AudioBox, &audio},
+        {ElementType::Buzzer, &audio},
+        {ElementType::Clock, &level},
         {ElementType::DFlipFlop, &picture},
         {ElementType::DLatch, &picture},
         {ElementType::Demux, &footprint},
@@ -193,13 +223,13 @@ void installPresenters()
         {ElementType::Display16, &segmentDisplay},
         {ElementType::Display7, &segmentDisplay},
         {ElementType::IC, &footprint},
-        {ElementType::InputButton, &picture},
+        {ElementType::InputButton, &level},
         {ElementType::InputGnd, &picture},
         {ElementType::InputRotary, &rotary},
-        {ElementType::InputSwitch, &picture},
+        {ElementType::InputSwitch, &level},
         {ElementType::InputVcc, &picture},
         {ElementType::JKFlipFlop, &picture},
-        {ElementType::Led, &picture},
+        {ElementType::Led, &led},
         {ElementType::Line, &picture},
         {ElementType::Mux, &footprint},
         {ElementType::Nand, &picture},

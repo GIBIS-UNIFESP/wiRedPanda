@@ -37,6 +37,10 @@ public:
     /// part of it.
     virtual void paintBody(QPainter &painter, const Element &element, const BodyContext &context) const = 0;
 
+    /// The slot of the appearance list whose picture \a element shows in its present state: the first, unless its type
+    /// has more. Only its parameters may be read for it, since the first measure comes before the element is built.
+    virtual int pictureSlot(const Element &element) const;
+
     /// The presenter registered for \a type; null for a type no element can be built as.
     static const ElementPresenter *find(ElementType type);
 

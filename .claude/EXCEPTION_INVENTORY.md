@@ -75,7 +75,7 @@ A row that stays is caught by the boundary of each path it names.
 | `App/CodeGen/SystemVerilogCodeGen.cpp:37` | `SystemVerilogCodeGen::SystemVerilogCodeGen()`: a file that cannot be opened | MCP | E | Stays |
 | `App/CodeGen/SystemVerilogCodeGen.cpp:1211` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | Stays |
 | `App/CodeGen/SystemVerilogCodeGen.cpp:1269` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | Stays |
-| `App/Element/ElementAppearance.cpp:79` | `ElementAppearance::reportFailedPicture()`: a picture that does not load, when a file opens; a restore shows the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
+| `App/Element/ElementAppearance.cpp:82` | `ElementAppearance::reportFailedPicture()`: a picture that does not load, when a file opens; a restore shows the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
 | `App/Element/ElementFactory.cpp:123` | `ElementFactory::buildElement()`: a type with no creator; the reader, a drag and the MCP server ask before | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | I | An assertion; a release build throws to the boundary above the caller |
 | `App/Element/ElementSerializer.cpp:52` | `ElementSerializer::readPortList()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ElementSerializer.cpp:56` | `ElementSerializer::readPortList()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
@@ -83,15 +83,15 @@ A row that stays is caught by the boundary of each path it names.
 | `App/Element/ElementSerializer.cpp:435` | `ElementSerializer::readRecord()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ElementSerializer.cpp:457` | `ElementSerializer::readRecord()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ElementSerializer.cpp:477` | `ElementSerializer::readRecord()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:678` | `ElementSerializer::validateFinitePos()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:696` | `ElementSerializer::validateFiniteAngle()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:712` | `ElementSerializer::validatePortCounts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:719` | `ElementSerializer::validatePortCounts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:731` | `ElementSerializer::validateRead()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:792` | `ElementSerializer::loadInputPorts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:827` | `ElementSerializer::loadOutputPorts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:893` | `ElementSerializer::loadPixmapAppearanceNames()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:925` | `ElementSerializer::loadPixmapAppearanceName()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:679` | `ElementSerializer::validateFinitePos()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:697` | `ElementSerializer::validateFiniteAngle()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:713` | `ElementSerializer::validatePortCounts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:720` | `ElementSerializer::validatePortCounts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:732` | `ElementSerializer::validateRead()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:793` | `ElementSerializer::loadInputPorts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:828` | `ElementSerializer::loadOutputPorts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:894` | `ElementSerializer::loadPixmapAppearanceNames()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:927` | `ElementSerializer::loadPixmapAppearanceName()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/GraphicElements/AudioBox.cpp:129` | `AudioBox::reportFailedFiles()`: a sound that does not load, when a file opens; a restore plays the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
 | `App/Element/GraphicElements/Demux.cpp:224` | `Demux::checkRecord()`: input ports that do not fit the outputs | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/IC.cpp:183` | `IC::loadState()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |

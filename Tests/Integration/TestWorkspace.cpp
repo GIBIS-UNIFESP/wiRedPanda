@@ -1275,6 +1275,35 @@ void TestWorkspace::testOpeningAFileWithAPictureThatIsGoneReportsIt()
     QVERIFY2(message.contains("custom_led.svg") && message.contains("does not exist"), qPrintable(message));
 }
 
+void TestWorkspace::testOpeningAFileReportsAGonePictureOfASlotNotShown()
+{
+    // The buzzer is silent as the file opens, and what is gone is the picture it would show while it plays
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString picture = dir.filePath("ringing.png");
+    const QString circuit = dir.filePath("bell.panda");
+    QImage image(64, 64, QImage::Format_RGB32);
+    image.fill(Qt::yellow);
+    QVERIFY(image.save(picture));
+    {
+        WorkSpace saved;
+        auto *buzzer = ElementFactory::buildElement(ElementType::Buzzer);
+        buzzer->setAppearanceAt(1, picture);
+        saved.scene()->addItem(buzzer);
+        saved.save(circuit);
+    }
+    QVERIFY(QFile::remove(picture));
+
+    QString report;
+    WorkSpace opened;
+    try {
+        opened.load(circuit);
+    } catch (const Pandaception &e) {
+        report = e.what();
+    }
+    QVERIFY2(report.contains("ringing.png"), qPrintable(report));
+}
+
 void TestWorkspace::testOpeningAFileWithASoundThatIsGoneReportsIt()
 {
     // An undo plays the default in place of a sound that is gone, but opening a file reports it

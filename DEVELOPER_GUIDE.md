@@ -743,12 +743,12 @@ descriptor.pressOperation = [](Element &element) {
 descriptor.pressOperation = [](Element &element) { element.setParam(ParamId::On, true); };
 descriptor.releaseOperation = [](Element &element) { element.setParam(ParamId::On, false); };
 
-// ElementInput::parameterChanged() calls it for a new level:
-void ElementInput::showLevel() {
-    const bool on = param<bool>(ParamId::On);
-    setPixmap(static_cast<int>(on));                  // Visual update
-    if (auto *out = outputPort()) {
-        out->setStatus(static_cast<Status>(on));      // Electrical update
+// Both show a new level through ElementInput::parameterChanged():
+void ElementInput::parameterChanged(const ParamId id, const ParamValue &previous) {
+    Element::parameterChanged(id, previous);
+    if (id == ParamId::On) {
+        pictureReplaced();  // Visual update: the presenter picks the picture's slot from the level
+        showLevel();        // Electrical update: the output port takes the level
     }
 }
 ```

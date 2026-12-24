@@ -18,6 +18,7 @@
 #include <QSvgRenderer>
 
 #include "App/Element/Element.h"
+#include "App/Presentation/ElementPresenter.h"
 
 namespace ElementPicturesDetail {
 
@@ -241,9 +242,12 @@ std::optional<PictureId> ElementPictures::load(const QString &path) const
 {
     using namespace ElementPicturesDetail;
 
-    // A file saved again is another version, with an id of its own
-    const QFileInfo info(path);
-    const QString version = QString("%1|%2|%3").arg(info.lastModified().toMSecsSinceEpoch()).arg(info.size()).arg(path);
+    // A file saved again is another version, with an id of its own. A resource is what the program was built with
+    QString version = path;
+    if (!path.startsWith(QLatin1String(":/"))) {
+        const QFileInfo info(path);
+        version = QString("%1|%2|%3").arg(info.lastModified().toMSecsSinceEpoch()).arg(info.size()).arg(path);
+    }
     auto &[pictures, versions, variants] = library();
     if (const auto known = versions.constFind(version); known != versions.constEnd()) {
         return *known;
@@ -276,7 +280,8 @@ std::optional<PictureId> ElementPictures::load(const QString &path) const
 
 const PictureVariant *ElementPictures::shown(const Element &element) const
 {
-    const std::optional<PictureId> id = element.appearance().picture();
+    const int slot = ElementPresenter::of(element.elementType()).pictureSlot(element);
+    const std::optional<PictureId> id = element.appearance().picture(slot);
     return id ? ElementPicturesDetail::variantFor(*id, ElementPicturesDetail::orientationOf(element)) : nullptr;
 }
 

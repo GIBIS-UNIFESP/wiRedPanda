@@ -52,11 +52,6 @@ AudioOutputElement::AudioOutputElement(ElementType type, QGraphicsItem *parent)
     setLabelAnchor(QPointF(64, 34));
 }
 
-void AudioOutputElement::refresh()
-{
-    setPixmap(static_cast<int>(isPlaying()));
-}
-
 bool AudioOutputElement::isPlaying() const
 {
     return param<bool>(ParamId::Playing);
@@ -66,6 +61,6 @@ void AudioOutputElement::parameterChanged(const ParamId id, const ParamValue &pr
 {
     Element::parameterChanged(id, previous);
     if (id == ParamId::Playing) {
-        refresh();
+        pictureReplaced();
     }
 }

@@ -31,7 +31,8 @@ public:
     /// volumeTaken() has it, one that is not finite is refused.
     static ParamSpec volumeSpec(double defaultVolume);
 
-    /// Returns the spec of whether the element plays (ParamId::Playing), which no file keeps.
+    /// Returns the spec of whether the element plays (ParamId::Playing), which no file keeps: its picture's slot
+    /// (0 = silent, 1 = playing), which the presenter picks by it.
     static ParamSpec playingSpec();
 
     /// Returns \a volume, finite, as the spec takes it: a value that is exactly a float, as every earlier version kept
@@ -44,9 +45,6 @@ public:
 
     /// Returns \c true if the element plays.
     bool isPlaying() const;
-
-    /// \reimp Shows whether the element plays on its picture (index 0 = silent, 1 = playing).
-    void refresh() override;
 
 protected:
     /// Shows a start or a stop on the picture.

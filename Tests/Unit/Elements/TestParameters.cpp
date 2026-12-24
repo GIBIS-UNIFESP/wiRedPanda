@@ -78,6 +78,7 @@ QString name(const ParamId id)
     case ParamId::Wireless:  return QStringLiteral("Wireless");
     case ParamId::Table:     return QStringLiteral("Table");
     case ParamId::Playing:   return QStringLiteral("Playing");
+    case ParamId::Lit:       return QStringLiteral("Lit");
     }
     return {};
 }
@@ -157,7 +158,7 @@ void TestParameters::testEachTypeHasTheParametersOfItsSchema_data()
         {ElementType::InputRotary, {"Position 0 currentPort", "Locked false locked"}},
         {ElementType::Clock, {"On false -", "Locked false locked", "Frequency 1 frequency", "Delay 0 delay"}},
         {ElementType::Node, {"Wireless 0 wirelessMode"}},
-        {ElementType::Led, {"Colour \"White\" color"}},
+        {ElementType::Led, {"Colour \"White\" color", "Lit 0 -"}},
         {ElementType::Display7, {"Colour \"Red\" color"}},
         {ElementType::Display14, {"Colour \"Red\" color"}},
         {ElementType::Display16, {"Colour \"Red\" color"}},

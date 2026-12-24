@@ -3,6 +3,8 @@
 
 #include "Tests/Unit/Elements/TestElementPictures.h"
 
+#include <memory>
+
 #include <QDirIterator>
 #include <QFile>
 #include <QHash>
@@ -13,9 +15,12 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
+#include "App/Element/GraphicElements/Led.h"
 #include "App/Presentation/ElementPictures.h"
+#include "App/Wiring/Port.h"
 
 namespace ElementPicturesTestDetail {
 
@@ -46,6 +51,14 @@ QSize shownSize(const Element &element)
     return variant ? variant->pixmap.size() : QSize();
 }
 
+/// Whether \a element shows a picture of \a size and has a body to match, turning about its centre.
+bool shows(const Element &element, const QSize size)
+{
+    const BodyShape &body = element.body();
+    return (shownSize(element) == size) && (body.body.size() == size)
+        && (element.transformOriginPoint() == body.centre);
+}
+
 } // namespace ElementPicturesTestDetail
 
 void TestElementPictures::testAFileIsLoadedOnceForAllItsElements()
@@ -62,7 +75,7 @@ void TestElementPictures::testAFileIsLoadedOnceForAllItsElements()
     gate.setAppearance(false, path);
     input.setAppearance(false, path);
     QCOMPARE(shownSize(gate), QSize(80, 72));
-    QVERIFY(gate.appearance().picture() == input.appearance().picture());
+    QVERIFY(gate.appearance().picture(0) == input.appearance().picture(0));
     QCOMPARE(ElementPictures::instance().shown(gate), ElementPictures::instance().shown(input));
 }
 
@@ -146,7 +159,7 @@ void TestElementPictures::testTheVariantsLeastRecentlyShownGoPastTheBudget()
     QVERIFY(sourceSize > 0);
     And gate;
     gate.setAppearance(false, path);
-    const PictureId id = gate.appearance().picture().value();
+    const PictureId id = gate.appearance().picture(0).value();
     const auto showAt = [&gate](const int angle) {
         gate.setRotation(angle);
         return ElementPictures::instance().shown(gate)->renderer;
@@ -191,7 +204,7 @@ void TestElementPictures::testAPictureLargerThanTheBudgetIsShown()
     gate.setAppearance(false, path);
     gate.setRotation(90);
 
-    const PictureId id = gate.appearance().picture().value();
+    const PictureId id = gate.appearance().picture(0).value();
     QVERIFY(ElementPictures::instance().shown(gate) != nullptr);
     QCOMPARE(shownSize(gate), QSize(side, side));
     QCOMPARE(ElementPictures::variantCount(id), 1);
@@ -218,7 +231,7 @@ void TestElementPictures::testAPictureWithoutLabelsIsTheSameInEveryOrientation()
     gate.setFlippedY(true);
     QCOMPARE(ElementPictures::instance().shown(gate)->renderer, renderer);
     QVERIFY(!ElementPictures::instance().shown(gate)->oriented);
-    QCOMPARE(ElementPictures::variantCount(gate.appearance().picture().value()), 1);
+    QCOMPARE(ElementPictures::variantCount(gate.appearance().picture(0).value()), 1);
 }
 
 void TestElementPictures::testTheEditorsOrientationsOfEveryBundledPictureFitTheBudget()
@@ -231,7 +244,7 @@ void TestElementPictures::testTheEditorsOrientationsOfEveryBundledPictureFitTheB
     while (files.hasNext()) {
         const QString path = files.next();
         gate.setAppearance(false, path);
-        const auto id = gate.appearance().picture();
+        const auto id = gate.appearance().picture(0);
         QVERIFY2(id.has_value(), qPrintable(path));
         for (int orientation = 0; orientation < 16; ++orientation) {
             gate.setRotation(90 * (orientation / 4));
@@ -251,4 +264,80 @@ void TestElementPictures::testTheEditorsOrientationsOfEveryBundledPictureFitTheB
         bytes += ElementPictures::variantBytes(it.key());
     }
     QVERIFY2(bytes <= ElementPictures::variantBudget, qPrintable(QString::number(bytes)));
+}
+
+void TestElementPictures::testAStateShowsTheSecondSlot_data()
+{
+    QTest::addColumn<ElementType>("type");
+    QTest::addColumn<ParamId>("state");
+    QTest::newRow("a button's level") << ElementType::InputButton << ParamId::On;
+    QTest::newRow("a switch's level") << ElementType::InputSwitch << ParamId::On;
+    QTest::newRow("a clock's level") << ElementType::Clock << ParamId::On;
+    QTest::newRow("a buzzer playing") << ElementType::Buzzer << ParamId::Playing;
+    QTest::newRow("an audio box playing") << ElementType::AudioBox << ParamId::Playing;
+}
+
+void TestElementPictures::testAStateShowsTheSecondSlot()
+{
+    // The second slot's picture is of a size no built-in one has, and each change of state brings its body with it
+    using namespace ElementPicturesTestDetail;
+    QFETCH(ElementType, type);
+    QFETCH(ParamId, state);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("second.png");
+    const QSize second(72, 104);
+    QVERIFY(writeImage(path, second));
+
+    const std::unique_ptr<Element> element(ElementFactory::buildElement(type));
+    element->setParam(state, false);
+    const QSize first = shownSize(*element);
+    QVERIFY(first.isValid() && (first != second));
+    element->setAppearanceAt(1, path);
+    QVERIFY(shows(*element, first));
+
+    element->setParam(state, true);
+    QVERIFY(shows(*element, second));
+    element->setParam(state, false);
+    QVERIFY(shows(*element, first));
+}
+
+void TestElementPictures::testAnLedShowsItsInputsAsItRefreshes()
+{
+    // A simulation step can change an input many times; the LED shows what it is at the refresh that follows
+    using namespace ElementPicturesTestDetail;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("white.png");
+    const QSize lit(72, 104);
+    QVERIFY(writeImage(path, lit));
+
+    Led led;
+    const QSize dark = shownSize(led);
+    led.setAppearanceAt(1, path);
+    led.inputPort()->setStatus(Status::Active);
+    QVERIFY(shows(led, dark));
+    led.refresh();
+    QVERIFY(shows(led, lit));
+
+    led.inputPort()->setStatus(Status::Inactive);
+    QVERIFY(shows(led, lit));
+    led.refresh();
+    QVERIFY(shows(led, dark));
+}
+
+void TestElementPictures::testASlotWhosePictureDoesNotLoadShowsItsOwnDefault()
+{
+    // The second slot falls back to the second default, and still names the file it was given
+    const QString gone = "/no/such/folder/on.png";
+    const InputSwitch plain;
+    InputSwitch custom;
+    custom.setAppearanceAt(1, gone);
+
+    const ElementAppearance &appearance = custom.appearance();
+    QCOMPARE(appearance.alternativeAppearances().at(1), gone);
+    QCOMPARE(appearance.picturePath(1), plain.appearance().defaultAppearances().at(1));
+    QVERIFY(appearance.picture(1).has_value());
+    QCOMPARE(appearance.picture(1), plain.appearance().picture(1));
+    QVERIFY(appearance.picture(1) != appearance.picture(0));
 }
