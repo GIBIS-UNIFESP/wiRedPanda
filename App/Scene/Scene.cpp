@@ -38,6 +38,7 @@
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
+#include "App/Presentation/ElementPresenter.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/DragPreview.h"
 #include "App/Scene/GraphicsView.h"
@@ -1725,11 +1726,15 @@ void Scene::operatePress(const QGraphicsSceneMouseEvent *event)
 {
     Element *element = elementOf(mouseGrabberItem());
     m_lastHolder = element;
-    if ((event->button() != Qt::LeftButton) || !element || isLocked(*element) || !element->hasOperation(Operation::Press)) {
+    if ((event->button() != Qt::LeftButton) || !element || isLocked(*element)) {
         return;
     }
-    // What the press does, such as a switch toggling, is one undoable change
-    recordOperation({element}, [element] { element->operate(Operation::Press); });
+    // The presenter knows where on the picture a click acts. What the press does, such as a switch toggling, is one
+    // undoable change
+    const QPointF point = element->mapFromScene(event->scenePos());
+    if (const auto operation = ElementPresenter::of(element->elementType()).activationAt(*element, point)) {
+        recordOperation({element}, [element, operation] { element->operate(*operation); });
+    }
 }
 
 Element *Scene::elementOf(QGraphicsItem *item)

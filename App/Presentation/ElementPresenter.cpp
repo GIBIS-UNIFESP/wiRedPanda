@@ -87,6 +87,17 @@ LabelPlacement ElementPresenter::label(const Element &element) const
     return {.anchor = {0, 64}};
 }
 
+std::optional<Operation> ElementPresenter::activationAt(const Element &element, const QPointF &point) const
+{
+    Q_UNUSED(point)
+    return element.hasOperation(Operation::Press) ? std::optional<Operation>(Operation::Press) : std::nullopt;
+}
+
+void ElementPresenter::add(const ElementType type, const ElementPresenter *presenter)
+{
+    ElementPresenterDetail::registry().insert(type, presenter);
+}
+
 const ElementPresenter *ElementPresenter::find(const ElementType type)
 {
     return ElementPresenterDetail::registry().value(type);
@@ -159,7 +170,7 @@ void installPresenters()
         {ElementType::Xor, &picture},
     };
     for (const auto &[type, presenter] : presenters) {
-        registry().insert(type, presenter);
+        ElementPresenter::add(type, presenter);
     }
 
     static const PresenterBodyMeasure measure;

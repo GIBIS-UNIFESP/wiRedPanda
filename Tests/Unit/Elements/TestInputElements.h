@@ -64,6 +64,9 @@ private slots:
     void testADoubleClickAfterTheLastHolderLeftEditsTheLabel();
     void testADoubleClickAfterTheLastHolderCameBackEditsTheLabel();
 
+    void testAClickActsWhereThePresenterSays();
+    void testAClickActsAnywhereByDefault();
+
     void testTriggerKeyIsOneUndoableCommandKeepingTheSelection();
     void testButtonPressIsNotRecorded();
 

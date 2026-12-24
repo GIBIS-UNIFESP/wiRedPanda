@@ -574,8 +574,8 @@ private:
     [[nodiscard]] static bool isLocked(const Element &element);
     /**
      * \brief Operates the element that took the press \a event, which Qt has dispatched, as one undoable change.
-     * \details Records the element holding the mouse as the one that last held it; a left press of it runs its press
-     * operation, unless it is locked.
+     * \details Records the element holding the mouse as the one that last held it; a left press of it, unless it is
+     * locked, runs the operation its presenter's activationAt() picks for the point.
      */
     void operatePress(const QGraphicsSceneMouseEvent *event);
     /// Runs \a operation of every unlocked element whose trigger key \a event is, as one undoable change; returns

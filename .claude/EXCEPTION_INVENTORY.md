@@ -147,7 +147,7 @@ A row that stays is caught by the boundary of each path it names.
 | `App/Scene/ICRegistry.cpp:358` | `ICRegistry::extractToFile()`: a file that cannot be written | Boundaries | E | Stays |
 | `App/Scene/ICRegistry.cpp:426` | `ICRegistry::reloadTargetsAtomically()`: rethrow | Boundaries | — | Stays |
 | `App/Scene/ICRegistry.cpp:433` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN, PASTE | E | Stays |
-| `App/Scene/Scene.cpp:738` | `Scene::throwCommandFailure()`: the failure a command kept, once the stack has returned | UNDO, BUILD, MCP, CHILD | — | Stays |
+| `App/Scene/Scene.cpp:739` | `Scene::throwCommandFailure()`: the failure a command kept, once the stack has returned | UNDO, BUILD, MCP, CHILD | — | Stays |
 | `App/Scene/SceneDropHandler.cpp:50` | `SceneDropHandler::buildElement()`: a sub-circuit this circuit does not hold, dropped or added from the palette | Boundaries | E | Stays |
 | `App/Scene/SceneDropHandler.cpp:159` | `SceneDropHandler::addFromMimeData()`: data that names no element to add | Boundaries | E | Stays |
 | `App/Scene/Workspace.cpp:272` | `WorkSpace::save()`: a sub-circuit tab whose parent circuit was closed: the save fails, the tab stays unsaved | Boundaries | E | Stays |
@@ -276,11 +276,11 @@ Each is the boundary of the slot whose body it wraps. It does not cover a comman
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:1061` | `BewavedDolphin::on_actionAboutQt_triggered()` |
 | `App/Core/Application.h:142` | Its definition |
 | `App/Scene/ICRegistry.cpp:102` | `ICRegistry::onFileChanged()` |
-| `App/Scene/Scene.cpp:95` | `Scene::Scene()`: the Undo action's lambda |
-| `App/Scene/Scene.cpp:105` | `Scene::Scene()`: the Redo action's lambda |
-| `App/Scene/Scene.cpp:697` | `Scene::receiveCommand()`: every push of the interface |
-| `App/Scene/Scene.cpp:1102` | `Scene::contextMenu()`: the canvas menu's Paste |
-| `App/Scene/Scene.cpp:1553` | `Scene::dropEvent()`: the drop's handlers |
+| `App/Scene/Scene.cpp:96` | `Scene::Scene()`: the Undo action's lambda |
+| `App/Scene/Scene.cpp:106` | `Scene::Scene()`: the Redo action's lambda |
+| `App/Scene/Scene.cpp:698` | `Scene::receiveCommand()`: every push of the interface |
+| `App/Scene/Scene.cpp:1103` | `Scene::contextMenu()`: the canvas menu's Paste |
+| `App/Scene/Scene.cpp:1554` | `Scene::dropEvent()`: the drop's handlers |
 | `App/Scene/Workspace.cpp:781` | `WorkSpace::autosaveOnTimer()`: the first failure of a run |
 | `App/Simulation/Simulation.cpp:54` | `Simulation::Simulation()` |
 | `App/UI/ExportController.cpp:114` | `ExportController::exportArduinoDialog()` |

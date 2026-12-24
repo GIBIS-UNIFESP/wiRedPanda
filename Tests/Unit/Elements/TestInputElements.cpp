@@ -4,12 +4,16 @@
 #include "Tests/Unit/Elements/TestInputElements.h"
 
 #include <memory>
+#include <optional>
 
 #include <QDataStream>
 #include <QDir>
 #include <QFile>
 #include <QGraphicsSceneMouseEvent>
 #include <QKeyEvent>
+#include <QKeySequence>
+#include <QMetaEnum>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -18,6 +22,8 @@
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/IO/SerializationContext.h"
+#include "App/Presentation/ElementPresenter.h"
+#include "App/Presentation/PicturePresenters.h"
 #include "App/Scene/GraphicsView.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -1061,6 +1067,66 @@ void TestInputElements::testADoubleClickAfterTheLastHolderCameBackEditsTheLabel(
     QVERIFY(!second->isOn());
     QCOMPARE(scene.undoStack()->count(), 1);
     QVERIFY(TestUtils::inlineLabelEditor(scene));
+}
+
+void TestInputElements::testAClickActsWhereThePresenterSays()
+{
+    // The scene asks the element's presenter which operation a click at a point triggers: under one whose left half
+    // acts, a press on the right half does nothing, wherever the element is. The trigger key asks no one.
+    class LeftHalfPresenter final : public PicturePresenter
+    {
+    public:
+        std::optional<Operation> activationAt(const Element &element, const QPointF &point) const override
+        {
+            return (point.x() < element.body().centre.x()) ? PicturePresenter::activationAt(element, point) : std::nullopt;
+        }
+    };
+    static const LeftHalfPresenter leftHalf;
+    ElementPresenter::add(ElementType::InputSwitch, &leftHalf);
+    const auto restore = qScopeGuard([] { installPresenters(); });
+
+    Scene scene;
+    auto *input = new InputSwitch;
+    input->setPos(128, 64);
+    input->setTrigger(QKeySequence(Qt::Key_T));
+    scene.addItem(input);
+    const QPointF centre = input->mapToScene(input->body().centre);
+
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, centre + QPointF(16, 0));
+    QCOMPARE(scene.mouseGrabberItem(), input);
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMouseRelease, centre + QPointF(16, 0));
+    QVERIFY(!input->isOn());
+    QCOMPARE(scene.undoStack()->count(), 0);
+
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMousePress, centre - QPointF(16, 0));
+    TestInputElementsHelpers::sendMouse(scene, QEvent::GraphicsSceneMouseRelease, centre - QPointF(16, 0));
+    QVERIFY(input->isOn());
+    QCOMPARE(scene.undoStack()->count(), 1);
+
+    TestInputElementsHelpers::sendKey(scene, QEvent::KeyPress, Qt::Key_T);
+    QVERIFY(!input->isOn());
+}
+
+void TestInputElements::testAClickActsAnywhereByDefault()
+{
+    // Every type acts on a click anywhere on it if it has a press operation, and nowhere if it has none
+    const QMetaEnum types = QMetaEnum::fromType<ElementType>();
+    int operable = 0;
+    for (int i = 0; i < types.keyCount(); ++i) {
+        const auto type = static_cast<ElementType>(types.value(i));
+        if (!ElementFactory::hasCreator(type)) {
+            continue;
+        }
+        const std::unique_ptr<Element> element(ElementFactory::buildElement(type));
+        const std::optional<Operation> expected = element->hasOperation(Operation::Press) ? std::optional(Operation::Press) : std::nullopt;
+        operable += expected ? 1 : 0;
+        const QRectF body = element->body().body;
+        for (const QPointF point : {body.topLeft(), body.center(), body.bottomRight()}) {
+            QVERIFY2(ElementPresenter::of(type).activationAt(*element, point) == expected, types.key(i));
+        }
+    }
+    // The switch, the button and the rotary
+    QCOMPARE(operable, 3);
 }
 
 void TestInputElements::testTriggerKeyIsOneUndoableCommandKeepingTheSelection()

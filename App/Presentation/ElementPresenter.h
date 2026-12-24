@@ -15,6 +15,7 @@
 
 #include "App/Core/Enums.h"
 #include "App/Element/BodyMeasure.h"
+#include "App/Element/ElementTypeDescriptor.h"
 #include "App/Element/PictureLibrary.h"
 
 class Element;
@@ -85,6 +86,13 @@ public:
 
     /// Where the label of \a element goes: by default, right below a body of 64x64.
     virtual LabelPlacement label(const Element &element) const;
+
+    /// Returns the operation a click at \a point, in \a element's own coordinates, triggers: the press operation
+    /// anywhere by default, none for a type without one.
+    virtual std::optional<Operation> activationAt(const Element &element, const QPointF &point) const;
+
+    /// Registers \a presenter for the elements of \a type, in place of any it has; \a presenter outlives them.
+    static void add(ElementType type, const ElementPresenter *presenter);
 
     /// The presenter registered for \a type; null for a type no element can be built as.
     static const ElementPresenter *find(ElementType type);
