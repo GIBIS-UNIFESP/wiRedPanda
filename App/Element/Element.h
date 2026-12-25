@@ -122,7 +122,8 @@ public:
 
     /**
      * \brief Repositions and reconfigures all ports after the port count changes.
-     * \details Lays the ports out with layoutPorts(), and reports it as one change of the ports (see changed()).
+     * \details Lays the ports out with layoutPorts(), takes each value the ports bound again
+     * (ParamSpec::followsPorts), and reports it as one change of the ports (see changed()).
      * Called after construction, loading, and any input/output size change.
      */
     void updatePortsProperties();
@@ -132,13 +133,13 @@ public:
 
     /**
      * \brief Returns the attributes of input port \a index, or nothing when the port keeps its own.
-     * \details The base layoutPorts() applies the attributes it returns: its type's
-     * (ElementTypeDescriptor::inputAttributes), or nothing.
+     * \details layoutPorts() applies the attributes it returns: its type's (ElementTypeDescriptor::inputAttributes), or
+     * nothing.
      */
     std::optional<PortAttributes> inputAttributes(int index) const;
 
     /// As inputAttributes(), for output port \a index.
-    virtual std::optional<PortAttributes> outputAttributes(int index) const;
+    std::optional<PortAttributes> outputAttributes(int index) const;
 
     /// The entry of \a table for port \a index, or nothing past its end: a type whose ports are fixed lists them so.
     static std::optional<PortAttributes> attributesAt(const QList<PortAttributes> &table, int index);
@@ -281,6 +282,12 @@ public:
      * invariant: an assertion, and in a release build nothing changes.
      */
     bool setParam(ParamId id, const ParamValue &value);
+
+    /// Puts back \a value, of its kind, as parameter \a id as it is, no rule applied: a value the element keeps in step
+    /// with its simulation state (a rotary's selection, reset or restored with its outputs). It shows as setParam()
+    /// shows a new value (showParam()), but it is no change of the circuit, which neither the undo stack nor a file
+    /// sees.
+    void restoreParam(ParamId id, ParamValue value);
 
     // --- Inputs the user operates ---
 
@@ -529,11 +536,12 @@ public:
 
     /**
      * \brief Resets all simulation-visible state to power-on defaults.
-     * \details The base implementation resets each output slot to its port's
-     * defaultStatus(), and the kernel's history (kernelState()) to its type's power-on
-     * history, so that BeWavedDolphin can start every sweep from a known, reproducible state.
+     * \details Resets each output slot to its port's
+     * defaultStatus(), the kernel's history (kernelState()) to its type's power-on history, and
+     * each parameter that is simulation state too (ParamSpec::resetsWithSimulation) to its default,
+     * so that BeWavedDolphin can start every sweep from a known, reproducible state.
      */
-    virtual void resetSimState();
+    void resetSimState();
 
     /**
      * \brief Re-evaluates combinational outputs after the synchronous sequential
@@ -548,8 +556,8 @@ public:
 
     /**
      * \brief Appends this element's full simulation state to \a out.
-     * \details The exact counterpart of resetSimState(): whatever a subclass clears there, it
-     * must save here and put back in restoreSimState(). The base handles the output values, then
+     * \details The exact counterpart of resetSimState(): whatever that clears, this saves
+     * and restoreSimState() puts back. The base handles the output values, then
      * the kernel's history (a flip-flop's edge detection); IC recurses into its internals.
      * Used to make a BeWavedDolphin sweep state-neutral for the live circuit -- the sweep resets
      * everything so its own results are reproducible, and must hand the user's circuit back
@@ -557,7 +565,8 @@ public:
      */
     virtual void saveSimState(QVector<Status> &out) const;
 
-    /// Restores what saveSimState() wrote, reading from \a in at \a cursor and advancing it.
+    /// Restores what saveSimState() wrote, reading from \a in at \a cursor and advancing it, then the parameters that
+    /// hold the restored levels in another form (ElementTypeDescriptor::levelsRestored).
     /// The read order must mirror the write order exactly.
     virtual void restoreSimState(const QVector<Status> &in, int &cursor);
 
@@ -753,11 +762,11 @@ protected:
     /// pictures, and as a change of the element's state changes the slot its presenter shows.
     void pictureReplaced();
 
-    /// Lays the ports out for the current port count. The base distributes the inputs down the left edge (x=0) and the
-    /// outputs down the right edge (x=64), spaced by the scene grid size, unless a port's attributes place it; applies
-    /// each port's inputAttributes() or outputAttributes(); and orients the ports of a non-rotatable element. It
-    /// measures the body again for a type whose body follows its ports. Called only by updatePortsProperties().
-    virtual void layoutPorts();
+    /// Lays the ports out for the current port count: the inputs down the left edge (x=0) and the outputs down the right
+    /// edge (x=64), spaced by the scene grid size, unless a port's attributes place it. Applies each port's
+    /// inputAttributes() or outputAttributes(), orients the ports of a non-rotatable element, and measures the body
+    /// again for a type whose body follows its ports. Called only by updatePortsProperties().
+    void layoutPorts();
 
     /**
      * \brief Reads the element's state from \a stream: the base reads what every element saves (see
@@ -770,19 +779,13 @@ protected:
     /// Switches the element's appearance: the built-in default when \a defaultAppearance, else \a fileName's picture in
     /// the slot the element's state shows (the descriptor's shownSlot; the first slot for a type without one). Called
     /// only by setAppearance().
-    virtual void applyAppearance(bool defaultAppearance, const QString &fileName);
+    void applyAppearance(bool defaultAppearance, const QString &fileName);
 
     // --- Parameters ---
 
     /// Follows a new value of parameter \a id, which had \a previous, for an element class that derives more from it than
     /// its spec brings about (showParam()). Called by setParam(); nothing by default.
     virtual void parameterChanged(ParamId id, const ParamValue &previous);
-
-    /// Puts back \a value, of its kind, as parameter \a id as it is, no rule applied: a value the element keeps in step
-    /// with its simulation state (a rotary's selection, reset or restored with its outputs). It shows as setParam()
-    /// shows a new value (showParam()), but it is no change of the circuit, which neither the undo stack nor a file
-    /// sees.
-    void restoreParam(ParamId id, ParamValue value);
 
     // --- Qt Event Handling ---
 

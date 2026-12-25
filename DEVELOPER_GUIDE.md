@@ -442,7 +442,6 @@ QGraphicsObject
   └── Element                     (base — all circuit components)
         ├── InputSwitch           (toggle on/off)
         ├── InputButton           (momentary press)
-        ├── InputRotary           (multi-position rotary switch)
         └── IC                    (sub-circuit / integrated circuit)
 ```
 
@@ -450,9 +449,9 @@ The inputs the user operates share no base class: the element answers for their 
 their descriptors read and set (`sourceLevel`, `setLevel`), and for their lock (`isLocked()`, `setLocked()`).
 
 The gates, the flip-flops and the latches, the multiplexers (Mux, Demux), the truth table, the LED, the 7-, 14- and
-16-segment displays, the buzzer and the audio box, the clock, the constants (VCC and GND), Line, the node and the text
-have no class of their own: each is an `Element` of its type, which its descriptor describes and, for a type with logic,
-`KernelLogic` computes.
+16-segment displays, the buzzer and the audio box, the rotary switch, the clock, the constants (VCC and GND), Line, the
+node and the text have no class of their own: each is an `Element` of its type, which its descriptor describes and, for
+a type with logic, `KernelLogic` computes.
 
 ### Element: The Base Class
 

@@ -35,7 +35,6 @@
 #include "App/BeWavedDolphin/DolphinZoom.h"
 #include "App/Core/Application.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Exercise/ExerciseEngine.h"
 #include "App/Exercise/ExerciseOverlay.h"
@@ -722,7 +721,7 @@ void TestBewavedDolphinGui::testSaveToTxtSplitsAfterTheLastInputPort()
     // One input element with two ports: the blank line between inputs and outputs follows the input rows, one per
     // port, not the count of input elements.
     WorkSpace ws;
-    auto *rotary = new InputRotary();
+    auto *rotary = ElementFactory::buildElement(ElementType::InputRotary);
     auto *led = ElementFactory::buildElement(ElementType::Led);
     ws.scene()->addItem(rotary);
     ws.scene()->addItem(led);
@@ -1066,7 +1065,7 @@ void TestBewavedDolphinGui::testSelectingARowSelectsTheElementThatOwnsIt()
     // the rotary selects the rotary, and the row after them the switch. An output's row selects nothing.
     WorkSpace ws;
     auto *scene = ws.scene();
-    auto *rotary = new InputRotary();
+    auto *rotary = ElementFactory::buildElement(ElementType::InputRotary);
     rotary->setLabel("Dial");
     auto *sw = new InputSwitch();
     sw->setLabel("Pick");
@@ -1980,7 +1979,7 @@ void TestBewavedDolphinGui::testSnapshotMatchesModelRowsForMultiPortElements()
     auto ws = std::make_unique<WorkSpace>();
     auto *scene = ws->scene();
 
-    auto *rotary = new InputRotary();
+    auto *rotary = ElementFactory::buildElement(ElementType::InputRotary);
     auto *sw = new InputSwitch();
     auto *display = ElementFactory::buildElement(ElementType::Display7);
     scene->addItem(rotary);

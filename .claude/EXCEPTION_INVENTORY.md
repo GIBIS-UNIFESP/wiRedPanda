@@ -65,13 +65,13 @@ A row that stays is caught by the boundary of each path it names.
 | `App/BeWavedDolphin/Serializer.cpp:105` | `loadCSV()`: a waveform CSV that does not parse | Boundaries | E | Stays |
 | `App/BeWavedDolphin/Serializer.cpp:115` | `loadCSV()`: a waveform CSV that does not parse | Boundaries | E | Stays |
 | `App/BeWavedDolphin/Serializer.cpp:127` | `loadCSV()`: a waveform CSV that does not parse | Boundaries | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:28` | `ArduinoCodeGen::ArduinoCodeGen()`: a file that cannot be opened | MCP | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:194` | `ArduinoCodeGen::generate()`: rethrow | MCP | — | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:781` | `ArduinoCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP, TEST-ONLY | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:1007` | `ArduinoCodeGen::emitTruthTable()`: a circuit the generator cannot express | MCP, TEST-ONLY | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:1087` | `ArduinoCodeGen::throwPinOverflow()`: more pins than the board has | MCP | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:1297` | `ArduinoCodeGen::generateTestbench()`: a testbench file that cannot be opened | TEST-ONLY | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:1432` | `ArduinoCodeGen::generateTestbench()`: rethrow | TEST-ONLY | — | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:27` | `ArduinoCodeGen::ArduinoCodeGen()`: a file that cannot be opened | MCP | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:193` | `ArduinoCodeGen::generate()`: rethrow | MCP | — | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:780` | `ArduinoCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP, TEST-ONLY | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:1006` | `ArduinoCodeGen::emitTruthTable()`: a circuit the generator cannot express | MCP, TEST-ONLY | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:1086` | `ArduinoCodeGen::throwPinOverflow()`: more pins than the board has | MCP | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:1296` | `ArduinoCodeGen::generateTestbench()`: a testbench file that cannot be opened | TEST-ONLY | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:1431` | `ArduinoCodeGen::generateTestbench()`: rethrow | TEST-ONLY | — | Stays |
 | `App/CodeGen/SystemVerilogCodeGen.cpp:37` | `SystemVerilogCodeGen::SystemVerilogCodeGen()`: a file that cannot be opened | MCP | E | Stays |
 | `App/CodeGen/SystemVerilogCodeGen.cpp:1211` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | Stays |
 | `App/CodeGen/SystemVerilogCodeGen.cpp:1269` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | Stays |
@@ -187,8 +187,8 @@ A row that stays is caught by the boundary of each path it names.
 | Site | In | Catches | Disposition |
 |---|---|---|---|
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:536` | `BewavedDolphin::exportToPng()` | Anything from `DolphinExporter::exportToPng()`, which throws nothing today: `false` | Stays: a refusal its callers report |
-| `App/CodeGen/ArduinoCodeGen.cpp:191` | `ArduinoCodeGen::generate()` | Anything: the partial file removed, rethrown | Stays: cleans up for the export's boundary |
-| `App/CodeGen/ArduinoCodeGen.cpp:1429` | `ArduinoCodeGen::generateTestbench()` | Anything: the stream restored, the file closed, rethrown | Stays, as the row above |
+| `App/CodeGen/ArduinoCodeGen.cpp:190` | `ArduinoCodeGen::generate()` | Anything: the partial file removed, rethrown | Stays: cleans up for the export's boundary |
+| `App/CodeGen/ArduinoCodeGen.cpp:1428` | `ArduinoCodeGen::generateTestbench()` | Anything: the stream restored, the file closed, rethrown | Stays, as the row above |
 | `App/Core/Application.cpp:134` | `Application::notify()` | Any `std::exception` from an event's dispatch: reported | Stays: the last-resort reporter ; nothing relies on it |
 | `App/Core/Application.h:146` | `Application::guardedSlot()` | Any `std::exception` from the slot's body: reported | Stays: the boundary of every guarded slot |
 | `App/Core/DragDropPayload.cpp:41` | `readDragDropPayload(const QMimeData *)` | A payload that does not read: no payload, the drag refused | Stays |
