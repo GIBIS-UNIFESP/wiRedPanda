@@ -7,6 +7,7 @@
 
 #include "App/Core/Enums.h"
 #include "App/Element/Element.h"
+#include "App/Element/ElementColour.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Commands.h"
@@ -30,6 +31,22 @@ void PropertyShortcutHandler::applyWithUndo(Element *element, const std::functio
     }
     mutate();
     m_scene->receiveCommand(new UpdateCommand({element}, oldData, m_scene));
+}
+
+void PropertyShortcutHandler::stepColour(Element *element, const int dir)
+{
+    // An LED with several inputs shows the colour of their code, so it offers none
+    if (!element->offersParam(ParamId::Colour)) {
+        return;
+    }
+    const QString colour = element->param<QString>(ParamId::Colour);
+    const QString stepped = (dir < 0) ? ElementColour::previous(colour) : ElementColour::next(colour);
+    applyWithUndo(element, [element, &stepped] { element->setParam(ParamId::Colour, stepped); });
+}
+
+void PropertyShortcutHandler::setFrequency(Element *element, const double frequency)
+{
+    applyWithUndo(element, [element, frequency] { element->setParam(ParamId::Frequency, frequency); });
 }
 
 void PropertyShortcutHandler::adjustMainProperty(int dir)
@@ -71,25 +88,25 @@ void PropertyShortcutHandler::adjustMainProperty(int dir)
             break;
         }
         case ElementType::Clock:
-            if (element->hasFrequency())
-                applyWithUndo(element, [element, dir] { element->setFrequency(element->frequency() + dir * 0.5); });
+            setFrequency(element, element->param<double>(ParamId::Frequency) + (dir * 0.5));
             break;
 
         case ElementType::Buzzer:
-            if (element->hasFrequency())
-                applyWithUndo(element, [element, dir] { element->setFrequency(std::clamp(element->frequency() + dir * 100.0, 20.0, 20000.0)); });
+            // Within the audible range, which the buzzer's own spec does not bound
+            setFrequency(element,
+                         std::clamp(element->param<double>(ParamId::Frequency) + (dir * 100.0), 20.0, 20000.0));
             break;
 
         case ElementType::Display16:
             // Only previous-color is handled for Display16 (no next-color cycling)
-            if (dir < 0 && element->hasColors())
-                applyWithUndo(element, [element] { element->setColor(element->previousColor()); });
+            if (dir < 0) {
+                stepColour(element, dir);
+            }
             break;
 
         case ElementType::Display14:
         case ElementType::Display7:
-            if (element->hasColors())
-                applyWithUndo(element, [element, dir] { element->setColor(dir < 0 ? element->previousColor() : element->nextColor()); });
+            stepColour(element, dir);
             break;
 
         // Not implemented for these types
@@ -155,8 +172,7 @@ void PropertyShortcutHandler::adjustSecondaryProperty(int dir)
             break;
         }
         case ElementType::Led:
-            if (element->hasColors())
-                applyWithUndo(element, [element, dir] { element->setColor(dir < 0 ? element->previousColor() : element->nextColor()); });
+            stepColour(element, dir);
             break;
 
         case ElementType::And:

@@ -9,6 +9,7 @@
 #include <QTemporaryDir>
 
 #include "App/Element/ElementFactory.h"
+#include "App/Element/WirelessNode.h"
 #include "App/Scene/Scene.h"
 #include "App/Wiring/Connection.h"
 #include "Tests/Common/TestUtils.h"
@@ -361,7 +362,7 @@ void TestSceneConnections::testWirelessRxPortIsNotRequired()
     QVERIFY(node->inputPort()->isRequired());
 
     // Switch to Rx — port becomes optional
-    node->setWirelessMode(WirelessMode::Rx);
+    WirelessNode::setMode(*node, WirelessMode::Rx);
     QVERIFY(!node->inputPort()->isRequired());
 
     // A connection can still be made to the port (it's optional, not forbidden)
@@ -388,7 +389,7 @@ void TestSceneConnections::testWirelessNoneModeNodePortIsRequired()
     QVERIFY(node != nullptr);
     scene.addItem(node);
 
-    QCOMPARE(node->wirelessMode(), WirelessMode::None);
+    QCOMPARE(WirelessNode::mode(*node), WirelessMode::None);
     QVERIFY(node->inputPort()->isRequired());
 
     auto *src = ElementFactory::buildElement(ElementType::InputSwitch);

@@ -23,6 +23,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/IC.h"
+#include "App/Element/WirelessNode.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/IO/VersionInfo.h"
@@ -699,8 +700,8 @@ QVector<UpdateCommand::WirelessState> UpdateCommand::snapshotWirelessState(const
 {
     QVector<WirelessState> state;
     for (auto *elm : elements) {
-        if (elm && elm->hasWirelessMode()) {
-            state.append({elm->wirelessMode(), elm->label()});
+        if (elm && elm->offersParam(ParamId::Wireless)) {
+            state.append({WirelessNode::mode(*elm), elm->label()});
         }
     }
     return state;
@@ -714,7 +715,7 @@ bool UpdateCommand::wirelessStateDiffers(const QVector<WirelessState> &before,
     // else), so a change here re-routes nothing until a full rebuild. A label change on
     // a node whose mode is None on both sides is decorative and keeps the fast path.
     if (before.size() != after.size()) {
-        return true; // LCOV_EXCL_LINE — hasWirelessMode() is purely type-based (Node always true, every other type false) and never reads instance state elm->load() could change; the same fixed elements() list can't change size between the before/after captures, so this can't currently be reached. Defensive: the set of wireless-capable elements itself changed.
+        return true; // LCOV_EXCL_LINE — whether a type offers ParamId::Wireless is purely type-based (Node always does, every other type never) and never reads instance state elm->load() could change; the same fixed elements() list can't change size between the before/after captures, so this can't currently be reached. Defensive: the set of wireless-capable elements itself changed.
     }
     for (int i = 0; i < before.size(); ++i) {
         const auto &b = before.at(i);
@@ -844,11 +845,11 @@ SetPropertyCommand::Applied SetPropertyCommand::set(const QList<PropertyEdit> &e
             Q_ASSERT_X(false, "SetPropertyCommand::apply()", "an edit's value is not of its property's kind");
             continue;
         }
-        if (edit.element->hasWirelessMode()
+        if (edit.element->offersParam(ParamId::Wireless)
             && ((edit.property == ElementProperty::label()) || (edit.property == ElementProperty::parameter(ParamId::Wireless)))
             && !channelled.contains(edit.element)) {
             channelled.insert(edit.element);
-            channels.append({edit.element, edit.element->label(), edit.element->wirelessMode()});
+            channels.append({edit.element, edit.element->label(), WirelessNode::mode(*edit.element)});
         }
         reached.append(edit.element);
         properties.append(edit.property);
@@ -860,8 +861,8 @@ SetPropertyCommand::Applied SetPropertyCommand::set(const QList<PropertyEdit> &e
     // A Tx node's label is its channel, and a channel has one Tx: the nodes whose channel moved, as the edits left them
     QList<Scene::WirelessEdit> moved;
     for (const Scene::WirelessEdit &channel : std::as_const(channels)) {
-        if ((channel.node->label() != channel.label) || (channel.node->wirelessMode() != channel.mode)) {
-            moved.append({channel.node, channel.node->label(), channel.node->wirelessMode()});
+        if ((channel.node->label() != channel.label) || (WirelessNode::mode(*channel.node) != channel.mode)) {
+            moved.append({channel.node, channel.node->label(), WirelessNode::mode(*channel.node)});
         }
     }
     if (const QString duplicate = refusesSecondTx ? scene->duplicateTxLabel(moved) : QString(); !duplicate.isEmpty()) {
@@ -915,8 +916,8 @@ SetPropertyCommand::SetPropertyCommand(const QList<Element *> &elements, const Q
         const Element *element = elements.at(i);
         m_wirelessTopologyChange = m_wirelessTopologyChange
             || (property == ElementProperty::parameter(ParamId::Wireless))
-            || ((property == ElementProperty::label()) && element->hasWirelessMode()
-                && (element->wirelessMode() != WirelessMode::None));
+            || ((property == ElementProperty::label()) && element->offersParam(ParamId::Wireless)
+                && (WirelessNode::mode(*element) != WirelessMode::None));
     }
 
     // An element edited twice is one element
@@ -1263,12 +1264,11 @@ void MorphCommand::copyProperties(const Element *oldElm, Element *newElm)
         newElm->setLabel(oldElm->label());
     }
 
-    if (newElm->hasColors() && oldElm->hasColors()) {
-        newElm->setColor(oldElm->color());
-    }
-
-    if (newElm->hasFrequency() && oldElm->hasFrequency()) {
-        newElm->setFrequency(oldElm->frequency());
+    // No two types both offer a delay, which only a clock does, so it is not here
+    for (const ParamId id : {ParamId::Colour, ParamId::Frequency, ParamId::Volume}) {
+        if (newElm->offersParam(id) && oldElm->offersParam(id)) {
+            newElm->setParam(id, oldElm->parameters().value(id));
+        }
     }
 
     if (newElm->hasTrigger() && oldElm->hasTrigger()) {
@@ -1279,14 +1279,6 @@ void MorphCommand::copyProperties(const Element *oldElm, Element *newElm)
     // always carried over — otherwise morphing a flipped element silently un-flips it.
     newElm->setFlippedX(oldElm->isFlippedX());
     newElm->setFlippedY(oldElm->isFlippedY());
-
-    if (newElm->hasVolume() && oldElm->hasVolume()) {
-        newElm->setVolume(oldElm->volume());
-    }
-
-    if (newElm->hasDelay() && oldElm->hasDelay()) {
-        newElm->setDelay(oldElm->delay()); // LCOV_EXCL_LINE — Clock is the only element type with hasDelay=true, so no two distinct types can both satisfy this check.
-    }
 }
 
 void MorphCommand::replaceElements(const QList<Element *> &from, std::vector<std::unique_ptr<Element>> to,

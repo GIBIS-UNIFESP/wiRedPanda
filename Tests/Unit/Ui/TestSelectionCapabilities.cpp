@@ -3,6 +3,8 @@
 
 #include "Tests/Unit/Ui/TestSelectionCapabilities.h"
 
+#include <cmath>
+
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/UI/SelectionCapabilities.h"
@@ -67,6 +69,12 @@ void TestSelectionCapabilities::testMixedSelectionAndReducesFeatureFlags()
 
     QVERIFY2(!caps.hasColors, "hasColors must be false when not every selected element supports it");
 
+    // Two agree on a colour neither has; one that has it and one that does not have none in common
+    QVERIFY(!caps.hasSameColors);
+    auto *otherGate = ElementFactory::buildElement(ElementType::Or);
+    QVERIFY(computeCapabilities({andGate, otherGate}).hasSameColors);
+
+    delete otherGate;
     delete led;
     delete andGate;
 }
@@ -86,6 +94,20 @@ void TestSelectionCapabilities::testHasSameLabelReflectsWhetherLabelsMatch()
 
     delete and1;
     delete and2;
+}
+
+void TestSelectionCapabilities::testNumbersAgreeWithinRounding()
+{
+    // The same number reached by two calculations can differ in its last digit, which the editor shows as one value
+    Element first{ElementType::Buzzer};
+    Element second{ElementType::Buzzer};
+    first.setParam(ParamId::Frequency, 440.0);
+    second.setParam(ParamId::Frequency, std::nextafter(440.0, 441.0));
+    QVERIFY(first.param<double>(ParamId::Frequency) < second.param<double>(ParamId::Frequency));
+    QVERIFY(computeCapabilities({&first, &second}).hasSameFrequency);
+
+    second.setParam(ParamId::Frequency, 440.5);
+    QVERIFY(!computeCapabilities({&first, &second}).hasSameFrequency);
 }
 
 void TestSelectionCapabilities::testHasSameTypeFalseAndElementTypeUnknownForMixedTypes()

@@ -39,7 +39,7 @@ AudioService::~AudioService() = default;
 QString AudioService::soundOf(const Element &element)
 {
     // A sound that is gone or unreadable keeps its path, and the built-in sound plays in its place until it is back
-    const QString path = element.audio();
+    const QString path = element.param<QString>(ParamId::AudioFile);
     const bool readable = path.startsWith(":/") || QFileInfo(path).isReadable();
     return readable ? path : QString::fromLatin1(AudioOutput::builtInSound);
 }
@@ -68,8 +68,8 @@ void AudioService::sync(Element &element)
     voice.state = {
         .sounding = playing,
         .muted = isMuted(element.scene()),
-        .volume = element.volume(),
-        .frequency = tone ? element.frequency() : 0.0,
+        .volume = element.param<double>(ParamId::Volume),
+        .frequency = tone ? element.param<double>(ParamId::Frequency) : 0.0,
         .source = tone ? QString() : soundOf(element),
     };
 

@@ -51,4 +51,8 @@ private:
     /// Snapshots \a element, applies \a mutate, then pushes an UpdateCommand so the
     /// change is undoable. Shared by adjustMainProperty() and adjustSecondaryProperty().
     void applyWithUndo(Element *element, const std::function<void()> &mutate);
+    /// Steps the colour of \a element to the one before it, or after it when \a dir is +1, if the element offers one.
+    void stepColour(Element *element, int dir);
+    /// Sets the frequency of \a element to \a frequency Hz, as its spec takes it.
+    void setFrequency(Element *element, double frequency);
 };

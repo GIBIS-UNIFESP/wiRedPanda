@@ -9,6 +9,7 @@
 
 #include "App/Core/StatusOps.h"
 #include "App/Element/Element.h"
+#include "App/Element/WirelessNode.h"
 
 namespace KernelLogicDetail {
 
@@ -238,7 +239,7 @@ void node(Element &element)
     if (given) {
         element.setOutputValue(level);
     }
-    if (element.wirelessMode() != WirelessMode::None) {
+    if (WirelessNode::mode(element) != WirelessMode::None) {
         element.setParam(ParamId::Carried, static_cast<int>(level));
     }
 }

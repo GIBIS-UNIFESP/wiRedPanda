@@ -534,6 +534,9 @@ The `ElementConstraints` are **validated at compile time** by the `constexpr val
 | `hasLabel`            | Displays a text label                                                           |
 | `rotatesGraphic`      | Rotating/flipping re-orients the graphic (false = icon fixed, ports still move) |
 
+What only some types have (a colour, a frequency, a delay, a sound, a volume, a wireless mode) is a parameter of the type
+(`ElementTypeDescriptor::parameters`), which callers ask for with `offersParam()`, `param<T>()` and `setParam()`.
+
 `ElementTypeDescriptor` is all that the program knows of a type, whatever the element. `descriptorFromConstraints()`
 fills in the constraints, and `describe()` the rest:
 

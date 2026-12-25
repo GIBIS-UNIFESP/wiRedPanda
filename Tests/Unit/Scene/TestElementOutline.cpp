@@ -16,6 +16,7 @@
 
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
+#include "App/Element/WirelessNode.h"
 #include "App/Scene/ClipboardManager.h"
 #include "App/Scene/GraphicsView.h"
 #include "App/Scene/Scene.h"
@@ -35,7 +36,7 @@ QList<Element *> placeSelected(Scene *scene, const std::initializer_list<Placed>
     QList<Element *> added;
     for (const Placed &placed : nodes) {
         auto *node = ElementFactory::buildElement(ElementType::Node);
-        node->setWirelessMode(placed.mode);
+        WirelessNode::setMode(*node, placed.mode);
         scene->addItem(node);
         node->setPos(placed.pos);
         node->setSelected(true);
@@ -83,7 +84,7 @@ void TestElementOutline::testOnlyTheBoundsHoldTheIndicator()
     QCOMPARE(wired.boundingRect(), wired.outlineRect());
 
     Element wireless{ElementType::Node};
-    wireless.setWirelessMode(mode);
+    WirelessNode::setMode(wireless, mode);
     const QRectF indicator = wireless.body().decoration;
     QVERIFY(indicator.isValid());
     QCOMPARE(wireless.outlineRect(), wired.outlineRect());

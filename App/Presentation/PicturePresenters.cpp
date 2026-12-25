@@ -29,6 +29,7 @@
 #include "App/Core/ThemeManager.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementAppearance.h"
+#include "App/Element/ElementColour.h"
 #include "App/Presentation/ElementPictures.h"
 #include "App/Presentation/LabelMetrics.h"
 #include "App/Wiring/Port.h"
@@ -48,7 +49,7 @@ constexpr QRectF rotaryMark{30.2, 8.727, 3.6, 6.4};
 /// What the arrow's picture paints of the dial, pointing to the top position.
 constexpr QRectF rotaryArrow{23.7, 16.4, 16.6, 23.9};
 
-/// The colours of the segments, in the order of Element::colorNameToIndex(): White, Red, Green, Blue, Purple.
+/// The colours of the segments, in the order of ElementColour::names(): White, Red, Green, Blue, Purple.
 constexpr std::array segmentColors{
     QColor(255, 255, 255), QColor(255, 0, 0), QColor(0, 255, 0), QColor(0, 0, 255), QColor(255, 0, 255),
 };
@@ -307,7 +308,7 @@ AppearanceKey SegmentDisplayPresenter::appearanceKey(const Element &element) con
     }
     // The colour goes above the segments' bits, one for each input
     key.type = element.elementType();
-    key.state |= static_cast<quint32>(Element::colorNameToIndex(element.color())) << m_segments.size();
+    key.state |= static_cast<quint32>(ElementColour::indexOf(element.param<QString>(ParamId::Colour))) << m_segments.size();
     return key;
 }
 
@@ -319,7 +320,7 @@ void SegmentDisplayPresenter::paintOverlay(QPainter &painter, const Element &ele
     // A lit segment is the built-in one whatever picture the display shows
     Q_ASSERT_X(m_segments.size() == element.inputSize(), "SegmentDisplayPresenter::paintOverlay()",
                "a display's inputs are fixed, one for each segment of its table");
-    const int color = Element::colorNameToIndex(element.color());
+    const int color = ElementColour::indexOf(element.param<QString>(ParamId::Colour));
     const QStringList &pictures = element.appearance().defaultAppearances();
     const int inputs = std::min(static_cast<int>(m_segments.size()), element.inputSize());
     for (int input = 0; input < inputs; ++input) {

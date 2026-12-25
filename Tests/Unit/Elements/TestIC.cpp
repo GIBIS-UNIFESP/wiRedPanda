@@ -466,7 +466,7 @@ void TestICUnit::testAPreviewShowsTheDefaultForAFileThatIsGone()
         file.write("not a real sound");
         file.close();
         Element box{ElementType::AudioBox};
-        box.setAudio(named);
+        box.setParam(ParamId::AudioFile, named);
         saveCircuitAround(&box, innerPath);
     } else {
         QImage red(64, 64, QImage::Format_ARGB32);

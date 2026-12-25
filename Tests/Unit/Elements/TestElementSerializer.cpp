@@ -297,18 +297,18 @@ void TestElementSerializer::testReadRecordCutShortInATypesOwnFieldsThrows()
     // A clock saves its own fields last, in a map: cut inside the map's last value, the base fields still read whole, and
     // the map's reader stops at the end of the stream without a word
     Element clock{ElementType::Clock};
-    clock.setFrequency(2.0);
+    clock.setParam(ParamId::Frequency, 2.0);
     QByteArray data;
     QDataStream writeStream(&data, QIODevice::WriteOnly);
     clock.save(writeStream, {.purpose = SerializationPurpose::InMemorySnapshot});
     data.chop(4);
 
-    clock.setFrequency(5.0);
+    clock.setParam(ParamId::Frequency, 5.0);
     QHash<quint64, Port *> portMap;
     SerializationContext context = {portMap, FormatRev::current, SerializationPurpose::InMemorySnapshot};
     QDataStream readStream(data);
     QVERIFY_THROWS_EXCEPTION(Pandaception, clock.load(readStream, context));
-    QCOMPARE(clock.frequency(), 5.0);
+    QCOMPARE(clock.param<double>(ParamId::Frequency), 5.0);
 }
 
 void TestElementSerializer::testReadRecordDemuxPortCountMismatchChangesNothing()
@@ -665,7 +665,7 @@ void TestElementSerializer::testAppearancesSaveAgainByteForByte()
     input.setOn(true);
     input.setAppearance(false, path);
     Element led{ElementType::Led};
-    led.setColor("Red");
+    led.setParam(ParamId::Colour, QStringLiteral("Red"));
     led.inputPort(0)->setStatus(Status::Active);
     led.refresh();
     led.setAppearance(false, path);

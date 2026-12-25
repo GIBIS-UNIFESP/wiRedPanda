@@ -4,6 +4,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
+#include "App/Element/WirelessNode.h"
 
 template<>
 struct ElementInfo<ElementType::Node> {
@@ -60,7 +61,7 @@ struct ElementInfo<ElementType::Node> {
             if (index != 0) {
                 return std::nullopt;
             }
-            const bool receives = (element.wirelessMode() == WirelessMode::Rx);
+            const bool receives = (WirelessNode::mode(element) == WirelessMode::Rx);
             return PortAttributes{
                 .required = !receives && element.param<bool>(ParamId::Wired),
                 .position = QPointF(0, 16),
@@ -73,7 +74,7 @@ struct ElementInfo<ElementType::Node> {
             }
             return PortAttributes{
                 .position = QPointF(32, 16),
-                .visible = (element.wirelessMode() != WirelessMode::Tx),
+                .visible = (WirelessNode::mode(element) != WirelessMode::Tx),
             };
         };
         return descriptor;

@@ -455,7 +455,7 @@ void TestArduinoCodeGenUnit::testClockIntervalFollowsItsFrequency()
     auto *led = ElementFactory::buildElement(ElementType::Led);
     builder.add(clock, led);
     builder.connect(clock, 0, led, 0);
-    clock->setFrequency(4.0); // not the default, which the sketch would show all the same
+    clock->setParam(ParamId::Frequency, 4.0); // not the default, which the sketch would show all the same
 
     const QTemporaryDir dir;
     const QString path = dir.filePath("clock.ino");
@@ -477,7 +477,7 @@ void TestArduinoCodeGenUnit::testBuzzerToneFollowsItsFrequency()
     auto *buzzer = ElementFactory::buildElement(ElementType::Buzzer);
     builder.add(input, buzzer);
     builder.connect(input, 0, buzzer, 0);
-    buzzer->setFrequency(880.0); // not the default, which the sketch would show all the same
+    buzzer->setParam(ParamId::Frequency, 880.0); // not the default, which the sketch would show all the same
 
     const QTemporaryDir dir;
     const QString path = dir.filePath("buzzer.ino");

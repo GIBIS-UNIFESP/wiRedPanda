@@ -17,6 +17,7 @@
 #include <QTest>
 
 #include "App/Element/ElementFactory.h"
+#include "App/Element/WirelessNode.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
@@ -95,7 +96,7 @@ void TestFileHandler::testHandleLoadCircuitNamesDuplicateTxLabels()
         WorkSpace workspace;
         for (const QString &label : QStringList{"b", "a", "b", "a"}) {
             auto *node = ElementFactory::buildElement(ElementType::Node);
-            node->setWirelessMode(WirelessMode::Tx);
+            WirelessNode::setMode(*node, WirelessMode::Tx);
             node->setLabel(label);
             workspace.scene()->addItem(node);
         }

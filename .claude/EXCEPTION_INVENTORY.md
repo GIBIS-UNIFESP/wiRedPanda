@@ -65,16 +65,16 @@ A row that stays is caught by the boundary of each path it names.
 | `App/BeWavedDolphin/Serializer.cpp:105` | `loadCSV()`: a waveform CSV that does not parse | Boundaries | E | Stays |
 | `App/BeWavedDolphin/Serializer.cpp:115` | `loadCSV()`: a waveform CSV that does not parse | Boundaries | E | Stays |
 | `App/BeWavedDolphin/Serializer.cpp:127` | `loadCSV()`: a waveform CSV that does not parse | Boundaries | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:27` | `ArduinoCodeGen::ArduinoCodeGen()`: a file that cannot be opened | MCP | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:193` | `ArduinoCodeGen::generate()`: rethrow | MCP | — | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:780` | `ArduinoCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP, TEST-ONLY | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:1006` | `ArduinoCodeGen::emitTruthTable()`: a circuit the generator cannot express | MCP, TEST-ONLY | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:1086` | `ArduinoCodeGen::throwPinOverflow()`: more pins than the board has | MCP | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:1296` | `ArduinoCodeGen::generateTestbench()`: a testbench file that cannot be opened | TEST-ONLY | E | Stays |
-| `App/CodeGen/ArduinoCodeGen.cpp:1431` | `ArduinoCodeGen::generateTestbench()`: rethrow | TEST-ONLY | — | Stays |
-| `App/CodeGen/SystemVerilogCodeGen.cpp:37` | `SystemVerilogCodeGen::SystemVerilogCodeGen()`: a file that cannot be opened | MCP | E | Stays |
-| `App/CodeGen/SystemVerilogCodeGen.cpp:1211` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | Stays |
-| `App/CodeGen/SystemVerilogCodeGen.cpp:1269` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:28` | `ArduinoCodeGen::ArduinoCodeGen()`: a file that cannot be opened | MCP | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:194` | `ArduinoCodeGen::generate()`: rethrow | MCP | — | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:783` | `ArduinoCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP, TEST-ONLY | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:1009` | `ArduinoCodeGen::emitTruthTable()`: a circuit the generator cannot express | MCP, TEST-ONLY | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:1089` | `ArduinoCodeGen::throwPinOverflow()`: more pins than the board has | MCP | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:1299` | `ArduinoCodeGen::generateTestbench()`: a testbench file that cannot be opened | TEST-ONLY | E | Stays |
+| `App/CodeGen/ArduinoCodeGen.cpp:1434` | `ArduinoCodeGen::generateTestbench()`: rethrow | TEST-ONLY | — | Stays |
+| `App/CodeGen/SystemVerilogCodeGen.cpp:38` | `SystemVerilogCodeGen::SystemVerilogCodeGen()`: a file that cannot be opened | MCP | E | Stays |
+| `App/CodeGen/SystemVerilogCodeGen.cpp:1212` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | Stays |
+| `App/CodeGen/SystemVerilogCodeGen.cpp:1270` | `SystemVerilogCodeGen::assignVariablesRec()`: a circuit the generator cannot express | MCP | E | Stays |
 | `App/Element/ElementAppearance.cpp:189` | `ElementAppearance::reportFailedPicture()`: a picture that does not load, when a file opens; a restore shows the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
 | `App/Element/ElementFactory.cpp:114` | `ElementFactory::buildElement()`: a type with no creator; the reader, a drag and the MCP server ask before | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | I | An assertion; a release build throws to the boundary above the caller |
 | `App/Element/ElementSerializer.cpp:52` | `ElementSerializer::readPortList()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
@@ -138,16 +138,16 @@ A row that stays is caught by the boundary of each path it names.
 | `App/IO/Serialization.cpp:811` | `Serialization::readPreamble()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/IO/Serialization.cpp:902` | `Serialization::copyPandaFile()`: a file that cannot be copied | Boundaries | E | Stays |
 | `App/IO/Serialization.cpp:921` | `Serialization::copyPandaFile()`: a file that cannot be copied | Boundaries | E | Stays |
-| `App/Scene/Commands.cpp:176` | `CommandUtils::abandon()`: a step whose elements are gone, after a drop left the history out of step | BUILD, UNDO, MCP | E | Kept, not thrown: `Scene` throws it once the stack has returned |
-| `App/Scene/Commands.cpp:1732` | `RemoveICFileCommand::moveToTrash()`: a redo whose file the trash refuses, or takes without naming a place | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
-| `App/Scene/Commands.cpp:1738` | `RemoveICFileCommand::moveToTrash()`: a redo whose file the trash refuses, or takes without naming a place | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
-| `App/Scene/Commands.cpp:1748` | `RemoveICFileCommand::takeOutOfTrash()`: an IC file that does not come back out of the trash | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
+| `App/Scene/Commands.cpp:177` | `CommandUtils::abandon()`: a step whose elements are gone, after a drop left the history out of step | BUILD, UNDO, MCP | E | Kept, not thrown: `Scene` throws it once the stack has returned |
+| `App/Scene/Commands.cpp:1724` | `RemoveICFileCommand::moveToTrash()`: a redo whose file the trash refuses, or takes without naming a place | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
+| `App/Scene/Commands.cpp:1730` | `RemoveICFileCommand::moveToTrash()`: a redo whose file the trash refuses, or takes without naming a place | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
+| `App/Scene/Commands.cpp:1740` | `RemoveICFileCommand::takeOutOfTrash()`: an IC file that does not come back out of the trash | UNDO | E | Kept, not thrown: `Scene` throws it once the stack has returned |
 | `App/Scene/ICRegistry.cpp:151` | `ICRegistry::onFileChanged()`: rethrow | Boundaries | — | Stays |
 | `App/Scene/ICRegistry.cpp:351` | `ICRegistry::extractToFile()`: a file that cannot be written | Boundaries | E | Stays |
 | `App/Scene/ICRegistry.cpp:358` | `ICRegistry::extractToFile()`: a file that cannot be written | Boundaries | E | Stays |
 | `App/Scene/ICRegistry.cpp:426` | `ICRegistry::reloadTargetsAtomically()`: rethrow | Boundaries | — | Stays |
 | `App/Scene/ICRegistry.cpp:433` | `ICRegistry::makeBlobSelfContained()`: a sub-circuit that does not read | MCP, OPEN, PASTE | E | Stays |
-| `App/Scene/Scene.cpp:739` | `Scene::throwCommandFailure()`: the failure a command kept, once the stack has returned | UNDO, BUILD, MCP, CHILD | — | Stays |
+| `App/Scene/Scene.cpp:740` | `Scene::throwCommandFailure()`: the failure a command kept, once the stack has returned | UNDO, BUILD, MCP, CHILD | — | Stays |
 | `App/Scene/SceneDropHandler.cpp:50` | `SceneDropHandler::buildElement()`: a sub-circuit this circuit does not hold, dropped or added from the palette | Boundaries | E | Stays |
 | `App/Scene/SceneDropHandler.cpp:159` | `SceneDropHandler::addFromMimeData()`: data that names no element to add | Boundaries | E | Stays |
 | `App/Scene/Workspace.cpp:272` | `WorkSpace::save()`: a sub-circuit tab whose parent circuit was closed: the save fails, the tab stays unsaved | Boundaries | E | Stays |
@@ -187,8 +187,8 @@ A row that stays is caught by the boundary of each path it names.
 | Site | In | Catches | Disposition |
 |---|---|---|---|
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:536` | `BewavedDolphin::exportToPng()` | Anything from `DolphinExporter::exportToPng()`, which throws nothing today: `false` | Stays: a refusal its callers report |
-| `App/CodeGen/ArduinoCodeGen.cpp:190` | `ArduinoCodeGen::generate()` | Anything: the partial file removed, rethrown | Stays: cleans up for the export's boundary |
-| `App/CodeGen/ArduinoCodeGen.cpp:1428` | `ArduinoCodeGen::generateTestbench()` | Anything: the stream restored, the file closed, rethrown | Stays, as the row above |
+| `App/CodeGen/ArduinoCodeGen.cpp:191` | `ArduinoCodeGen::generate()` | Anything: the partial file removed, rethrown | Stays: cleans up for the export's boundary |
+| `App/CodeGen/ArduinoCodeGen.cpp:1431` | `ArduinoCodeGen::generateTestbench()` | Anything: the stream restored, the file closed, rethrown | Stays, as the row above |
 | `App/Core/Application.cpp:134` | `Application::notify()` | Any `std::exception` from an event's dispatch: reported | Stays: the last-resort reporter ; nothing relies on it |
 | `App/Core/Application.h:146` | `Application::guardedSlot()` | Any `std::exception` from the slot's body: reported | Stays: the boundary of every guarded slot |
 | `App/Core/DragDropPayload.cpp:41` | `readDragDropPayload(const QMimeData *)` | A payload that does not read: no payload, the drag refused | Stays |
@@ -197,15 +197,15 @@ A row that stays is caught by the boundary of each path it names.
 | `App/Main.cpp:448` | `main()` | Any `std::exception` from the command-line modes: a message box or stderr | Stays: CLI's boundary |
 | `App/Scene/ClipboardManager.cpp:142` | `ClipboardManager::paste()` | A blob registry that does not read: pasted without it | Stays: a fallback; the items' own read refuses the paste when they need a missing blob |
 | `App/Scene/ClipboardManager.cpp:146` | `ClipboardManager::paste()` | The legacy registry, as the row above | Stays, as the row above |
-| `App/Scene/Commands.cpp:462` | `AddItemsCommand::redo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:486` | `DeleteItemsCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:649` | `UpdateCommand::UpdateCommand()` | An old state that does not read into copies: counted as a change of the wireless routing, which is then rebuilt | Stays: a fallback |
-| `App/Scene/Commands.cpp:670` | `UpdateCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:690` | `UpdateCommand::redo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:1194` | `MorphCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:1522` | `ChangePortSizeCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:1831` | `UpdateBlobCommand::redo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
-| `App/Scene/Commands.cpp:1854` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:463` | `AddItemsCommand::redo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:487` | `DeleteItemsCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:650` | `UpdateCommand::UpdateCommand()` | An old state that does not read into copies: counted as a change of the wireless routing, which is then rebuilt | Stays: a fallback |
+| `App/Scene/Commands.cpp:671` | `UpdateCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:691` | `UpdateCommand::redo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:1195` | `MorphCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:1514` | `ChangePortSizeCommand::undo()` | A snapshot that does not read: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:1823` | `UpdateBlobCommand::redo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
+| `App/Scene/Commands.cpp:1846` | `UpdateBlobCommand::undo()` | A snapshot that does not read, the registry's blob put back: the command drops itself, the scene unchanged, and the scene keeps the exception (`CommandUtils::drop()`) | Stays: the command's own boundary (UNDO) |
 | `App/Scene/ICRegistry.cpp:148` | `ICRegistry::onFileChanged()` | A reload that fails: the scene marked for update, `definitionChanged` emitted, rethrown | Stays: rethrows to its `guardedSlot()` (WATCH) |
 | `App/Scene/ICRegistry.cpp:424` | `ICRegistry::reloadTargetsAtomically()` | A target that does not reload: the updated ones rolled back, rethrown | Stays: rolls back for its callers, `onFileChanged()`, the embedding and the extraction |
 | `App/Scene/SceneDropHandler.cpp:109` | `SceneDropHandler::previewPicture()` | An IC that does not load for the drag's ghost: no ghost, refused for the drag (the drop reports it where it lands) | Stays: a refusal; the drop reports the failure |
@@ -276,13 +276,13 @@ Each is the boundary of the slot whose body it wraps. It does not cover a comman
 | `App/BeWavedDolphin/BeWavedDolphin.cpp:1060` | `BewavedDolphin::on_actionAboutQt_triggered()` |
 | `App/Core/Application.h:142` | Its definition |
 | `App/Scene/ICRegistry.cpp:102` | `ICRegistry::onFileChanged()` |
-| `App/Scene/Scene.cpp:96` | `Scene::Scene()`: the Undo action's lambda |
-| `App/Scene/Scene.cpp:106` | `Scene::Scene()`: the Redo action's lambda |
-| `App/Scene/Scene.cpp:698` | `Scene::receiveCommand()`: every push of the interface |
-| `App/Scene/Scene.cpp:1103` | `Scene::contextMenu()`: the canvas menu's Paste |
-| `App/Scene/Scene.cpp:1554` | `Scene::dropEvent()`: the drop's handlers |
+| `App/Scene/Scene.cpp:97` | `Scene::Scene()`: the Undo action's lambda |
+| `App/Scene/Scene.cpp:107` | `Scene::Scene()`: the Redo action's lambda |
+| `App/Scene/Scene.cpp:699` | `Scene::receiveCommand()`: every push of the interface |
+| `App/Scene/Scene.cpp:1104` | `Scene::contextMenu()`: the canvas menu's Paste |
+| `App/Scene/Scene.cpp:1555` | `Scene::dropEvent()`: the drop's handlers |
 | `App/Scene/Workspace.cpp:781` | `WorkSpace::autosaveOnTimer()`: the first failure of a run |
-| `App/Simulation/Simulation.cpp:54` | `Simulation::Simulation()` |
+| `App/Simulation/Simulation.cpp:55` | `Simulation::Simulation()` |
 | `App/UI/ExportController.cpp:114` | `ExportController::exportArduinoDialog()` |
 | `App/UI/ExportController.cpp:136` | `ExportController::exportSystemVerilogDialog()` |
 | `App/UI/ExportController.cpp:158` | `ExportController::exportPdfDialog()` |

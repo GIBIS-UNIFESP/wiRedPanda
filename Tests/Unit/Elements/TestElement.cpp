@@ -25,6 +25,7 @@
 #include <QUndoStack>
 #include <QXmlStreamReader>
 
+#include "App/Element/ElementColour.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/LabelMeasure.h"
 #include "App/IO/SerializationContext.h"
@@ -74,14 +75,14 @@ void TestElement::testElementSaveLoad()
 void TestElement::testElementSkin()
 {
     Element led{ElementType::Led};
-    QVERIFY(led.hasColors());
+    QVERIFY(led.offersParam(ParamId::Colour));
 }
 
 void TestElement::testElementAppearance()
 {
     Element led{ElementType::Led};
-    led.setColor("Red");
-    QCOMPARE(led.color(), QString("Red"));
+    led.setParam(ParamId::Colour, QStringLiteral("Red"));
+    QCOMPARE(led.param<QString>(ParamId::Colour), QString("Red"));
 }
 
 void TestElement::testElementHelpTextIsItsName()
@@ -124,7 +125,7 @@ void TestElement::testDisplay14Paint()
     WorkSpace workspace;
     auto *disp = ElementFactory::buildElement(ElementType::Display14);
     workspace.scene()->addItem(disp);
-    disp->setColor("Green");
+    disp->setParam(ParamId::Colour, QStringLiteral("Green"));
 
     // Set some segments to Active to exercise paint() branches
     for (int i = 0; i < disp->inputSize(); ++i) {
@@ -148,7 +149,7 @@ void TestElement::testDisplay16Paint()
     WorkSpace workspace;
     auto *disp = ElementFactory::buildElement(ElementType::Display16);
     workspace.scene()->addItem(disp);
-    disp->setColor("Blue");
+    disp->setParam(ParamId::Colour, QStringLiteral("Blue"));
 
     for (int i = 0; i < disp->inputSize(); ++i) {
         disp->inputPort(i)->setStatus(Status::Active);
@@ -387,20 +388,24 @@ void TestElement::testSceneEventSwallowsCtrlClickPress()
     QVERIFY2(gate.sceneEvent(&releaseEvent), "Ctrl+click release must also be swallowed");
 }
 
-void TestElement::testColorCycleFunctionsDefaultToWhiteForNonColoredElement()
+void TestElement::testAColourStepsThroughTheCycleAndANameOutsideItToWhite()
 {
-    // The base Element::color() always returns an empty string; previousColor()/
-    // nextColor() must fall back to "White" (not an empty/garbage result) for an element type
-    // that never overrides color(), e.g. And.
-    Element gate{ElementType::And};
-    QCOMPARE(gate.color(), QString());
-    QCOMPARE(gate.previousColor(), QString("White"));
-    QCOMPARE(gate.nextColor(), QString("White"));
-}
+    // Each name steps to its neighbour, the last to the first and back
+    const QStringList &names = ElementColour::names();
+    QCOMPARE(names, QStringList({"White", "Red", "Green", "Blue", "Purple"}));
+    for (qsizetype i = 0; i < names.size(); ++i) {
+        const QString &after = names.at((i + 1) % names.size());
+        QCOMPARE(ElementColour::next(names.at(i)), after);
+        QCOMPARE(ElementColour::previous(after), names.at(i));
+        QCOMPARE(ElementColour::indexOf(names.at(i)), static_cast<int>(i));
+    }
 
-void TestElement::testColorNameToIndexUnknownColorDefaultsToZero()
-{
-    QCOMPARE(Element::colorNameToIndex("NotARealColor"), 0);
+    // One outside it, which a file may hold, is drawn as White and steps to it either way
+    for (const QString &name : {QString(), QStringLiteral("Orange")}) {
+        QCOMPARE(ElementColour::next(name), QStringLiteral("White"));
+        QCOMPARE(ElementColour::previous(name), QStringLiteral("White"));
+        QCOMPARE(ElementColour::indexOf(name), 0);
+    }
 }
 
 void TestElement::testIsValidPropagatesErrorStatusToConnectedOutputs()
@@ -422,26 +427,26 @@ void TestElement::testIsValidPropagatesErrorStatusToConnectedOutputs()
     QCOMPARE(led->inputPort(0)->status(), Status::Error);
 }
 
-void TestElement::testBaseSettersAreNoOpsForUnsupportedProperties()
+void TestElement::testAGateHasNoneOfTheParametersOtherTypesHave()
 {
-    // Element's default setColor()/setAudio()/setVolume()/setFrequency()/setDelay() are
-    // no-ops for element types that don't override them -- confirm the matching getters stay at
-    // their fixed defaults afterward.
+    // Setting one is a broken invariant, which a debug build asserts; a release build changes nothing
     Element gate{ElementType::And};
-    gate.setColor("Red");
-    QCOMPARE(gate.color(), QString());
-
-    gate.setAudio("some/path.wav");
-    QCOMPARE(gate.audio(), QString());
-
-    gate.setVolume(0.5);
-    QCOMPARE(gate.volume(), 0.0);
-
-    gate.setFrequency(42.0);
-    QCOMPARE(gate.frequency(), 0.0);
-
-    gate.setDelay(42.0);
-    QCOMPARE(gate.delay(), 0.0);
+    const QList<std::pair<ParamId, ParamValue>> others{
+        {ParamId::Colour, QStringLiteral("Red")},
+        {ParamId::AudioFile, QStringLiteral("some/path.wav")},
+        {ParamId::Volume, 0.5},
+        {ParamId::Frequency, 42.0},
+        {ParamId::Delay, 0.5},
+        {ParamId::Wireless, static_cast<int>(WirelessMode::Tx)},
+    };
+    for (const auto &other : others) {
+        QVERIFY(!gate.hasParam(other.first));
+        QVERIFY(!gate.offersParam(other.first));
+#ifdef QT_NO_DEBUG
+        QVERIFY(!gate.setParam(other.first, other.second));
+        QVERIFY(!gate.hasParam(other.first));
+#endif
+    }
 }
 
 void TestElement::testBlobNameDefaultsToEmptyForNonIcElement()

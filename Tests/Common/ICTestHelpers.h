@@ -78,7 +78,7 @@ inline QString writeCircuitsWithFilesInside(const QDir &dir)
     gate->setAppearance(false, picture);
     auto *box = ElementFactory::buildElement(ElementType::AudioBox);
     inner.scene()->addItem(box);
-    box->setAudio(sound.fileName());
+    box->setParam(ParamId::AudioFile, sound.fileName());
     inner.save(dir.filePath("inner.panda"));
 
     WorkSpace outer;

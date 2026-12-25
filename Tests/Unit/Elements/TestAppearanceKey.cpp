@@ -62,7 +62,7 @@ void TestAppearanceKey::testADisplaysColourIsInItsKeyWhileASegmentIsLit()
 {
     const Keyed display(ElementType::Display14);
     const auto keyIn = [&display](const QString &colour) {
-        display->setColor(colour);
+        display->setParam(ParamId::Colour, colour);
         return display.key();
     };
     for (const bool lit : {false, true, false}) {

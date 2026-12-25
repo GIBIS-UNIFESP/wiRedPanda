@@ -18,6 +18,7 @@ private slots:
     void testSingleElementReflectsItsOwnFeatureFlags();
     void testMixedSelectionAndReducesFeatureFlags();
     void testHasSameLabelReflectsWhetherLabelsMatch();
+    void testNumbersAgreeWithinRounding();
     void testHasSameTypeFalseAndElementTypeUnknownForMixedTypes();
     void testCanChangeInputSizeFalseWhenInputSizeIsFixed();
     void testCanChangeOutputSizeFalseForTruthTableRegardlessOfRange();

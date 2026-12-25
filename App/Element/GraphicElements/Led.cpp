@@ -6,6 +6,7 @@
 #include <QCoreApplication>
 
 #include "App/Element/Element.h"
+#include "App/Element/ElementColour.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
 #include "App/IO/Serialization.h"
@@ -52,7 +53,7 @@ struct ElementInfo<ElementType::Led> {
     {
         // Each colour has a slot for off and the next for on, and the palettes come after them all
         switch (element.inputSize()) {
-        case 1: return (2 * Element::colorNameToIndex(element.color())) + code;
+        case 1: return (2 * ElementColour::indexOf(element.param<QString>(ParamId::Colour))) + code;
         case 2: return (code == 3) ? 25 : 18 + code; // White for both on, which the palette has as light red
         case 3: return 18 + code;
         case 4: return 10 + code;
@@ -139,7 +140,7 @@ struct ElementInfo<ElementType::Led> {
                 .id = ParamId::Colour,
                 .defaultValue = QStringLiteral("White"),
                 .key = "color",
-                .choices = Element::colorNames(),
+                .choices = ElementColour::names(),
                 .offered = [](const Element &element) { return element.inputSize() == 1; },
             },
             // The slot shown changes as refresh() reads the inputs, not as the colour or the inputs change
@@ -162,7 +163,7 @@ struct ElementInfo<ElementType::Led> {
         descriptor.shownSlot = shownSlot;
         descriptor.slotFollowsInputs = true;
         descriptor.appearanceStates = appearanceStates;
-        descriptor.genericProperties = [](const Element &element) { return element.color(); };
+        descriptor.genericProperties = [](const Element &element) { return element.param<QString>(ParamId::Colour); };
         return descriptor;
     } // LCOV_EXCL_LINE — recurring pattern 1: compiler-generated cleanup for the returned ElementTypeDescriptor's QString/QStringList members, never reached after the return above.
 

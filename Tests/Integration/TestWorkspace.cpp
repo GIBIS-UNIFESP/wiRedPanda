@@ -1317,7 +1317,7 @@ void TestWorkspace::testOpeningAFileWithASoundThatIsGoneReportsIt()
         WorkSpace workspace;
         auto *audioBox = ElementFactory::buildElement(ElementType::AudioBox);
         workspace.scene()->addItem(audioBox);
-        audioBox->setAudio(sound);
+        audioBox->setParam(ParamId::AudioFile, sound);
         QCOMPARE(workspace.save(saveFile), WorkSpace::SaveOutcome::Saved);
     }
     QFile::setPermissions(sound, QFileDevice::ReadOwner | QFileDevice::WriteOwner);

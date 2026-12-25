@@ -122,17 +122,17 @@ void setProperties(const QVector<Element *> &elements)
         if (elm->hasTrigger()) {
             elm->setTrigger(QKeySequence(Qt::Key_A + (n % 26)));
         }
-        if (elm->hasColors()) {
-            elm->setColor(((n % 2) == 0) ? "Green" : "Blue");
+        if (elm->offersParam(ParamId::Colour)) {
+            elm->setParam(ParamId::Colour, ((n % 2) == 0) ? QStringLiteral("Green") : QStringLiteral("Blue"));
         }
-        if (elm->hasFrequency()) {
-            elm->setFrequency((elm->elementType() == ElementType::Clock) ? 2.5 : 440.0);
+        if (elm->offersParam(ParamId::Frequency)) {
+            elm->setParam(ParamId::Frequency, (elm->elementType() == ElementType::Clock) ? 2.5 : 440.0);
         }
-        if (elm->hasDelay()) {
-            elm->setDelay(0.25);
+        if (elm->offersParam(ParamId::Delay)) {
+            elm->setParam(ParamId::Delay, 0.25);
         }
-        if (elm->hasVolume()) {
-            elm->setVolume(0.75);
+        if (elm->offersParam(ParamId::Volume)) {
+            elm->setParam(ParamId::Volume, 0.75);
         }
         if (elm->hasParam(ParamId::Locked)) {
             elm->setLocked(true);

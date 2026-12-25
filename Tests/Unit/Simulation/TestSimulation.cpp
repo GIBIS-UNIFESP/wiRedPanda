@@ -16,6 +16,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/IC.h"
+#include "App/Element/WirelessNode.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -444,7 +445,7 @@ void TestSimulationUnit::testBlockerCyclePreservesClockLevel()
     QVERIFY(clock);
     // 10 Hz ⇒ 50 ms per phase: slow enough that the post-resume assertion below runs well
     // inside the LOW phase, fast enough for the first falling edge to land quickly.
-    clock->setFrequency(10.0);
+    clock->setParam(ParamId::Frequency, 10.0);
     scene->addItem(clock);
 
     sim->start();
@@ -525,7 +526,7 @@ void TestSimulationUnit::testTheFirstTxOnAChannelIsTheOneFirstByPosition()
     Element second{ElementType::Node};
     for (Element *node : {&first, &second}) {
         node->setLabel("CH");
-        node->setWirelessMode(WirelessMode::Tx);
+        WirelessNode::setMode(*node, WirelessMode::Tx);
     }
     first.setPos(firstPos);
     second.setPos(secondPos);
@@ -765,9 +766,9 @@ void TestSimulationUnit::testSuccessorGraphListsASuccessorOnce()
     wire(notGate.get(), andGate.get(), 1);
     wire(tx.get(), rx.get(), 0);
     tx->setLabel(QStringLiteral("bus"));
-    tx->setWirelessMode(WirelessMode::Tx);
+    WirelessNode::setMode(*tx, WirelessMode::Tx);
     rx->setLabel(QStringLiteral("bus"));
-    rx->setWirelessMode(WirelessMode::Rx);
+    WirelessNode::setMode(*rx, WirelessMode::Rx);
     QCOMPARE(rx->inputPort()->connections().size(), 1);
 
     const QVector<Element *> elements{notGate.get(), andGate.get(), led.get(), tx.get(), rx.get()};

@@ -465,7 +465,7 @@ void TestExamples::testNotes()
     QCOMPARE(buzzers.size(), names.size());
     for (int i = 0; i < buzzers.size(); ++i) {
         QCOMPARE(buzzers.at(i)->label(), names.at(i));
-        QCOMPARE(buzzers.at(i)->frequency(), frequencies.at(i));
+        QCOMPARE(buzzers.at(i)->param<double>(ParamId::Frequency), frequencies.at(i));
     }
 
     // Each note plays alone, for two turns of the clock

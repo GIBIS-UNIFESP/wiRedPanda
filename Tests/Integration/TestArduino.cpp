@@ -32,6 +32,7 @@ QString TestArduino::s_cliCachePath;
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Workspace.h"
 #include "App/Simulation/Simulation.h"
+#include "App/Element/WirelessNode.h"
 #include "Tests/Common/ICTestHelpers.h"
 #include "Tests/Common/TestUtils.h"
 #include "Tests/Integration/IC/Tests/CpuTestUtils.h"
@@ -1731,9 +1732,9 @@ void TestArduino::testIcInternalWirelessIgnoresATxOutsideIt()
             return QString();
         }
         outerTx->setLabel(outerLabel);
-        outerTx->setWirelessMode(WirelessMode::Tx);
+        WirelessNode::setMode(*outerTx, WirelessMode::Tx);
         outerRx->setLabel(outerLabel);
-        outerRx->setWirelessMode(WirelessMode::Rx);
+        WirelessNode::setMode(*outerRx, WirelessMode::Rx);
         auto led = std::make_unique<Element>(ElementType::Led);
         auto outerLed = std::make_unique<Element>(ElementType::Led);
 
@@ -1773,12 +1774,12 @@ void TestArduino::testWirelessNodeGeneration()
     auto *txNode = ElementFactory::buildElement(ElementType::Node);
     QVERIFY(txNode);
     txNode->setLabel("CLK");
-    txNode->setWirelessMode(WirelessMode::Tx);
+    WirelessNode::setMode(*txNode, WirelessMode::Tx);
 
     auto *rxNode = ElementFactory::buildElement(ElementType::Node);
     QVERIFY(rxNode);
     rxNode->setLabel("CLK");
-    rxNode->setWirelessMode(WirelessMode::Rx);
+    WirelessNode::setMode(*rxNode, WirelessMode::Rx);
 
     auto *led = ElementFactory::buildElement(ElementType::Led);
 
@@ -1815,12 +1816,12 @@ void TestArduino::testWirelessRxReachedByAWireFollowsItsTx()
     auto *txNode = ElementFactory::buildElement(ElementType::Node);
     QVERIFY(txNode);
     txNode->setLabel("CH");
-    txNode->setWirelessMode(WirelessMode::Tx);
+    WirelessNode::setMode(*txNode, WirelessMode::Tx);
 
     auto *rxNode = ElementFactory::buildElement(ElementType::Node);
     QVERIFY(rxNode);
     rxNode->setLabel("CH");
-    rxNode->setWirelessMode(WirelessMode::Rx);
+    WirelessNode::setMode(*rxNode, WirelessMode::Rx);
 
     auto *led = ElementFactory::buildElement(ElementType::Led);
 
@@ -1855,7 +1856,7 @@ void TestArduino::testWirelessOrphanedRxCodegen()
     auto *rxNode = ElementFactory::buildElement(ElementType::Node);
     QVERIFY(rxNode);
     rxNode->setLabel("MISSING_TX");
-    rxNode->setWirelessMode(WirelessMode::Rx);
+    WirelessNode::setMode(*rxNode, WirelessMode::Rx);
 
     auto *led = ElementFactory::buildElement(ElementType::Led);
 

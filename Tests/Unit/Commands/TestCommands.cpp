@@ -18,6 +18,7 @@
 #include "App/Element/AudioOutput.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/IC.h"
+#include "App/Element/WirelessNode.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Presentation/ElementPictures.h"
@@ -54,9 +55,9 @@ public:
         CircuitBuilder builder(scene);
         builder.add(m_source, m_tx, m_rx);
         m_tx->setLabel("probe");
-        m_tx->setWirelessMode(WirelessMode::Tx);
+        WirelessNode::setMode(*m_tx, WirelessMode::Tx);
         m_rx->setLabel("probe");
-        m_rx->setWirelessMode(WirelessMode::Rx);
+        WirelessNode::setMode(*m_rx, WirelessMode::Rx);
         builder.connect(m_source, 0, m_tx, 0);
         m_source->setOn(true);
     }
@@ -797,7 +798,7 @@ void TestCommands::testMorphPreservesVolume()
     // The same MorphCommand fix also carries volume/delay (guarded by capability checks).
     // Volume is the morph-reachable case: Buzzer and AudioBox both have it and are 1-in/0-out, so a
     // Buzzer -> AudioBox morph must transfer the volume and restore it on undo. (Delay is not
-    // reachable here — no two current element types share hasDelay().)
+    // reachable here — only a clock has one.)
     WorkSpace workspace;
     auto *scene = workspace.scene();
     auto *undoStack = scene->undoStack();
@@ -806,20 +807,41 @@ void TestCommands::testMorphPreservesVolume()
     // than both elements coincidentally sharing the default.
     auto *buzzer = ElementFactory::buildElement(ElementType::Buzzer);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{buzzer}, scene));
-    QVERIFY(buzzer->hasVolume());
-    buzzer->setVolume(0.25);
+    QVERIFY(buzzer->offersParam(ParamId::Volume));
+    buzzer->setParam(ParamId::Volume, 0.25);
 
     scene->receiveCommand(new MorphCommand(scene->elements().toList(), ElementType::AudioBox, scene));
     auto *morphed = scene->elements().first();
     QCOMPARE(morphed->elementType(), ElementType::AudioBox);
-    QVERIFY(morphed->hasVolume());
-    QCOMPARE(morphed->volume(), 0.25);
+    QVERIFY(morphed->offersParam(ParamId::Volume));
+    QCOMPARE(morphed->param<double>(ParamId::Volume), 0.25);
 
     // Undo restores the Buzzer with its volume intact.
     undoStack->undo();
     auto *restored = scene->elements().first();
     QCOMPARE(restored->elementType(), ElementType::Buzzer);
-    QCOMPARE(restored->volume(), 0.25);
+    QCOMPARE(restored->param<double>(ParamId::Volume), 0.25);
+}
+
+void TestCommands::testMorphPreservesColour()
+{
+    // An LED and a seven-segment display both offer a colour: a morph carries it and its undo brings it back
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+
+    auto *led = ElementFactory::buildElement(ElementType::Led);
+    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{led}, scene));
+    led->setParam(ParamId::Colour, QStringLiteral("Purple"));
+
+    scene->receiveCommand(new MorphCommand(scene->elements().toList(), ElementType::Display7, scene));
+    const auto *morphed = scene->elements().first();
+    QCOMPARE(morphed->elementType(), ElementType::Display7);
+    QCOMPARE(morphed->param<QString>(ParamId::Colour), QStringLiteral("Purple"));
+
+    scene->undoStack()->undo();
+    const auto *restored = scene->elements().first();
+    QCOMPARE(restored->elementType(), ElementType::Led);
+    QCOMPARE(restored->param<QString>(ParamId::Colour), QStringLiteral("Purple"));
 }
 
 void TestCommands::testMorphCommandUndoPreservesConnectionAddedWhileMorphed()
@@ -1069,11 +1091,11 @@ void TestCommands::testUpdateCommandWirelessLabelRewiresChannel()
     auto *rx = ElementFactory::buildElement(ElementType::Node);
     builder.add(swA, swB, txA, txB, rx);
     txA->setLabel("A");
-    txA->setWirelessMode(WirelessMode::Tx);
+    WirelessNode::setMode(*txA, WirelessMode::Tx);
     txB->setLabel("B");
-    txB->setWirelessMode(WirelessMode::Tx);
+    WirelessNode::setMode(*txB, WirelessMode::Tx);
     rx->setLabel("A");
-    rx->setWirelessMode(WirelessMode::Rx);
+    WirelessNode::setMode(*rx, WirelessMode::Rx);
     builder.connect(swA, 0, txA, 0);
     builder.connect(swB, 0, txB, 0);
     auto *sim = builder.initSimulation();
@@ -1277,27 +1299,26 @@ void TestCommands::testMorphNodeToNotAdjustsPosition()
 
 void TestCommands::testMorphPreservesFrequency()
 {
-    // Buzzer and Clock are the only two element types that both set hasFrequency in their
-    // ElementInfo, so this is the only reachable pairing for this transfer branch.
+    // Buzzer and Clock are the only two types with a frequency, so this is the only pair that carries one.
     WorkSpace workspace;
     auto *scene = workspace.scene();
     auto *undoStack = scene->undoStack();
 
     auto *buzzer = ElementFactory::buildElement(ElementType::Buzzer);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{buzzer}, scene));
-    QVERIFY(buzzer->hasFrequency());
-    buzzer->setFrequency(123);
+    QVERIFY(buzzer->offersParam(ParamId::Frequency));
+    buzzer->setParam(ParamId::Frequency, 123.0);
 
     scene->receiveCommand(new MorphCommand(scene->elements().toList(), ElementType::Clock, scene));
     auto *morphed = scene->elements().first();
     QCOMPARE(morphed->elementType(), ElementType::Clock);
-    QVERIFY(morphed->hasFrequency());
-    QCOMPARE(morphed->frequency(), 123);
+    QVERIFY(morphed->offersParam(ParamId::Frequency));
+    QCOMPARE(morphed->param<double>(ParamId::Frequency), 123.0);
 
     undoStack->undo();
     auto *restored = scene->elements().first();
     QCOMPARE(restored->elementType(), ElementType::Buzzer);
-    QCOMPARE(restored->frequency(), 123);
+    QCOMPARE(restored->param<double>(ParamId::Frequency), 123.0);
 }
 
 void TestCommands::testMorphDropsAndRestoresOutputConnection()
@@ -1387,8 +1408,8 @@ void TestCommands::testMorphUndoRestoresWhatTheNewTypeLacks()
 
     auto *clock = ElementFactory::buildElement(ElementType::Clock);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{clock}, scene));
-    clock->setFrequency(5.0);
-    clock->setDelay(0.25);
+    clock->setParam(ParamId::Frequency, 5.0);
+    clock->setParam(ParamId::Delay, 0.25);
     clock->setLocked(true);
     clock->setLabel("clk");
     const int id = clock->id();
@@ -1402,8 +1423,8 @@ void TestCommands::testMorphUndoRestoresWhatTheNewTypeLacks()
     auto *restored = dynamic_cast<Element *>(scene->itemById(id));
     QVERIFY(restored);
     QCOMPARE(restored->elementType(), ElementType::Clock);
-    QCOMPARE(restored->frequency(), 5.0);
-    QCOMPARE(restored->delay(), 0.25);
+    QCOMPARE(restored->param<double>(ParamId::Frequency), 5.0);
+    QCOMPARE(restored->param<double>(ParamId::Delay), 0.25);
     QVERIFY(restored->isLocked());
     QCOMPARE(restored->label(), QString("clk"));
 
@@ -1610,22 +1631,28 @@ void TestCommands::testAnUndoWhoseSnapshotDoesNotReadChangesNothing()
     WorkSpace workspace;
     auto *scene = workspace.scene();
     const QList<Element *> elements{ElementFactory::buildElement(type), ElementFactory::buildElement(type)};
+    // The parameter of the type that has one, which the snapshot holds at another value than the edit leaves
+    const auto setFrequency = [type, &elements](const double frequency) {
+        for (auto *element : elements) {
+            if (type == ElementType::Clock) {
+                element->setParam(ParamId::Frequency, frequency);
+            }
+        }
+    };
     for (auto *element : elements) {
         scene->addItem(element);
-        element->setFrequency(3.0);
     }
+    setFrequency(3.0);
 
     const QByteArray before = cutShort(snapshotOf(elements));
-    for (auto *element : elements) {
-        element->setFrequency(7.0);
-    }
+    setFrequency(7.0);
     pushLabel(scene, elements, "edited", before);
 
     QVERIFY(undoGivesUp(scene));
     for (const auto *element : elements) {
         QCOMPARE(element->label(), QString("edited"));
         if (type == ElementType::Clock) {
-            QCOMPARE(element->frequency(), 7.0);
+            QCOMPARE(element->param<double>(ParamId::Frequency), 7.0);
         }
     }
 }
@@ -1948,22 +1975,22 @@ void TestCommands::testSetPropertyCommandUndoesEachElementsValue()
     auto *red = ElementFactory::buildElement(ElementType::Led);
     auto *green = ElementFactory::buildElement(ElementType::Led);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{red, green}, scene));
-    red->setColor("Red");
-    green->setColor("Green");
+    red->setParam(ParamId::Colour, QStringLiteral("Red"));
+    green->setParam(ParamId::Colour, QStringLiteral("Green"));
 
     auto *command = SetPropertyCommand::apply({red, green}, ElementProperty::parameter(ParamId::Colour), QString("Blue"), scene).command;
     QVERIFY(command != nullptr);
-    QCOMPARE(red->color(), QString("Blue"));
-    QCOMPARE(green->color(), QString("Blue"));
+    QCOMPARE(red->param<QString>(ParamId::Colour), QString("Blue"));
+    QCOMPARE(green->param<QString>(ParamId::Colour), QString("Blue"));
     scene->receiveCommand(command);
     QCOMPARE(command->text(), QString("Update 2 elements"));
 
     scene->undoStack()->undo();
-    QCOMPARE(red->color(), QString("Red"));
-    QCOMPARE(green->color(), QString("Green"));
+    QCOMPARE(red->param<QString>(ParamId::Colour), QString("Red"));
+    QCOMPARE(green->param<QString>(ParamId::Colour), QString("Green"));
     scene->undoStack()->redo();
-    QCOMPARE(red->color(), QString("Blue"));
-    QCOMPARE(green->color(), QString("Blue"));
+    QCOMPARE(red->param<QString>(ParamId::Colour), QString("Blue"));
+    QCOMPARE(green->param<QString>(ParamId::Colour), QString("Blue"));
 }
 
 void TestCommands::testSetPropertyCommandNamesEveryElementThatHasTheProperty()
@@ -2044,7 +2071,7 @@ void TestCommands::testSetPropertyCommandSetsSeveralPropertiesAsOneStep()
     auto *clock = ElementFactory::buildElement(ElementType::Clock);
     auto *led = ElementFactory::buildElement(ElementType::Led);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{clock, led}, scene));
-    const double frequency = clock->frequency();
+    const double frequency = clock->param<double>(ParamId::Frequency);
     const int commands = undoStack->count();
 
     auto *command = SetPropertyCommand::apply({{clock, ElementProperty::parameter(ParamId::Frequency), 2.0},
@@ -2056,17 +2083,17 @@ void TestCommands::testSetPropertyCommandSetsSeveralPropertiesAsOneStep()
     scene->receiveCommand(command);
     QCOMPARE(command->text(), QString("Update 2 elements"));
     QCOMPARE(undoStack->count(), commands + 1);
-    QCOMPARE(clock->frequency(), 2.0);
+    QCOMPARE(clock->param<double>(ParamId::Frequency), 2.0);
     QCOMPARE(clock->label(), QString("second"));
-    QCOMPARE(led->color(), QString("Red"));
+    QCOMPARE(led->param<QString>(ParamId::Colour), QString("Red"));
 
     undoStack->undo();
-    QCOMPARE(clock->frequency(), frequency);
+    QCOMPARE(clock->param<double>(ParamId::Frequency), frequency);
     QCOMPARE(clock->label(), QString());
-    QCOMPARE(led->color(), QString("White"));
+    QCOMPARE(led->param<QString>(ParamId::Colour), QString("White"));
     undoStack->redo();
     QCOMPARE(clock->label(), QString("second"));
-    QCOMPARE(led->color(), QString("Red"));
+    QCOMPARE(led->param<QString>(ParamId::Colour), QString("Red"));
 }
 
 void TestCommands::testSetPropertyCommandRestoresAKeyWithNoText()
@@ -2149,14 +2176,14 @@ void TestCommands::testSetPropertyCommandMergedBackIsNoStep()
     auto *undoStack = scene->undoStack();
     auto *clock = ElementFactory::buildElement(ElementType::Clock);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{clock}, scene));
-    const double frequency = clock->frequency();
+    const double frequency = clock->param<double>(ParamId::Frequency);
     const int commands = undoStack->count();
 
     scene->receiveCommand(SetPropertyCommand::apply({clock}, ElementProperty::parameter(ParamId::Frequency), frequency + 1.0, scene, 3).command);
     QCOMPARE(undoStack->count(), commands + 1);
     scene->receiveCommand(SetPropertyCommand::apply({clock}, ElementProperty::parameter(ParamId::Frequency), frequency, scene, 3).command);
     QCOMPARE(undoStack->count(), commands);
-    QCOMPARE(clock->frequency(), frequency);
+    QCOMPARE(clock->param<double>(ParamId::Frequency), frequency);
 }
 
 void TestCommands::testSetPropertyCommandMergesOnlyTheSameChanges()
@@ -2190,7 +2217,7 @@ void TestCommands::testSetPropertyCommandMergesOnlyTheSameChanges()
     QCOMPARE(second->label(), QString());
     undoStack->undo();
     QCOMPARE(first->label(), QString());
-    QCOMPARE(first->frequency(), 2.0);
+    QCOMPARE(first->param<double>(ParamId::Frequency), 2.0);
 }
 
 void TestCommands::testSetPropertyCommandRxLabelRewiresChannel()
@@ -2206,11 +2233,11 @@ void TestCommands::testSetPropertyCommandRxLabelRewiresChannel()
     auto *rx = ElementFactory::buildElement(ElementType::Node);
     builder.add(swA, swB, txA, txB, rx);
     txA->setLabel("A");
-    txA->setWirelessMode(WirelessMode::Tx);
+    WirelessNode::setMode(*txA, WirelessMode::Tx);
     txB->setLabel("B");
-    txB->setWirelessMode(WirelessMode::Tx);
+    WirelessNode::setMode(*txB, WirelessMode::Tx);
     rx->setLabel("A");
-    rx->setWirelessMode(WirelessMode::Rx);
+    WirelessNode::setMode(*rx, WirelessMode::Rx);
     builder.connect(swA, 0, txA, 0);
     builder.connect(swB, 0, txB, 0);
     auto *sim = builder.initSimulation();
@@ -2257,7 +2284,7 @@ void TestCommands::testSetPropertyCommandRefusesASecondTxOnAChannel()
     const auto wirelessNode = [scene](const QString &label, const WirelessMode mode) {
         auto *node = ElementFactory::buildElement(ElementType::Node);
         node->setLabel(label);
-        node->setWirelessMode(mode);
+        WirelessNode::setMode(*node, mode);
         scene->addItem(node);
         return node;
     };
@@ -2270,7 +2297,7 @@ void TestCommands::testSetPropertyCommandRefusesASecondTxOnAChannel()
     scene->addItem(clock);
     const auto label = ElementProperty::label();
     const auto mode = ElementProperty::parameter(ParamId::Wireless);
-    const double frequencyBefore = clock->frequency();
+    const double frequencyBefore = clock->param<double>(ParamId::Frequency);
 
     // A label that would give a second Tx the channel: every edit undone, the clock's included, the channel named
     const auto refused = SetPropertyCommand::apply({{clock, ElementProperty::parameter(ParamId::Frequency), 7.0},
@@ -2279,13 +2306,13 @@ void TestCommands::testSetPropertyCommandRefusesASecondTxOnAChannel()
     QCOMPARE(refused.command, nullptr);
     QCOMPARE(refused.duplicateTxLabel, QString("a"));
     QCOMPARE(other->label(), QString("b"));
-    QCOMPARE(clock->frequency(), frequencyBefore);
+    QCOMPARE(clock->param<double>(ParamId::Frequency), frequencyBefore);
 
     // A mode that would make a node a second Tx on its channel
     const auto turned = SetPropertyCommand::apply({rx}, mode, static_cast<int>(WirelessMode::Tx), scene);
     QCOMPARE(turned.command, nullptr);
     QCOMPARE(turned.duplicateTxLabel, QString("a"));
-    QCOMPARE(rx->wirelessMode(), WirelessMode::Rx);
+    QCOMPARE(WirelessNode::mode(*rx), WirelessMode::Rx);
 
     // Tx nodes that already share a channel refuse no edit that leaves it: their label or their mode set as it is
     const auto kept = SetPropertyCommand::apply({sharing, alsoSharing}, label, QString("dup"), scene);
@@ -2608,8 +2635,8 @@ void TestCommands::testUndoOfADeleteWithASoundThatIsGoneKeepsItsPath()
     auto *scene = workspace.scene();
     auto *audioBox = ElementFactory::buildElement(ElementType::AudioBox);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{audioBox}, scene));
-    audioBox->setAudio(sound);
-    audioBox->setVolume(0.25);
+    audioBox->setParam(ParamId::AudioFile, sound);
+    audioBox->setParam(ParamId::Volume, 0.25);
     scene->receiveCommand(new DeleteItemsCommand(QList<QGraphicsItem *>{audioBox}, scene));
     QCOMPARE(scene->elements().size(), 0);
     QFile::setPermissions(sound, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
@@ -2619,8 +2646,8 @@ void TestCommands::testUndoOfADeleteWithASoundThatIsGoneKeepsItsPath()
     QCOMPARE(scene->undoStack()->index(), 1);
     QCOMPARE(scene->elements().size(), 1);
     const auto *restored = scene->elements().constFirst();
-    QCOMPARE(restored->audio(), sound);
-    QCOMPARE(restored->volume(), 0.25);
+    QCOMPARE(restored->param<QString>(ParamId::AudioFile), sound);
+    QCOMPARE(restored->param<double>(ParamId::Volume), 0.25);
 }
 
 void TestCommands::testUndoOfASoundThatIsGoneKeepsItsPath()
@@ -2635,20 +2662,20 @@ void TestCommands::testUndoOfASoundThatIsGoneKeepsItsPath()
     auto *scene = workspace.scene();
     auto *audioBox = ElementFactory::buildElement(ElementType::AudioBox);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{audioBox}, scene));
-    audioBox->setAudio(sound);
+    audioBox->setParam(ParamId::AudioFile, sound);
     const QByteArray oldData = ICRegistry::captureSnapshot({audioBox});
-    audioBox->setAudio(AudioOutput::builtInSound);
+    audioBox->setParam(ParamId::AudioFile, QString::fromLatin1(AudioOutput::builtInSound));
     scene->receiveCommand(new UpdateCommand({audioBox}, oldData, scene));
     QFile::setPermissions(sound, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     QVERIFY(QFile::remove(sound));
 
     scene->undoStack()->undo();
     QCOMPARE(scene->undoStack()->index(), 1);
-    QCOMPARE(audioBox->audio(), sound);
+    QCOMPARE(audioBox->param<QString>(ParamId::AudioFile), sound);
 
     scene->undoStack()->redo();
     QCOMPARE(scene->undoStack()->index(), 2);
-    QCOMPARE(audioBox->audio(), QString::fromLatin1(AudioOutput::builtInSound));
+    QCOMPARE(audioBox->param<QString>(ParamId::AudioFile), QString::fromLatin1(AudioOutput::builtInSound));
 }
 
 void TestCommands::testUndoOfADeleteWithAnICFileThatIsGoneRestoresTheIC()
@@ -2744,7 +2771,7 @@ void TestCommands::testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC()
     {
         WorkSpace leaf;
         auto *audioBox = ElementFactory::buildElement(ElementType::AudioBox);
-        audioBox->setAudio(sound);
+        audioBox->setParam(ParamId::AudioFile, sound);
         leaf.scene()->addItem(audioBox);
         leaf.scene()->addItem(ElementFactory::buildElement(ElementType::Node));
         leaf.scene()->addItem(ElementFactory::buildElement(ElementType::InputSwitch));
@@ -2881,7 +2908,7 @@ void TestCommands::testAStepWithAFileThatIsGoneRestoresWhatItDid()
         if (picture) {
             element->setAppearance(false, path);
         } else if (sound) {
-            element->setAudio(path);
+            element->setParam(ParamId::AudioFile, path);
         } else {
             static_cast<IC *>(element)->loadFile(path, dir.path());
         }
@@ -2929,7 +2956,7 @@ void TestCommands::testAStepWithAFileThatIsGoneRestoresWhatItDid()
             } else if (picture) {
                 element->setAppearance(true, {});
             } else {
-                element->setAudio(QString::fromLatin1(AudioOutput::builtInSound));
+                element->setParam(ParamId::AudioFile, QString::fromLatin1(AudioOutput::builtInSound));
             }
             scene->receiveCommand(new UpdateCommand({element}, before, scene));
         }

@@ -25,6 +25,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/IC.h"
+#include "App/Element/WirelessNode.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Presentation/ElementPictures.h"
@@ -305,7 +306,7 @@ void ElementEditor::fillColorComboBox()
     QSignalBlocker blocker(m_ui->comboBoxColor);
     m_ui->comboBoxColor->clear();
     // item data stores the untranslated English colour name used internally
-    // by Element::setColor(); item text is the translated display name.
+    // by the colour parameter (ParamId::Colour); item text is the translated display name.
     m_ui->comboBoxColor->addItem(QIcon(QPixmap(":/Components/Output/Led/WhiteLed.svg")),  tr("White"),  "White");
     m_ui->comboBoxColor->addItem(QIcon(QPixmap(":/Components/Output/Led/RedLed.svg")),    tr("Red"),    "Red");
     m_ui->comboBoxColor->addItem(QIcon(QPixmap(":/Components/Output/Led/GreenLed.svg")),  tr("Green"),  "Green");
@@ -389,13 +390,14 @@ void ElementEditor::applyCapabilitiesToUi()
     /* Color */
     setSection(c.hasColors, m_ui->labelColor, m_ui->comboBoxColor);
     if (prepareCombo(m_ui->comboBoxColor, c.hasColors, c.hasSameColors, m_manyColors)) {
-        m_ui->comboBoxColor->setCurrentIndex(m_ui->comboBoxColor->findData(firstElement->color()));
+        const QString colour = firstElement->param<QString>(ParamId::Colour);
+        m_ui->comboBoxColor->setCurrentIndex(m_ui->comboBoxColor->findData(colour));
     }
 
     /* Volume */
     setSection(c.hasVolume, m_ui->labelVolume, m_ui->sliderVolume);
     if (c.hasVolume && c.hasSameVolume) {
-        m_ui->sliderVolume->setValue(qRound(firstElement->volume() * 100.0));
+        m_ui->sliderVolume->setValue(qRound(firstElement->param<double>(ParamId::Volume) * 100.0));
     }
 
     /* Frequency */
@@ -417,7 +419,7 @@ void ElementEditor::applyCapabilitiesToUi()
         if (c.hasSameFrequency) {
             m_ui->doubleSpinBoxFrequency->setMinimum(minFreq);
             m_ui->doubleSpinBoxFrequency->setSpecialValueText({});
-            m_ui->doubleSpinBoxFrequency->setValue(firstElement->frequency());
+            m_ui->doubleSpinBoxFrequency->setValue(firstElement->param<double>(ParamId::Frequency));
         } else {
             m_ui->doubleSpinBoxFrequency->setMinimum(0.0);
             m_ui->doubleSpinBoxFrequency->setSpecialValueText(m_manyFreq);
@@ -429,7 +431,8 @@ void ElementEditor::applyCapabilitiesToUi()
     setSection(c.hasDelay, m_ui->labelDelay, m_ui->sliderDelay);
     if (c.hasDelay) {
         // Convert delay value (fraction of period, -0.5 to 0.5) to slider value (-4 to 4).
-        m_ui->sliderDelay->setValue(c.hasSameDelay ? static_cast<int>(firstElement->delay() * 8.0) : 0);
+        const double delay = c.hasSameDelay ? firstElement->param<double>(ParamId::Delay) : 0.0;
+        m_ui->sliderDelay->setValue(static_cast<int>(delay * 8.0));
     }
 
     /* Input size */
@@ -533,7 +536,8 @@ void ElementEditor::applyCapabilitiesToUi()
     m_ui->labelAudioBox->setVisible(c.hasAudioBox);
     m_ui->lineCurrentAudioBox->setVisible(c.hasAudioBox);
     if (c.hasAudioBox) {
-        m_ui->lineCurrentAudioBox->setText(m_elements.size() > 1 ? m_manyAudios : m_elements[0]->audio());
+        m_ui->lineCurrentAudioBox->setText(m_elements.size() > 1 ? m_manyAudios
+                                                                 : firstElement->param<QString>(ParamId::AudioFile));
     }
 
     /* TruthTable */
@@ -563,11 +567,12 @@ void ElementEditor::applyCapabilitiesToUi()
     if (c.hasWirelessMode && !m_elements.isEmpty()) {
         const auto *first = m_elements.constFirst();
         const bool sameMode = std::all_of(m_elements.cbegin(), m_elements.cend(), [&](const Element *elm) {
-            return (elm->elementType() == ElementType::Node) && (elm->wirelessMode() == first->wirelessMode());
+            return (elm->elementType() == ElementType::Node)
+                && (WirelessNode::mode(*elm) == WirelessNode::mode(*first));
         });
         if (prepareCombo(m_ui->comboBoxWirelessMode, true, sameMode, m_manyWirelessModes) && (first->elementType() == ElementType::Node)) {
             QSignalBlocker blocker(m_ui->comboBoxWirelessMode);
-            m_ui->comboBoxWirelessMode->setCurrentIndex(static_cast<int>(first->wirelessMode()));
+            m_ui->comboBoxWirelessMode->setCurrentIndex(static_cast<int>(WirelessNode::mode(*first)));
         }
     }
 
@@ -727,7 +732,7 @@ void ElementEditor::wirelessModeChanged(const int index)
     }
     const auto mode = static_cast<WirelessMode>(index);
 
-    // setWirelessMode() hides the replaced port but does not delete connections
+    // WirelessNode::setMode() hides the replaced port but does not delete connections
     // itself — that is handled here via DeleteItemsCommand so undo can restore them.
     QList<QGraphicsItem *> wirelessConnsToDelete;
     for (auto *elm : std::as_const(m_elements)) {
@@ -1040,7 +1045,7 @@ void ElementEditor::audioBox()
     Serialization::writePandaHeader(stream);
     for (auto *elm : std::as_const(audioBoxes)) {
         elm->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
-        elm->setAudio(filePath);
+        elm->setParam(ParamId::AudioFile, filePath);
     }
     if (m_scene) {
         m_scene->receiveCommand(new UpdateCommand(audioBoxes, oldData, m_scene));

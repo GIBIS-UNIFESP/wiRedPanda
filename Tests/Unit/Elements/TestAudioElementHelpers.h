@@ -22,7 +22,7 @@ namespace AudioElementTestHelpers {
 /// predating that version can ever contain one to load from -- this is the only way to reach
 /// that guard clause at all. Layout mirrors ElementSerializer::loadOldFormat() exactly,
 /// with 0 ports/appearances to sidestep needing valid port-name/appearance-index bookkeeping.
-/// The caller is left to assert its own type-specific post-condition (audio()/frequency()
+/// The caller is left to assert its own type-specific post-condition (the sound file or the frequency
 /// staying at whatever it was before, since load() must return before touching it).
 inline void testLoadBeforeAudioExisted(Element &element)
 {

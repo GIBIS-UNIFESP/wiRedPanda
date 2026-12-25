@@ -34,6 +34,7 @@ private slots:
     void testMorphUndoTextNamesTheTargetType();
     void testMorphPreservesFlip();
     void testMorphPreservesVolume();
+    void testMorphPreservesColour();
     void testMorphCommandUndoPreservesConnectionAddedWhileMorphed();
     void testUpdateCommand();
     void testUpdateCommandPropertyEditDoesNotRebuild();

@@ -68,7 +68,7 @@ struct ElementInfo<ElementType::AudioBox> {
         // the context directory as it was loaded (ExternalFilePath::forReading()): one here is a resource, or directly
         // usable
         descriptor.reportFailedFiles = [](const Element &element) {
-            const QString path = element.audio();
+            const QString path = element.param<QString>(ParamId::AudioFile);
             const QFileInfo info(path);
             if (path.startsWith(":/") || info.isReadable()) {
                 return;

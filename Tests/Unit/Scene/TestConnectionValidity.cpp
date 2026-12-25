@@ -9,6 +9,7 @@
 
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
+#include "App/Element/WirelessNode.h"
 #include "App/Scene/ConnectionManager.h"
 #include "App/Scene/Scene.h"
 #include "App/Wiring/Connection.h"
@@ -237,7 +238,7 @@ void TestConnectionValidity::testIsConnectionAllowedRejectsRxPort()
     scene.addItem(src);
     scene.addItem(node);
 
-    node->setWirelessMode(WirelessMode::Rx);
+    WirelessNode::setMode(*node, WirelessMode::Rx);
 
     QVERIFY(!Scene::isConnectionAllowed(src->outputPort(0), node->inputPort(0)));
 }
@@ -253,7 +254,7 @@ void TestConnectionValidity::testIsConnectionAllowedRejectsTxOutputPort()
     scene.addItem(txNode);
     scene.addItem(dstElm);
 
-    txNode->setWirelessMode(WirelessMode::Tx);
+    WirelessNode::setMode(*txNode, WirelessMode::Tx);
 
     QVERIFY(!Scene::isConnectionAllowed(txNode->outputPort(0), dstElm->inputPort(0)));
 }
@@ -285,7 +286,7 @@ void TestConnectionValidity::testIsConnectionAllowedPermitsTxInputPort()
     scene.addItem(src);
     scene.addItem(txNode);
 
-    txNode->setWirelessMode(WirelessMode::Tx);
+    WirelessNode::setMode(*txNode, WirelessMode::Tx);
 
     QVERIFY(Scene::isConnectionAllowed(src->outputPort(0), txNode->inputPort(0)));
 }
@@ -301,7 +302,7 @@ void TestConnectionValidity::testIsConnectionAllowedPermitsRxOutputPort()
     scene.addItem(rxNode);
     scene.addItem(dst);
 
-    rxNode->setWirelessMode(WirelessMode::Rx);
+    WirelessNode::setMode(*rxNode, WirelessMode::Rx);
 
     QVERIFY(Scene::isConnectionAllowed(rxNode->outputPort(0), dst->inputPort(0)));
 }
@@ -321,8 +322,8 @@ void TestConnectionValidity::testConnectionRejectionReasonMessages()
     scene.addItem(rx);
     scene.addItem(tx);
 
-    rx->setWirelessMode(WirelessMode::Rx);
-    tx->setWirelessMode(WirelessMode::Tx);
+    WirelessNode::setMode(*rx, WirelessMode::Rx);
+    WirelessNode::setMode(*tx, WirelessMode::Tx);
 
     // Allowed: no message.
     QVERIFY(ConnectionManager::connectionRejectionReason(src->outputPort(0), andElm->inputPort(0)).isEmpty());
