@@ -309,6 +309,8 @@ ships it (P3.25). Each item names the ledger row it comes from. Changes inside t
 - **What an element holds is reported as it is**: `list_elements` reports a file's colour or volume outside what MCP
   may set without changing it, and reports a node's `wireless_mode`.
 - **The buzzer's default volume reads 0.35** (P3.29), not 0.3499999940395355.
+- **`set_input_value` refuses a rotary switch** (P4.7g1 of `LEDGER_04_element_presentation.md`), which has a position
+  and no level: it selected the first output, whatever the value.
 
 ### For contributors
 

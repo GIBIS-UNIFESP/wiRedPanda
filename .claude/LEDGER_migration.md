@@ -14,9 +14,9 @@ Status: `todo`, `doing`, `done`, `blocked`, `dropped`.
 | MG.2 | `01-characterization`, with P1.50b, P1.51 and P1.53 | done | 23 commits, tip `a741a6db18`; suite 228 of 228. Differences below |
 | MG.2a | `02-master-fixes`, with P2.92a | done | 133 commits, then five more (P2.146, P2.148, P2.149), tip `b8c783deed`; suite 228 of 228, MCP client 111 of 111 (before the rebase of 2026-12-23). CI passed before that rebase (`LEDGER_02_master_fixes.md`'s log). Differences below |
 | MG.2b | `02a-qt-floor`, with QF.13 | done | 4 commits, tip `e507d539b4`; suite 228 of 228 on the two that change code. Pushed and landed 2026-12-23. Differences below |
-| MG.2c | `02b-qt-ceiling`, with QC.14; pushed once, QC.2g and QC.2h dispatched on that tip | doing | 4 commits; suite 228 of 228 on the three that change code. Pushed 2026-12-23 at `771ed0307a`, then rebased, pushed at `9b4a26d9be`, then restacked, tip `cde8cd320c`, not pushed since. Differences below |
-| MG.2d | `02c-exception-boundaries` | done | 15 commits, tip `e7523cc95d` after the restack of 2026-12-23; suite 229 of 229 on Qt 6.12.1 and 6.9.3. Not pushed. Differences below |
-| MG.3 | `03-element-model` and `04-element-presentation`, from `03-element-types` | todo | 68 commits change code (P3.31, P4.12) |
+| MG.2c | `02b-qt-ceiling`, with QC.14; pushed once, QC.2g and QC.2h dispatched on that tip | done | 4 commits; suite 228 of 228 on the three that change code. Pushed 2026-12-23 at `771ed0307a`, then rebased, pushed at `9b4a26d9be`, then restacked and pushed, tip `cde8cd320c`. Differences below |
+| MG.2d | `02c-exception-boundaries` | done | 15 commits; suite 229 of 229 on Qt 6.12.1 and 6.9.3. Its commands' tests written again from intent on 2026-12-24, tip `852786ce8a`, pushed. Differences below |
+| MG.3 | `03-element-model` and `04-element-presentation`, from `03-element-types` | done | 03 has 34 commits that change code and two of documentation, tip `0d79e692fb`; 04 has 30 and one, tip `1cce27836b` (P3.31, P4.12). Suite 238 of 238 at the tip on Qt 6.12.1. Differences below |
 | MG.4 | `05-ics-and-format`, then P5.20, P5.21, P5.22, P5.11 | todo | 13 commits change code, besides the new steps (P5.23) |
 | MG.5 | `06-semantics` | todo | 56 commits change code (P6.65) |
 | MG.6 | Each finished branch pushed and green in CI | todo | The new names as new branches; the reused names replace the remote's. To read on the first run of plan 2's code: on Windows, the replaced save target (`5080592d58`) and the zlib build; on wasm, the zlib build; on macOS, the growth the load-list test logs (`3ae3ab9086`) |
@@ -181,6 +181,111 @@ commits they correct.
 - New tests besides those above: a refused load changes nothing, a wireless node whose old snapshot does not read, the
   history handler's answer for a step given up, a label's undo with a changed nested file and its pins' names.
 
+### 03-element-model
+
+Against the same work in `archive/2026-12-21/03-element-types`, outside `.claude/`. That branch held plans 3 and 4
+together, so the trees are compared at the end of `04-element-presentation`; here is what plan 3's commits do
+otherwise, by commit. A correction an old commit made to an earlier one of the plan is in the earlier one from the
+start.
+
+**Behaviour:**
+
+- `5e484a7019`: the empty descriptor, which a release build gives for a type with none, has a picture path that can be
+  called.
+- `5e6599dc54`, `0c697bc68a`: the store's index, and `setParam()`'s assertion on a value of another kind, are there
+  from the first commit, with `testSetParamRefusesAValueOfAnotherKind`.
+- `8b58f79bab`: a record is checked before it is read (`checkRecord()`, `validateRead()`,
+  `loadParametersBeforeMap()`), where the old code had trailers and `ElementRecord::keyed`. A truth table's version is
+  checked too. New tests: a buzzer's note by name, and a colour an old file holds bare.
+- `dbfd5adbf2`: an expectation of the pivot test is corrected, a change that throws is followed by one that is
+  reported, and new tests hold a change of the ports alone and a momentary picture.
+- `ca0b180c4d`: `SetPropertyCommand::putBack()` takes back an edit of the session, with its test.
+- `ec20bf10be`: MCP's keyed properties are a type of the handler's header (`KeyedProperty`), and the client's
+  `ElementInfo` has the wireless mode from this commit, which first reports it; `13f1535fe8` leaves its values
+  unbounded, as the server reports what an element holds. New tests: a number out of `int`'s range and a mode of 3.
+- `51f0d180dd`: the handler owns the property command until it pushes one, and asks whether the element changed before
+  it makes a step. Its test of the snapshot rotates an IC whose file has changed, in place of a property that throws.
+- `8135ddc01c`: `ParamId::Playing` comes with the audio service, whose `refresh()` sets the picture; a tone and a
+  sound start through a function each. The sound test renames its files instead of removing them.
+- `d7a989daf6`: `setKeyBit()` goes, and with it the cast to the audio box.
+
+**Tests and wording only:** the undo text of a morph is a fix in `8642e94219`; the developer guide's switch example
+changes in `0c697bc68a`; `testAClockTicksAtItsFrequency` is new in `761566c612`; the guide's table loses its flags in
+`174fb16195`; `testLoadNoteName` is new in `7ca0142359`; the merged table of slot keys and positions, and the
+older-names test's second file, in `7303afb20d`; `3e951dca84` holds the four scene tests that old commits added later;
+`6e5d8a5656` has two more hover tests; figures of instructions measured on the old branch are left out of messages.
+
+**Found as the commits' breaks ran, so in no old commit:** in `3c02b943be` the press test of a rotary also presses it
+at its last output, which selects the first again; in `6e5d8a5656` two tests of the inline editor that plan 2 brought
+open it on an LED, since the scene does not edit a gate's label, which it never shows; in `d7a989daf6` the toggle
+command's check of the type is equivalent to its check of the position in a release build.
+
+**Moved between the plans:** the presenter's `activationAt()` is plan 4's (P4.6a), not in `3c02b943be`; the assertion
+in the old commit of the shared test helpers is in `5e6599dc54`, the rest in `6bdf42e2f3`.
+
+### 04-element-presentation
+
+Against `archive/2026-12-21/03-element-types`, outside `.claude/`, by commit, as above. The old branch's later
+corrections to a commit of this plan are in that commit from the start: the variants' budget in bytes and the single
+variant of a picture without labels in `e8cdd77e03`, the footprint drawn as measured in `ca714991cf`.
+
+**Behaviour:**
+
+- `e8cdd77e03`: past its budget the picture library drops the variant shown least recently; a picture larger than the
+  whole budget has a test.
+- `9ff3ba8713`: a file's entry goes with the last element showing it.
+- `e023defc99`: an LED offers no state named "Default", which came from a branch no LED reached; its string goes from
+  the catalog.
+- `f1411ff5bf`: `restoreParam()` repaints once, as `setParam()` does.
+- `f31ecc3299`: the README's example has two switches and two LEDs.
+- `e81e405dab`: a morph copies no delay, which only a clock has.
+
+**Done another way, with the same result:** `530a96b88d` the rotary's painted rectangle is a function of its own;
+`d6fd9def5b` one list of `Slot`s; `fd0509d572` the rotary's geometry as named constants with one `rotaryTurn()`, the
+displays' segments as lists; `ca714991cf` one helper draws the trapezoids of Mux and Demux; `ce19683700`
+`drawPackage()` draws the truth table's and the IC's body; `cb783e5a7e` `wavesRect` and `HintLayout`; `9b6c1513e4` the
+picture key is plain numbers with a defaulted comparison, a display's colour packed above its segments; `b8f42317c6`
+one `gate<fold, inverted>` for the seven gates, `KernelLogic::of()` and `isSource()` as switches; `6d199ba4e4` one
+`flipFlop<edge>` for the four flip-flops, the SR latch as two NOR gates; `66cd4519bd` `undefinedSelect()` and
+`setEachOutput()`, no public `Element::descriptor()`; `e023defc99` `slotFor()` gives an LED's slots to the picture
+shown and the states offered; `f1411ff5bf` `InputLevel::drive()` sets what the switch, the button and the clock share;
+`04b8d240b6` a reset adds the delay to the phase's start, where the old code took its negative away; `e81e405dab`
+`agree()`, `stepColour()` and `setFrequency()`. The constants of `AudioOutput` and `ClockTiming` are lowerCamel, as
+the code's others.
+
+**New tests:** `d6fd9def5b` a slot's default; `fd0509d572` a small picture; `ce19683700` an IC with ports on one side
+turns about its footprint; `b6faf8b8f4` the label's font is bold; `87baf8798f` the glyph's outline is closed;
+`4fc49ee4f5` the scene asks the presenter where a click acts (P4.6a); `66cd4519bd` each output of a truth table reads
+the row its inputs name, the last one included, which no test on `master` or since did; `e023defc99` a custom picture
+set after another colour shows at once; `04b8d240b6` the inputs' state names; `e81e405dab` numbers of a selection that
+agree within rounding, a gate has none of the parameters some types have.
+
+**Tests changed only in form:** `cb783e5a7e` the stacking snapshot; `b8f42317c6`, `66cd4519bd`, `f31ecc3299` loops
+over the types that can be built, and arrays of elements in place of arrays of a class; `6d199ba4e4` to `f31ecc3299`
+each test builds its element by type; `d70aed4bde` the scene's mute test has a name without the class that is gone
+(the cause of DUPES-D75); `f1411ff5bf` the trace test tells inputs by their group, `fuzz_round_trip` by the lock they
+have; `e81e405dab` the undo test of plan 2c with a snapshot that does not read sets the frequency of the clock alone,
+since a parameter the type lacks now asserts.
+
+**Moved between the plans:** `activationAt()` is `4fc49ee4f5`, a commit of its own, where the old branch had it with
+plan 3's operations.
+
+**Not brought:** `TestMux::testMuxUnknownSelectWithAgreeingDataReadsTheData`, which old `a45adfa975` took by mistake
+from the semantics plan's work, whose rule it holds (P6.65's row names it). The figures of instructions measured on
+the old branch are not in `92a43e9095`'s and `63dd72ae68`'s messages.
+
+**MCP's schema** differs only in the order of keys (`enum` after `description`).
+
+**After the whole tree was read against the old one (2026-12-25)** the commits of both branches were made again with
+what that found, each fix in the commit that needed it: seven comments still said `GraphicElement` (`ba1bcb119c`);
+nine descriptors kept a comment on a seeding that is gone (`7303afb20d`); ten includes and declarations were no longer
+used; the element's methods that no class overrides any more stayed virtual, and are not now (`5237676cd9`,
+`04b8d240b6`, `6147ea650a`, `f31ecc3299`), but `parameterChanged()`, which plan 5's P5.11 overrides. Every name in the
+documents was looked up in the sources: `CLAUDE.md`'s clock read a member gone since `0c697bc68a`, and the guide and
+the tests' README named a struct, a file and an accessor that were gone on `master` (`16780bc07e`). Each branch ends
+in the developer guide's chapter (P3.25, P4.10), and plan 3's also in three pitfalls of `CLAUDE.md` that two old
+commits had added (`7de65dc927`, `9d690fb81f`).
+
 ## Log
 
 - 2026-12-21: the migration approved by the user, with every commit recreated by hand and built in the main checkout.
@@ -227,3 +332,8 @@ commits they correct.
   `archive/2026-12-23-before-fixes/<branch>` and, before glycin-ng, `archive/2026-12-23-before-glycin-ng/<branch>`.
   Suite 229 of 229 on `02-master-fixes` before the restack (Qt 6.9.3), on `02b-qt-ceiling` (6.12.1) and on
   `02c-exception-boundaries` (both). `02a-qt-floor` was not built after it. The ledgers' rows have the new hashes.
+- 2026-12-25: MG.3 done, each commit that changes code built and tested before the next. The user stopped copies of
+  the old line's local commits on 2026-12-24, so the code and tests that read as copies, in plan 2c's commands' tests
+  and in this phase's commits `530a96b88d` to `8827525aa9` and `b8f42317c6` to `f1411ff5bf`, were written again from
+  what each does. The finished tree was then read against the old one to the end, and the commits made again with what
+  that found. `6e5d8a5656` to `e81e405dab`, whose code that changed, were built and tested again, one by one.
