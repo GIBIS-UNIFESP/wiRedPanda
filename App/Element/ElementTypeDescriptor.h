@@ -185,6 +185,9 @@ struct ElementTypeDescriptor {
     /// Returns the position of the slot keyed \a key in an older file's appearance list; -1 for a slot added since.
     qsizetype appearancePosition(const QString &key) const;
 
+    /// Whether the picture shows the inputs as they are (a display's lit segments), so a refresh redraws it.
+    bool pictureFollowsInputs = false;
+
     // --- Feature flags ---
 
     bool canChangeAppearance = false; ///< True if the user can choose a custom appearance.

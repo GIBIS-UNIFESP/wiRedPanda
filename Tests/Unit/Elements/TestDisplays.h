@@ -45,4 +45,8 @@ private slots:
     void testLitSegmentsPastACustomPictureStayInTheBounds();
     void testRotaryMarksPastACustomPictureStayInTheBounds_data();
     void testRotaryMarksPastACustomPictureStayInTheBounds();
+
+    // A segment's new level repaints the body the presenter lights it on
+    void testASegmentsNewLevelRepaintsTheDisplay_data();
+    void testASegmentsNewLevelRepaintsTheDisplay();
 };

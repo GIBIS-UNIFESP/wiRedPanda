@@ -19,8 +19,6 @@
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/Buzzer.h"
 #include "App/Element/GraphicElements/Clock.h"
-#include "App/Element/GraphicElements/Display14.h"
-#include "App/Element/GraphicElements/Display7.h"
 #include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
@@ -419,7 +417,7 @@ void TestCommands::testFlipNonRotatablePorts()
     undoStack->undo();
 
     // --- Display7: its attributes place its ports off centre, in two columns ---
-    auto *display = new Display7();
+    auto *display = ElementFactory::buildElement(ElementType::Display7);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{display}, scene));
     display->setPos(300, 100);
 
@@ -843,7 +841,7 @@ void TestCommands::testMorphCommandUndoPreservesConnectionAddedWhileMorphed()
     auto *scene = workspace.scene();
     auto *undoStack = scene->undoStack();
 
-    auto *disp7 = new Display7();
+    auto *disp7 = ElementFactory::buildElement(ElementType::Display7);
     auto *sw = new InputSwitch();
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{disp7, sw}, scene));
     const int dispId = disp7->id();
