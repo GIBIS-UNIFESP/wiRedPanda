@@ -17,7 +17,6 @@
 #include "App/Core/ThemeManager.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/Led.h"
 #include "App/Scene/Workspace.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
@@ -336,7 +335,7 @@ void TestConnection::testAPictureOfAnotherSizeReroutesTheWiresOfARotatedElement(
     WorkSpace workspace;
     auto *scene = workspace.scene();
     auto *source = ElementFactory::buildElement(ElementType::And);
-    auto *sink = new Led();
+    auto *sink = ElementFactory::buildElement(ElementType::Led);
     sink->setPos(160, 48);
     scene->addItem(source);
     scene->addItem(sink);

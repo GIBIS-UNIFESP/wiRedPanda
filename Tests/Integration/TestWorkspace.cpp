@@ -17,7 +17,6 @@
 #include "App/Core/Settings.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/AudioBox.h"
-#include "App/Element/GraphicElements/Led.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
@@ -391,7 +390,8 @@ void TestWorkspace::testAutosaveFileNameFormatSavedProject()
     int ledCount = 0;
     const auto items = loadedScene->items();
     for (auto *item : std::as_const(items)) {
-        if (dynamic_cast<Led *>(item)) {
+        if (auto *element = qgraphicsitem_cast<Element *>(item);
+            element && (element->elementType() == ElementType::Led)) {
             ledCount++;
         }
     }

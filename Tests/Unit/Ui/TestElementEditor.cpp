@@ -32,7 +32,6 @@
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/Led.h"
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/IC.h"
 #include "App/Presentation/ElementPictures.h"
@@ -192,7 +191,7 @@ void TestElementEditor::testCreation()
 void TestElementEditor::testSetScene()
 {
     WorkSpace workspace;
-    auto *led = new Led;
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     workspace.scene()->addItem(led);
 
     ElementEditor editor(&workspace);
@@ -264,7 +263,7 @@ void TestElementEditor::testSetCurrentElementsGate()
 void TestElementEditor::testSetCurrentElementsLed()
 {
     WorkSpace workspace;
-    auto *led = new Led;
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     workspace.scene()->addItem(led);
 
     ElementEditor editor(&workspace);
@@ -292,7 +291,7 @@ void TestElementEditor::testSetCurrentElementsLed()
 void TestElementEditor::testAppearanceStateTileSelection()
 {
     WorkSpace workspace;
-    auto *led = new Led;
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     led->setInputSize(2);
     workspace.scene()->addItem(led);
 
@@ -631,7 +630,7 @@ void TestElementEditor::testUpdateElementAppearanceCancelledDialogIsNoOp()
 void TestElementEditor::testUpdateElementAppearanceViaTileGridUpdatesSelectedStateOnly()
 {
     WorkSpace workspace;
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     led->setInputSize(2); // 4 appearance states
     workspace.scene()->addItem(led);
 
@@ -711,8 +710,8 @@ void TestElementEditor::testTileGridHiddenForAMultiSelectionOfMultiStateElements
     // The tile grid shows only for one selected element. With two multi-state elements selected it is hidden, so
     // updateElementAppearance() takes the fallback path: one step over both.
     WorkSpace workspace;
-    auto *led1 = new Led();
-    auto *led2 = new Led();
+    auto *led1 = ElementFactory::buildElement(ElementType::Led);
+    auto *led2 = ElementFactory::buildElement(ElementType::Led);
     led1->setInputSize(2); // 4 appearance states each
     led2->setInputSize(2);
     workspace.scene()->addItem(led1);
@@ -799,7 +798,7 @@ void TestElementEditor::testPickingAPictureThatDoesNotLoadForAStateChangesNothin
     broken.close();
 
     WorkSpace workspace;
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     workspace.scene()->addItem(led);
 
     ElementEditor editor(&workspace);
@@ -2209,7 +2208,7 @@ void TestElementEditor::testSliderKeyStepsAreStepsOfTheirOwn()
 void TestElementEditor::testEachComboPickIsAnUndoStep()
 {
     WorkSpace workspace;
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     workspace.scene()->addItem(led);
     ElementEditor editor(&workspace);
     editor.setScene(workspace.scene());
@@ -2261,7 +2260,7 @@ void TestElementEditor::testUndoAndRedoRefillTheFields()
 {
     // Undo and redo change the colour without a new selection, and the combo must show the colour the element now has
     WorkSpace workspace;
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     workspace.scene()->addItem(led);
     ElementEditor editor(&workspace);
     editor.setScene(workspace.scene());

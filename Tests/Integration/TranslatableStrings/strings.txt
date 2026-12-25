@@ -370,7 +370,6 @@ InputSwitch	On
 InputVcc	VCC
 JKFlipFlop	JK-FLIP-FLOP
 JKFlipFlop	JK-Flip-Flop
-Led	Default
 Led	LED
 Led	Off
 Led	On

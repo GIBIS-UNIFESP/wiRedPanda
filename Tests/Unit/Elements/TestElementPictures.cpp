@@ -26,7 +26,6 @@
 #include "App/Element/ElementAppearance.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/Led.h"
 #include "App/Presentation/ElementPictures.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/TestUtils.h"
@@ -430,7 +429,7 @@ void TestElementPictures::testAnLedShowsItsInputsAsItRefreshes()
     const QSize lit(72, 104);
     QVERIFY(writeImage(path, lit));
 
-    Led led;
+    Element led{ElementType::Led};
     const QSize dark = shownSize(led);
     led.setAppearanceAt(1, path);
     led.inputPort()->setStatus(Status::Active);

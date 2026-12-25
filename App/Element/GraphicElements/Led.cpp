@@ -1,10 +1,11 @@
 // Copyright 2015 - 2026, GIBIS-UNIFESP and the wiRedPanda contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "App/Element/GraphicElements/Led.h"
+#include <algorithm>
 
-#include <bitset>
+#include <QCoreApplication>
 
+#include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
 #include "App/IO/Serialization.h"
@@ -24,6 +25,75 @@ struct ElementInfo<ElementType::Led> {
         .rotatesGraphic = false,
     };
     static_assert(validate(constraints));
+
+    /* Colour palettes, one picture for each code of the inputs, the first input its lowest bit:
+     *
+     * 4 bit                    3 bit                    2 bit
+     *     0000: black,             000: dark gray,          00: dark gray,
+     *     0001: blue,              001: light blue,         01: light blue,
+     *     0010: green,             010: light green,        10: light green,
+     *     0011: teal,              011: yellow,             11: light red
+     *     0100: red,               100: light red,
+     *     0101: magenta,           101: magenta,
+     *     0110: orange,            110: cyan,
+     *     0111: light gray         111: white
+     *     1000: dark gray,
+     *     1001: light blue,
+     *     1010: light green,
+     *     1011: cyan,
+     *     1100: light red,
+     *     1101: pink,
+     *     1110: yellow,
+     *     1111: white
+     */
+
+    /// The slot of the picture for the inputs at \a code, their levels as a number whose lowest bit is the first input.
+    static int slotFor(const Element &element, const int code)
+    {
+        // Each colour has a slot for off and the next for on, and the palettes come after them all
+        switch (element.inputSize()) {
+        case 1: return (2 * Element::colorNameToIndex(element.color())) + code;
+        case 2: return (code == 3) ? 25 : 18 + code; // White for both on, which the palette has as light red
+        case 3: return 18 + code;
+        case 4: return 10 + code;
+        default: return 0; // LCOV_EXCL_LINE -- an LED takes one to four inputs
+        }
+    }
+
+    /// The slot \a element shows: its inputs', or the first while one of them has two drivers, and so no level.
+    static int shownSlot(const Element &element)
+    {
+        int code = 0;
+        for (int i = 0; i < element.inputSize(); ++i) {
+            const InputPort *input = element.inputPort(i);
+            if (!input->isValid()) {
+                return 0;
+            }
+            if (input->status() == Status::Active) {
+                code |= 1 << i;
+            }
+        }
+        return slotFor(element, code);
+    }
+
+    /// The states to choose a picture for, each its slot and its name: every code the inputs can have.
+    static QList<std::pair<int, QString>> appearanceStates(const Element &element)
+    {
+        const int inputs = element.inputSize();
+        if (inputs == 1) {
+            return {{slotFor(element, 0), QCoreApplication::translate("Led", "Off")},
+                    {slotFor(element, 1), QCoreApplication::translate("Led", "On")}};
+        }
+        QList<std::pair<int, QString>> states;
+        for (int code = 0; code < (1 << inputs); ++code) {
+            QStringList levels;
+            for (int i = 0; i < inputs; ++i) {
+                levels.append(QCoreApplication::translate("Led", "Port %1=%2").arg(i + 1).arg((code >> i) & 1));
+            }
+            states.append({slotFor(element, code), levels.join(", ")});
+        }
+        return states;
+    }
 
     static ElementTypeDescriptor describe()
     {
@@ -67,13 +137,13 @@ struct ElementInfo<ElementType::Led> {
         descriptor.parameters = {
             {
                 .id = ParamId::Colour,
-                .defaultValue = QString(Led::kDefaultColor),
+                .defaultValue = QStringLiteral("White"),
                 .key = "color",
                 .choices = Element::colorNames(),
                 .offered = [](const Element &element) { return element.inputSize() == 1; },
             },
             // The slot shown changes as refresh() reads the inputs, not as the colour or the inputs change
-            {.id = ParamId::Lit, .defaultValue = 0},
+            {.id = ParamId::Lit, .defaultValue = 0, .showsPicture = true},
         };
         descriptor.readBeforeMap = [](Element &element, QDataStream &stream, const SerializationContext &context) {
             // From 1.1 to 4.0 the colour was a bare string
@@ -81,189 +151,24 @@ struct ElementInfo<ElementType::Led> {
                 element.setParam(ParamId::Colour, Serialization::readBoundedString(stream));
             }
         };
+        descriptor.inputAttributes = [](const Element &, const int index) {
+            // The inputs are numbered from 1, optional, and off when unconnected
+            return PortAttributes{
+                .name = QString::number(index + 1),
+                .required = false,
+                .defaultStatus = Status::Inactive,
+            };
+        };
+        descriptor.shownSlot = shownSlot;
+        descriptor.slotFollowsInputs = true;
+        descriptor.appearanceStates = appearanceStates;
+        descriptor.genericProperties = [](const Element &element) { return element.color(); };
         return descriptor;
     } // LCOV_EXCL_LINE — recurring pattern 1: compiler-generated cleanup for the returned ElementTypeDescriptor's QString/QStringList members, never reached after the return above.
 
     static inline const bool registered = []() {
         ElementTypeDescriptor::add(describe());
-        ElementFactory::registerCreator(constraints.type, [] { return new Led(); });
+        ElementFactory::registerCreator(constraints.type, [] { return new Element(constraints.type); });
         return true;
     }();
 };
-
-Led::Led(QGraphicsItem *parent)
-    : Element(ElementType::Led, parent)
-{
-    // The appearance list is indexed by colorIndex(). For a 1-input LED the index is
-    // m_colorIndex + input_value, where m_colorIndex is set by parameterChanged() to the
-    // base offset for the chosen color (0=White, 2=Red, 4=Green, 6=Blue, 8=Purple).
-    // Even indices are the Off state; odd indices are the On state.
-    // Indices 10-25 cover multi-input (2/3/4-bit) color palettes (see comment below).
-    updatePortsProperties();
-}
-
-/* Color pallets:
- *
- * 4 bit                    3 bit                    2 bit
- *     0000: black,             000: dark gray,          00: dark gray,
- *     0001: blue,              001: light blue,         01: light blue,
- *     0010: green,             010: light green,        10: light green,
- *     0011: teal,              011: yellow,             11: light red
- *     0100: red,               100: light red,
- *     0101: magenta,           101: magenta,
- *     0110: orange,            110: cyan,
- *     0111: light gray         111: white
- *     1000: dark gray,
- *     1001: light blue,
- *     1010: light green,
- *     1011: cyan,
- *     1100: light red,
- *     1101: pink,
- *     1110: yellow,
- *     1111: white
- */
-
-int Led::colorIndex()
-{
-    if (!isValid()) {
-        return 0;
-    }
-
-    // Encode the state of all input ports as a binary number.
-    // Bit 0 = port 0, bit 1 = port 1, etc. (LSB-first ordering).
-    std::bitset<4> indexBit;
-
-    for (int i = 0; i < inputSize(); ++i) {
-        indexBit[static_cast<std::size_t>(i)] = (inputPort(i)->status() == Status::Active);
-    }
-
-    const int index = static_cast<int>(indexBit.to_ulong());
-
-    int index2 = 0;
-
-    // Map the encoded value to an appearance list index depending on how many inputs
-    // the LED has. Multi-input LEDs use a fixed color palette (indices 10-25);
-    // single-input LEDs offset by m_colorIndex to pick the user-selected color.
-    // For 2-input, index 3 (both on) maps to index 25 (white "on") rather than
-    // index 21 (aqua) to preserve backward-compatible color behavior.
-    switch (inputSize()) {
-    case 1: index2 = m_colorIndex + index;           break;
-    case 2: index2 = (index == 3) ? 25 : 18 + index; break;
-    case 3: index2 = 18 + index;                     break;
-    case 4: index2 = 10 + index;                     break;
-
-    default: // LCOV_EXCL_LINE
-        // Unreachable: Element::setPortSize() rejects any inputSize() request
-        // outside [minInputSize(), maxInputSize()] = [1, 4] as a no-op, so inputSize()
-        // can never legitimately be anything this switch doesn't already handle.
-        index2 = index; // LCOV_EXCL_LINE
-        break; // LCOV_EXCL_LINE
-    }
-
-    return index2;
-}
-
-void Led::refresh()
-{
-    setParam(ParamId::Lit, colorIndex());
-}
-
-void Led::parameterChanged(const ParamId id, const ParamValue &previous)
-{
-    Element::parameterChanged(id, previous);
-    if (id == ParamId::Colour) {
-        // m_colorIndex is the base offset into the single-input appearance list.
-        // Each color occupies two consecutive entries: [base]=Off, [base+1]=On.
-        m_colorIndex = 2 * colorNameToIndex(color());
-    }
-    if (id == ParamId::Lit) {
-        pictureReplaced();
-    }
-}
-
-QString Led::genericProperties()
-{
-    return color();
-}
-
-std::optional<Element::PortAttributes> Led::inputAttributes(const int index) const
-{
-    // The inputs are numbered from 1, optional, and off when unconnected
-    return PortAttributes{.name = QString::number(index + 1), .required = false, .defaultStatus = Status::Inactive};
-}
-
-void Led::applyAppearance(const bool useDefaultAppearance, const QString &fileName)
-{
-    const int index = colorIndex();
-
-    if (useDefaultAppearance) {
-        m_appearance.resetAlternativeToDefault();
-    } else {
-        // Replace only the appearance for the currently active color/state, so other
-        // color states continue to use their default images.
-        m_appearance.setAlternativeAppearanceAt(index, fileName);
-    }
-
-    m_appearance.setUsingDefaultAppearance(useDefaultAppearance);
-    m_appearance.appearanceChanged();
-    setParam(ParamId::Lit, index);
-}
-
-QList<std::pair<int, QString>> Led::appearanceStates() const
-{
-    QList<std::pair<int, QString>> states;
-
-    // Builds "Port 1=0, Port 2=1, ..." from the bits of `code` (bit 0 = port 1, matching
-    // colorIndex()'s bit ordering and the "1"/"2"/... port names inputAttributes() gives).
-    auto portStateLabel = [](const int numPorts, const int code) {
-        QStringList parts;
-        for (int port = 0; port < numPorts; ++port) {
-            parts << tr("Port %1=%2").arg(port + 1).arg((code >> port) & 1);
-        }
-        return parts.join(QStringLiteral(", "));
-    };
-
-    switch (inputSize()) {
-    case 1:
-        states.append({m_colorIndex, tr("Off")});
-        states.append({m_colorIndex + 1, tr("On")});
-        break;
-
-    case 2:
-        for (int i = 0; i < 4; ++i) {
-            const int listIndex = (i == 3) ? 25 : 18 + i; // preserves colorIndex()'s special-case mapping
-            states.append({listIndex, portStateLabel(2, i)});
-        }
-        break;
-
-    case 3:
-        for (int i = 0; i < 8; ++i) {
-            states.append({18 + i, portStateLabel(3, i)});
-        }
-        break;
-
-    case 4:
-        for (int i = 0; i < 16; ++i) {
-            states.append({10 + i, portStateLabel(4, i)});
-        }
-        break;
-
-    default: // LCOV_EXCL_LINE
-        // Unreachable for the same reason as colorIndex()'s default case above:
-        // inputSize() can never be outside [1, 4].
-        states.append({0, tr("Default")}); // LCOV_EXCL_LINE
-        break; // LCOV_EXCL_LINE
-    }
-
-    return states;
-} // LCOV_EXCL_LINE — recurring pattern 1: compiler-generated cleanup for the returned QList<std::pair<int, QString>>, never reached after the return above.
-
-void Led::updateLogic()
-{
-    if (!simUpdateInputs()) {
-        return;
-    }
-    for (int i = 0; i < simInputs().size(); ++i) {
-        setOutputValue(i, simInputs().at(i));
-    }
-}

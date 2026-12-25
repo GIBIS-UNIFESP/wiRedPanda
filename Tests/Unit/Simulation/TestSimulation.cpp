@@ -17,7 +17,6 @@
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/Led.h"
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/IC.h"
 #include "App/Scene/Commands.h"
@@ -76,14 +75,14 @@ Flips flipsOver(const int ticks, Simulation *sim, std::chrono::steady_clock::tim
 struct FlipFlopCircuit {
     InputSwitch *data;
     InputSwitch *clock;
-    Led *led;
+    Element *led;
 };
 
 /// Adds to \a scene a D flip-flop between a data and a clock switch and an LED on its Q, labelled so that the scene can
 /// be an IC's sub-circuit: the element itself, or the IC of the sub-circuit \a icFile in \a dir unless it is empty.
 FlipFlopCircuit addFlipFlop(Scene *scene, const QString &icFile, const QString &dir)
 {
-    const FlipFlopCircuit circuit{new InputSwitch(), new InputSwitch(), new Led()};
+    const FlipFlopCircuit circuit{new InputSwitch(), new InputSwitch(), ElementFactory::buildElement(ElementType::Led)};
     circuit.data->setLabel("D");
     circuit.clock->setLabel("Clock");
     circuit.clock->setPos(0, 64);
@@ -133,7 +132,7 @@ void TestSimulationUnit::testAddRemoveClockDuringSimulation()
     auto *sim = scene->simulation();
 
     auto *sw = new InputSwitch();
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     scene->addItem(sw);
     scene->addItem(led);
 
@@ -146,7 +145,7 @@ void TestSimulationUnit::testAddRemoveClockDuringSimulation()
 
     // Add a wired Clock while the simulation runs.
     auto *clock = new Clock();
-    auto *clockLed = new Led();
+    auto *clockLed = ElementFactory::buildElement(ElementType::Led);
     scene->addItem(clock);
     scene->addItem(clockLed);
     auto *clockConn = new Connection();
@@ -191,7 +190,7 @@ void TestSimulationUnit::testElementRemovalMidSimulation()
 
     auto *sw = new InputSwitch();
     auto *andGate = ElementFactory::buildElement(ElementType::And);
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     scene->addItem(sw);
     scene->addItem(andGate);
     scene->addItem(led);
@@ -352,7 +351,7 @@ void TestSimulationUnit::testUpdateFlushesPendingVisualsOnLaterIdleTick()
     WorkSpace workspace;
     auto *scene = workspace.scene();
     auto *sw = new InputSwitch();
-    auto *led = new Led();
+    auto *led = ElementFactory::buildElement(ElementType::Led);
     scene->addItem(sw);
     scene->addItem(led);
     CircuitBuilder builder(scene);

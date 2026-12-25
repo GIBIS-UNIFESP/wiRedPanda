@@ -188,6 +188,22 @@ struct ElementTypeDescriptor {
     /// Whether the picture shows the inputs as they are (a display's lit segments), so a refresh redraws it.
     bool pictureFollowsInputs = false;
 
+    /// For a type with a slot per state (an LED's colours and codes): the slot \a element shows now, the one a custom
+    /// appearance replaces alone (Element::applyAppearance()). None: a custom appearance replaces the first slot.
+    int (*shownSlot)(const Element &element) = nullptr;
+
+    /// Whether the inputs pick the slot shown (an LED's), so a refresh keeps ParamId::Lit, which the presenter shows,
+    /// at shownSlot.
+    bool slotFollowsInputs = false;
+
+    /// The states a custom appearance can be chosen for, each its slot and its name (Element::appearanceStates());
+    /// none, the one slot, named "Default".
+    std::function<QList<std::pair<int, QString>>(const Element &element)> appearanceStates{};
+
+    /// What the element is set to, for the name of an IC's port it is the boundary of (Element::genericProperties()):
+    /// an LED's colour. None: nothing.
+    std::function<QString(const Element &element)> genericProperties{};
+
     // --- Feature flags ---
 
     bool canChangeAppearance = false; ///< True if the user can choose a custom appearance.

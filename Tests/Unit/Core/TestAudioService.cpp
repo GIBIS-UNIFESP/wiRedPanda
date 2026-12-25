@@ -21,7 +21,6 @@
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/Buzzer.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/Led.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Scene.h"
@@ -107,7 +106,7 @@ void TestAudioService::testThePushTellsTheHostWhatItStartedAndStopped()
     // The host hears of each audio element the push starts or stops, once, and of nothing else
     InputSwitch input;
     Buzzer buzzer;
-    Led led;
+    Element led{ElementType::Led};
     auto toBuzzer = std::make_unique<Connection>();
     toBuzzer->setStartPort(input.outputPort());
     toBuzzer->setEndPort(buzzer.inputPort(0));

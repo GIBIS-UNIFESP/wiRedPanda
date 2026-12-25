@@ -742,7 +742,7 @@ private:
  *
  *   InputSwitch sw1, sw2;
  *   Element andGate{ElementType::And};
- *   Led led;
+ *   Element led{ElementType::Led};
  *
  *   builder.add(&sw1, &sw2, &andGate, &led);
  *   builder.connect(&sw1, 0, &andGate, 0);
