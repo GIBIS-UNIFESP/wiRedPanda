@@ -27,7 +27,6 @@
 #include "App/Core/Settings.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/IC.h"
@@ -468,7 +467,7 @@ void TestICUnit::testAPreviewShowsTheDefaultForAFileThatIsGone()
         QVERIFY(file.open(QIODevice::WriteOnly));
         file.write("not a real sound");
         file.close();
-        AudioBox box;
+        Element box{ElementType::AudioBox};
         box.setAudio(named);
         saveCircuitAround(&box, innerPath);
     } else {

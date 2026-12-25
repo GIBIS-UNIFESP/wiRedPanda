@@ -15,9 +15,8 @@
 #include <QTemporaryDir>
 
 #include "App/Core/Enums.h"
+#include "App/Element/AudioOutput.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/AudioBox.h"
-#include "App/Element/GraphicElements/Buzzer.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/InputRotary.h"
@@ -810,7 +809,7 @@ void TestCommands::testMorphPreservesVolume()
 
     // Use a non-default volume (the default is 0.5) so this genuinely proves the carry-over rather
     // than both elements coincidentally sharing the default.
-    auto *buzzer = new Buzzer();
+    auto *buzzer = ElementFactory::buildElement(ElementType::Buzzer);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{buzzer}, scene));
     QVERIFY(buzzer->hasVolume());
     buzzer->setVolume(0.25);
@@ -1289,7 +1288,7 @@ void TestCommands::testMorphPreservesFrequency()
     auto *scene = workspace.scene();
     auto *undoStack = scene->undoStack();
 
-    auto *buzzer = new Buzzer();
+    auto *buzzer = ElementFactory::buildElement(ElementType::Buzzer);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{buzzer}, scene));
     QVERIFY(buzzer->hasFrequency());
     buzzer->setFrequency(123);
@@ -2607,11 +2606,11 @@ void TestCommands::testUndoOfADeleteWithASoundThatIsGoneKeepsItsPath()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString sound = dir.filePath("custom.wav");
-    QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, sound));
+    QVERIFY(QFile::copy(AudioOutput::builtInSound, sound));
 
     WorkSpace workspace;
     auto *scene = workspace.scene();
-    auto *audioBox = new AudioBox();
+    auto *audioBox = ElementFactory::buildElement(ElementType::AudioBox);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{audioBox}, scene));
     audioBox->setAudio(sound);
     audioBox->setVolume(0.25);
@@ -2634,15 +2633,15 @@ void TestCommands::testUndoOfASoundThatIsGoneKeepsItsPath()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString sound = dir.filePath("custom.wav");
-    QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, sound));
+    QVERIFY(QFile::copy(AudioOutput::builtInSound, sound));
 
     WorkSpace workspace;
     auto *scene = workspace.scene();
-    auto *audioBox = new AudioBox();
+    auto *audioBox = ElementFactory::buildElement(ElementType::AudioBox);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{audioBox}, scene));
     audioBox->setAudio(sound);
     const QByteArray oldData = ICRegistry::captureSnapshot({audioBox});
-    audioBox->setAudio(AudioBox::kDefaultAudioPath);
+    audioBox->setAudio(AudioOutput::builtInSound);
     scene->receiveCommand(new UpdateCommand({audioBox}, oldData, scene));
     QFile::setPermissions(sound, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     QVERIFY(QFile::remove(sound));
@@ -2653,7 +2652,7 @@ void TestCommands::testUndoOfASoundThatIsGoneKeepsItsPath()
 
     scene->undoStack()->redo();
     QCOMPARE(scene->undoStack()->index(), 2);
-    QCOMPARE(audioBox->audio(), QString::fromLatin1(AudioBox::kDefaultAudioPath));
+    QCOMPARE(audioBox->audio(), QString::fromLatin1(AudioOutput::builtInSound));
 }
 
 void TestCommands::testUndoOfADeleteWithAnICFileThatIsGoneRestoresTheIC()
@@ -2744,11 +2743,11 @@ void TestCommands::testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString sound = dir.filePath("custom.wav");
-    QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, sound));
+    QVERIFY(QFile::copy(AudioOutput::builtInSound, sound));
     QVERIFY(QFile::setPermissions(sound, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
     {
         WorkSpace leaf;
-        auto *audioBox = new AudioBox();
+        auto *audioBox = ElementFactory::buildElement(ElementType::AudioBox);
         audioBox->setAudio(sound);
         leaf.scene()->addItem(audioBox);
         leaf.scene()->addItem(new Node());
@@ -2820,7 +2819,7 @@ void TestCommands::testUndoOfADeleteWithAFileInsideAnICThatIsGoneRestoresTheIC()
     const QString savedSound = saved.filePath("custom.wav");
     QCOMPARE(QFile::exists(savedSound), !gone.contains("custom.wav"));
     if (gone.contains("custom.wav")) {
-        QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, savedSound));
+        QVERIFY(QFile::copy(AudioOutput::builtInSound, savedSound));
     }
     WorkSpace reopened;
     reopened.load(saved.filePath("project.panda"));
@@ -2870,7 +2869,7 @@ void TestCommands::testAStepWithAFileThatIsGoneRestoresWhatItDid()
         image.fill(Qt::red);
         QVERIFY(image.save(path));
     } else if (sound) {
-        QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, path));
+        QVERIFY(QFile::copy(AudioOutput::builtInSound, path));
         QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
     } else {
         writeSwitchesAndLed(path, 1);
@@ -2880,13 +2879,13 @@ void TestCommands::testAStepWithAFileThatIsGoneRestoresWhatItDid()
         if (picture) {
             return ElementFactory::buildElement(ElementType::And);
         }
-        return sound ? static_cast<Element *>(new AudioBox()) : new IC();
+        return sound ? ElementFactory::buildElement(ElementType::AudioBox) : new IC();
     };
     const auto setFile = [&](Element *element) {
         if (picture) {
             element->setAppearance(false, path);
         } else if (sound) {
-            static_cast<AudioBox *>(element)->setAudio(path);
+            element->setAudio(path);
         } else {
             static_cast<IC *>(element)->loadFile(path, dir.path());
         }
@@ -2934,7 +2933,7 @@ void TestCommands::testAStepWithAFileThatIsGoneRestoresWhatItDid()
             } else if (picture) {
                 element->setAppearance(true, {});
             } else {
-                static_cast<AudioBox *>(element)->setAudio(QString::fromLatin1(AudioBox::kDefaultAudioPath));
+                element->setAudio(QString::fromLatin1(AudioOutput::builtInSound));
             }
             scene->receiveCommand(new UpdateCommand({element}, before, scene));
         }

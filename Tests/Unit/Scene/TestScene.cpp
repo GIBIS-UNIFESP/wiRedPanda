@@ -3092,7 +3092,7 @@ void TestScene::testDroppedPandaFileDetection()
     QCOMPARE(Scene::droppedPandaFile(&mixed), QStringLiteral("/a/Design.PANDA"));
 }
 
-void TestScene::testMuteSilencesAllAudioOutputElements()
+void TestScene::testMuteSilencesEveryAudioOutput()
 {
     // Regression: Scene::mute() used to special-case Buzzer only, so an AudioBox kept
     // playing audibly through a simulation pause (Simulation::stop() -> setMuted(true)).

@@ -13,7 +13,6 @@
 
 #include "App/CodeGen/ArduinoCodeGen.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/Buzzer.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
@@ -478,7 +477,7 @@ void TestArduinoCodeGenUnit::testBuzzerToneFollowsItsFrequency()
     CircuitBuilder builder(workspace.scene());
 
     auto *input = new InputSwitch;
-    auto *buzzer = new Buzzer;
+    auto *buzzer = ElementFactory::buildElement(ElementType::Buzzer);
     builder.add(input, buzzer);
     builder.connect(input, 0, buzzer, 0);
     buzzer->setFrequency(880.0); // not the default, which the sketch would show all the same

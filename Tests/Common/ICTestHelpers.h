@@ -12,7 +12,6 @@
 #include <QVariant>
 
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/ICRegistry.h"
@@ -77,7 +76,7 @@ inline QString writeCircuitsWithFilesInside(const QDir &dir)
     auto *gate = ElementFactory::buildElement(ElementType::And);
     inner.scene()->addItem(gate);
     gate->setAppearance(false, picture);
-    auto *box = new AudioBox;
+    auto *box = ElementFactory::buildElement(ElementType::AudioBox);
     inner.scene()->addItem(box);
     box->setAudio(sound.fileName());
     inner.save(dir.filePath("inner.panda"));

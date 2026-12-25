@@ -15,13 +15,11 @@
 #include <QTest>
 
 #include "App/Core/Common.h"
+#include "App/Element/AudioOutput.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementRecord.h"
 #include "App/Element/ElementSerializer.h"
 #include "App/Element/ElementTypeDescriptor.h"
-#include "App/Element/GraphicElements/AudioBox.h"
-#include "App/Element/GraphicElements/AudioOutputElement.h"
-#include "App/Element/GraphicElements/Buzzer.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/InputRotary.h"
@@ -494,7 +492,7 @@ void TestParameters::testAColourIsAnyNameAndTheLedOffersItWithOneInput()
 
 void TestParameters::testAnAudioOutputsFrequencyFileAndVolumeAreItsRules()
 {
-    Buzzer buzzer;
+    Element buzzer{ElementType::Buzzer};
 
     // A frequency is finite and positive; one it does not take leaves the frequency as it was
     QVERIFY(buzzer.setParam(ParamId::Frequency, 440.0));
@@ -519,9 +517,9 @@ void TestParameters::testAnAudioOutputsFrequencyFileAndVolumeAreItsRules()
     QCOMPARE(buzzer.volume(), 0.5);
 
     // A sound file's path is kept whether or not its file is there; an empty one changes nothing
-    AudioBox box;
+    Element box{ElementType::AudioBox};
     box.setAudio(QString());
-    QCOMPARE(box.audio(), QString::fromLatin1(AudioBox::kDefaultAudioPath));
+    QCOMPARE(box.audio(), QString::fromLatin1(AudioOutput::builtInSound));
     const QString gone = QStringLiteral("/nonexistent/wiredpanda/gone.wav");
     box.setAudio(gone);
     QCOMPARE(box.param<QString>(ParamId::AudioFile), gone);
@@ -537,40 +535,38 @@ void TestParameters::testAnAudioOutputsFrequencyFileAndVolumeAreItsRules()
     QCOMPARE(gate->volume(), 0.0);
 }
 
-void TestParameters::testAnAudioBoxReadsItsFileAgainOnEveryLoad()
+void TestParameters::testAnAudioBoxReportsItsSoundAsItIsWhenAFileOpens()
 {
-    // A snapshot restored with the path the box has reads its file again: a sound whose file has gone since is
-    // reported, not taken as loaded
+    // The sound is checked when a file reports it, whatever it was when it was set: one gone since is reported, and
+    // one gone then but back since is not
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QString path = dir.filePath(QStringLiteral("sound.wav"));
-    QFile file(path);
-    QVERIFY(file.open(QIODevice::WriteOnly));
-    file.write("DUMMY AUDIO DATA");
-    file.close();
+    const auto writeSound = [&path] {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("DUMMY AUDIO DATA");
+    };
+    const auto report = [](const Element &box) {
+        try {
+            box.reportFailedFiles();
+        } catch (const Pandaception &e) {
+            return QString::fromUtf8(e.what());
+        }
+        return QString();
+    };
 
-    AudioBox box;
+    writeSound();
+    Element box{ElementType::AudioBox};
     box.setAudio(path);
-    box.reportFailedFiles();
-
-    QByteArray snapshot;
-    QDataStream out(&snapshot, QIODevice::WriteOnly);
-    box.save(out, {.purpose = SerializationPurpose::InMemorySnapshot});
+    QCOMPARE(report(box), QString());
     QVERIFY(QFile::remove(path));
+    QVERIFY2(report(box).contains(QStringLiteral("sound.wav")), "a sound gone since it was set is not reported");
 
-    QDataStream in(snapshot);
-    QHash<quint64, Port *> portMap;
-    SerializationContext context = {portMap, FormatRev::current, SerializationPurpose::InMemorySnapshot, {}};
-    box.load(in, context);
-    QCOMPARE(box.audio(), path);
-
-    QString message;
-    try {
-        box.reportFailedFiles();
-    } catch (const Pandaception &e) {
-        message = QString::fromUtf8(e.what());
-    }
-    QVERIFY2(message.contains(QStringLiteral("sound.wav")), qPrintable(message));
+    Element other{ElementType::AudioBox};
+    other.setAudio(path);
+    writeSound();
+    QCOMPARE(report(other), QString());
 }
 
 // --- The truth table ---
@@ -611,10 +607,10 @@ void TestParameters::testAPortableFileOmitsDefaultsButASnapshotWritesEveryKey()
     Element table{ElementType::TruthTable};
     QCOMPARE(savedMap(table, SerializationPurpose::PortableFile).keys(), QStringList{"key"});
 
-    AudioBox box;
+    Element box{ElementType::AudioBox};
     QCOMPARE(savedMap(box, SerializationPurpose::PortableFile), (QMap<QString, QVariant>{}));
     const QMap<QString, QVariant> snapshot = savedMap(box, SerializationPurpose::InMemorySnapshot);
-    QCOMPARE(snapshot.value("audiobox").toString(), QString::fromLatin1(AudioBox::kDefaultAudioPath));
+    QCOMPARE(snapshot.value("audiobox").toString(), QString::fromLatin1(AudioOutput::builtInSound));
     QCOMPARE(snapshot.value("volume").toDouble(), 0.5);
 
     // A type without keyed parameters writes nothing, not even an empty map
@@ -691,20 +687,20 @@ void TestParameters::testAnOlderFilesVolumeIsTheValueItsFloatNamed()
     // Every earlier version kept the volume as a float, which its files hold widened: each such value reads as the
     // float's shortest decimal, the volume the user set, the default included; a volume that is no float, as this
     // version writes 0.3, reads as written
-    Buzzer buzzer;
+    Element buzzer{ElementType::Buzzer};
     QVERIFY(loadMap(buzzer, {{"volume", kNearestFloatToATenth}}, QVersionNumber(4, 1)));
     QCOMPARE(buzzer.volume(), 0.1);
     QVERIFY(loadMap(buzzer, {{"volume", kNearestFloatToTheBuzzersVolume}}, FormatRev::current));
-    QCOMPARE(buzzer.volume(), Buzzer::kDefaultVolume);
+    QCOMPARE(buzzer.volume(), AudioOutput::buzzerVolume);
     QVERIFY(loadMap(buzzer, {{"volume", 0.3}}, FormatRev::current));
     QCOMPARE(buzzer.volume(), 0.3);
 
     // A volume that is not finite is refused: a file's loads as the default, and is saved as none
     for (const double refused : {std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity(),
                                  std::numeric_limits<double>::quiet_NaN()}) {
-        Buzzer fresh;
+        Element fresh{ElementType::Buzzer};
         QVERIFY(loadMap(fresh, {{"volume", refused}}, FormatRev::current));
-        QCOMPARE(fresh.volume(), Buzzer::kDefaultVolume);
+        QCOMPARE(fresh.volume(), AudioOutput::buzzerVolume);
         QVERIFY(!savedMap(fresh, SerializationPurpose::PortableFile).contains("volume"));
         QVERIFY(!fresh.setParam(ParamId::Volume, refused));
     }
@@ -717,27 +713,27 @@ void TestParameters::testTheVolumesRuleTakesEachFloatOnce()
     // quotient wider than a float.
     for (int percent = 0; percent <= 100; ++percent) {
         const float single = static_cast<float>(percent) / 100.0f;
-        const double once = AudioOutputElement::volumeTaken(static_cast<double>(single));
+        const double once = AudioOutput::volumeTaken(static_cast<double>(single));
         QCOMPARE(once, percent / 100.0);
-        QCOMPARE(AudioOutputElement::volumeTaken(once), once);
-        QCOMPARE(AudioOutputElement::volumeTaken(percent / 100.0), percent / 100.0);
+        QCOMPARE(AudioOutput::volumeTaken(once), once);
+        QCOMPARE(AudioOutput::volumeTaken(percent / 100.0), percent / 100.0);
     }
 
     // Kept: a double that is no float, however near to a decimal, and one exact both as a float and as its decimal
-    for (const double kept : {Buzzer::kDefaultVolume, AudioOutputElement::kDefaultVolume, 0.8, 0.375, 0.1 + 1e-12}) {
-        QCOMPARE(AudioOutputElement::volumeTaken(kept), kept);
+    for (const double kept : {AudioOutput::buzzerVolume, AudioOutput::boxVolume, 0.8, 0.375, 0.1 + 1e-12}) {
+        QCOMPARE(AudioOutput::volumeTaken(kept), kept);
     }
 }
 
 void TestParameters::testAnOlderFilesVolumeSavesAsItsDecimal()
 {
     // An older file's volume, a float widened, is saved as its decimal; that file read and saved again saves the same
-    Buzzer buzzer;
+    Element buzzer{ElementType::Buzzer};
     QVERIFY(loadMap(buzzer, {{"volume", kNearestFloatToThreeTenths}}, QVersionNumber(4, 1)));
     const QMap<QString, QVariant> saved = savedMap(buzzer, SerializationPurpose::PortableFile);
     QCOMPARE(saved.value("volume").toDouble(), 0.3);
 
-    Buzzer again;
+    Element again{ElementType::Buzzer};
     QVERIFY(loadMap(again, saved, FormatRev::current));
     QCOMPARE(savedMap(again, SerializationPurpose::PortableFile), saved);
 }

@@ -14,8 +14,8 @@
 #include <QUrl>
 
 #include "App/Core/ToneGenerator.h"
+#include "App/Element/AudioOutput.h"
 #include "App/Element/Element.h"
-#include "App/Element/GraphicElements/AudioBox.h"
 
 AudioService &AudioService::instance()
 {
@@ -40,7 +40,8 @@ QString AudioService::soundOf(const Element &element)
 {
     // A sound that is gone or unreadable keeps its path, and the built-in sound plays in its place until it is back
     const QString path = element.audio();
-    return (path.startsWith(":/") || QFileInfo(path).isReadable()) ? path : QString::fromLatin1(AudioBox::kDefaultAudioPath);
+    const bool readable = path.startsWith(":/") || QFileInfo(path).isReadable();
+    return readable ? path : QString::fromLatin1(AudioOutput::builtInSound);
 }
 
 void AudioService::sync(Element &element)

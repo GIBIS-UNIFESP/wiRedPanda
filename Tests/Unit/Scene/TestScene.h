@@ -166,7 +166,7 @@ private slots:
 
     // Scene::mute() must silence every audio element (a buzzer and an audio box), not just the buzzers --
     // otherwise an audio box keeps playing audibly through a simulation pause.
-    void testMuteSilencesAllAudioOutputElements();
+    void testMuteSilencesEveryAudioOutput();
 
     // Adaptive wire antialiasing: measured over-budget passes degrade (debounced), and
     // quality returns only via idle or sustained deep headroom -- never because the

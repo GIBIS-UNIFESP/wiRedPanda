@@ -15,8 +15,8 @@
 #include "App/Core/Application.h"
 #include "App/Core/Common.h"
 #include "App/Core/Settings.h"
+#include "App/Element/AudioOutput.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
@@ -1310,12 +1310,12 @@ void TestWorkspace::testOpeningAFileWithASoundThatIsGoneReportsIt()
     QTemporaryDir projectDir;
     QVERIFY(projectDir.isValid());
     const QString sound = projectDir.filePath("custom.wav");
-    QVERIFY(QFile::copy(AudioBox::kDefaultAudioPath, sound));
+    QVERIFY(QFile::copy(AudioOutput::builtInSound, sound));
     const QString saveFile = projectDir.filePath("circuit.panda");
 
     {
         WorkSpace workspace;
-        auto *audioBox = new AudioBox();
+        auto *audioBox = ElementFactory::buildElement(ElementType::AudioBox);
         workspace.scene()->addItem(audioBox);
         audioBox->setAudio(sound);
         QCOMPARE(workspace.save(saveFile), WorkSpace::SaveOutcome::Saved);

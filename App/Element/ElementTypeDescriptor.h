@@ -129,6 +129,10 @@ struct ElementTypeDescriptor {
     /// rotary its selection).
     std::function<void(Element &element)> loaded{};
 
+    /// Throws a Pandaception naming a file of the element's own that it plays or shows a fallback in place of (the
+    /// audio box's sound), after its pictures (Element::reportFailedFiles()). None: the pictures alone.
+    std::function<void(const Element &element)> reportFailedFiles{};
+
     /// Run on the port counts a load will give an element of the type, before any of it is applied, so a load it
     /// refuses changes nothing: throws a Pandaception for counts the type cannot hold (a Demux's inputs that disagree
     /// with its outputs).

@@ -12,7 +12,6 @@ class TestAudioBox : public QObject
 private slots:
     // Constructor tests
     void testConstructorInitialization();
-    void testCopyConstructor();
 
     // Audio accessor tests
     void testAudioPath();
@@ -35,6 +34,7 @@ private slots:
     // these confirm AudioBox itself is wired to it correctly)
     void testSetAudioWithAbsolutePath();
     void testSetAudioWithNonExistentPathKeepsItAndReportsIt();
+    void testAResourcePathIsNeverReportedAsAFileThatFailed();
     void testLoadResolvesBareFilenameAgainstContextDir();
     void testLoadResolvesForeignPathViaBareFilenameFallback();
     void testSaveStoresFilenameOnlyInProjectDir();
