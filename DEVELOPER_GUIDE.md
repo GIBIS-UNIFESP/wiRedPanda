@@ -173,10 +173,11 @@ wiRedPanda/
 │   │   ├── ItemWithId.h                    #     Base with stable numeric identity
 │   │   └── StatusOps.h                     #     Four-state logic operations
 │   ├── Element/                            #   Logic elements and element factory
-│   │   ├── Element.cpp/h                   #     Abstract base class for all elements
+│   │   ├── Element.cpp/h                   #     Base class of every element
 │   │   ├── ElementFactory.cpp/h            #     Factory singleton
 │   │   ├── ElementInfo.h                   #     Self-registration template
-│   │   ├── ElementTypeDescriptor.cpp/h     #     Element type descriptors and capabilities
+│   │   ├── ElementTypeDescriptor.cpp/h     #     What each type is: names, kernel, parameters, ports
+│   │   ├── Parameters.cpp/h                #     The settings a type has and the values an element holds
 │   │   ├── IC.cpp/h                        #     Integrated circuit (sub-circuit) element
 │   │   ├── ICLoader.cpp/h                  #     Loads an IC's sub-circuit from file or embedded blob
 │   │   ├── ICRenderer.cpp/h                #     Draws an IC's body and cached pixmaps
@@ -311,8 +312,8 @@ The application follows a layered architecture:
 ├─────────────────────────────────────┤
 │      Element Layer (App/Element/)   │  Logic gates, flip-flops, I/O
 ├──────────────┬──────────────────────┤
-│  Simulation  │   Nodes (Ports &     │  Engine loop, topological sort,
-│  (App/Sim/)  │   Connections)       │  port/wire data model
+│  Simulation  │   Ports and wires    │  Engine loop, topological sort,
+│ (Simulation/)│   (App/Wiring/)      │  port/wire data model
 ├──────────────┴──────────────────────┤
 │        Core Layer (App/Core/)       │  Enums, StatusOps, Settings
 └─────────────────────────────────────┘
@@ -344,8 +345,8 @@ The application follows a layered architecture:
               ┌────────────┼────────────┐
               │            │            │
        ┌──────▼──────┐ ┌───▼─────┐ ┌────▼───────┐
-       │  Elements   │ │  Nodes  │ │  Commands  │
-       │ (Element/)  │ │(Nodes/) │ │  (Scene/)  │
+       │  Elements   │ │ Wiring  │ │  Commands  │
+       │ (Element/)  │ │(Wiring/)│ │  (Scene/)  │
        └─────────────┘ └─────────┘ └────────────┘
               │
        ┌──────▼──────┐
@@ -437,7 +438,7 @@ This is the most important subsystem of the project. All circuit components (log
 
 ```text
 QGraphicsObject
-  └── Element                     (abstract base — all circuit components)
+  └── Element                     (base — all circuit components)
         ├── ElementInput          (abstract — user-interactive inputs)
         │     ├── InputSwitch     (toggle on/off)
         │     ├── InputButton     (momentary press)
@@ -455,7 +456,7 @@ QGraphicsObject
 
 ### Element: The Base Class
 
-`App/Element/Element.h` is the abstract base class for **all** graphic elements in the circuit. It inherits from:
+`App/Element/Element.h` is the base class of **all** graphic elements in the circuit. It inherits from:
 
 - `QGraphicsObject`: visual representation in the Qt scene
 - `ItemWithId`: stable numeric identity (for serialization and undo/redo)
@@ -468,17 +469,25 @@ QGraphicsObject
 - Grid-snapping (alignment to grid)
 - Label display and keyboard triggers
 - Selection highlighting
+- The values of its type's parameters (`param<T>()`, `setParam()`)
+- Reporting each change of its state to its scene (`changed()`)
 
-**Key methods that subclasses implement:**
+**The methods a type's class most often overrides:**
 
 ```cpp
-// Simulation logic — REQUIRED for functional elements
-virtual void updateLogic() = 0;
+// Simulation logic: what a type with logic computes
+virtual void updateLogic();
 
-// Custom serialization (optional)
-virtual void save(QDataStream &stream) const;
-virtual void load(QDataStream &stream, SerializationContext &context);
+// The ports' names, places and levels when nothing drives them
+virtual std::optional<PortAttributes> inputAttributes(int index) const;
+virtual std::optional<PortAttributes> outputAttributes(int index) const;
+
+// What a parameter's new value brings about, such as another picture
+virtual void parameterChanged(ParamId id, const ParamValue &previous);
 ```
+
+Files take no method: the base class saves and loads the parameters of any type by its descriptor. Only an IC, which
+holds a circuit of its own, overrides `save()` and `loadState()`.
 
 ### ElementFactory
 
@@ -527,7 +536,21 @@ The `ElementConstraints` are **validated at compile time** by the `constexpr val
 | `hasLabel`            | Displays a text label                                                           |
 | `rotatesGraphic`      | Rotating/flipping re-orients the graphic (false = icon fixed, ports still move) |
 
-`ElementTypeDescriptor` extends this with visual information: pixmap paths, translated names, and its `appearanceSlots`: each slot's key, which a file saves the slot's picture by, and its built-in picture, which an element's appearance list starts as. `appearancePositions` keeps the slot each position of an older file's positional list named.
+`ElementTypeDescriptor` is all that the program knows of a type, whatever the element. `descriptorFromConstraints()`
+fills in the constraints, and `describe()` the rest:
+
+- **Names and picture**: the palette's title and the name, translated in `trContext`, and the picture that stands for
+  the type (`pixmapPath`).
+- **Simulation**: its `kernel`, which says what an element of the type computes (`KernelKind`), and the parameters
+  that depends on (`kernelParameters`).
+- **Parameters**: a `ParamSpec` for each setting its elements have, such as a colour, a frequency or an input's level:
+  the default, the key it has in a file and the values it takes. The property editor, files, undo and MCP all go by it,
+  so a new setting is written once.
+- **Operations**: what a press on an input does, and its release (`pressOperation`, `releaseOperation`).
+- **Appearance**: its `appearanceSlots`, each the key a file saves the slot's picture by and the built-in picture, which
+  an element's appearance list starts as. `appearancePositions` keeps the slot each position of an older file's
+  positional list named.
+- **Older files**: how their other forms of the parameters are read (`readBeforeMap`, `readOlderKeys`).
 
 ### Element Catalog
 
@@ -628,6 +651,7 @@ struct ElementInfo<ElementType::And> {
 
     static ElementTypeDescriptor describe() {
         auto descriptor = descriptorFromConstraints(constraints);
+        descriptor.kernel = KernelKind::And;
         descriptor.pixmapPath = [] { return QStringLiteral(":/Components/Logic/and.svg"); };
         descriptor.titleText = QT_TRANSLATE_NOOP("And", "AND");
         descriptor.translatedName = QT_TRANSLATE_NOOP("And", "And");
@@ -839,7 +863,8 @@ This is done during the `initialize()` phase, which builds the dependency graph 
 During simulation initialization, physical wire connections are converted into a lightweight predecessor map:
 
 ```cpp
-struct SimInputConnection {
+// In ElementSimState
+struct InputConnection {
     Element *sourceElement = nullptr;
     int sourceOutputIndex = 0;
 };
@@ -911,13 +936,15 @@ All user operations are `QUndoCommand` subclasses:
 | `MoveCommand`                   | Drag elements to new positions                      |
 | `RotateCommand`                 | Rotate elements                                     |
 | `FlipCommand`                   | Flip horizontally or vertically                     |
-| `UpdateCommand`                 | Change element properties (label, color, frequency) |
+| `SetPropertyCommand`            | Set properties (label, trigger, colour, frequency)  |
+| `UpdateCommand`                 | Operate an input; change an appearance or a sound   |
 | `MorphCommand`                  | Change element type while preserving connections    |
 | `ChangePortSizeCommand`         | Add/remove input or output ports                    |
 | `SplitCommand`                  | Insert a junction node into a wire                  |
 | `ToggleTruthTableOutputCommand` | Toggle a truth table output bit                     |
 | `RegisterBlobCommand`           | Register a new blob resource                        |
 | `RemoveBlobCommand`             | Remove a blob resource                              |
+| `RemoveICFileCommand`           | Remove an IC's file from the palette, and its uses  |
 | `RenameBlobCommand`             | Rename a blob resource                              |
 | `UpdateBlobCommand`             | Update an existing blob resource                    |
 
@@ -987,7 +1014,8 @@ Circuit files (`.panda`) use a binary format (`App/IO/Serialization.h`):
     - Type (ElementType)
     - Position, rotation, flip state
     - Input and output ports with IDs
-    - Element-specific properties (frequency, color, etc.)
+    - The parameters of its type (frequency, colour, etc.), each by its key
+    - The pictures the user chose, each by its appearance slot's key
 
 [Connections]
   - Connection count
@@ -1054,7 +1082,7 @@ Converts a circuit into synthesizable SystemVerilog:
 The built-in waveform viewer (`App/BeWavedDolphin/`) provides signal visualization, similar to GTKWave. The tool grew from a handful of files into a set of focused classes:
 
 - **`BeWavedDolphin.cpp`**: main tool window
-- **`WaveformView.cpp`**: waveform rendering
+- **`SignalDelegate.cpp`**: waveform rendering
 - **`SignalModel.cpp`**: data model with input and output signals
 - **`Serializer.cpp`**: saves/loads waveform captures
 - **`DolphinCommands.cpp`**: undo/redo commands for waveform edits
@@ -1104,7 +1132,7 @@ QString msg = tr("New translatable message");
 
 ## The Test System
 
-wiRedPanda has a comprehensive test suite with **192 test classes**.
+wiRedPanda has a comprehensive test suite of **more than 230 test classes**.
 
 ### Test Organization
 
@@ -1443,6 +1471,7 @@ struct ElementInfo<ElementType::Buffer> {
 
     static ElementTypeDescriptor describe() {
         auto descriptor = descriptorFromConstraints(constraints);
+        descriptor.kernel = KernelKind::Buffer;
         descriptor.pixmapPath = [] { return QStringLiteral(":/Components/Logic/buffer.svg"); };
         descriptor.titleText = QT_TRANSLATE_NOOP("Buffer", "BUFFER");
         descriptor.translatedName = QT_TRANSLATE_NOOP("Buffer", "Buffer");
@@ -1468,7 +1497,8 @@ void Buffer::updateLogic() {
 
 ### Step 3: Add to the Build System
 
-1. Add `ElementType::Buffer` to the enum in `App/Core/Enums.h`.
+1. Add `ElementType::Buffer` to the enum in `App/Core/Enums.h`, and `KernelKind::Buffer` to the one in
+   `App/Element/ElementTypeDescriptor.h`.
 2. Add both files to `CMakeSources.cmake` in **alphabetical order**:
    - `App/Element/GraphicElements/Buffer.cpp` in the `MODEL_SOURCES` list.
    - `App/Element/GraphicElements/Buffer.h` in the `MODEL_HEADERS` list.
@@ -1739,7 +1769,8 @@ Ordered by difficulty:
 | `App/Element/ElementInput.h`          | Base class for input elements                         |
 | `App/Element/ElementInfo.h`           | Self-registration template and constraints            |
 | `App/Element/ElementFactory.h`        | Factory for creating elements by type                 |
-| `App/Element/ElementTypeDescriptor.h` | Element type descriptors (icons, names, capabilities) |
+| `App/Element/ElementTypeDescriptor.h` | What each type is: names, kernel, parameters, slots   |
+| `App/Element/Parameters.h`            | A type's settings, and the values an element holds    |
 | `App/Element/IC.h`                    | Integrated circuit element                            |
 | `App/Element/ICLoader.h`              | Loads an IC's sub-circuit from file or embedded blob  |
 | `App/Scene/ICRegistry.h`              | Central IC registry with file monitoring              |
@@ -1777,6 +1808,8 @@ Ordered by difficulty:
 | **QDataStream**           | Qt class for binary serialization                                                                 |
 | **Scene**                 | The main scene containing the circuit                                                             |
 | **Appearance**            | The SVG used to render an element; user-replaceable via `canChangeAppearance` (e.g., ANSI vs IEC) |
+| **Descriptor**            | What an element type is: its names, kernel, parameters and pictures (`ElementTypeDescriptor`)     |
+| **Parameter**             | A setting that the elements of a type have, such as a colour or a frequency (`ParamSpec`)         |
 | **Status**                | 4-value logic state (Unknown, Inactive, Active, Error)                                            |
 | **Topological Sort**      | Ordering that respects dependencies between elements                                              |
 | **Tx/Rx**                 | Transmitter/Receiver — wireless mode of the Node element                                          |

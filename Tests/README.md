@@ -387,7 +387,7 @@ The test environment is automatically configured by `TestUtils::setupTestEnviron
 2. Use `CircuitBuilder` to construct test circuit
 3. Load pre-built ICs with `CpuTestUtils::loadBuildingBlockIC()`
 4. Connect elements with semantic port labels when available
-5. Step simulation with `workspace.scene()->getSimulation()->update()`
+5. Step simulation with `workspace.scene()->simulation()->update()`
 6. Verify outputs with assertions
 
 ### Truth Table Validation
