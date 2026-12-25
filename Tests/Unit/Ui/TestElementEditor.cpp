@@ -30,13 +30,10 @@
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/Buzzer.h"
 #include "App/Element/GraphicElements/Clock.h"
-#include "App/Element/GraphicElements/Demux.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
-#include "App/Element/GraphicElements/Mux.h"
 #include "App/Element/GraphicElements/Node.h"
-#include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
 #include "App/Presentation/ElementPictures.h"
 #include "App/Scene/Commands.h"
@@ -879,7 +876,7 @@ void TestElementEditor::testApplyCapabilitiesMixedFrequencyShowsPlaceholder()
 void TestElementEditor::testApplyCapabilitiesMuxShowsDataInputOptions()
 {
     WorkSpace workspace;
-    auto *mux = new Mux();
+    auto *mux = ElementFactory::buildElement(ElementType::Mux);
     workspace.scene()->addItem(mux);
 
     ElementEditor editor(&workspace);
@@ -907,7 +904,7 @@ void TestElementEditor::testApplyCapabilitiesMuxShowsDataInputOptions()
 void TestElementEditor::testApplyCapabilitiesDemuxShowsOutputOptions()
 {
     WorkSpace workspace;
-    auto *demux = new Demux();
+    auto *demux = ElementFactory::buildElement(ElementType::Demux);
     workspace.scene()->addItem(demux);
 
     ElementEditor editor(&workspace);
@@ -1746,7 +1743,7 @@ void TestElementEditor::testInputLockedSetsLockState()
 void TestElementEditor::testTruthTablePopulatesTableAndShows()
 {
     WorkSpace workspace;
-    auto *tt = new TruthTable();
+    auto *tt = ElementFactory::buildElement(ElementType::TruthTable);
     workspace.scene()->addItem(tt);
 
     ElementEditor editor(&workspace);
@@ -1770,10 +1767,10 @@ void TestElementEditor::testASceneTheEditorLeftNoLongerReachesIt()
     // The editor moves to another tab's scene, and then to none: a truth table changed in the first scene must not open
     // the table of the one selected in the second, nor an undo in the first refill the fields
     WorkSpace left;
-    auto *leftTable = new TruthTable();
+    auto *leftTable = ElementFactory::buildElement(ElementType::TruthTable);
     left.scene()->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{leftTable}, left.scene()));
     WorkSpace shown;
-    auto *shownTable = new TruthTable();
+    auto *shownTable = ElementFactory::buildElement(ElementType::TruthTable);
     shown.scene()->addItem(shownTable);
 
     ElementEditor editor;
@@ -1798,7 +1795,7 @@ void TestElementEditor::testASceneTheEditorLeftNoLongerReachesIt()
 void TestElementEditor::testSetTruthTablePropositionTogglesOutputBit()
 {
     WorkSpace workspace;
-    auto *tt = new TruthTable();
+    auto *tt = ElementFactory::buildElement(ElementType::TruthTable);
     workspace.scene()->addItem(tt);
 
     ElementEditor editor(&workspace);
@@ -1810,12 +1807,12 @@ void TestElementEditor::testSetTruthTablePropositionTogglesOutputBit()
 
     const int row = 0;
     const int outputColumn = tt->inputSize();
-    const bool bitBefore = tt->key().at(row);
+    const bool bitBefore = tt->param<QBitArray>(ParamId::Table).at(row);
     QCOMPARE(editor.m_table->item(row, outputColumn)->text(), bitBefore ? QStringLiteral("1") : QStringLiteral("0"));
 
     editor.setTruthTableProposition(row, outputColumn);
 
-    QCOMPARE(tt->key().at(row), !bitBefore);
+    QCOMPARE(tt->param<QBitArray>(ParamId::Table).at(row), !bitBefore);
     QCOMPARE(editor.m_table->item(row, outputColumn)->text(), (!bitBefore) ? QStringLiteral("1") : QStringLiteral("0"));
 }
 

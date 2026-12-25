@@ -25,6 +25,14 @@ using Logic = void (*)(Element &element);
 /// The logic of \a kind; null if it has none, or if a class of the type's own has it.
 Logic of(KernelKind kind);
 
+/// Returns the select lines a multiplexer with \a inputs ports reads: the fewest, k, that address the other inputs
+/// (2^k >= inputs - k), which are its data.
+int muxSelectLines(int inputs);
+
+/// Returns the select lines a demultiplexer with \a outputs ports reads: the fewest, k, that address them (2^k >=
+/// outputs).
+int demuxSelectLines(int outputs);
+
 /// Whether elements of \a kind have outputs that no logic computes.
 bool isSource(KernelKind kind);
 

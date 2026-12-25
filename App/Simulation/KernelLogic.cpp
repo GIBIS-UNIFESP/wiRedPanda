@@ -3,6 +3,10 @@
 
 #include "App/Simulation/KernelLogic.h"
 
+#include <optional>
+
+#include <QBitArray>
+
 #include "App/Core/StatusOps.h"
 #include "App/Element/Element.h"
 
@@ -141,6 +145,91 @@ void srLatch(Element &element)
     setOutputs(element, hold ? outputsOf(element) : Pair{.q = opposite(r), .notQ = opposite(s)});
 }
 
+// The routing kernels read their select lines as a number, the first of them its least significant bit
+// (Element::decodeSelectValue()). A select line Unknown or Error makes the routing indeterminate, and so does a number
+// that addresses no data input or output, possible whenever their count is not a power of two: what is routed then is
+// Unknown, not a select line read back as data or an index past the ports.
+
+/// Returns the first of the \a count select lines from \a offset on that is Unknown or Error, or nothing.
+std::optional<Status> undefinedSelect(const Element &element, const int offset, const int count)
+{
+    for (int i = 0; i < count; ++i) {
+        const Status select = element.simInputs().at(offset + i);
+        if ((select == Status::Unknown) || (select == Status::Error)) {
+            return select;
+        }
+    }
+    return std::nullopt;
+}
+
+/// Sets every output of \a element to \a status.
+void setEachOutput(Element &element, const Status status)
+{
+    for (int output = 0; output < element.outputSize(); ++output) {
+        element.setOutputValue(output, status);
+    }
+}
+
+void mux(Element &element)
+{
+    if (!element.simUpdateInputsAllowUnknown()) {
+        return;
+    }
+    const int selectLines = KernelLogic::muxSelectLines(element.inputSize());
+    const int dataInputs = element.inputSize() - selectLines;
+    if (const auto undefined = undefinedSelect(element, dataInputs, selectLines)) {
+        element.setOutputValue(*undefined);
+        return;
+    }
+    const int selected = element.decodeSelectValue(dataInputs, selectLines);
+    element.setOutputValue((selected < dataInputs) ? element.simInputs().at(selected) : Status::Unknown);
+}
+
+void demux(Element &element)
+{
+    if (!element.simUpdateInputsAllowUnknown()) {
+        return;
+    }
+    const int selectLines = KernelLogic::demuxSelectLines(element.outputSize());
+    if (const auto undefined = undefinedSelect(element, 1, selectLines)) {
+        setEachOutput(element, *undefined);
+        return;
+    }
+    const int selected = element.decodeSelectValue(1, selectLines);
+    if (selected >= element.outputSize()) {
+        setEachOutput(element, Status::Unknown);
+        return;
+    }
+    for (int output = 0; output < element.outputSize(); ++output) {
+        element.setOutputValue(output, (output == selected) ? element.simInputs().at(0) : Status::Inactive);
+    }
+}
+
+void truthTable(Element &element)
+{
+    if (!element.simUpdateInputsAllowUnknown()) {
+        return;
+    }
+
+    // The row is the inputs read MSB-first (input 0 the most significant bit); any of them Unknown or Error leaves it
+    // undetermined
+    qsizetype row = 0;
+    for (const Status input : element.simInputs()) {
+        if ((input == Status::Unknown) || (input == Status::Error)) {
+            setEachOutput(element, input);
+            return;
+        }
+        row = (row << 1) | ((input == Status::Active) ? 1 : 0);
+    }
+
+    // The table holds a full column of rows for each output in turn, one per pattern of the most inputs the type takes
+    const qsizetype rows = qsizetype{1} << element.maxInputSize();
+    const QBitArray &table = element.param<QBitArray>(ParamId::Table);
+    for (int output = 0; output < element.outputSize(); ++output) {
+        element.setOutputValue(output, table.at((rows * output) + row));
+    }
+}
+
 } // namespace KernelLogicDetail
 
 KernelLogic::Logic KernelLogic::of(const KernelKind kind)
@@ -164,10 +253,11 @@ KernelLogic::Logic KernelLogic::of(const KernelKind kind)
     case KernelKind::DLatch:     return dLatch;
     case KernelKind::SRLatch:    return srLatch;
 
+    case KernelKind::Mux:        return mux;
+    case KernelKind::Demux:      return demux;
+    case KernelKind::TruthTable: return truthTable;
+
     // In a class of the type's own
-    case KernelKind::Mux:
-    case KernelKind::Demux:
-    case KernelKind::TruthTable:
     case KernelKind::Node:
         break;
 
@@ -180,6 +270,24 @@ KernelLogic::Logic KernelLogic::of(const KernelKind kind)
         break;
     }
     return nullptr;
+}
+
+int KernelLogic::muxSelectLines(const int inputs)
+{
+    int lines = 1;
+    while ((1 << lines) < inputs - lines) {
+        ++lines;
+    }
+    return lines;
+}
+
+int KernelLogic::demuxSelectLines(const int outputs)
+{
+    int lines = 1;
+    while ((1 << lines) < outputs) {
+        ++lines;
+    }
+    return lines;
 }
 
 bool KernelLogic::isSource(const KernelKind kind)

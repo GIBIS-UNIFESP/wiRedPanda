@@ -41,6 +41,8 @@ private slots:
     // Interaction / simulation edge cases
     void testMouseDoubleClickRequestsEditor();
     void testDisconnectedInputsAreUnknown();
+    void testEachOutputReadsTheRowItsInputsName();
+    void testTheLastRowOfTheLastOutputIsTheTablesLastBit();
 
     // Rotation/flip pivot on a "big" TruthTable (ports extend past the 64x64 body)
     void testBigPivotsAtBoundingRectCenter();

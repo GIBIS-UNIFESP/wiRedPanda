@@ -37,6 +37,7 @@ private slots:
     void testEachTypeNamesItsKernel_data();
     void testEachTypeNamesItsKernel();
     void testEachKernelIsComputedByItsLogicOrDrivesItself();
+    void testInputsThatFollowTheOutputsStayInTheirRange();
     void testAnInputsSourceLevelComesFromItsParameters();
 
     // Appearance slots

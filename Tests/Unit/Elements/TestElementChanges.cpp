@@ -24,13 +24,11 @@
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInput.h"
 #include "App/Element/GraphicElements/Clock.h"
-#include "App/Element/GraphicElements/Demux.h"
 #include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/GraphicElements/Text.h"
-#include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
 #include "App/Element/LabelMeasure.h"
 #include "App/IO/SerializationContext.h"
@@ -279,25 +277,13 @@ QList<Operation> operations(const QString &image, const QString &audio)
              }
              return false;
          }},
-        {"truth table bit", Change::Parameter, [](Element &element, Scene &) {
-             auto *truthTable = qobject_cast<TruthTable *>(&element);
-             if (!truthTable) {
-                 return false;
-             }
-             QBitArray table = truthTable->key();
-             table.toggleBit(0);
-             truthTable->setkey(table);
-             return true;
-         }},
         {"truth table", Change::Parameter, [](Element &element, Scene &) {
-             auto *truthTable = qobject_cast<TruthTable *>(&element);
-             if (!truthTable) {
+             if (!element.hasParam(ParamId::Table)) {
                  return false;
              }
-             QBitArray key = truthTable->key();
-             key.setBit(1, !key.testBit(1));
-             truthTable->setkey(key);
-             return true;
+             QBitArray key = element.param<QBitArray>(ParamId::Table);
+             key.toggleBit(0);
+             return element.setParam(ParamId::Table, key);
          }},
         {"wireless mode", Change::Parameter | Change::Ports, [](Element &element, Scene &) {
              auto *node = qobject_cast<Node *>(&element);
@@ -428,7 +414,7 @@ void TestElementChanges::testNewPortsAreAChangeOfTheLabelOnlyWhereTheyMoveIt()
     QVERIFY(ofGate.testFlag(ElementChange::Ports));
     QVERIFY(!ofGate.testFlag(ElementChange::Label));
 
-    auto *table = new TruthTable();
+    auto *table = ElementFactory::buildElement(ElementType::TruthTable);
     const qreal before = table->labelShape().anchor.y();
     const ElementChanges ofTable = reportedOnGrowing(table);
     QVERIFY(ofTable.testFlag(ElementChange::Ports));
@@ -444,7 +430,7 @@ void TestElementChanges::testEachChangeIsReportedOnce()
     ElementChangesTestDetail::Recorder recorder(scene);
     auto *gate = ElementFactory::buildElement(ElementType::And);
     auto *clock = new Clock;
-    auto *demux = new Demux;
+    auto *demux = ElementFactory::buildElement(ElementType::Demux);
     scene.addItem(gate);
     scene.addItem(clock);
     scene.addItem(demux);
@@ -512,7 +498,7 @@ void TestElementChanges::testBoundsThatMoveAreReportedAsBody()
     ElementChangesTestDetail::Recorder recorder(scene);
     auto *text = new Text;
     auto *input = new InputSwitch;
-    auto *demux = new Demux;
+    auto *demux = ElementFactory::buildElement(ElementType::Demux);
     scene.addItem(text);
     scene.addItem(input);
     scene.addItem(demux);

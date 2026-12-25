@@ -129,6 +129,11 @@ struct ElementTypeDescriptor {
     /// rotary its selection).
     std::function<void(Element &element)> loaded{};
 
+    /// Run on the port counts a load will give an element of the type, before any of it is applied, so a load it
+    /// refuses changes nothing: throws a Pandaception for counts the type cannot hold (a Demux's inputs that disagree
+    /// with its outputs).
+    std::function<void(const Element &element, int inputCount, int outputCount)> checkLoad{};
+
     // --- Operations ---
 
     ElementOperation pressOperation{};   ///< What a press does: a switch toggles, a button goes down, a rotary steps.
@@ -146,6 +151,15 @@ struct ElementTypeDescriptor {
     std::function<std::optional<PortAttributes>(const Element &element, int index)> inputAttributes{};
     /// As inputAttributes, for output port \a index.
     std::function<std::optional<PortAttributes>(const Element &element, int index)> outputAttributes{};
+
+    /// For a type whose inputs follow its outputs (a Demux: its data input and the select lines its outputs need), the
+    /// inputs \a outputs take. Setting the outputs sets the inputs with them, and the inputs are never set alone; its
+    /// checkLoad refuses a file whose counts disagree.
+    int (*inputsForOutputs)(int outputs) = nullptr;
+
+    /// Whether the body is measured from the port counts (a Mux, a Demux, a truth table), so a layout of the ports
+    /// measures it again.
+    bool bodyFollowsPorts = false;
 
     // --- Appearance configuration ---
 

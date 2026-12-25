@@ -485,6 +485,33 @@ void TestElementFactory::testEachKernelIsComputedByItsLogicOrDrivesItself()
     }
 }
 
+void TestElementFactory::testInputsThatFollowTheOutputsStayInTheirRange()
+{
+    // A type whose inputs follow its outputs takes them from its outputs alone, so every output count it allows gives
+    // an input count it allows, and its minimums agree, which an element is built with
+    int following = 0;
+    for (const auto type : buildableElementTypes()) {
+        const ElementTypeDescriptor &descriptor = ElementTypeDescriptor::of(type);
+        if (!descriptor.inputsForOutputs) {
+            continue;
+        }
+        ++following;
+        const std::unique_ptr<Element> element(ElementFactory::buildElement(type));
+        QCOMPARE(element->inputSize(), element->minInputSize());
+        QCOMPARE(element->outputSize(), element->minOutputSize());
+        for (int outputs = element->minOutputSize(); outputs <= element->maxOutputSize(); ++outputs) {
+            const int inputs = descriptor.inputsForOutputs(outputs);
+            QVERIFY(inputs >= element->minInputSize());
+            QVERIFY(inputs <= element->maxInputSize());
+            element->setOutputSize(outputs);
+            QCOMPARE(element->outputSize(), outputs);
+            QCOMPARE(element->inputSize(), inputs);
+        }
+        QCOMPARE(descriptor.inputsForOutputs(element->minOutputSize()), element->minInputSize());
+    }
+    QCOMPARE(following, 1); // the Demux
+}
+
 void TestElementFactory::testAnInputsSourceLevelComesFromItsParameters()
 {
     // The level of each port is the one the element drives it with and answers for, which the core has to reproduce

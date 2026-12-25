@@ -614,11 +614,15 @@ public:
 
     // --- Setters (Port & Logic Configuration) ---
 
-    /// Adjusts the number of input ports to \a size, adding or removing ports as needed.
-    virtual void setInputSize(const int size);
+    /// Adjusts the number of input ports to \a size, adding or removing ports as needed; a size out of the type's range
+    /// changes nothing, and so does any size for a type whose inputs follow its outputs
+    /// (ElementTypeDescriptor::inputsForOutputs).
+    void setInputSize(const int size);
 
-    /// Adjusts the number of output ports to \a size, adding or removing ports as needed.
-    virtual void setOutputSize(const int size);
+    /// Adjusts the number of output ports to \a size, adding or removing ports as needed, and the inputs with them for
+    /// a type whose inputs follow its outputs, as one change of the ports; a size out of the type's range changes
+    /// nothing.
+    void setOutputSize(const int size);
 
     /// Replaces the input port vector with \a inputs.
     void setInputs(const QVector<InputPort *> &inputs);
@@ -675,10 +679,6 @@ public:
 protected:
     // --- Loading ---
 
-    /// Refuses, by throwing, a \a record the type cannot take, before any of it is applied: its port counts are those
-    /// the element will have. The default refuses none.
-    virtual void checkRecord(const ElementRecord &record) const;
-
     // --- Graphics & Rendering ---
 
     /**
@@ -723,8 +723,8 @@ protected:
 
     /// Lays the ports out for the current port count. The base distributes the inputs down the left edge (x=0) and the
     /// outputs down the right edge (x=64), spaced by the scene grid size, unless a port's attributes place it; applies
-    /// each port's inputAttributes() or outputAttributes(); and orients the ports of a non-rotatable element. An
-    /// element whose body follows its ports re-sizes the body here. Called only by updatePortsProperties().
+    /// each port's inputAttributes() or outputAttributes(); and orients the ports of a non-rotatable element. It
+    /// measures the body again for a type whose body follows its ports. Called only by updatePortsProperties().
     virtual void layoutPorts();
 
     /**

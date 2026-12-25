@@ -30,7 +30,6 @@
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/Text.h"
-#include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
 #include "App/Element/LabelMeasure.h"
 #include "App/Presentation/ElementPresenter.h"
@@ -288,7 +287,7 @@ void TestElementPresenters::testALabelGoesWhereItsTypePutsIt()
 void TestElementPresenters::testAFootprintsLabelGoesBelowIt()
 {
     const auto below = [](const Element &element) { return QPointF(30, element.renderBodyBounds().bottom() + 5); };
-    TruthTable table;
+    Element table{ElementType::TruthTable};
     QCOMPARE(table.labelShape().anchor, below(table));
     QCOMPARE(table.labelShape().rotation, 0);
 

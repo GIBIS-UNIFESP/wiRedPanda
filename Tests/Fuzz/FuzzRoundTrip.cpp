@@ -51,7 +51,6 @@
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInput.h"
 #include "App/Element/ElementTypeDescriptor.h"
-#include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/Parameters.h"
 #include "App/IO/Serialization.h"
 #include "App/Presentation/ElementPresenter.h"
@@ -139,10 +138,10 @@ void setProperties(const QVector<Element *> &elements)
         if (auto *input = qobject_cast<ElementInput *>(elm)) {
             input->setLocked(true);
         }
-        if (auto *table = qobject_cast<TruthTable *>(elm)) {
-            QBitArray key = table->key();
+        if (elm->hasParam(ParamId::Table)) {
+            QBitArray key = elm->param<QBitArray>(ParamId::Table);
             key.toggleBit(0);
-            table->setkey(key);
+            elm->setParam(ParamId::Table, key);
         }
     }
 }

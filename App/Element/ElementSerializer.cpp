@@ -101,17 +101,18 @@ void Element::loadState(QDataStream &stream, SerializationContext &context)
 
     // An older format is loaded field by field, the type's parameters after the base fields
     ElementSerializer::loadOldFormat(*this, stream, context);
-    ElementRecord record;
-    record.inputCount = inputSize();
-    record.outputCount = outputSize();
-    checkRecord(record);
+    if (m_descriptor.checkLoad) {
+        m_descriptor.checkLoad(*this, inputSize(), outputSize());
+    }
     ElementSerializer::loadParametersBeforeMap(*this, stream, context);
 }
 
 ElementRecord Element::readRecord(QDataStream &stream, const SerializationContext &context) const
 {
     ElementRecord record = ElementSerializer::readRecord(*this, stream);
-    checkRecord(record);
+    if (m_descriptor.checkLoad) {
+        m_descriptor.checkLoad(*this, record.inputCount, record.outputCount);
+    }
     ElementSerializer::readParameters(*this, stream, context, record);
     ElementSerializer::validateRead(stream);
     return record;
@@ -122,11 +123,6 @@ void Element::applyRecord(const ElementRecord &record, SerializationContext &con
     const ChangeBatch batch(*this, ElementChange::Placement | ElementChange::Parameter | ElementChange::Label | ElementChange::Ports);
     ElementSerializer::applyRecord(*this, record, context);
     ElementSerializer::applyParameters(*this, record, context);
-}
-
-void Element::checkRecord(const ElementRecord &record) const
-{
-    Q_UNUSED(record)
 }
 
 // ========== save / load ==========
