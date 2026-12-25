@@ -88,7 +88,10 @@ Every place §1.3 names moves to 6.12.1 in one commit, with what 6.12 needs: its
 golden it changes, the claims of §1.3's comments read again on 6.12, and the architectures `aqt list-qt` gives for 6.12
 on each release platform. CI installs Qt through a pinned commit of aqtinstall (QC.D4) until a release reads Qt 6.11 and
 later's Windows x64 repository (QC.8). Qt 6.12.1's Multimedia links libva, which a clean Ubuntu lacks, so the CI jobs
-that link the program, `BUILD.md`'s recipe and the dev container install it. Two runs a push does not start are
+that link the program, `BUILD.md`'s recipe and the dev container install it. The release's go-appimage exits on Qt
+6.12's `libQt6Core`, which no longer holds the string it patches, so the release builds the tool from the commit of its
+pinned build with that exit taken out (`.github/patches/go-appimage-qt-6.12.patch`, QC.16), until a build takes Qt 6.12
+(QC.16a); plan 1's pin commit puts `glycin-ng` in the AppImage beside it (QC.17). Two runs a push does not start are
 dispatched on the branch's tip (the user's go-ahead of 2026-12-21): the release build as a dry run (QC.2g), whose six
 upload and publish steps run only on a `release` event, and the fresh distro workflow (QC.2h). The WebAssembly build
 (QC.2f) cannot be dispatched: `wasm.yml` runs only on a push to the `wasm` branch, whose last two steps commit the build
@@ -131,7 +134,10 @@ needs. A macOS release build's minimum is read back with `vtool -show-build` (QC
 | QC.2h | The fresh distro workflow dispatched on the tip (§2.2) | 2 |
 | QC.11 | A macOS release build's minimum read back as 14.4 (§2.3) | 2 |
 | QC.12 | No default drag marker on macOS's Qt 6.12, checked on a macOS run (§2.1) | 2 |
-| QC.8 | CI back on an aqtinstall release once one reads Qt 6.11 and later's Windows x64 repository (§2.2) | after 2 |
+| QC.8 | CI back on an aqtinstall release once one reads Qt 6.11 and later's Windows x64 repository (§2.2) | carried to P14.1 |
+| QC.16, QC.16a | The release's go-appimage takes Qt 6.12, by a patch; the patch dropped once upstream does (§2.2) | 2, carried to P14.1 |
+| QC.16b | The AppImages tried on a real desktop (§2.2) | after 2 |
+| QC.15 | The dev container opens with this plan's Qt | after 2 |
 | QC.3 | Issue #367's resolution: what the issue is told, the user's to post (§6) | after 2 |
 
 ## 5. Decisions

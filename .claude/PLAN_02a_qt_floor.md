@@ -35,9 +35,10 @@ translations block:
   drops every string wrapped in `PANDACEPTION()`. Plan 1's translatable-strings target sits behind the same check, as
   `master` sets those options (plan 1's §3.13).
 
-`CMakeLists.txt` also sets `QT_DISABLE_DEPRECATED_BEFORE=0x060800` (the 6.8 floor), so the APIs Qt deprecated before 6.8
-fail to compile. It was `0x060200` until the cutoff commit, which replaced the three tests' `QApplication::setActiveWindow()`
-calls (deprecated in 6.5) with `activateWindow()` and a wait for activation, so the one-number rule holds for it now.
+`CMakeLists.txt` also sets `QT_DISABLE_DEPRECATED_BEFORE`, so the APIs Qt deprecated before the version it names fail to
+compile. On `master` it is `0x060200`; the plan raises it with the floor (QF.11), the three tests'
+`QApplication::setActiveWindow()` calls (deprecated in 6.5) becoming `activateWindow()` with a wait and
+`ElementLabel.cpp`'s two `pixmap(Qt::ReturnByValue)` calls `pixmap()`, so the one-number rule holds for it too.
 
 No CI job builds anything older than Ubuntu 24.04's apt Qt, 6.4.2 (§1.6), so nothing checks that 6.2 builds.
 
@@ -61,12 +62,16 @@ Read on `master`, every Qt version check in `App/` and `Tests/` but the 6.12 one
   `TestArduinoCodeGenUnit`, `TestDolphinExporter`, `TestDolphinFile`, `TestDolphinModelBuilder`,
   `TestDolphinSerializer`, `TestFileUtils`, `TestSerialization`, `TestCircuitExporter` and `TestExportController`. The
   developer guide tells contributors to use it (`DEVELOPER_GUIDE.md:1343`).
+- `Tests/Unit/Ui/TestMinimapWidget.cpp:363`: a paint device's metrics that Qt 6.8 added, behind a 6.8 check.
 - `CMakeLists.txt:451`: the `lupdate` options' 6.7 check (§1.1).
 - `App/UI/LanguageManager.cpp:77`: a comment that Qt's own dialog strings stay English "on Qt 6.2..6.8", where
   `MERGE_QT_TRANSLATIONS` is not available.
-- Comments that name a Qt below 6.8 and guard nothing: `App/Element/GraphicElements/Buzzer.h:39` (the buzzer's order,
-  which Qt 6.8.3 still needs, so it stays; plan 3 moves it into its audio service) and `App/IO/VersionInfo.h:82` (the
-  UTF-8 default that Qt 6.6 changed, a fact, not a workaround). Neither is a guard the floor makes dead.
+- `App/IO/VersionInfo.h:82`: a comment on the UTF-8 default that Qt 6.6 changed, a fact, not a workaround; no guard
+  the floor makes dead.
+
+Plan 2 adds two more by the time the floor starts: a 6.3 check in `TestSerialization` (P2.157), dead with the floor, and
+the comment on the buzzer's order of destruction (`App/Element/GraphicElements/Buzzer.h:39`, P2.6), which names Qt 6.7.3
+and 6.8.3 and stays, since 6.8.3 still needs that order; plan 3 moves it into its audio service.
 
 ### 1.3 The guards that stay
 

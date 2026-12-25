@@ -4,9 +4,9 @@ Tracks the items of `.claude/PLAN_06_semantics.md`. The plan says what and why; 
 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`P6.6a`, `P6.6b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
-(committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
-the code commits of the item; a record commit is named in the log. Every status change gets a dated line in the log.
-Long findings live in the plan (§3.2 to §3.4); a row's notes point there.
+(committed), `blocked` (on what, in the notes), `carried` (to the later step that closes it) or `dropped` (why, with the
+user's decision). The Commits column lists the code commits of the item; a record commit is named in the log. Every
+status change gets a dated line in the log. Long findings live in the plan (§3.2 to §3.4); a row's notes point there.
 
 **Branch:** `05-semantics`, from `04-ics-and-format` (plan 5's final record), 145 commits above it. The
 earlier base `85c69ada8` is no longer an ancestor after plan 5's rewrite; the log records the switch by subject.

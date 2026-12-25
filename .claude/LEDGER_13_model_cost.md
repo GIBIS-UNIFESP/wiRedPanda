@@ -4,8 +4,9 @@ Tracks the items of `.claude/PLAN_13_model_cost.md`. The plan says what and why;
 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`MC.4a`, `MC.4b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
-(committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
-the code commits of the item; a record commit is named in the log. Every status change gets a dated line in the log.
+(committed), `blocked` (on what, in the notes), `carried` (to the later step that closes it) or `dropped` (why, with the
+user's decision). The Commits column lists the code commits of the item; a record commit is named in the log. Every
+status change gets a dated line in the log.
 
 **Branch:** `13-model-cost`, from `12-view` once plan 12 has landed; not created yet.
 

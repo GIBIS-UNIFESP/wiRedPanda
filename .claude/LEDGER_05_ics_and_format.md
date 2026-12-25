@@ -5,7 +5,9 @@ stands.
 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`P5.4a`, `P5.4b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
-(committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists the code commits of the item; a record commit is named in the log. Every status change gets a dated line in the log.
+(committed), `blocked` (on what, in the notes), `carried` (to the later step that closes it) or `dropped` (why, with the
+user's decision). The Commits column lists the code commits of the item; a record commit is named in the log. Every
+status change gets a dated line in the log.
 
 **Branch:** `04-ics-and-format`, from `03-element-types` at `5aaa2e0dc` (the creation point; the merge-base with `03-element-types` is `590ac9737`, its tip after the 2026-12-10 restack; `d8f9e8765` was the value before it), created 2026-11-02. Hashes from before the restack that no longer resolve were replaced by the commit each row names; those replacements are unverified.
 

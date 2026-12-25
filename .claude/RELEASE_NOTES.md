@@ -155,7 +155,9 @@ tests, the build) are under "For contributors" at the end.
   `status`. The Python client's checks now tell an Unknown or unread output from a low one.
 - **Reading an input's output value works** (P2.46): it answered an error for every switch, button, rotary and clock,
   and read port 0 whatever port was asked.
-- **`set_element_properties` changes nothing unless every value passes** (P2.19), and is one undo step when it does.
+- **`set_element_properties` changes nothing unless every value passes** (P2.19), and is one undo step when it does. A
+  colour is one of the five the property editor offers (White, Red, Green, Blue, Purple), in the schema too, where any
+  text was taken.
 - **The Python client accepts what the server accepts** (P2.4, P2.45): negative clock delays, the seven commands it
   had no model for, and every field and bound of the schema.
 - **`save_circuit` reports a save that wrote nothing** (P2.149): a circuit from a newer version of the program is never
@@ -313,10 +315,8 @@ ships it (P3.25). Each item names the ledger row it comes from. Changes inside t
 
 ### MCP
 
-- **The MCP colour and frequency arguments follow the schema** (P3.19a, P3.19c): a colour is one of the five names
-  (White, Red, Green, Blue, Purple), and a frequency has no exclusive minimum in the schema, since the element's own
-  rule decides, as before (a clock's must give a half-period of at least a microsecond, a buzzer's must be finite and
-  positive).
+- **The MCP frequency arguments have no bound in the schema** (P3.19c), since the element's own rule decides, as
+  before (a clock's must give a half-period of at least a microsecond, a buzzer's must be finite and positive).
 - **What an element holds is reported as it is**: `list_elements` reports a file's colour or volume outside what MCP
   may set without changing it, and reports a node's `wireless_mode`.
 - **The buzzer's default volume reads 0.35** (P3.29), not 0.3499999940395355.

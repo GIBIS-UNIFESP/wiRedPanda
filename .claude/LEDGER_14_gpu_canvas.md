@@ -5,8 +5,9 @@ stands.
 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`P14.7a`, `P14.7b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
-(committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
-the code commits of the item; a record commit is named in the log. Every status change gets a dated line in the log.
+(committed), `blocked` (on what, in the notes), `carried` (to the later step that closes it) or `dropped` (why, with the
+user's decision). The Commits column lists the code commits of the item; a record commit is named in the log. Every
+status change gets a dated line in the log.
 
 **Branch:** `14-gpu-canvas`, from `13-model-cost` once the model-cost round has landed; not created yet.
 
@@ -17,7 +18,7 @@ Each row's notes say how its check is shown to fail; "as in a spike" marks a bre
 
 | ID | Item | Status | Commits | Notes |
 |---|---|---|---|---|
-| P14.1 | Build plumbing: the option, the shaders, CI's modules, the dev container, packaging, the documents' lines; the shells in the GPU target (§2.1, §2.11, §2.12) | todo | | Shown to fail: a build configured without `qtshadertools` fails instead of building CPU-only. Exercised on the branch: `gh workflow run` for deploy (a dry run), translate and fresh-deps, with the run ids in the log; CodeQL and coverage by a dispatch added for the branch's run, or a local configure with the same modules, recorded as an open row |
+| P14.1 | Build plumbing: the option, the shaders, CI's modules, the dev container, packaging, the documents' lines; the shells in the GPU target (§2.1, §2.11, §2.12) | todo | | Shown to fail: a build configured without `qtshadertools` fails instead of building CPU-only. Exercised on the branch: `gh workflow run` for deploy (a dry run), translate and fresh-deps, with the run ids in the log; CodeQL and coverage by a dispatch added for the branch's run, or a local configure with the same modules, recorded as an open row. Plan 2b's QC.8 and QC.16a close here, in the same workflows: every `aqtsource` line gone if an aqtinstall release reads Qt 6.11 and later's Windows x64 repository, and go-appimage's own build back if one takes Qt 6.12; what upstream has not shipped by then stays, its row named in this plan's log |
 | P14.2 | The render pass, pipelines and bindings; the offscreen and Null test harness (§2.13) | todo | | Shown to fail: a job with `WIREDPANDA_REQUIRE_RHI` set and no backend fails instead of skipping |
 | P14.3 | The host as the view's viewport, its real-input check and the two tab-switch questions (§2.1) | todo | | Shown to fail: a viewport whose paint and resize the view keeps never renders (as in a spike); P14.20 answered here |
 | P14.4 | The per-tab lifecycle (§2.9) | todo | | Shown to fail: a hidden tab that keeps its GPU resources |
@@ -59,3 +60,4 @@ Each row's notes say how its check is shown to fail; "as in a spike" marks a bre
 - 2026-12-21: P14.26 added: the rendering baseline and the memory probe at the plan's end (the rules' §3).
 - 2026-12-21: the stack's validation. §1.4 and §3 name the ceiling's Qt as 6.12.1 (plan 2b's QC.9), and §1.4 places
   the floor's plan outside the numbered plans, not "the ten". Documentation only.
+- 2026-12-25: P14.1 takes plan 2b's QC.8 and QC.16a, two pins that wait on other projects. Documentation only.

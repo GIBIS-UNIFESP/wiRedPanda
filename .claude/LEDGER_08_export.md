@@ -4,8 +4,9 @@ Tracks the items of `.claude/PLAN_08_export.md`. The plan says what and why; thi
 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`P8.4a`, `P8.4b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
-(committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
-the code commits of the item; a record commit is named in the log. Every status change gets a dated line in the log.
+(committed), `blocked` (on what, in the notes), `carried` (to the later step that closes it) or `dropped` (why, with the
+user's decision). The Commits column lists the code commits of the item; a record commit is named in the log. Every
+status change gets a dated line in the log.
 
 **Branch:** `08-export`, from `07-core` once plan 7 has landed; not created yet.
 
