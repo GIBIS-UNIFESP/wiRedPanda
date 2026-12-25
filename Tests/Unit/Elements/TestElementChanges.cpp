@@ -23,7 +23,6 @@
 #include "App/Element/ElementChange.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInput.h"
-#include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/Demux.h"
 #include "App/Element/GraphicElements/InputButton.h"
@@ -425,7 +424,7 @@ void TestElementChanges::testNewPortsAreAChangeOfTheLabelOnlyWhereTheyMoveIt()
         return recorder.reportedFor(element->id());
     };
 
-    const ElementChanges ofGate = reportedOnGrowing(new And());
+    const ElementChanges ofGate = reportedOnGrowing(ElementFactory::buildElement(ElementType::And));
     QVERIFY(ofGate.testFlag(ElementChange::Ports));
     QVERIFY(!ofGate.testFlag(ElementChange::Label));
 
@@ -443,7 +442,7 @@ void TestElementChanges::testEachChangeIsReportedOnce()
 {
     Scene scene;
     ElementChangesTestDetail::Recorder recorder(scene);
-    auto *gate = new And;
+    auto *gate = ElementFactory::buildElement(ElementType::And);
     auto *clock = new Clock;
     auto *demux = new Demux;
     scene.addItem(gate);
@@ -623,7 +622,7 @@ void TestElementChanges::testAChangeThatThrowsIsStillReported()
 {
     Scene scene;
     ElementChangesTestDetail::Recorder recorder(scene);
-    auto *gate = new And;
+    auto *gate = ElementFactory::buildElement(ElementType::And);
     scene.addItem(gate);
     const int gateId = gate->id();
 
@@ -675,7 +674,7 @@ void TestElementChanges::testElementsOutOfASceneMeasureTheirBoundsLive()
 
     // A port moved behind the element's back shows the difference: in a scene the bounds Qt has hold still until a
     // change tells Qt, out of one they follow at once.
-    auto *gate = new And;
+    auto *gate = ElementFactory::buildElement(ElementType::And);
     scene.addItem(gate);
     const QRectF held = gate->boundingRect();
     gate->inputPort(0)->setPos(gate->inputPort(0)->pos() - QPointF(48, 0));

@@ -15,14 +15,12 @@
 #include "App/Core/StatusOps.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/DFlipFlop.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/JKFlipFlop.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/GraphicElements/Node.h"
-#include "App/Element/GraphicElements/Nor.h"
 #include "App/Element/IC.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
@@ -194,7 +192,7 @@ void TestSimulationUnit::testElementRemovalMidSimulation()
     auto *sim = scene->simulation();
 
     auto *sw = new InputSwitch();
-    auto *andGate = new And();
+    auto *andGate = ElementFactory::buildElement(ElementType::And);
     auto *led = new Led();
     scene->addItem(sw);
     scene->addItem(andGate);
@@ -693,7 +691,7 @@ void TestSimulationUnit::testRebuildKeepsFlipFlopState()
     QCOMPARE(led->inputPort(0)->status(), Status::Active);
 
     // A structural edit elsewhere rebuilds the simulation, with no edge: the flip-flop keeps its Q
-    scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{new And()}, scene));
+    scene->receiveCommand(new AddItemsCommand({ElementFactory::buildElement(ElementType::And)}, scene));
     sim->update();
     QCOMPARE(led->inputPort(0)->status(), Status::Active);
 
@@ -711,8 +709,8 @@ void TestSimulationUnit::testRebuildSettlesALoopLeftUnknown()
     CircuitBuilder builder(scene);
     auto *set = new InputSwitch();
     auto *reset = new InputSwitch();
-    auto *q = new Nor();
-    auto *notQ = new Nor();
+    auto *q = ElementFactory::buildElement(ElementType::Nor);
+    auto *notQ = ElementFactory::buildElement(ElementType::Nor);
     builder.add(set, reset, q, notQ);
     builder.connect(reset, 0, q, 0);
     builder.connect(notQ, 0, q, 1);

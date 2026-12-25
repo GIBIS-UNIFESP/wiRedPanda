@@ -26,7 +26,7 @@
 #include "App/Core/Common.h"
 #include "App/Core/Settings.h"
 #include "App/Element/Element.h"
-#include "App/Element/GraphicElements/And.h"
+#include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
@@ -339,7 +339,7 @@ void TestICUnit::testLoadedIcWithDisconnectedInputIsUnknown()
 void TestICUnit::testGeneratePreviewPixmapWithNonFiniteBoundsIsNoOp()
 {
     IC ic;
-    auto elm = std::make_unique<And>();
+    auto elm = std::make_unique<Element>(ElementType::And);
     // Not NaN: debug builds of Qt replace it with 0 (QTransform::fromTranslate)
     elm->setPos(std::numeric_limits<qreal>::infinity(), 0);
 
@@ -355,8 +355,8 @@ void TestICUnit::testGeneratePreviewPixmapWithDegenerateAspectRatioIsEmpty()
     // rounding to 0 (empty), which must reset the preview to null rather than construct a
     // degenerate QPixmap.
     IC ic;
-    auto elm1 = std::make_unique<And>();
-    auto elm2 = std::make_unique<And>();
+    auto elm1 = std::make_unique<Element>(ElementType::And);
+    auto elm2 = std::make_unique<Element>(ElementType::And);
     elm1->setPos(0, 0);
     elm2->setPos(100000000, 0);
 
@@ -370,8 +370,8 @@ void TestICUnit::testGeneratePreviewPixmapFitsAnExtentBeyondIntRange()
 {
     // An extent past int's range is scaled into the preview before it is converted to whole pixels
     IC ic;
-    auto elm1 = std::make_unique<And>();
-    auto elm2 = std::make_unique<And>();
+    auto elm1 = std::make_unique<Element>(ElementType::And);
+    auto elm2 = std::make_unique<Element>(ElementType::And);
     elm2->setPos(1e12, 1e11);
 
     QList<QGraphicsItem *> items{elm1.get(), elm2.get()};
@@ -413,7 +413,7 @@ void TestICUnit::testAPreviewRendersOnlyWhenShown()
     QVERIFY(dir.isValid());
     const QString innerPath = dir.filePath("preview_inner.panda");
     const QString outerPath = dir.filePath("preview_outer.panda");
-    And gate;
+    Element gate{ElementType::And};
     saveCircuitAround(&gate, innerPath);
     IC inner;
     inner.loadFile(innerPath, dir.path());
@@ -476,7 +476,7 @@ void TestICUnit::testAPreviewShowsTheDefaultForAFileThatIsGone()
         QImage red(64, 64, QImage::Format_ARGB32);
         red.fill(Qt::red);
         QVERIFY(red.save(named));
-        And gate;
+        Element gate{ElementType::And};
         gate.setAppearance(false, named);
         saveCircuitAround(&gate, innerPath);
     }
@@ -507,7 +507,7 @@ void TestICUnit::testAPreviewShowsANestedICWhoseFileIsGone()
     QVERIFY(dir.isValid());
     const QString innerPath = dir.filePath("inner.panda");
     const QString path = dir.filePath("outer.panda");
-    And gate;
+    Element gate{ElementType::And};
     saveCircuitAround(&gate, innerPath);
     IC inner;
     inner.loadFile(innerPath, dir.path());
@@ -533,13 +533,13 @@ void TestICUnit::testPreviewOfAnOversizedDefinitionIsNotReadAgain()
     const QString path = dir.filePath("oversized.panda");
     WorkSpace workspace;
     for (int i = 0; i <= ICPreviewPopup::MaxElementCount; ++i) {
-        workspace.scene()->addItem(new And);
+        workspace.scene()->addItem(ElementFactory::buildElement(ElementType::And));
     }
     QCOMPARE(workspace.save(path), WorkSpace::SaveOutcome::Saved);
 
     IC ic;
     ic.loadFile(path, dir.path());
-    And gate;
+    Element gate{ElementType::And};
     saveCircuitAround(&gate, path);
     QVERIFY(ic.preview().isNull());
 
@@ -691,7 +691,7 @@ void TestICUnit::testReloadWithFewerPortsEvictsStalePortMapKeys()
     WorkSpace bigWorkspace;
     CircuitBuilder bigBuilder(bigWorkspace.scene());
     InputSwitch bigSw1, bigSw2;
-    And andGate;
+    Element andGate{ElementType::And};
     Led bigLed1, bigLed2;
     bigBuilder.add(&bigSw1, &bigSw2, &andGate, &bigLed1, &bigLed2);
     bigBuilder.connect(&bigSw1, 0, &andGate, 0);

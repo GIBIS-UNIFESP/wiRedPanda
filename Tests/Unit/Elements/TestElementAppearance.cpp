@@ -14,7 +14,6 @@
 #include <QTest>
 
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/Goldens.h"
@@ -193,7 +192,7 @@ void TestElementAppearance::testCustomPictureTextInAGroupNamedLabelIsTurnedOnce(
     // Drawing tools name their groups "label" too (Mermaid's node labels): turning such a group as well as the text in
     // it would leave the text turned
     const auto drawnTurned = [](const QString &groupAttributes) {
-        And gate;
+        Element gate{ElementType::And};
         QTemporaryFile file("XXXXXX.svg");
         gate.setAppearanceAt(0, writeTempSvg(file, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\"><g"
                                                        + groupAttributes + "><text x=\"24\" y=\"44\" font-size=\"32\">F</text></g></svg>"));

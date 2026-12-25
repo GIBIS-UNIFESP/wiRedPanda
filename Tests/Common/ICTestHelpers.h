@@ -11,7 +11,7 @@
 #include <QString>
 #include <QVariant>
 
-#include "App/Element/GraphicElements/And.h"
+#include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
@@ -74,7 +74,7 @@ inline QString writeCircuitsWithFilesInside(const QDir &dir)
     QFile::setPermissions(picture, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
 
     WorkSpace inner;
-    auto *gate = new And;
+    auto *gate = ElementFactory::buildElement(ElementType::And);
     inner.scene()->addItem(gate);
     gate->setAppearance(false, picture);
     auto *box = new AudioBox;

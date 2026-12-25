@@ -25,7 +25,6 @@
 #include "App/Core/ThemeManager.h"
 #include "App/Element/ElementAppearance.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Presentation/ElementPictures.h"
@@ -80,7 +79,7 @@ void TestElementPictures::testAFileIsLoadedOnceForAllItsElements()
     QVERIFY(writeImage(path, {80, 72}));
 
     // Of whatever type
-    And gate;
+    Element gate{ElementType::And};
     InputSwitch input;
     gate.setAppearance(false, path);
     input.setAppearance(false, path);
@@ -225,7 +224,7 @@ void TestElementPictures::testTurningAnElementDoesNotNeedItsFile()
     QVERIFY(dir.isValid());
     const QString path = dir.filePath("letter.svg");
     QVERIFY(writeSvg(path, 64, R"(<text x="20" y="40" font-size="30">R</text>)") > 0);
-    And gate;
+    Element gate{ElementType::And};
     gate.setAppearance(false, path);
     QVERIFY(!ElementPictures::instance().shown(gate, Theme::Light)->oriented);
 
@@ -249,7 +248,7 @@ void TestElementPictures::testAnotherFormatNamedSvgIsDrawnFromItsRaster()
     photo.setText("Description", "<text>caption</text>");
     QVERIFY(photo.save(path, "PNG"));
 
-    And gate;
+    Element gate{ElementType::And};
     gate.setAppearance(false, path);
     for (const int angle : {0, 90, 215}) {
         gate.setRotation(angle);
@@ -276,7 +275,7 @@ void TestElementPictures::testTheVariantsLeastRecentlyShownGoPastTheBudget()
     const QString path = dir.filePath("large.svg");
     const qsizetype sourceSize = writeSvg(path, 512, R"(<text x="9" y="99" font-size="50">Q</text>)");
     QVERIFY(sourceSize > 0);
-    And gate;
+    Element gate{ElementType::And};
     gate.setAppearance(false, path);
     const PictureId id = gate.appearance().picture(0).value();
     const auto showAt = [&gate](const int angle) {
@@ -319,7 +318,7 @@ void TestElementPictures::testAPictureLargerThanTheBudgetIsShown()
     constexpr int side = 2200;
     static_assert(side * side * 4 > ElementPictures::variantBudget);
     QVERIFY(writeSvg(path, side, R"(<text x="9" y="99" font-size="50">Q</text>)") > 0);
-    And gate;
+    Element gate{ElementType::And};
     gate.setAppearance(false, path);
     gate.setRotation(90);
 
@@ -338,7 +337,7 @@ void TestElementPictures::testAPictureWithoutLabelsIsTheSameInEveryOrientation()
     QVERIFY(dir.isValid());
     const QString path = dir.filePath("arrow.svg");
     QVERIFY(writeSvg(path, 64, R"(<path d="M8 32 H56 L40 16"/>)") > 0);
-    And gate;
+    Element gate{ElementType::And};
     gate.setAppearance(false, path);
     const auto renderer = ElementPictures::instance().shown(gate, Theme::Light)->renderer;
     QVERIFY(renderer != nullptr);
@@ -358,7 +357,7 @@ void TestElementPictures::testTheEditorsOrientationsOfEveryBundledPictureFitTheB
     // Turning and flipping in the editor gives sixteen orientations: with every bundled picture shown in all of them,
     // none is dropped. What takes room from them is a custom picture, or an angle only MCP can set
     QHash<PictureId, bool> labelled;
-    And gate;
+    Element gate{ElementType::And};
     QDirIterator files(":/Components", {"*.png", "*.svg"}, QDir::Files, QDirIterator::Subdirectories);
     while (files.hasNext()) {
         const QString path = files.next();
@@ -504,7 +503,7 @@ void TestElementPictures::testOnlyABuiltInPictureWithADarkSiblingIsThemed()
         QVERIFY(ElementPicturesTestDetail::writeImage(dir.filePath(folder) + "/mine.png", {40, 40}));
     }
     QCOMPARE(ElementPictures::themed(mine, Theme::Dark), mine);
-    And gate;
+    Element gate{ElementType::And};
     gate.setAppearance(false, mine);
     const auto id = gate.appearance().picture(0);
     const PictureVariant *inLight = ElementPictures::instance().shown(gate, Theme::Light);

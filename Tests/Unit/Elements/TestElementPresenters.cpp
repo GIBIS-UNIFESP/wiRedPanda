@@ -28,7 +28,6 @@
 #include "App/Element/BodyMeasure.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/Text.h"
 #include "App/Element/GraphicElements/TruthTable.h"
@@ -318,7 +317,7 @@ void TestElementPresenters::testALabelsBoxIsTheRoomItsTextIsDrawnIn_data()
 void TestElementPresenters::testALabelsBoxIsTheRoomItsTextIsDrawnIn()
 {
     QFETCH(QString, text);
-    And gate;
+    Element gate{ElementType::And};
     gate.setLabel(text);
     QGraphicsSimpleTextItem drawn(text);
     drawn.setFont(LabelMeasure::installed().font());
@@ -334,7 +333,7 @@ void TestElementPresenters::testALabelsBoxIsTheRoomItsTextIsDrawnIn()
 void TestElementPresenters::testALabelsBoxGoesWithItsText()
 {
     // The text the box was measured for is kept with it, and a change of anything else leaves both
-    And gate;
+    Element gate{ElementType::And};
     const auto measuredFor = [&gate](const QString &text) {
         return (gate.labelShape().text == text) && (gate.labelShape().box == LabelMetrics::size(text));
     };

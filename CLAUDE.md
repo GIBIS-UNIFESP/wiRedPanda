@@ -266,11 +266,11 @@ over matched settle windows.
 // Fixed 1ms simulation cycle (App/Simulation/Simulation.cpp)
 m_timer.setInterval(1ms);
 
-// Immediate combinational logic with 4-state Status (And::updateLogic)
-if (!simUpdateInputsAllowUnknown()) {
-    return;
+// Immediate combinational logic with 4-state Status (gate(), App/Simulation/KernelLogic.cpp; an AND folds with StatusOps::statusAndAll())
+if (element.simUpdateInputsAllowUnknown()) {
+    const Status folded = fold(element.simInputs());
+    element.setOutputValue(inverted ? StatusOps::statusNot(folded) : folded);  // Zero delay
 }
-setOutputValue(StatusOps::statusAndAll(simInputs()));  // Zero delay
 
 // Real-time clock timing (Clock::updateOutputs) — advance by exactly one
 // half-period so accumulated drift doesn't skew the frequency

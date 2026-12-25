@@ -21,7 +21,6 @@
 #include "App/Core/MimeTypes.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementLabel.h"
-#include "App/Element/GraphicElements/And.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
@@ -161,7 +160,7 @@ void TestSceneDropHandler::testADropThatDoesNotLoadIsReported_data()
     QTest::newRow("a sub-circuit the circuit does not hold")
         << QString(MimeType::DragDrop) << palettePayload(ElementType::IC, {}, "not_here");
 
-    And gate;
+    Element gate{ElementType::And};
     QByteArray items;
     QDataStream itemStream(&items, QIODevice::WriteOnly);
     Serialization::serialize({&gate}, itemStream, {.purpose = SerializationPurpose::InMemorySnapshot});
@@ -206,7 +205,7 @@ void TestSceneDropHandler::testHandleCloneDragClonesSelectionAtOffsetPosition()
 
     // Positions/offset are multiples of the grid snap unit (Constants::gridSize / 2 == 8) so
     // the drop's grid snap doesn't perturb the expected result below.
-    auto *gate = new And();
+    auto *gate = ElementFactory::buildElement(ElementType::And);
     gate->setPos(48, 48);
     scene->addItem(gate);
     gate->setSelected(true);
@@ -255,7 +254,7 @@ void TestSceneDropHandler::testHandleCloneDragAcceptsLegacyMimeFormat()
     Scene *scene = workspace.scene();
     SceneDropHandler handler(scene);
 
-    auto *gate = new And();
+    auto *gate = ElementFactory::buildElement(ElementType::And);
     gate->setPos(48, 48);
     scene->addItem(gate);
     gate->setSelected(true);
@@ -546,7 +545,7 @@ void TestSceneDropHandler::testCloneDragGhostIsWhereTheDropPutsTheCopies()
     using namespace TestSceneDropHandlerHelpers;
     WorkSpace workspace;
     Scene *scene = workspace.scene();
-    auto *gate = new And();
+    auto *gate = ElementFactory::buildElement(ElementType::And);
     gate->setPos(48, 48);
     scene->addItem(gate);
     gate->setSelected(true);
@@ -603,10 +602,10 @@ void TestSceneDropHandler::testSelectionDragPictureKeepsHiddenItemsHidden()
     auto *shown = ElementFactory::buildElement(ElementType::Led);
     shown->setPos(0, 200);
     scene->addItem(shown);
-    auto *source = new And();
+    auto *source = ElementFactory::buildElement(ElementType::And);
     source->setPos(200, 0);
     scene->addItem(source);
-    auto *target = new And();
+    auto *target = ElementFactory::buildElement(ElementType::And);
     target->setPos(400, 0);
     scene->addItem(target);
     auto *wire = new Connection();

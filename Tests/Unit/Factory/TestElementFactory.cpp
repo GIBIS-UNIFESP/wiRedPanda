@@ -8,6 +8,7 @@
 #include <optional>
 #include <utility>
 
+#include <QByteArray>
 #include <QList>
 #include <QMap>
 #include <QMetaEnum>
@@ -22,6 +23,7 @@
 #include "App/Element/ElementTypeDescriptor.h"
 #include "App/Presentation/ElementPictures.h"
 #include "App/Scene/Scene.h"
+#include "App/Simulation/KernelLogic.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/TestUtils.h"
 
@@ -445,6 +447,32 @@ void TestElementFactory::testEachTypeNamesItsKernel()
     // A type whose elements have outputs computes them, an IC through its definition; one without computes nothing
     const auto element = std::unique_ptr<Element>(ElementFactory::buildElement(type));
     QCOMPARE(descriptor.kernel != KernelKind::None, (element->outputSize() > 0) || (type == ElementType::IC));
+}
+
+void TestElementFactory::testEachKernelIsComputedByItsLogicOrDrivesItself()
+{
+    // A kind updateLogic() computes has its logic (KernelLogic), or an element class of its own that computes it. A
+    // source drives its outputs itself, by its rule, with no logic: a constant by its outputs' defaults, each a level,
+    // an input by its source level (testEachTypeNamesItsKernel), a clock by its phase. None and Instance have no
+    // logic: a decoration or an output computes nothing, an IC its definition.
+    for (const auto type : buildableElementTypes()) {
+        const QByteArray name = ElementFactory::typeToText(type).toUtf8();
+        const KernelKind kind = ElementTypeDescriptor::of(type).kernel;
+        const auto element = std::unique_ptr<Element>(ElementFactory::buildElement(type));
+        const bool ownClass = (element->metaObject() != &Element::staticMetaObject);
+
+        if (KernelLogic::isSource(kind) || (kind == KernelKind::None) || (kind == KernelKind::Instance)) {
+            QVERIFY2(!KernelLogic::of(kind), name.constData());
+        } else {
+            QVERIFY2(KernelLogic::of(kind) || ownClass, name.constData());
+        }
+        if (kind == KernelKind::Constant) {
+            for (const auto *port : element->outputs()) {
+                QVERIFY2((port->defaultValue() == Status::Active) || (port->defaultValue() == Status::Inactive),
+                         name.constData());
+            }
+        }
+    }
 }
 
 void TestElementFactory::testAnInputsSourceLevelComesFromItsParameters()
