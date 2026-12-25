@@ -220,13 +220,14 @@ is superseded.
 
 A node keeps its published outputs, staged values, memory state, clock and pending publications when its element
 survives with the same kind and port counts, or sits at the same place in an IC instance with the same compiled
-definition; new nodes power on. A surviving combinational node keeps its outputs through an input-count change (a
-memory node needs its ports unchanged), and a fresh combinational node takes its result in passes against the published
-values until none changes, capped at one pass more than the fresh nodes, so a chain of new gates settles at the
-rebuild. A mode switch keeps every value and seeds nothing. Plan 6's rebuild cases run in lockstep: an And that loses an
-input while feeding a D flip-flop keeps its output in temporal mode, where it fabricated an edge on the branch, and in
-functional mode, a twin the branch never wrote; and a reload of a file-backed IC that keeps its definition keeps its
-state.
+definition; new nodes power on. A surviving combinational node keeps its outputs through an input-count change (a memory
+node needs its ports unchanged), and a fresh combinational node takes its result in passes against the published values
+until none changes, capped at one pass more than the fresh nodes, so a chain of new gates settles at the rebuild. A mode
+switch keeps every value and seeds nothing. A survivor whose new delay is 0, at a rebuild or a switch, lands its pending
+publication in the next instant: kept at its time, it would land over a newer result (plan 6's P6.51 rules it). Plan 6's
+rebuild cases run in lockstep: an And that loses an input while feeding a D flip-flop keeps its output in temporal mode,
+where it fabricated an edge on the branch, and in functional mode, a twin the branch never wrote; and a reload of a
+file-backed IC that keeps its definition keeps its state.
 
 ### 2.8 What the rules cost
 
@@ -269,9 +270,9 @@ A and B, and skip B's first evaluation after A. With the two changes the branch'
   core's state; the every-order oracles; memory over every order; the every-step walks, which add the core.
 - **The fuzzer:** a libFuzzer harness takes one byte for the mode and every other choice of the random circuit from the
   input until it runs out, up to 400 steps; any difference aborts. It is registered in both fuzzer presets, the
-  unattended-run script and the coverage report, with its own corpus directory, and checks its seed at start-up
-  (`CLAUDE.md`, "Building and testing"). Its coverage feedback needs the fuzzer flag on the whole project, which plan
-  2 gives it.
+  unattended-run script, the corpus merge and the coverage report, with its own corpus directory, and checks its seed at
+  start-up (`CLAUDE.md`, "Building and testing"). Its coverage feedback needs the fuzzer flag on the whole project,
+  which plan 2 gives it.
 - **Every fixture, example and IC component** runs on the core at power-on and clocked; none trips or reaches the
   budget unless it is meant to, and each one meant to is named in its test.
 - **The review of `temporal-engine`, its core-level cases as regression tests:** a 1 kHz clock into a T flip-flop makes

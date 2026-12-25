@@ -5,7 +5,7 @@ Tracks the items of `.claude/PLAN_07_core.md`. The plan says what and why; this 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`P7.6a`, `P7.6b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
-every commit of the item. Every status change gets a dated line in the log.
+the code commits of the item; a record commit is named in the log. Every status change gets a dated line in the log.
 
 **Branch:** `07-core`, from `06-semantics` once plan 6 has landed; not created yet.
 

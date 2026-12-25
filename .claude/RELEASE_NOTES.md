@@ -70,7 +70,9 @@ tests, the build) are under "For contributors" at the end.
   depends on an installed font.
 - **The wheel zoom keeps the point under the cursor** (P2.31).
 - **A zoom keeps the point it pivots on still** (P2.129).
-- **Resizing the scene keeps the view where it is** (P2.130).
+- **Resizing the scene keeps the view where it is** (P2.130), and **enlarging the window keeps the view's centre** and
+  lets it pan over all it shows (P2.48b).
+- **The minimap and the scroll range follow a move, a rotation or a flip**, and its undo (P2.48a).
 - **A dial picture smaller than the dial keeps its marks and arrow inside its bounds** (P2.117).
 - **Zoom to fit, the minimap and image export frame the circuit alone** (P2.48): a rubber-band selection dragged far
   away grew them (an exported image of 199×193 became 3329×3329).
@@ -137,7 +139,8 @@ tests, the build) are under "For contributors" at the end.
 - **Both exports name signals in English whatever the interface language** (P2.29).
 - **Both exports follow the transmitter when a wire also reaches a receiver** (P2.30), as the simulation does.
 
-- **Both exports pick a channel's transmitter as the simulation does**, by its position (P2.124).
+- **Both exports pick a channel's transmitter as the simulation does**, by its position (P2.124), and **a receiver
+  inside an IC follows the transmitter inside that IC** (P2.30a), where it was a constant or followed one outside.
 - **An SVG export of a circuit spread past int's range keeps its nominal size bounded** (P2.120).
 
 ### MCP
@@ -157,7 +160,9 @@ tests, the build) are under "For contributors" at the end.
   question no one can answer.
 - **A script that sends many requests at once no longer slows down**: each request runs in its own pass of the event
   loop (P2.90), and undoing a large batch no longer takes quadratic time (P2.59).
-- **`instantiate_ic` with a blob that fails to load changes nothing** and leaves no undo step open (P2.76).
+- **`instantiate_ic` with a blob that fails to load changes nothing** and leaves no undo step open (P2.76), and **a file
+  embedded from another folder brings the ICs beside it**, without which the saved project did not open again.
+- **Starting a simulation that already runs leaves its clocks alone** (P2.25); every clock went high again.
 - **The Python client reads a response of any size** (P2.39); one over 64 KiB used to fail and lose its place in the
   stream.
 

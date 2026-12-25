@@ -285,8 +285,9 @@ scripted ones (tests and MCP) and a rebuild's seeding.
   - Pro: functional mode's zero delay.
   - Pro: the state is consistent at the next instant.
   - Con: an instant runs after a switch that "seeds nothing". These publications are not seeds, though.
-- **Recommended:** land them at once on a switch to functional mode. A switch to temporal mode has nothing pending
-  but the budget's in-flight publications, which already land at the next instant.
+- **Recommended:** land them at once on a switch to functional mode. A switch to temporal mode has nothing pending but
+  the budget's in-flight publications, which already land at the next instant. A rebuild that sets a node's delay to 0
+  has the same case and takes the same rule (added 2026-12-25: kept at its time, the old value lands over a newer one).
 
 ### (c) A clock a rebuild adds starts at its waveform's level at the current time
 
@@ -461,8 +462,9 @@ and P5.42d's (neither framed choice).
   - It is the same instant, and nothing joins it.
   - The trigger is §2.12's wall-time deadline checked between rounds; 1,000 becomes a test stand-in.
   - Edits wait until the instant ends.
-  - A bound H scaled with the memory count, with a fallback Unknown that "moves at will until the instant ends", makes
-    termination provable.
+  - A bound H scaled with the memory nodes and the zero-delay loops, both of which publish after a round, with a
+    fallback Unknown that "moves at will until the instant ends", is meant to end every instant; probes P14 and P15
+    check it. (The analysis counted memory nodes only: corrected 2026-12-25.)
   - The divergent-mark concern is restored as an unsound path (probe P4b).
   - This narrows P5.D9.
 - **P5.4f:** support embedded ICs unconditionally, through a resolver matching the app's rule at every depth, with
@@ -595,7 +597,7 @@ and P5.42d's (neither framed choice).
 | 2, memory's orders | Per input, stated in §2.6 with the corrected argument: the element's Unknown is the one answer sound for every construction (probes 2026-12-10, P5.6e) |
 | 3, divergent inputs at a gate | The per-branch rule, §2.5 rewritten |
 | 4, the A-alone tier | Kept, its limit 2^18 stated, provisional |
-| 5, publications due at the budget | The cut instant resumes first with all its state, triggered by §2.12's deadline; a bound scaled with the memory count ends what cannot end (package D; see "The corrections analysed") |
+| 5, publications due at the budget | The cut instant resumes first with all its state, triggered by §2.12's deadline; a bound scaled with the memory nodes and the zero-delay loops ends what cannot end (package D; see "The corrections analysed") |
 | 6, the warnings | Once per build, the budget's warning too |
 | 7, a trip's Unknown | Plain; "cycled" as published in the cycle's rounds, stated |
 | 8, a merge of disagreeing orders | Plain Unknown, Error only where every order gives Error, stated |
@@ -610,7 +612,7 @@ and P5.42d's (neither framed choice).
 | P5.4e | Parameters from the records through the descriptor's accept, each refusal counted |
 | P5.6d | A model ruling, M2 (member delays decide outcomes only) or M1, with one reading of an Unknown on a way for every unit (package A) |
 | (a), untimed changes at a tick's start | An instant of their own, before anything due then, in both modes |
-| (b), pending publications at a switch to functional | Land at once, in the next instant |
+| (b), pending publications at a switch to functional, or at a rebuild that sets the node's delay to 0 | Land at once, in the next instant |
 | (c), a clock a rebuild adds | Its waveform's level at the current time, as built |
 | (d), a new node in a zero-delay loop | Its arrival an event of the loop, with a test |
 | (e), the covering rule | A mark of its own for flip-flop clocks, as built, stated in §2.10 |

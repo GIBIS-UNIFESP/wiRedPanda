@@ -19,8 +19,10 @@ Status: `todo`, `doing`, `done`, `blocked`, `dropped`.
 | MG.3 | `03-element-model` and `04-element-presentation`, from `03-element-types` | done | 03 has 34 commits that change code and two of documentation, tip `0d79e692fb`; 04 has 30 and one, tip `1cce27836b` (P3.31, P4.12). Suite 238 of 238 at the tip on Qt 6.12.1. Differences below |
 | MG.4 | `05-ics-and-format`, then P5.20, P5.21, P5.22, P5.11 | todo | 13 commits change code, besides the new steps (P5.23) |
 | MG.5 | `06-semantics` | todo | 56 commits change code (P6.65) |
-| MG.6 | Each finished branch pushed and green in CI | todo | The new names as new branches; the reused names replace the remote's. To read on the first run of plan 2's code: on Windows, the replaced save target (`5080592d58`) and the zlib build; on wasm, the zlib build; on macOS, the growth the load-list test logs (`3ae3ab9086`) |
-| MG.7 | The open findings of the `REVIEW_`, `RESTRUCTURE_` and `ANALYSIS_` files and of the cross-check pointed at the new branches and commits, then fixed or closed | todo | After MG.5 (the user, 2026-12-21) |
+| MG.6 | Each finished branch pushed and green in CI | todo | The new names as new branches; the reused names replace the remote's. To read on the first run of plan 2's code: on Windows, the replaced save target (`5080592d58`) and the zlib build; on wasm, the zlib build; on macOS, the growth the load-list test logs (`3ae3ab9086`). No push compiles with GCC 13 any more: the fresh distro workflow does, started by hand, and whether each finished branch gets that run is the user's to say (2026-12-25) |
+| MG.7 | The open findings of the `REVIEW_`, `RESTRUCTURE_` and `ANALYSIS_` files and of the cross-check pointed at the new branches and commits, then fixed or closed | todo | After MG.5 (the user, 2026-12-21). Already fixed on plan 2, found 2026-12-25: SIM-CODEGEN-2 (P2.30a), VIEW-1 and VIEW-4 (P2.48a, P2.48b), DUPES-D57, FUZZ-1 to FUZZ-5 (P2.55, P2.63, P2.67, P2.70, P2.75) |
+| MG.8 | `CLAUDE.md` put right in the commits that wrote its lines, found by the validation of 2026-12-25; the file is outside `.claude/`, so each is a fold and a restack | todo | **`f073bdbb3c`, `00-plans`:** compiling a source alone is CI's (its no-unity/PCH job) and the fuzz harnesses run in coverage-guided rounds, as the rules' §3 has it, so `4764c6b6c7` and `68837f6d36` keep only what their code brings; a changed workflow is checked with `actionlint -shellcheck=`, Lint's third job; a GUI class goes in `GUI_TESTS`, which sets its label, lock, fixture and 60 s timeout, any other in `ALL_TESTS` and a label list, and what is silent is a missing label, a missing list entry or a class absent from `CMakeLists.txt` (a missing runner entry fails, "Unknown test class"; a missing `add_test` stops the configure); `GENERATE_EXPECTED_ARDUINO` and `GENERATE_EXPECTED_SYSTEMVERILOG` regenerate as `GENERATE_EXPECTED_SNAPSHOTS` does; QTest drops messages past 2,000 of any kind; a fuzz harness is registered in `merge-corpora.sh` too. **`4764c6b6c7`, plan 1, `master`'s own lines:** parallel runs and output on failure come from `CMakePresets.json`; latches follow the level of their inputs, flip-flops the clock's edge (two places); the clock's example is `Clock::updateClock()`, until plan 4 renames it; the release builds the Sentry SDK from its default branch in every job, with no cache; `fix_style.py` ends `.cpp` and `.h` files, Lint's ruff the Python ones, nothing the rest. **`d04e537ed3`, plan 1:** the strings golden fails on a catalog older than the test binary and skips without one, and reads it in the preset's build directory. **`7013db6678`, plan 2, and `0d79e692fb`, plan 3:** GCC 13.3 is the fresh distro workflow's `ubuntu:24.04` job and the dev container's, not a push's, since plan 1 moved the runners to Ubuntu 26.04 |
+| MG.9 | The commits rewritten since their own build (the rules' §3): built and the suite run on each again, or the user's word that a restack which leaves a commit's own change alone is checked at the tip | todo | P1.54, P2.136, QF.14, QC.13 and EB.24 are true of the commits as the migration wrote them. The CI fixes of 2026-12-22, the rebases of 2026-12-22 and 23 and the restacks of 2026-12-23 and 24 then rewrote plans 1 to 2c, and only the tips, and the commits whose own change differed, were built again. The user's word covers the first rebase alone. CI is green on each tip as pushed, but for macOS jobs that got no runner. The fold the rows found on 2026-12-25 wait for rewrites all of them again, so the runs belong to it |
 
 ## Differences from the old branches
 
@@ -105,11 +107,42 @@ exports a wrong channel. The clipboard and codegen seeding of the fuzz scripts i
 recreated commit had left it out.
 
 **Tests:** 29 of the old names are gone. One went with `renameBlobReference()` and one now checks the opposite, that a
-rename leaves the other blobs as they are; the rest have the same check under another name or as data rows. The fuzz
-harnesses load a circuit of more than 250 elements without simulating it (`Tests/Fuzz/CircuitSize.h`; the old line
-bounded bytes, or 1,500 and 2,500 elements); `fuzz_round_trip` and `fuzz_undo` compare more (properties set before the
-save, the state after everything is undone and redone, file-backed ICs that are really loaded); three clipboard
-regression inputs stand for the old line's five.
+rename leaves the other blobs as they are; the rest have the same check under another name or as data rows (the table
+below). Four fuzz harnesses (clipboard, ic_file, round_trip, undo) only load a circuit of more than 250 elements, and
+`fuzz_ic_registry` a definition of more than 16 (`Tests/Fuzz/CircuitSize.h`; the old line bounded bytes, or 1,500, 2,500
+and 50 elements); the others have no bound. `ic_heavy.panda` is out of the seed corpus, 409 files. `fuzz_round_trip` and
+`fuzz_undo` compare more (properties set before the save, the state after everything is undone and redone, file-backed
+ICs that are really loaded); two clipboard regression inputs stand for the old line's four, `fuzz_ic_file`'s one
+unchanged.
+
+| Old name | Now |
+|---|---|
+| `testAPreviewShowsTheDefaultForAPictureThatIsGone` | `testAPreviewShowsTheDefaultForAFileThatIsGone`, four rows |
+| `testCommitWhenWrittenReplacesATargetTheWatcherHolds` | `testCommitWhenWrittenReplacesTheTarget`, a row |
+| `testDeletedFileKeepsInstanceAndStack` | `testAFileMadeAgainReachesItsInstance`, two rows |
+| `testEmbeddedICResolvesDependenciesWhereItsInstanceDoes` | `testCreateEmbeddedICResolvesDependenciesWhereItsInstanceDoes` |
+| `testExtractToFileReloadsInstancesFromTheWrittenBytes` | `testExtractingOverAFileReloadsEveryInstanceOfIt` |
+| `testExtractedFileIsWatchedSoLaterEditsReachTheInstances` | `testAChangeToAnExtractedFileReachesItsInstance` |
+| `testFinishingOnAnotherTxsLabelWarnsAndRestoresTheField` | `testLeavingTheFieldOnAnotherTxsLabelWarnsAndRestoresIt` |
+| `testGeneratePreviewPixmapScalesAnExtentBeyondIntRange` | `testGeneratePreviewPixmapFitsAnExtentBeyondIntRange`, 10:1 |
+| `testHandleExportImageSvgOfAnElementFarAwayKeepsAPositiveSize` | `testHandleExportImageSvgOfAnElementFarAwayKeepsItsSize` |
+| `testIdenticalRewriteAddsNoUndoStep`, `testTouchOnlyAddsNoUndoStep` | `testReportOfUnchangedBytesChangesNothing`, rows |
+| `testKeyPressOnTheLabelEditorIsTextNotATrigger` | `testKeysTypedInTheInlineLabelEditorAreText` |
+| `testMorphSelectsTheMorphedElementUnderALaterElement` | `testMorphSelectsTheMorphedElementWithAPortAtItsCorner` |
+| `testPasteOfAWireWhoseFarEndIsNotCopiedAddsNoPortlessWire` | `testPasteOfAWireWhoseFarEndIsNotCopiedAddsNoWire` |
+| `testRebuildWhileStoppedDoesNotReplayTheStoppedTime`, `testResumeAfterAPausedRebuildKeepsClockPhase` | `testRebuildWhileStoppedKeepsClockPhase`, four rows |
+| `testRegisterBlobCommandOverAnExistingNameKeepsIt` (`TestICInline`) | `testUndoOfARegistrationGivesBackWhatTheNameHeld` (`TestICRegistry`), three rows |
+| `testRenameBlobSkipsSiblingBlobPredatingMetadata` | gone with `renameBlobReference()` |
+| `testRenameBlobUpdatesNestedMetadata` | `testRenameBlobLeavesOtherBlobsAsTheyAre`, the opposite |
+| `testRenameOverReloadsInstance` | `testRenameOverAWatchedFileReloadsItsInstanceOnce` |
+| `testSearchLabelsFollowTheTheme` | `testEveryLabelFollowsTheTheme` |
+| `testSetElementPropertiesRefusesAPictureThatDoesNotLoad` | `testHandleSetElementPropertiesRejectsAPictureThatDoesNotLoad` |
+| `testTriggerEditUndoRestoresAKeyWithNoText` | `testSetPropertyCommandRestoresAKeyWithNoText` |
+| `testUndoAndRedoRefillTheColourField` | `testUndoAndRedoRefillTheFields` |
+| `testUndoCombinationalRestoresColumnsItDrops`, `testUndoCombinationalRevertsColumnGrowth` | `testUndoRedoCombinational`, three rows |
+| `testUndoOfAPasteMakesNoWholeSceneQuery` | `testUndoOfAPasteMakesNoWholeSceneQueryPerItem`, none asked for, one before |
+| `testUpdateCommandKeepsAWiredOutputAtItsSimulatedValue` | `testUpdateCommandKeepsOutputsAtTheirSimulatedValues` |
+| `testWirelessNodeCycleReadsEachOthersVariable` | `testNodeCycleReadsEachOthersVariable` |
 
 **No behaviour:** comments that had gone stale, includes, line wrapping, the order of functions and declarations, the
 wording of `CLAUDE.md`, `DEVELOPER_GUIDE.md`, `MCP/README.md` and the test and fuzz READMEs, and the MCP client's tests,
@@ -337,3 +370,5 @@ commits had added (`7de65dc927`, `9d690fb81f`).
   and in this phase's commits `530a96b88d` to `8827525aa9` and `b8f42317c6` to `f1411ff5bf`, were written again from
   what each does. The finished tree was then read against the old one to the end, and the commits made again with what
   that found. `6e5d8a5656` to `e81e405dab`, whose code that changed, were built and tested again, one by one.
+- 2026-12-25: MG.8 and MG.9 added from the validation of `00-plans`; the old test names and what each is now listed
+  under `02-master-fixes`; MG.7 names what plan 2 has fixed already. The baselines of plans 3 and 4 are in.

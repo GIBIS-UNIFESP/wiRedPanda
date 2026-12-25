@@ -5,13 +5,13 @@ Tracks the items of `.claude/PLAN_02a_qt_floor.md`. The plan says what and why; 
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`QF.4a`, `QF.4b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
-every commit of the item. Every status change gets a dated line in the log.
+the code commits of the item; a record commit is named in the log. Every status change gets a dated line in the log.
 
 **Branch:** `02a-qt-floor`, recreated on 2026-12-23 from `02-master-fixes` at `b8c783deed` (`LEDGER_migration.md`): four
 commits, the tests, the code, the documents and CI. The old line, created 2026-10-28, is the tag
 `archive/2026-12-21/02a-qt-floor`; the rows' hashes are the new branch's, the log's older ones the old line's.
 
-**Landed** on 2026-12-23, at the user's word, with the macOS jobs not run (QF.15).
+**Landed** on 2026-12-23, at the user's word, with the macOS jobs not run (QF.15). QF.16, found since, waits on a fold.
 
 Each row's notes say how its check is shown to fail; "as on the branch" marks a break `gpu-canvas` ran and saw fail.
 
@@ -32,6 +32,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | QF.13 | The masks of the blurred pictures in plan 1's body goldens (P1.50b) removed, every supported Qt rendering the blur filters alike (§8) | done | `35de1c928d` | Added 2026-12-21 with P1.50b. In the tests' commit, not the code's: it changes tests alone. No golden changes: the masks were off from Qt 6.8 on, where every blurred pixel was compared already. The check on a Qt 6.7.3 was not run, no such build being left |
 | QF.14 | Each of the floor's commits that changes code built on its own and the suite run on it (the plans' rules, §3) | done | `35de1c928d`, `d3f5d76ee3` | 228 of 228 on each, relwithdebinfo, with the changed sources compiled alone. The documents' and CI's commits change no code and were not built, but for the container build of QF.4 |
 | QF.15 | `BUILD.md`'s macOS recipe has not run on this branch: the fresh distro workflow's macOS job got no runner | done | | Job 158477318386 of run 51301459662, cancelled before its first step, as were Build's two macOS jobs. Closes on that job's green run on `02b-qt-ceiling`'s tip (QC.2h), where the recipe installs Qt 6.12.1 Closed 2026-12-23: job 158557339756 of run 51324944938, green, installs Qt 6.12.1 and builds a program that runs |
+| QF.16 | The GUI test classes run on native windows in a plain `ctest` on macOS and Windows; only CI's GUI step puts them offscreen | todo | | Found 2026-12-25. Since `35de1c928d` they rely on `activateWindow()` and a wait of up to 5 s whose end is not checked, which holds only while the test's process is the active application: `TestElementEditor`'s first windows activated on macos-15, the later ones, with other native tests starting beside it, did not. Fix, in that commit: `QT_QPA_PLATFORM=offscreen` in the GUI tests' CMake environment on macOS and Windows alone (Linux defaults to it, and a property would override a platform the developer chose there), CI's own variable then dropped; the commit's message and comment, which say macOS does not activate a test's window, give that reason. Checked on CI's macOS and Windows jobs |
 
 ## Log
 
@@ -85,3 +86,4 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
   window by `activateWindow()`, which `35de1c928d` brought for `setActiveWindow()`; each other wait of the class ran out
   after 5 s. `TestElementEditor` now runs offscreen, folded into that commit, and the branches above restacked. Every
   other job but the cancelled macos-26 passed. Pushed at the user's word.
+- 2026-12-25: QF.16 added from the validation of `00-plans` (todo). Documentation only.

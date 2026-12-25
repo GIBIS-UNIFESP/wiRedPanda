@@ -256,7 +256,7 @@ sequence the save wrote, and only another type through its text. Shown by `TestS
 `ICRenderer::generatePreviewPixmap()` rounded the IC body's extent to whole pixels (`QSizeF::toSize()`) before
 scaling it to the popup's bounds, so a finite extent past `int`'s range was an undefined conversion (P2.71, found by
 `fuzz_ic_file`'s coverage rounds, the class of §2.17). Fix: scaled in floating point first. Shown by
-`TestICUnit::testGeneratePreviewPixmapScalesAnExtentBeyondIntRange`, whose 2:1 extent GCC's build made a square.
+`TestICUnit::testGeneratePreviewPixmapFitsAnExtentBeyondIntRange`, whose 10:1 extent GCC's build made a square.
 
 ### 2.21 Every nested IC renders a preview no one can see
 
@@ -282,7 +282,10 @@ serialization context, and `IC::load()` takes its keys from that record. Shown b
 opened an undo macro, then pushed the command that registers the blob and loaded the IC inside it; bytes that did
 not load threw out of the macro, leaving it open, so every later command became a step of it, and the IC leaked
 (P2.76, found reading `fuzz_undo`'s targets). Fix: the blob made self-contained and the IC loaded before the macro
-opens. Shown by `TestICRegistry::testCreateEmbeddedICLeavesNothingWhenItsBlobFailsToLoad`.
+opens. Shown by `TestICRegistry::testCreateEmbeddedICLeavesNothingWhenItsBlobFailsToLoad`. The blob's own files are
+looked for in the folder the file came from, not the scene's, where an IC beside it was not found and was dropped from
+the blob, so the saved project did not open again. Shown by
+`testCreateEmbeddedICResolvesDependenciesWhereItsInstanceDoes`.
 
 ### 2.24 Every IC in a circuit renders a hover preview as it loads
 
@@ -293,7 +296,7 @@ an IC under the cursor shows one, and each instance of one IC rendered its own c
 popup first shows it (`IC::preview()`), from the definition the IC loaded read again, its bytes or its file, so the
 original inputs and outputs are drawn rather than the proxy Nodes that replace them; a load only drops the previous
 one. The same file opens in 1.6 s and 206 MB, and a preview renders in 2 ms. Shown by
-`TestICUnit::testAPreviewRendersOnlyWhenShown`; the 77 preview goldens are unchanged.
+`TestICUnit::testAPreviewRendersOnlyWhenShown`; the 74 preview goldens (73 texts and a picture) are unchanged.
 
 ### 2.25 SystemVerilog export grows exponentially with a top-level circuit's depth
 
@@ -383,10 +386,11 @@ A watched IC file's change report reloaded every instance and pushed an undo ste
 instances' own: a touch, a second report of one save (a rename over the file), or a rewrite with the same bytes. A
 file deleted and made again never reached its instances, because the watch went with the file and was not added again.
 The registry caches a watched file's bytes when the file is first watched. A report whose bytes match the cache keeps
-the watch and changes nothing. A deleted file's directory is watched, and the file reloads when it is back. Four
-probes in `TestICRegistry` hold it: three report the same bytes and expect no step (the rename expects one step), and
-one expects the returned file to reach the instance with one step. Shown to fail: with the comparison disabled, three
-fail; with the directory watch disabled, the fourth fails. An existing probe, `TestICInline`'s C5, called the handler on
+the watch and changes nothing. A deleted file's directory is watched, and the file reloads when it is back. Held in
+`TestICRegistry` by `testReportOfUnchangedBytesChangesNothing` (a rewrite, a touch, a second report of one save),
+`testRenameOverAWatchedFileReloadsItsInstanceOnce` and `testAFileMadeAgainReachesItsInstance` (another circuit, one
+step; the same one, none). Shown to fail: with the comparison disabled, the first two; with the directory watch
+disabled, the third. An existing probe, `TestICInline`'s C5, called the handler on
 an unchanged file and expected a step; it now changes the file first. Placed here as the watcher's own fault; the undo
 of a reload (P5.5) and its reopen (P5.6) stay in plan 5.
 
@@ -405,7 +409,8 @@ an undo step either; §2.45 makes it one.
 `RegisterBlobCommand`'s undo removed the name, so a registration over a name already in use lost the blob that held it.
 The command now records the blob when the name is in use, and its undo restores that blob, removing the name only when
 there was none. Callers pick a free name, so this is reached only by a caller that does not. Shown to fail:
-`TestICInline::testRegisterBlobCommandOverAnExistingNameKeepsIt`, with the name gone after the undo.
+`TestICRegistry::testUndoOfARegistrationGivesBackWhatTheNameHeld`, three rows (a free name, one in use, one in use by an
+empty blob), with the name gone after the undo.
 
 ### 2.35 `get_output_value` answers a boolean that reads Unknown and Error as low
 
@@ -859,7 +864,8 @@ node and pops the stack's top, which is that successor, so a producer can rank b
 marks unreachable is reached. `master`'s comment on the walk asks that its order stay as it is unless the settling
 semantics are redesigned, since gate-built latches settle from an undetermined start by it. Measured first: the fixed
 walk against every golden whose order comes from `Scene::elements()` (through `sortByTopology`): plan 1's traces of
-every example, fixture and IC component, the generated code (P1.16), the saved payloads' IC file list (P1.8), and the
+the small fixtures, the IC components and two perf circuits (the examples have none; `TestExamples`, `master`'s since
+2026-12-23, checks what they do), the generated code (P1.16), the saved payloads' IC file list (P1.8), and the
 MCP responses (P1.15). With no golden changed, the fix lands with a
 test of the walk; with traces changed, the user decides between the fix with each change named and leaving the walk
 to plan 7's switch, which replaces it (P2.36).
@@ -920,6 +926,14 @@ The generators took a channel's Tx by the first Tx in their own order, which the
 file could name a different Tx than the simulation reads. They take the Tx by the simulation's position order now. This
 is a repair of the first-Tx rule's own commit on this branch (review item SIM-CODEGEN-3), not a standalone fix. Commit
 `fb69d2f0e`. Open until built and tested on the rebuilt branch.
+
+### 6.5 An Rx inside an IC read the top level's transmitters
+
+Both generators built the map of transmitters once, from the top-level elements, so an Rx inside an IC never found the
+Tx beside it and read a constant, and one whose label matched a Tx outside was sent there. The simulation resolves
+each IC's channels among its own elements. Both now build the map from the IC's own elements while they write it, and
+put the enclosing one back after (P2.30a, on `master`). Shown by `testIcInternalWirelessIgnoresATxOutsideIt` in
+`TestArduino` and `TestSystemVerilogExport`.
 
 ## 7. In code plans 10 to 12 rewrite
 
@@ -1023,7 +1037,7 @@ an empty circuit (from a file or a blob) and a resize of a scene with no view ke
 band dragged far from a small circuit leaves the rendered image's size and the scene rect after a resize as they were,
 each failing on `master`, and zoom-to-fit's scale; an empty circuit's loads and a viewless resize keep the scene rect,
 each failing with its null check removed; a port's hover label, which the scene also holds, stays out of the circuit's
-bounds. Golden: the view golden's last wheel rows, which no longer reach the origin.
+bounds. Golden: the view golden's last three wheel steps, which no longer reach the origin.
 
 ### 7.8 Attaching or detaching a wire refreshes every wire on the port
 
@@ -1077,6 +1091,22 @@ resized or zoomed, by the old branch's §7.10 and §7.11, converted the drift to
 scrolled it the other way; the drift is bounded in floating point (P2.140). A pan had the same defect on `master`, and
 takes the same bounded step (P2.148). Plans 10 to 12 keep all three.
 
+### 7.15 A move, a rotation or a flip leaves the scene's cached bounds stale
+
+The scene caches its circuit's bounds for the minimap and the scene rect. The three commands that only place elements
+marked an autosave due and not the bounds stale, so after one of them, or its undo, the minimap framed the old place and
+the scene rect did not reach the new one, until some other edit. They call `Scene::setPlacementChanged()` now, which
+does both (P2.48a, on `master`). Shown by `TestScene::testCachedBoundsFollowPlacementCommands`.
+
+### 7.16 A view grown past the scene rect loses its centre and cannot pan
+
+Qt centres a scene rect smaller than the viewport and gives it no scroll range, so a view enlarged past the rect moved
+off the point it showed and showed parts of the scene it could not pan to. `GraphicsView::resizeEvent()` grows the scene
+over what the new viewport shows (`Scene::growSceneOver()`) before Qt lays the view out, and puts the old centre back,
+unless the mouse is over the view, where Qt keeps the point under the cursor (P2.48b, on `master`). A fit makes room to
+centre its target the same way. Shown by `TestGraphicsView::testViewGrownPastTheSceneKeepsItsCentre` and
+`testZoomToFitCentresTheTarget`.
+
 ## 8. Not plan 2's
 
 Each of these exists on `master`, and its fix is another plan's decision:
@@ -1125,8 +1155,8 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.72 | No preview for a nested IC (§2.21) | P1.14 | none |
 | P2.73 | An IC's load in linear time (§2.22) | the helpers only | none |
 | P2.76 | An embedded IC that fails to load (§2.23) | the helpers only | none |
-| P2.77 | A preview rendered when shown (§2.24) | P1.14 | none (the 77 preview goldens unchanged) |
-| P2.79 | A variable for every gate in SystemVerilog (§2.25) | the helpers only | twelve new goldens, the flat exports' (`testSystemVerilogExportFlat`); the translated And's two exports (`and_gate.sv.txt`, `and_gate.tr.sv.txt`), its And through a variable; the 76 others unchanged |
+| P2.77 | A preview rendered when shown (§2.24) | P1.14 | none (the 74 preview goldens unchanged) |
+| P2.79 | A variable for every gate in SystemVerilog (§2.25) | the helpers only | twelve new goldens, the flat exports' (`testSystemVerilogExportFlat`); the translated And's two exports (`and_gate.sv.txt`, `and_gate.tr.sv.txt`), its And through a variable; the 72 other exports and the six translated displays' unchanged |
 | P2.92 | The label font a family the platform has, and pictures without text (§2.26) | the helpers only | none |
 | P2.92a | The body goldens' masks of the memory pictures' text removed (§2.26) | P1.50b | the body goldens of the six memory types, unmasked |
 | P2.93 | Tests expecting the warnings they provoke (§2.27) | the helpers only | none |
@@ -1181,7 +1211,8 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.41 | The selection in id order (§7.4) | P1.12 | the paste row's ids |
 | P2.42 | One rule for where an element goes (§7.5) | P1.10, P1.12, P1.14 | the undo rows from off-grid starts; the components' positions, pins unchanged |
 | P2.43 | A restored element's stacking place (§7.6) | P1.10 | the order after a delete's and a morph's undo |
-| P2.48 | The scene's bounds without the rubber band (§7.7) | P1.12 | the view golden's fit row and four wheel rows |
+| P2.48 | The scene's bounds without the rubber band (§7.7) | P1.12 | the view golden's last three wheel steps |
+| P2.48a, P2.48b | The cached bounds after a move, a rotation or a flip (§7.15); a resized view's centre (§7.16) | P1.12 | none |
 | P2.38, P2.51 | A wire attached or detached refreshes only itself (§7.8) | P1.5, P1.10 | none |
 | P2.40 | Orienting a port leaves its wires to the port (its ledger row) | P1.5 | none (the wire-geometry golden unchanged) |
 | P2.108 | `get_output_value`'s lossy boolean (§2.35) | P1.15 | every `get_output_value` read of MCP's responses loses `value` |
@@ -1199,6 +1230,7 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.121 | A clone drag's hot spot is held before it becomes an int (§7.9) | the helpers only | none |
 | P2.122 | A morph shortcut selects by id (§3.22) | the helpers only | none |
 | P2.123 | `set_input_value` is one undo step (§3.23) | the helpers only | none |
+| P2.30a | An Rx inside an IC follows its IC's Tx (§6.5) | the helpers only | none |
 | P2.124 | The generators take a channel's Tx by position (§6.4) | the helpers only | none |
 | P2.125 | The fuzz regression banner names the fixtures (§2.42) | the helpers only | none |
 | P2.126 | An unknown element type is refused by name (§2.43) | the helpers only | none |
@@ -1213,6 +1245,8 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.141 to P2.146 | An IC keeps the circuit it names (§4.6) | the helpers only | none |
 | P2.147 | `TestGraphicsView` offscreen in CTest (§7.1) | the helpers only | none |
 | P2.148, P2.149 | A refused label's prefix (§3.25), a pan past int's range (§7.14), a save that wrote nothing (§3.26) | the helpers only | none |
+| P2.150 | A save elsewhere takes the files the elements inside an IC use (its ledger row) | the helpers only | none |
+| P2.156 | The blocker tests free their scene (its ledger row) | the helpers only | none |
 
 "None expected" means the branch saw no golden change, or the fix touches nothing a golden prints; the fix's commit
 says what changed.
@@ -1335,30 +1369,34 @@ user's choice between workable options).
   (§3.7); the display's bounds (§3.13) and the dial's (§3.20); the IC's turning centre (§3.14), in its footprint
   presenter; the Text's hint (§3.15); and a custom picture that no longer loads showing its slot's default (§3.17, its
   P4.D2), a rule that also ends `master`'s undo that throws without stepping the stack (§12).
-- **Plan 5** keeps the IC's tooltip and the embed and extract on every selected IC, fixes the three defects of §8
-  that change the format, and adds the saved pin order with snapping on load. In the loader, registry and preview it
+- **Plan 5** keeps the IC's tooltip and the embed and extract on every selected IC, fixes the three defects of §8 that
+  change the format, and adds the saved pin order with snapping on load. In the loader, registry and preview it
   rewrites, it keeps §2's fixes there: an IC's preview scaled before it is rounded (§2.20), rendered only when shown
   (§2.21, §2.24), an IC's load taking its ports' keys from the record the load keeps (§2.22), and an embedded IC that
-  fails to load leaving no undo macro open (§2.23); the IC file watch's unchanged bytes and file made again (§2.32),
-  which keep the reload's undo; and a registration over a name in use keeping that name's blob on undo (§2.34). Its embed and extract fixes from the
-  review are kept as well: an extraction reloads from the bytes it wrote (§4.3), and the file it writes is watched (§4.4);
-  a failed save leaves every IC and the registry on the old blob (§4.5); and an IC keeps the circuit it names (§4.6).
+  fails to load leaving no undo macro open, and one from another folder keeping the ICs beside it (§2.23); the IC file
+  watch's unchanged bytes and file made again (§2.32), which keep the reload's undo; and a registration over a name in
+  use keeping that name's blob on undo (§2.34). Its embed and extract fixes from the review are kept as well: an
+  extraction reloads from the bytes it wrote (§4.3), and the file it writes is watched (§4.4); a failed save leaves
+  every IC and the registry on the old blob (§4.5); and an IC keeps the circuit it names (§4.6).
 - **Plan 6** lists `master`'s Rx override, the slow clock and the tick engine's contradiction among its differences
   from `master`.
 - **Plan 7** keeps the clocks across a rebuild and a connected input on its wire; its condensation replaces the walk. It keeps the successor lists linear in each source's wires (§5.4).
-- **Plan 8** keeps the truth tables' regs, the untranslated names, the Tx resolution and a variable for every gate,
-  the module linear in the circuit's depth (§2.25), then refuses two drivers. It keeps the generators' Tx taken by the simulation's position order (§6.4).
+- **Plan 8** keeps the truth tables' regs, the untranslated names, the Tx resolution and a variable for every gate, the
+  module linear in the circuit's depth (§2.25), then refuses two drivers. It keeps the generators' Tx taken by the
+  simulation's position order (§6.4) and an IC's channels resolved among its own elements (§6.5).
 - **Plan 9** keeps the combinational fill's undo restoring both the columns it adds and the ones a shrink drops (§2.33),
   since BeWavedDolphin's temporal sweeps build on that fill, and Set Length and Auto Crop as undo steps (§2.45).
-- **Plans 10 to 12** keep the wheel zoom, the topmost hit, the empty-scene error, the circuit's bounds, the selection
-  in id order, the snapping rule with its exact undo, and the restored stacking place; and §2's fixes in the clipboard,
+- **Plans 10 to 12** keep the wheel zoom, the topmost hit, the empty-scene error, the circuit's bounds, the selection in
+  id order, the snapping rule with its exact undo, and the restored stacking place; and §2's fixes in the clipboard,
   commands, ports and rendering they rewrite: a paste that reads everything before its macro opens (§2.13), no move
   walking every port (§2.14), commands deduplicating in linear time (§2.15), snapping and rendering past `int`'s range
   computed in floating point (§2.16, §2.17), and a port's wires attached and detached in time linear in its fan-out
   (§2.18), each with its test, the timing tests' ratios included. They keep the clone drag's hot spot held inside the
   ghost image before it becomes an `int` (§7.9), the zoom's pivot and the scene's resize keeping the view (§7.10,
-  §7.11), the theme's port brushes and pens converted once (§7.12), which plan 12's painters take from the theme they
-  are handed, and a dropped payload that does not read deleted (§7.13), which plan 11's controller takes with the drops.
+  §7.11), the bounds that follow a move, a rotation and a flip with their undo (§7.15), a resized view's centre and
+  scroll range (§7.16), the theme's port brushes and pens converted once (§7.12), which plan 12's painters take from the
+  theme they are handed, and a dropped payload that does not read deleted (§7.13), which plan 11's controller takes with
+  the drops.
 - **The Qt 6.8 floor's plan** follows this plan.
 
 ## 14. The branch's fixes, as evidence

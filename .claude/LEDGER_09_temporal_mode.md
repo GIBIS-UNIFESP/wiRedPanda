@@ -6,7 +6,7 @@ stands.
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`P9.5a`, `P9.5b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
-every commit of the item. Every status change gets a dated line in the log.
+the code commits of the item; a record commit is named in the log. Every status change gets a dated line in the log.
 
 **Branch:** `09-temporal-mode`, from `08-export` once plan 8 has landed; not created yet.
 

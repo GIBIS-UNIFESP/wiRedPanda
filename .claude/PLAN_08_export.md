@@ -14,10 +14,11 @@ The temporal SystemVerilog export and the Arduino export's note on dropped delay
   undriven inputs: an open input reads its default, P6.D22); and the core, which the differential compares with, in
   lockstep with plan 6's reference); plan 6 (the spec's start, which the export follows); plan 5 (one shared definition
   per IC, decoded, from which the builder gives the exporters an instance's circuit, and the reference as a parameter,
-  which leaves the internal elements nothing but the exporters to serve); plan 3 (each port's untranslated source
-  name); plan 2's exporter fixes, which this plan keeps (truth tables that compile in SystemVerilog, identifiers from
-  untranslated names, both exporters following the Tx into an Rx, every gate a declared variable so a module grows
-  linearly with its circuit's depth); plan 1's text goldens, translation tests and memory probe.
+  which leaves the internal elements nothing but the exporters to serve); plan 3 (each port's untranslated source name);
+  plan 2's exporter fixes, which this plan keeps (truth tables that compile in SystemVerilog, identifiers from
+  untranslated names, both exporters following the Tx into an Rx, an IC's channels among its own elements, every gate a
+  declared variable so a module grows linearly with its circuit's depth); plan 1's text goldens, translation tests and
+  memory probe.
 - **Lands before:** plan 9, and any release that follows plan 7's switch: from the switch until this plan lands, the
   exports and the simulation follow different rules, so this plan follows plan 7 directly. The IC instances' internal
   elements go as its last step (§2.11).

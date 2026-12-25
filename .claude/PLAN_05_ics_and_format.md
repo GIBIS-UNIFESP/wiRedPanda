@@ -270,16 +270,20 @@ and the exporters read. This section makes it independent of them, in four steps
   stores the definition's files N times: 78 KB per copy of the 16-bit CPU, measured. A snapshot holds each file once,
   keyed by name, as the document's copies already are (`Workspace::fileCopiesOf`), and the reader takes one entry per
   file; the payload keeps its `files` key. A move or a wire stores no IC bytes and a deleted IC stores one copy, so
-  the measure first is the undo stack's growth over 100 blob edits of 100 copies, before and after.
+  the measure first is the undo stack's growth over 100 blob edits of 100 copies, before and after. The clipboard,
+  duplicate and the clone drag write `files` the same way, once per IC (701 of the 787 KB that 10 copies of the CPU put
+  on the clipboard), so they take the same form: the files in one table of the payload, a MIME entry of their own. No
+  released build writes or reads `files`, so there is no fallback; a paste whose file is gone still pastes the IC
+  (EB.22), and the payload's size over N copies is checked.
 
 Tests that edit an instance's internals (a label or blob reload inside an inline IC, moving an internal element), and
-the ten test files that read them on this plan's first tip (`TestICInline`, `TestIc`, `TestSimulation`,
-`TestCommands`, `TestComponents`, the unit `TestIC`, `TestICRegistry`, `TestElementHandler`, and the fuzz helpers
-`FuzzCircuitDir.h` and `FuzzICRegistry.cpp`, which count a definition's size through an instance), read the designed
-circuit from the decoded definition instead, so plan 8 deletes the internal elements with no test left reading them.
-Their last readers are then the old engine, until plan 7's switch, and the exporters, until plan 8 moves them onto the
-builder; most of an IC-heavy circuit's load is these elements (building each instance's own about 1.2 G of 2.89 G
-instructions and deleting them 390 M, §2.2's measure), which only plan 8 removes.
+the ten test files that read them on this plan's first tip (`TestICInline`, `TestIc`, `TestSimulation`, `TestCommands`,
+`TestComponents`, the unit `TestIC`, `TestICRegistry`, `TestElementHandler`, and the fuzz helpers `CircuitSize.h`,
+`FuzzICRegistry.cpp` and `FuzzICBlob.cpp`, which reach a definition through an instance), read the designed circuit from
+the decoded definition instead, so plan 8 deletes the internal elements with no test left reading them. Their last
+readers are then the old engine, until plan 7's switch, and the exporters, until plan 8 moves them onto the builder;
+most of an IC-heavy circuit's load is these elements (building each instance's own about 1.2 G of 2.89 G instructions
+and deleting them 390 M, §2.2's measure), which only plan 8 removes.
 
 That paste, the IC reload, `UpdateBlobCommand`'s undo and redo and a load from a blob are each one bulk change is
 plan 10's test (its P10.10): `master`'s scene has no bulk notifications, and the document listener that reports them
@@ -328,7 +332,7 @@ with the migration taken after the snap.
 | P5.12 | The pin order saved in every file, migrated from positions; every element snapped on load (§2.9) | 3 |
 | P5.20 | The definition decoded once at parse; instances' ports from it (§2.7) | 5 |
 | P5.11 | The reference a parameter of the schema, the IC's own `save()` and `load()` gone, the internal elements built as the reference's reaction; the definitions in the document's registry (§2.7) | 5 |
-| P5.21 | Undo snapshots holding each definition's files once, the growth measured first (§2.7) | 5 |
+| P5.21 | Undo snapshots and the clipboard holding each definition's files once, the growth measured first (§2.7) | 5 |
 | P5.22 | The ten test files that read the internal elements moved onto the decoded definition (§2.7) | 5 |
 | P5.7 | The developer guide's IC and format sections; the release notes' list of format changes | last |
 

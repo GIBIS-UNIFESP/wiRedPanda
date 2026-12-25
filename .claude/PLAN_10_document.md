@@ -13,20 +13,20 @@ This plan, plan 11 and plan 12 were one plan, the editor's (plan 9 before the st
 this file keeps its §1 and §2.1 to §2.9, and its §2.10 to §2.14 are plans 11 and 12.
 
 - **Depends on:** plans 1 to 9, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
-  plans run one at a time, in their order (the plans' rules, §1): plans 3 and 4 (one element class with its
-  descriptors, the presenters, the appearance key, the element painter, the outline and decorations, and the include
-  check of the model's direction, which this plan extends to six layers); plan 7 (the core, with its suspend count in
-  the model, which the document takes); plan 8 (exporters on the netlist builder, which no longer include the scene,
-  and the IC as one element class with no internal elements); plan 5 (the IC preview cache, whose renderer moves to the
-  application here, the IC registry's file cache and the definitions in the document's registry); plan 1 (the pointer,
+  plans run one at a time, in their order (the plans' rules, §1): plans 3 and 4 (one element class with its descriptors,
+  the presenters, the appearance key, the element painter, the outline and decorations, and the include check of the
+  model's direction, which this plan extends to six layers); plan 7 (the core, with its suspend count in the model,
+  which the document takes); plan 8 (exporters on the netlist builder, which no longer include the scene, and the IC as
+  one element class with no internal elements); plan 5 (the IC preview cache, whose renderer moves to the application
+  here, the IC registry's file cache and the definitions in the document's registry); plan 1 (the pointer,
   wire-geometry, stacking and view goldens; the probe that times a load and its first frames; the memory probe, where
   ports, wires and labels as plain objects show); plan 2's fixes this plan keeps (the wheel zoom that keeps the point
   under the cursor, the hit test that answers the topmost item, MCP's empty-scene error, the circuit's bounds without
-  the rubber band, the selection in id order, the snapping rule with its exact undo, the restored stacking place, a wire
-  attached or detached refreshing only itself, a connected input that stays on its wire; and its §2.13 to §2.18: a paste
-  that reads everything before its macro opens, no move walking every port, commands deduplicating in linear time,
-  snapping and rendering past `int`'s range computed in floating point, a port's wires attached and detached in time
-  linear in its fan-out).
+  the rubber band, and following a move, a rotation and a flip with their undo, the selection in id order, the snapping
+  rule with its exact undo, the restored stacking place, a wire attached or detached refreshing only itself, a connected
+  input that stays on its wire; and its §2.13 to §2.18: a paste that reads everything before its macro opens, no move
+  walking every port, commands deduplicating in linear time, snapping and rendering past `int`'s range computed in
+  floating point, a port's wires attached and detached in time linear in its fan-out).
 - **Lands before:** plan 11, whose controller takes the interaction on this plan's neutral events, document and
   session; then plan 12; then the model-cost round, which works on the new model.
 - **Branch and ledger:** `10-document`, from `09-temporal-mode` once plan 9 has landed, in slices (the plans' rules,
@@ -312,7 +312,9 @@ the status messages. Qt's click-selection and drag handlers move into the intera
 toggle, clone drag and the drag plan 2 moved there, with the same rules on the session's selection; then
 `ItemIsSelectable` goes off (`ItemIsMovable` went with plan 2's P2.42), the element's `sceneEvent` goes, and its Qt
 selection API is hidden so its callers move at compile time. Commands carry the ids to select after redo and after undo,
-which the session applies when the undo stack's index changes; a load or a bulk event never selects.
+which the session applies when the undo stack's index changes; a load or a bulk event never selects. The property editor
+refills on that change too, not only on `selectionChanged`, which re-selecting the same elements does not emit; its own
+pushes are left out, so a typing or slider session stays one step (P2.111a).
 
 ### 2.9 The document, and `Scene`'s callers by group
 

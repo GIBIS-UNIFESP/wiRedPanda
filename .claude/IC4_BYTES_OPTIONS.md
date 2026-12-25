@@ -10,13 +10,17 @@ were named for IC-4:
 
 ## What the code does today
 
-Every IC load records the bytes it read in `m_filesRead` (`IC.cpp`), a map of path to bytes. The map has three uses:
+Every IC load records the bytes it read in `m_filesRead` (`IC.cpp`), a map of path to bytes. Its readers:
 
 | Reader | What it needs | Scene-level only? |
 |---|---|---|
-| `IC::save` for an `InMemorySnapshot` (`IC.cpp:92`) | every file the IC's tree read, so an undo restores an IC whose file is gone | no: a snapshot of a nested IC's parent carries its nested files |
+| `IC::save` for an `InMemorySnapshot` (`IC.cpp:92`) | every file the IC's tree read, so an undo restores an IC whose file is gone | yes: it writes the outer IC's map, which holds its nested files, and never visits the internal elements |
 | `IC::nestedFiles()` (`IC.cpp:113`), used by the scene and the registry to watch nested files (P4.2a) | the outer IC's nested files | yes (scene-level ICs) |
 | `IC::definitionFileBytes()` (`IC.cpp:108`), used by the document's copies (`Workspace.cpp:72`) | the IC's own file | yes |
+| The document's copies of the nested files (`Workspace.cpp:81`) | the outer IC's nested files | yes |
+| `IC::load()`'s check that the files are unchanged (`IC.cpp:263`), which keeps the circuit standing | the files the instance read | yes |
+| The registry's `takeFilesRead()` (`Scene.cpp:170`) | the files as an added IC read them | yes |
+| A save (`Workspace.cpp:402`, `writeHeldFiles()`) | the bytes of a file gone from the disk, written back | yes |
 | `IC::preview()` (`IC.cpp:384`), the hover preview's guard and cache key | the files the instance drew from | yes: only the hovered scene-level IC is previewed |
 
 The review's reader list (IC.cpp:98, 102, 208, 271, 279, 286) is out of date: it predates the preview reader added by
@@ -40,13 +44,14 @@ Where the bytes come from:
 |---|---|---|---|
 | Load: CPU circuit, `level9_cpu_16bit_risc.panda` (114 elements) | +87,290,480 B | +86,836,096 B | **454 KB** (0.5%) |
 | Load: `ic_heavy.panda` (2,002 elements, 2,000 of one 321-byte IC) | +160,207,376 B | +158,840,352 B | **1.37 MB** (0.85%) |
-| Select-all delete: CPU circuit | −83,571,136 B | −83,421,072 B | **150 KB** kept by the snapshot |
-| Select-all delete: `ic_heavy.panda` | −153,533,520 B | −154,264,816 B | **731 KB** kept by the snapshot |
+| Select-all delete: CPU circuit | −83,571,136 B | −83,421,072 B | **304 KB** left by recording: 454 KB at the load, less the 150 KB more that the delete freed |
+| Select-all delete: `ic_heavy.panda` | −153,533,520 B | −154,264,816 B | **2.10 MB** left by recording: 1.37 MB at the load, plus 731 KB |
 
 Read these as ceilings. Removing all recording would save at most these amounts, so neither option can save more than:
 
 - on load: 454 KB (CPU) and 1.37 MB (`ic_heavy`);
-- per undoable delete: 150 KB (CPU) and 731 KB (`ic_heavy`).
+- per undoable delete: 304 KB (CPU) and 2.10 MB (`ic_heavy`), the snapshot buffer's spare capacity included
+  (corrected 2026-12-25; the delete also frees the buffers counted at the load).
 
 ## Option (a): share the bytes, record at scene level
 
@@ -84,20 +89,20 @@ already dedupes (`ClipboardManager.cpp:50-74`).
 
 **What it saves**
 
-Only where many instances of one file sit in one undo step or one paste. `ic_heavy`'s 731 KB per delete becomes about
-one copy of 321 bytes. The CPU circuit's 150 KB is one instance's file set, which the map already holds once, so (b) saves
-little there.
+Only where many instances of one file sit in one undo step or one paste. `ic_heavy`'s 2.10 MB per delete becomes about
+one copy of 321 bytes. The CPU circuit has 7 ICs at scene level, of 6 kinds, whose maps hold 68,557 bytes, 60,384 of
+them distinct, so (b) saves little there.
 
 **Risk and churn**
 
 - Files: `IC.cpp` (serialize and read), `SerializationContext.h` (a new table), `ClipboardManager.cpp`, and every command
   that stores snapshot data (`Commands.cpp`: `AddItemsCommand`, `DeleteItemsCommand`, `UpdateCommand`, `MorphCommand`,
   `UpdateBlobCommand`, and the others that restore ICs).
-- **Clipboard compatibility:** another wiRedPanda instance, or an older build, reads the same clipboard. A new payload
-  layout must be readable by the old builds, or it needs a new MIME type with a fallback. This is the risk that matters
-  most for the two-instance case you raised.
-- Tests: `TestCommands`, `TestClipboard`, `TestICRegistry`, each restore path, and a compatibility test that reads the
-  old payload.
+- **Clipboard compatibility:** another wiRedPanda instance, or a released build, reads the same clipboard, so the items'
+  records and the two blob registries keep their form. The files do not: no released build writes or reads `files`,
+  which came with plan 2c (`c2e52d8fc2`), so they can move to a MIME entry of their own, which a released build ignores,
+  loading the IC from its path as it does today. No fallback (corrected 2026-12-25).
+- Tests: `TestCommands`, `TestClipboard`, `TestICRegistry` and each restore path.
 - The payload gains a shared table, so the EB.22 decision (paste keeps the carried files) must still hold after it.
 
 ## Comparison
@@ -105,17 +110,18 @@ little there.
 | | (a) share the bytes | (b) carry once per step |
 |---|---|---|
 | Ceiling on load | 454 KB (CPU), 1.37 MB (`ic_heavy`) | none (load is not touched) |
-| Ceiling per undo step | none | 150 KB (CPU), 731 KB (`ic_heavy`), mostly for many instances |
-| Clipboard or file format change | no | yes |
-| Cross-instance and cross-version risk | none | yes: an older build reads the new payload |
+| Ceiling per undo step | none | 304 KB (CPU), 2.10 MB (`ic_heavy`), mostly for many instances |
+| File format change | no | no |
+| Clipboard format change | no | yes, in a part no released build reads |
 | Files touched | about 2 to 3 | about 6 to 10, including every snapshot command |
 | Tests to move | the IC registry and definition tests | the command, clipboard and registry tests |
 
 ## Recommendation
 
-Option (a), since it has no format change and touches few files. Its gain is real but small: under 1% of the heap for these
-fixtures. Option (b) costs a format change and a clipboard compatibility risk for a saving that matters only with many
-instances of one file. If the 1 MB is not worth any change, leaving IC-4 as it is also fits the review's low severity.
+Settled by plan 5 (2026-12-21, widened 2026-12-25): (b), each file once in every payload of several ICs, undo snapshots
+and the clipboard's alike (P5.21, PLAN_05 §2.7), since the clipboard measured below is mostly carried files. (a)'s gain,
+under 1% of the heap for these fixtures, is left to the instances' own record: with the reference a parameter and the
+definition in the document's registry (P5.11), an instance has no read of its own to keep.
 
 ## Open questions
 
@@ -152,7 +158,7 @@ Open questions for the worst case:
 
 1. Whether the per-instance internal circuit (about 83 MB for the CPU IC) is intended. It is outside IC-4: the shared
    definition shares the parsed bytes, not the instances' internal elements.
-2. Whether the clipboard should carry files at all (EB.22), or only once per payload (option (b)).
+2. Settled: the clipboard carries the files (EB.22), each once per payload (P5.21).
 
 ## Per-instance memory: where the 83 MB goes (investigated)
 
@@ -271,8 +277,8 @@ What is and is not in the 83 MB per copy:
   distinct buffers. That is 0.4%, as the earlier IC-4 measurement said. The massif attribution that put about 38 MB under
   `IC::loadFile` and `loadState` came from a nearest-frame heuristic and is not reliable.
 - **The object graph is about 13 MB, measured by `sizeof`:** 6,504 `Element` × 928 B, 338 `IC` × 1,208 B, 24,120 ports ×
-  168 B, 12,086 connections × 208 B. Even removing every other byte, keeping these objects per copy caps the saving near
-  16%.
+  168 B, 12,086 connections × 208 B. Keeping these objects leaves at least 13 MB per copy, 16% of today's, or 1.3 GB for
+  100 copies.
 - **The graphics layer is most of the rest.** The top-level massif sites, which are direct children and reliable: port
   graphics items 10.4 MB, connection graphics items 5.2 MB, label items 3.4 MB, and brushes and pens 8.6 MB. That is about
   28 MB, a third of the copy, and it is graphics that internal elements never draw.
@@ -324,7 +330,8 @@ What this adds to the options:
   outer wire to the inner one. Removing them means the loader connects the outer and inner wires directly, which changes
   the simulator's element graph, so it needs its own verification (the topological order, the wireless Tx/Rx path, and the
   pin names the Node carries).
-- **Wires and their sets are 24%** and cannot be removed; their graphics can.
+- **Wires and their sets are 27%.** The wires (14%) stay while the internal elements do, though their graphics can go;
+  the sets (13%) can go, and since P2.66 a port keeps one only past 16 wires.
 - **Estimate after Tier 1 and the proxy removal:** about 85 - 20 - 19 = 46 MB per copy, so about 4.6 GB for 100 copies,
   against 8.26 GB today. Not built or measured.
 - **The 11.4 MB not attributed** needs a different probe. The candidates are the per-element and per-wire parent-child
@@ -358,14 +365,15 @@ Design:
      the element updates themselves. Lowest churn.
    - *Frame:* the kernels read and write a per-copy state array indexed by element, not the element's own vectors. Best
      CPU. Touches every element type's kernel, so it is the larger change.
-3. **Per-copy state with flat arrays** brings a simulated copy to the 40 KB of values, not 1.8 MB.
+3. **Per-copy state with flat arrays** gains CPU time over the swap, not memory: either way a copy keeps the 40 KB of
+   values, and the 1.8 MB of per-element vectors exists once, in the shared elements (corrected 2026-12-25).
 
 Estimates, not built:
 
-| Copies | Today, simulated | Shared structure, swap (1.8 MB per copy) | Shared, flat state (40 KB per copy) |
+| Copies | Today, simulated | Shared structure, swap (40 KB per copy) | Shared, flat state (40 KB per copy) |
 |---|---|---|---|
 | 1 | 85 MB | 85 MB | 83 MB |
-| 100 | 8.26 GB | about 265 MB | about 87 MB |
+| 100 | 8.26 GB | about 89 MB | about 87 MB |
 
 Checks before building: confirm that everything the simulation changes per copy is inside `saveSimState()` (the clock's
 timing, the audio box's playback, and the port status used for validity), and that no code path writes to an instance's

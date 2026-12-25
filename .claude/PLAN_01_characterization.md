@@ -134,7 +134,7 @@ all 73 IC components, the four-gate perf IC and the IC-heavy circuit (24 steps o
   edges reach the registers it feeds. A throttle disabler keeps each step complete whatever the interactive mode says.
 - A reset or clear style pin, named Reset, Clear or Preset, is held inactive and asserted once in 16 steps, so a memory's
   or a counter's state builds up between resets. An active-low pin, named with a leading `~` or `-`, is inactive when
-  high.
+  high; the two gate-built flip-flop components name theirs without one, and the walk is to be told of them (P1.55).
 - Seeds are FNV-1a of the run's name, not `qHash`, which is seeded per process and differs between Qt builds, and two
   random draws in one call are sequenced explicitly, since argument evaluation order is the compiler's.
 - The untraced types are listed (IC, Clock, AudioBox, Buzzer, Text, Line), and a type without a creator fails rather
@@ -148,9 +148,10 @@ Plan 6 names every difference from these traces by its cause.
 ### 3.6 Labels
 
 Each label's scene transform for every labelled type and orientation: fourteen types show a label (six of them rotate
-their graphic), plus the IC. Label anchors are fixed points, never text widths, so the transform is font-free; the
-truth table's and the IC's anchors follow their bodies, so those run at their fewest and most ports, with each
-orientation applied both before and after the count. The 17 label-less types are listed as such, not skipped.
+their graphic), plus the IC. Label anchors are fixed points, never text widths, so the transform is font-free; the truth
+table's and the IC's anchors follow their bodies, so those run at their fewest and most ports (the IC so far at one
+size, the smallest: P1.7a), with each orientation applied both before and after the count. The 17 label-less types are
+listed as such, not skipped.
 
 ### 3.7 Wire pixels
 
@@ -213,14 +214,14 @@ load per row, and the test was already the suite's longest.
 
 ### 3.11 Property editor and MCP
 
-The property kinds each of the 31 creatable types offers the editor; what the editor writes for each kind, through its
-own widget or dialog (the value written, the element's value before and after, and the undo commands pushed; 59 rows;
-the truth table's own dialog is not driven); and MCP's responses: 13 calls of 11 element commands to each type alone in
-a new tab, each result or error recorded (403 rows; a Text element's width and height masked, since they follow the
-font; `morph_element` and `update_element` left out, since they echo their parameters). Both pass under Noto, DejaVu and
-Liberation Sans. The editor golden pins three `master` defects as they are, for plan 2: the AudioBox's audio file is not
-undoable, a lowercase trigger key pushes two undo commands, and Mux, Demux and the truth table offer a custom appearance
-they never draw.
+The property kinds each of the 31 creatable types other than the IC offers the editor; what the editor writes for each
+kind, through its own widget or dialog (the value written, the element's value before and after, and the undo commands
+pushed; 59 rows; the truth table's own dialog is not driven); and MCP's responses: 13 calls of 11 element commands to
+each type alone in a new tab, each result or error recorded (403 rows; a Text element's width and height masked, since
+they follow the font; `morph_element` and `update_element` left out, since they echo their parameters). Both pass under
+Noto, DejaVu and Liberation Sans. The editor golden pins three `master` defects as they are, for plan 2: the AudioBox's
+audio file is not undoable, a lowercase trigger key pushes two undo commands, and Mux, Demux and the truth table offer a
+custom appearance they never draw.
 
 ### 3.12 Generated code under a non-English interface
 
@@ -240,10 +241,11 @@ alone would miss a string in any other target), `NO_GLOBAL_TARGET`, defined insi
 `master` sets those options, only on Qt 6.7 or later (`master`'s minimum is 6.2 until the Qt floor), extracts the
 (context, source) pairs (618 on the branch) to `build/translatable_strings.ts`, and a test compares them with a golden.
 Nothing but building that target refreshes the extraction: it is outside `all`, and as a build dependency it would run
-on every build, having no outputs. So the test skips until the target exists. CI builds it before the suite on one job (Linux x86-64, Qt 6.9.3, the Qt the
-translation workflow refreshes catalogs with), and a local run must build the target first; extraction does not depend
-on the platform. A change that adds or removes strings
-builds the target and updates the golden in the same commit.
+on every build, having no outputs. So the test skips until the target exists, or fails there when
+`WIREDPANDA_REQUIRE_STRINGS_CATALOG` is set, as on CI's extracting job, and it fails on a catalog older than the test
+binary. CI builds it before the suite on one job (Linux x86-64, Qt 6.9.3, the Qt the translation workflow refreshes
+catalogs with), and a local run must build the target first; extraction does not depend on the platform. A change that
+adds or removes strings builds the target and updates the golden in the same commit.
 
 ### 3.14 File format
 
@@ -377,8 +379,9 @@ made after the goldens, P1.41 to P1.45, changed no golden and sit at the branch'
   the editor-writes golden on CI's `debian-i386` job; in float arithmetic 0.53 and 0.59 do the same on every
   platform. The slider takes the product rounded, and a test reads back every percent from 0 to 100.
 - **The sanitizer jobs' runner (P1.33).** The ASan and UBSan jobs ran on `ubuntu-latest`, the only unpinned runner in
-  CI, so a move of that label would change their compiler and libraries while every other job stays put. They run on
-  `ubuntu-24.04`, which the label resolved to, so nothing changes now.
+  CI, so a move of that label would change their compiler and libraries while every other job stays put. They were
+  pinned to `ubuntu-24.04`, and every Linux runner then moved to `ubuntu-26.04` (P1.33a), which gives the i386
+  container's job a seccomp profile of its own and the release glycin-ng.
 - **The rest of CI's versions (P1.34 to P1.39).** The MCP client's Python tooling installs from a lock compiled from
   its declared ranges for every platform, which deptry and dependabot read through `requirements.in`; every action is
   pinned by commit with its release named; the Qt installer takes aqtinstall 3.3.0; the release's sentry-cli and
@@ -395,7 +398,8 @@ made after the goldens, P1.41 to P1.45, changed no golden and sit at the branch'
   controller's test identifies the failure dialog by its text.
 - **The Windows ccache step (P1.44).** `hendrikmuhs/ccache-action` unpacks its Windows download with `unzip` in Git's
   `sh.exe`, which the runner image 20261207.238.1 lacks. The Windows jobs install ccache 4.13.6 themselves, each zip
-  checked by its SHA-256, and the action skips its own download.
+  checked by its SHA-256, and the action skips its own download. The action's v1.2.28, pinned since, unpacks with
+  Windows' own `tar.exe`, so the step goes (P1.44a).
 - **The GUI suite off Linux (P1.45).** The macOS and Windows jobs ran the GUI suite with `continue-on-error`, so a GUI
   failure there failed no build. The step fails the job now.
 
@@ -548,7 +552,7 @@ user's choice between workable options).
 | A golden pins nothing | Each is broken on purpose once (P1.D1); the traps of §3 are each a row of their test |
 | Platforms differ in fonts, blending and zlib | Pictures recorded by size and source (P1.D2); fonts masked or shown to pass under Noto, DejaVu and Liberation Sans; the payload's header checked apart; the pixel bound widened only on CI evidence |
 | The suite grows slow | The probe runs only when asked for; no check doubles a test's loads; long tests measured on CI |
-| The strings golden compares a stale extraction | Its own target, built by CI on one job before the suite, and by a local run first (§3.13) |
+| The strings golden compares a stale extraction | Its own target, built by CI on one job before the suite, and by a local run first; a catalog older than the test binary fails (§3.13) |
 
 ## 8. Claims to check and open questions
 

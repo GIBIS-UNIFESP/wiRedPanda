@@ -5,7 +5,7 @@ Tracks the items of `.claude/PLAN_08_export.md`. The plan says what and why; thi
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`P8.4a`, `P8.4b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
-every commit of the item. Every status change gets a dated line in the log.
+the code commits of the item; a record commit is named in the log. Every status change gets a dated line in the log.
 
 **Branch:** `08-export`, from `07-core` once plan 7 has landed; not created yet.
 
@@ -16,7 +16,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | ID | Item | Status | Commits | Notes |
 |---|---|---|---|---|
 | P8.1 | Identifiers from untranslated names and source names; the three displays under a translator (§2.1) | todo | | Shown to fail: a display port whose source text goes through `tr()` fails both translation tests (as on the branch) |
-| P8.2 | Both exporters on the builder's order, Tx map and definitions; the scene's helpers go (§2.2) | todo | | Every changed golden named by cause; no exporter includes the scene or the simulation, which the include check shows. Also a loop closed over a wireless channel, exported as a combinational one today (found 2026-12-22) |
+| P8.2 | Both exporters on the builder's order, Tx map and definitions; the scene's helpers go (§2.2) | todo | | Every changed golden named by cause; no exporter includes the scene or the simulation, which the include check shows. Also a loop closed over a wireless channel, exported as a combinational one today (found 2026-12-22). `testIcInternalWirelessIgnoresATxOutsideIt`, in both exporters' tests, stays green when `Scene::wirelessTxInputPorts` goes (plan 2's P2.30a) |
 | P8.3 | Two drivers and an unmappable loop are export errors; the level reads on the builder's values: the two `highLow` reads and the 14 `defaultValue()` reads (§2.2) | todo | | Shown to fail: an export that follows the Tx into a net with a wire too |
 | P8.4 | SystemVerilog starts and computes as the simulator: unseeded loops, `?:` trees, every event-control signal named, the reset source, the timescale (§2.3) | todo | | Shown to fail: a seeded loop prints 1 where the simulator reads Unknown (as on the branch); a padded select exporting `1'b0`. Also a Mux, Demux, truth table and latch whose inputs never change, read against the simulator: today each keeps its seed (found 2026-12-22) |
 | P8.5 | Memory's Unknown in simulation-only code (§2.3) | todo | | Shown to fail: a clock from 0 to x that stores D; yosys's synthesized netlist unchanged |

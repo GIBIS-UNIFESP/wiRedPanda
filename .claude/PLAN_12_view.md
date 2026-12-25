@@ -28,16 +28,17 @@ this file is that plan's §1.4 and §2.11 to §2.14, with its painters' row and 
 ## 1. Where `master` stands: the view and its painting
 
 `GraphicsView` zooms on a ladder of 1.25^n for n from −9 to +7, with the wheel and the keyboard; plan 2 makes the wheel
-keep the point under the cursor. It pans with the middle button and with Space, fits the selection when there is one
-and otherwise the circuit, snapped down to a step (it reads the selection through `scene()->selectedItems()`, which
-plan 10's P10.13 empties, so zoom-to-selection reads the session's selection from then), and keeps the old view's
+keep the point under the cursor. It pans with the middle button and with Space, fits the selection when there is one and
+otherwise the circuit, snapped down to a step (it reads the selection through `scene()->selectedItems()`, which plan
+10's P10.13 empties, so zoom-to-selection reads the session's selection from then), and keeps the old view's
 `CacheBackground` (set in `App/Scene/GraphicsView.cpp`, and again on the workspace's view in `Workspace.cpp`), which
-this plan drops by name with the reason (§2.1); and sizes its scroll ranges as `resizeScene` computes them. Wire antialiasing is adaptive: it turns off while a
-paint pass is over its 50 ms budget and comes back when the canvas has been idle (300 ms after a pass, 3 s after a
-flip); each wire reports activity to the scene and asks it whether to antialias. Elements use Qt's device-coordinate
+this plan drops by name with the reason (§2.1); and sizes its scroll ranges as `resizeScene` computes them, a resized
+view keeping its centre and a range over all it shows (plan 2's P2.48b). Wire antialiasing is adaptive: it turns off
+while a paint pass is over its 50 ms budget and comes back when the canvas has been idle (300 ms after a pass, 3 s after
+a flip); each wire reports activity to the scene and asks it whether to antialias. Elements use Qt's device-coordinate
 cache: a per-element pixmap of its bounds, used by `scene->render()` too (exports, the minimap, goldens), rendered at
-the sub-pixel phase of the paint that fills it and reused at a later phase after a pure translation (up to half a
-pixel off); any transform that is not a scale or a quarter turn re-renders it on every paint.
+the sub-pixel phase of the paint that fills it and reused at a later phase after a pure translation (up to half a pixel
+off); any transform that is not a scale or a quarter turn re-renders it on every paint.
 
 After plan 10, ports, wires and labels are plain objects drawn by one layer item each, and what they carry for drawing
 alone is the session's and the layers' (plan 10's §2.5 and §2.10); after plan 11, the controller takes the interaction

@@ -5,7 +5,7 @@ Tracks the items of `.claude/PLAN_10_document.md`. The plan says what and why; t
 **Rules** (the plans' rules, §3): one row per item, with the plan's ID; a task found along the way gets the next free
 sub-ID of the item it belongs to (`P10.4a`, `P10.4b`, ...) and a line in the log. Status: `todo`, `doing`, `done`
 (committed), `blocked` (on what, in the notes) or `dropped` (why, with the user's decision). The Commits column lists
-every commit of the item. Every status change gets a dated line in the log.
+the code commits of the item; a record commit is named in the log. Every status change gets a dated line in the log.
 
 **Branch:** `10-document`, from `09-temporal-mode` once plan 9 has landed; not created yet.
 
@@ -21,7 +21,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P10.4 | The circuit's bounds from the registry, every reader moved (§2.4) | todo | | Shown to fail: an overlay or a routed wire's free end counted in the bounds; MCP's image export of an empty scene, whose error plan 2 makes reachable |
 | P10.5 | Ports as plain objects in a port layer (§2.5) | todo | | Shown to fail: a port past 2^24 units from the origin not drawn (as on the branch, for ports, wires and labels); two ports within reach answering the lower one; setting a port's default cutting a connected input's wire |
 | P10.6 | Wires as plain objects in a wire layer, the curve grid, the selection API (§2.5) | todo | | Shown to fail: a wire 7 × 10^7 units long sampled before overflow, 6.4 s and 323 MB (as on the branch); a hidden wire keeping the mouse (as on the branch); a double-click on crossing wires splitting the lower one (as on the branch); a wire that joins a grid missed by its next query |
-| P10.7 | Labels as data drawn by a label layer (§2.5) | todo | | Shown to fail: turning a labelled Text element leaves stale index entries (as on the branch). The box by §2.5's metric, which plan 3 left to the layer (its P4.D5): advances summed per line by the rounded-up line height, a combining mark's text measured laid out, the drawn area padded |
+| P10.7 | Labels as data drawn by a label layer (§2.5) | todo | | Shown to fail: turning a labelled Text element leaves stale index entries (as on the branch). The box by §2.5's metric, which plan 4 left to the layer (its P4.D5): advances summed per line by the rounded-up line height, a combining mark's text measured laid out, the drawn area padded |
 | P10.8 | Neutral events (§2.6) | todo | | Shown to fail: a double-click that Qt delivers as a press on an input does not operate it (as on the branch) |
 | P10.9 | Neutral queries (§2.6) | todo | | Shown to fail: a caller of a hidden Qt query does not compile until it picks a neutral query (as on the branch); `selectInArea()` emitting `selectionChanged()` when nothing changed |
 | P10.10 | Plan 3's change funnel (P3.11) extended to wires, ports, labels and the theme; the document listener; the coverage test and every bulk scope's test (§2.7) | todo | | Shown to fail: a change kind taken out of the funnel fails the coverage test; paste, a blob load and the IC reload each one bulk change (five of the eight scopes were in no test on the branch) |

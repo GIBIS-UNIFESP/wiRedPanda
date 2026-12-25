@@ -612,7 +612,7 @@ The two verifiers disagree; both reasons are given.
 ### DUPES-D20: Plan 1's creatable-type counts double-count the IC (duplicate; low)
 
 - **Findings:** 00-plans:P01-2, 00-plans:P01-3
-- **Statement:** IC has a creator on master, so the counts of 31 creatable types and fifteen label types count the IC twice. Lines 43 and 144 were fixed later. Line 209 still says '31 creatable types'.
+- **Statement:** IC has a creator on master, so the count of fifteen label types counts the IC twice. Lines 43 and 144 were fixed later. Corrected 2026-12-25: 32 types have a creator, so the 31 leaves the IC out, and the plan now says "other than the IC".
 - **Evidence:** tip_note for P01-2: 'Line 209 still says "the 31 creatable types"'. `git show 05-semantics:.claude/PLAN_01_characterization.md | grep -n '31 creatable'` gives line 209.
 - **Owner:** 00-plans
 - **Action:** Check line 209's count on 01-characterization's PLAN_01 and reword it if needed, then restack.
@@ -892,7 +892,7 @@ The two verifiers disagree; both reasons are given.
 ### DUPES-D78: TestICDefinition and TestICPreviewCache are in no ctest label list (duplicate; low)
 
 - **Findings:** 04-ics-and-format:SHARED-4, 04-ics-and-format:BUILD-01, 04-ics-and-format:HIST-10
-- **Statement:** Each is registered in three of the four required places but has no LABELS, so `ctest -L` skips it. Master's TestICRegistry and TestICUnit have the same gap.
+- **Statement:** Each is registered in three of the four required places but has no LABELS, so `ctest -L` skips it. Master's TestICRegistry and TestICUnit have the same gap. Counted 2026-12-25: so have 64 more of its classes, 66 in all (P2.152).
 - **Evidence:** `git show 05-semantics:CMakeLists.txt` has add_test at lines 1073-1074 and ALL_TESTS at 1259, and lines 1100-1206 (every set_tests_properties LABELS block) contain neither name. On master, TestICRegistry and TestICUnit are likewise only at lines 981-982 and 1149.
 - **Owner:** 04-ics-and-format
 - **Action:** Add the label in 6d41176f7 and 2b1a19761 on 04 (and for TestICRegistry/TestICUnit under plan 2's new-defects rule).
@@ -1191,7 +1191,7 @@ The two verifiers disagree; both reasons are given.
 - **Findings:** 02b-qt-ceiling:PLAN-8, 04-ics-and-format:PLAN-14, 00-plans:RULES-8, 01-characterization:CI-2, 01-characterization:DOCS-2, 01-characterization:HIST-1, 02-master-fixes:DOCS-1
 - **Statement:** 02b PLAN-8's verifier reads PLAN_rules' '(a record commit is named in the log)' as requiring each record commit's own hash in the log, and lists every 02b record commit as breaking it. 04 PLAN-14's verifier refutes exactly that reading, using ae9d94050's message: the log line names the code commit it records, and the rule asks for code commits only. PLAN-14 matches the author's intent. 00-plans RULES-8 calls the rule 'fixed-later', but only LEDGER_04's header was narrowed. The headers of the 01, 02, 02a, 02b, 02c, 03 and 05 ledgers still say 'The Commits column lists every commit of the item'. 01 CI-2, DOCS-2 and HIST-1 and 02 DOCS-1 rest on that stale text together with the ledgers' own explicit claims (P1.25, P2.81).
 - **Evidence:** `git log -1 ae9d94050`: 'A record commit changes only the ledger, and the log line names the code commit it records ... the rule asks for code commits only.' 05-semantics PLAN_rules.md:70 reads 'every code commit is listed in its row (a record commit is named in the log)'. My scan of each ledger's 'The Commits column lists' sentence finds 'every commit of the item' in LEDGER_01, 02, 02a, 02b, 02c, 03, 05 and 06, and 'the code commits of the item; a record commit is named in the log' only at LEDGER_04:8.
-- **Action:** Drop PLAN-8's verifier's list of 'unnamed' record commits. Mark RULES-8 as partly fixed, and narrow the other ledger headers to PLAN_rules:70's wording. Keep 01 and 02's findings only for the false claims made in P1.25 and P2.81 themselves.
+- **Action:** Drop PLAN-8's verifier's list of 'unnamed' record commits. Mark RULES-8 as partly fixed, and narrow the other ledger headers to PLAN_rules:70's wording (done 2026-12-25, in all sixteen). Keep 01 and 02's findings only for the false claims made in P1.25 and P2.81 themselves.
 
 ### CONTRA-12: HIST-5 says plan 2 kept commitWhenWritten only while master declares 6.2; the CODE-2/COMPLETE-2 verifiers say it is kept on every Qt (contradiction; low)
 
@@ -1500,7 +1500,7 @@ The two verifiers disagree; both reasons are given.
 - **Statement:** Never-run checks I ran, with no defect found:
   - Python lint of MCP/Client at 04: ruff check and format, mypy, pyright, and pylint with the repository rcfile.
   - Python lint of Scripts/Fixtures/Generators at 04: ruff and pylint. At 05 only GAPS-1 fails; mypy on the client is clean.
-  - actionlint over all workflows at master and at 05: the same 30 shellcheck info/style notes, all in deploy.yml, all pre-existing.
+  - actionlint over all workflows at master and at 05: the same 30 shellcheck notes, 25 in deploy.yml and 5 in aur-publish.yml, all pre-existing; six in deploy.yml are errors, false ones, on two PowerShell steps read as shell.
   - BUILD_es.md and BUILD_pt_BR.md changed in the same commits as BUILD.md (74b20a4f9, 1295a5fe6, f28065cf2). DEVELOPER_GUIDE has no translated copies.
   - Exercise and Tour JSON resolve element types by ElementType enum keys (README: 'must exactly match one of the enum keys'), which no branch renamed. The only UI objectName removed is the audio combo, which no Tour references.
   - The exception inventory, fix_style, test registration, the CMakeSources sort and model-include layering at 05 (see GAPS-7).
@@ -1510,7 +1510,7 @@ The two verifiers disagree; both reasons are given.
 
 ### GAPS-14: EMBED's open note (two regenerated counters lack fileCopies) is not a defect: no committed .panda carries copies (claim-checked; low)
 
-- **Statement:** 04's EMBED unit left one question open: the level5 up-down and modulo counter .panda files regenerated on 05 by 779db7659 have fileBackedICs but no fileCopies. Every committed .panda is like this: 57 of the 410 files name file-backed ICs and none carries copies or order keys, because the components are never re-saved by plan 4's writer. The saved-payload goldens of these two counters at 05, written by the current WorkSpace::save, do hold fileCopies, inputOrder and outputOrder with valid SHA-256 hashes. So the two files are consistent with the rest and need nothing. The headers' old-style labels ('Q[0] 1 [White]') show the files were generated before 66abca3c8 and carried through the restack. That is harmless, since a load derives pin names.
+- **Statement:** 04's EMBED unit left one question open: the level5 up-down and modulo counter .panda files regenerated on 05 by 779db7659 have fileBackedICs but no fileCopies. Every committed .panda is like this: 57 of the 94 files in Examples and the IC components, and 100 of all 410, list file-backed ICs in their metadata, and none carries copies or order keys, because the components are never re-saved by plan 4's writer. The saved-payload goldens of these two counters at 05, written by the current WorkSpace::save, do hold fileCopies, inputOrder and outputOrder with valid SHA-256 hashes. So the two files are consistent with the rest and need nothing. The headers' old-style labels ('Q[0] 1 [White]') show the files were generated before 66abca3c8 and carried through the restack. That is harmless, since a load derives pin names.
 - **Evidence:** Decoding Examples and Tests/Integration/IC/Components at 05 prints 'files 94 with fileCopies 0 with nonempty fileBackedICs 57'. A key scan of all 410 .panda files prints {'fileCopies': 0, 'inputOrder': 0, 'outputOrder': 0}. `dec.py` on 05's SavedPayload/ICComponents/level5_modulo_counter_4bit.payload gives `inputOrder [...,'458752']`, `fileCopies bytes 1472`, and 'COPY level1_d_flip_flop.panda ... sha(bytes)==hash True'. The 04 and 05 components of level4_binary_counter_4bit decode identically, also without copies.
 - **Owner:** review workflow
 - **Action:** None. Mark EMBED's 'Outside this unit' note resolved.
@@ -1578,11 +1578,11 @@ The two verifiers disagree; both reasons are given.
 
 ### GAPS-5: Only plan 5's code commits lack a conventional type prefix (new-finding; low; verified: confirmed)
 
-- **Statement:** No written rule requires a prefix, so this is a consistency defect only. Every non-docs commit on 01..04 has a 'type(scope):' subject. On 05, 15 code commits have none, among them the application's semantic changes: 22b799047 'status folds: ...', 506c9cda7 'kernels read both ways: ...', cf0938d5a, f2cee1f5b, 9f168bd01, 3de64b1b4, b78c7ee63 and 779db7659.
+- **Statement:** `DEVELOPER_GUIDE.md` and `CONTRIBUTING.md` ask for conventional commits. Every non-docs commit on 01..04 has a 'type(scope):' subject. On 05, 15 code commits have none, among them the application's semantic changes: 22b799047 'status folds: ...', 506c9cda7 'kernels read both ways: ...', cf0938d5a, f2cee1f5b, 9f168bd01, 3de64b1b4, b78c7ee63 and 779db7659.
 - **Evidence:** Per branch, `git log --format=%s <prev>..<b> | grep -v -E '^[a-z]+(\([^)]*\))?!?: ' | wc -l` gives 0 for 01, 02, 02a, 02b, 02c, 03 and 04, and 15 for 05-semantics. The 15 hashes are listed by the same grep on 04-ics-and-format..05-semantics.
 - **Owner:** plan 5
 - **Action:** Reword these subjects (fix(sim), test(ic) and so on) in the autosquash rebase that GAPS-2 and GAPS-3 call for.
-- **Verifier:** Per branch, `git log --format=%s <prev>..<b> | grep -v -E '^[a-z]+(\([^)]*\))?!?: ' | wc -l` gives 0 for 01, 02, 02a, 02b, 02c, 03 and 04, and 15 for 05-semantics. The 15 are 22b799047, 506c9cda7, cf0938d5a, 45bbe1b2a, 8329317e6, 779db7659, 71b44c626, 917cdde1e, bab15ac4c, e21fed04f, f2cee1f5b, 819c68eb1, 9f168bd01, 3de64b1b4 and b78c7ee63. There is no written rule: `git grep -i 'conventional|commit subject|type(scope)|commit message'` in PLAN_rules.md, CLAUDE.md and PLAN_05 finds only unrelated lines. So, as stated, this is a consistency defect only, at low severity.
+- **Verifier:** Per branch, `git log --format=%s <prev>..<b> | grep -v -E '^[a-z]+(\([^)]*\))?!?: ' | wc -l` gives 0 for 01, 02, 02a, 02b, 02c, 03 and 04, and 15 for 05-semantics. The 15 are 22b799047, 506c9cda7, cf0938d5a, 45bbe1b2a, 8329317e6, 779db7659, 71b44c626, 917cdde1e, bab15ac4c, e21fed04f, f2cee1f5b, 819c68eb1, 9f168bd01, 3de64b1b4 and b78c7ee63. The rule is in `DEVELOPER_GUIDE.md` and `CONTRIBUTING.md`, which this search (PLAN_rules.md, CLAUDE.md, PLAN_05) left out. Low severity.
 
 ### GAPS-6: merge-corpora.sh leaves out fuzz_undo (pre-existing; noticed by plan 2's FUZZ unit but not reported) (new-finding; low; verified: confirmed)
 

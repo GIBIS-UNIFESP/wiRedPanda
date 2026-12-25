@@ -6,6 +6,72 @@ avoidance, consistency with the spec and the rulings, evidence) and a synthesise
 syntheses together. Read-only: no agent edited, built or ran anything, so every probe named below is still to run.
 The summary, the spot checks and the rulings this asks for are in the review's section "The corrections analysed".
 This file keeps the syntheses and the cross-item critic verbatim; the analyses and critiques are in the run's journal.
+Where the section below corrects a synthesis, the correction holds.
+
+## Corrected since (validation of 2026-12-25)
+
+Each was read against the archived reference (`archive/2026-12-21/05-semantics`), the new stack and plan 6. The rows
+that build from them carry them too.
+
+- **P5.4d+P5.4e, the fallback's refusals.** `setParam()` also returns false for a value the parameter already has, so
+  its return is no sign of a refusal: a portable file keeps an all-false truth table, which would count as an error in a
+  correct IC. The fallback asks the spec's `accept` about each keyed value and counts an empty answer.
+- **(g), a delay changed to 0 at a rebuild.** "Keeps its pending publication at its scheduled time" holds only where the
+  new delay is above 0. A node with delay 0 publishes at once and never replaces what is pending, so the old value lands
+  over a newer one, and a flip-flop keeps the wrong output (a 1 due at 30, delay set to 0 at 11, a 0 sampled at 13: Q
+  goes to 1 at 30 with 0 stored). One rule for a rebuild and a mode switch: a survivor whose new delay is 0 lands its
+  pending publication in the next instant, as the review's item (b) has it for a switch; any other keeps it until a
+  newer result replaces it. The planned test gets a newer result in between, for the rebuild and for the switch.
+- **Item 5, what publishes.** Zero-delay loops publish after a round as memory nodes do (plan 6 §2.5), and the bound and
+  the fallback left them out. A latch of gates that reads a slot moving at will publishes a pulse in every round, so the
+  fallback as written does not end the instant; and N such latches in a chain take N + 1 rounds with no memory node, so
+  max(H0, k·M + c) does not keep them exact. M counts the memory nodes and the zero-delay loops' slots, "no memory
+  cycle" reads "no cycle of memory nodes and loops", and P14's remedy is the longest path in the graph of both. Past the
+  limit a loop's slot follows the memory nodes' rule: it publishes the Unknown that moves at will once, then nothing
+  until the instant ends. P14, P15, `testInstantLimitFallsBackSoundly` and `testAcyclicInstantNeverReachesTheLimit` each
+  get a latch of gates (one reading the marked slot, and a chain longer than H0), a round cap, and a mutant that leaves
+  the loops out.
+- **Item 5, Floyd and Brent.** The ground given, that they move the trip round, holds only for tripping where the search
+  meets. An instant depends on nothing but its start state, so replaying it from a kept start state gives the exact
+  first repeat, in constant memory, for about three to four times the rounds. It is an option beside the delta log, for
+  plan 7 to time.
+- **P5.4f, the resolver's base name.** Since P2.141 the app tries the base name only where the enclosing definition's
+  `fileBackedICs` does not list the file. The order for a nested IC is: the exact key; the base name, for a name the
+  enclosing definition does not list; then the file. `PandaFile` already holds the list, in the metadata it reads whole.
+  `testBlobShadowsSameNamedFile` splits: a listed file wins, an unlisted one gives way to the blob.
+- **(f), the reachable morph.** A memory morph between different port counts is reached through the MCP command and
+  through the context menu on a mixed selection (a D and a JK flip-flop, the menu opened on the JK), whose choice
+  applies to every selected element. The next and previous type shortcuts pair only types of equal counts.
+- **T8+P5.7c, a loop's value set.** A race inside a zero-delay loop settles by ternary iteration, so "the values its
+  orders give" would be {Unknown} and a reader could publish a level one outcome contradicts, whether or not the two
+  pulses stay. A loop's divergent Unknown carries 0, 1 and Unknown; only ties and merges of disagreeing orders carry
+  their orders' values. The circuit, a NOR latch both of whose sides one switch releases, joins probe V, expecting
+  Unknown.
+- **P5.6d, what M2 promises.** A feedback wire that changes no value still delays its loop by a round (§2.15's round
+  barrier), under M1 too: a D flip-flop with D = And(x, h) and clock x stores Unknown with h = VCC and 0 with h =
+  Or(And(x, h), VCC). M2's sentence holds for pulses and causes only, and `testFeedbackThatChangesNoValueChangesNothing`
+  is named for those; the flip-flop is a stated consequence of §2.15.
+- **P5.6d, what M2 rewrites.** Four texts, not one clause: §2.5's cause clause, §2.7, §2.15's sentence on loops and
+  §4.6's per-member publication. §2.5's gate rule, §2.8 and the A-alone tier belong to the second question.
+- **P5.6d, the holes' circuits (P3).** They show a hole only from the right start. Two rises at T = 1 are two moves; the
+  third needs the preset the item's test names. The T flip-flop starts with Q high, is read through ~Q, or has the
+  preset; the Xor starts at 1 or is read through a Not.
+- **P5.6d, the oracle's joint publication.** One cause per (loop, the step's cause) lets the next round apply one slot's
+  two steps in either order, so readers can end on a value the loop has left, and a sound reference is called unsound.
+  In each branch a loop is one cause whose steps come in that branch's order, the slots moved at one step together.
+  Cases for P6.9: g = And(e1, h), s = Xor(g, e2), h = Or(s, VCC) with e1 and e2 rising together, and a NOR latch whose S
+  and R rise together.
+- **P5.6d, cause tokens.** Three places take a cause for a node index: the tie code
+  (`ReferenceSimulator.cpp:1546-1551`), `trip()` (1652) and the rebuild's `follow()` (1372), which must carry a loop's
+  token to the surviving loop. M2's tests include a trip with a loop in its cycle and a rebuild with a loop's
+  publications in flight.
+- **P5.6d, `testLoopHazardThatChangesNoOutcomeDoesNotPulse`.** Its T flip-flop holds, it does not toggle once: h is
+  always 1, so m = Xor(x, Not x) is 1 at both levels of x and under M2 never moves. Its mutant, the path stepped at A,
+  reads Unknown.
+- **P5.13a, the #880 probe.** A NOR latch at power-on Unknown has both inputs low and nothing to release; one held from
+  both sides starts at 0 and 0, which is the in-tree `racedLatch`, a case the covering rule already covers. The probe is
+  a latch at power-on Unknown that one order sets and the other resets, for example S = And(a, Not b) and R = And(b, Not
+  a) with a and b both low and raised in one tick, read through an Or of itself at 32 ns that clocks an SR flip-flop.
 
 ## The syntheses
 
