@@ -70,6 +70,8 @@ private slots:
     void testTriggerKeyIsOneUndoableCommandKeepingTheSelection();
     void testButtonPressIsNotRecorded();
 
+    void testEachLevelInputNamesItsStatesInItsContext();
+
     // Basic InputButton test (migrated from testelements)
     void testInputButton();
 

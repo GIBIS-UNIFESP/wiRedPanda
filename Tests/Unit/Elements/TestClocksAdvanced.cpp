@@ -6,9 +6,9 @@
 #include <chrono>
 #include <memory>
 
+#include "App/Element/ClockTiming.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/Clock.h"
 #include "Tests/Common/TestUtils.h"
 
 void TestClocksAdvanced::testClockBehavior()
@@ -16,7 +16,7 @@ void TestClocksAdvanced::testClockBehavior()
     WorkSpace workspace;
     CircuitBuilder builder(workspace.scene());
 
-    Clock clock;
+    Element clock{ElementType::Clock};
     Element led{ElementType::Led};
 
     builder.add(&clock, &led);
@@ -24,7 +24,7 @@ void TestClocksAdvanced::testClockBehavior()
 
     auto *sim = builder.initSimulation();
 
-    // Clock is set to ON by resetClock() during initSimulation(), LED should be ON
+    // Clock is set to ON by ClockTiming::reset() during initSimulation(), LED should be ON
     sim->update();
     QCOMPARE(TestUtils::inputStatus(&led), Status::Active);
 
@@ -72,20 +72,20 @@ void TestClocksAdvanced::testClockTimingPrecision()
     // round-trip): the first toggle must happen at, not before or long after, the configured
     // half-period.
     auto element = std::unique_ptr<Element>(ElementFactory::buildElement(ElementType::Clock));
-    auto *clock = qobject_cast<Clock *>(element.get());
+    auto *clock = element.get();
     QVERIFY(clock != nullptr);
 
     clock->setFrequency(10.0); // 50ms half-period
     const auto t0 = std::chrono::steady_clock::now();
-    clock->resetClock(t0);
+    ClockTiming::reset(*clock, t0);
     const bool initialState = clock->isOn();
 
     // Just before the half-period: must not have toggled yet.
-    clock->updateClock(t0 + std::chrono::milliseconds(49));
+    ClockTiming::update(*clock, t0 + std::chrono::milliseconds(49));
     QCOMPARE(clock->isOn(), initialState);
 
     // Just after the half-period: must have toggled exactly once.
-    clock->updateClock(t0 + std::chrono::milliseconds(51));
+    ClockTiming::update(*clock, t0 + std::chrono::milliseconds(51));
     QCOMPARE(clock->isOn(), !initialState);
 }
 
@@ -146,15 +146,15 @@ void TestClocksAdvanced::testThreeClocksConcurrentExecution()
     // Verify three clocks with different frequencies tick independently and correctly when
     // driven together, not just that setFrequency()/frequency() round-trip. Rather than
     // hardcoding expected toggle counts (fragile to the strict-inequality boundary effect in
-    // Clock::updateClock()), compare each clock's toggle count when ticked together against
+    // ClockTiming::update()), compare each clock's toggle count when ticked together against
     // its own toggle count when ticked in isolation over the identical timestamp sequence —
     // concurrent execution must not perturb any clock's independent timing.
-    auto countToggles = [](Clock *clock, std::chrono::steady_clock::time_point t0, int durationMs) {
-        clock->resetClock(t0);
+    auto countToggles = [](Element *clock, std::chrono::steady_clock::time_point t0, int durationMs) {
+        ClockTiming::reset(*clock, t0);
         bool prev = clock->isOn();
         int toggles = 0;
         for (int ms = 1; ms <= durationMs; ++ms) {
-            clock->updateClock(t0 + std::chrono::milliseconds(ms));
+            ClockTiming::update(*clock, t0 + std::chrono::milliseconds(ms));
             if (clock->isOn() != prev) { ++toggles; prev = clock->isOn(); }
         }
         return toggles;
@@ -163,9 +163,9 @@ void TestClocksAdvanced::testThreeClocksConcurrentExecution()
     auto element1 = std::unique_ptr<Element>(ElementFactory::buildElement(ElementType::Clock));
     auto element2 = std::unique_ptr<Element>(ElementFactory::buildElement(ElementType::Clock));
     auto element3 = std::unique_ptr<Element>(ElementFactory::buildElement(ElementType::Clock));
-    auto *clock1 = qobject_cast<Clock *>(element1.get());
-    auto *clock2 = qobject_cast<Clock *>(element2.get());
-    auto *clock3 = qobject_cast<Clock *>(element3.get());
+    auto *clock1 = element1.get();
+    auto *clock2 = element2.get();
+    auto *clock3 = element3.get();
     QVERIFY(clock1 && clock2 && clock3);
 
     clock1->setFrequency(1.0);
@@ -186,16 +186,16 @@ void TestClocksAdvanced::testThreeClocksConcurrentExecution()
     // Now reset and re-run all three TOGETHER, ticked at every 1ms mark simultaneously
     // (mirrors the real simulation's tick cadence) — each must toggle exactly as many times
     // as it did in isolation.
-    clock1->resetClock(t0);
-    clock2->resetClock(t0);
-    clock3->resetClock(t0);
+    ClockTiming::reset(*clock1, t0);
+    ClockTiming::reset(*clock2, t0);
+    ClockTiming::reset(*clock3, t0);
     bool prev1 = clock1->isOn(), prev2 = clock2->isOn(), prev3 = clock3->isOn();
     int together1 = 0, together2 = 0, together3 = 0;
     for (int ms = 1; ms <= kDurationMs; ++ms) {
         const auto t = t0 + std::chrono::milliseconds(ms);
-        clock1->updateClock(t);
-        clock2->updateClock(t);
-        clock3->updateClock(t);
+        ClockTiming::update(*clock1, t);
+        ClockTiming::update(*clock2, t);
+        ClockTiming::update(*clock3, t);
         if (clock1->isOn() != prev1) { ++together1; prev1 = clock1->isOn(); }
         if (clock2->isOn() != prev2) { ++together2; prev2 = clock2->isOn(); }
         if (clock3->isOn() != prev3) { ++together3; prev3 = clock3->isOn(); }
@@ -211,39 +211,39 @@ void TestClocksAdvanced::testClockSynchronizationEdgeCases()
     // Verify actual synchronization behavior, not just that frequency values compare equal.
     auto element1 = std::unique_ptr<Element>(ElementFactory::buildElement(ElementType::Clock));
     auto element2 = std::unique_ptr<Element>(ElementFactory::buildElement(ElementType::Clock));
-    auto *clock1 = qobject_cast<Clock *>(element1.get());
-    auto *clock2 = qobject_cast<Clock *>(element2.get());
+    auto *clock1 = element1.get();
+    auto *clock2 = element2.get();
     QVERIFY(clock1 && clock2);
 
     clock1->setFrequency(50.0);
     clock2->setFrequency(50.0);
 
     const auto t0 = std::chrono::steady_clock::now();
-    clock1->resetClock(t0);
-    clock2->resetClock(t0);
+    ClockTiming::reset(*clock1, t0);
+    ClockTiming::reset(*clock2, t0);
 
     // Two identically-configured clocks reset at the same instant must stay in phase —
     // toggling in lockstep — across several ticks.
     for (int ms = 1; ms <= 100; ++ms) {
         const auto t = t0 + std::chrono::milliseconds(ms);
-        clock1->updateClock(t);
-        clock2->updateClock(t);
+        ClockTiming::update(*clock1, t);
+        ClockTiming::update(*clock2, t);
         QCOMPARE(clock1->isOn(), clock2->isOn());
     }
 
     // A clock with a phase delay must NOT stay in lockstep with an in-phase clock.
     auto element3 = std::unique_ptr<Element>(ElementFactory::buildElement(ElementType::Clock));
-    auto *clock3 = qobject_cast<Clock *>(element3.get());
+    auto *clock3 = element3.get();
     QVERIFY(clock3 != nullptr);
     clock3->setFrequency(50.0);
     clock3->setDelay(0.5); // half a full period — exactly one half-period out of phase
-    clock3->resetClock(t0);
+    ClockTiming::reset(*clock3, t0);
 
     bool everDiverged = false;
     for (int ms = 1; ms <= 100; ++ms) {
         const auto t = t0 + std::chrono::milliseconds(ms);
-        clock1->updateClock(t);
-        clock3->updateClock(t);
+        ClockTiming::update(*clock1, t);
+        ClockTiming::update(*clock3, t);
         if (clock1->isOn() != clock3->isOn()) {
             everDiverged = true;
         }
@@ -258,16 +258,16 @@ void TestClocksAdvanced::testMultiClockPhaseRelationships()
     // themselves divide to 2.0.
     auto element1 = std::unique_ptr<Element>(ElementFactory::buildElement(ElementType::Clock));
     auto element2 = std::unique_ptr<Element>(ElementFactory::buildElement(ElementType::Clock));
-    auto *clock1 = qobject_cast<Clock *>(element1.get());
-    auto *clock2 = qobject_cast<Clock *>(element2.get());
+    auto *clock1 = element1.get();
+    auto *clock2 = element2.get();
     QVERIFY(clock1 && clock2);
 
     clock1->setFrequency(100.0); // 5ms half-period
     clock2->setFrequency(50.0);  // 10ms half-period — half of clock1's frequency
 
     const auto t0 = std::chrono::steady_clock::now();
-    clock1->resetClock(t0);
-    clock2->resetClock(t0);
+    ClockTiming::reset(*clock1, t0);
+    ClockTiming::reset(*clock2, t0);
 
     int toggles1 = 0, toggles2 = 0;
     bool prev1 = clock1->isOn(), prev2 = clock2->isOn();
@@ -276,8 +276,8 @@ void TestClocksAdvanced::testMultiClockPhaseRelationships()
     constexpr int kDurationMs = 2000;
     for (int ms = 1; ms <= kDurationMs; ++ms) {
         const auto t = t0 + std::chrono::milliseconds(ms);
-        clock1->updateClock(t);
-        clock2->updateClock(t);
+        ClockTiming::update(*clock1, t);
+        ClockTiming::update(*clock2, t);
         if (clock1->isOn() != prev1) { ++toggles1; prev1 = clock1->isOn(); }
         if (clock2->isOn() != prev2) { ++toggles2; prev2 = clock2->isOn(); }
     }

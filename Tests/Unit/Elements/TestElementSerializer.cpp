@@ -20,7 +20,6 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementSerializer.h"
-#include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/IC.h"
 #include "App/IO/SerializationContext.h"
@@ -298,7 +297,7 @@ void TestElementSerializer::testReadRecordCutShortInATypesOwnFieldsThrows()
 {
     // A clock saves its own fields last, in a map: cut inside the map's last value, the base fields still read whole, and
     // the map's reader stops at the end of the stream without a word
-    Clock clock;
+    Element clock{ElementType::Clock};
     clock.setFrequency(2.0);
     QByteArray data;
     QDataStream writeStream(&data, QIODevice::WriteOnly);

@@ -16,6 +16,7 @@
 #include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTranslator>
 
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/InputButton.h"
@@ -1172,4 +1173,45 @@ void TestInputElements::testButtonPressIsNotRecorded()
 
     QCOMPARE(scene.undoStack()->count(), 0);
     QVERIFY(scene.undoStack()->isClean());
+}
+
+void TestInputElements::testEachLevelInputNamesItsStatesInItsContext()
+{
+    // A translator that names each string's context shows that every state is looked up in its type's
+    class ContextTagger : public QTranslator
+    {
+    public:
+        QString translate(const char *context, const char *sourceText, const char *disambiguation, int n) const override
+        {
+            Q_UNUSED(disambiguation)
+            Q_UNUSED(n)
+            return QStringLiteral("[%1 %2]").arg(QString::fromUtf8(context), QString::fromUtf8(sourceText));
+        }
+
+        bool isEmpty() const override { return false; }
+    };
+
+    struct Named {
+        ElementType type;
+        QString context;
+        QString low;
+        QString high;
+    };
+    const QList<Named> inputs{
+        {ElementType::InputSwitch, "InputSwitch", "Off", "On"},
+        {ElementType::InputButton, "InputButton", "Released", "Pressed"},
+        {ElementType::Clock, "Clock", "Low", "High"},
+    };
+
+    ContextTagger tagger;
+    QCoreApplication::installTranslator(&tagger);
+    const auto removeTagger = qScopeGuard([&tagger] { QCoreApplication::removeTranslator(&tagger); });
+    for (const Named &input : inputs) {
+        const std::unique_ptr<Element> element(ElementFactory::buildElement(input.type));
+        const QList<std::pair<int, QString>> expected{
+            {0, QStringLiteral("[%1 %2]").arg(input.context, input.low)},
+            {1, QStringLiteral("[%1 %2]").arg(input.context, input.high)},
+        };
+        QCOMPARE(element->appearanceStates(), expected);
+    }
 }

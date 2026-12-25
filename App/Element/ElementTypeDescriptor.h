@@ -204,7 +204,7 @@ struct ElementTypeDescriptor {
     std::function<QList<std::pair<int, QString>>(const Element &element)> appearanceStates{};
 
     /// What the element is set to, for the name of an IC's port it is the boundary of (Element::genericProperties()):
-    /// an LED's colour. None: nothing.
+    /// an LED's colour, a clock's frequency. None: nothing.
     std::function<QString(const Element &element)> genericProperties{};
 
     // --- Feature flags ---

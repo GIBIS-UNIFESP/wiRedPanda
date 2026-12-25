@@ -15,7 +15,6 @@
 #include "App/Core/StatusOps.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/IC.h"
 #include "App/Scene/Commands.h"
@@ -50,7 +49,8 @@ using Flips = QList<QList<int>>;
 
 /// Updates \a sim \a ticks times, \a now, the time it reads, a millisecond later each time, and returns the ticks, from
 /// 1, on which each of \a clocks flipped.
-Flips flipsOver(const int ticks, Simulation *sim, std::chrono::steady_clock::time_point &now, const QList<const Clock *> &clocks)
+Flips flipsOver(const int ticks, Simulation *sim, std::chrono::steady_clock::time_point &now,
+                const QList<const Element *> &clocks)
 {
     Flips flips(clocks.size());
     QList<bool> levels;
@@ -143,7 +143,7 @@ void TestSimulationUnit::testAddRemoveClockDuringSimulation()
     sim->update();
 
     // Add a wired Clock while the simulation runs.
-    auto *clock = new Clock();
+    auto *clock = ElementFactory::buildElement(ElementType::Clock);
     auto *clockLed = ElementFactory::buildElement(ElementType::Led);
     scene->addItem(clock);
     scene->addItem(clockLed);
@@ -437,7 +437,7 @@ void TestSimulationUnit::testBlockerCyclePreservesClockLevel()
     auto *scene = workspace.scene();
     auto *sim = scene->simulation();
 
-    auto *clock = qobject_cast<Clock *>(ElementFactory::buildElement(ElementType::Clock));
+    auto *clock = ElementFactory::buildElement(ElementType::Clock);
     QVERIFY(clock);
     // 10 Hz ⇒ 50 ms per phase: slow enough that the post-resume assertion below runs well
     // inside the LOW phase, fast enough for the first falling edge to land quickly.
@@ -447,7 +447,7 @@ void TestSimulationUnit::testBlockerCyclePreservesClockLevel()
     sim->start();
     QVERIFY(sim->isRunning());
 
-    // Clocks start HIGH (resetClock in initialize()); spin the event loop until the first
+    // Clocks start HIGH (ClockTiming::reset() in initialize()); spin the event loop until the first
     // real falling edge lands so the clock is observably mid-LOW-phase. A plain qWait loop
     // instead of QTRY_VERIFY_WITH_TIMEOUT: Qt 6.8/6.9's QTRY macros expand with a
     // long→int chrono conversion that trips -Werror=conversion on the CI compilers.
@@ -459,7 +459,7 @@ void TestSimulationUnit::testBlockerCyclePreservesClockLevel()
     QVERIFY2(!clock->isOn(), "clock never fell within 2 s of starting");
 
     // A SimulationBlocker cycle brackets every UpdateCommand redo/undo — including a plain
-    // InputSwitch click on a running circuit. The resume must preserve the level: resetClock()
+    // InputSwitch click on a running circuit. The resume must preserve the level: ClockTiming::reset()
     // forces the output HIGH, which is an out-of-thin-air rising edge for every clock-driven
     // element, advancing counters without a real edge.
     {
@@ -479,7 +479,7 @@ void TestSimulationUnit::testAGivenTimeSourceStepsTheClocks()
         WorkSpace workspace;
         auto *scene = workspace.scene();
         auto *sim = scene->simulation();
-        auto *clock = new Clock();
+        auto *clock = ElementFactory::buildElement(ElementType::Clock);
         scene->addItem(clock);
 
         std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
@@ -538,7 +538,7 @@ void TestSimulationUnit::testRebuildKeepsClockLevel()
     WorkSpace workspace;
     auto *scene = workspace.scene();
     auto *sim = scene->simulation();
-    auto *clock = new Clock();
+    auto *clock = ElementFactory::buildElement(ElementType::Clock);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{clock}, scene));
 
     std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
@@ -549,7 +549,7 @@ void TestSimulationUnit::testRebuildKeepsClockLevel()
 
     // A structural edit elsewhere rebuilds the simulation, the command pausing it meanwhile: the clock stays low and
     // flips when it would have, 1000 ticks from the start, and the clock the edit adds starts high
-    auto *added = new Clock();
+    auto *added = ElementFactory::buildElement(ElementType::Clock);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{added}, scene));
     QVERIFY(!clock->isOn(0));
     QVERIFY(added->isOn(0));
@@ -597,7 +597,7 @@ void TestSimulationUnit::testRebuildWhileStoppedKeepsClockPhase()
     WorkSpace workspace;
     auto *scene = workspace.scene();
     auto *sim = scene->simulation();
-    auto *clock = new Clock();
+    auto *clock = ElementFactory::buildElement(ElementType::Clock);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{clock}, scene));
 
     std::chrono::steady_clock::time_point now{std::chrono::hours(1)};
@@ -614,7 +614,7 @@ void TestSimulationUnit::testRebuildWhileStoppedKeepsClockPhase()
     // Three seconds stopped, with an edit in them: neither the clock the simulation keeps nor the one the edit adds
     // catches up on them, a flip a tick, and the kept one goes on from where it stopped
     now += std::chrono::seconds(2);
-    auto *added = new Clock();
+    auto *added = ElementFactory::buildElement(ElementType::Clock);
     scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{added}, scene));
     if (rebuiltBeforeStart) {
         sim->update();
@@ -633,7 +633,7 @@ void TestSimulationUnit::testStartWhileRunningKeepsClockPhase()
     WorkSpace workspace;
     auto *scene = workspace.scene();
     auto *sim = scene->simulation();
-    auto *clock = new Clock();
+    auto *clock = ElementFactory::buildElement(ElementType::Clock);
     scene->addItem(clock);
 
     std::chrono::steady_clock::time_point now{std::chrono::hours(1)};

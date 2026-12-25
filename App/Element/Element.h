@@ -604,11 +604,11 @@ public:
     /// Polymorphic interface for drag-drop initialization (replaces elementType() == IC checks).
     virtual void loadFromDrop(const QString &fileName, const QString &contextDir);
 
-    // --- Virtual Methods ---
+    /// Returns what the element is set to, for the name of an IC's port it is the boundary of, as its type's descriptor
+    /// has it (an LED's colour, a clock's frequency); empty for a type without such a setting.
+    QString genericProperties();
 
-    /// Returns what the element is set to, for the name of an IC's port it is the boundary of: the descriptor's (an
-    /// LED's colour), or nothing; a clock's override gives its frequency.
-    virtual QString genericProperties();
+    // --- Virtual Methods ---
 
     /// Brings what the element shows of its inputs up to them: an LED's slot, a display's segments (the descriptor's
     /// slotFollowsInputs and pictureFollowsInputs).
@@ -698,6 +698,10 @@ public:
     /// then the data inputs it last sampled.
     QVector<Status> &kernelState() { return m_sim.kernelState(); }
 
+    /// A clock's phase (ClockTiming), which the element keeps through a rebuild of the simulation.
+    ElementSimState::ClockPhase &clockPhase() { return m_sim.clockPhase(); }
+    const ElementSimState::ClockPhase &clockPhase() const { return m_sim.clockPhase(); }
+
     // --- Theme ---
 
     /// Takes the current theme's colours for the label and the ports, and repaints the body, which its presenter draws
@@ -770,8 +774,8 @@ protected:
 
     // --- Parameters ---
 
-    /// Follows a new value of parameter \a id, which had \a previous: what the element derives from it (a node's
-    /// ports). Called by setParam(); nothing by default.
+    /// Follows a new value of parameter \a id, which had \a previous, for an element class that derives more from it than
+    /// its spec brings about (showParam()). Called by setParam(); nothing by default.
     virtual void parameterChanged(ParamId id, const ParamValue &previous);
 
     /// Puts back \a value, of its kind, as parameter \a id as it is, no rule applied: a value the element keeps in step

@@ -16,11 +16,11 @@
 
 #include "App/Core/Common.h"
 #include "App/Element/AudioOutput.h"
+#include "App/Element/ClockTiming.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementRecord.h"
 #include "App/Element/ElementSerializer.h"
 #include "App/Element/ElementTypeDescriptor.h"
-#include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
@@ -370,7 +370,7 @@ void TestParameters::testANewInputDrivesADefiniteLevel()
     // Each input shows its level also when it is the default, so a new one drives no Unknown
     InputSwitch input;
     InputButton button;
-    Clock clock;
+    Element clock{ElementType::Clock};
     QCOMPARE(input.outputPort()->status(), Status::Inactive);
     QCOMPARE(button.outputPort()->status(), Status::Inactive);
     QCOMPARE(clock.outputPort()->status(), Status::Inactive);
@@ -407,7 +407,7 @@ void TestParameters::testARotarysSelectionOutOfRangeIsTheFirst()
 
 void TestParameters::testAClocksFrequencyAndDelayAreItsRules()
 {
-    Clock clock;
+    Element clock{ElementType::Clock};
 
     // A frequency is finite and positive with a half-period of at least a microsecond; one it does not take leaves
     // the frequency as it was
@@ -446,14 +446,14 @@ void TestParameters::testAClockTicksAtItsFrequency()
 {
     // The half-period follows a new frequency: at 10 Hz the level turns after 50 ms, not before
     using namespace std::chrono_literals;
-    Clock clock;
+    Element clock{ElementType::Clock};
     clock.setFrequency(10.0);
     const auto start = std::chrono::steady_clock::now();
-    clock.resetClock(start);
+    ClockTiming::reset(clock, start);
     QVERIFY(clock.isOn());
-    clock.updateClock(start + 49ms);
+    ClockTiming::update(clock, start + 49ms);
     QVERIFY(clock.isOn());
-    clock.updateClock(start + 51ms);
+    ClockTiming::update(clock, start + 51ms);
     QVERIFY(!clock.isOn());
 }
 
@@ -602,7 +602,7 @@ void TestParameters::testAPortableFileOmitsDefaultsButASnapshotWritesEveryKey()
 {
     // A portable file omits a default, except the truth table's, and a sound file that is a resource; a snapshot,
     // loaded back into a live element, writes every keyed parameter and no transient one
-    Clock clock;
+    Element clock{ElementType::Clock};
     QCOMPARE(savedMap(clock, SerializationPurpose::PortableFile), (QMap<QString, QVariant>{}));
     QCOMPARE(savedMap(clock, SerializationPurpose::InMemorySnapshot).keys(),
              (QStringList{"delay", "frequency", "locked"}));
@@ -629,7 +629,7 @@ void TestParameters::testAPortableFileOmitsDefaultsButASnapshotWritesEveryKey()
 void TestParameters::testALoadReadsEachValueFromTheVersionItMeansSomething()
 {
     // The clock's delay before 4.3 had another meaning and is dropped
-    Clock clock;
+    Element clock{ElementType::Clock};
     QVERIFY(loadMap(clock, {{"frequency", 2.0}, {"delay", 0.5}}, QVersionNumber(4, 2)));
     QCOMPARE(clock.frequency(), 2.0);
     QCOMPARE(clock.delay(), 0.0);

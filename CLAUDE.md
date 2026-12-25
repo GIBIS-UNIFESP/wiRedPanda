@@ -270,11 +270,11 @@ if (element.simUpdateInputsAllowUnknown()) {
     element.setOutputValue(inverted ? StatusOps::statusNot(folded) : folded);  // Zero delay
 }
 
-// Real-time clock timing (Clock::updateClock) — advance by exactly one
+// Real-time clock timing (ClockTiming::update) — advance by exactly one
 // half-period so accumulated drift doesn't skew the frequency
-if (elapsed > m_interval) {
-    m_startTime += m_interval;
-    setOn(!isOn());
+if (const auto interval = halfPeriodOf(element); elapsed > interval) {
+    phase.start += interval;
+    element.setOn(!element.isOn());
 }
 ```
 

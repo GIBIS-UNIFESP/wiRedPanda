@@ -443,7 +443,6 @@ QGraphicsObject
         ├── InputSwitch           (toggle on/off)
         ├── InputButton           (momentary press)
         ├── InputRotary           (multi-position rotary switch)
-        ├── Clock                 (frequency-driven square wave)
         └── IC                    (sub-circuit / integrated circuit)
 ```
 
@@ -451,8 +450,8 @@ The inputs the user operates share no base class: the element answers for their 
 their descriptors read and set (`sourceLevel`, `setLevel`), and for their lock (`isLocked()`, `setLocked()`).
 
 The gates, the flip-flops and the latches, the multiplexers (Mux, Demux), the truth table, the LED, the 7-, 14- and
-16-segment displays, the buzzer and the audio box, the constants (VCC and GND), Line, the node and the text have no
-class of their own: each is an `Element` of its type, which its descriptor describes and, for a type with logic,
+16-segment displays, the buzzer and the audio box, the clock, the constants (VCC and GND), Line, the node and the text
+have no class of their own: each is an `Element` of its type, which its descriptor describes and, for a type with logic,
 `KernelLogic` computes.
 
 ### Element: The Base Class
@@ -762,7 +761,8 @@ it, a left release the unlocked element holding the mouse, and a trigger key eve
 `UpdateCommand`: a toggle is undoable and marks the tab modified, and a held button, whose level is not saved, records
 nothing.
 
-The `Clock` element is special: it is driven by wall-clock time via `updateClock()`, comparing elapsed time against a configurable frequency interval.
+The clock is special: it is driven by wall-clock time. `ClockTiming::update()` compares the time elapsed since the
+clock's phase, which is the element's simulation state, against the half-period of its frequency.
 
 ### Integrated Circuits (ICs)
 
