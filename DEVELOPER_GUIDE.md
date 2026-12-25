@@ -13,7 +13,7 @@ If you are looking for build instructions, see [BUILD.md](BUILD.md). For contrib
 - [Core Layer (App/Core)](#core-layer-appcore)
 - [The Element System (App/Element)](#the-element-system-appelement)
   - [Class Hierarchy](#class-hierarchy)
-  - [Element: The Base Class](#element-the-base-class)
+  - [Element: The One Class](#element-the-one-class)
   - [ElementFactory](#elementfactory)
   - [How Elements Register Themselves](#how-elements-register-themselves)
   - [ElementTypeDescriptor and ElementConstraints](#elementtypedescriptor-and-elementconstraints)
@@ -21,6 +21,7 @@ If you are looking for build instructions, see [BUILD.md](BUILD.md). For contrib
   - [Anatomy of a Logic Gate](#anatomy-of-a-logic-gate)
   - [Anatomy of a Sequential Element](#anatomy-of-a-sequential-element)
   - [Anatomy of an Input Element](#anatomy-of-an-input-element)
+  - [How Elements Are Drawn (App/Presentation)](#how-elements-are-drawn-apppresentation)
   - [Integrated Circuits (ICs)](#integrated-circuits-ics)
 - [Four-State Logic](#four-state-logic)
 - [The Simulation Engine (App/Simulation)](#the-simulation-engine-appsimulation)
@@ -173,17 +174,24 @@ wiRedPanda/
 │   │   ├── ItemWithId.h                    #     Base with stable numeric identity
 │   │   └── StatusOps.h                     #     Four-state logic operations
 │   ├── Element/                            #   Logic elements and element factory
-│   │   ├── Element.cpp/h                   #     Base class of every element
+│   │   ├── Element.cpp/h                   #     An element of any type; an IC is its one subclass
 │   │   ├── ElementFactory.cpp/h            #     Factory singleton
 │   │   ├── ElementInfo.h                   #     Self-registration template
-│   │   ├── ElementTypeDescriptor.cpp/h     #     What each type is: names, kernel, parameters, ports
+│   │   ├── ElementTypeDescriptor.cpp/h     #     What each type is: names, kernel, parameters, ports, slots
 │   │   ├── Parameters.cpp/h                #     The settings a type has and the values an element holds
 │   │   ├── IC.cpp/h                        #     Integrated circuit (sub-circuit) element
 │   │   ├── ICLoader.cpp/h                  #     Loads an IC's sub-circuit from file or embedded blob
 │   │   ├── ICRenderer.cpp/h                #     Builds an IC's hover-preview pixmap
 │   │   ├── ICSimulation.cpp/h              #     Builds/runs an IC's internal simulation graph
 │   │   ├── ElementSerializer.cpp/h         #     Serialization
-│   │   └── GraphicElements/                #     Each element type's descriptor, and its class if it has one
+│   │   └── GraphicElements/                #     Each element type's descriptor
+│   ├── Presentation/                       #   What the elements look like
+│   │   ├── ElementPresenter.cpp/h          #     How a type's body is measured and drawn; which type has which
+│   │   ├── PicturePresenters.cpp/h         #     The types that show a picture
+│   │   ├── FootprintPresenters.cpp/h       #     The types drawn to fit their ports
+│   │   ├── ElementPainter.cpp/h            #     An element drawn whole: its selection, then its body
+│   │   ├── ElementPictures.cpp/h           #     The pictures, loaded once and kept ready in each orientation
+│   │   └── LabelMetrics.cpp/h              #     The labels' font and the room a text takes
 │   ├── Simulation/                         #   Simulation engine
 │   │   ├── KernelLogic.cpp/h               #     Each kernel's logic
 │   │   ├── Simulation.cpp/h                #     Main simulation loop
@@ -250,7 +258,8 @@ wiRedPanda/
 
 ### Key Organizational Principles
 
-- **One element = one `.h`/`.cpp` pair** in `App/Element/GraphicElements/`.
+- **One element type = one `.cpp` file** in `App/Element/GraphicElements/`: its descriptor. What it computes is in
+  `App/Simulation/KernelLogic.cpp`, and what it looks like in `App/Presentation/`.
 - **Source file lists** live in `CMakeSources.cmake` (not `CMakeLists.txt`) and must stay **alphabetically sorted**.
   The model (`MODEL_SOURCES`, `MODEL_HEADERS`) and presentation (`PRESENTATION_SOURCES`, `PRESENTATION_HEADERS`) have
   lists of their own: no model file includes a presentation header, and `cmake/CheckModelIncludes.cmake` fails the
@@ -311,6 +320,8 @@ The application follows a layered architecture:
 ├─────────────────────────────────────┤
 │        Scene Layer (App/Scene/)     │  Canvas, undo/redo, clipboard
 ├─────────────────────────────────────┤
+│  Presentation (App/Presentation/)   │  What the elements look like
+├─────────────────────────────────────┤
 │      Element Layer (App/Element/)   │  Logic gates, flip-flops, I/O
 ├──────────────┬──────────────────────┤
 │  Simulation  │   Ports and wires    │  Engine loop, topological sort,
@@ -320,7 +331,7 @@ The application follows a layered architecture:
 └─────────────────────────────────────┘
 ```
 
-**Data flows bottom-up**: The simulation engine reads element connections and calls `updateLogic()` on each element in topological order. Elements compute their outputs from their inputs using the four-state logic system. The scene layer renders the results.
+**Data flows bottom-up**: The simulation engine reads element connections and calls `updateLogic()` on each element in topological order. Elements compute their outputs from their inputs using the four-state logic system. The scene shows the results, each element drawn by its type's presenter.
 
 ### Module Dependency Diagram
 
@@ -439,22 +450,18 @@ This is the most important subsystem of the project. All circuit components (log
 
 ```text
 QGraphicsObject
-  └── Element                     (base — all circuit components)
+  └── Element                     (a circuit component of any type)
         └── IC                    (sub-circuit / integrated circuit)
 ```
 
-The inputs the user operates have no class of their own either: the element answers for their levels (`isOn()`,
-`setOn()`), which their descriptors read and set (`sourceLevel`, `setLevel`), and for their lock (`isLocked()`,
-`setLocked()`).
+A gate, a switch or a display has no class of its own: it is an `Element` built for its type, as
+`Element gate{ElementType::And}` is. What sets one type apart from another is its descriptor (`ElementTypeDescriptor`),
+what it computes (`KernelLogic`) and what it looks like (its presenter, in `App/Presentation`). Only an IC, which holds
+a circuit of its own, is a subclass.
 
-The gates, the flip-flops and the latches, the multiplexers (Mux, Demux), the truth table, the LED, the 7-, 14- and
-16-segment displays, the buzzer and the audio box, the switch, the push button, the rotary switch, the clock, the
-constants (VCC and GND), Line, the node and the text have no class of their own: each is an `Element` of its type, which
-its descriptor describes and, for a type with logic, `KernelLogic` computes.
+### Element: The One Class
 
-### Element: The Base Class
-
-`App/Element/Element.h` is the base class of **all** graphic elements in the circuit. It inherits from:
+`App/Element/Element.h` is the class of **all** elements in the circuit. It inherits from:
 
 - `QGraphicsObject`: visual representation in the Qt scene
 - `ItemWithId`: stable numeric identity (for serialization and undo/redo)
@@ -462,30 +469,17 @@ its descriptor describes and, for a type with logic, `KernelLogic` computes.
 **Responsibilities:**
 
 - Port management (input and output)
-- Rendering with pixmaps/skins
+- The pictures it shows, its type's or the user's (`ElementAppearance`)
 - Serialization to QDataStream (save/load)
 - Grid-snapping (alignment to grid)
 - Label display and keyboard triggers
-- Selection highlighting
 - The values of its type's parameters (`param<T>()`, `setParam()`)
+- The level and the lock of an input the user operates (`isOn()`, `setOn()`, `isLocked()`, `setLocked()`)
 - Reporting each change of its state to its scene (`changed()`)
 
-**The methods a type's class most often overrides:**
-
-```cpp
-// Simulation logic: what a type with logic computes
-virtual void updateLogic();
-
-// The ports' names, places and levels when nothing drives them
-virtual std::optional<PortAttributes> inputAttributes(int index) const;
-virtual std::optional<PortAttributes> outputAttributes(int index) const;
-
-// What a parameter's new value brings about, such as another picture
-virtual void parameterChanged(ParamId id, const ParamValue &previous);
-```
-
-Files take no method: the base class saves and loads the parameters of any type by its descriptor. Only an IC, which
-holds a circuit of its own, overrides `save()` and `loadState()`.
+Wherever types differ, it asks the descriptor: `updateLogic()` runs the logic of the type's kernel, `save()` and
+`load()` go through its parameters, and the ports take their places from it. An IC overrides `updateLogic()`, `save()`
+and a few others to run, save and load the circuit it holds.
 
 ### ElementFactory
 
@@ -534,28 +528,31 @@ The `ElementConstraints` are **validated at compile time** by the `constexpr val
 | `hasLabel`            | Displays a text label                                                           |
 | `rotatesGraphic`      | Rotating/flipping re-orients the graphic (false = icon fixed, ports still move) |
 
-What only some types have (a colour, a frequency, a delay, a sound, a volume, a wireless mode) is a parameter of the type
-(`ElementTypeDescriptor::parameters`), which callers ask for with `offersParam()`, `param<T>()` and `setParam()`.
-
 `ElementTypeDescriptor` is all that the program knows of a type, whatever the element. `descriptorFromConstraints()`
 fills in the constraints, and `describe()` the rest:
 
 - **Names and picture**: the palette's title and the name, translated in `trContext`, and the picture that stands for
   the type (`pixmapPath`).
-- **Simulation**: its `kernel`, which says what an element of the type computes (`KernelKind`), and the parameters
-  that depends on (`kernelParameters`).
+- **Simulation**: its `kernel`, which says what an element of the type computes (`KernelKind`), the parameters that
+  depends on (`kernelParameters`) and the history it keeps between updates, as at power-on (`kernelState`). For an
+  input, how its level is read and set (`sourceLevel`, `setLevel`).
 - **Parameters**: a `ParamSpec` for each setting its elements have, such as a colour, a frequency or an input's level:
-  the default, the key it has in a file and the values it takes. The property editor, files, undo and MCP all go by it,
-  so a new setting is written once.
+  the default, the key it has in a file, the values it takes, and what a new value brings about (another picture, other
+  levels on the outputs). The property editor, files, undo and MCP all go by it, so a new setting is written once. Ask
+  an element for a setting that only some types have with `offersParam()`.
 - **Operations**: what a press on an input does, and its release (`pressOperation`, `releaseOperation`).
+- **Ports**: each one's name, place, and level while nothing drives it (`inputAttributes`, `outputAttributes`). A
+  Demux's inputs follow its outputs (`inputsForOutputs`).
 - **Appearance**: its `appearanceSlots`, each the key a file saves the slot's picture by and the built-in picture, which
   an element's appearance list starts as. `appearancePositions` keeps the slot each position of an older file's
-  positional list named.
-- **Older files**: how their other forms of the parameters are read (`readBeforeMap`, `readOlderKeys`).
+  positional list named. A type with several pictures says which its state shows (`shownSlot`) and names them for the
+  user to replace (`appearanceStates`).
+- **Files**: how older ones hold the parameters (`readBeforeMap`, `readOlderKeys`), and what a load refuses
+  (`checkLoad`).
 
 ### Element Catalog
 
-The 31 concrete elements live in `App/Element/GraphicElements/`:
+Besides the IC there are 31 element types, each described in its own file in `App/Element/GraphicElements/`:
 
 #### Logic Gates (combinational)
 
@@ -730,7 +727,7 @@ Pair dEdge(const Pair &, const Status d, Status)
 Key differences from combinational gates:
 
 - Uses `simUpdateInputs()` (strict) instead of `simUpdateInputsAllowUnknown()`.
-- Keeps its last clock and data inputs across cycles for edge detection, in `Element::kernelState()`, which the base
+- Keeps its last clock and data inputs across cycles for edge detection, in `Element::kernelState()`, which
   `resetSimState()`, `saveSimState()` and `restoreSimState()` reset, save and restore after the outputs.
 - Places and names its ports in its descriptor, by `inputAttributes` and `outputAttributes` (Clock pin at bottom-left, Preset at top, etc.).
 
@@ -764,6 +761,34 @@ nothing.
 
 The clock is special: it is driven by wall-clock time. `ClockTiming::update()` compares the time elapsed since the
 clock's phase, which is the element's simulation state, against the half-period of its frequency.
+
+### How Elements Are Drawn (App/Presentation)
+
+What an element looks like is no business of the model's: no file of `App/Element` includes one of `App/Presentation`.
+What an element has to know of its own looks, it asks through four interfaces of `App/Element`:
+
+| Interface        | An element asks it                                | `App/Presentation` answers with                            |
+|------------------|---------------------------------------------------|------------------------------------------------------------|
+| `BodyMeasure`    | What space its body takes and what it turns about | `ElementPresenter::measure()`                              |
+| `LabelMeasure`   | Where its label goes and what room the text takes | `ElementPresenter::label()` and `LabelMetrics`             |
+| `BodyPainter`    | To be drawn                                       | `ElementPainter`: the selection, then the presenter's body |
+| `PictureLibrary` | To load a picture, of which it keeps only an id   | `ElementPictures`                                          |
+
+`installPresenters()` installs all four and gives each type its **presenter** (`ElementPresenter`). Every program that
+has elements calls it as it starts, before it makes the first: the application, the tests and the fuzz harnesses.
+
+A presenter keeps nothing: it reads all it needs from the element it is handed. There are two families:
+
+- **Picture presenters** show the type's picture: `PicturePresenter` alone for most types, and one that draws the state
+  over it, or picks the picture by it, for an input, an LED, a display, an audio output, a node and a text.
+- **Footprint presenters** draw the body itself, as large as the ports need: Mux, Demux, the truth table and the IC.
+
+A presenter also gives all it draws a body from as an `AppearanceKey`, so that the bodies of two elements with equal
+keys look the same in a theme, and says what a click at a point of the body does (`activationAt()`).
+
+`ElementPictures` reads each file once, until it changes. The letters inside a picture stay upright as the element
+turns: a `<text>` in an SVG, or whatever is marked `class="pin-label"` there, is turned back. A built-in picture in a
+`Light` folder with one of the same name in the `Dark` folder beside it is shown as that one in the dark theme.
 
 ### Integrated Circuits (ICs)
 
@@ -1486,8 +1511,10 @@ struct ElementInfo<ElementType::Buffer> {
 1. Add `ElementType::Buffer` to the enum in `App/Core/Enums.h`.
 2. Add `App/Element/GraphicElements/Buffer.cpp` to the `MODEL_SOURCES` list in `CMakeSources.cmake`, in
    **alphabetical order**.
-3. Create an SVG icon at `App/Resources/Components/Logic/buffer.svg`.
-4. Add the SVG to the resource file if needed.
+3. Give the type a presenter in `installPresenters()` (`App/Presentation/ElementPresenter.cpp`), where every type has a
+   row: `{ElementType::Buffer, &picture}` shows it as its picture.
+4. Create that picture, an SVG, at `App/Resources/Components/Logic/buffer.svg`.
+5. Add the SVG to the resource file if needed.
 
 ### Step 4: Write Tests
 
@@ -1524,11 +1551,12 @@ private slots:
 
 ```cpp
 #include "TestMyElement.h"
+
+#include "App/Element/Element.h"
 #include "Tests/Common/TestUtils.h"
-// Include the elements you need...
 
 void TestMyElement::testProperties() {
-    MyElement elm;
+    Element elm{ElementType::MyElement};
     QCOMPARE(elm.elementType(), ElementType::MyElement);
     // Verify port counts, group, etc.
 }
@@ -1605,7 +1633,6 @@ ctest --preset debug
 
 # 3. Commit with a descriptive message
 git add App/Element/GraphicElements/MyElement.cpp
-git add App/Element/GraphicElements/MyElement.h
 git commit -m "feat: add MyElement component
 
 - Implement logic for new element
@@ -1749,7 +1776,7 @@ Ordered by difficulty:
 | `App/Core/Settings.h`                 | Persistent settings management                        |
 | `App/Core/ThemeManager.h`             | Theme system (light/dark/system)                      |
 | `App/Core/Priorities.h`               | Topological sorting and feedback detection            |
-| `App/Element/Element.h`               | Base class for all elements                           |
+| `App/Element/Element.h`               | The class of every element, an IC its one subclass    |
 | `App/Element/InputLevel.h`            | The inputs' shared level and lock parameters          |
 | `App/Element/ElementInfo.h`           | Self-registration template and constraints            |
 | `App/Element/ElementFactory.h`        | Factory for creating elements by type                 |
@@ -1759,6 +1786,9 @@ Ordered by difficulty:
 | `App/Element/ICLoader.h`              | Loads an IC's sub-circuit from file or embedded blob  |
 | `App/Scene/ICRegistry.h`              | Central IC registry with file monitoring              |
 | `App/Simulation/Simulation.h`         | Simulation engine and update loop                     |
+| `App/Simulation/KernelLogic.h`        | What each kernel computes                             |
+| `App/Presentation/ElementPresenter.h` | How each type is measured and drawn                   |
+| `App/Presentation/ElementPictures.h`  | The pictures elements show                            |
 | `App/Scene/Scene.h`                   | Main graphics scene                                   |
 | `App/Scene/Commands.h`                | All undo/redo command classes                         |
 | `App/Scene/Workspace.h`               | File and workspace management                         |
@@ -1784,10 +1814,12 @@ Ordered by difficulty:
 | **Feedback Loop**         | Path where an output feeds back to an input                                                       |
 | **Grid Snapping**         | Automatic alignment of elements to the 16px grid                                                  |
 | **IC**                    | Integrated Circuit — sub-circuit encapsulated as a component                                      |
+| **Kernel**                | What the simulation computes for an element type (`KernelKind`), in `KernelLogic`                 |
 | **Latch**                 | Level-sensitive memory element                                                                    |
 | **Flip-Flop**             | Edge-sensitive memory element                                                                     |
 | **Mux/Demux**             | Multiplexer/Demultiplexer — signal routing                                                        |
 | **PCH**                   | Precompiled Header — precompiled header for faster builds                                         |
+| **Presenter**             | What measures and draws the elements of a type (`ElementPresenter`)                               |
 | **QGraphicsScene**        | Qt class that manages 2D graphic items                                                            |
 | **QDataStream**           | Qt class for binary serialization                                                                 |
 | **Scene**                 | The main scene containing the circuit                                                             |
