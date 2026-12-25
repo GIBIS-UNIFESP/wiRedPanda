@@ -17,7 +17,6 @@
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/Node.h"
 #include "App/Element/IC.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
@@ -519,9 +518,9 @@ void TestSimulationUnit::testTheFirstTxOnAChannelIsTheOneFirstByPosition()
     QFETCH(QPointF, firstPos);
     QFETCH(QPointF, secondPos);
 
-    Node first;
-    Node second;
-    for (Node *node : {&first, &second}) {
+    Element first{ElementType::Node};
+    Element second{ElementType::Node};
+    for (Element *node : {&first, &second}) {
         node->setLabel("CH");
         node->setWirelessMode(WirelessMode::Tx);
     }
@@ -529,7 +528,7 @@ void TestSimulationUnit::testTheFirstTxOnAChannelIsTheOneFirstByPosition()
     second.setPos(secondPos);
 
     for (const auto &elements : {QVector<Element *>{&first, &second}, QVector<Element *>{&second, &first}}) {
-        QCOMPARE(Simulation::buildTxMap(elements).value("CH"), static_cast<Element *>(&first));
+        QCOMPARE(Simulation::buildTxMap(elements).value("CH"), &first);
         QCOMPARE(Scene::wirelessTxInputPorts(elements).value("CH"), first.inputPort(0));
     }
 }
@@ -751,8 +750,8 @@ void TestSimulationUnit::testSuccessorGraphListsASuccessorOnce()
     const std::unique_ptr<Element> notGate(ElementFactory::buildElement(ElementType::Not));
     const std::unique_ptr<Element> andGate(ElementFactory::buildElement(ElementType::And));
     const std::unique_ptr<Element> led(ElementFactory::buildElement(ElementType::Led));
-    const std::unique_ptr<Node> tx(qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node)));
-    const std::unique_ptr<Node> rx(qobject_cast<Node *>(ElementFactory::buildElement(ElementType::Node)));
+    const std::unique_ptr<Element> tx(ElementFactory::buildElement(ElementType::Node));
+    const std::unique_ptr<Element> rx(ElementFactory::buildElement(ElementType::Node));
     const auto wire = [](Element *from, Element *to, const int input) {
         auto *connection = new Connection();
         connection->setStartPort(from->outputPort());

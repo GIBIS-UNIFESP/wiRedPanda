@@ -16,7 +16,6 @@
 
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/Node.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Commands.h"
@@ -1346,12 +1345,10 @@ void TestSceneUndoredo::testUpdateCommandWirelessModeUndoRedo()
     // must be fully undoable and redoable.
     Scene scene;
 
-    auto *nodeElm = ElementFactory::buildElement(ElementType::Node);
-    scene.addItem(nodeElm);
-    const int id = nodeElm->id();
+    auto *node = ElementFactory::buildElement(ElementType::Node);
+    scene.addItem(node);
+    const int id = node->id();
 
-    auto *node = qobject_cast<Node *>(nodeElm);
-    QVERIFY(node != nullptr);
     QCOMPARE(node->wirelessMode(), WirelessMode::None);
 
     // Capture old state (None mode) before making changes
@@ -1366,23 +1363,23 @@ void TestSceneUndoredo::testUpdateCommandWirelessModeUndoRedo()
     node->setWirelessMode(WirelessMode::Tx);
 
     // Push UpdateCommand — captures current (Tx) state as newData
-    scene.undoStack()->push(new UpdateCommand({nodeElm}, oldData, &scene));
+    scene.undoStack()->push(new UpdateCommand({node}, oldData, &scene));
 
     // After push (redo): Tx mode
-    auto *elm = dynamic_cast<Node *>(scene.itemById(id));
+    auto *elm = dynamic_cast<Element *>(scene.itemById(id));
     QVERIFY(elm != nullptr);
     QCOMPARE(elm->wirelessMode(), WirelessMode::Tx);
 
     // Undo → None mode
     scene.undoStack()->undo();
-    elm = dynamic_cast<Node *>(scene.itemById(id));
+    elm = dynamic_cast<Element *>(scene.itemById(id));
     QVERIFY(elm != nullptr);
     QCOMPARE(elm->wirelessMode(), WirelessMode::None);
     QVERIFY(elm->inputPort()->isRequired());
 
     // Redo → Tx mode again
     scene.undoStack()->redo();
-    elm = dynamic_cast<Node *>(scene.itemById(id));
+    elm = dynamic_cast<Element *>(scene.itemById(id));
     QVERIFY(elm != nullptr);
     QCOMPARE(elm->wirelessMode(), WirelessMode::Tx);
     QVERIFY(elm->inputPort()->isRequired());
@@ -1393,13 +1390,11 @@ void TestSceneUndoredo::testUpdateCommandRxModeIsRequired()
     // Undo of an Rx-mode change must restore isRequired=true on the input port.
     Scene scene;
 
-    auto *nodeElm = ElementFactory::buildElement(ElementType::Node);
-    nodeElm->setLabel("CH");
-    scene.addItem(nodeElm);
-    const int id = nodeElm->id();
+    auto *node = ElementFactory::buildElement(ElementType::Node);
+    node->setLabel("CH");
+    scene.addItem(node);
+    const int id = node->id();
 
-    auto *node = qobject_cast<Node *>(nodeElm);
-    QVERIFY(node != nullptr);
     QVERIFY(node->inputPort()->isRequired());
 
     // Capture old state (None mode, required=true)
@@ -1415,24 +1410,24 @@ void TestSceneUndoredo::testUpdateCommandRxModeIsRequired()
     QVERIFY(!node->inputPort()->isRequired());
 
     // Push UpdateCommand (captures Rx state)
-    scene.undoStack()->push(new UpdateCommand({nodeElm}, oldData, &scene));
+    scene.undoStack()->push(new UpdateCommand({node}, oldData, &scene));
 
     // After push: Rx mode, port optional
-    auto *elm = dynamic_cast<Node *>(scene.itemById(id));
+    auto *elm = dynamic_cast<Element *>(scene.itemById(id));
     QVERIFY(elm != nullptr);
     QCOMPARE(elm->wirelessMode(), WirelessMode::Rx);
     QVERIFY(!elm->inputPort()->isRequired());
 
     // Undo → None mode, port must be required again
     scene.undoStack()->undo();
-    elm = dynamic_cast<Node *>(scene.itemById(id));
+    elm = dynamic_cast<Element *>(scene.itemById(id));
     QVERIFY(elm != nullptr);
     QCOMPARE(elm->wirelessMode(), WirelessMode::None);
     QVERIFY(elm->inputPort()->isRequired());
 
     // Redo → Rx mode, port optional again
     scene.undoStack()->redo();
-    elm = dynamic_cast<Node *>(scene.itemById(id));
+    elm = dynamic_cast<Element *>(scene.itemById(id));
     QVERIFY(elm != nullptr);
     QCOMPARE(elm->wirelessMode(), WirelessMode::Rx);
     QVERIFY(!elm->inputPort()->isRequired());
@@ -1446,15 +1441,13 @@ void TestSceneUndoredo::testWirelessModeUndoRestoresConnection()
     Scene scene;
 
     auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
-    auto *nodeElm = ElementFactory::buildElement(ElementType::Node);
+    auto *node = ElementFactory::buildElement(ElementType::Node);
     auto *led = ElementFactory::buildElement(ElementType::Led);
     scene.addItem(sw);
-    scene.addItem(nodeElm);
+    scene.addItem(node);
     scene.addItem(led);
 
-    const int nodeId = nodeElm->id();
-    auto *node = qobject_cast<Node *>(nodeElm);
-    QVERIFY(node != nullptr);
+    const int nodeId = node->id();
 
     // Wire: sw → node → led
     auto *conn1 = new Connection();
@@ -1483,12 +1476,12 @@ void TestSceneUndoredo::testWirelessModeUndoRestoresConnection()
     // Use the same macro pattern as ElementEditor::wirelessModeChanged(), the mode set by an UpdateCommand here:
     // beginMacro → UpdateCommand → DeleteItemsCommand → endMacro
     scene.undoStack()->beginMacro(QStringLiteral("Change wireless mode"));
-    scene.undoStack()->push(new UpdateCommand({nodeElm}, oldData, &scene));
+    scene.undoStack()->push(new UpdateCommand({node}, oldData, &scene));
     scene.undoStack()->push(new DeleteItemsCommand({static_cast<QGraphicsItem *>(conn2)}, &scene));
     scene.undoStack()->endMacro();
 
     // After macro: node is Tx, conn2 is deleted, conn1 still exists
-    auto *n = dynamic_cast<Node *>(scene.itemById(nodeId));
+    auto *n = dynamic_cast<Element *>(scene.itemById(nodeId));
     QVERIFY(n != nullptr);
     QCOMPARE(n->wirelessMode(), WirelessMode::Tx);
     QVERIFY(scene.itemById(conn1Id) != nullptr);
@@ -1496,7 +1489,7 @@ void TestSceneUndoredo::testWirelessModeUndoRestoresConnection()
 
     // Undo macro: conn2 must be restored, node back to None
     scene.undoStack()->undo();
-    n = dynamic_cast<Node *>(scene.itemById(nodeId));
+    n = dynamic_cast<Element *>(scene.itemById(nodeId));
     QVERIFY(n != nullptr);
     QCOMPARE(n->wirelessMode(), WirelessMode::None);
     QVERIFY(n->inputPort()->isRequired());
@@ -1512,7 +1505,7 @@ void TestSceneUndoredo::testWirelessModeUndoRestoresConnection()
     // Redo: conn2 deleted again
     scene.undoStack()->redo();
     QVERIFY(scene.itemById(conn2Id) == nullptr);
-    QCOMPARE(dynamic_cast<Node *>(scene.itemById(nodeId))->wirelessMode(), WirelessMode::Tx);
+    QCOMPARE(dynamic_cast<Element *>(scene.itemById(nodeId))->wirelessMode(), WirelessMode::Tx);
 
     // Undo again: stable across cycles
     scene.undoStack()->undo();
@@ -1526,15 +1519,13 @@ void TestSceneUndoredo::testWirelessRxModeUndoRestoresConnection()
     Scene scene;
 
     auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
-    auto *nodeElm = ElementFactory::buildElement(ElementType::Node);
+    auto *node = ElementFactory::buildElement(ElementType::Node);
     auto *led = ElementFactory::buildElement(ElementType::Led);
     scene.addItem(sw);
-    scene.addItem(nodeElm);
+    scene.addItem(node);
     scene.addItem(led);
 
-    const int nodeId = nodeElm->id();
-    auto *node = qobject_cast<Node *>(nodeElm);
-    QVERIFY(node != nullptr);
+    const int nodeId = node->id();
 
     // Wire: sw → node → led
     auto *conn1 = new Connection();
@@ -1562,21 +1553,21 @@ void TestSceneUndoredo::testWirelessRxModeUndoRestoresConnection()
 
     // Macro: UpdateCommand + DeleteItemsCommand for the input connection
     scene.undoStack()->beginMacro(QStringLiteral("Change wireless mode"));
-    scene.undoStack()->push(new UpdateCommand({nodeElm}, oldData, &scene));
+    scene.undoStack()->push(new UpdateCommand({node}, oldData, &scene));
     scene.undoStack()->push(new DeleteItemsCommand({static_cast<QGraphicsItem *>(conn1)}, &scene));
     scene.undoStack()->endMacro();
 
     // After: conn1 deleted, conn2 exists
     QVERIFY(scene.itemById(conn1Id) == nullptr);
     QVERIFY(scene.itemById(conn2Id) != nullptr);
-    QCOMPARE(dynamic_cast<Node *>(scene.itemById(nodeId))->wirelessMode(), WirelessMode::Rx);
+    QCOMPARE(dynamic_cast<Element *>(scene.itemById(nodeId))->wirelessMode(), WirelessMode::Rx);
 
     // Undo: conn1 restored
     scene.undoStack()->undo();
     auto *restoredConn1 = dynamic_cast<Connection *>(scene.itemById(conn1Id));
     QVERIFY2(restoredConn1 != nullptr, "Input connection must be restored on undo");
     QCOMPARE(restoredConn1->endPort()->element()->id(), nodeId);
-    QCOMPARE(dynamic_cast<Node *>(scene.itemById(nodeId))->wirelessMode(), WirelessMode::None);
+    QCOMPARE(dynamic_cast<Element *>(scene.itemById(nodeId))->wirelessMode(), WirelessMode::None);
 }
 
 void TestSceneUndoredo::testWirelessUndoRestoresPortVisibility()
@@ -1584,12 +1575,9 @@ void TestSceneUndoredo::testWirelessUndoRestoresPortVisibility()
     // Port visibility must be restored on undo/redo, not just mode and isRequired.
     Scene scene;
 
-    auto *nodeElm = ElementFactory::buildElement(ElementType::Node);
-    scene.addItem(nodeElm);
-    const int id = nodeElm->id();
-
-    auto *node = qobject_cast<Node *>(nodeElm);
-    QVERIFY(node != nullptr);
+    auto *node = ElementFactory::buildElement(ElementType::Node);
+    scene.addItem(node);
+    const int id = node->id();
 
     // Capture old state (None mode — both ports visible)
     QVERIFY(node->inputPort()->isVisible());
@@ -1607,28 +1595,28 @@ void TestSceneUndoredo::testWirelessUndoRestoresPortVisibility()
     QVERIFY(node->inputPort()->isVisible());
     QVERIFY(!node->outputPort()->isVisible());
 
-    scene.undoStack()->push(new UpdateCommand({nodeElm}, oldData, &scene));
+    scene.undoStack()->push(new UpdateCommand({node}, oldData, &scene));
 
     // After push (redo): Tx mode — output hidden
-    auto *elm = dynamic_cast<Node *>(scene.itemById(id));
+    auto *elm = dynamic_cast<Element *>(scene.itemById(id));
     QVERIFY(!elm->outputPort()->isVisible());
     QVERIFY(elm->inputPort()->isVisible());
 
     // Undo → None — both visible
     scene.undoStack()->undo();
-    elm = dynamic_cast<Node *>(scene.itemById(id));
+    elm = dynamic_cast<Element *>(scene.itemById(id));
     QVERIFY(elm->inputPort()->isVisible());
     QVERIFY(elm->outputPort()->isVisible());
 
     // Redo → Tx — output hidden again
     scene.undoStack()->redo();
-    elm = dynamic_cast<Node *>(scene.itemById(id));
+    elm = dynamic_cast<Element *>(scene.itemById(id));
     QVERIFY(elm->inputPort()->isVisible());
     QVERIFY(!elm->outputPort()->isVisible());
 
     // Undo and change to Rx — input hidden, output visible
     scene.undoStack()->undo();
-    elm = dynamic_cast<Node *>(scene.itemById(id));
+    elm = dynamic_cast<Element *>(scene.itemById(id));
 
     QByteArray noneData;
     {
@@ -1641,11 +1629,11 @@ void TestSceneUndoredo::testWirelessUndoRestoresPortVisibility()
     QVERIFY(!elm->inputPort()->isVisible());
     QVERIFY(elm->outputPort()->isVisible());
 
-    scene.undoStack()->push(new UpdateCommand({nodeElm}, noneData, &scene));
+    scene.undoStack()->push(new UpdateCommand({node}, noneData, &scene));
 
     // Undo Rx → None — both visible
     scene.undoStack()->undo();
-    elm = dynamic_cast<Node *>(scene.itemById(id));
+    elm = dynamic_cast<Element *>(scene.itemById(id));
     QVERIFY(elm->inputPort()->isVisible());
     QVERIFY(elm->outputPort()->isVisible());
 }

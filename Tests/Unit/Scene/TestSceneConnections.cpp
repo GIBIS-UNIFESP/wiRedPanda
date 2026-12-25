@@ -9,7 +9,6 @@
 #include <QTemporaryDir>
 
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/Node.h"
 #include "App/Scene/Scene.h"
 #include "App/Wiring/Connection.h"
 #include "Tests/Common/TestUtils.h"
@@ -354,12 +353,9 @@ void TestSceneConnections::testWirelessRxPortIsNotRequired()
     // a wire to it is never mandatory for the circuit to be valid.
     Scene scene;
 
-    auto *nodeElm = ElementFactory::buildElement(ElementType::Node);
-    QVERIFY(nodeElm != nullptr);
-    scene.addItem(nodeElm);
-
-    auto *node = qobject_cast<Node *>(nodeElm);
+    auto *node = ElementFactory::buildElement(ElementType::Node);
     QVERIFY(node != nullptr);
+    scene.addItem(node);
 
     // Verify default state
     QVERIFY(node->inputPort()->isRequired());
@@ -388,12 +384,10 @@ void TestSceneConnections::testWirelessNoneModeNodePortIsRequired()
     // is required and connections are tracked normally.
     Scene scene;
 
-    auto *nodeElm = ElementFactory::buildElement(ElementType::Node);
-    QVERIFY(nodeElm != nullptr);
-    scene.addItem(nodeElm);
-
-    auto *node = qobject_cast<Node *>(nodeElm);
+    auto *node = ElementFactory::buildElement(ElementType::Node);
     QVERIFY(node != nullptr);
+    scene.addItem(node);
+
     QCOMPARE(node->wirelessMode(), WirelessMode::None);
     QVERIFY(node->inputPort()->isRequired());
 

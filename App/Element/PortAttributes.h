@@ -15,8 +15,8 @@
 
 #include "App/Core/Enums.h"
 
-/// The attributes of one port that its element sets. An unset field is left as the port has it, so an element that
-/// sets the requirement or the default elsewhere (a wireless node, say) keeps doing so.
+/// The attributes of one port that its element sets. An unset field is left as the port has it, so an element whose
+/// requirement or default is set elsewhere (an IC, by its loader) keeps it.
 struct PortAttributes {
     /// A name derived each time it is asked for, so a translated name follows the language, given with the same
     /// name in the source language. Built by DisplaySegments::input().
@@ -30,4 +30,5 @@ struct PortAttributes {
     std::optional<bool> required = std::nullopt;
     std::optional<Status> defaultStatus = std::nullopt;
     std::optional<QPointF> position = std::nullopt; ///< Where the port sits; unset, the port is placed in its column.
+    std::optional<bool> visible = std::nullopt; ///< Whether the port shows (a wireless node hides the one it replaces).
 };

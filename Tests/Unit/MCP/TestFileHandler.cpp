@@ -18,7 +18,6 @@
 
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/Node.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
@@ -96,7 +95,7 @@ void TestFileHandler::testHandleLoadCircuitNamesDuplicateTxLabels()
         // the path, and loadPandaFile would switch to that tab without reading the file
         WorkSpace workspace;
         for (const QString &label : QStringList{"b", "a", "b", "a"}) {
-            auto *node = new Node;
+            auto *node = ElementFactory::buildElement(ElementType::Node);
             node->setWirelessMode(WirelessMode::Tx);
             node->setLabel(label);
             workspace.scene()->addItem(node);

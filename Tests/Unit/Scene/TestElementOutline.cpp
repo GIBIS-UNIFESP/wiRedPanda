@@ -14,7 +14,8 @@
 #include <QResizeEvent>
 #include <QTest>
 
-#include "App/Element/GraphicElements/Node.h"
+#include "App/Element/Element.h"
+#include "App/Element/ElementFactory.h"
 #include "App/Scene/ClipboardManager.h"
 #include "App/Scene/GraphicsView.h"
 #include "App/Scene/Scene.h"
@@ -29,11 +30,11 @@ struct Placed {
 };
 
 /// Puts \a nodes on \a scene, all of them selected.
-QList<Node *> placeSelected(Scene *scene, const std::initializer_list<Placed> nodes)
+QList<Element *> placeSelected(Scene *scene, const std::initializer_list<Placed> nodes)
 {
-    QList<Node *> added;
+    QList<Element *> added;
     for (const Placed &placed : nodes) {
-        auto *node = new Node();
+        auto *node = ElementFactory::buildElement(ElementType::Node);
         node->setWirelessMode(placed.mode);
         scene->addItem(node);
         node->setPos(placed.pos);
@@ -44,7 +45,7 @@ QList<Node *> placeSelected(Scene *scene, const std::initializer_list<Placed> no
 }
 
 /// A small square, in the scene, on the part of \a node's indicator that is above its outline.
-QRectF onIndicator(const Node *node)
+QRectF onIndicator(const Element *node)
 {
     QRectF above = node->body().decoration;
     above.setBottom(node->outlineRect().top());
@@ -77,11 +78,11 @@ void TestElementOutline::testOnlyTheBoundsHoldTheIndicator_data()
 void TestElementOutline::testOnlyTheBoundsHoldTheIndicator()
 {
     QFETCH(WirelessMode, mode);
-    const Node wired;
+    const Element wired{ElementType::Node};
     QVERIFY(wired.body().decoration.isNull());
     QCOMPARE(wired.boundingRect(), wired.outlineRect());
 
-    Node wireless;
+    Element wireless{ElementType::Node};
     wireless.setWirelessMode(mode);
     const QRectF indicator = wireless.body().decoration;
     QVERIFY(indicator.isValid());

@@ -29,7 +29,6 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/InputButton.h"
-#include "App/Element/GraphicElements/Text.h"
 #include "App/Element/IC.h"
 #include "App/Element/LabelMeasure.h"
 #include "App/Presentation/ElementPresenter.h"
@@ -229,7 +228,7 @@ void TestElementPresenters::testTextDrawsItsHintAsASimpleTextItemDid()
 {
     // The presenter draws an empty Text's hint pixel for pixel as a QGraphicsSimpleTextItem at the label's anchor draws
     // the same text in the same font and colour, and keeps its box in the body
-    Text text;
+    Element text{ElementType::Text};
     QGraphicsSimpleTextItem item(QCoreApplication::translate("Text", "Double-click to add text"));
     QFont font = item.font();
     font.setItalic(true);
@@ -408,7 +407,7 @@ void TestElementPresenters::testTheBoxesKeptTakeNoMoreThanTheirBudget()
 void TestElementPresenters::testATextsBodyGrowsWithItsLabel()
 {
     // So that a click anywhere on the text is on the element
-    Text text;
+    Element text{ElementType::Text};
     const QRectF body = text.body().body;
     text.setLabel(QString(100, 'w'));
     QVERIFY(!body.contains(text.labelBoundingRect()));

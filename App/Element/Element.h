@@ -132,10 +132,10 @@ public:
 
     /**
      * \brief Returns the attributes of input port \a index, or nothing when the port keeps its own.
-     * \details The base layoutPorts() applies the attributes it returns; the base class returns its type's
+     * \details The base layoutPorts() applies the attributes it returns: its type's
      * (ElementTypeDescriptor::inputAttributes), or nothing.
      */
-    virtual std::optional<PortAttributes> inputAttributes(int index) const;
+    std::optional<PortAttributes> inputAttributes(int index) const;
 
     /// As inputAttributes(), for output port \a index.
     virtual std::optional<PortAttributes> outputAttributes(int index) const;

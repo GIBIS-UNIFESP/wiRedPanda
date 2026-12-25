@@ -9,7 +9,6 @@
 
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/Node.h"
 #include "App/Scene/ConnectionManager.h"
 #include "App/Scene/Scene.h"
 #include "App/Wiring/Connection.h"
@@ -234,12 +233,10 @@ void TestConnectionValidity::testIsConnectionAllowedRejectsRxPort()
     Scene scene;
 
     auto *src  = ElementFactory::buildElement(ElementType::InputSwitch);
-    auto *rxElm = ElementFactory::buildElement(ElementType::Node);
+    auto *node = ElementFactory::buildElement(ElementType::Node);
     scene.addItem(src);
-    scene.addItem(rxElm);
+    scene.addItem(node);
 
-    auto *node = qobject_cast<Node *>(rxElm);
-    QVERIFY(node != nullptr);
     node->setWirelessMode(WirelessMode::Rx);
 
     QVERIFY(!Scene::isConnectionAllowed(src->outputPort(0), node->inputPort(0)));
@@ -251,13 +248,11 @@ void TestConnectionValidity::testIsConnectionAllowedRejectsTxOutputPort()
     // No physical wire may originate from it.
     Scene scene;
 
-    auto *txElm  = ElementFactory::buildElement(ElementType::Node);
+    auto *txNode = ElementFactory::buildElement(ElementType::Node);
     auto *dstElm = ElementFactory::buildElement(ElementType::InputSwitch);
-    scene.addItem(txElm);
+    scene.addItem(txNode);
     scene.addItem(dstElm);
 
-    auto *txNode = qobject_cast<Node *>(txElm);
-    QVERIFY(txNode != nullptr);
     txNode->setWirelessMode(WirelessMode::Tx);
 
     QVERIFY(!Scene::isConnectionAllowed(txNode->outputPort(0), dstElm->inputPort(0)));
@@ -269,14 +264,11 @@ void TestConnectionValidity::testIsConnectionAllowedPermitsNonePort()
     Scene scene;
 
     auto *src     = ElementFactory::buildElement(ElementType::InputSwitch);
-    auto *noneElm = ElementFactory::buildElement(ElementType::Node);
+    auto *noneNode = ElementFactory::buildElement(ElementType::Node);
     auto *dst     = ElementFactory::buildElement(ElementType::And);
     scene.addItem(src);
-    scene.addItem(noneElm);
+    scene.addItem(noneNode);
     scene.addItem(dst);
-
-    auto *noneNode = qobject_cast<Node *>(noneElm);
-    QVERIFY(noneNode != nullptr);
 
     QVERIFY(Scene::isConnectionAllowed(src->outputPort(0), noneNode->inputPort(0)));
     QVERIFY(Scene::isConnectionAllowed(noneNode->outputPort(0), dst->inputPort(0)));
@@ -289,12 +281,10 @@ void TestConnectionValidity::testIsConnectionAllowedPermitsTxInputPort()
     Scene scene;
 
     auto *src   = ElementFactory::buildElement(ElementType::InputSwitch);
-    auto *txElm = ElementFactory::buildElement(ElementType::Node);
+    auto *txNode = ElementFactory::buildElement(ElementType::Node);
     scene.addItem(src);
-    scene.addItem(txElm);
+    scene.addItem(txNode);
 
-    auto *txNode = qobject_cast<Node *>(txElm);
-    QVERIFY(txNode != nullptr);
     txNode->setWirelessMode(WirelessMode::Tx);
 
     QVERIFY(Scene::isConnectionAllowed(src->outputPort(0), txNode->inputPort(0)));
@@ -306,13 +296,11 @@ void TestConnectionValidity::testIsConnectionAllowedPermitsRxOutputPort()
     // wirelessly received signal is forwarded to the rest of the circuit.
     Scene scene;
 
-    auto *rxElm = ElementFactory::buildElement(ElementType::Node);
+    auto *rxNode = ElementFactory::buildElement(ElementType::Node);
     auto *dst   = ElementFactory::buildElement(ElementType::Led);
-    scene.addItem(rxElm);
+    scene.addItem(rxNode);
     scene.addItem(dst);
 
-    auto *rxNode = qobject_cast<Node *>(rxElm);
-    QVERIFY(rxNode != nullptr);
     rxNode->setWirelessMode(WirelessMode::Rx);
 
     QVERIFY(Scene::isConnectionAllowed(rxNode->outputPort(0), dst->inputPort(0)));
@@ -326,18 +314,14 @@ void TestConnectionValidity::testConnectionRejectionReasonMessages()
 
     auto *src    = ElementFactory::buildElement(ElementType::InputSwitch);
     auto *andElm = ElementFactory::buildElement(ElementType::And);
-    auto *rxElm  = ElementFactory::buildElement(ElementType::Node);
-    auto *txElm  = ElementFactory::buildElement(ElementType::Node);
+    auto *rx = ElementFactory::buildElement(ElementType::Node);
+    auto *tx = ElementFactory::buildElement(ElementType::Node);
     scene.addItem(src);
     scene.addItem(andElm);
-    scene.addItem(rxElm);
-    scene.addItem(txElm);
+    scene.addItem(rx);
+    scene.addItem(tx);
 
-    auto *rx = qobject_cast<Node *>(rxElm);
-    QVERIFY(rx != nullptr);
     rx->setWirelessMode(WirelessMode::Rx);
-    auto *tx = qobject_cast<Node *>(txElm);
-    QVERIFY(tx != nullptr);
     tx->setWirelessMode(WirelessMode::Tx);
 
     // Allowed: no message.

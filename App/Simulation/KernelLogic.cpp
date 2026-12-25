@@ -230,6 +230,19 @@ void truthTable(Element &element)
     }
 }
 
+/// The node passes on what it is given. A wireless one also keeps it as its parameter, for the waves drawn over it.
+void node(Element &element)
+{
+    const bool given = element.simUpdateInputsAllowUnknown();
+    const Status level = given ? element.simInputs().constFirst() : Status::Unknown;
+    if (given) {
+        element.setOutputValue(level);
+    }
+    if (element.wirelessMode() != WirelessMode::None) {
+        element.setParam(ParamId::Carried, static_cast<int>(level));
+    }
+}
+
 } // namespace KernelLogicDetail
 
 KernelLogic::Logic KernelLogic::of(const KernelKind kind)
@@ -256,10 +269,7 @@ KernelLogic::Logic KernelLogic::of(const KernelKind kind)
     case KernelKind::Mux:        return mux;
     case KernelKind::Demux:      return demux;
     case KernelKind::TruthTable: return truthTable;
-
-    // In a class of the type's own
-    case KernelKind::Node:
-        break;
+    case KernelKind::Node:       return node;
 
     // Not computed from inputs
     case KernelKind::Constant:

@@ -22,7 +22,7 @@ namespace KernelLogic {
 /// Computes the outputs of an element from its inputs.
 using Logic = void (*)(Element &element);
 
-/// The logic of \a kind; null if it has none, or if a class of the type's own has it.
+/// The logic of \a kind; null if it has none.
 Logic of(KernelKind kind);
 
 /// Returns the select lines a multiplexer with \a inputs ports reads: the fewest, k, that address the other inputs
