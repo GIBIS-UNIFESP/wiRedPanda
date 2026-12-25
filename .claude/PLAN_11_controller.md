@@ -9,12 +9,14 @@ and plan 1's pointer goldens pin it.
 This plan, plan 10 and plan 12 were one plan, the editor's (plan 9 before the stack's split by concern, the rules' §5);
 this file is that plan's §2.10.
 
-- **Depends on:** plans 1 to 10, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since
-  the plans run one at a time, in their order (the plans' rules, §1): plan 10 (the neutral events and queries, the
-  document, the editing session with its selection, hover, view toggles and the wire being routed, the listener); plan
-  7 (the runner, which the application layer takes, and the suspend count the clipboard and the routing hold); plan 2's
-  snapping rule (P2.42, P2.D12), plan 2b's drag preview (`DragPreview`) and plan 2c's guarantee that a failing command
-  leaves the stack unchanged (its §11: EB.5 and EB.13); plan 1's pointer and wire-geometry goldens.
+- **Depends on:** plans 1 to 10, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
+  plans run one at a time, in their order (the plans' rules, §1): plan 10 (the neutral events and queries, the document,
+  the editing session with its selection, hover, view toggles and the wire being routed, the listener); plan 7 (the
+  runner, which the application layer takes, and the suspend count the clipboard and the routing hold); plan 2's
+  snapping rule (P2.42, P2.D12), its label editor (a key typed into it is text, P2.115; a press inside it leaves it
+  open, P2.137) and its deletion of a dropped payload that does not read (P2.134), plan 2b's drag preview
+  (`DragPreview`) and plan 2c's guarantee that a failing command leaves the stack unchanged (its §11: EB.5 and EB.13);
+  plan 1's pointer and wire-geometry goldens.
 - **Lands before:** plan 12, whose new view sends the controller its events and carries out its requests.
 - **Branch and ledger:** `11-controller`, from `10-document` once plan 10 has landed, in slices (the plans' rules, §1
   and §3). `LEDGER_11_controller.md` has a row for every step, check and open question below.

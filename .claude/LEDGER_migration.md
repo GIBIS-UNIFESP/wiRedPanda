@@ -68,6 +68,12 @@ that touches the code keeps the fix:
   carry the files an IC read, take the place of its IC half (`keptFiles`).
 - `ac081111ca` (P2.135): Set Length and Auto Crop are undo steps, through `SetGridCommand`; `setLength()` no longer runs
   the simulation itself.
+- `893ab0bb31` (P2.150): an IC names the pictures and sounds used inside it, and a save, an added IC file and "Make
+  self-contained" take them along.
+- `64b4fd657f` (P2.146): the undo of a delete restores an IC when a file nested in it is gone.
+- `befb43a2d2`, `30a99c9691` (P2.148): a refused Tx label takes back what was typed on the way to it; a pan at the end
+  of int's range stays there.
+- `b88a020c8e` (P2.149): `save_circuit` reports a save that wrote nothing.
 
 **Commits that do more than the old one, or another thing:**
 
@@ -97,7 +103,8 @@ that touches the code keeps the fix:
 **Done another way, with the same result:** the combinational fill's undo is one command holding the length and the
 values before and after (`SetGridCommand`, for `SetLengthCommand`); `MorphCommand` hands its elements over as owning
 pointers; a blob replaced by a registration is one optional member; the rotary's mark and arrow are named constants; a
-drag's hot spot is a function of its own (`dragHotSpot()`); `ElementHandler` checks its ranges through one helper.
+drag's hot spot is a function of its own (`dragHotSpot()`); `ElementHandler` checks its ranges through one helper; the
+appearance tile grid's branch changes the one selected element, with no loop (P2.103).
 
 **Commits split, merged or moved:** old 64a2ab9f95 is three (`e6b00166b6`, `e08a731cb5`, `ebfc229bf8`); f978415470 and
 fc3d87a0d0 are one, as are 726e7d788e, 11255fa798 and 5f2670c6c5; d41215d186 is in `d2b234e3b4`. The wireless channel
@@ -372,3 +379,5 @@ commits had added (`7de65dc927`, `9d690fb81f`).
   that found. `6e5d8a5656` to `e81e405dab`, whose code that changed, were built and tested again, one by one.
 - 2026-12-25: MG.8 and MG.9 added from the validation of `00-plans`; the old test names and what each is now listed
   under `02-master-fixes`; MG.7 names what plan 2 has fixed already. The baselines of plans 3 and 4 are in.
+- 2026-12-25: the differences of `02-master-fixes` name P2.146, P2.148, P2.149 and P2.150, which the old line does not
+  have. Documentation only.

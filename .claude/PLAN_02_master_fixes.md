@@ -320,7 +320,7 @@ default size, so Linux keeps Noto Sans and its goldens. Shown by
 name. The toolbar's and BeWavedDolphin's SVG icons named `sans-serif` for their text, which Qt SVG reads as one
 family's name, and the memory elements' pin letters named Noto Sans: each text is now its outline, so no picture needs
 a font. The pin letters, kept upright on a rotated or flipped element by counter-orienting each `<text>`, are marked
-`class="label"`, which that counter-orientation now reaches too. Shown by
+`class="pin-label"`, which that counter-orientation now reaches too. Shown by
 `TestGraphicElement::testBundledPicturesDrawTheirTextAsOutlines`: no bundled SVG holds a text element; the latch's
 rotate and flip tests show the letters still counter-oriented. Plan 1's body goldens, taken on `master`, mask the
 memory pictures' text, which differs by platform there (P1.50b); this commit removes those masks (P2.92a).
@@ -366,19 +366,20 @@ defect also is: `bugB`'s stopped in `qUncompress` for as long as its test passed
 P2.94). Fix: each reproducer's test shown to fail, or the reproducer to crash, with its fix taken out; one that does
 not is rebuilt as P2.94's were, or retired. Found: every test passed on any exception, and four reproducers no longer
 reach their defect (`bugA`, `bugG` and `bugI` rebuilt, `bugE`'s defect unreachable from a load since the port-count
-check); each other test now requires the message of its fix's check, traced reached under gdb.
+check); each other test of `TestSerialization` now requires the message of its fix's check, traced reached under gdb.
+The tests of the two headers' length bounds still pass without their bound (P2.96a).
 
 ### 2.31 The appearance tile grid's undo macro can never open
 
-The appearance picker's tile branch (`ElementEditor::updateElementAppearance()`) opened an undo macro for a multi-element
-selection. The grid is shown only for one selected element (`applyCapabilitiesToUi()`), and the element list is written
-only by `setCurrentElements()`, which applies that rule straight after, so the macro's guard is never true. Its
-`beginMacro()` and `endMacro()` carried `LCOV_EXCL_LINE` with the reason in prose, so the coverage pass hid the dead
-code rather than removing it. The fix removes the macro and its golden string ("Change appearance", used nowhere else)
-and keeps the one-step-per-element loop. A test pins the invariant the removal rests on (the grid hidden for two
-multi-state elements, the fallback one step over both, the grid back for one): it passes before and after, so it is
-a pin, not a failing test first. Placed here because no later plan rewrites the tile branch; plan 3 rewrites the
-editor around it, and the restack keeps the removal under that rewrite.
+The appearance picker's tile branch (`ElementEditor::updateElementAppearance()`) opened an undo macro for a
+multi-element selection. The grid is shown only for one selected element (`applyCapabilitiesToUi()`), and the element
+list is written only by `setCurrentElements()`, which applies that rule straight after, so the macro's guard is never
+true. Its `beginMacro()` and `endMacro()` carried `LCOV_EXCL_LINE` with the reason in prose, so the coverage pass hid
+the dead code rather than removing it. The fix removes the macro, its golden string ("Change appearance", used nowhere
+else) and the loop: the branch changes the one selected element, in one step. A test pins the invariant the removal
+rests on (the grid hidden for two multi-state elements, the fallback one step over both, the grid back for one): it
+passes before and after, so it is a pin, not a failing test first. Placed here because no later plan rewrites the tile
+branch; plan 3 rewrites the editor around it, and the restack keeps the removal under that rewrite.
 
 ### 2.32 The IC file watch reports changes that are not changes, and loses a file that returns
 
@@ -456,7 +457,7 @@ commit, `f8a80b635`. Open until built and tested on the rebuilt branch.
 The inline label editor took a key typed into it as a trigger (`9c873f569`), and a space typed into a
 focused scene widget panned the view. Both are fixed in one commit: a key typed into a focused widget is text, not a
 trigger or a pan (folded into this commit). Both come from the review of this branch (`full-pass.md`, gone): the key handling is a repair of
-an earlier commit, and the space fix shares this commit. Open until built and tested on the rebuilt branch.
+an earlier commit, and the space fix shares this commit (P2.115).
 
 ### 2.39 The MCP stderr drain reads a line past the stream limit
 
@@ -496,6 +497,26 @@ with no undo step, the values in the columns it dropped were gone, and the undo 
 no cell there (P2.135, found by §2.33's review as AU.40). Fix: both push §2.33's `SetGridCommand`; the length the
 waveform already has is no step. Tests: `testUndoRedoLength`, a row for columns added, one for columns dropped and one
 for Auto Crop, each failing without the fix; `testTheSameLengthAgainIsNoUndoStep`.
+
+### 2.46 The loader inflates a payload with zlib, not `qUncompress()`
+
+Before Qt 6.11.3 and 6.12.0 (QTBUG-150081), `qUncompress()` reaches `Q_UNREACHABLE`, undefined behaviour in a release
+build, when its input ends before the zlib stream does, as a truncated `.panda` file's does. A header that claimed
+another size than the stream held, and bytes after the stream, were accepted. `Serialization::inflatePayload()` inflates
+it with zlib in one call, into a buffer of the size the header gives, and throws unless the stream ends exactly filling
+it (P2.157, found by plan 2b as QC.2a). A Linux build needs zlib's headers; Windows and WebAssembly build it from
+source. Shown by `testCompressedPayloadMustFillItsDeclaredSize`,
+`testEmptyPayloadDeclaringASizeIsRefusedBeforeAllocating` and the truncation tests, which fail on `qUncompress()`'s
+warning.
+
+### 2.47 Loading a waveform keeps the undo steps of the one before, and a paste is no step
+
+BeWavedDolphin's Load replaces the length and the input values and leaves the undo stack as it was, so the next undo
+writes the earlier waveform's values, or its whole grid, over the loaded one, whose file the window now names: a Save
+then writes the mix to it (P2.158). Paste changes cells and pushes no step, so an undo after it takes back the edit
+before it, and nothing takes back the paste (P2.159). Both are on `master`. Fix: a load that succeeded clears the stack,
+as a new waveform does, before the waveform is linked to the project, which can throw; it is no step of its own, since
+its undo would leave the old waveform under the loaded file's name. A paste pushes one step over the cells it wrote.
 
 ## 3. In code plans 3 and 4 rewrite
 
@@ -617,7 +638,8 @@ handle is held. Test: two key presses on a slider are two steps, and a drag afte
 The inline label editor accepts any label, and two selected nodes edited into one Tx channel together pass. Fix: one
 rule in the model for every writer (P2.D4): it takes the label and mode each edited node would have and compares every
 edited node with the others as the edits leave them; a refused edit pushes nothing and says why, the inline editor in
-the status bar, the property editor in its dialog as on `master`. Duplicates that come from a file or a paste refuse no
+the status bar, the property editor in its dialog as on `master`, but once, when the field is left, not on each key
+(P2.18a). Duplicates that come from a file or a paste refuse no
 other edit and the load or paste goes on, but each is reported where it arrives, naming its channel (P2.88): nothing
 on `master` warns of them, and a net plan 6 will read as Error should not come silently. Plan 7's netlist builder
 reports them too (on the branch it listed each duplicated label once). Tests: the rule's cases, refused and allowed;
@@ -818,6 +840,17 @@ keeps each rule:
 - The undo of a delete threw when an audio box's sound or an IC's file was gone. A snapshot's restore goes on: the box
   keeps its path and plays the default, and the IC loads the bytes the registry kept, of its own file and of every file
   nested in it (P2.146).
+
+### 4.7 The pictures and sounds inside an IC stay behind
+
+A save to another folder copies the files its elements name, but an IC named only its own: the pictures and sounds of
+the elements inside it stayed in the old folder, and so did an added IC file's. An IC, on a file or embedded, now names
+them, those of the ICs nested in it too. They are collected as the circuit loads, since an input or output element (a
+switch, an LED, an AudioBox) becomes a pin and is deleted. A save copies them, adding an IC file to a project copies
+them with it, and "Make self-contained" lists them (P2.150, on `master`). Shown by
+`testSaveCopiesTheFilesInsideAnIC`, `testAddICFromFileCopiesTheFilesInsideIt` and
+`testMakeSelfContainedNamesTheFilesInsideAnIC`. Plan 5's decoded definition has to name these files, since the elements
+they are collected from are not kept, and go with plan 8.
 
 ## 5. In code plan 7 rewrites
 
@@ -1184,6 +1217,7 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.17 | The property editor (§3.9) | P1.15 | none expected (unchanged on the branch) |
 | P2.83 | A slider's key steps of their own (§3.9) | P2.17 | none (the property writes golden unchanged) |
 | P2.18 | Duplicate Tx labels (§3.10) | P1.15, P1.17 | the translatable-strings golden: the refusal's new status-bar message |
+| P2.18a | The property editor checks a Tx label when its field is left (§3.10) | P2.18 | none |
 | P2.87 | The duplicate-channel check without a walk (§3.10) | P2.18 | none |
 | P2.88 | Shared channels reported where they arrive (§3.10) | P2.18 | the strings golden's two messages; MCP's `load_circuit` answer |
 | P2.19 | MCP's property setter (§3.11) | P1.15, P1.17 | MCP's responses to refused requests; any new message |
@@ -1245,8 +1279,9 @@ Each of these exists on `master`, and its fix is another plan's decision:
 | P2.141 to P2.146 | An IC keeps the circuit it names (§4.6) | the helpers only | none |
 | P2.147 | `TestGraphicsView` offscreen in CTest (§7.1) | the helpers only | none |
 | P2.148, P2.149 | A refused label's prefix (§3.25), a pan past int's range (§7.14), a save that wrote nothing (§3.26) | the helpers only | none |
-| P2.150 | A save elsewhere takes the files the elements inside an IC use (its ledger row) | the helpers only | none |
+| P2.150 | A save elsewhere takes the files the elements inside an IC use (§4.7) | the helpers only | none |
 | P2.156 | The blocker tests free their scene (its ledger row) | the helpers only | none |
+| P2.157 | The payload inflated with zlib (§2.46) | the helpers only | none |
 
 "None expected" means the branch saw no golden change, or the fix touches nothing a golden prints; the fix's commit
 says what changed.
@@ -1345,6 +1380,8 @@ user's choice between workable options).
   steps the stack, is brought into plan 2 by the user's choice, 2026-10-24, as §3.17 (P2.50).
 - **The priority walk's fix against plan 1's traces** (§5.3): measured first; with traces changed, the user decides
   (P2.36).
+- **A save elsewhere that meets another file of the same name** (P2.160): it keeps that file and says nothing, so the
+  project opens with it. The user's: ask, as adding an IC file does, refuse, or keep.
 - **When the fuzz harnesses run** (P2.37): settled by the user, on the user's machine in coverage-guided rounds, not
   in CI (P2.D10).
 - **P2.D4's wording** (its row): settled by the user, 2026-10-28: a refusal is said where the label is set, and
@@ -1364,11 +1401,13 @@ user's choice between workable options).
   trigger loaded as the key sequence saved (§2.19), and a load that drops a wire whose ports the file does not hold
   (§2.29), which the descriptors' load keeps. Its editor fixes from the review of this branch are kept too (§3.18,
   §3.19, §3.21 to §3.23): the lock box's tristate, the editor's undo and redo refill, the placeholders' language, the
-  morph's shortcut by id, and `set_input_value`'s one undo step; and a stream error that names its status (§3.24).
+  morph's shortcut by id, and `set_input_value`'s one undo step; a refused label's prefix taken back and a left scene's
+  truth table (§3.25); and a stream error that names its status (§3.24).
 - **Plan 4** keeps §3's presentation fixes as it moves how an element looks out of the element: the themed pictures
   (§3.7); the display's bounds (§3.13) and the dial's (§3.20); the IC's turning centre (§3.14), in its footprint
-  presenter; the Text's hint (§3.15); and a custom picture that no longer loads showing its slot's default (§3.17, its
-  P4.D2), a rule that also ends `master`'s undo that throws without stepping the stack (§12).
+  presenter; the Text's hint (§3.15); the label's font family and the pin letters kept upright as outlines (§2.26); and
+  a custom picture that no longer loads showing its slot's default (§3.17, its P4.D2), a rule that also ends `master`'s
+  undo that throws without stepping the stack (§12).
 - **Plan 5** keeps the IC's tooltip and the embed and extract on every selected IC, fixes the three defects of §8 that
   change the format, and adds the saved pin order with snapping on load. In the loader, registry and preview it
   rewrites, it keeps §2's fixes there: an IC's preview scaled before it is rounded (§2.20), rendered only when shown
@@ -1377,13 +1416,15 @@ user's choice between workable options).
   watch's unchanged bytes and file made again (§2.32), which keep the reload's undo; and a registration over a name in
   use keeping that name's blob on undo (§2.34). Its embed and extract fixes from the review are kept as well: an
   extraction reloads from the bytes it wrote (§4.3), and the file it writes is watched (§4.4); a failed save leaves
-  every IC and the registry on the old blob (§4.5); and an IC keeps the circuit it names (§4.6).
+  every IC and the registry on the old blob (§4.5); an IC keeps the circuit it names (§4.6); and it names the pictures
+  and sounds used inside it (§4.7).
 - **Plan 6** lists `master`'s Rx override, the slow clock and the tick engine's contradiction among its differences
   from `master`.
 - **Plan 7** keeps the clocks across a rebuild and a connected input on its wire; its condensation replaces the walk. It keeps the successor lists linear in each source's wires (§5.4).
 - **Plan 8** keeps the truth tables' regs, the untranslated names, the Tx resolution and a variable for every gate, the
   module linear in the circuit's depth (§2.25), then refuses two drivers. It keeps the generators' Tx taken by the
-  simulation's position order (§6.4) and an IC's channels resolved among its own elements (§6.5).
+  simulation's position order (§6.4) and an IC's channels resolved among its own elements (§6.5). The files inside an IC
+  (§4.7) come from plan 5's definition by then, since it deletes the elements they were collected from.
 - **Plan 9** keeps the combinational fill's undo restoring both the columns it adds and the ones a shrink drops (§2.33),
   since BeWavedDolphin's temporal sweeps build on that fill, and Set Length and Auto Crop as undo steps (§2.45).
 - **Plans 10 to 12** keep the wheel zoom, the topmost hit, the empty-scene error, the circuit's bounds, the selection in
@@ -1396,7 +1437,9 @@ user's choice between workable options).
   §7.11), the bounds that follow a move, a rotation and a flip with their undo (§7.15), a resized view's centre and
   scroll range (§7.16), the theme's port brushes and pens converted once (§7.12), which plan 12's painters take from the
   theme they are handed, and a dropped payload that does not read deleted (§7.13), which plan 11's controller takes with
-  the drops.
+  the drops. Of §7.14, plan 10 keeps the exact angle a rotation's undo restores, and plan 12 the bounded drift and pan.
+  Plan 10 keeps a save that wrote nothing reported (§3.26); plan 11, with `InlineLabelEditor`, a key typed into it being
+  text (§2.38) and a press inside it leaving it open (§3.25).
 - **The Qt 6.8 floor's plan** follows this plan.
 
 ## 14. The branch's fixes, as evidence

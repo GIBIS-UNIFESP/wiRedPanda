@@ -13,11 +13,12 @@ extend the current format; nothing replaces it.
 - **Depends on:** plans 1 to 4, the Qt floor's, the Qt ceiling's and the exception boundaries' plans, landed, since the
   plans run one at a time, in their order (the plans' rules, §1): plan 1's goldens, the payload goldens above all, where
   a format change shows first, and the memory probe (P1.51); plan 3's descriptors, the schema whose parameter the
-  reference becomes and the untranslated source names an IC's pins read; plan 4's IC footprint presenter; plan 2's
-  fixes in the loader, registry, preview and IC controller, which this plan keeps, each test green (its §4.1 and
-  §4.2: a loaded IC keeps no tooltip after a language change, embed and extract act on every selected IC as one step;
-  its §2.20 to §2.24: a preview scaled before it is rounded and rendered only when shown, an IC's load taking its
-  ports' keys from the load's record, an embedded IC that fails to load leaving no undo macro open).
+  reference becomes and the untranslated source names an IC's pins read; plan 4's IC footprint presenter; plan 2's fixes
+  in the loader, registry, preview and IC controller, which this plan keeps, each test green (its §4.1 and §4.2: a
+  loaded IC keeps no tooltip after a language change, embed and extract act on every selected IC as one step; its §2.20
+  to §2.24: a preview scaled before it is rounded and rendered only when shown, an IC's load taking its ports' keys from
+  the load's record, an embedded IC that fails to load leaving no undo macro open; its §4.6 and §4.7: an IC keeps the
+  circuit it names, and names the pictures and sounds used inside it).
 - **Lands before:** plan 6, whose reference simulator reads its format with a reader of its own, then plan 7, whose
   netlist builder compiles each decoded definition once, then plan 8, which deletes the internal elements with their
   last reader.
@@ -246,13 +247,14 @@ carries from what the build read (`ICLoader::recordFilesRead`). The definition h
 metadata and the blob registry, nothing decoded. So the instance's model depends on building what only the old engine
 and the exporters read. This section makes it independent of them, in four steps.
 
-- **The definition decoded once, at parse (P5.D6).** Beside the raw records, which stay for the bytes and
-  serialization, the definition holds what an instance and the netlist builder read: the pins in their order (§2.9),
-  each with its name (§2.4), required flag and level (§2.8); each element's kind, ports, parameters and levels; the
-  element count the preview reads; and the nested files the definition read. Plan 7's builder compiles from this form
-  and never walks an instance. Decoding the records into elements costs about 350 M instructions on the IC-heavy load
-  (§2.2) when each instance does it; done once per definition it is paid once per file. Its cost on the IC-heavy
-  fixture's load, once per definition, is measured before it lands (P5.20).
+- **The definition decoded once, at parse (P5.D6).** Beside the raw records, which stay for the bytes and serialization,
+  the definition holds what an instance and the netlist builder read: the pins in their order (§2.9), each with its name
+  (§2.4), required flag and level (§2.8); each element's kind, ports, parameters and levels; the element count the
+  preview reads; the nested files the definition read; and the pictures and sounds its elements name, the pins' own and
+  the nested ICs' included, which a save copies (plan 2's §4.7). Plan 7's builder compiles from this form and never
+  walks an instance. Decoding the records into elements costs about 350 M instructions on the IC-heavy load (§2.2) when
+  each instance does it; done once per definition it is paid once per file. Its cost on the IC-heavy fixture's load,
+  once per definition, is measured before it lands (P5.20).
 - **The reference a parameter (P5.11).** The IC's definition reference becomes a parameter of plan 3's schema, read
   through the registry, so the IC's own `save()` and `load()` go and the serializer writes it as every keyed parameter
   is written. The bytes do not change: the parameter writes the same `name` key, older files' `fileName` and

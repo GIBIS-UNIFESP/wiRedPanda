@@ -23,7 +23,8 @@ this file keeps its §1 and §2.1 to §2.9, and its §2.10 to §2.14 are plans 1
   ports, wires and labels as plain objects show); plan 2's fixes this plan keeps (the wheel zoom that keeps the point
   under the cursor, the hit test that answers the topmost item, MCP's empty-scene error, the circuit's bounds without
   the rubber band, and following a move, a rotation and a flip with their undo, the selection in id order, the snapping
-  rule with its exact undo, the restored stacking place, a wire attached or detached refreshing only itself, a connected
+  rule with its exact undo, a rotation's undo restoring the very angle, a save that wrote nothing reported, the restored
+  stacking place, a wire attached or detached refreshing only itself, a connected
   input that stays on its wire; and its §2.13 to §2.18: a paste that reads everything before its macro opens, no move
   walking every port, commands deduplicating in linear time, snapping and rendering past `int`'s range computed in
   floating point, a port's wires attached and detached in time linear in its fan-out).

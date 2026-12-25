@@ -100,7 +100,8 @@ tests, the build) are under "For contributors" at the end.
 - **Extracting a blob reloads its instances from the bytes just written** (P2.112).
 - **A file an extraction writes is watched**, so an edit to it reaches the instances (P2.113).
 - **Renaming an embedded IC no longer breaks the project** (P2.144) when another embedded IC holds one of the same name.
-  A project it broke opens again once the IC's original file is put back beside it.
+  A project it broke opens again once that IC's circuit is put beside it under the exact name the error message gives,
+  which may have no `.panda` ending.
 - **An IC on a file stays on it** (P2.141) when the project also embeds an IC of the same name; reopening, undoing or
   saving a tab put the embedded one in its place.
 - **Embedding an IC takes the right circuits** (P2.143, P2.145) when it uses two files of one name, and works for files
@@ -113,6 +114,10 @@ tests, the build) are under "For contributors" at the end.
 
 - **Error messages from files and the waveform editor can be translated** (P2.101); they never reached the translation
   catalogs before.
+- **An error about a file or a paste that ends early names what went wrong** (P2.133), where three messages showed a
+  bare "%2".
+- **A damaged file is refused when its data does not fill exactly the size it declares**, or has bytes after it
+  (P2.157); a truncated one could crash the application, by the Qt it was built with. No release wrote such files.
 - **A file with more ports than its element allows is refused** (P2.10), where it could crash or load unnamed inputs.
   No release wrote such files.
 - **A trigger key loads as it was saved** (P2.69), even one whose text does not read back.
@@ -190,8 +195,9 @@ tests, the build) are under "For contributors" at the end.
 
 ### For contributors
 
-- The fuzzers start from their seeds and see the code they test (P2.1, P2.2), each checks its seed at start, and every
-  fuzz regression is shown to reach its defect (P2.96).
+- The fuzzers start from their seeds and see the code they test (P2.1, P2.2), the four that build a circuit
+  of their own check it at start, and every fuzz regression is shown to reach its defect (P2.96).
+- A Linux build needs zlib's headers (`zlib1g-dev`); Windows and WebAssembly builds fetch zlib and build it (P2.157).
 - The MCP client suite fails a test whose checks failed (P2.47), and the tests expect the warnings they provoke (P2.93).
 - A save that fails part-way leaves the old file (P2.5). Only Qt 6.7 reports such a failed save as a success; the 6.8
   floor does not, so the fix is for 6.7 builds.

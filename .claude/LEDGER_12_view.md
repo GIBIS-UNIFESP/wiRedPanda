@@ -20,7 +20,7 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 | P12.3 | The sprite probe at 1.1, 1.25, 1.5 and 2, and what it decides (§2.3) | todo | | Its answer recorded with the rule it supports; the glows redrawn only if it shows the filters are the cause, and shown to the user first (§6) |
 | P12.4 | The new view and the CPU backend beside the old view, the goldens on both (§2.1, §2.4) | todo | | Shown to fail: a GPU viewport whose paint and resize the view keeps never renders (as in a spike). The old view's `CacheBackground` is dropped by name (§2.1); if P12.10 shows the background's paint above `master`'s, the grid is cached per zoom and this note says so |
 | P12.5 | The callers switched to the new view (§2.4) | todo | | Shown to fail: a backend switch without `viewportReplaced` leaves the minimap's view rectangle behind |
-| P12.6 | The view-bound tests migrated (§2.4) | todo | | Shown to fail: each migrated test fails on the old view with the gesture it drives disabled, and fails wherever its view-driven original failed |
+| P12.6 | The view-bound tests migrated (§2.4) | todo | | `TestGraphicsView`'s among them: plan 2's pivot, resize, drift and pan (P2.48b, P2.129, P2.130, P2.140, P2.148). Shown to fail: each migrated test fails on the old view with the gesture it drives disabled, and fails wherever its view-driven original failed |
 | P12.7 | The old view, the layer items, the proxy editor and the scene deleted (§2.4) | todo | | Every caller compiler-checked |
 | P12.8 | `Element` a plain class; pointers to elements become ids (§2.4) | todo | | The document path still installs plan 4's `BodyMeasure` (checked, not installed here) |
 | P12.9 | The developer guide and the build documents (§2.5) | todo | | |
@@ -46,3 +46,4 @@ Each row's notes say how its check is shown to fail; "as on the branch" marks a 
 - 2026-12-21: the stack's validation. §2.1 states the decision §1 pointed to: the old view's `CacheBackground` dropped
   by name, scrolling by blit doing its work on a pan (Qt 6.9.3's `QGraphicsView` drops the cache on a zoom), unless
   P12.10 shows the background's paint; P12.4's note carries it. Documentation only.
+- 2026-12-25: P12.6 names plan 2's view tests. Documentation only.

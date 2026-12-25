@@ -15,7 +15,8 @@ this file is that plan's §1.4 and §2.11 to §2.14, with its painters' row and 
   (the presenters, the element painter, the picture key and `BodyMeasure`); plan 1 (the pointer, wire-geometry,
   stacking, view and wire-pixel goldens, run on the old and the new view; the probe that times a load and its first
   frames); plan 2's fixes this plan keeps (the wheel zoom that keeps the point under the cursor, snapping and rendering
-  past `int`'s range computed in floating point).
+  past `int`'s range computed in floating point, a zoom that keeps its pivot still, a resize of the scene or the window
+  that keeps the view, and a drift and a pan bounded at `int`'s range: its §7.10, §7.11, §7.14 and §7.16).
 - **Lands before:** the model-cost round, which works on the new model and measures the CPU backend's painting; then
   plan 14, whose GPU renderer is a second backend behind this plan's render interface, set as the view's viewport, on
   the model as the round leaves it.
