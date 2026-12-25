@@ -43,8 +43,8 @@ A row that stays is caught by the boundary of each path it names.
 
 | Site | In | Paths | Class | Disposition |
 |---|---|---|---|---|
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:491` | `BewavedDolphin::saveToTxt()`: a waveform whose circuit changed | MCP | E | Stays |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:616` | `BewavedDolphin::on_actionSetClockWave_triggered()`: no cells selected | Boundaries | E | Stays |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:490` | `BewavedDolphin::saveToTxt()`: a waveform whose circuit changed | MCP | E | Stays |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:615` | `BewavedDolphin::on_actionSetClockWave_triggered()`: no cells selected | Boundaries | E | Stays |
 | `App/BeWavedDolphin/DolphinExporter.cpp:70` | `exportToPdf()`: a PDF that cannot be written | Boundaries | E | Stays |
 | `App/BeWavedDolphin/DolphinFile.cpp:26` | `save()`: a waveform file that cannot be written | Boundaries | E | Stays |
 | `App/BeWavedDolphin/DolphinFile.cpp:46` | `save()`: a waveform file that cannot be written | Boundaries | E | Stays |
@@ -80,18 +80,18 @@ A row that stays is caught by the boundary of each path it names.
 | `App/Element/ElementSerializer.cpp:52` | `ElementSerializer::readPortList()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ElementSerializer.cpp:56` | `ElementSerializer::readPortList()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/ElementSerializer.cpp:66` | `ElementSerializer::readPortList()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:431` | `ElementSerializer::readRecord()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:453` | `ElementSerializer::readRecord()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:473` | `ElementSerializer::readRecord()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:675` | `ElementSerializer::validateFinitePos()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:693` | `ElementSerializer::validateFiniteAngle()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:709` | `ElementSerializer::validatePortCounts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:716` | `ElementSerializer::validatePortCounts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:728` | `ElementSerializer::validateRead()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:789` | `ElementSerializer::loadInputPorts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:824` | `ElementSerializer::loadOutputPorts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:890` | `ElementSerializer::loadPixmapAppearanceNames()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
-| `App/Element/ElementSerializer.cpp:923` | `ElementSerializer::loadPixmapAppearanceName()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:433` | `ElementSerializer::readRecord()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:455` | `ElementSerializer::readRecord()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:475` | `ElementSerializer::readRecord()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:677` | `ElementSerializer::validateFinitePos()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:695` | `ElementSerializer::validateFiniteAngle()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:711` | `ElementSerializer::validatePortCounts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:718` | `ElementSerializer::validatePortCounts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:730` | `ElementSerializer::validateRead()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:791` | `ElementSerializer::loadInputPorts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:826` | `ElementSerializer::loadOutputPorts()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:892` | `ElementSerializer::loadPixmapAppearanceNames()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
+| `App/Element/ElementSerializer.cpp:925` | `ElementSerializer::loadPixmapAppearanceName()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/GraphicElements/AudioBox.cpp:78` | the audio box's `reportFailedFiles` (its descriptor's): a sound that does not load, when a file opens; a restore plays the default | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI | E | Stays |
 | `App/Element/GraphicElements/Demux.cpp:76` | the Demux's `checkLoad` (its descriptor's): input ports that do not fit the outputs | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
 | `App/Element/IC.cpp:177` | `IC::loadState()`: a stream that does not read | BUILD, CHILD, DROP, MCP, OPEN, PALETTE, PASTE, UI, UNDO | E; I from BUILD and UNDO | Stays |
@@ -186,7 +186,7 @@ A row that stays is caught by the boundary of each path it names.
 
 | Site | In | Catches | Disposition |
 |---|---|---|---|
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:537` | `BewavedDolphin::exportToPng()` | Anything from `DolphinExporter::exportToPng()`, which throws nothing today: `false` | Stays: a refusal its callers report |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:536` | `BewavedDolphin::exportToPng()` | Anything from `DolphinExporter::exportToPng()`, which throws nothing today: `false` | Stays: a refusal its callers report |
 | `App/CodeGen/ArduinoCodeGen.cpp:191` | `ArduinoCodeGen::generate()` | Anything: the partial file removed, rethrown | Stays: cleans up for the export's boundary |
 | `App/CodeGen/ArduinoCodeGen.cpp:1429` | `ArduinoCodeGen::generateTestbench()` | Anything: the stream restored, the file closed, rethrown | Stays, as the row above |
 | `App/Core/Application.cpp:134` | `Application::notify()` | Any `std::exception` from an event's dispatch: reported | Stays: the last-resort reporter ; nothing relies on it |
@@ -233,12 +233,12 @@ A row that stays is caught by the boundary of each path it names.
 | `MCP/Server/Handlers/BaseHandler.h:62` | `BaseHandler::tryCommand()` | Anything else: an error response | Stays, as the row above |
 | `MCP/Server/Handlers/ConnectionHandler.cpp:109` | `ConnectionHandler::handleConnectElements()` | A throw from pushing the wire's `AddItemsCommand`: an error response | Stays: MCP's boundary |
 | `MCP/Server/Handlers/ConnectionHandler.cpp:112` | `ConnectionHandler::handleConnectElements()` | Anything else, as the row above | Stays, as the row above |
-| `MCP/Server/Handlers/ElementHandler.cpp:314` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
-| `MCP/Server/Handlers/ElementHandler.cpp:317` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays |
-| `MCP/Server/Handlers/ElementHandler.cpp:347` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays: MCP's boundary |
-| `MCP/Server/Handlers/ElementHandler.cpp:351` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays, as the row above |
-| `MCP/Server/Handlers/ElementHandler.cpp:469` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays: MCP's boundary |
-| `MCP/Server/Handlers/ElementHandler.cpp:473` | `ElementHandler::handleMoveElement()` | Anything else, as the row above | Stays, as the row above |
+| `MCP/Server/Handlers/ElementHandler.cpp:313` | `ElementHandler::handleCreateElement()` | `ElementFactory::buildElement()`'s throw: an error response | Stays: a refusal before anything changes |
+| `MCP/Server/Handlers/ElementHandler.cpp:316` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays |
+| `MCP/Server/Handlers/ElementHandler.cpp:346` | `ElementHandler::handleCreateElement()` | A throw from pushing the element's `AddItemsCommand`: the element deleted, an error response | Stays: MCP's boundary |
+| `MCP/Server/Handlers/ElementHandler.cpp:350` | `ElementHandler::handleCreateElement()` | Anything else, as the row above | Stays, as the row above |
+| `MCP/Server/Handlers/ElementHandler.cpp:468` | `ElementHandler::handleMoveElement()` | A throw from pushing the `MoveCommand`: the position put back, an error response | Stays: MCP's boundary |
+| `MCP/Server/Handlers/ElementHandler.cpp:472` | `ElementHandler::handleMoveElement()` | Anything else, as the row above | Stays, as the row above |
 | `MCP/Server/Handlers/ICHandler.cpp:277` | `ICHandler::handleListICs()` | A listed IC file that does not load (`IC::loadFile()`): listed as without a valid definition | Stays: a fallback |
 | `MCP/Server/Handlers/ICHandler.cpp:288` | `ICHandler::handleListICs()` | A listed file whose header does not read: skipped | Stays: a fallback |
 
@@ -249,31 +249,31 @@ Each is the boundary of the slot whose body it wraps. It does not cover a comman
 
 | Site | Slot |
 |---|---|
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:343` | `BewavedDolphin::on_actionExit_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:583` | `BewavedDolphin::on_actionSetTo0_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:592` | `BewavedDolphin::on_actionSetTo1_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:601` | `BewavedDolphin::on_actionInvert_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:610` | `BewavedDolphin::on_actionSetClockWave_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:648` | `BewavedDolphin::on_actionCombinational_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:684` | `BewavedDolphin::on_actionSetLength_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:727` | `BewavedDolphin::on_actionZoomOut_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:736` | `BewavedDolphin::on_actionZoomIn_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:745` | `BewavedDolphin::on_actionResetZoom_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:760` | `BewavedDolphin::on_actionFitScreen_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:769` | `BewavedDolphin::on_actionClear_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:785` | `BewavedDolphin::on_actionAutoCrop_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:794` | `BewavedDolphin::on_actionCopy_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:809` | `BewavedDolphin::on_actionCut_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:827` | `BewavedDolphin::on_actionPaste_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:844` | `BewavedDolphin::on_actionSave_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:859` | `BewavedDolphin::on_actionSaveAs_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:923` | `BewavedDolphin::on_actionLoad_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:986` | `BewavedDolphin::on_actionShowNumbers_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:997` | `BewavedDolphin::on_actionShowWaveforms_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:1006` | `BewavedDolphin::on_actionExportToPng_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:1024` | `BewavedDolphin::on_actionExportToPdf_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:1042` | `BewavedDolphin::on_actionAbout_triggered()` |
-| `App/BeWavedDolphin/BeWavedDolphin.cpp:1061` | `BewavedDolphin::on_actionAboutQt_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:342` | `BewavedDolphin::on_actionExit_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:582` | `BewavedDolphin::on_actionSetTo0_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:591` | `BewavedDolphin::on_actionSetTo1_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:600` | `BewavedDolphin::on_actionInvert_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:609` | `BewavedDolphin::on_actionSetClockWave_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:647` | `BewavedDolphin::on_actionCombinational_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:683` | `BewavedDolphin::on_actionSetLength_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:726` | `BewavedDolphin::on_actionZoomOut_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:735` | `BewavedDolphin::on_actionZoomIn_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:744` | `BewavedDolphin::on_actionResetZoom_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:759` | `BewavedDolphin::on_actionFitScreen_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:768` | `BewavedDolphin::on_actionClear_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:784` | `BewavedDolphin::on_actionAutoCrop_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:793` | `BewavedDolphin::on_actionCopy_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:808` | `BewavedDolphin::on_actionCut_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:826` | `BewavedDolphin::on_actionPaste_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:843` | `BewavedDolphin::on_actionSave_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:858` | `BewavedDolphin::on_actionSaveAs_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:922` | `BewavedDolphin::on_actionLoad_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:985` | `BewavedDolphin::on_actionShowNumbers_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:996` | `BewavedDolphin::on_actionShowWaveforms_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:1005` | `BewavedDolphin::on_actionExportToPng_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:1023` | `BewavedDolphin::on_actionExportToPdf_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:1041` | `BewavedDolphin::on_actionAbout_triggered()` |
+| `App/BeWavedDolphin/BeWavedDolphin.cpp:1060` | `BewavedDolphin::on_actionAboutQt_triggered()` |
 | `App/Core/Application.h:142` | Its definition |
 | `App/Scene/ICRegistry.cpp:102` | `ICRegistry::onFileChanged()` |
 | `App/Scene/Scene.cpp:96` | `Scene::Scene()`: the Undo action's lambda |

@@ -181,8 +181,6 @@ as the document describes.
   draws in one expression need an explicit order; fonts differ per platform (Noto, DejaVu and Liberation Sans all pass,
   or the font-dependent value is masked); `QDrag::exec()` cannot be driven, so drops are sent as events; clipboard tests
   hold the `clipboard` resource lock.
-- `InputSwitch::setOff()` and the no-argument `setOn()` both toggle, by design (a switch toggles its latched state);
-  only `setOn(bool)` sets a level. A test that "clears" a switch with `setOff()` turns an off switch on.
 - Goldens regenerate when `GENERATE_EXPECTED_SNAPSHOTS` is set, even to an empty value, so nothing that runs the suite
   may export it.
 - QtTest's watchdog aborts a slot after 300 s and its stack dump can hang the process; long slots run with
@@ -241,7 +239,7 @@ over matched settle windows.
 
 - **Fixed Update Cycle**: 1ms intervals via QTimer for consistent simulation steps
 - **Sequential Update Phases** per cycle:
-  1. Update input elements (`updateOutputs()`)
+  1. Update input elements (`updateSourceOutputs()`)
   2. Update all logic elements (`updateLogic()`)
   3. Update connections (`updatePort()`)
   4. Update output elements
@@ -272,7 +270,7 @@ if (element.simUpdateInputsAllowUnknown()) {
     element.setOutputValue(inverted ? StatusOps::statusNot(folded) : folded);  // Zero delay
 }
 
-// Real-time clock timing (Clock::updateOutputs) — advance by exactly one
+// Real-time clock timing (Clock::updateClock) — advance by exactly one
 // half-period so accumulated drift doesn't skew the frequency
 if (elapsed > m_interval) {
     m_startTime += m_interval;

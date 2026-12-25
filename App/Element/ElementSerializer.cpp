@@ -370,8 +370,9 @@ void ElementSerializer::applyParameters(Element &element, const ElementRecord &r
     if (descriptor.readOlderKeys) {
         descriptor.readOlderKeys(element, record.parameters);
     }
-    if (descriptor.loaded) {
-        descriptor.loaded(element);
+    // Every load drives an input's levels on its outputs, unchanged ones and those of ports the load added included
+    if (descriptor.sourceLevel) {
+        element.showSourceLevels();
     }
 }
 
@@ -381,8 +382,9 @@ void ElementSerializer::loadParametersBeforeMap(Element &element, QDataStream &s
     if (descriptor.readBeforeMap) {
         descriptor.readBeforeMap(element, stream, context);
     }
-    if (descriptor.loaded) {
-        descriptor.loaded(element);
+    // Every load drives an input's levels on its outputs, unchanged ones and those of ports the load added included
+    if (descriptor.sourceLevel) {
+        element.showSourceLevels();
     }
 }
 

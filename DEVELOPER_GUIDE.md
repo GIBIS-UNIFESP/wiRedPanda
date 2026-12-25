@@ -440,13 +440,15 @@ This is the most important subsystem of the project. All circuit components (log
 ```text
 QGraphicsObject
   └── Element                     (base — all circuit components)
-        ├── ElementInput          (abstract — user-interactive inputs)
-        │     ├── InputSwitch     (toggle on/off)
-        │     ├── InputButton     (momentary press)
-        │     ├── InputRotary     (multi-position rotary switch)
-        │     └── Clock           (frequency-driven square wave)
+        ├── InputSwitch           (toggle on/off)
+        ├── InputButton           (momentary press)
+        ├── InputRotary           (multi-position rotary switch)
+        ├── Clock                 (frequency-driven square wave)
         └── IC                    (sub-circuit / integrated circuit)
 ```
+
+The inputs the user operates share no base class: the element answers for their levels (`isOn()`, `setOn()`), which
+their descriptors read and set (`sourceLevel`, `setLevel`), and for their lock (`isLocked()`, `setLocked()`).
 
 The gates, the flip-flops and the latches, the multiplexers (Mux, Demux), the truth table, the LED, the 7-, 14- and
 16-segment displays, the buzzer and the audio box, the constants (VCC and GND), Line, the node and the text have no
@@ -747,14 +749,9 @@ descriptor.pressOperation = [](Element &element) {
 descriptor.pressOperation = [](Element &element) { element.setParam(ParamId::On, true); };
 descriptor.releaseOperation = [](Element &element) { element.setParam(ParamId::On, false); };
 
-// Both show a new level through ElementInput::parameterChanged():
-void ElementInput::parameterChanged(const ParamId id, const ParamValue &previous) {
-    Element::parameterChanged(id, previous);
-    if (id == ParamId::On) {
-        pictureReplaced();  // Visual update: the presenter picks the picture's slot from the level
-        showLevel();        // Electrical update: the output port takes the level
-    }
-}
+// Both show a new level by its spec's flags (InputLevel::levelSpec()), which Element::setParam() follows:
+.showsPicture = true,   // Visual update: the presenter picks the picture's slot from the level
+.drivesOutputs = true,  // Electrical update: the output port takes the level (ElementTypeDescriptor::sourceLevel)
 ```
 
 No input handles the mouse itself. The scene runs the operations (`Scene::mousePressEvent()`, `mouseReleaseEvent()`,
@@ -822,7 +819,7 @@ The simulation (`App/Simulation/Simulation.cpp`) runs on a **1ms QTimer** tick. 
 ```mermaid
 flowchart TD
     timer(["QTimer (1 ms)"])
-    step1["1. updateOutputs()
+    step1["1. updateSourceOutputs()
     Update inputs: clocks, buttons, switches"]
     step2["2. updateLogic()
     Process elements in topological order:
@@ -1750,7 +1747,7 @@ Ordered by difficulty:
 | `App/Core/ThemeManager.h`             | Theme system (light/dark/system)                      |
 | `App/Core/Priorities.h`               | Topological sorting and feedback detection            |
 | `App/Element/Element.h`               | Base class for all elements                           |
-| `App/Element/ElementInput.h`          | Base class for input elements                         |
+| `App/Element/InputLevel.h`            | The inputs' shared level and lock parameters          |
 | `App/Element/ElementInfo.h`           | Self-registration template and constraints            |
 | `App/Element/ElementFactory.h`        | Factory for creating elements by type                 |
 | `App/Element/ElementTypeDescriptor.h` | What each type is: names, kernel, parameters, slots   |

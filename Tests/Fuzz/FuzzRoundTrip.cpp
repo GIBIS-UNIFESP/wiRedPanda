@@ -49,7 +49,6 @@
 #include "App/Core/Enums.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/ElementInput.h"
 #include "App/Element/ElementTypeDescriptor.h"
 #include "App/Element/Parameters.h"
 #include "App/IO/Serialization.h"
@@ -135,8 +134,8 @@ void setProperties(const QVector<Element *> &elements)
         if (elm->hasVolume()) {
             elm->setVolume(0.75);
         }
-        if (auto *input = qobject_cast<ElementInput *>(elm)) {
-            input->setLocked(true);
+        if (elm->hasParam(ParamId::Locked)) {
+            elm->setLocked(true);
         }
         if (elm->hasParam(ParamId::Table)) {
             QBitArray key = elm->param<QBitArray>(ParamId::Table);

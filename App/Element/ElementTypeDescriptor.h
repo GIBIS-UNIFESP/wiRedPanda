@@ -105,8 +105,11 @@ struct ElementTypeDescriptor {
     /// inputs it last sampled. Each element keeps its own (Element::kernelState()), which a reset puts back to this.
     QList<Status> kernelState;
 
-    /// For a KernelKind::Input type: whether output \a port of \a element is on, read from its parameters.
+    /// For an input the user operates (KernelKind::Input or KernelKind::Clock): whether output \a port of \a element is
+    /// on, read from its parameters (Element::isOn()).
     bool (*sourceLevel)(const Element &element, int port) = nullptr;
+    /// For such an input: drives output \a port of \a element with \a level, through its parameters (Element::setOn()).
+    void (*setLevel)(Element &element, bool level, int port) = nullptr;
 
     // --- Parameters ---
 
@@ -124,10 +127,6 @@ struct ElementTypeDescriptor {
 
     /// Reads the keys an older map holds in place of a parameter's (the buzzer's note name).
     std::function<void(Element &element, const QMap<QString, QVariant> &map)> readOlderKeys{};
-
-    /// Applied at the end of every load of the element, whatever the file held (a switch drives the level it has, a
-    /// rotary its selection).
-    std::function<void(Element &element)> loaded{};
 
     /// Throws a Pandaception naming a file of the element's own that it plays or shows a fallback in place of (the
     /// audio box's sound), after its pictures (Element::reportFailedFiles()). None: the pictures alone.

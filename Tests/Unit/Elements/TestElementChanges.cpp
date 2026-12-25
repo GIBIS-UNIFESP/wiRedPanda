@@ -20,9 +20,9 @@
 
 #include "App/Core/Common.h"
 #include "App/Element/BodyMeasure.h"
+#include "App/Element/Element.h"
 #include "App/Element/ElementChange.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/ElementInput.h"
 #include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/InputRotary.h"
@@ -256,11 +256,10 @@ QList<Operation> operations(const QString &image, const QString &audio)
              return element.outputSize() != before;
          }},
         {"lock", Change::Parameter, [](Element &element, Scene &) {
-             auto *input = qobject_cast<ElementInput *>(&element);
-             if (!input) {
+             if (!element.hasParam(ParamId::Locked)) {
                  return false;
              }
-             input->setLocked(!input->isLocked());
+             element.setLocked(!element.isLocked());
              return true;
          }},
         {"level", Change::Parameter, [](Element &element, Scene &) {
@@ -583,7 +582,7 @@ void TestElementChanges::testAMomentaryPictureIsShown()
     view.show();
     QVERIFY(QTest::qWaitForWindowExposed(&view));
 
-    for (ElementInput *input : {static_cast<ElementInput *>(button), static_cast<ElementInput *>(clock)}) {
+    for (Element *input : {static_cast<Element *>(button), static_cast<Element *>(clock)}) {
         // The middle of the body, clear of the output port, which draws its own level
         const auto shown = [&view, input] {
             QCoreApplication::processEvents();

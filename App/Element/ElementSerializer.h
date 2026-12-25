@@ -82,12 +82,13 @@ public:
      * \brief Sets \a element's keyed parameters from \a record, each through Element::setParam().
      * \details A key is read from the version its spec means something, as its spec's kind: a number that does not
      * read as one keeps the element's value; a flag, a string and a bit array are what QVariant converts the value to.
-     * The descriptor's readOlderKeys and loaded follow.
+     * The descriptor's readOlderKeys follows; then an input the user operates (a type with a sourceLevel) shows its
+     * levels on its outputs (Element::showSourceLevels()).
      */
     static void applyParameters(Element &element, const ElementRecord &record, const SerializationContext &context);
 
     /// Reads and sets \a element's parameters as a format before the keyed QMap (4.1) holds them, by its descriptor's
-    /// readBeforeMap; its loaded follows.
+    /// readBeforeMap; an input the user operates then shows its levels, as above.
     static void loadParametersBeforeMap(Element &element, QDataStream &stream, const SerializationContext &context);
 
 private:

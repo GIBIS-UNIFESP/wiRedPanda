@@ -11,7 +11,6 @@
 #include <QTest>
 
 #include "App/Element/Element.h"
-#include "App/Element/ElementInput.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Simulation/Simulation.h"
@@ -61,7 +60,7 @@ public:
 
     void set(Element *input, const bool value)
     {
-        dynamic_cast<ElementInput &>(*input).setOn(value);
+        input->setOn(value);
         settle();
     }
 

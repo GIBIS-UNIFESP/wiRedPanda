@@ -1670,7 +1670,7 @@ bool Scene::operateTriggered(const QKeyEvent *event, const Operation operation)
     QList<Element *> triggered;
     for (auto *element : unsortedElements()) {
         if (element->hasTrigger() && !element->trigger().isEmpty() && element->trigger().matches(event->key())
-            && !isLocked(*element) && element->hasOperation(operation)) {
+            && !element->isLocked() && element->hasOperation(operation)) {
             triggered.append(element);
         }
     }
@@ -1726,7 +1726,7 @@ void Scene::operatePress(const QGraphicsSceneMouseEvent *event)
 {
     Element *element = elementOf(mouseGrabberItem());
     m_lastHolder = element;
-    if ((event->button() != Qt::LeftButton) || !element || isLocked(*element)) {
+    if ((event->button() != Qt::LeftButton) || !element || element->isLocked()) {
         return;
     }
     // The presenter knows where on the picture a click acts. What the press does, such as a switch toggling, is one
@@ -1746,11 +1746,6 @@ Element *Scene::elementOf(QGraphicsItem *item)
         }
     }
     return nullptr;
-}
-
-bool Scene::isLocked(const Element &element)
-{
-    return element.hasParam(ParamId::Locked) && element.param<bool>(ParamId::Locked);
 }
 
 void Scene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
@@ -1782,7 +1777,7 @@ void Scene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
     if (!m_interaction.mouseRelease(event)) {
         // Qt gives the release to the element holding the mouse, wherever the pointer is
         if (auto *holder = elementOf(mouseGrabberItem()); holder && (event->button() == Qt::LeftButton)
-            && !isLocked(*holder) && holder->hasOperation(Operation::Release)) {
+            && !holder->isLocked() && holder->hasOperation(Operation::Release)) {
             recordOperation({holder}, [holder] { holder->operate(Operation::Release); });
         }
         // Qt hovers again once the item holding the mouse is let go by the last button
