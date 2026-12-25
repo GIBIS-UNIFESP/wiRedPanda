@@ -119,8 +119,15 @@ What no single change owns: the pitfalls of building and testing this code base,
 - CI's Ubuntu 24.04 GCC 13.3 raises `-Wrange-loop-construct` where GCC 13.4 and 15 do not: a structured binding that
   copies a small pair from an initializer list (`for (const auto [a, b] : {std::pair(...), ...})`) binds by reference.
   The `ubuntu:24.04` image's `g++` reproduces it.
+- GCC 13 at `-O3`, as CI's Ubuntu 24.04 release jobs build, raises `-Wnull-dereference` in places where GCC 15
+  does not, once on the fallback of `a ? a->id() : b->id()`, whose `b` could be null. `g++-13 -O3` on the changed
+  source shows it.
 - MSVC's C4702 (unreachable code) comes from its code generator, which `/external:W0` does not reach, so Qt 6.12's
   overflow helpers raise it from Qt's own headers; the build disables it (`/wd4702`).
+- `<windows.h>` makes macros of plain words: `small` is `char`, `hyper` is `__int64`, and `near` and `far` are nothing.
+  A variable of such a name fails MSVC's build alone (C2632, "'int' followed by 'char' is illegal") in the files that
+  include it: `App/Main.cpp`, `App/IO/FileUtils.cpp`, `MCP/Server/Core/MCPProcessor.cpp` and
+  `Tests/Common/TestUtils.cpp`.
 - CI's Debian i386 job has a 32-bit `qsizetype`, so a `qint64` such as `QIODevice::pos()` passed where a `qsizetype` is
   taken narrows (`-Wconversion`), while a `static_cast<qsizetype>` is a useless cast on 64-bit Qt, where
   `qsizetype` is `qint64`: a value known to be small is cast to `int`.
@@ -180,6 +187,9 @@ as the document describes.
   `QTEST_FUNCTION_TIMEOUT` raised and `QTEST_DISABLE_STACK_DUMP=1`. QTest drops every message after 2,000 warnings, so
   a log that is counted needs `-maxwarnings 0`, and a check for "Maximum amount of warnings exceeded".
 - Tests of loops and oscillators have timeouts, so a mutant that makes a ring run forever fails instead of hanging.
+- A command can delete the element a test holds: undoing an addition, deleting, redoing a morph. Read after that, its
+  memory mostly still holds what it did, so the test passes here and fails in CI, under ASan and on macOS. A test keeps
+  the element's id instead, and asks the scene for the element.
 - A test class's name can differ from its file's (`TestLevel6Alu8bit.cpp` holds `TestLevel6ALU8Bit`), and
   `test_wiredpanda` takes the class name. Fixture `.panda` files are read at run time, so changing one needs no rebuild;
   a test source does.
