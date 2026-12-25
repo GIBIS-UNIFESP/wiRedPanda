@@ -25,7 +25,6 @@
 #include "App/Core/ThemeManager.h"
 #include "App/Element/ElementAppearance.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Presentation/ElementPictures.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/TestUtils.h"
@@ -79,7 +78,7 @@ void TestElementPictures::testAFileIsLoadedOnceForAllItsElements()
 
     // Of whatever type
     Element gate{ElementType::And};
-    InputSwitch input;
+    Element input{ElementType::InputSwitch};
     gate.setAppearance(false, path);
     input.setAppearance(false, path);
     QCOMPARE(shownSize(gate), QSize(80, 72));
@@ -95,18 +94,18 @@ void TestElementPictures::testEveryElementShowsTheFileAsLastLoaded()
     const QString path = dir.filePath("edited.png");
     const QString another = dir.filePath("another.png");
     QVERIFY(writeImage(path, {40, 40}) && writeImage(another, {48, 48}));
-    InputSwitch first;
+    Element first{ElementType::InputSwitch};
     first.setAppearance(false, path);
-    InputSwitch bystander;
+    Element bystander{ElementType::InputSwitch};
     bystander.setAppearance(false, another);
     QVERIFY(shows(first, {40, 40}));
 
     // Edited in another program, it is read again as another element is given it
     QVERIFY(QFile::remove(path) && writeImage(path, {100, 60}));
     QVERIFY(shows(first, {40, 40}));
-    InputSwitch second;
+    Element second{ElementType::InputSwitch};
     second.setAppearance(false, path);
-    for (const InputSwitch *element : {&first, &second}) {
+    for (const Element *element : {&first, &second}) {
         QVERIFY(shows(*element, {100, 60}));
     }
     QCOMPARE(first.appearance().picture(0), second.appearance().picture(0));
@@ -114,7 +113,7 @@ void TestElementPictures::testEveryElementShowsTheFileAsLastLoaded()
 
     // The slot that is not shown takes the new one too
     QVERIFY(QFile::remove(path) && writeImage(path, {80, 120}));
-    InputSwitch third;
+    Element third{ElementType::InputSwitch};
     third.setAppearanceAt(1, path);
     QCOMPARE(third.appearance().picture(1), first.appearance().picture(0));
     QVERIFY(shows(first, {80, 120}));
@@ -127,14 +126,14 @@ void TestElementPictures::testAFileGoneIsTheDefaultForEveryElement()
     QVERIFY(dir.isValid());
     const QString path = dir.filePath("removed.png");
     QVERIFY(writeImage(path, {100, 60}));
-    const InputSwitch plain;
-    InputSwitch first;
+    const Element plain{ElementType::InputSwitch};
+    Element first{ElementType::InputSwitch};
     first.setAppearance(false, path);
 
     QVERIFY(QFile::remove(path));
-    InputSwitch second;
+    Element second{ElementType::InputSwitch};
     second.setAppearance(false, path);
-    for (const InputSwitch *element : {&first, &second}) {
+    for (const Element *element : {&first, &second}) {
         QVERIFY(shows(*element, shownSize(plain)));
         QCOMPARE(element->appearance().picture(0), plain.appearance().picture(0));
         QCOMPARE(element->appearance().alternativeAppearances().at(0), path);
@@ -142,9 +141,9 @@ void TestElementPictures::testAFileGoneIsTheDefaultForEveryElement()
     }
 
     QVERIFY(writeImage(path, {100, 60}));
-    InputSwitch third;
+    Element third{ElementType::InputSwitch};
     third.setAppearance(false, path);
-    for (const InputSwitch *element : {&first, &second, &third}) {
+    for (const Element *element : {&first, &second, &third}) {
         QVERIFY(shows(*element, {100, 60}));
         element->appearance().reportFailedPicture();
     }
@@ -159,10 +158,10 @@ void TestElementPictures::testOnlyElementsShowingAFileAreKeptByIt()
     QVERIFY(writeImage(path, {40, 40}));
     const auto showing = [&path] { return ElementAppearance::countShowing(path); };
 
-    InputSwitch first;
+    Element first{ElementType::InputSwitch};
     QCOMPARE(ElementAppearance::countShowing(first.appearance().picturePath(0)), 0);
     {
-        InputSwitch second;
+        Element second{ElementType::InputSwitch};
         first.setAppearance(false, path);
         second.setAppearanceAt(0, path);
         second.setAppearanceAt(1, path);
@@ -178,7 +177,7 @@ void TestElementPictures::testOnlyElementsShowingAFileAreKeptByIt()
     // One destroyed is not told of a new version, which ASan would report
     QCOMPARE(showing(), 1);
     QVERIFY(QFile::remove(path) && writeImage(path, {100, 60}));
-    InputSwitch third;
+    Element third{ElementType::InputSwitch};
     third.setAppearance(false, path);
     QVERIFY(shows(first, {100, 60}));
 
@@ -196,9 +195,9 @@ void TestElementPictures::testAnElementLeavesAFileInConstantTime()
     const QString path = dir.filePath("popular.png");
     QVERIFY(ElementPicturesTestDetail::writeImage(path, {40, 40}));
     const auto timeEach = [&path](const std::size_t count) {
-        std::vector<std::unique_ptr<InputSwitch>> elements(count);
+        std::vector<std::unique_ptr<Element>> elements(count);
         for (auto &element : elements) {
-            element = std::make_unique<InputSwitch>();
+            element = std::make_unique<Element>(ElementType::InputSwitch);
             element->setAppearance(false, path);
         }
         TestUtils::ThreadCpuTimer timer;
@@ -447,8 +446,8 @@ void TestElementPictures::testASlotWhosePictureDoesNotLoadShowsItsOwnDefault()
 {
     // The second slot falls back to the second default, and still names the file it was given
     const QString gone = "/no/such/folder/on.png";
-    const InputSwitch plain;
-    InputSwitch custom;
+    const Element plain{ElementType::InputSwitch};
+    Element custom{ElementType::InputSwitch};
     custom.setAppearanceAt(1, gone);
 
     const ElementAppearance &appearance = custom.appearance();

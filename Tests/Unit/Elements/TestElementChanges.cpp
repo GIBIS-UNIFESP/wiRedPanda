@@ -23,8 +23,6 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementChange.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/InputButton.h"
-#include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/IC.h"
 #include "App/Element/LabelMeasure.h"
 #include "App/IO/SerializationContext.h"
@@ -262,8 +260,8 @@ QList<Operation> operations(const QString &image, const QString &audio)
          }},
         {"level", Change::Parameter, [](Element &element, Scene &) {
              // A switch and a rotary switch save where they are set; a button's press and a clock's tick are momentary.
-             if (auto *inputSwitch = qobject_cast<InputSwitch *>(&element)) {
-                 inputSwitch->setOn(!inputSwitch->isOn());
+             if (element.elementType() == ElementType::InputSwitch) {
+                 element.setOn(!element.isOn());
                  return true;
              }
              if (element.elementType() == ElementType::InputRotary) {
@@ -491,7 +489,7 @@ void TestElementChanges::testBoundsThatMoveAreReportedAsBody()
     Scene scene;
     ElementChangesTestDetail::Recorder recorder(scene);
     auto *text = ElementFactory::buildElement(ElementType::Text);
-    auto *input = new InputSwitch;
+    auto *input = ElementFactory::buildElement(ElementType::InputSwitch);
     auto *demux = ElementFactory::buildElement(ElementType::Demux);
     scene.addItem(text);
     scene.addItem(input);
@@ -550,7 +548,7 @@ void TestElementChanges::testThePictureAloneIsNotReported()
     }
 
     // A button's press and a clock's tick are momentary: neither is saved, and neither is reported.
-    auto *button = new InputButton;
+    auto *button = ElementFactory::buildElement(ElementType::InputButton);
     auto *clock = ElementFactory::buildElement(ElementType::Clock);
     scene.addItem(button);
     scene.addItem(clock);
@@ -569,7 +567,7 @@ void TestElementChanges::testAMomentaryPictureIsShown()
     // keeps the last one drawn (DeviceCoordinateCache) and draws that again until the element is updated, whatever part
     // of the scene is repainted, so what counts is what a view shows.
     Scene scene;
-    auto *button = new InputButton;
+    auto *button = ElementFactory::buildElement(ElementType::InputButton);
     auto *clock = ElementFactory::buildElement(ElementType::Clock);
     scene.addItem(button);
     scene.addItem(clock);

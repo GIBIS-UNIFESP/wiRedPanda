@@ -28,7 +28,6 @@
 #include "App/Element/BodyMeasure.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/IC.h"
 #include "App/Element/LabelMeasure.h"
 #include "App/Presentation/ElementPresenter.h"
@@ -344,7 +343,7 @@ void TestElementPresenters::testALabelsBoxGoesWithItsText()
     QVERIFY(measuredFor("the sum of both"));
 
     // The key that works an input is part of the text
-    InputButton button;
+    Element button{ElementType::InputButton};
     button.setLabel("reset");
     const qreal width = button.labelShape().box.width();
     button.setTrigger(Qt::Key_R);

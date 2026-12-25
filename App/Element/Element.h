@@ -399,10 +399,10 @@ public:
 
     /**
      * \brief Returns the list of editable appearance states for this element.
-     * Each pair is (appearance list index, human-readable state description): the descriptor's (an LED's), or the one
-     * slot, named "Default"; an input's override names its own.
+     * Each pair is (appearance list index, human-readable state description): the descriptor's (an LED's, a
+     * switch's), or the one slot, named "Default".
      */
-    virtual QList<std::pair<int, QString>> appearanceStates() const;
+    QList<std::pair<int, QString>> appearanceStates() const;
 
     /// Throws a Pandaception naming an external file the element uses a fallback for: the picture last applied, when it
     /// did not load (see ElementAppearance::reportFailedPicture()), then the descriptor's own (the audio box's sound).

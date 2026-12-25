@@ -8,7 +8,7 @@
 #include <QImage>
 #include <QTemporaryDir>
 
-#include "App/Element/GraphicElements/InputSwitch.h"
+#include "App/Element/ElementFactory.h"
 #include "App/Scene/Workspace.h"
 #include "App/UI/CircuitExporter.h"
 #include "Tests/Common/Goldens.h"
@@ -31,7 +31,7 @@ void TestCircuitExporter::testRenderToImageIgnoresARubberBandOutsideTheCircuit()
 {
     // The rubber-band selection item stays in the scene, hidden, with its last rectangle: it is not circuit
     WorkSpace workspace;
-    workspace.scene()->addItem(new InputSwitch());
+    workspace.scene()->addItem(ElementFactory::buildElement(ElementType::InputSwitch));
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     CircuitExporter::renderToImage(workspace.scene(), dir.filePath("before.png"));
@@ -76,7 +76,7 @@ void TestCircuitExporter::testRenderToImagePaddingIsTransparentNotGarbage()
 void TestCircuitExporter::testRenderToImageClampsExtremeSceneDimensions()
 {
     WorkSpace workspace;
-    auto *sw = new InputSwitch();
+    auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
     workspace.scene()->addItem(sw);
     sw->setPos(1e7, 1e7);
 
@@ -94,8 +94,8 @@ void TestCircuitExporter::testRenderToImageClampsExtremeSceneDimensions()
 void TestCircuitExporter::testRenderToImageOfAFlatExtremeSceneKeepsAPixel()
 {
     WorkSpace workspace;
-    workspace.scene()->addItem(new InputSwitch());
-    auto *sw = new InputSwitch();
+    workspace.scene()->addItem(ElementFactory::buildElement(ElementType::InputSwitch));
+    auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
     workspace.scene()->addItem(sw);
     sw->setPos(1e12, 0);
 
@@ -131,7 +131,7 @@ void TestCircuitExporter::testRenderScaledImageThrowsOnEmptyPaddedRect()
 void TestCircuitExporter::testRenderToPdfHandlesExtremeSceneDimensionsPromptly()
 {
     WorkSpace workspace;
-    auto *sw = new InputSwitch();
+    auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
     workspace.scene()->addItem(sw);
     sw->setPos(1e7, 1e7);
 
@@ -145,7 +145,7 @@ void TestCircuitExporter::testRenderToPdfHandlesExtremeSceneDimensionsPromptly()
 void TestCircuitExporter::testRenderScaledImageClampsExtremeDimensionsDirectly()
 {
     WorkSpace workspace;
-    auto *sw = new InputSwitch();
+    auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
     workspace.scene()->addItem(sw);
     sw->setPos(1e7, 1e7);
 

@@ -15,7 +15,6 @@
 #include "App/Core/StatusOps.h"
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/IC.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
@@ -72,8 +71,8 @@ Flips flipsOver(const int ticks, Simulation *sim, std::chrono::steady_clock::tim
 
 /// The switches and the LED of a circuit addFlipFlop() built.
 struct FlipFlopCircuit {
-    InputSwitch *data;
-    InputSwitch *clock;
+    Element *data;
+    Element *clock;
     Element *led;
 };
 
@@ -81,7 +80,11 @@ struct FlipFlopCircuit {
 /// be an IC's sub-circuit: the element itself, or the IC of the sub-circuit \a icFile in \a dir unless it is empty.
 FlipFlopCircuit addFlipFlop(Scene *scene, const QString &icFile, const QString &dir)
 {
-    const FlipFlopCircuit circuit{new InputSwitch(), new InputSwitch(), ElementFactory::buildElement(ElementType::Led)};
+    const FlipFlopCircuit circuit{
+        .data = ElementFactory::buildElement(ElementType::InputSwitch),
+        .clock = ElementFactory::buildElement(ElementType::InputSwitch),
+        .led = ElementFactory::buildElement(ElementType::Led),
+    };
     circuit.data->setLabel("D");
     circuit.clock->setLabel("Clock");
     circuit.clock->setPos(0, 64);
@@ -130,7 +133,7 @@ void TestSimulationUnit::testAddRemoveClockDuringSimulation()
     auto *scene = workspace.scene();
     auto *sim = scene->simulation();
 
-    auto *sw = new InputSwitch();
+    auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
     auto *led = ElementFactory::buildElement(ElementType::Led);
     scene->addItem(sw);
     scene->addItem(led);
@@ -187,7 +190,7 @@ void TestSimulationUnit::testElementRemovalMidSimulation()
     auto *scene = workspace.scene();
     auto *sim = scene->simulation();
 
-    auto *sw = new InputSwitch();
+    auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
     auto *andGate = ElementFactory::buildElement(ElementType::And);
     auto *led = ElementFactory::buildElement(ElementType::Led);
     scene->addItem(sw);
@@ -349,7 +352,7 @@ void TestSimulationUnit::testUpdateFlushesPendingVisualsOnLaterIdleTick()
 
     WorkSpace workspace;
     auto *scene = workspace.scene();
-    auto *sw = new InputSwitch();
+    auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
     auto *led = ElementFactory::buildElement(ElementType::Led);
     scene->addItem(sw);
     scene->addItem(led);
@@ -388,7 +391,7 @@ void TestSimulationUnit::testRippleCounterSettlesWithinOneClockLevel()
     auto *scene = workspace.scene();
     CircuitBuilder builder(scene);
 
-    auto *clock = new InputSwitch();
+    auto *clock = ElementFactory::buildElement(ElementType::InputSwitch);
     builder.add(clock);
     QVector<Element *> stages;
     for (int i = 0; i < 3; ++i) {
@@ -703,8 +706,8 @@ void TestSimulationUnit::testRebuildSettlesALoopLeftUnknown()
     WorkSpace workspace;
     auto *scene = workspace.scene();
     CircuitBuilder builder(scene);
-    auto *set = new InputSwitch();
-    auto *reset = new InputSwitch();
+    auto *set = ElementFactory::buildElement(ElementType::InputSwitch);
+    auto *reset = ElementFactory::buildElement(ElementType::InputSwitch);
     auto *q = ElementFactory::buildElement(ElementType::Nor);
     auto *notQ = ElementFactory::buildElement(ElementType::Nor);
     builder.add(set, reset, q, notQ);

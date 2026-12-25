@@ -17,7 +17,6 @@
 #include "App/Core/Application.h"
 #include "App/Core/Common.h"
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
@@ -99,7 +98,7 @@ QByteArray buildOldFormatBlobPredatingMetadata()
 void saveMinimalCircuit(const QString &path)
 {
     WorkSpace ws;
-    ws.scene()->addItem(new InputSwitch());
+    ws.scene()->addItem(ElementFactory::buildElement(ElementType::InputSwitch));
     QFile out(path);
     QVERIFY(out.open(QIODevice::WriteOnly));
     QDataStream stream(&out);
@@ -721,7 +720,7 @@ void TestICRegistry::testEmbeddingAFileThatEmbedsAnICOfItsName()
     outer.scene()->setContextDir(dir.path());
     QVERIFY(outer.scene()->icRegistry()->createEmbeddedIC("leaf", fileBytes(inner), dir.path()));
     for (int i = 0; i < 3; ++i) {
-        outer.scene()->addItem(new InputSwitch);
+        outer.scene()->addItem(ElementFactory::buildElement(ElementType::InputSwitch));
     }
     QCOMPARE(outer.save(leaf), WorkSpace::SaveOutcome::Saved);
 

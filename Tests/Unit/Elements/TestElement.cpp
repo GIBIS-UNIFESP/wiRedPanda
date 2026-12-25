@@ -26,7 +26,6 @@
 #include <QXmlStreamReader>
 
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/LabelMeasure.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Presentation/LabelMetrics.h"
@@ -309,7 +308,7 @@ void TestElement::testLabelFontIsAFamilyThePlatformHas()
 void TestElement::testALabelsItemHasItsTextOnlyInAScene()
 {
     // The elements inside an IC are in no scene, and would lay out labels that are never drawn
-    InputButton button;
+    Element button{ElementType::InputButton};
     const auto children = button.childItems();
     const auto label = std::find_if(children.cbegin(), children.cend(), [](const QGraphicsItem *child) {
         return child->type() == QGraphicsSimpleTextItem::Type;

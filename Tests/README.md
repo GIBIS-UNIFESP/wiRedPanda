@@ -268,7 +268,8 @@ void TestLevel2HalfAdder::testHalfAdderTruthTable()
     CircuitBuilder builder(workspace.scene());
 
     // Create inputs/outputs
-    InputSwitch a, b, sum, carry;
+    Element a{ElementType::InputSwitch}, b{ElementType::InputSwitch};
+    Element sum{ElementType::Led}, carry{ElementType::Led};
 
     // Load the pre-built Half Adder IC
     IC *adder = loadBuildingBlockIC("level2_half_adder.panda");

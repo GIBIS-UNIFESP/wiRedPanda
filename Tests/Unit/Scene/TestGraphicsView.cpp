@@ -21,7 +21,6 @@
 #include <QWheelEvent>
 
 #include "App/Element/ElementFactory.h"
-#include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/GraphicsView.h"
 #include "App/Scene/Scene.h"
@@ -33,7 +32,7 @@ namespace {
 
 void addSwitchAndLed(Scene *scene, const QPointF switchPos, const QPointF ledPos)
 {
-    auto *inputSwitch = new InputSwitch();
+    auto *inputSwitch = ElementFactory::buildElement(ElementType::InputSwitch);
     inputSwitch->setPos(switchPos);
     scene->addItem(inputSwitch);
     auto *led = ElementFactory::buildElement(ElementType::Led);
@@ -271,7 +270,7 @@ void TestGraphicsView::testZoomToFit()
     view->resize(800, 600);
 
     // A circuit spread across a wide area — larger than the viewport at any zoom-in level.
-    auto *inputSwitch = new InputSwitch();
+    auto *inputSwitch = ElementFactory::buildElement(ElementType::InputSwitch);
     inputSwitch->setPos(0, 0);
     scene->addItem(inputSwitch);
     auto *led = ElementFactory::buildElement(ElementType::Led);
@@ -644,7 +643,7 @@ void TestGraphicsView::testZoomToFitIgnoresARubberBandOutsideTheCircuit()
         auto *scene = workspace.scene();
         GraphicsView *view = workspace.view();
         view->resize(800, 600);
-        scene->addItem(new InputSwitch());
+        scene->addItem(ElementFactory::buildElement(ElementType::InputSwitch));
         if (dragBand) {
             TestUtils::ScenePointer pointer(scene);
             pointer.drag(QPointF(3000, 3000), QPointF(3200, 3200));
@@ -697,7 +696,7 @@ void TestGraphicsView::testZoomToFitFitsSelectionOnly()
     GraphicsView *view = workspace.view();
     view->resize(800, 600);
 
-    auto *inputSwitch = new InputSwitch();
+    auto *inputSwitch = ElementFactory::buildElement(ElementType::InputSwitch);
     inputSwitch->setPos(0, 0);
     scene->addItem(inputSwitch);
     auto *led = ElementFactory::buildElement(ElementType::Led);

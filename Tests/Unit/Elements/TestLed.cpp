@@ -14,7 +14,6 @@
 #include <QTest>
 
 #include "App/Core/Common.h"
-#include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Presentation/ElementPictures.h"
 #include "App/Scene/Scene.h"
@@ -253,8 +252,8 @@ void TestLED::testShownSlotFourInputs()
 void TestLED::testShownSlotWithTwoDriversOnAnInput()
 {
     // Two wires into one input are no level the LED can show: it shows its first slot, whatever its other input reads
-    InputSwitch first;
-    InputSwitch second;
+    Element first{ElementType::InputSwitch};
+    Element second{ElementType::InputSwitch};
     Element led{ElementType::Led};
     led.setInputSize(2);
     led.inputPort(0)->setStatus(Status::Active);
