@@ -16,9 +16,7 @@
 #include "App/Element/Element.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/Clock.h"
-#include "App/Element/GraphicElements/DFlipFlop.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
-#include "App/Element/GraphicElements/JKFlipFlop.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/IC.h"
@@ -94,7 +92,7 @@ FlipFlopCircuit addFlipFlop(Scene *scene, const QString &icFile, const QString &
     CircuitBuilder builder(scene);
     builder.add(circuit.data, circuit.clock, circuit.led);
     if (icFile.isEmpty()) {
-        auto *flipFlop = new DFlipFlop();
+        auto *flipFlop = ElementFactory::buildElement(ElementType::DFlipFlop);
         builder.add(flipFlop);
         builder.connect(circuit.data, 0, flipFlop, 0);
         builder.connect(circuit.clock, 0, flipFlop, 1);
@@ -394,9 +392,9 @@ void TestSimulationUnit::testRippleCounterSettlesWithinOneClockLevel()
 
     auto *clock = new InputSwitch();
     builder.add(clock);
-    QVector<JKFlipFlop *> stages;
+    QVector<Element *> stages;
     for (int i = 0; i < 3; ++i) {
-        auto *stage = new JKFlipFlop(); // unconnected J and K are 1: toggles
+        auto *stage = ElementFactory::buildElement(ElementType::JKFlipFlop); // unconnected J and K are 1: toggles
         builder.add(stage);
         if (i == 0) {
             builder.connect(clock, 0, stage, 1);

@@ -28,6 +28,12 @@ private slots:
     void testSRFlipFlopWithOneOfSAndROpen();
     void testTFlipFlopWithTOpen();
 
+    // The history a flip-flop's kernel keeps
+    void testDFlipFlopLatchesTheDBeforeTheEdge();
+    void testFirstEvaluationWithTheClockHighIsAnEdge_data();
+    void testFirstEvaluationWithTheClockHighIsAnEdge();
+    void testFlipFlopHistoryFollowsResetSaveAndRestore();
+
     // resetSimState() tests (only the 4 asynchronous-preset/clear flip-flops override it;
     // DLatch/SRLatch have no edge-detection state to restore)
     void testDFlipFlopResetSimState();

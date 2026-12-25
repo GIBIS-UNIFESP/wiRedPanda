@@ -11,7 +11,7 @@
 #include <QTest>
 
 #include "App/Core/ThemeManager.h"
-#include "App/Element/GraphicElements/JKFlipFlop.h"
+#include "App/Element/Element.h"
 #include "App/Presentation/ElementPainter.h"
 
 namespace TestElementPainterDetail {
@@ -53,7 +53,7 @@ void TestElementPainter::testTheSelectionIsBelowTheBody()
     // A pixel the same over white as over black is opaque: there the body hides what is below it, the selection too.
     // Where the body draws nothing, the selection shows
     using namespace TestElementPainterDetail;
-    JKFlipFlop flipFlop;
+    Element flipFlop{ElementType::JKFlipFlop};
     const QImage onWhite = painted(flipFlop, Theme::Light, Qt::white);
     const QImage onBlack = painted(flipFlop, Theme::Light, Qt::black);
     flipFlop.setSelected(true);
@@ -93,7 +93,7 @@ void TestElementPainter::testTheThemeHandedOverIsTheOneDrawnIn()
 {
     using namespace TestElementPainterDetail;
     QFETCH(bool, selected);
-    JKFlipFlop flipFlop;
+    Element flipFlop{ElementType::JKFlipFlop};
     flipFlop.setSelected(selected);
 
     ThemeManager::setTheme(Theme::Light);
@@ -113,7 +113,7 @@ void TestElementPainter::testAnItemDrawsItselfInTheCurrentTheme()
     using namespace TestElementPainterDetail;
     for (const Theme theme : {Theme::Dark, Theme::Light}) {
         ThemeManager::setTheme(theme);
-        JKFlipFlop flipFlop;
+        Element flipFlop{ElementType::JKFlipFlop};
         for (const bool selected : {false, true}) {
             flipFlop.setSelected(selected);
             const QImage itself = painted(Qt::white, [&flipFlop](QPainter &painter) {
