@@ -18,10 +18,12 @@ A relwithdebinfo build.
 | 02b, recreated (the migration) | `771ed0307a` | 6.12.1 | GCC 15 | 20,548,035,841 | 2,221,144,652 | 126,547,343 | 401,036,524 | 50,633,561,856 | 5,970,308,003 |
 | 02b, rebased on `master` at `2144602c2b` | `9b4a26d9be` | 6.12.1 | GCC 15 | 20,550,699,987 | 2,220,473,735 | 126,664,358 | 401,799,739 | 50,626,687,601 | 5,974,358,575 |
 | 02c, recreated (the migration) | `93ab857e1c` | 6.12.1 | GCC 15 | 20,569,235,830 | 2,221,941,099 | 126,556,088 | 402,032,094 | 50,645,336,411 | 5,973,258,459 |
+| 03, recreated (the migration) | `0d79e692fb` | 6.12.1 | GCC 15 | 20,555,468,834 | 2,148,312,575 | 123,695,892 | 368,643,339 | 50,617,838,403 | 5,906,056,564 |
+| 04, recreated (the migration) | `1cce27836b` | 6.12.1 | GCC 15 | 20,537,630,009 | 2,131,999,887 | 123,695,093 | 369,474,420 | 50,597,252,112 | 5,913,786,260 |
 | 02a | `fc75908cc` (the branch's copy of `3a8bfebb3`), off the stack | 6.12.0 | GCC 15.2.0 | 21,975,138,126 | 3,463,103,827 | 225,285,134 | 620,569,055 | 52,505,558,738 | 10,635,928,101 |
 | 02b | `b060c198a`, off the stack | 6.12.0 | GCC 15.2.0 | 21,966,726,818 | 3,464,996,288 | 226,105,649 | 620,737,862 | 52,510,943,282 | 10,637,819,960 |
 | 02c | `7d72bdf75`, off the stack | 6.12.0 | GCC 15.2.0 | 21,972,066,145 | 3,463,907,129 | 225,283,300 | 627,932,558 | 52,515,928,273 | 10,636,806,372 |
-| 3 | `a85e40cb9`, off the stack: open, not re-measured (no row yet) | 6.12.0 | GCC 15.2.0 | 21,961,516,178 | 3,388,809,135 | 220,346,082 | 591,214,918 | 52,501,559,639 | 10,572,075,920 |
+| 3 (with today's plan 4) | `a85e40cb9`, off the stack | 6.12.0 | GCC 15.2.0 | 21,961,516,178 | 3,388,809,135 | 220,346,082 | 591,214,918 | 52,501,559,639 | 10,572,075,920 |
 
 Plan 1's row was first taken before the warm-up (the probe's counted frames then included the first paint after each
 load): 20,661,867,938 / 3,744,965,284 / 187,668,977 / 620,535,775 / 52,476,187,621 / 10,637,974,430. The warm-up
@@ -67,6 +69,12 @@ copies, over 9, rendering on, offscreen; the state and the undo snapshot are one
 | 02c | `93ab857e1c` | 6.12.1 | `level9_cpu_16bit_risc` | 107,631,009 | 109,329,486 | 39,964 | 78,054 |
 | 02c | `93ab857e1c` | 6.12.1 | `level9_single_cycle_cpu_8bit` | 47,673,043 | 48,506,593 | 17,880 | 46,115 |
 | 02c | `93ab857e1c` | 6.12.1 | `level9_multi_cycle_cpu_8bit` | 47,740,008 | 48,574,328 | 17,924 | 46,318 |
+| 03 | `0d79e692fb` | 6.12.1 | `level9_cpu_16bit_risc` | 106,148,709 | 107,846,467 | 39,964 | 78,054 |
+| 03 | `0d79e692fb` | 6.12.1 | `level9_single_cycle_cpu_8bit` | 47,029,783 | 47,863,198 | 17,880 | 46,115 |
+| 03 | `0d79e692fb` | 6.12.1 | `level9_multi_cycle_cpu_8bit` | 47,094,716 | 47,929,150 | 17,924 | 46,318 |
+| 04 | `1cce27836b` | 6.12.1 | `level9_cpu_16bit_risc` | 64,579,093 | 66,302,037 | 39,964 | 78,054 |
+| 04 | `1cce27836b` | 6.12.1 | `level9_single_cycle_cpu_8bit` | 29,708,716 | 30,548,314 | 17,880 | 46,115 |
+| 04 | `1cce27836b` | 6.12.1 | `level9_multi_cycle_cpu_8bit` | 29,765,971 | 30,606,128 | 17,924 | 46,318 |
 
 On `master` most of a copy is what drawing hover previews leaves behind: every IC nested in it draws its own as it
 loads. At massif's peak on the single-cycle CPU (two copies, 418 MB) the preview pictures hold 162 MB, Qt's per-item
@@ -118,9 +126,14 @@ paint caches 85 MB and the paths kept from painting 58 MB. Plan 2 draws a previe
 
 ## Plan 3
 
-- Open: the row above is off the stack and not re-measured. The earlier note, from that row: zoomed to fit, 2.2% less
-  on `clocked_2000`, 5.9% less on `combinational_1000` and 0.6% less on `ic_heavy` than plan 2c; at 1:1, 2.2% less on
-  `combinational_1000`, the others within 0.1%.
-- Within 0.05% of the count taken mid-plan (`3405e3661`, the audit fixes P3.9j and P3.12b), but `combinational_1000`
-  zoomed to fit, 1.25% more: all of it in glibc's allocator (`_int_malloc`, `unlink_chunk`), no drawing or element
-  function differing above callgrind_annotate's threshold.
+- The recreated row against plan 02c's: zoomed to fit, 3.3% less on `clocked_2000`, 8.3% less on `combinational_1000`
+  and 1.1% less on `ic_heavy`; at 1:1, 2.3% less on `combinational_1000`, the others within 0.1%. A copy of an IC holds
+  1.4% less.
+- The older row, off the stack, was taken when this plan held today's plan 4 too, on Qt 6.12.0, whose rows compare with
+  none here: zoomed to fit, 2.2%, 5.9% and 0.6% less than plan 2c's of then.
+
+## Plan 4
+
+- The recreated row is within 0.8% of plan 3's.
+- A copy of an IC holds 39% less (the 16-bit CPU, 64.6 MB against 106.1) and 37% less (the two 8-bit ones). Which of the
+  plan's commits brings it was not looked for.
