@@ -44,4 +44,9 @@ private slots:
     void testShowWholeCircuitWithNoSceneIsNoOp();
     void testViewStaysInPlaceWhenTheSceneGrows_data();
     void testViewStaysInPlaceWhenTheSceneGrows();
+
+    // The minimap and the exports draw the same items as the view.
+    void testViewShowsChangesAfterTheSceneIsRendered_data();
+    void testViewShowsChangesAfterTheSceneIsRendered();
+    void testRenderedSceneLooksLikeTheView();
 };

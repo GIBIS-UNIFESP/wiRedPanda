@@ -13,8 +13,10 @@
 #include <QKeyEvent>
 #include <QMenu>
 #include <QMimeData>
+#include <QPainter>
 #include <QPolygon>
 #include <QScrollBar>
+#include <QStyleOptionGraphicsItem>
 #include <QUrl>
 
 #include "App/Core/Common.h"
@@ -278,6 +280,28 @@ void Scene::drawBackground(QPainter *painter, const QRectF &rect)
     }
 
     painter->drawPoints(points);
+}
+
+void Scene::drawItems(QPainter *painter, int numItems, QGraphicsItem *items[], const QStyleOptionGraphicsItem options[], QWidget *widget)
+{
+    // An item caches a picture of itself for each view, and one more for render(), but it has a single
+    // mark for "the picture is old". Qt's version of this function clears that mark, so a view that
+    // hadn't painted the change yet, or had the item scrolled away, would go on showing the old picture.
+    const QTransform sceneTransform = painter->worldTransform();
+    const qreal opacity = painter->opacity();
+
+    for (int i = 0; i < numItems; ++i) {
+        const qreal itemOpacity = opacity * items[i]->effectiveOpacity();
+        if (qFuzzyIsNull(itemOpacity)) {
+            continue;
+        }
+
+        painter->save();
+        painter->setWorldTransform(items[i]->deviceTransform(sceneTransform));
+        painter->setOpacity(itemOpacity);
+        items[i]->paint(painter, &options[i], widget);
+        painter->restore();
+    }
 }
 
 void Scene::setDots(const QPen &dots)

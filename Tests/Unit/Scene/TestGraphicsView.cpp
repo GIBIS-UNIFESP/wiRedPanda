@@ -353,6 +353,101 @@ void TestGraphicsView::testShowWholeCircuitWithNoSceneIsNoOp()
     QCOMPARE(zoomSpy.count(), 0);
 }
 
+void TestGraphicsView::testViewShowsChangesAfterTheSceneIsRendered_data()
+{
+    QTest::addColumn<bool>("scrolledAway");
+
+    QTest::newRow("a part that is scrolled out of the view") << true;
+    QTest::newRow("a part that the view didn't paint again yet") << false;
+}
+
+void TestGraphicsView::testViewShowsChangesAfterTheSceneIsRendered()
+{
+    QFETCH(bool, scrolledAway);
+    WorkSpace workspace;
+    workspace.setMinimapVisible(false); // It would render the scene too
+    auto *scene = workspace.scene();
+    GraphicsView *view = workspace.view();
+    auto *inputSwitch = new InputSwitch();
+    scene->addItem(inputSwitch);
+    auto *led = new Led();
+    led->setPos(3000, 2000);
+    scene->addItem(led);
+    workspace.resize(500, 400);
+    workspace.show();
+    view->centerOn(inputSwitch);
+    QCoreApplication::processEvents();
+    const auto picture = [view] {
+        QCoreApplication::processEvents();
+        return view->viewport()->grab().toImage();
+    };
+    const QImage off = picture();
+
+    if (scrolledAway) {
+        view->centerOn(led);
+        QCoreApplication::processEvents();
+    }
+    inputSwitch->setOn(true);
+    if (scrolledAway) {
+        QCoreApplication::processEvents();
+    }
+
+    // What the minimap does after each edit
+    QImage rendered(300, 200, QImage::Format_ARGB32_Premultiplied);
+    QPainter painter(&rendered);
+    scene->render(&painter);
+    painter.end();
+
+    view->centerOn(inputSwitch);
+    const QImage shown = picture();
+    inputSwitch->update();
+    const QImage expected = picture();
+    QVERIFY(expected != off);
+    QVERIFY2(shown == expected, "the view shows the old state");
+}
+
+void TestGraphicsView::testRenderedSceneLooksLikeTheView()
+{
+    WorkSpace workspace;
+    workspace.setMinimapVisible(false);
+    auto *scene = workspace.scene();
+    GraphicsView *view = workspace.view();
+    auto *inputSwitch = new InputSwitch();
+    inputSwitch->setOn(true);
+    inputSwitch->setRotation(90);
+    scene->addItem(inputSwitch);
+    auto *led = new Led();
+    led->setPos(160, 80);
+    scene->addItem(led);
+    auto *hidden = new Led();
+    hidden->setPos(80, 160);
+    hidden->setVisible(false);
+    scene->addItem(hidden);
+    led->setSelected(true);
+    workspace.resize(500, 400);
+    workspace.show();
+    QCoreApplication::processEvents();
+
+    const QImage shown = view->viewport()->grab().toImage().convertToFormat(QImage::Format_RGB32);
+    QImage rendered(shown.size(), QImage::Format_RGB32);
+    rendered.fill(Qt::white);
+    QPainter painter(&rendered);
+    painter.setRenderHints(view->renderHints());
+    scene->render(&painter, QRectF(rendered.rect()), QRectF(view->mapToScene(QPoint(0, 0)), QSizeF(shown.size())));
+    painter.end();
+
+    int different = 0;
+    for (int y = 0; y < shown.height(); ++y) {
+        for (int x = 0; x < shown.width(); ++x) {
+            const QRgb a = shown.pixel(x, y), b = rendered.pixel(x, y);
+            if (qAbs(qRed(a) - qRed(b)) + qAbs(qGreen(a) - qGreen(b)) + qAbs(qBlue(a) - qBlue(b)) > 90) {
+                ++different;
+            }
+        }
+    }
+    QCOMPARE(different, 0);
+}
+
 void TestGraphicsView::testViewStaysInPlaceWhenTheSceneGrows_data()
 {
     QTest::addColumn<Qt::LayoutDirection>("direction");

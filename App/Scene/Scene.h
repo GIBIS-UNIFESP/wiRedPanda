@@ -469,6 +469,10 @@ private:
     void updateUndoText(const QString &text);
     void updateRedoText(const QString &text);
     void drawBackground(QPainter *painter, const QRectF &rect) override;
+
+    /// \reimp Paints the items without their cached pictures. Only render() comes here, for the
+    /// minimap, the exports and the clipboard: a view draws its items by itself.
+    void drawItems(QPainter *painter, int numItems, QGraphicsItem *items[], const QStyleOptionGraphicsItem options[], QWidget *widget) override;
     void rotate(const int angle);
     void setDots(const QPen &dots);
 
