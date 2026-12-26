@@ -33,29 +33,42 @@
 <context>
     <name>ArduinoCodeGen</name>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="30"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="31"/>
         <source>Could not open file for writing: %1</source>
         <translation>Kan bestand niet openen voor schrijven: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="782"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="718"/>
         <source>Element type not supported: %1</source>
         <translation>Elementtype niet ondersteund: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1011"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="919"/>
         <source>Output variable not mapped for TruthTable: %1</source>
         <translation>Uitvoervariabele niet gekoppeld aan waarheidstabel: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1091"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="999"/>
         <source>This circuit needs %1 I/O pins, but the largest supported board (%2) provides only %3. Reduce the number of inputs and outputs, or split the circuit.</source>
         <translation>Dit circuit heeft %1 I/O-pinnen nodig, maar het grootste ondersteunde board (%2) biedt er slechts %3. Verminder het aantal ingangen en uitgangen, of splits het circuit.</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1303"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1213"/>
         <source>Could not open testbench file: %1</source>
         <translation>Kan testbench-bestand niet openen: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Arrow</name>
+    <message>
+        <location filename="../../Element/GraphicElements/Arrow.cpp" line="39"/>
+        <source>ARROW</source>
+        <translation>PIJL</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Arrow.cpp" line="40"/>
+        <source>Arrow</source>
+        <translation>Pijl</translation>
     </message>
 </context>
 <context>
@@ -376,12 +389,12 @@
 <context>
     <name>ChangePortSizeCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="966"/>
+        <location filename="../../Scene/Commands.cpp" line="967"/>
         <source>Change input size to %1</source>
         <translation>Invoergrootte wijzigen naar %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="967"/>
+        <location filename="../../Scene/Commands.cpp" line="968"/>
         <source>Change output size to %1</source>
         <translation>Uitvoergrootte wijzigen naar %1</translation>
     </message>
@@ -402,12 +415,12 @@
         <translation>Klok</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Clock.cpp" line="251"/>
+        <location filename="../../Element/GraphicElements/Clock.cpp" line="252"/>
         <source>Low</source>
         <translation>Laag</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Clock.cpp" line="251"/>
+        <location filename="../../Element/GraphicElements/Clock.cpp" line="252"/>
         <source>High</source>
         <translation>Hoog</translation>
     </message>
@@ -788,337 +801,379 @@
 <context>
     <name>ElementEditor</name>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="332"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="365"/>
         <source>Inputs:</source>
         <translation>Ingangen:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="322"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="355"/>
         <source>Value:</source>
         <translation>Waarde:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="316"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="343"/>
         <source>Trigger:</source>
         <translation>Trigger:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="330"/>
-        <location filename="../../UI/ElementEditorUI.cpp" line="331"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="363"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="364"/>
         <source>Choose audio file</source>
         <translation>Audiobestand kiezen</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="334"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="367"/>
         <source>Sound file:</source>
         <translation>Audiobestand:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="335"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="368"/>
         <source>Outputs:</source>
         <translation>Uitgangen:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="325"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="358"/>
         <source>Frequency:</source>
         <translation>Frequentie:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="310"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="337"/>
         <source>A6</source>
         <translation>A6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="311"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="338"/>
         <source>B6</source>
         <translation>B6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="315"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="342"/>
         <source>Label:</source>
         <translation>Label:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="318"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="351"/>
         <source>Appearance for:</source>
         <translation>Uiterlijk voor:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="326"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="359"/>
         <source>Color:</source>
         <translation>Kleur:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="305"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="332"/>
         <source>C6</source>
         <translation>C6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="295"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="322"/>
         <source>Element Editor</source>
         <translation>Elementeditor</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="299"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="326"/>
         <source>Identity</source>
         <translation>Identiteit</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="300"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="327"/>
         <source>Ports</source>
         <translation>Pinnen</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="301"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="328"/>
         <source>Timing</source>
         <translation>Timing</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="302"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="329"/>
         <source>Sound</source>
         <translation>Geluid</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="303"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="330"/>
         <source>Interaction</source>
         <translation>Interactie</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="304"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="331"/>
         <source>Appearance</source>
         <translation>Uiterlijk</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="306"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="333"/>
         <source>D6</source>
         <translation>D6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="307"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="334"/>
         <source>E6</source>
         <translation>E6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="308"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="335"/>
         <source>F6</source>
         <translation>F6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="309"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="336"/>
         <source>G6</source>
         <translation>G6</translation>
     </message>
     <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="344"/>
+        <source>Background:</source>
+        <translation>Achtergrond:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="345"/>
+        <source>Arrowheads:</source>
+        <translation>Pijlpunten:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="346"/>
+        <source>At the end</source>
+        <translation>Aan het einde</translation>
+    </message>
+    <message>
         <location filename="../../UI/ElementEditorUI.cpp" line="347"/>
+        <source>At both ends</source>
+        <translation>Aan beide uiteinden</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="349"/>
+        <source>Dashed:</source>
+        <translation>Gestreept:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="380"/>
         <source>Prevent this element from being toggled by clicking it during simulation.</source>
         <translation>Voorkomt dat dit element tijdens de simulatie wordt omgeschakeld door erop te klikken.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="352"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="385"/>
         <source>Nodes with the same label connect wirelessly — Transmit sends its input, Receive outputs it.</source>
         <translation>Knooppunten met hetzelfde label verbinden draadloos — Transmit zendt zijn ingang, Receive geeft die als uitgang door.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="357"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="390"/>
         <source>The value this input element outputs.</source>
         <translation>De waarde die dit ingangselement uitvoert.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="361"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="394"/>
         <source>Keyboard key that toggles this element during simulation.</source>
         <translation>Toetsenbordtoets die dit element tijdens de simulatie omschakelt.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="366"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="399"/>
         <source>Phase offset from the driving clock, as a fraction of its period.</source>
         <translation>Faseverschuiving ten opzichte van de sturende klok, als fractie van de periode.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="312"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="339"/>
         <source>C7</source>
         <translation>C7</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="317"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="350"/>
         <source>Edit Truth Table</source>
         <translation>Waarheidstabel bewerken</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="319"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="352"/>
         <source>Change appearance to ...</source>
         <translation>Skin wijzigen naar ...</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="337"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="370"/>
         <source>Tone:</source>
         <translation>Toon:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="344"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="377"/>
         <source>Volume:</source>
         <translation>Volume:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="371"/>
-        <location filename="../../UI/ElementEditorUI.cpp" line="324"/>
+        <location filename="../../UI/ElementEditor.cpp" line="444"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="357"/>
         <source> Hz</source>
         <translation> Hz</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="338"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="371"/>
         <source>Delay:</source>
         <translation>Vertraging:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="339"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="372"/>
         <source>Wireless:</source>
         <translation>Draadloos:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="340"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="348"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="373"/>
         <source>None</source>
         <translation>Geen</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="341"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="374"/>
         <source>Transmit (Tx)</source>
         <translation>Zenden (Tx)</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="342"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="375"/>
         <source>Receive (Rx)</source>
         <translation>Ontvangen (Rx)</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="343"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="376"/>
         <source>IC Name:</source>
         <translation>IC-naam:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="320"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="353"/>
         <source>Default</source>
         <translation>Standaard</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="336"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="369"/>
         <source>Locked:</source>
         <translation>Vergrendeld:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="73"/>
+        <location filename="../../UI/ElementEditor.cpp" line="81"/>
         <source>Truth Table</source>
         <translation>Waarheidstabel</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="211"/>
+        <location filename="../../UI/ElementEditor.cpp" line="236"/>
         <source>Open File</source>
         <translation>Bestand openen</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="227"/>
+        <location filename="../../UI/ElementEditor.cpp" line="253"/>
         <source>Change appearance</source>
         <translation>Uiterlijk wijzigen</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="291"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>Green</source>
         <translation>Groen</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="292"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
         <source>Blue</source>
         <translation>Blauw</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="293"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
         <source>Purple</source>
         <translation>Paars</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="659"/>
+        <location filename="../../UI/ElementEditor.cpp" line="320"/>
+        <source>Gray</source>
+        <translation>Grijs</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.cpp" line="320"/>
+        <source>Orange</source>
+        <translation>Oranje</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.cpp" line="757"/>
         <source>Duplicate Wireless Channel</source>
         <translation>Dubbel draadloos kanaal</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="660"/>
+        <location filename="../../UI/ElementEditor.cpp" line="758"/>
         <source>A Tx node with label &quot;%1&quot; already exists.
 Each wireless channel must have a unique label.</source>
         <translation>Een Tx-knooppunt met label &quot;%1&quot; bestaat al.
 Elk draadloos kanaal moet een uniek label hebben.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="717"/>
+        <location filename="../../UI/ElementEditor.cpp" line="817"/>
         <source>Change wireless mode</source>
         <translation>Draadloze modus wijzigen</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="750"/>
+        <location filename="../../UI/ElementEditor.cpp" line="850"/>
         <source>Duplicate IC Name</source>
         <translation>Dubbele IC-naam</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="751"/>
+        <location filename="../../UI/ElementEditor.cpp" line="851"/>
         <source>An embedded IC named &quot;%1&quot; already exists.
 Choose a different name.</source>
         <translation>Er bestaat al een ingesloten IC met de naam &quot;%1&quot;.
 Kies een andere naam.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="959"/>
+        <location filename="../../UI/ElementEditor.cpp" line="1062"/>
         <source>Select any audio</source>
         <translation>Audio selecteren</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="960"/>
+        <location filename="../../UI/ElementEditor.cpp" line="1063"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="290"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>Red</source>
         <translation>Rood</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="210"/>
+        <location filename="../../UI/ElementEditor.cpp" line="235"/>
         <source>Images</source>
         <translation>Afbeeldingen</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="289"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>White</source>
         <translation>Wit</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="151"/>
+        <location filename="../../UI/ElementEditor.h" line="156"/>
         <source>&lt;Many sounds&gt;</source>
         <translation>&lt;Meerdere geluiden&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="152"/>
+        <location filename="../../UI/ElementEditor.h" line="157"/>
         <source>&lt;Many colors&gt;</source>
         <translation>&lt;Meerdere kleuren&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="153"/>
-        <location filename="../../UI/ElementEditor.h" line="154"/>
-        <location filename="../../UI/ElementEditor.h" line="155"/>
-        <location filename="../../UI/ElementEditor.h" line="157"/>
         <location filename="../../UI/ElementEditor.h" line="158"/>
+        <location filename="../../UI/ElementEditor.h" line="159"/>
+        <location filename="../../UI/ElementEditor.h" line="160"/>
+        <location filename="../../UI/ElementEditor.h" line="162"/>
+        <location filename="../../UI/ElementEditor.h" line="163"/>
         <source>&lt;Many values&gt;</source>
         <translation>&lt;Meerdere waarden&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="156"/>
+        <location filename="../../UI/ElementEditor.h" line="161"/>
         <source>&lt;Many labels&gt;</source>
         <translation>&lt;Meerdere labels&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="160"/>
+        <location filename="../../UI/ElementEditor.h" line="164"/>
+        <source>&lt;Many styles&gt;</source>
+        <translation>&lt;Meerdere stijlen&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.h" line="166"/>
         <source>&lt;Many modes&gt;</source>
         <translation>&lt;Meerdere modi&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="159"/>
+        <location filename="../../UI/ElementEditor.h" line="165"/>
         <source>&lt;Many triggers&gt;</source>
         <translation>&lt;Meerdere triggers&gt;</translation>
     </message>
@@ -1282,16 +1337,21 @@ Kies een andere naam.</translation>
     </message>
     <message>
         <location filename="../../Element/ElementFactory.cpp" line="90"/>
-        <source>Line: a decorative annotation on the canvas.</source>
-        <translation>Lijn: een decoratieve annotatie op het canvas.</translation>
+        <source>Frame: a titled area that groups a part of the circuit.</source>
+        <translation>Kader: een gebied met een titel dat een deel van het circuit groepeert.</translation>
     </message>
     <message>
-        <location filename="../../Element/ElementFactory.cpp" line="109"/>
+        <location filename="../../Element/ElementFactory.cpp" line="91"/>
+        <source>Arrow: an arrow or a line that points at something.</source>
+        <translation>Pijl: een pijl of lijn die iets aanwijst.</translation>
+    </message>
+    <message>
+        <location filename="../../Element/ElementFactory.cpp" line="110"/>
         <source>Unknown element type: %1</source>
         <translation>Onbekend elementtype: %1</translation>
     </message>
     <message>
-        <location filename="../../Element/ElementFactory.cpp" line="115"/>
+        <location filename="../../Element/ElementFactory.cpp" line="116"/>
         <source>Unknown type: %1</source>
         <translation>Onbekend type: %1</translation>
     </message>
@@ -1482,9 +1542,27 @@ Kies een andere naam.</translation>
 <context>
     <name>FlipCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="907"/>
+        <location filename="../../Scene/Commands.cpp" line="908"/>
         <source>Flip %1 elements in axis %2</source>
         <translation>%1 elementen spiegelen in as %2</translation>
+    </message>
+</context>
+<context>
+    <name>Frame</name>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="40"/>
+        <source>FRAME</source>
+        <translation>KADER</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="41"/>
+        <source>Frame</source>
+        <translation>Kader</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="326"/>
+        <source>Double-click to add a title</source>
+        <translation>Dubbelklikken om een titel toe te voegen</translation>
     </message>
 </context>
 <context>
@@ -1513,47 +1591,47 @@ Kies een andere naam.</translation>
         <translation>Streamfout bij het lezen van %1-item %2 op positie %3</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="262"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="264"/>
         <source>Stream error reading element properties at position %1</source>
         <translation>Streamfout bij het lezen van elementeigenschappen op positie %1</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="410"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="414"/>
         <source>Stream error reading appearances at position %1</source>
         <translation>Streamfout bij het lezen van uiterlijken op positie %1</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="418"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="422"/>
         <source>Appearance index %1 out of range (size=%2) — stream may be corrupt</source>
         <translation>Uiterlijk-index %1 buiten bereik (grootte=%2) — stream is mogelijk beschadigd</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="464"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="468"/>
         <source>Non-finite element position — stream may be corrupt</source>
         <translation>Niet-eindige elementpositie — stream is mogelijk beschadigd</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="482"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="486"/>
         <source>Non-finite element rotation — stream may be corrupt</source>
         <translation>Niet-eindige elementrotatie — stream is mogelijk beschadigd</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="542"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="546"/>
         <source>Refusing old-format input port list with implausible count %1 (max %2)</source>
         <translation>Weigering van invoerpoortlijst in oud formaat met onwaarschijnlijk aantal %1 (max. %2)</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="576"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="580"/>
         <source>Refusing old-format output port list with implausible count %1 (max %2)</source>
         <translation>Weigering van uitvoerpoortlijst in oud formaat met onwaarschijnlijk aantal %1 (max. %2)</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="641"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="645"/>
         <source>Refusing old-format appearance list with implausible count %1 (max %2)</source>
         <translation>Weigering van uiterlijklijst in oud formaat met onwaarschijnlijk aantal %1 (max. %2)</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="670"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="674"/>
         <source>Appearance index %1 out of range (size=%2) for appearance name &quot;%3&quot; — stream may be corrupt</source>
         <translation>Uiterlijk-index %1 buiten bereik (grootte=%2) voor uiterlijknaam &quot;%3&quot; — stream is mogelijk beschadigd</translation>
     </message>
@@ -1966,19 +2044,6 @@ Nu opslaan?</translation>
     </message>
 </context>
 <context>
-    <name>Line</name>
-    <message>
-        <location filename="../../Element/GraphicElements/Line.cpp" line="25"/>
-        <source>Line</source>
-        <translation>Lijn</translation>
-    </message>
-    <message>
-        <location filename="../../Element/GraphicElements/Line.cpp" line="24"/>
-        <source>LINE</source>
-        <translation>LIJN</translation>
-    </message>
-</context>
-<context>
     <name>MainWindow</name>
     <message>
         <location filename="../../UI/MainWindowUI.cpp" line="856"/>
@@ -2388,7 +2453,7 @@ Nu opslaan?</translation>
         <translation>V&amp;olledig scherm</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1305"/>
+        <location filename="../../UI/MainWindow.cpp" line="1317"/>
         <location filename="../../UI/MainWindowUI.cpp" line="841"/>
         <source>Mute</source>
         <translation>Dempen</translation>
@@ -2414,23 +2479,23 @@ Nu opslaan?</translation>
         <translation>Simulatie herstarten.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="654"/>
+        <location filename="../../UI/MainWindow.cpp" line="666"/>
         <location filename="../../UI/MainWindowUI.cpp" line="852"/>
         <source>Shortcuts and Tips</source>
         <translation>Sneltoetsen en tips</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="858"/>
+        <location filename="../../UI/MainWindow.cpp" line="870"/>
         <source>%1[*] — wiRedPanda %2</source>
         <translation>%1[*] — wiRedPanda %2</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1016"/>
+        <location filename="../../UI/MainWindow.cpp" line="1028"/>
         <source>New Project</source>
         <translation>Nieuw project</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="524"/>
+        <location filename="../../UI/MainWindow.cpp" line="536"/>
         <source>wiRedPanda %1
 
 This version includes automatic migration of older project files.
@@ -2449,62 +2514,62 @@ wiRedPanda %1 zal automatisch alle andere .panda-bestanden in dezelfde map als h
 U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of beWavedDolphin-simulaties kunt uitvoeren.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="288"/>
+        <location filename="../../UI/MainWindow.cpp" line="300"/>
         <source>Error</source>
         <translation>Fout</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="317"/>
+        <location filename="../../UI/MainWindow.cpp" line="329"/>
         <source>Open My Exercises Folder</source>
         <translation>Mijn oefeningenmap openen</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="318"/>
+        <location filename="../../UI/MainWindow.cpp" line="330"/>
         <source>Could not create or access a folder for custom exercises.</source>
         <translation>Kon geen map voor aangepaste oefeningen maken of openen.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="328"/>
+        <location filename="../../UI/MainWindow.cpp" line="340"/>
         <source>Open My Tours Folder</source>
         <translation>Mijn rondleidingenmap openen</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="329"/>
+        <location filename="../../UI/MainWindow.cpp" line="341"/>
         <source>Could not create or access a folder for custom tours.</source>
         <translation>Kon geen map voor aangepaste rondleidingen maken of openen.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="583"/>
+        <location filename="../../UI/MainWindow.cpp" line="595"/>
         <source>&lt;p&gt;wiRedPanda is software developed by students of the Federal University of São Paulo to help students learn about logic circuits.&lt;/p&gt;&lt;p&gt;Software version: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Creators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda is currently maintained by Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves and Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Please file a report at our GitHub page if you find a bug or want to request a new feature.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Visit our website!&lt;/a&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;wiRedPanda is software ontwikkeld door studenten van de Federale Universiteit van São Paulo om studenten te helpen logische circuits te leren begrijpen.&lt;/p&gt;&lt;p&gt;Softwareversie: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Makers:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda wordt momenteel onderhouden door Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves en Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Meld een probleem op onze GitHub-pagina als je een bug vindt of een nieuwe functie wilt aanvragen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Bezoek onze website!&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="607"/>
+        <location filename="../../UI/MainWindow.cpp" line="619"/>
         <source>Redo</source>
         <translation>Opnieuw doen</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="608"/>
+        <location filename="../../UI/MainWindow.cpp" line="620"/>
         <source>Undo</source>
         <translation>Ongedaan maken</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="633"/>
+        <location filename="../../UI/MainWindow.cpp" line="645"/>
         <source>&lt;h1&gt;Keyboard Shortcuts&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Element Property Navigation&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Previous / next primary property &lt;/li&gt;&lt;li&gt; { / } : Previous / next secondary property &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Morph to previous / next element &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;General Tips&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Double-click a wire to create a node &lt;/li&gt;&lt;li&gt; Drag an element from the left panel onto the canvas to add it &lt;/li&gt;&lt;li&gt; Nudge the selection with the arrow keys (hold Shift for larger steps) &lt;/li&gt;&lt;li&gt; Drop a .panda file onto the canvas to open it &lt;/li&gt;&lt;/ul&gt;</source>
         <translation>&lt;h1&gt;Sneltoetsen&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Navigatie van Elementeigenschappen&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Vorige / volgende primaire eigenschap &lt;/li&gt;&lt;li&gt; { / } : Vorige / volgende secundaire eigenschap &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Omvormen naar vorig / volgend element &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;Algemene Tips&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Dubbelklik op een draad om een knooppunt te maken &lt;/li&gt;&lt;li&gt; Sleep een element van het linkerpaneel naar het canvas om het toe te voegen &lt;/li&gt;&lt;li&gt; Verplaats de selectie met de pijltoetsen (houd Shift ingedrukt voor grotere stappen) &lt;/li&gt;&lt;li&gt; Zet een .panda-bestand op het canvas neer om het te openen &lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="684"/>
+        <location filename="../../UI/MainWindow.cpp" line="696"/>
         <source>Are you sure?</source>
         <translation>Weet u het zeker?</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="683"/>
+        <location filename="../../UI/MainWindow.cpp" line="695"/>
         <source>Exit</source>
         <translation>Afsluiten</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1305"/>
+        <location filename="../../UI/MainWindow.cpp" line="1317"/>
         <source>Unmute</source>
         <translation>Geluid aan</translation>
     </message>
@@ -2530,7 +2595,7 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>MorphCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="707"/>
+        <location filename="../../Scene/Commands.cpp" line="708"/>
         <source>Morph %1 elements to %2</source>
         <translation>Transformeer %1 elementen naar %2</translation>
     </message>
@@ -2538,7 +2603,7 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>MoveCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="404"/>
+        <location filename="../../Scene/Commands.cpp" line="405"/>
         <source>Move elements</source>
         <translation>Verplaats elementen</translation>
     </message>
@@ -2624,14 +2689,14 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>PropertyShortcutHandler</name>
     <message>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="44"/>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="145"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="46"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="157"/>
         <source>Cycle element properties</source>
         <translation>Elementeigenschappen doorlopen</translation>
     </message>
     <message>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="221"/>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="252"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="234"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="265"/>
         <source>Morph elements</source>
         <translation>Elementen omvormen</translation>
     </message>
@@ -2685,6 +2750,11 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
         <location filename="../../UI/ElementContextMenu.cpp" line="50"/>
         <source>Flip vertically</source>
         <translation>Verticaal spiegelen</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementContextMenu.cpp" line="53"/>
+        <source>Edit text</source>
+        <translation>Tekst bewerken</translation>
     </message>
     <message>
         <location filename="../../UI/ElementContextMenu.cpp" line="54"/>
@@ -2748,7 +2818,7 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>RegisterBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1128"/>
+        <location filename="../../Scene/Commands.cpp" line="1129"/>
         <source>Register blob &quot;%1&quot;</source>
         <translation>Blob &quot;%1&quot; registreren</translation>
     </message>
@@ -2756,7 +2826,7 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>RemoveBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1151"/>
+        <location filename="../../Scene/Commands.cpp" line="1152"/>
         <source>Remove blob &quot;%1&quot;</source>
         <translation>Blob &quot;%1&quot; verwijderen</translation>
     </message>
@@ -2764,7 +2834,7 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>RenameBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1172"/>
+        <location filename="../../Scene/Commands.cpp" line="1173"/>
         <source>Rename IC &quot;%1&quot; to &quot;%2&quot;</source>
         <translation>IC &quot;%1&quot; hernoemen naar &quot;%2&quot;</translation>
     </message>
@@ -2806,26 +2876,34 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>Scene</name>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="81"/>
-        <location filename="../../Scene/Scene.cpp" line="792"/>
+        <location filename="../../Scene/Scene.cpp" line="83"/>
+        <location filename="../../Scene/Scene.cpp" line="827"/>
         <source>&amp;Undo</source>
         <translation>&amp;Ongedaan maken</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="89"/>
-        <location filename="../../Scene/Scene.cpp" line="798"/>
+        <location filename="../../Scene/Scene.cpp" line="91"/>
+        <location filename="../../Scene/Scene.cpp" line="833"/>
         <source>&amp;Redo</source>
         <translation>&amp;Opnieuw doen</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="818"/>
+        <location filename="../../Scene/Scene.cpp" line="853"/>
         <source>Paste</source>
         <translation>Plakken</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="827"/>
+        <location filename="../../Scene/Scene.cpp" line="862"/>
         <source>Select all</source>
         <translation>Alles selecteren</translation>
+    </message>
+</context>
+<context>
+    <name>SceneInteraction</name>
+    <message>
+        <location filename="../../Scene/SceneInteraction.cpp" line="62"/>
+        <source>Drag on the canvas to draw the arrow, or press Esc to cancel.</source>
+        <translation>Sleep op het canvas om de pijl te tekenen, of druk op Esc om te annuleren.</translation>
     </message>
 </context>
 <context>
@@ -2933,7 +3011,7 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>Simulation</name>
     <message>
-        <location filename="../../Simulation/Simulation.cpp" line="404"/>
+        <location filename="../../Simulation/Simulation.cpp" line="408"/>
         <source>Warning: feedback circuit did not converge — the circuit may be oscillating.</source>
         <translation>Waarschuwing: terugkoppelingscircuit convergeerde niet — het circuit oscilleert mogelijk.</translation>
     </message>
@@ -2941,32 +3019,32 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>SplitCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="580"/>
+        <location filename="../../Scene/Commands.cpp" line="581"/>
         <source>Invalid connection ports in SplitCommand constructor</source>
         <translation>Ongeldige verbindingspoorten in SplitCommand constructor</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="586"/>
+        <location filename="../../Scene/Commands.cpp" line="587"/>
         <source>Invalid graphic elements in SplitCommand constructor</source>
         <translation>Ongeldige grafische elementen in SplitCommand constructor</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="609"/>
+        <location filename="../../Scene/Commands.cpp" line="610"/>
         <source>Wire split</source>
         <translation>Draad splitsen</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="625"/>
+        <location filename="../../Scene/Commands.cpp" line="626"/>
         <source>Error trying to redo %1</source>
         <translation>Fout bij opnieuw uitvoeren van %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="630"/>
+        <location filename="../../Scene/Commands.cpp" line="631"/>
         <source>Error: endPort is null in SplitCommand::redo()</source>
         <translation>Fout: endPort is null in SplitCommand::redo()</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="677"/>
+        <location filename="../../Scene/Commands.cpp" line="678"/>
         <source>Error trying to undo %1</source>
         <translation>Fout bij ongedaan maken van %1</translation>
     </message>
@@ -2979,12 +3057,12 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
         <translation>Kon bestand niet openen om te schrijven: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1339"/>
+        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1340"/>
         <source>Output variable not mapped for TruthTable: %1</source>
         <translation>Uitvoervariabele niet gekoppeld aan waarheidstabel: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1397"/>
+        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1399"/>
         <source>Element type not supported: %1</source>
         <translation>Elementtype niet ondersteund: %1</translation>
     </message>
@@ -3005,35 +3083,243 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>Text</name>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="26"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="54"/>
         <source>Text</source>
         <translation>Tekst</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="58"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="232"/>
+        <source>Undo</source>
+        <translation>Ongedaan maken</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="233"/>
+        <source>Redo</source>
+        <translation>Opnieuw doen</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="235"/>
+        <source>Cut</source>
+        <translation>Knippen</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="236"/>
+        <source>Copy</source>
+        <translation>Kopiëren</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="237"/>
+        <source>Paste</source>
+        <translation>Plakken</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="239"/>
+        <source>Select all</source>
+        <translation>Alles selecteren</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="423"/>
+        <source>Drag to set the width. Double-click to fit the text.</source>
+        <translation>Sleep om de breedte in te stellen. Dubbelklik om deze aan de tekst aan te passen.</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="591"/>
         <source>Double-click to add text</source>
         <translation>Dubbelklikken om tekst toe te voegen</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="25"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="53"/>
         <source>TEXT</source>
         <translation>TEKST</translation>
     </message>
 </context>
 <context>
+    <name>TextToolBar</name>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="282"/>
+        <source>Columns: %1, rows: %2</source>
+        <translation>Kolommen: %1, rijen: %2</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="383"/>
+        <source>Style of the paragraph</source>
+        <translation>Alineastijl</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="387"/>
+        <source>Bold</source>
+        <translation>Vet</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="391"/>
+        <source>Italic</source>
+        <translation>Cursief</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="398"/>
+        <source>Underline</source>
+        <translation>Onderstreept</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="407"/>
+        <source>Subscript</source>
+        <translation>Subscript</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="410"/>
+        <source>Superscript</source>
+        <translation>Superscript</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="414"/>
+        <source>Color of the words</source>
+        <translation>Kleur van de woorden</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="421"/>
+        <source>List with bullets</source>
+        <translation>Lijst met opsommingstekens</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="424"/>
+        <source>List with numbers</source>
+        <translation>Genummerde lijst</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="428"/>
+        <source>Alignment of the paragraph</source>
+        <translation>Uitlijning van de alinea</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="432"/>
+        <source>Table</source>
+        <translation>Tabel</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Heading</source>
+        <translation>Kop</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Normal</source>
+        <translation>Normaal</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Small</source>
+        <translation>Klein</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Default</source>
+        <translation>Standaard</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Gray</source>
+        <translation>Grijs</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Blue</source>
+        <translation>Blauw</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Green</source>
+        <translation>Groen</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Orange</source>
+        <translation>Oranje</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Purple</source>
+        <translation>Paars</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Left</source>
+        <translation>Links</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Center</source>
+        <translation>Midden</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Right</source>
+        <translation>Rechts</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="691"/>
+        <source>Add row above</source>
+        <translation>Rij erboven toevoegen</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="692"/>
+        <source>Add row below</source>
+        <translation>Rij eronder toevoegen</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="693"/>
+        <source>Add column at the left</source>
+        <translation>Kolom links toevoegen</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="694"/>
+        <source>Add column at the right</source>
+        <translation>Kolom rechts toevoegen</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="696"/>
+        <source>Remove row</source>
+        <translation>Rij verwijderen</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="697"/>
+        <source>Remove column</source>
+        <translation>Kolom verwijderen</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="698"/>
+        <source>Remove table</source>
+        <translation>Tabel verwijderen</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="700"/>
+        <source>First row is a heading</source>
+        <translation>Eerste rij is een kop</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="701"/>
+        <source>Show lines</source>
+        <translation>Lijnen tonen</translation>
+    </message>
+</context>
+<context>
     <name>ToggleTruthTableOutputCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1061"/>
+        <location filename="../../Scene/Commands.cpp" line="1062"/>
         <source>Toggle TruthTable Output at position: %1</source>
         <translation>Schakel waarheidstabel uitvoer om op positie: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1070"/>
+        <location filename="../../Scene/Commands.cpp" line="1071"/>
         <source>Could not find truthtable element!</source>
         <translation>Kon waarheidstabel element niet vinden!</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1077"/>
+        <location filename="../../Scene/Commands.cpp" line="1078"/>
         <source>TruthTable toggle position out of range: %1</source>
         <translation>Waarheidstabel-schakelpositie buiten bereik: %1</translation>
     </message>
@@ -3107,7 +3393,7 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>UpdateBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1205"/>
+        <location filename="../../Scene/Commands.cpp" line="1206"/>
         <source>Update %1 IC blobs</source>
         <translation>%1 IC-blobs bijwerken</translation>
     </message>
@@ -3115,7 +3401,7 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>UpdateCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="459"/>
+        <location filename="../../Scene/Commands.cpp" line="460"/>
         <source>Update %1 elements</source>
         <translation>Update %1 elementen</translation>
     </message>
@@ -3206,7 +3492,7 @@ U moet nieuwe projecten opslaan voordat u IC&apos;s en weergaven kunt openen of 
 <context>
     <name>WorkSpace</name>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="259"/>
+        <location filename="../../Scene/Workspace.cpp" line="260"/>
         <source>This file was saved with a newer file format (version %1).
 Your wiRedPanda version (%2) supports file format %3.
 
@@ -3219,37 +3505,37 @@ Werk wiRedPanda bij om wijzigingen in dit bestand op te slaan.</translation>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="200"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="225"/>
-        <location filename="../../Scene/Workspace.cpp" line="263"/>
+        <location filename="../../Scene/Workspace.cpp" line="264"/>
         <source>Cannot save.</source>
         <translation>Kan niet opslaan.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="293"/>
+        <location filename="../../Scene/Workspace.cpp" line="294"/>
         <source>Cannot save: sub-circuit &quot;%1&quot; could not be read to embed it.</source>
         <translation>Opslaan niet mogelijk: subcircuit &quot;%1&quot; kon niet worden gelezen om het in te sluiten.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="374"/>
+        <location filename="../../Scene/Workspace.cpp" line="375"/>
         <source>Error opening file: %1</source>
         <translation>Fout bij openen van bestand: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="398"/>
+        <location filename="../../Scene/Workspace.cpp" line="399"/>
         <source>Could not save file: %1</source>
         <translation>Kon bestand niet opslaan: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="481"/>
+        <location filename="../../Scene/Workspace.cpp" line="482"/>
         <source>This file does not exist: %1</source>
         <translation>Dit bestand bestaat niet: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="490"/>
+        <location filename="../../Scene/Workspace.cpp" line="491"/>
         <source>Could not open file: %1</source>
         <translation>Kon bestand niet openen: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="538"/>
+        <location filename="../../Scene/Workspace.cpp" line="539"/>
         <source>This file was saved with a newer file format (version %1).
 Your version supports file format %2.
 
@@ -3262,34 +3548,34 @@ Het bestand wordt geopend, maar opslaan is geblokkeerd.
 Werk wiRedPanda bij om dit bestand te bewerken en op te slaan.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="543"/>
+        <location filename="../../Scene/Workspace.cpp" line="544"/>
         <source>Newer version file.</source>
         <translation>Bestand van nieuwere versie.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="546"/>
+        <location filename="../../Scene/Workspace.cpp" line="547"/>
         <source>This file is in an older format (version %1) and will be automatically upgraded to the current format (version %2).
 A backup of the original file has been created with name: %3</source>
         <translation>Dit bestand is in een ouder formaat (versie %1) en wordt automatisch bijgewerkt naar het huidige formaat (versie %2).
 Een back-up van het oorspronkelijke bestand is aangemaakt met de naam: %3</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="549"/>
+        <location filename="../../Scene/Workspace.cpp" line="550"/>
         <source>File upgraded.</source>
         <translation>Bestand bijgewerkt.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="729"/>
+        <location filename="../../Scene/Workspace.cpp" line="730"/>
         <source>Error opening autosave file: %1</source>
         <translation>Fout bij openen van automatisch opgeslagen bestand: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="740"/>
+        <location filename="../../Scene/Workspace.cpp" line="741"/>
         <source>Could not commit autosave file: %1</source>
         <translation>Kan automatische opslag-bestand niet vastleggen: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="908"/>
+        <location filename="../../Scene/Workspace.cpp" line="909"/>
         <source>Remove embedded IC &quot;%1&quot;</source>
         <translation>Ingebedde IC &quot;%1&quot; verwijderen</translation>
     </message>
@@ -3382,17 +3668,17 @@ Wilt u uw wijzigingen opslaan?</translation>
         <translation>Naar tabblad gaan</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="612"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="614"/>
         <source>Error!</source>
         <translation>Fout!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="711"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="714"/>
         <source>Once your file is saved, close the tab again.</source>
         <translation>Sluit het tabblad opnieuw zodra uw bestand is opgeslagen.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="724"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="727"/>
         <source>Error</source>
         <translation>Fout</translation>
     </message>

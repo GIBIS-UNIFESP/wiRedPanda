@@ -33,29 +33,42 @@
 <context>
     <name>ArduinoCodeGen</name>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="30"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="31"/>
         <source>Could not open file for writing: %1</source>
         <translation>ファイルを書き込み用に開けませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="782"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="718"/>
         <source>Element type not supported: %1</source>
         <translation>エレメントタイプはサポートされていません: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1011"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="919"/>
         <source>Output variable not mapped for TruthTable: %1</source>
         <translation>真理値表の出力変数がマッピングされていません: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1091"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="999"/>
         <source>This circuit needs %1 I/O pins, but the largest supported board (%2) provides only %3. Reduce the number of inputs and outputs, or split the circuit.</source>
         <translation>この回路には%1個のI/Oピンが必要ですが、サポートされている最大のボード(%2)は%3個しか提供しません。入力と出力の数を減らすか、回路を分割してください。</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1303"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1213"/>
         <source>Could not open testbench file: %1</source>
         <translation>テストベンチファイルを開けませんでした: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Arrow</name>
+    <message>
+        <location filename="../../Element/GraphicElements/Arrow.cpp" line="39"/>
+        <source>ARROW</source>
+        <translation>矢印</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Arrow.cpp" line="40"/>
+        <source>Arrow</source>
+        <translation>矢印</translation>
     </message>
 </context>
 <context>
@@ -376,12 +389,12 @@
 <context>
     <name>ChangePortSizeCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="966"/>
+        <location filename="../../Scene/Commands.cpp" line="967"/>
         <source>Change input size to %1</source>
         <translation>入力サイズを%1に変更</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="967"/>
+        <location filename="../../Scene/Commands.cpp" line="968"/>
         <source>Change output size to %1</source>
         <translation>出力サイズを%1に変更</translation>
     </message>
@@ -402,12 +415,12 @@
         <translation>クロック</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Clock.cpp" line="251"/>
+        <location filename="../../Element/GraphicElements/Clock.cpp" line="252"/>
         <source>Low</source>
         <translation>ロー</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Clock.cpp" line="251"/>
+        <location filename="../../Element/GraphicElements/Clock.cpp" line="252"/>
         <source>High</source>
         <translation>ハイ</translation>
     </message>
@@ -788,337 +801,379 @@
 <context>
     <name>ElementEditor</name>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="332"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="365"/>
         <source>Inputs:</source>
         <translation>入力:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="322"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="355"/>
         <source>Value:</source>
         <translation>値:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="316"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="343"/>
         <source>Trigger:</source>
         <translation>トリガー:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="330"/>
-        <location filename="../../UI/ElementEditorUI.cpp" line="331"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="363"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="364"/>
         <source>Choose audio file</source>
         <translation>オーディオファイルを選択</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="334"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="367"/>
         <source>Sound file:</source>
         <translation>サウンドファイル:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="335"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="368"/>
         <source>Outputs:</source>
         <translation>出力:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="325"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="358"/>
         <source>Frequency:</source>
         <translation>周波数:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="310"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="337"/>
         <source>A6</source>
         <translation>A6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="311"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="338"/>
         <source>B6</source>
         <translation>B6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="315"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="342"/>
         <source>Label:</source>
         <translation>ラベル:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="318"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="351"/>
         <source>Appearance for:</source>
         <translation>対象の外観:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="326"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="359"/>
         <source>Color:</source>
         <translation>色:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="305"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="332"/>
         <source>C6</source>
         <translation>C6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="295"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="322"/>
         <source>Element Editor</source>
         <translation>要素エディター</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="299"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="326"/>
         <source>Identity</source>
         <translation>ID</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="300"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="327"/>
         <source>Ports</source>
         <translation>ポート</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="301"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="328"/>
         <source>Timing</source>
         <translation>タイミング</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="302"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="329"/>
         <source>Sound</source>
         <translation>サウンド</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="303"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="330"/>
         <source>Interaction</source>
         <translation>インタラクション</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="304"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="331"/>
         <source>Appearance</source>
         <translation>外観</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="306"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="333"/>
         <source>D6</source>
         <translation>D6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="307"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="334"/>
         <source>E6</source>
         <translation>E6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="308"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="335"/>
         <source>F6</source>
         <translation>F6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="309"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="336"/>
         <source>G6</source>
         <translation>G6</translation>
     </message>
     <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="344"/>
+        <source>Background:</source>
+        <translation>背景:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="345"/>
+        <source>Arrowheads:</source>
+        <translation>矢じり:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="346"/>
+        <source>At the end</source>
+        <translation>終点</translation>
+    </message>
+    <message>
         <location filename="../../UI/ElementEditorUI.cpp" line="347"/>
+        <source>At both ends</source>
+        <translation>両端</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="349"/>
+        <source>Dashed:</source>
+        <translation>破線:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="380"/>
         <source>Prevent this element from being toggled by clicking it during simulation.</source>
         <translation>シミュレーション中にこの要素をクリックして切り替えることを防ぎます。</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="352"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="385"/>
         <source>Nodes with the same label connect wirelessly — Transmit sends its input, Receive outputs it.</source>
         <translation>同じラベルを持つノードはワイヤレスで接続されます — Transmitは入力を送信し、Receiveはそれを出力として渡します。</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="357"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="390"/>
         <source>The value this input element outputs.</source>
         <translation>この入力要素が出力する値。</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="361"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="394"/>
         <source>Keyboard key that toggles this element during simulation.</source>
         <translation>シミュレーション中にこの要素を切り替えるキーボードキー。</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="366"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="399"/>
         <source>Phase offset from the driving clock, as a fraction of its period.</source>
         <translation>駆動クロックからの位相オフセット、その周期の割合として。</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="312"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="339"/>
         <source>C7</source>
         <translation>C7</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="317"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="350"/>
         <source>Edit Truth Table</source>
         <translation>真理値表を編集</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="319"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="352"/>
         <source>Change appearance to ...</source>
         <translation>スキンを変更...</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="337"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="370"/>
         <source>Tone:</source>
         <translation>トーン:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="344"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="377"/>
         <source>Volume:</source>
         <translation>音量:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="371"/>
-        <location filename="../../UI/ElementEditorUI.cpp" line="324"/>
+        <location filename="../../UI/ElementEditor.cpp" line="444"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="357"/>
         <source> Hz</source>
         <translation> Hz</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="338"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="371"/>
         <source>Delay:</source>
         <translation>遅延:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="339"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="372"/>
         <source>Wireless:</source>
         <translation>ワイヤレス:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="340"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="348"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="373"/>
         <source>None</source>
         <translation>なし</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="341"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="374"/>
         <source>Transmit (Tx)</source>
         <translation>送信 (Tx)</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="342"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="375"/>
         <source>Receive (Rx)</source>
         <translation>受信 (Rx)</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="343"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="376"/>
         <source>IC Name:</source>
         <translation>IC名:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="320"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="353"/>
         <source>Default</source>
         <translation>デフォルト</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="336"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="369"/>
         <source>Locked:</source>
         <translation>ロック:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="73"/>
+        <location filename="../../UI/ElementEditor.cpp" line="81"/>
         <source>Truth Table</source>
         <translation>真理値表</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="211"/>
+        <location filename="../../UI/ElementEditor.cpp" line="236"/>
         <source>Open File</source>
         <translation>ファイルを開く</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="227"/>
+        <location filename="../../UI/ElementEditor.cpp" line="253"/>
         <source>Change appearance</source>
         <translation>外観を変更</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="291"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>Green</source>
         <translation>緑</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="292"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
         <source>Blue</source>
         <translation>青</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="293"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
         <source>Purple</source>
         <translation>紫</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="659"/>
+        <location filename="../../UI/ElementEditor.cpp" line="320"/>
+        <source>Gray</source>
+        <translation>グレー</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.cpp" line="320"/>
+        <source>Orange</source>
+        <translation>オレンジ</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.cpp" line="757"/>
         <source>Duplicate Wireless Channel</source>
         <translation>ワイヤレスチャンネルの重複</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="660"/>
+        <location filename="../../UI/ElementEditor.cpp" line="758"/>
         <source>A Tx node with label &quot;%1&quot; already exists.
 Each wireless channel must have a unique label.</source>
         <translation>ラベル &quot;%1&quot; の Tx ノードは既に存在します。
 各ワイヤレスチャンネルには固有のラベルが必要です。</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="717"/>
+        <location filename="../../UI/ElementEditor.cpp" line="817"/>
         <source>Change wireless mode</source>
         <translation>ワイヤレスモードを変更</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="750"/>
+        <location filename="../../UI/ElementEditor.cpp" line="850"/>
         <source>Duplicate IC Name</source>
         <translation>重複したICの名前</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="751"/>
+        <location filename="../../UI/ElementEditor.cpp" line="851"/>
         <source>An embedded IC named &quot;%1&quot; already exists.
 Choose a different name.</source>
         <translation>&quot;%1&quot;という名前の埋め込みICはすでに存在します。
 別の名前を選択してください。</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="959"/>
+        <location filename="../../UI/ElementEditor.cpp" line="1062"/>
         <source>Select any audio</source>
         <translation>音声を選択</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="960"/>
+        <location filename="../../UI/ElementEditor.cpp" line="1063"/>
         <source>Audio</source>
         <translation>オーディオ</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="290"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>Red</source>
         <translation>赤</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="210"/>
+        <location filename="../../UI/ElementEditor.cpp" line="235"/>
         <source>Images</source>
         <translation>画像</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="289"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>White</source>
         <translation>白</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="151"/>
+        <location filename="../../UI/ElementEditor.h" line="156"/>
         <source>&lt;Many sounds&gt;</source>
         <translation>&lt;複数の音声&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="152"/>
+        <location filename="../../UI/ElementEditor.h" line="157"/>
         <source>&lt;Many colors&gt;</source>
         <translation>&lt;複数の色&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="153"/>
-        <location filename="../../UI/ElementEditor.h" line="154"/>
-        <location filename="../../UI/ElementEditor.h" line="155"/>
-        <location filename="../../UI/ElementEditor.h" line="157"/>
         <location filename="../../UI/ElementEditor.h" line="158"/>
+        <location filename="../../UI/ElementEditor.h" line="159"/>
+        <location filename="../../UI/ElementEditor.h" line="160"/>
+        <location filename="../../UI/ElementEditor.h" line="162"/>
+        <location filename="../../UI/ElementEditor.h" line="163"/>
         <source>&lt;Many values&gt;</source>
         <translation>&lt;複数の値&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="156"/>
+        <location filename="../../UI/ElementEditor.h" line="161"/>
         <source>&lt;Many labels&gt;</source>
         <translation>&lt;複数のラベル&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="160"/>
+        <location filename="../../UI/ElementEditor.h" line="164"/>
+        <source>&lt;Many styles&gt;</source>
+        <translation>&lt;複数のスタイル&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.h" line="166"/>
         <source>&lt;Many modes&gt;</source>
         <translation>&lt;複数のモード&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="159"/>
+        <location filename="../../UI/ElementEditor.h" line="165"/>
         <source>&lt;Many triggers&gt;</source>
         <translation>&lt;複数のトリガー&gt;</translation>
     </message>
@@ -1282,16 +1337,21 @@ Choose a different name.</source>
     </message>
     <message>
         <location filename="../../Element/ElementFactory.cpp" line="90"/>
-        <source>Line: a decorative annotation on the canvas.</source>
-        <translation>ライン: キャンバス上の装飾的な注釈。</translation>
+        <source>Frame: a titled area that groups a part of the circuit.</source>
+        <translation>フレーム: 回路の一部をまとめるタイトル付きの領域。</translation>
     </message>
     <message>
-        <location filename="../../Element/ElementFactory.cpp" line="109"/>
+        <location filename="../../Element/ElementFactory.cpp" line="91"/>
+        <source>Arrow: an arrow or a line that points at something.</source>
+        <translation>矢印: 何かを指し示す矢印または線。</translation>
+    </message>
+    <message>
+        <location filename="../../Element/ElementFactory.cpp" line="110"/>
         <source>Unknown element type: %1</source>
         <translation>不明な要素タイプ: %1</translation>
     </message>
     <message>
-        <location filename="../../Element/ElementFactory.cpp" line="115"/>
+        <location filename="../../Element/ElementFactory.cpp" line="116"/>
         <source>Unknown type: %1</source>
         <translation>不明なタイプ: %1</translation>
     </message>
@@ -1482,9 +1542,27 @@ Choose a different name.</source>
 <context>
     <name>FlipCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="907"/>
+        <location filename="../../Scene/Commands.cpp" line="908"/>
         <source>Flip %1 elements in axis %2</source>
         <translation>%1個の要素を%2軸で反転</translation>
+    </message>
+</context>
+<context>
+    <name>Frame</name>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="40"/>
+        <source>FRAME</source>
+        <translation>フレーム</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="41"/>
+        <source>Frame</source>
+        <translation>フレーム</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="326"/>
+        <source>Double-click to add a title</source>
+        <translation>ダブルクリックしてタイトルを追加</translation>
     </message>
 </context>
 <context>
@@ -1513,47 +1591,47 @@ Choose a different name.</source>
         <translation>位置 %3 で %1 のエントリ %2 の読み取り中にストリームエラーが発生しました</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="262"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="264"/>
         <source>Stream error reading element properties at position %1</source>
         <translation>位置 %1 で要素プロパティの読み取り中にストリームエラーが発生しました</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="410"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="414"/>
         <source>Stream error reading appearances at position %1</source>
         <translation>位置 %1 で外観の読み取り中にストリームエラーが発生しました</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="418"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="422"/>
         <source>Appearance index %1 out of range (size=%2) — stream may be corrupt</source>
         <translation>外観インデックス %1 が範囲外です（サイズ=%2）— ストリームが破損している可能性があります</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="464"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="468"/>
         <source>Non-finite element position — stream may be corrupt</source>
         <translation>要素の位置が非有限です — ストリームが破損している可能性があります</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="482"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="486"/>
         <source>Non-finite element rotation — stream may be corrupt</source>
         <translation>要素の回転が非有限です — ストリームが破損している可能性があります</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="542"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="546"/>
         <source>Refusing old-format input port list with implausible count %1 (max %2)</source>
         <translation>不自然な数 %1 の旧形式入力ポートリストを拒否しました（最大 %2）</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="576"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="580"/>
         <source>Refusing old-format output port list with implausible count %1 (max %2)</source>
         <translation>不自然な数 %1 の旧形式出力ポートリストを拒否しました（最大 %2）</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="641"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="645"/>
         <source>Refusing old-format appearance list with implausible count %1 (max %2)</source>
         <translation>不自然な数 %1 の旧形式外観リストを拒否しました（最大 %2）</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="670"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="674"/>
         <source>Appearance index %1 out of range (size=%2) for appearance name &quot;%3&quot; — stream may be corrupt</source>
         <translation>外観名「%3」の外観インデックス %1 が範囲外です（サイズ=%2）— ストリームが破損している可能性があります</translation>
     </message>
@@ -1966,19 +2044,6 @@ Save it now?</source>
     </message>
 </context>
 <context>
-    <name>Line</name>
-    <message>
-        <location filename="../../Element/GraphicElements/Line.cpp" line="25"/>
-        <source>Line</source>
-        <translation>ライン</translation>
-    </message>
-    <message>
-        <location filename="../../Element/GraphicElements/Line.cpp" line="24"/>
-        <source>LINE</source>
-        <translation>ライン</translation>
-    </message>
-</context>
-<context>
     <name>MainWindow</name>
     <message>
         <location filename="../../UI/MainWindowUI.cpp" line="856"/>
@@ -2388,7 +2453,7 @@ Save it now?</source>
         <translation>フルスクリーン(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1305"/>
+        <location filename="../../UI/MainWindow.cpp" line="1317"/>
         <location filename="../../UI/MainWindowUI.cpp" line="841"/>
         <source>Mute</source>
         <translation>ミュート</translation>
@@ -2414,23 +2479,23 @@ Save it now?</source>
         <translation>シミュレーションを再起動します。</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="654"/>
+        <location filename="../../UI/MainWindow.cpp" line="666"/>
         <location filename="../../UI/MainWindowUI.cpp" line="852"/>
         <source>Shortcuts and Tips</source>
         <translation>ショートカットとティップス</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="858"/>
+        <location filename="../../UI/MainWindow.cpp" line="870"/>
         <source>%1[*] — wiRedPanda %2</source>
         <translation>%1[*] — wiRedPanda %2</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1016"/>
+        <location filename="../../UI/MainWindow.cpp" line="1028"/>
         <source>New Project</source>
         <translation>新しいプロジェクト</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="524"/>
+        <location filename="../../UI/MainWindow.cpp" line="536"/>
         <source>wiRedPanda %1
 
 This version includes automatic migration of older project files.
@@ -2449,62 +2514,62 @@ wiRedPanda %1 は現在のプロジェクトと同じディレクトリにある
 IC や外観にアクセスしたり、beWavedDolphin シミュレーションを実行する前に、新しいプロジェクトを保存する必要があります。</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="288"/>
+        <location filename="../../UI/MainWindow.cpp" line="300"/>
         <source>Error</source>
         <translation>エラー</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="317"/>
+        <location filename="../../UI/MainWindow.cpp" line="329"/>
         <source>Open My Exercises Folder</source>
         <translation>演習フォルダーを開く</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="318"/>
+        <location filename="../../UI/MainWindow.cpp" line="330"/>
         <source>Could not create or access a folder for custom exercises.</source>
         <translation>カスタム演習用のフォルダーを作成またはアクセスできませんでした。</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="328"/>
+        <location filename="../../UI/MainWindow.cpp" line="340"/>
         <source>Open My Tours Folder</source>
         <translation>ツアーフォルダーを開く</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="329"/>
+        <location filename="../../UI/MainWindow.cpp" line="341"/>
         <source>Could not create or access a folder for custom tours.</source>
         <translation>カスタムツアー用のフォルダーを作成またはアクセスできませんでした。</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="583"/>
+        <location filename="../../UI/MainWindow.cpp" line="595"/>
         <source>&lt;p&gt;wiRedPanda is software developed by students of the Federal University of São Paulo to help students learn about logic circuits.&lt;/p&gt;&lt;p&gt;Software version: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Creators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda is currently maintained by Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves and Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Please file a report at our GitHub page if you find a bug or want to request a new feature.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Visit our website!&lt;/a&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;wiRedPandaは、サンパウロ連邦大学の学生が論理回路の学習を支援するために開発したソフトウェアです。&lt;/p&gt;&lt;p&gt;ソフトウェアバージョン: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;作者:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPandaは現在、Fábio Cappabianco教授（Ph.D.）、João Pedro M. Oliveira、Matheus R. Esteves、Maycon A. Santanaによって保守されています。&lt;/p&gt;&lt;p&gt; バグを見つけた場合や新機能をリクエストしたい場合は、GitHubページで報告してください。&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;私たちのウェブサイトをご覧ください！&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="607"/>
+        <location filename="../../UI/MainWindow.cpp" line="619"/>
         <source>Redo</source>
         <translation>やり直し</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="608"/>
+        <location filename="../../UI/MainWindow.cpp" line="620"/>
         <source>Undo</source>
         <translation>元に戻す</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="633"/>
+        <location filename="../../UI/MainWindow.cpp" line="645"/>
         <source>&lt;h1&gt;Keyboard Shortcuts&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Element Property Navigation&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Previous / next primary property &lt;/li&gt;&lt;li&gt; { / } : Previous / next secondary property &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Morph to previous / next element &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;General Tips&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Double-click a wire to create a node &lt;/li&gt;&lt;li&gt; Drag an element from the left panel onto the canvas to add it &lt;/li&gt;&lt;li&gt; Nudge the selection with the arrow keys (hold Shift for larger steps) &lt;/li&gt;&lt;li&gt; Drop a .panda file onto the canvas to open it &lt;/li&gt;&lt;/ul&gt;</source>
         <translation>&lt;h1&gt;キーボードショートカット&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;要素プロパティのナビゲーション&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : 前 / 次のプライマリプロパティ &lt;/li&gt;&lt;li&gt; { / } : 前 / 次のセカンダリプロパティ &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : 前 / 次の要素にモーフ &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;一般的なヒント&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; 配線をダブルクリックしてノードを作成 &lt;/li&gt;&lt;li&gt; 左パネルから要素をキャンバスにドラッグして追加 &lt;/li&gt;&lt;li&gt; 矢印キーで選択範囲を移動(大きなステップにはShiftを押したまま) &lt;/li&gt;&lt;li&gt; .pandaファイルをキャンバスにドロップして開く &lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="684"/>
+        <location filename="../../UI/MainWindow.cpp" line="696"/>
         <source>Are you sure?</source>
         <translation>よろしいですか？</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="683"/>
+        <location filename="../../UI/MainWindow.cpp" line="695"/>
         <source>Exit</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1305"/>
+        <location filename="../../UI/MainWindow.cpp" line="1317"/>
         <source>Unmute</source>
         <translation>ミュート解除</translation>
     </message>
@@ -2530,7 +2595,7 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>MorphCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="707"/>
+        <location filename="../../Scene/Commands.cpp" line="708"/>
         <source>Morph %1 elements to %2</source>
         <translation>%1個の要素を%2に変形</translation>
     </message>
@@ -2538,7 +2603,7 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>MoveCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="404"/>
+        <location filename="../../Scene/Commands.cpp" line="405"/>
         <source>Move elements</source>
         <translation>要素を移動</translation>
     </message>
@@ -2624,14 +2689,14 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>PropertyShortcutHandler</name>
     <message>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="44"/>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="145"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="46"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="157"/>
         <source>Cycle element properties</source>
         <translation>要素プロパティを切り替える</translation>
     </message>
     <message>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="221"/>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="252"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="234"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="265"/>
         <source>Morph elements</source>
         <translation>要素をモーフ</translation>
     </message>
@@ -2685,6 +2750,11 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
         <location filename="../../UI/ElementContextMenu.cpp" line="50"/>
         <source>Flip vertically</source>
         <translation>垂直反転</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementContextMenu.cpp" line="53"/>
+        <source>Edit text</source>
+        <translation>テキストを編集</translation>
     </message>
     <message>
         <location filename="../../UI/ElementContextMenu.cpp" line="54"/>
@@ -2748,7 +2818,7 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>RegisterBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1128"/>
+        <location filename="../../Scene/Commands.cpp" line="1129"/>
         <source>Register blob &quot;%1&quot;</source>
         <translation>ブロブ &quot;%1&quot; を登録</translation>
     </message>
@@ -2756,7 +2826,7 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>RemoveBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1151"/>
+        <location filename="../../Scene/Commands.cpp" line="1152"/>
         <source>Remove blob &quot;%1&quot;</source>
         <translation>blob &quot;%1&quot; を削除</translation>
     </message>
@@ -2764,7 +2834,7 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>RenameBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1172"/>
+        <location filename="../../Scene/Commands.cpp" line="1173"/>
         <source>Rename IC &quot;%1&quot; to &quot;%2&quot;</source>
         <translation>IC &quot;%1&quot; の名前を &quot;%2&quot; に変更</translation>
     </message>
@@ -2806,26 +2876,34 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>Scene</name>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="81"/>
-        <location filename="../../Scene/Scene.cpp" line="792"/>
+        <location filename="../../Scene/Scene.cpp" line="83"/>
+        <location filename="../../Scene/Scene.cpp" line="827"/>
         <source>&amp;Undo</source>
         <translation>元に戻す(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="89"/>
-        <location filename="../../Scene/Scene.cpp" line="798"/>
+        <location filename="../../Scene/Scene.cpp" line="91"/>
+        <location filename="../../Scene/Scene.cpp" line="833"/>
         <source>&amp;Redo</source>
         <translation>やり直し(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="818"/>
+        <location filename="../../Scene/Scene.cpp" line="853"/>
         <source>Paste</source>
         <translation>貼り付け</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="827"/>
+        <location filename="../../Scene/Scene.cpp" line="862"/>
         <source>Select all</source>
         <translation>全て選択</translation>
+    </message>
+</context>
+<context>
+    <name>SceneInteraction</name>
+    <message>
+        <location filename="../../Scene/SceneInteraction.cpp" line="62"/>
+        <source>Drag on the canvas to draw the arrow, or press Esc to cancel.</source>
+        <translation>キャンバス上をドラッグして矢印を描くか、Escキーを押してキャンセルします。</translation>
     </message>
 </context>
 <context>
@@ -2933,7 +3011,7 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>Simulation</name>
     <message>
-        <location filename="../../Simulation/Simulation.cpp" line="404"/>
+        <location filename="../../Simulation/Simulation.cpp" line="408"/>
         <source>Warning: feedback circuit did not converge — the circuit may be oscillating.</source>
         <translation>警告: フィードバック回路が収束しませんでした — 回路が発振している可能性があります。</translation>
     </message>
@@ -2941,32 +3019,32 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>SplitCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="580"/>
+        <location filename="../../Scene/Commands.cpp" line="581"/>
         <source>Invalid connection ports in SplitCommand constructor</source>
         <translation>SplitCommandコンストラクタの接続ポートが無効です</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="586"/>
+        <location filename="../../Scene/Commands.cpp" line="587"/>
         <source>Invalid graphic elements in SplitCommand constructor</source>
         <translation>SplitCommandコンストラクタのグラフィック要素が無効です</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="609"/>
+        <location filename="../../Scene/Commands.cpp" line="610"/>
         <source>Wire split</source>
         <translation>配線分割</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="625"/>
+        <location filename="../../Scene/Commands.cpp" line="626"/>
         <source>Error trying to redo %1</source>
         <translation>%1のやり直し中にエラーが発生しました</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="630"/>
+        <location filename="../../Scene/Commands.cpp" line="631"/>
         <source>Error: endPort is null in SplitCommand::redo()</source>
         <translation>エラー：SplitCommand::redo()でendPortがnullです</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="677"/>
+        <location filename="../../Scene/Commands.cpp" line="678"/>
         <source>Error trying to undo %1</source>
         <translation>%1の元に戻す中にエラーが発生しました</translation>
     </message>
@@ -2979,12 +3057,12 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
         <translation>書き込み用にファイルを開けませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1339"/>
+        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1340"/>
         <source>Output variable not mapped for TruthTable: %1</source>
         <translation>真理値表の出力変数がマッピングされていません: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1397"/>
+        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1399"/>
         <source>Element type not supported: %1</source>
         <translation>エレメントタイプはサポートされていません: %1</translation>
     </message>
@@ -3005,35 +3083,243 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>Text</name>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="26"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="54"/>
         <source>Text</source>
         <translation>テキスト</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="58"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="232"/>
+        <source>Undo</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="233"/>
+        <source>Redo</source>
+        <translation>やり直し</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="235"/>
+        <source>Cut</source>
+        <translation>カット</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="236"/>
+        <source>Copy</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="237"/>
+        <source>Paste</source>
+        <translation>貼り付け</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="239"/>
+        <source>Select all</source>
+        <translation>全て選択</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="423"/>
+        <source>Drag to set the width. Double-click to fit the text.</source>
+        <translation>ドラッグして幅を設定します。ダブルクリックするとテキストに合わせます。</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="591"/>
         <source>Double-click to add text</source>
         <translation>ダブルクリックしてテキストを追加</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="25"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="53"/>
         <source>TEXT</source>
         <translation>テキスト</translation>
     </message>
 </context>
 <context>
+    <name>TextToolBar</name>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="282"/>
+        <source>Columns: %1, rows: %2</source>
+        <translation>列: %1、行: %2</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="383"/>
+        <source>Style of the paragraph</source>
+        <translation>段落のスタイル</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="387"/>
+        <source>Bold</source>
+        <translation>太字</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="391"/>
+        <source>Italic</source>
+        <translation>斜体</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="398"/>
+        <source>Underline</source>
+        <translation>下線</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="407"/>
+        <source>Subscript</source>
+        <translation>下付き文字</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="410"/>
+        <source>Superscript</source>
+        <translation>上付き文字</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="414"/>
+        <source>Color of the words</source>
+        <translation>文字の色</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="421"/>
+        <source>List with bullets</source>
+        <translation>箇条書き</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="424"/>
+        <source>List with numbers</source>
+        <translation>番号付きリスト</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="428"/>
+        <source>Alignment of the paragraph</source>
+        <translation>段落の配置</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="432"/>
+        <source>Table</source>
+        <translation>表</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Title</source>
+        <translation>タイトル</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Heading</source>
+        <translation>見出し</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Normal</source>
+        <translation>標準</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Small</source>
+        <translation>小</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Default</source>
+        <translation>デフォルト</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Gray</source>
+        <translation>グレー</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Blue</source>
+        <translation>青</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Green</source>
+        <translation>緑</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Orange</source>
+        <translation>オレンジ</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Purple</source>
+        <translation>紫</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Left</source>
+        <translation>左</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Center</source>
+        <translation>中央</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Right</source>
+        <translation>右</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="691"/>
+        <source>Add row above</source>
+        <translation>上に行を追加</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="692"/>
+        <source>Add row below</source>
+        <translation>下に行を追加</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="693"/>
+        <source>Add column at the left</source>
+        <translation>左に列を追加</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="694"/>
+        <source>Add column at the right</source>
+        <translation>右に列を追加</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="696"/>
+        <source>Remove row</source>
+        <translation>行を削除</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="697"/>
+        <source>Remove column</source>
+        <translation>列を削除</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="698"/>
+        <source>Remove table</source>
+        <translation>表を削除</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="700"/>
+        <source>First row is a heading</source>
+        <translation>最初の行を見出しにする</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="701"/>
+        <source>Show lines</source>
+        <translation>罫線を表示</translation>
+    </message>
+</context>
+<context>
     <name>ToggleTruthTableOutputCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1061"/>
+        <location filename="../../Scene/Commands.cpp" line="1062"/>
         <source>Toggle TruthTable Output at position: %1</source>
         <translation>位置%1の真理値表出力を切り替え</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1070"/>
+        <location filename="../../Scene/Commands.cpp" line="1071"/>
         <source>Could not find truthtable element!</source>
         <translation>真理値表要素が見つかりません！</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1077"/>
+        <location filename="../../Scene/Commands.cpp" line="1078"/>
         <source>TruthTable toggle position out of range: %1</source>
         <translation>真理値表の切り替え位置が範囲外です: %1</translation>
     </message>
@@ -3107,7 +3393,7 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>UpdateBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1205"/>
+        <location filename="../../Scene/Commands.cpp" line="1206"/>
         <source>Update %1 IC blobs</source>
         <translation>%1 個の IC ブロブを更新</translation>
     </message>
@@ -3115,7 +3401,7 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>UpdateCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="459"/>
+        <location filename="../../Scene/Commands.cpp" line="460"/>
         <source>Update %1 elements</source>
         <translation>%1個の要素を更新</translation>
     </message>
@@ -3206,7 +3492,7 @@ IC や外観にアクセスしたり、beWavedDolphin シミュレーション�
 <context>
     <name>WorkSpace</name>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="259"/>
+        <location filename="../../Scene/Workspace.cpp" line="260"/>
         <source>This file was saved with a newer file format (version %1).
 Your wiRedPanda version (%2) supports file format %3.
 
@@ -3219,37 +3505,37 @@ Please update wiRedPanda to save changes to this file.</source>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="200"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="225"/>
-        <location filename="../../Scene/Workspace.cpp" line="263"/>
+        <location filename="../../Scene/Workspace.cpp" line="264"/>
         <source>Cannot save.</source>
         <translation>保存できません。</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="293"/>
+        <location filename="../../Scene/Workspace.cpp" line="294"/>
         <source>Cannot save: sub-circuit &quot;%1&quot; could not be read to embed it.</source>
         <translation>保存できません: サブ回路 &quot;%1&quot; を埋め込むために読み取ることができませんでした。</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="374"/>
+        <location filename="../../Scene/Workspace.cpp" line="375"/>
         <source>Error opening file: %1</source>
         <translation>ファイルのオープンエラー: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="398"/>
+        <location filename="../../Scene/Workspace.cpp" line="399"/>
         <source>Could not save file: %1</source>
         <translation>ファイルを保存できませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="481"/>
+        <location filename="../../Scene/Workspace.cpp" line="482"/>
         <source>This file does not exist: %1</source>
         <translation>このファイルは存在しません: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="490"/>
+        <location filename="../../Scene/Workspace.cpp" line="491"/>
         <source>Could not open file: %1</source>
         <translation>ファイルを開けませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="538"/>
+        <location filename="../../Scene/Workspace.cpp" line="539"/>
         <source>This file was saved with a newer file format (version %1).
 Your version supports file format %2.
 
@@ -3262,34 +3548,34 @@ Please update wiRedPanda to edit and save this file.</source>
 このファイルを編集・保存するには、wiRedPanda を更新してください。</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="543"/>
+        <location filename="../../Scene/Workspace.cpp" line="544"/>
         <source>Newer version file.</source>
         <translation>新しいバージョンのファイル。</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="546"/>
+        <location filename="../../Scene/Workspace.cpp" line="547"/>
         <source>This file is in an older format (version %1) and will be automatically upgraded to the current format (version %2).
 A backup of the original file has been created with name: %3</source>
         <translation>このファイルは古い形式（バージョン %1）です。現在の形式（バージョン %2）に自動的にアップグレードされます。
 元のファイルのバックアップが次の名前で作成されました: %3</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="549"/>
+        <location filename="../../Scene/Workspace.cpp" line="550"/>
         <source>File upgraded.</source>
         <translation>ファイルがアップグレードされました。</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="729"/>
+        <location filename="../../Scene/Workspace.cpp" line="730"/>
         <source>Error opening autosave file: %1</source>
         <translation>自動保存ファイルのオープンエラー: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="740"/>
+        <location filename="../../Scene/Workspace.cpp" line="741"/>
         <source>Could not commit autosave file: %1</source>
         <translation>自動保存ファイルを確定できませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="908"/>
+        <location filename="../../Scene/Workspace.cpp" line="909"/>
         <source>Remove embedded IC &quot;%1&quot;</source>
         <translation>埋め込み IC &quot;%1&quot; を削除</translation>
     </message>
@@ -3382,17 +3668,17 @@ Do you want to save your changes?</source>
         <translation>タブに切り替え</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="612"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="614"/>
         <source>Error!</source>
         <translation>エラー！</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="711"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="714"/>
         <source>Once your file is saved, close the tab again.</source>
         <translation>ファイルの保存が完了したら、もう一度タブを閉じてください。</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="724"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="727"/>
         <source>Error</source>
         <translation>エラー</translation>
     </message>

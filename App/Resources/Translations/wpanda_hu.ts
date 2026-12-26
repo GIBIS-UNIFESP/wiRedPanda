@@ -33,29 +33,42 @@
 <context>
     <name>ArduinoCodeGen</name>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="30"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="31"/>
         <source>Could not open file for writing: %1</source>
         <translation>A fájl nem nyitható meg írásra: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="782"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="718"/>
         <source>Element type not supported: %1</source>
         <translation>Az elem típusa nem támogatott: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1011"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="919"/>
         <source>Output variable not mapped for TruthTable: %1</source>
         <translation>A kimeneti változó nincs hozzárendelve az igazságtáblához: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1091"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="999"/>
         <source>This circuit needs %1 I/O pins, but the largest supported board (%2) provides only %3. Reduce the number of inputs and outputs, or split the circuit.</source>
         <translation>Ez az áramkör %1 I/O lábra van szüksége, de a legnagyobb támogatott panel (%2) csak %3 biztosít. Csökkentse a bemenetek és kimenetek számát, vagy ossza fel az áramkört.</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1303"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1213"/>
         <source>Could not open testbench file: %1</source>
         <translation>A tesztpad fájl nem nyitható meg: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Arrow</name>
+    <message>
+        <location filename="../../Element/GraphicElements/Arrow.cpp" line="39"/>
+        <source>ARROW</source>
+        <translation>NYÍL</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Arrow.cpp" line="40"/>
+        <source>Arrow</source>
+        <translation>Nyíl</translation>
     </message>
 </context>
 <context>
@@ -376,12 +389,12 @@
 <context>
     <name>ChangePortSizeCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="966"/>
+        <location filename="../../Scene/Commands.cpp" line="967"/>
         <source>Change input size to %1</source>
         <translation>Bemenet méretének megváltoztatása %1-re</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="967"/>
+        <location filename="../../Scene/Commands.cpp" line="968"/>
         <source>Change output size to %1</source>
         <translation>Kimenet méretének megváltoztatása %1-re</translation>
     </message>
@@ -402,12 +415,12 @@
         <translation>Órajel</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Clock.cpp" line="251"/>
+        <location filename="../../Element/GraphicElements/Clock.cpp" line="252"/>
         <source>Low</source>
         <translation>Alacsony</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Clock.cpp" line="251"/>
+        <location filename="../../Element/GraphicElements/Clock.cpp" line="252"/>
         <source>High</source>
         <translation>Magas</translation>
     </message>
@@ -788,337 +801,379 @@
 <context>
     <name>ElementEditor</name>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="332"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="365"/>
         <source>Inputs:</source>
         <translation>Bemenetek:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="322"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="355"/>
         <source>Value:</source>
         <translation>Érték:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="316"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="343"/>
         <source>Trigger:</source>
         <translation>Kioldó:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="330"/>
-        <location filename="../../UI/ElementEditorUI.cpp" line="331"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="363"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="364"/>
         <source>Choose audio file</source>
         <translation>Hangfájl kiválasztása</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="334"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="367"/>
         <source>Sound file:</source>
         <translation>Hangfájl:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="335"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="368"/>
         <source>Outputs:</source>
         <translation>Kimenetek:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="325"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="358"/>
         <source>Frequency:</source>
         <translation>Frekvencia:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="310"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="337"/>
         <source>A6</source>
         <translation>A6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="311"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="338"/>
         <source>B6</source>
         <translation>B6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="315"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="342"/>
         <source>Label:</source>
         <translation>Címke:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="318"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="351"/>
         <source>Appearance for:</source>
         <translation>Megjelenés ehhez:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="326"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="359"/>
         <source>Color:</source>
         <translation>Szín:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="305"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="332"/>
         <source>C6</source>
         <translation>C6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="295"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="322"/>
         <source>Element Editor</source>
         <translation>Elemszerkesztő</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="299"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="326"/>
         <source>Identity</source>
         <translation>Azonosító</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="300"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="327"/>
         <source>Ports</source>
         <translation>Portok</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="301"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="328"/>
         <source>Timing</source>
         <translation>Időzítés</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="302"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="329"/>
         <source>Sound</source>
         <translation>Hang</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="303"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="330"/>
         <source>Interaction</source>
         <translation>Interakció</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="304"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="331"/>
         <source>Appearance</source>
         <translation>Megjelenés</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="306"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="333"/>
         <source>D6</source>
         <translation>D6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="307"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="334"/>
         <source>E6</source>
         <translation>E6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="308"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="335"/>
         <source>F6</source>
         <translation>F6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="309"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="336"/>
         <source>G6</source>
         <translation>G6</translation>
     </message>
     <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="344"/>
+        <source>Background:</source>
+        <translation>Háttér:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="345"/>
+        <source>Arrowheads:</source>
+        <translation>Nyílhegyek:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="346"/>
+        <source>At the end</source>
+        <translation>A végén</translation>
+    </message>
+    <message>
         <location filename="../../UI/ElementEditorUI.cpp" line="347"/>
+        <source>At both ends</source>
+        <translation>Mindkét végén</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="349"/>
+        <source>Dashed:</source>
+        <translation>Szaggatott:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="380"/>
         <source>Prevent this element from being toggled by clicking it during simulation.</source>
         <translation>Megakadályozza, hogy ez az elem a szimuláció alatt rákattintással átkapcsolható legyen.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="352"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="385"/>
         <source>Nodes with the same label connect wirelessly — Transmit sends its input, Receive outputs it.</source>
         <translation>Az azonos címkéjű csomópontok vezeték nélkül kapcsolódnak — a Transmit elküldi a bemenetét, a Receive kimenetként adja vissza.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="357"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="390"/>
         <source>The value this input element outputs.</source>
         <translation>Az érték, amelyet ez a bemeneti elem kimenetként ad.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="361"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="394"/>
         <source>Keyboard key that toggles this element during simulation.</source>
         <translation>Billentyű, amely a szimuláció alatt átkapcsolja ezt az elemet.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="366"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="399"/>
         <source>Phase offset from the driving clock, as a fraction of its period.</source>
         <translation>Fáziseltolás a vezérlő órajelhez képest, annak periódusának törtrészeként.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="312"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="339"/>
         <source>C7</source>
         <translation>C7</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="317"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="350"/>
         <source>Edit Truth Table</source>
         <translation>Igazságtáblázat szerkesztése</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="319"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="352"/>
         <source>Change appearance to ...</source>
         <translation>Külső megváltoztatása...</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="337"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="370"/>
         <source>Tone:</source>
         <translation>Hangszín:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="344"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="377"/>
         <source>Volume:</source>
         <translation>Hangerő:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="371"/>
-        <location filename="../../UI/ElementEditorUI.cpp" line="324"/>
+        <location filename="../../UI/ElementEditor.cpp" line="444"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="357"/>
         <source> Hz</source>
         <translation> Hz</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="338"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="371"/>
         <source>Delay:</source>
         <translation>Késleltetés:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="339"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="372"/>
         <source>Wireless:</source>
         <translation>Vezeték nélküli:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="340"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="348"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="373"/>
         <source>None</source>
         <translation>Nincs</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="341"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="374"/>
         <source>Transmit (Tx)</source>
         <translation>Küldés (Tx)</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="342"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="375"/>
         <source>Receive (Rx)</source>
         <translation>Fogadás (Rx)</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="343"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="376"/>
         <source>IC Name:</source>
         <translation>IC neve:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="320"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="353"/>
         <source>Default</source>
         <translation>Alapértelmezett</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="336"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="369"/>
         <source>Locked:</source>
         <translation>Zárolva:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="73"/>
+        <location filename="../../UI/ElementEditor.cpp" line="81"/>
         <source>Truth Table</source>
         <translation>Igazságtáblázat</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="211"/>
+        <location filename="../../UI/ElementEditor.cpp" line="236"/>
         <source>Open File</source>
         <translation>Fájl megnyitása</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="227"/>
+        <location filename="../../UI/ElementEditor.cpp" line="253"/>
         <source>Change appearance</source>
         <translation>Megjelenés módosítása</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="291"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>Green</source>
         <translation>Zöld</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="292"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
         <source>Blue</source>
         <translation>Kék</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="293"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
         <source>Purple</source>
         <translation>Lila</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="659"/>
+        <location filename="../../UI/ElementEditor.cpp" line="320"/>
+        <source>Gray</source>
+        <translation>Szürke</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.cpp" line="320"/>
+        <source>Orange</source>
+        <translation>Narancssárga</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.cpp" line="757"/>
         <source>Duplicate Wireless Channel</source>
         <translation>Duplikált vezeték nélküli csatorna</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="660"/>
+        <location filename="../../UI/ElementEditor.cpp" line="758"/>
         <source>A Tx node with label &quot;%1&quot; already exists.
 Each wireless channel must have a unique label.</source>
         <translation>Egy &quot;%1&quot; címkéjű Tx csomópont már létezik.
 Minden vezeték nélküli csatornának egyedi címkével kell rendelkeznie.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="717"/>
+        <location filename="../../UI/ElementEditor.cpp" line="817"/>
         <source>Change wireless mode</source>
         <translation>Vezeték nélküli mód változtatása</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="750"/>
+        <location filename="../../UI/ElementEditor.cpp" line="850"/>
         <source>Duplicate IC Name</source>
         <translation>Duplikált IC név</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="751"/>
+        <location filename="../../UI/ElementEditor.cpp" line="851"/>
         <source>An embedded IC named &quot;%1&quot; already exists.
 Choose a different name.</source>
         <translation>Már létezik &quot;%1&quot; nevű beágyazott IC.
 Válasszon másik nevet.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="959"/>
+        <location filename="../../UI/ElementEditor.cpp" line="1062"/>
         <source>Select any audio</source>
         <translation>Hangfájl kiválasztása</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="960"/>
+        <location filename="../../UI/ElementEditor.cpp" line="1063"/>
         <source>Audio</source>
         <translation>Hang</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="290"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>Red</source>
         <translation>Piros</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="210"/>
+        <location filename="../../UI/ElementEditor.cpp" line="235"/>
         <source>Images</source>
         <translation>Képek</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="289"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>White</source>
         <translation>Fehér</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="151"/>
+        <location filename="../../UI/ElementEditor.h" line="156"/>
         <source>&lt;Many sounds&gt;</source>
         <translation>&lt;Több hang&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="152"/>
+        <location filename="../../UI/ElementEditor.h" line="157"/>
         <source>&lt;Many colors&gt;</source>
         <translation>&lt;Több szín&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="153"/>
-        <location filename="../../UI/ElementEditor.h" line="154"/>
-        <location filename="../../UI/ElementEditor.h" line="155"/>
-        <location filename="../../UI/ElementEditor.h" line="157"/>
         <location filename="../../UI/ElementEditor.h" line="158"/>
+        <location filename="../../UI/ElementEditor.h" line="159"/>
+        <location filename="../../UI/ElementEditor.h" line="160"/>
+        <location filename="../../UI/ElementEditor.h" line="162"/>
+        <location filename="../../UI/ElementEditor.h" line="163"/>
         <source>&lt;Many values&gt;</source>
         <translation>&lt;Több érték&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="156"/>
+        <location filename="../../UI/ElementEditor.h" line="161"/>
         <source>&lt;Many labels&gt;</source>
         <translation>&lt;Több címke&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="160"/>
+        <location filename="../../UI/ElementEditor.h" line="164"/>
+        <source>&lt;Many styles&gt;</source>
+        <translation>&lt;Több stílus&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.h" line="166"/>
         <source>&lt;Many modes&gt;</source>
         <translation>&lt;Több mód&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="159"/>
+        <location filename="../../UI/ElementEditor.h" line="165"/>
         <source>&lt;Many triggers&gt;</source>
         <translation>&lt;Több kioldó&gt;</translation>
     </message>
@@ -1282,16 +1337,21 @@ Válasszon másik nevet.</translation>
     </message>
     <message>
         <location filename="../../Element/ElementFactory.cpp" line="90"/>
-        <source>Line: a decorative annotation on the canvas.</source>
-        <translation>Vonal: dekoratív megjegyzés a vásznon.</translation>
+        <source>Frame: a titled area that groups a part of the circuit.</source>
+        <translation>Keret: címmel ellátott terület, amely az áramkör egy részét csoportosítja.</translation>
     </message>
     <message>
-        <location filename="../../Element/ElementFactory.cpp" line="109"/>
+        <location filename="../../Element/ElementFactory.cpp" line="91"/>
+        <source>Arrow: an arrow or a line that points at something.</source>
+        <translation>Nyíl: nyíl vagy vonal, amely valamire mutat.</translation>
+    </message>
+    <message>
+        <location filename="../../Element/ElementFactory.cpp" line="110"/>
         <source>Unknown element type: %1</source>
         <translation>Ismeretlen elemtípus: %1</translation>
     </message>
     <message>
-        <location filename="../../Element/ElementFactory.cpp" line="115"/>
+        <location filename="../../Element/ElementFactory.cpp" line="116"/>
         <source>Unknown type: %1</source>
         <translation>Ismeretlen típus: %1</translation>
     </message>
@@ -1482,9 +1542,27 @@ Válasszon másik nevet.</translation>
 <context>
     <name>FlipCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="907"/>
+        <location filename="../../Scene/Commands.cpp" line="908"/>
         <source>Flip %1 elements in axis %2</source>
         <translation>%1 elem tükrözése %2 tengely mentén</translation>
+    </message>
+</context>
+<context>
+    <name>Frame</name>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="40"/>
+        <source>FRAME</source>
+        <translation>KERET</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="41"/>
+        <source>Frame</source>
+        <translation>Keret</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="326"/>
+        <source>Double-click to add a title</source>
+        <translation>Kattintson duplán cím hozzáadásához</translation>
     </message>
 </context>
 <context>
@@ -1513,47 +1591,47 @@ Válasszon másik nevet.</translation>
         <translation>Adatfolyam-hiba a(z) %1 %2. bejegyzésének olvasásakor a(z) %3 pozíciónál</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="262"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="264"/>
         <source>Stream error reading element properties at position %1</source>
         <translation>Adatfolyam-hiba az elemtulajdonságok olvasásakor a(z) %1 pozíciónál</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="410"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="414"/>
         <source>Stream error reading appearances at position %1</source>
         <translation>Adatfolyam-hiba a megjelenések olvasásakor a(z) %1 pozíciónál</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="418"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="422"/>
         <source>Appearance index %1 out of range (size=%2) — stream may be corrupt</source>
         <translation>A(z) %1 megjelenés-index tartományon kívül van (méret=%2) — az adatfolyam sérült lehet</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="464"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="468"/>
         <source>Non-finite element position — stream may be corrupt</source>
         <translation>Nem véges elempozíció — az adatfolyam sérült lehet</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="482"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="486"/>
         <source>Non-finite element rotation — stream may be corrupt</source>
         <translation>Nem véges elemelforgatás — az adatfolyam sérült lehet</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="542"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="546"/>
         <source>Refusing old-format input port list with implausible count %1 (max %2)</source>
         <translation>A régi formátumú bemeneti port lista elutasítva valószínűtlen darabszámmal: %1 (max. %2)</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="576"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="580"/>
         <source>Refusing old-format output port list with implausible count %1 (max %2)</source>
         <translation>A régi formátumú kimeneti port lista elutasítva valószínűtlen darabszámmal: %1 (max. %2)</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="641"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="645"/>
         <source>Refusing old-format appearance list with implausible count %1 (max %2)</source>
         <translation>A régi formátumú megjelenés lista elutasítva valószínűtlen darabszámmal: %1 (max. %2)</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="670"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="674"/>
         <source>Appearance index %1 out of range (size=%2) for appearance name &quot;%3&quot; — stream may be corrupt</source>
         <translation>A(z) %1 megjelenés-index tartományon kívül van (méret=%2) a(z) „%3” megjelenésnévhez — az adatfolyam sérült lehet</translation>
     </message>
@@ -1966,19 +2044,6 @@ Menti most?</translation>
     </message>
 </context>
 <context>
-    <name>Line</name>
-    <message>
-        <location filename="../../Element/GraphicElements/Line.cpp" line="25"/>
-        <source>Line</source>
-        <translation>Vonal</translation>
-    </message>
-    <message>
-        <location filename="../../Element/GraphicElements/Line.cpp" line="24"/>
-        <source>LINE</source>
-        <translation>VONAL</translation>
-    </message>
-</context>
-<context>
     <name>MainWindow</name>
     <message>
         <location filename="../../UI/MainWindowUI.cpp" line="856"/>
@@ -2373,7 +2438,7 @@ Menti most?</translation>
         <translation>&amp;Túrák</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1305"/>
+        <location filename="../../UI/MainWindow.cpp" line="1317"/>
         <location filename="../../UI/MainWindowUI.cpp" line="841"/>
         <source>Mute</source>
         <translation>Némítás</translation>
@@ -2404,7 +2469,7 @@ Menti most?</translation>
         <translation>Háttér szimuláció</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="654"/>
+        <location filename="../../UI/MainWindow.cpp" line="666"/>
         <location filename="../../UI/MainWindowUI.cpp" line="852"/>
         <source>Shortcuts and Tips</source>
         <translation>Gyorsbillentyűk és tippek</translation>
@@ -2420,12 +2485,12 @@ Menti most?</translation>
         <translation>Fordítási hibák jelentése vagy segítség a fordítások javításában a Weblate-en</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1016"/>
+        <location filename="../../UI/MainWindow.cpp" line="1028"/>
         <source>New Project</source>
         <translation>Új projekt</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="524"/>
+        <location filename="../../UI/MainWindow.cpp" line="536"/>
         <source>wiRedPanda %1
 
 This version includes automatic migration of older project files.
@@ -2444,67 +2509,67 @@ wiRedPanda %1 automatikusan felsorolja az összes többi .panda fájlt az aktuá
 Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelenésekhez, vagy futtatná a beWavedDolphin szimulációkat.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="684"/>
+        <location filename="../../UI/MainWindow.cpp" line="696"/>
         <source>Are you sure?</source>
         <translation>Biztos benne?</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="288"/>
+        <location filename="../../UI/MainWindow.cpp" line="300"/>
         <source>Error</source>
         <translation>Hiba</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="317"/>
+        <location filename="../../UI/MainWindow.cpp" line="329"/>
         <source>Open My Exercises Folder</source>
         <translation>Saját gyakorlatok mappájának megnyitása</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="318"/>
+        <location filename="../../UI/MainWindow.cpp" line="330"/>
         <source>Could not create or access a folder for custom exercises.</source>
         <translation>Nem sikerült létrehozni vagy elérni a mappát az egyéni gyakorlatokhoz.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="328"/>
+        <location filename="../../UI/MainWindow.cpp" line="340"/>
         <source>Open My Tours Folder</source>
         <translation>Saját túrák mappájának megnyitása</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="329"/>
+        <location filename="../../UI/MainWindow.cpp" line="341"/>
         <source>Could not create or access a folder for custom tours.</source>
         <translation>Nem sikerült létrehozni vagy elérni a mappát az egyéni túrákhoz.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="583"/>
+        <location filename="../../UI/MainWindow.cpp" line="595"/>
         <source>&lt;p&gt;wiRedPanda is software developed by students of the Federal University of São Paulo to help students learn about logic circuits.&lt;/p&gt;&lt;p&gt;Software version: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Creators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda is currently maintained by Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves and Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Please file a report at our GitHub page if you find a bug or want to request a new feature.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Visit our website!&lt;/a&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;A wiRedPanda a São Pauló-i Szövetségi Egyetem hallgatói által fejlesztett szoftver, amely segít a diákoknak megismerni a logikai áramköröket.&lt;/p&gt;&lt;p&gt;Szoftververzió: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Készítők:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; A wiRedPanda-t jelenleg Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves és Maycon A. Santana tartja karban.&lt;/p&gt;&lt;p&gt; Kérjük, jelentsen hibát GitHub oldalunkon, ha hibát talál, vagy új funkciót szeretne kérni.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Látogasson el weboldalunkra!&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="607"/>
+        <location filename="../../UI/MainWindow.cpp" line="619"/>
         <source>Redo</source>
         <translation>Ismétlés</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="608"/>
+        <location filename="../../UI/MainWindow.cpp" line="620"/>
         <source>Undo</source>
         <translation>Visszavonás</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="633"/>
+        <location filename="../../UI/MainWindow.cpp" line="645"/>
         <source>&lt;h1&gt;Keyboard Shortcuts&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Element Property Navigation&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Previous / next primary property &lt;/li&gt;&lt;li&gt; { / } : Previous / next secondary property &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Morph to previous / next element &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;General Tips&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Double-click a wire to create a node &lt;/li&gt;&lt;li&gt; Drag an element from the left panel onto the canvas to add it &lt;/li&gt;&lt;li&gt; Nudge the selection with the arrow keys (hold Shift for larger steps) &lt;/li&gt;&lt;li&gt; Drop a .panda file onto the canvas to open it &lt;/li&gt;&lt;/ul&gt;</source>
         <translation>&lt;h1&gt;Billentyűparancsok&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Elemtulajdonságok Navigálása&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Előző / következő elsődleges tulajdonság &lt;/li&gt;&lt;li&gt; { / } : Előző / következő másodlagos tulajdonság &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Átalakítás előző / következő elemre &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;Általános Tippek&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Kattintson duplán egy vezetékre csomópont létrehozásához &lt;/li&gt;&lt;li&gt; Húzzon egy elemet a bal oldali panelből a vászonra a hozzáadásához &lt;/li&gt;&lt;li&gt; Mozgassa a kijelölést a nyílbillentyűkkel (tartsa lenyomva a Shiftet nagyobb lépésekhez) &lt;/li&gt;&lt;li&gt; Ejtsen egy .panda fájlt a vászonra a megnyitásához &lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="683"/>
+        <location filename="../../UI/MainWindow.cpp" line="695"/>
         <source>Exit</source>
         <translation>Kilépés</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="858"/>
+        <location filename="../../UI/MainWindow.cpp" line="870"/>
         <source>%1[*] — wiRedPanda %2</source>
         <translation>%1[*] — wiRedPanda %2</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1305"/>
+        <location filename="../../UI/MainWindow.cpp" line="1317"/>
         <source>Unmute</source>
         <translation>Hang feloldása</translation>
     </message>
@@ -2530,7 +2595,7 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>MorphCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="707"/>
+        <location filename="../../Scene/Commands.cpp" line="708"/>
         <source>Morph %1 elements to %2</source>
         <translation>%1 elem átalakítása %2-re</translation>
     </message>
@@ -2538,7 +2603,7 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>MoveCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="404"/>
+        <location filename="../../Scene/Commands.cpp" line="405"/>
         <source>Move elements</source>
         <translation>Elemek mozgatása</translation>
     </message>
@@ -2624,14 +2689,14 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>PropertyShortcutHandler</name>
     <message>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="44"/>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="145"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="46"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="157"/>
         <source>Cycle element properties</source>
         <translation>Elemtulajdonságok végigjárása</translation>
     </message>
     <message>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="221"/>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="252"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="234"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="265"/>
         <source>Morph elements</source>
         <translation>Elemek átalakítása</translation>
     </message>
@@ -2685,6 +2750,11 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
         <location filename="../../UI/ElementContextMenu.cpp" line="50"/>
         <source>Flip vertically</source>
         <translation>Függőleges tükrözés</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementContextMenu.cpp" line="53"/>
+        <source>Edit text</source>
+        <translation>Szöveg szerkesztése</translation>
     </message>
     <message>
         <location filename="../../UI/ElementContextMenu.cpp" line="54"/>
@@ -2748,7 +2818,7 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>RegisterBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1128"/>
+        <location filename="../../Scene/Commands.cpp" line="1129"/>
         <source>Register blob &quot;%1&quot;</source>
         <translation>Blob regisztrálása: &quot;%1&quot;</translation>
     </message>
@@ -2756,7 +2826,7 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>RemoveBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1151"/>
+        <location filename="../../Scene/Commands.cpp" line="1152"/>
         <source>Remove blob &quot;%1&quot;</source>
         <translation>„%1” blob eltávolítása</translation>
     </message>
@@ -2764,7 +2834,7 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>RenameBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1172"/>
+        <location filename="../../Scene/Commands.cpp" line="1173"/>
         <source>Rename IC &quot;%1&quot; to &quot;%2&quot;</source>
         <translation>IC átnevezése &quot;%1&quot;-ról erre: &quot;%2&quot;</translation>
     </message>
@@ -2806,26 +2876,34 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>Scene</name>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="81"/>
-        <location filename="../../Scene/Scene.cpp" line="792"/>
+        <location filename="../../Scene/Scene.cpp" line="83"/>
+        <location filename="../../Scene/Scene.cpp" line="827"/>
         <source>&amp;Undo</source>
         <translation>&amp;Visszavonás</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="89"/>
-        <location filename="../../Scene/Scene.cpp" line="798"/>
+        <location filename="../../Scene/Scene.cpp" line="91"/>
+        <location filename="../../Scene/Scene.cpp" line="833"/>
         <source>&amp;Redo</source>
         <translation>&amp;Ismétlés</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="818"/>
+        <location filename="../../Scene/Scene.cpp" line="853"/>
         <source>Paste</source>
         <translation>Beillesztés</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="827"/>
+        <location filename="../../Scene/Scene.cpp" line="862"/>
         <source>Select all</source>
         <translation>Mindent kijelöl</translation>
+    </message>
+</context>
+<context>
+    <name>SceneInteraction</name>
+    <message>
+        <location filename="../../Scene/SceneInteraction.cpp" line="62"/>
+        <source>Drag on the canvas to draw the arrow, or press Esc to cancel.</source>
+        <translation>Húzza az egeret a vásznon a nyíl megrajzolásához, vagy nyomja meg az Esc billentyűt a megszakításhoz.</translation>
     </message>
 </context>
 <context>
@@ -2933,7 +3011,7 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>Simulation</name>
     <message>
-        <location filename="../../Simulation/Simulation.cpp" line="404"/>
+        <location filename="../../Simulation/Simulation.cpp" line="408"/>
         <source>Warning: feedback circuit did not converge — the circuit may be oscillating.</source>
         <translation>Figyelmeztetés: a visszacsatolt áramkör nem konvergált — az áramkör oszcillálhat.</translation>
     </message>
@@ -2941,32 +3019,32 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>SplitCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="580"/>
+        <location filename="../../Scene/Commands.cpp" line="581"/>
         <source>Invalid connection ports in SplitCommand constructor</source>
         <translation>Érvénytelen kapcsolódási portok a SplitCommand konstruktorban</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="586"/>
+        <location filename="../../Scene/Commands.cpp" line="587"/>
         <source>Invalid graphic elements in SplitCommand constructor</source>
         <translation>Érvénytelen grafikus elemek a SplitCommand konstruktorban</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="609"/>
+        <location filename="../../Scene/Commands.cpp" line="610"/>
         <source>Wire split</source>
         <translation>Vezeték szétválasztása</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="625"/>
+        <location filename="../../Scene/Commands.cpp" line="626"/>
         <source>Error trying to redo %1</source>
         <translation>Hiba a(z) %1 újbóli végrehajtása közben</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="630"/>
+        <location filename="../../Scene/Commands.cpp" line="631"/>
         <source>Error: endPort is null in SplitCommand::redo()</source>
         <translation>Hiba: az endPort null a SplitCommand::redo() függvényben</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="677"/>
+        <location filename="../../Scene/Commands.cpp" line="678"/>
         <source>Error trying to undo %1</source>
         <translation>Hiba a(z) %1 visszavonása közben</translation>
     </message>
@@ -2979,12 +3057,12 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
         <translation>A fájl nem nyitható meg írásra: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1339"/>
+        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1340"/>
         <source>Output variable not mapped for TruthTable: %1</source>
         <translation>A kimeneti változó nincs hozzárendelve az igazságtáblához: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1397"/>
+        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1399"/>
         <source>Element type not supported: %1</source>
         <translation>Az elem típusa nem támogatott: %1</translation>
     </message>
@@ -3005,35 +3083,243 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>Text</name>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="26"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="54"/>
         <source>Text</source>
         <translation>Szöveg</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="58"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="232"/>
+        <source>Undo</source>
+        <translation>Visszavonás</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="233"/>
+        <source>Redo</source>
+        <translation>Ismétlés</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="235"/>
+        <source>Cut</source>
+        <translation>Kivágás</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="236"/>
+        <source>Copy</source>
+        <translation>Másolás</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="237"/>
+        <source>Paste</source>
+        <translation>Beillesztés</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="239"/>
+        <source>Select all</source>
+        <translation>Mindent kijelöl</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="423"/>
+        <source>Drag to set the width. Double-click to fit the text.</source>
+        <translation>Húzza a szélesség beállításához. Kattintson duplán a szöveghez igazításhoz.</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="591"/>
         <source>Double-click to add text</source>
         <translation>Kattintson duplán szöveg hozzáadásához</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="25"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="53"/>
         <source>TEXT</source>
         <translation>SZÖVEG</translation>
     </message>
 </context>
 <context>
+    <name>TextToolBar</name>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="282"/>
+        <source>Columns: %1, rows: %2</source>
+        <translation>Oszlopok: %1, sorok: %2</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="383"/>
+        <source>Style of the paragraph</source>
+        <translation>A bekezdés stílusa</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="387"/>
+        <source>Bold</source>
+        <translation>Félkövér</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="391"/>
+        <source>Italic</source>
+        <translation>Dőlt</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="398"/>
+        <source>Underline</source>
+        <translation>Aláhúzott</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="407"/>
+        <source>Subscript</source>
+        <translation>Alsó index</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="410"/>
+        <source>Superscript</source>
+        <translation>Felső index</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="414"/>
+        <source>Color of the words</source>
+        <translation>A szavak színe</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="421"/>
+        <source>List with bullets</source>
+        <translation>Felsorolás</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="424"/>
+        <source>List with numbers</source>
+        <translation>Számozott lista</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="428"/>
+        <source>Alignment of the paragraph</source>
+        <translation>A bekezdés igazítása</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="432"/>
+        <source>Table</source>
+        <translation>Táblázat</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Title</source>
+        <translation>Cím</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Heading</source>
+        <translation>Alcím</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Normal</source>
+        <translation>Normál</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Small</source>
+        <translation>Kicsi</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Default</source>
+        <translation>Alapértelmezett</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Gray</source>
+        <translation>Szürke</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Blue</source>
+        <translation>Kék</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Green</source>
+        <translation>Zöld</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Orange</source>
+        <translation>Narancssárga</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Purple</source>
+        <translation>Lila</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Left</source>
+        <translation>Balra</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Center</source>
+        <translation>Középre</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Right</source>
+        <translation>Jobbra</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="691"/>
+        <source>Add row above</source>
+        <translation>Sor hozzáadása felül</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="692"/>
+        <source>Add row below</source>
+        <translation>Sor hozzáadása alul</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="693"/>
+        <source>Add column at the left</source>
+        <translation>Oszlop hozzáadása balra</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="694"/>
+        <source>Add column at the right</source>
+        <translation>Oszlop hozzáadása jobbra</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="696"/>
+        <source>Remove row</source>
+        <translation>Sor eltávolítása</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="697"/>
+        <source>Remove column</source>
+        <translation>Oszlop eltávolítása</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="698"/>
+        <source>Remove table</source>
+        <translation>Táblázat eltávolítása</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="700"/>
+        <source>First row is a heading</source>
+        <translation>Az első sor fejléc</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="701"/>
+        <source>Show lines</source>
+        <translation>Vonalak megjelenítése</translation>
+    </message>
+</context>
+<context>
     <name>ToggleTruthTableOutputCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1061"/>
+        <location filename="../../Scene/Commands.cpp" line="1062"/>
         <source>Toggle TruthTable Output at position: %1</source>
         <translation>Igazságtábla kimenet váltása a(z) %1 pozícióban</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1070"/>
+        <location filename="../../Scene/Commands.cpp" line="1071"/>
         <source>Could not find truthtable element!</source>
         <translation>Nem sikerült megtalálni az igazságtábla elemet!</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1077"/>
+        <location filename="../../Scene/Commands.cpp" line="1078"/>
         <source>TruthTable toggle position out of range: %1</source>
         <translation>Az igazságtábla kapcsolási pozíciója tartományon kívül van: %1</translation>
     </message>
@@ -3107,7 +3393,7 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>UpdateBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1205"/>
+        <location filename="../../Scene/Commands.cpp" line="1206"/>
         <source>Update %1 IC blobs</source>
         <translation>%1 IC blob frissítése</translation>
     </message>
@@ -3115,7 +3401,7 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>UpdateCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="459"/>
+        <location filename="../../Scene/Commands.cpp" line="460"/>
         <source>Update %1 elements</source>
         <translation>%1 elem frissítése</translation>
     </message>
@@ -3206,7 +3492,7 @@ Az új projekteket mentenie kell, mielőtt hozzáférne az IC-khez és megjelen�
 <context>
     <name>WorkSpace</name>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="259"/>
+        <location filename="../../Scene/Workspace.cpp" line="260"/>
         <source>This file was saved with a newer file format (version %1).
 Your wiRedPanda version (%2) supports file format %3.
 
@@ -3219,37 +3505,37 @@ Kérjük, frissítse a wiRedPanda alkalmazást a fájl módosításainak mentés
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="200"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="225"/>
-        <location filename="../../Scene/Workspace.cpp" line="263"/>
+        <location filename="../../Scene/Workspace.cpp" line="264"/>
         <source>Cannot save.</source>
         <translation>Nem lehet menteni.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="293"/>
+        <location filename="../../Scene/Workspace.cpp" line="294"/>
         <source>Cannot save: sub-circuit &quot;%1&quot; could not be read to embed it.</source>
         <translation>Nem menthető: a(z) &quot;%1&quot; al-áramkör nem volt olvasható a beágyazáshoz.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="374"/>
+        <location filename="../../Scene/Workspace.cpp" line="375"/>
         <source>Error opening file: %1</source>
         <translation>Hiba a fájl megnyitásakor: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="398"/>
+        <location filename="../../Scene/Workspace.cpp" line="399"/>
         <source>Could not save file: %1</source>
         <translation>Nem sikerült menteni a fájlt: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="481"/>
+        <location filename="../../Scene/Workspace.cpp" line="482"/>
         <source>This file does not exist: %1</source>
         <translation>Ez a fájl nem létezik: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="490"/>
+        <location filename="../../Scene/Workspace.cpp" line="491"/>
         <source>Could not open file: %1</source>
         <translation>Nem sikerült megnyitni a fájlt: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="538"/>
+        <location filename="../../Scene/Workspace.cpp" line="539"/>
         <source>This file was saved with a newer file format (version %1).
 Your version supports file format %2.
 
@@ -3262,34 +3548,34 @@ A fájl megnyílik, de a mentés le van tiltva.
 Kérjük, frissítse a wiRedPanda alkalmazást a fájl szerkesztéséhez és mentéséhez.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="543"/>
+        <location filename="../../Scene/Workspace.cpp" line="544"/>
         <source>Newer version file.</source>
         <translation>Újabb verziójú fájl.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="546"/>
+        <location filename="../../Scene/Workspace.cpp" line="547"/>
         <source>This file is in an older format (version %1) and will be automatically upgraded to the current format (version %2).
 A backup of the original file has been created with name: %3</source>
         <translation>Ez a fájl régebbi formátumban van (verzió %1), és automatikusan frissítésre kerül az aktuális formátumra (verzió %2).
 Az eredeti fájlról biztonsági másolat készült a következő néven: %3</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="549"/>
+        <location filename="../../Scene/Workspace.cpp" line="550"/>
         <source>File upgraded.</source>
         <translation>Fájl frissítve.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="729"/>
+        <location filename="../../Scene/Workspace.cpp" line="730"/>
         <source>Error opening autosave file: %1</source>
         <translation>Hiba az automatikus mentés fájl megnyitásakor: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="740"/>
+        <location filename="../../Scene/Workspace.cpp" line="741"/>
         <source>Could not commit autosave file: %1</source>
         <translation>Nem sikerült véglegesíteni az automatikus mentés fájlját: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="908"/>
+        <location filename="../../Scene/Workspace.cpp" line="909"/>
         <source>Remove embedded IC &quot;%1&quot;</source>
         <translation>Beágyazott „%1” IC eltávolítása</translation>
     </message>
@@ -3382,17 +3668,17 @@ Menti a változtatásokat?</translation>
         <translation>Váltás a lapra</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="612"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="614"/>
         <source>Error!</source>
         <translation>Hiba!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="711"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="714"/>
         <source>Once your file is saved, close the tab again.</source>
         <translation>Miután a fájl mentése megtörtént, zárja be újra a fület.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="724"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="727"/>
         <source>Error</source>
         <translation>Hiba</translation>
     </message>

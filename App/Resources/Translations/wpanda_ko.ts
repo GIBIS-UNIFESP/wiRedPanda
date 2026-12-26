@@ -33,29 +33,42 @@
 <context>
     <name>ArduinoCodeGen</name>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="30"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="31"/>
         <source>Could not open file for writing: %1</source>
         <translation>파일을 쓰기용으로 열 수 없습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="782"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="718"/>
         <source>Element type not supported: %1</source>
         <translation>지원되지 않는 요소 유형: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1011"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="919"/>
         <source>Output variable not mapped for TruthTable: %1</source>
         <translation>진리표에 출력 변수가 매핑되지 않았습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1091"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="999"/>
         <source>This circuit needs %1 I/O pins, but the largest supported board (%2) provides only %3. Reduce the number of inputs and outputs, or split the circuit.</source>
         <translation>이 회로는 %1개의 I/O 핀이 필요하지만, 지원되는 가장 큰 보드(%2)는 %3개만 제공합니다. 입력과 출력의 수를 줄이거나 회로를 분할하세요.</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1303"/>
+        <location filename="../../CodeGen/ArduinoCodeGen.cpp" line="1213"/>
         <source>Could not open testbench file: %1</source>
         <translation>테스트벤치 파일을 열 수 없습니다: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Arrow</name>
+    <message>
+        <location filename="../../Element/GraphicElements/Arrow.cpp" line="39"/>
+        <source>ARROW</source>
+        <translation>화살표</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Arrow.cpp" line="40"/>
+        <source>Arrow</source>
+        <translation>화살표</translation>
     </message>
 </context>
 <context>
@@ -376,12 +389,12 @@
 <context>
     <name>ChangePortSizeCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="966"/>
+        <location filename="../../Scene/Commands.cpp" line="967"/>
         <source>Change input size to %1</source>
         <translation>입력 크기를 %1로 변경</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="967"/>
+        <location filename="../../Scene/Commands.cpp" line="968"/>
         <source>Change output size to %1</source>
         <translation>출력 크기를 %1로 변경</translation>
     </message>
@@ -402,12 +415,12 @@
         <translation>클록</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Clock.cpp" line="251"/>
+        <location filename="../../Element/GraphicElements/Clock.cpp" line="252"/>
         <source>Low</source>
         <translation>로우</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Clock.cpp" line="251"/>
+        <location filename="../../Element/GraphicElements/Clock.cpp" line="252"/>
         <source>High</source>
         <translation>하이</translation>
     </message>
@@ -788,337 +801,379 @@
 <context>
     <name>ElementEditor</name>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="332"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="365"/>
         <source>Inputs:</source>
         <translation>입력:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="322"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="355"/>
         <source>Value:</source>
         <translation>값:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="316"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="343"/>
         <source>Trigger:</source>
         <translation>트리거:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="330"/>
-        <location filename="../../UI/ElementEditorUI.cpp" line="331"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="363"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="364"/>
         <source>Choose audio file</source>
         <translation>오디오 파일 선택</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="334"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="367"/>
         <source>Sound file:</source>
         <translation>사운드 파일:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="335"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="368"/>
         <source>Outputs:</source>
         <translation>출력:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="325"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="358"/>
         <source>Frequency:</source>
         <translation>주파수:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="310"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="337"/>
         <source>A6</source>
         <translation>A6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="311"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="338"/>
         <source>B6</source>
         <translation>B6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="315"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="342"/>
         <source>Label:</source>
         <translation>레이블:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="318"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="351"/>
         <source>Appearance for:</source>
         <translation>대상의 모양:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="326"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="359"/>
         <source>Color:</source>
         <translation>색상:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="305"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="332"/>
         <source>C6</source>
         <translation>C6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="295"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="322"/>
         <source>Element Editor</source>
         <translation>요소 편집기</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="299"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="326"/>
         <source>Identity</source>
         <translation>신원</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="300"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="327"/>
         <source>Ports</source>
         <translation>포트</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="301"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="328"/>
         <source>Timing</source>
         <translation>타이밍</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="302"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="329"/>
         <source>Sound</source>
         <translation>사운드</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="303"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="330"/>
         <source>Interaction</source>
         <translation>상호작용</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="304"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="331"/>
         <source>Appearance</source>
         <translation>모양</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="306"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="333"/>
         <source>D6</source>
         <translation>D6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="307"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="334"/>
         <source>E6</source>
         <translation>E6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="308"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="335"/>
         <source>F6</source>
         <translation>F6</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="309"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="336"/>
         <source>G6</source>
         <translation>G6</translation>
     </message>
     <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="344"/>
+        <source>Background:</source>
+        <translation>배경:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="345"/>
+        <source>Arrowheads:</source>
+        <translation>화살촉:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="346"/>
+        <source>At the end</source>
+        <translation>끝에</translation>
+    </message>
+    <message>
         <location filename="../../UI/ElementEditorUI.cpp" line="347"/>
+        <source>At both ends</source>
+        <translation>양쪽 끝에</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="349"/>
+        <source>Dashed:</source>
+        <translation>파선:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditorUI.cpp" line="380"/>
         <source>Prevent this element from being toggled by clicking it during simulation.</source>
         <translation>시뮬레이션 중에 이 요소를 클릭하여 전환되는 것을 방지합니다.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="352"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="385"/>
         <source>Nodes with the same label connect wirelessly — Transmit sends its input, Receive outputs it.</source>
         <translation>동일한 레이블을 가진 노드는 무선으로 연결됩니다 — Transmit는 입력을 보내고, Receive는 이를 출력으로 내보냅니다.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="357"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="390"/>
         <source>The value this input element outputs.</source>
         <translation>이 입력 요소가 출력하는 값.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="361"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="394"/>
         <source>Keyboard key that toggles this element during simulation.</source>
         <translation>시뮬레이션 중에 이 요소를 전환하는 키보드 키.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="366"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="399"/>
         <source>Phase offset from the driving clock, as a fraction of its period.</source>
         <translation>구동 클록에 대한 위상 오프셋, 주기의 일부로 표현됩니다.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="312"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="339"/>
         <source>C7</source>
         <translation>C7</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="317"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="350"/>
         <source>Edit Truth Table</source>
         <translation>진리표 편집</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="319"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="352"/>
         <source>Change appearance to ...</source>
         <translation>스킨 변경...</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="337"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="370"/>
         <source>Tone:</source>
         <translation>톤:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="344"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="377"/>
         <source>Volume:</source>
         <translation>볼륨:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="371"/>
-        <location filename="../../UI/ElementEditorUI.cpp" line="324"/>
+        <location filename="../../UI/ElementEditor.cpp" line="444"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="357"/>
         <source> Hz</source>
         <translation> Hz</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="338"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="371"/>
         <source>Delay:</source>
         <translation>지연:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="339"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="372"/>
         <source>Wireless:</source>
         <translation>무선:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="340"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="348"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="373"/>
         <source>None</source>
         <translation>없음</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="341"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="374"/>
         <source>Transmit (Tx)</source>
         <translation>송신 (Tx)</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="342"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="375"/>
         <source>Receive (Rx)</source>
         <translation>수신 (Rx)</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="343"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="376"/>
         <source>IC Name:</source>
         <translation>IC 이름:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="320"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="353"/>
         <source>Default</source>
         <translation>기본값</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditorUI.cpp" line="336"/>
+        <location filename="../../UI/ElementEditorUI.cpp" line="369"/>
         <source>Locked:</source>
         <translation>잠김:</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="73"/>
+        <location filename="../../UI/ElementEditor.cpp" line="81"/>
         <source>Truth Table</source>
         <translation>진리표</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="211"/>
+        <location filename="../../UI/ElementEditor.cpp" line="236"/>
         <source>Open File</source>
         <translation>파일 열기</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="227"/>
+        <location filename="../../UI/ElementEditor.cpp" line="253"/>
         <source>Change appearance</source>
         <translation>모양 변경</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="291"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>Green</source>
         <translation>녹색</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="292"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
         <source>Blue</source>
         <translation>파란색</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="293"/>
+        <location filename="../../UI/ElementEditor.cpp" line="319"/>
         <source>Purple</source>
         <translation>보라색</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="659"/>
+        <location filename="../../UI/ElementEditor.cpp" line="320"/>
+        <source>Gray</source>
+        <translation>회색</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.cpp" line="320"/>
+        <source>Orange</source>
+        <translation>주황색</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.cpp" line="757"/>
         <source>Duplicate Wireless Channel</source>
         <translation>무선 채널 중복</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="660"/>
+        <location filename="../../UI/ElementEditor.cpp" line="758"/>
         <source>A Tx node with label &quot;%1&quot; already exists.
 Each wireless channel must have a unique label.</source>
         <translation>레이블 &quot;%1&quot;의 Tx 노드가 이미 존재합니다.
 각 무선 채널에는 고유한 레이블이 있어야 합니다.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="717"/>
+        <location filename="../../UI/ElementEditor.cpp" line="817"/>
         <source>Change wireless mode</source>
         <translation>무선 모드 변경</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="750"/>
+        <location filename="../../UI/ElementEditor.cpp" line="850"/>
         <source>Duplicate IC Name</source>
         <translation>중복된 IC 이름</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="751"/>
+        <location filename="../../UI/ElementEditor.cpp" line="851"/>
         <source>An embedded IC named &quot;%1&quot; already exists.
 Choose a different name.</source>
         <translation>&quot;%1&quot;이라는 이름의 내장 IC가 이미 존재합니다.
 다른 이름을 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="959"/>
+        <location filename="../../UI/ElementEditor.cpp" line="1062"/>
         <source>Select any audio</source>
         <translation>오디오 선택</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="960"/>
+        <location filename="../../UI/ElementEditor.cpp" line="1063"/>
         <source>Audio</source>
         <translation>오디오</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="290"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>Red</source>
         <translation>빨간색</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="210"/>
+        <location filename="../../UI/ElementEditor.cpp" line="235"/>
         <source>Images</source>
         <translation>이미지</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.cpp" line="289"/>
+        <location filename="../../UI/ElementEditor.cpp" line="318"/>
         <source>White</source>
         <translation>흰색</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="151"/>
+        <location filename="../../UI/ElementEditor.h" line="156"/>
         <source>&lt;Many sounds&gt;</source>
         <translation>&lt;여러 소리&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="152"/>
+        <location filename="../../UI/ElementEditor.h" line="157"/>
         <source>&lt;Many colors&gt;</source>
         <translation>&lt;여러 색상&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="153"/>
-        <location filename="../../UI/ElementEditor.h" line="154"/>
-        <location filename="../../UI/ElementEditor.h" line="155"/>
-        <location filename="../../UI/ElementEditor.h" line="157"/>
         <location filename="../../UI/ElementEditor.h" line="158"/>
+        <location filename="../../UI/ElementEditor.h" line="159"/>
+        <location filename="../../UI/ElementEditor.h" line="160"/>
+        <location filename="../../UI/ElementEditor.h" line="162"/>
+        <location filename="../../UI/ElementEditor.h" line="163"/>
         <source>&lt;Many values&gt;</source>
         <translation>&lt;여러 값&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="156"/>
+        <location filename="../../UI/ElementEditor.h" line="161"/>
         <source>&lt;Many labels&gt;</source>
         <translation>&lt;여러 레이블&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="160"/>
+        <location filename="../../UI/ElementEditor.h" line="164"/>
+        <source>&lt;Many styles&gt;</source>
+        <translation>&lt;여러 스타일&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementEditor.h" line="166"/>
         <source>&lt;Many modes&gt;</source>
         <translation>&lt;여러 모드&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/ElementEditor.h" line="159"/>
+        <location filename="../../UI/ElementEditor.h" line="165"/>
         <source>&lt;Many triggers&gt;</source>
         <translation>&lt;여러 트리거&gt;</translation>
     </message>
@@ -1282,16 +1337,21 @@ Choose a different name.</source>
     </message>
     <message>
         <location filename="../../Element/ElementFactory.cpp" line="90"/>
-        <source>Line: a decorative annotation on the canvas.</source>
-        <translation>선: 캔버스에 있는 장식용 주석.</translation>
+        <source>Frame: a titled area that groups a part of the circuit.</source>
+        <translation>프레임: 회로의 일부를 묶는 제목이 있는 영역.</translation>
     </message>
     <message>
-        <location filename="../../Element/ElementFactory.cpp" line="109"/>
+        <location filename="../../Element/ElementFactory.cpp" line="91"/>
+        <source>Arrow: an arrow or a line that points at something.</source>
+        <translation>화살표: 무언가를 가리키는 화살표 또는 선.</translation>
+    </message>
+    <message>
+        <location filename="../../Element/ElementFactory.cpp" line="110"/>
         <source>Unknown element type: %1</source>
         <translation>알 수 없는 요소 유형: %1</translation>
     </message>
     <message>
-        <location filename="../../Element/ElementFactory.cpp" line="115"/>
+        <location filename="../../Element/ElementFactory.cpp" line="116"/>
         <source>Unknown type: %1</source>
         <translation>알 수 없는 유형: %1</translation>
     </message>
@@ -1482,9 +1542,27 @@ Choose a different name.</source>
 <context>
     <name>FlipCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="907"/>
+        <location filename="../../Scene/Commands.cpp" line="908"/>
         <source>Flip %1 elements in axis %2</source>
         <translation>%2 축에서 %1개 요소 뒤집기</translation>
+    </message>
+</context>
+<context>
+    <name>Frame</name>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="40"/>
+        <source>FRAME</source>
+        <translation>프레임</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="41"/>
+        <source>Frame</source>
+        <translation>프레임</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Frame.cpp" line="326"/>
+        <source>Double-click to add a title</source>
+        <translation>더블클릭하여 제목 추가</translation>
     </message>
 </context>
 <context>
@@ -1513,47 +1591,47 @@ Choose a different name.</source>
         <translation>위치 %3에서 %1의 항목 %2를 읽는 중 스트림 오류가 발생했습니다</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="262"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="264"/>
         <source>Stream error reading element properties at position %1</source>
         <translation>위치 %1에서 요소 속성을 읽는 중 스트림 오류가 발생했습니다</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="410"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="414"/>
         <source>Stream error reading appearances at position %1</source>
         <translation>위치 %1에서 모양을 읽는 중 스트림 오류가 발생했습니다</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="418"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="422"/>
         <source>Appearance index %1 out of range (size=%2) — stream may be corrupt</source>
         <translation>모양 인덱스 %1이(가) 범위를 벗어났습니다(크기=%2) — 스트림이 손상되었을 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="464"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="468"/>
         <source>Non-finite element position — stream may be corrupt</source>
         <translation>요소 위치가 유한하지 않습니다 — 스트림이 손상되었을 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="482"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="486"/>
         <source>Non-finite element rotation — stream may be corrupt</source>
         <translation>요소 회전이 유한하지 않습니다 — 스트림이 손상되었을 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="542"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="546"/>
         <source>Refusing old-format input port list with implausible count %1 (max %2)</source>
         <translation>타당하지 않은 개수 %1의 이전 형식 입력 포트 목록을 거부했습니다(최대 %2)</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="576"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="580"/>
         <source>Refusing old-format output port list with implausible count %1 (max %2)</source>
         <translation>타당하지 않은 개수 %1의 이전 형식 출력 포트 목록을 거부했습니다(최대 %2)</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="641"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="645"/>
         <source>Refusing old-format appearance list with implausible count %1 (max %2)</source>
         <translation>타당하지 않은 개수 %1의 이전 형식 모양 목록을 거부했습니다(최대 %2)</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElementSerializer.cpp" line="670"/>
+        <location filename="../../Element/GraphicElementSerializer.cpp" line="674"/>
         <source>Appearance index %1 out of range (size=%2) for appearance name &quot;%3&quot; — stream may be corrupt</source>
         <translation>모양 이름 &quot;%3&quot;의 모양 인덱스 %1이(가) 범위를 벗어났습니다(크기=%2) — 스트림이 손상되었을 수 있습니다</translation>
     </message>
@@ -1966,19 +2044,6 @@ Save it now?</source>
     </message>
 </context>
 <context>
-    <name>Line</name>
-    <message>
-        <location filename="../../Element/GraphicElements/Line.cpp" line="25"/>
-        <source>Line</source>
-        <translation>선</translation>
-    </message>
-    <message>
-        <location filename="../../Element/GraphicElements/Line.cpp" line="24"/>
-        <source>LINE</source>
-        <translation>선</translation>
-    </message>
-</context>
-<context>
     <name>MainWindow</name>
     <message>
         <location filename="../../UI/MainWindowUI.cpp" line="856"/>
@@ -2388,7 +2453,7 @@ Save it now?</source>
         <translation>전체 화면(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1305"/>
+        <location filename="../../UI/MainWindow.cpp" line="1317"/>
         <location filename="../../UI/MainWindowUI.cpp" line="841"/>
         <source>Mute</source>
         <translation>음소거</translation>
@@ -2414,23 +2479,23 @@ Save it now?</source>
         <translation>시뮤레이션을 재시작합니다.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="654"/>
+        <location filename="../../UI/MainWindow.cpp" line="666"/>
         <location filename="../../UI/MainWindowUI.cpp" line="852"/>
         <source>Shortcuts and Tips</source>
         <translation>단축키와 팁</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="858"/>
+        <location filename="../../UI/MainWindow.cpp" line="870"/>
         <source>%1[*] — wiRedPanda %2</source>
         <translation>%1[*] — wiRedPanda %2</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1016"/>
+        <location filename="../../UI/MainWindow.cpp" line="1028"/>
         <source>New Project</source>
         <translation>새 프로젝트</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="524"/>
+        <location filename="../../UI/MainWindow.cpp" line="536"/>
         <source>wiRedPanda %1
 
 This version includes automatic migration of older project files.
@@ -2449,62 +2514,62 @@ wiRedPanda %1 는 현재 프로젝트와 같은 디렉터리에 있는 다른 �
 IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 전에 새 프로젝트를 저장해야 합니다.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="288"/>
+        <location filename="../../UI/MainWindow.cpp" line="300"/>
         <source>Error</source>
         <translation>오류</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="317"/>
+        <location filename="../../UI/MainWindow.cpp" line="329"/>
         <source>Open My Exercises Folder</source>
         <translation>내 연습 폴더 열기</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="318"/>
+        <location filename="../../UI/MainWindow.cpp" line="330"/>
         <source>Could not create or access a folder for custom exercises.</source>
         <translation>사용자 지정 연습을 위한 폴더를 만들거나 액세스할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="328"/>
+        <location filename="../../UI/MainWindow.cpp" line="340"/>
         <source>Open My Tours Folder</source>
         <translation>내 투어 폴더 열기</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="329"/>
+        <location filename="../../UI/MainWindow.cpp" line="341"/>
         <source>Could not create or access a folder for custom tours.</source>
         <translation>사용자 지정 투어를 위한 폴더를 만들거나 액세스할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="583"/>
+        <location filename="../../UI/MainWindow.cpp" line="595"/>
         <source>&lt;p&gt;wiRedPanda is software developed by students of the Federal University of São Paulo to help students learn about logic circuits.&lt;/p&gt;&lt;p&gt;Software version: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Creators:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda is currently maintained by Prof. Fábio Cappabianco, Ph.D., João Pedro M. Oliveira, Matheus R. Esteves and Maycon A. Santana.&lt;/p&gt;&lt;p&gt; Please file a report at our GitHub page if you find a bug or want to request a new feature.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;Visit our website!&lt;/a&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;wiRedPanda는 학생들이 논리 회로에 대해 배우도록 돕기 위해 상파울루 연방 대학교 학생들이 개발한 소프트웨어입니다.&lt;/p&gt;&lt;p&gt;소프트웨어 버전: %1&lt;/p&gt;&lt;p&gt;&lt;strong&gt;제작자:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt; Davi Morales &lt;/li&gt;&lt;li&gt; Lucas Lellis &lt;/li&gt;&lt;li&gt; Rodrigo Torres &lt;/li&gt;&lt;li&gt; Prof. Fábio Cappabianco, Ph.D. &lt;/li&gt;&lt;/ul&gt;&lt;p&gt; wiRedPanda는 현재 Fábio Cappabianco 교수(Ph.D.), João Pedro M. Oliveira, Matheus R. Esteves, Maycon A. Santana가 유지 관리하고 있습니다.&lt;/p&gt;&lt;p&gt; 버그를 발견했거나 새로운 기능을 요청하고 싶다면 저희 GitHub 페이지에 신고해 주세요.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gibis-unifesp.github.io/wiRedPanda/&quot;&gt;저희 웹사이트를 방문해 보세요!&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="607"/>
+        <location filename="../../UI/MainWindow.cpp" line="619"/>
         <source>Redo</source>
         <translation>다시 실행</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="608"/>
+        <location filename="../../UI/MainWindow.cpp" line="620"/>
         <source>Undo</source>
         <translation>실행 취소</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="633"/>
+        <location filename="../../UI/MainWindow.cpp" line="645"/>
         <source>&lt;h1&gt;Keyboard Shortcuts&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;Element Property Navigation&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : Previous / next primary property &lt;/li&gt;&lt;li&gt; { / } : Previous / next secondary property &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : Morph to previous / next element &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;General Tips&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; Double-click a wire to create a node &lt;/li&gt;&lt;li&gt; Drag an element from the left panel onto the canvas to add it &lt;/li&gt;&lt;li&gt; Nudge the selection with the arrow keys (hold Shift for larger steps) &lt;/li&gt;&lt;li&gt; Drop a .panda file onto the canvas to open it &lt;/li&gt;&lt;/ul&gt;</source>
         <translation>&lt;h1&gt;키보드 단축키&lt;/h1&gt;&lt;table&gt;%1&lt;/table&gt;&lt;h1&gt;요소 속성 탐색&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; [ / ] : 이전 / 다음 주요 속성 &lt;/li&gt;&lt;li&gt; { / } : 이전 / 다음 보조 속성 &lt;/li&gt;&lt;li&gt; &amp;lt; / &amp;gt; : 이전 / 다음 요소로 변형 &lt;/li&gt;&lt;/ul&gt;&lt;h1&gt;일반 팁&lt;/h1&gt;&lt;ul style=&quot;list-style:none;&quot;&gt;&lt;li&gt; 배선을 더블클릭하여 노드를 생성 &lt;/li&gt;&lt;li&gt; 왼쪽 패널에서 요소를 캔버스로 드래그하여 추가 &lt;/li&gt;&lt;li&gt; 화살표 키로 선택 영역을 이동(더 큰 단계는 Shift를 누른 상태로 유지) &lt;/li&gt;&lt;li&gt; .panda 파일을 캔버스에 드롭하여 열기 &lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="684"/>
+        <location filename="../../UI/MainWindow.cpp" line="696"/>
         <source>Are you sure?</source>
         <translation>확실하십니까?</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="683"/>
+        <location filename="../../UI/MainWindow.cpp" line="695"/>
         <source>Exit</source>
         <translation>종료</translation>
     </message>
     <message>
-        <location filename="../../UI/MainWindow.cpp" line="1305"/>
+        <location filename="../../UI/MainWindow.cpp" line="1317"/>
         <source>Unmute</source>
         <translation>음소거 해제</translation>
     </message>
@@ -2530,7 +2595,7 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>MorphCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="707"/>
+        <location filename="../../Scene/Commands.cpp" line="708"/>
         <source>Morph %1 elements to %2</source>
         <translation>%1개 요소를 %2로 변형</translation>
     </message>
@@ -2538,7 +2603,7 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>MoveCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="404"/>
+        <location filename="../../Scene/Commands.cpp" line="405"/>
         <source>Move elements</source>
         <translation>요소 이동</translation>
     </message>
@@ -2624,14 +2689,14 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>PropertyShortcutHandler</name>
     <message>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="44"/>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="145"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="46"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="157"/>
         <source>Cycle element properties</source>
         <translation>요소 속성 순환</translation>
     </message>
     <message>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="221"/>
-        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="252"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="234"/>
+        <location filename="../../Scene/PropertyShortcutHandler.cpp" line="265"/>
         <source>Morph elements</source>
         <translation>요소 변형</translation>
     </message>
@@ -2685,6 +2750,11 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
         <location filename="../../UI/ElementContextMenu.cpp" line="50"/>
         <source>Flip vertically</source>
         <translation>수직 뒤집기</translation>
+    </message>
+    <message>
+        <location filename="../../UI/ElementContextMenu.cpp" line="53"/>
+        <source>Edit text</source>
+        <translation>텍스트 편집</translation>
     </message>
     <message>
         <location filename="../../UI/ElementContextMenu.cpp" line="54"/>
@@ -2748,7 +2818,7 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>RegisterBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1128"/>
+        <location filename="../../Scene/Commands.cpp" line="1129"/>
         <source>Register blob &quot;%1&quot;</source>
         <translation>블롭 &quot;%1&quot; 등록</translation>
     </message>
@@ -2756,7 +2826,7 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>RemoveBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1151"/>
+        <location filename="../../Scene/Commands.cpp" line="1152"/>
         <source>Remove blob &quot;%1&quot;</source>
         <translation>blob &quot;%1&quot; 제거</translation>
     </message>
@@ -2764,7 +2834,7 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>RenameBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1172"/>
+        <location filename="../../Scene/Commands.cpp" line="1173"/>
         <source>Rename IC &quot;%1&quot; to &quot;%2&quot;</source>
         <translation>IC &quot;%1&quot;의 이름을 &quot;%2&quot;(으)로 변경</translation>
     </message>
@@ -2806,26 +2876,34 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>Scene</name>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="81"/>
-        <location filename="../../Scene/Scene.cpp" line="792"/>
+        <location filename="../../Scene/Scene.cpp" line="83"/>
+        <location filename="../../Scene/Scene.cpp" line="827"/>
         <source>&amp;Undo</source>
         <translation>실행 취소(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="89"/>
-        <location filename="../../Scene/Scene.cpp" line="798"/>
+        <location filename="../../Scene/Scene.cpp" line="91"/>
+        <location filename="../../Scene/Scene.cpp" line="833"/>
         <source>&amp;Redo</source>
         <translation>다시 실행(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="818"/>
+        <location filename="../../Scene/Scene.cpp" line="853"/>
         <source>Paste</source>
         <translation>붙여넣기</translation>
     </message>
     <message>
-        <location filename="../../Scene/Scene.cpp" line="827"/>
+        <location filename="../../Scene/Scene.cpp" line="862"/>
         <source>Select all</source>
         <translation>모두 선택</translation>
+    </message>
+</context>
+<context>
+    <name>SceneInteraction</name>
+    <message>
+        <location filename="../../Scene/SceneInteraction.cpp" line="62"/>
+        <source>Drag on the canvas to draw the arrow, or press Esc to cancel.</source>
+        <translation>캔버스에서 드래그하여 화살표를 그리거나 Esc를 눌러 취소하세요.</translation>
     </message>
 </context>
 <context>
@@ -2933,7 +3011,7 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>Simulation</name>
     <message>
-        <location filename="../../Simulation/Simulation.cpp" line="404"/>
+        <location filename="../../Simulation/Simulation.cpp" line="408"/>
         <source>Warning: feedback circuit did not converge — the circuit may be oscillating.</source>
         <translation>경고: 피드백 회로가 수렴하지 않았습니다 — 회로가 진동하고 있을 수 있습니다.</translation>
     </message>
@@ -2941,32 +3019,32 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>SplitCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="580"/>
+        <location filename="../../Scene/Commands.cpp" line="581"/>
         <source>Invalid connection ports in SplitCommand constructor</source>
         <translation>SplitCommand 생성자에서 유효하지 않은 연결 포트</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="586"/>
+        <location filename="../../Scene/Commands.cpp" line="587"/>
         <source>Invalid graphic elements in SplitCommand constructor</source>
         <translation>SplitCommand 생성자에서 유효하지 않은 그래픽 요소</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="609"/>
+        <location filename="../../Scene/Commands.cpp" line="610"/>
         <source>Wire split</source>
         <translation>전선 분할</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="625"/>
+        <location filename="../../Scene/Commands.cpp" line="626"/>
         <source>Error trying to redo %1</source>
         <translation>%1 다시 실행 시도 중 오류</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="630"/>
+        <location filename="../../Scene/Commands.cpp" line="631"/>
         <source>Error: endPort is null in SplitCommand::redo()</source>
         <translation>오류: SplitCommand::redo()에서 endPort가 null입니다</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="677"/>
+        <location filename="../../Scene/Commands.cpp" line="678"/>
         <source>Error trying to undo %1</source>
         <translation>%1 실행 취소 시도 중 오류</translation>
     </message>
@@ -2979,12 +3057,12 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
         <translation>쓰기 위해 파일을 열 수 없습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1339"/>
+        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1340"/>
         <source>Output variable not mapped for TruthTable: %1</source>
         <translation>진리표에 출력 변수가 매핑되지 않았습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1397"/>
+        <location filename="../../CodeGen/SystemVerilogCodeGen.cpp" line="1399"/>
         <source>Element type not supported: %1</source>
         <translation>지원되지 않는 요소 유형: %1</translation>
     </message>
@@ -3005,35 +3083,243 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>Text</name>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="26"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="54"/>
         <source>Text</source>
         <translation>텍스트</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="58"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="232"/>
+        <source>Undo</source>
+        <translation>실행 취소</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="233"/>
+        <source>Redo</source>
+        <translation>다시 실행</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="235"/>
+        <source>Cut</source>
+        <translation>잘라내기</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="236"/>
+        <source>Copy</source>
+        <translation>복사</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="237"/>
+        <source>Paste</source>
+        <translation>붙여넣기</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="239"/>
+        <source>Select all</source>
+        <translation>모두 선택</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="423"/>
+        <source>Drag to set the width. Double-click to fit the text.</source>
+        <translation>드래그하여 너비를 설정하세요. 더블클릭하면 텍스트에 맞춰집니다.</translation>
+    </message>
+    <message>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="591"/>
         <source>Double-click to add text</source>
         <translation>더블클릭하여 텍스트 추가</translation>
     </message>
     <message>
-        <location filename="../../Element/GraphicElements/Text.cpp" line="25"/>
+        <location filename="../../Element/GraphicElements/Text.cpp" line="53"/>
         <source>TEXT</source>
         <translation>텍스트</translation>
     </message>
 </context>
 <context>
+    <name>TextToolBar</name>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="282"/>
+        <source>Columns: %1, rows: %2</source>
+        <translation>열: %1, 행: %2</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="383"/>
+        <source>Style of the paragraph</source>
+        <translation>단락 스타일</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="387"/>
+        <source>Bold</source>
+        <translation>굵게</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="391"/>
+        <source>Italic</source>
+        <translation>기울임꼴</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="398"/>
+        <source>Underline</source>
+        <translation>밑줄</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="407"/>
+        <source>Subscript</source>
+        <translation>아래 첨자</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="410"/>
+        <source>Superscript</source>
+        <translation>위 첨자</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="414"/>
+        <source>Color of the words</source>
+        <translation>글자 색상</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="421"/>
+        <source>List with bullets</source>
+        <translation>글머리 기호 목록</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="424"/>
+        <source>List with numbers</source>
+        <translation>번호 매기기 목록</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="428"/>
+        <source>Alignment of the paragraph</source>
+        <translation>단락 정렬</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="432"/>
+        <source>Table</source>
+        <translation>표</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Title</source>
+        <translation>제목</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Heading</source>
+        <translation>소제목</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Normal</source>
+        <translation>보통</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="604"/>
+        <source>Small</source>
+        <translation>작게</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Default</source>
+        <translation>기본값</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Gray</source>
+        <translation>회색</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Blue</source>
+        <translation>파란색</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Green</source>
+        <translation>녹색</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Orange</source>
+        <translation>주황색</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="633"/>
+        <source>Purple</source>
+        <translation>보라색</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Left</source>
+        <translation>왼쪽</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Center</source>
+        <translation>가운데</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="650"/>
+        <source>Right</source>
+        <translation>오른쪽</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="691"/>
+        <source>Add row above</source>
+        <translation>위에 행 추가</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="692"/>
+        <source>Add row below</source>
+        <translation>아래에 행 추가</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="693"/>
+        <source>Add column at the left</source>
+        <translation>왼쪽에 열 추가</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="694"/>
+        <source>Add column at the right</source>
+        <translation>오른쪽에 열 추가</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="696"/>
+        <source>Remove row</source>
+        <translation>행 제거</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="697"/>
+        <source>Remove column</source>
+        <translation>열 제거</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="698"/>
+        <source>Remove table</source>
+        <translation>표 제거</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="700"/>
+        <source>First row is a heading</source>
+        <translation>첫 번째 행을 머리글로 사용</translation>
+    </message>
+    <message>
+        <location filename="../../Scene/TextToolBar.cpp" line="701"/>
+        <source>Show lines</source>
+        <translation>선 표시</translation>
+    </message>
+</context>
+<context>
     <name>ToggleTruthTableOutputCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1061"/>
+        <location filename="../../Scene/Commands.cpp" line="1062"/>
         <source>Toggle TruthTable Output at position: %1</source>
         <translation>위치 %1에서 진리표 출력 토글</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1070"/>
+        <location filename="../../Scene/Commands.cpp" line="1071"/>
         <source>Could not find truthtable element!</source>
         <translation>진리표 요소를 찾을 수 없습니다!</translation>
     </message>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1077"/>
+        <location filename="../../Scene/Commands.cpp" line="1078"/>
         <source>TruthTable toggle position out of range: %1</source>
         <translation>진리표 토글 위치가 범위를 벗어났습니다: %1</translation>
     </message>
@@ -3107,7 +3393,7 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>UpdateBlobCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="1205"/>
+        <location filename="../../Scene/Commands.cpp" line="1206"/>
         <source>Update %1 IC blobs</source>
         <translation>%1개의 IC 블롭 업데이트</translation>
     </message>
@@ -3115,7 +3401,7 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>UpdateCommand</name>
     <message>
-        <location filename="../../Scene/Commands.cpp" line="459"/>
+        <location filename="../../Scene/Commands.cpp" line="460"/>
         <source>Update %1 elements</source>
         <translation>%1개 요소 업데이트</translation>
     </message>
@@ -3206,7 +3492,7 @@ IC와 외관에 접근하거나 beWavedDolphin 시뮬레이션을 실행하기 �
 <context>
     <name>WorkSpace</name>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="259"/>
+        <location filename="../../Scene/Workspace.cpp" line="260"/>
         <source>This file was saved with a newer file format (version %1).
 Your wiRedPanda version (%2) supports file format %3.
 
@@ -3219,37 +3505,37 @@ Please update wiRedPanda to save changes to this file.</source>
     <message>
         <location filename="../../UI/WorkspaceManager.cpp" line="200"/>
         <location filename="../../UI/WorkspaceManager.cpp" line="225"/>
-        <location filename="../../Scene/Workspace.cpp" line="263"/>
+        <location filename="../../Scene/Workspace.cpp" line="264"/>
         <source>Cannot save.</source>
         <translation>저장할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="293"/>
+        <location filename="../../Scene/Workspace.cpp" line="294"/>
         <source>Cannot save: sub-circuit &quot;%1&quot; could not be read to embed it.</source>
         <translation>저장할 수 없습니다: 하위 회로 &quot;%1&quot;을(를) 내장하기 위해 읽을 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="374"/>
+        <location filename="../../Scene/Workspace.cpp" line="375"/>
         <source>Error opening file: %1</source>
         <translation>파일 열기 오류: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="398"/>
+        <location filename="../../Scene/Workspace.cpp" line="399"/>
         <source>Could not save file: %1</source>
         <translation>파일을 저장할 수 없습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="481"/>
+        <location filename="../../Scene/Workspace.cpp" line="482"/>
         <source>This file does not exist: %1</source>
         <translation>이 파일은 존재하지 않습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="490"/>
+        <location filename="../../Scene/Workspace.cpp" line="491"/>
         <source>Could not open file: %1</source>
         <translation>파일을 열 수 없습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="538"/>
+        <location filename="../../Scene/Workspace.cpp" line="539"/>
         <source>This file was saved with a newer file format (version %1).
 Your version supports file format %2.
 
@@ -3262,34 +3548,34 @@ Please update wiRedPanda to edit and save this file.</source>
 이 파일을 편집하고 저장하려면 wiRedPanda를 업데이트하십시오.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="543"/>
+        <location filename="../../Scene/Workspace.cpp" line="544"/>
         <source>Newer version file.</source>
         <translation>더 새로운 버전 파일입니다.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="546"/>
+        <location filename="../../Scene/Workspace.cpp" line="547"/>
         <source>This file is in an older format (version %1) and will be automatically upgraded to the current format (version %2).
 A backup of the original file has been created with name: %3</source>
         <translation>이 파일은 이전 형식(버전 %1)이며 현재 형식(버전 %2)으로 자동 업그레이드됩니다.
 원본 파일의 백업이 다음 이름으로 생성되었습니다: %3</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="549"/>
+        <location filename="../../Scene/Workspace.cpp" line="550"/>
         <source>File upgraded.</source>
         <translation>파일이 업그레이드되었습니다.</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="729"/>
+        <location filename="../../Scene/Workspace.cpp" line="730"/>
         <source>Error opening autosave file: %1</source>
         <translation>자동 저장 파일 열기 오류: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="740"/>
+        <location filename="../../Scene/Workspace.cpp" line="741"/>
         <source>Could not commit autosave file: %1</source>
         <translation>자동 저장 파일을 확정할 수 없습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../Scene/Workspace.cpp" line="908"/>
+        <location filename="../../Scene/Workspace.cpp" line="909"/>
         <source>Remove embedded IC &quot;%1&quot;</source>
         <translation>내장된 IC &quot;%1&quot; 제거</translation>
     </message>
@@ -3382,17 +3668,17 @@ Do you want to save your changes?</source>
         <translation>탭으로 전환</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="612"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="614"/>
         <source>Error!</source>
         <translation>오류!</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="711"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="714"/>
         <source>Once your file is saved, close the tab again.</source>
         <translation>파일이 저장되면 탭을 다시 닫아 주세요.</translation>
     </message>
     <message>
-        <location filename="../../UI/WorkspaceManager.cpp" line="724"/>
+        <location filename="../../UI/WorkspaceManager.cpp" line="727"/>
         <source>Error</source>
         <translation>오류</translation>
     </message>
