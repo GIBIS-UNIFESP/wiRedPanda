@@ -366,11 +366,10 @@ void TestSequentialLogic::testTFlipFlopBehavior()
 // ============================================================================
 // resetSimState() Tests
 // ============================================================================
-// resetSimState() is called by WaveformSimulator before each fresh BeWavedDolphin sweep;
-// no BeWavedDolphin test circuit happens to include a flip-flop, so these exercise it
-// directly: drive Q away from its power-on default, reset, and confirm both the output
-// AND the edge-detection state came back cleanly (a subsequent real clock edge still
-// behaves correctly, proving the internal m_simLastXxx bookkeeping wasn't left corrupt).
+// resetSimState() is called by WaveformSimulator before each fresh BeWavedDolphin sweep.
+// These exercise it directly: drive Q away from its power-on default, reset, and confirm
+// both the output AND the edge detection came back cleanly (a subsequent real clock edge
+// still behaves correctly).
 //
 // Each test drives an input change (setOn(false) on the data-like input) right after
 // resetSimState(), exactly as WaveformSimulator::sweep() always does immediately after

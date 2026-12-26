@@ -116,8 +116,12 @@ public:
     /// internal flip-flops/latches.
     void resettleCombinational() override;
 
-    /// Builds the internal simulation graph (connection graph + sort) for direct simulation.
-    void initializeSimulation();
+    /// Builds the internal simulation graph (connection graph + sort) for direct simulation. With \a keepState, the
+    /// internal elements that were already simulated go on from where they were.
+    void initializeSimulation(bool keepState = false);
+
+    /// \reimp Resets every internal primitive too, recursively through nested ICs.
+    void resetSimState() override;
 
     /// \reimp Saves/restores every internal primitive's state too (recursively through nested
     /// ICs), so a BeWavedDolphin sweep hands the live circuit back exactly as it found it.

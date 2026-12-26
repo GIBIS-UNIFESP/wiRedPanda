@@ -720,12 +720,11 @@ void TestStatusOps::testDFlipFlopUnknownInputHolds()
 
 void TestStatusOps::testDFlipFlopUnknownClockNoEdge()
 {
-    // DFlipFlop::updateLogic()'s early-return path resets m_simLastClk to Unknown whenever any
-    // input (clk included) goes Unknown/Error, specifically so a later recovery with the clock
-    // already Active can't fabricate a rising edge from stale "last clock was Inactive" state.
-    // Drive the clock directly from Unknown to Active (skipping Inactive) and confirm D is NOT
-    // spuriously latched -- a buggy implementation that failed to reset m_simLastClk would
-    // incorrectly treat this as a rising edge and resolve Q to D's value.
+    // The previous inputs count as Unknown whenever any of them (clk included) was Unknown/Error,
+    // specifically so a later recovery with the clock already Active can't fabricate a rising
+    // edge from a stale "last clock was Inactive" state. Drive the clock directly from Unknown to
+    // Active (skipping Inactive) and confirm D is NOT spuriously latched -- a buggy implementation
+    // that kept the level from before would treat this as a rising edge and resolve Q to D's value.
     DFlipFlop dff; InputVcc d, clk, prst, clr;
     initElm(dff); initSrc(d); initSrc(clk); initSrc(prst); initSrc(clr);
     dff.connectPredecessor(0, &d, 0);
@@ -749,7 +748,7 @@ void TestStatusOps::testDFlipFlopUnknownClockNoEdge()
     QCOMPARE(dff.outputValue(0), S::Unknown);
     QCOMPARE(dff.outputValue(1), S::Unknown);
 
-    // Clock jumps straight from Unknown to Active, skipping Inactive. If m_simLastClk had
+    // Clock jumps straight from Unknown to Active, skipping Inactive. If the last level had
     // stayed stale at Inactive, this would look like a rising edge and Q would resolve to
     // D (Active). It must not: Q stays Unknown since no real edge was observed.
     clk.setOutputValue(S::Active);
@@ -763,6 +762,43 @@ void TestStatusOps::testDFlipFlopUnknownClockNoEdge()
     clk.setOutputValue(S::Active);
     dff.updateLogic();
     QCOMPARE(dff.outputValue(0), S::Active);  // Latched D=Active on the real rising edge
+}
+
+void TestStatusOps::testDFlipFlopInvalidWhileSettlingHolds()
+{
+    // A circuit with a loop is evaluated several times in a tick. If a flip-flop's clock rises in one evaluation and is
+    // Unknown in the last, the tick has no valid clock, so it must leave Q as it was
+    DFlipFlop dff; InputVcc d, clk, prst, clr;
+    initElm(dff); initSrc(d); initSrc(clk); initSrc(prst); initSrc(clr);
+    dff.connectPredecessor(0, &d, 0);
+    dff.connectPredecessor(1, &clk, 0);
+    dff.connectPredecessor(2, &prst, 0);
+    dff.connectPredecessor(3, &clr, 0);
+    prst.setOutputValue(S::Active);
+    clr.setOutputValue(S::Active);
+    d.setOutputValue(S::Active);
+
+    const auto tick = [&dff, &clk](const QList<S> &clockLevels) {
+        dff.beginDeferredCommit();
+        for (const S level : clockLevels) {
+            clk.setOutputValue(level);
+            dff.updateLogic();
+        }
+        dff.commitDeferredOutputs();
+    };
+
+    tick({S::Inactive});
+    tick({S::Active, S::Unknown});
+    QCOMPARE(dff.outputValue(0), S::Inactive);
+    QCOMPARE(dff.outputValue(1), S::Active);
+
+    // Nor is there a level for the next tick to compare with
+    tick({S::Active});
+    QCOMPARE(dff.outputValue(0), S::Inactive);
+
+    tick({S::Inactive});
+    tick({S::Active});
+    QCOMPARE(dff.outputValue(0), S::Active);
 }
 
 void TestStatusOps::testJKFlipFlopUnknownPresetClearNoTrigger()

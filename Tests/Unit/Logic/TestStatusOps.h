@@ -47,6 +47,7 @@ private slots:
     // --- Sequential element 4-state behavior ---
     void testDFlipFlopUnknownInputHolds();
     void testDFlipFlopUnknownClockNoEdge();
+    void testDFlipFlopInvalidWhileSettlingHolds();
     void testJKFlipFlopUnknownPresetClearNoTrigger();
     void testTFlipFlopUnknownInput();
     void testSRFlipFlopUnknownPresetClear();

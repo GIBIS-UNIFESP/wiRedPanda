@@ -85,26 +85,23 @@ void JKFlipFlop::updateTheme()
 
 void JKFlipFlop::updateLogic()
 {
-    if (!simUpdateInputs()) {
-        // Forget the last clock level while inputs are invalid (see DFlipFlop).
-        m_simLastClk = Status::Unknown;
+    if (!simUpdateClockedInputs()) {
         return;
     }
     Status q0 = simOutputs().at(0);
     Status q1 = simOutputs().at(1);
-    const Status j = simInputs().at(0);
-    const Status clk = simInputs().at(1);
-    const Status k = simInputs().at(2);
     const Status prst = simInputs().at(3);
     const Status clr = simInputs().at(4);
 
-    if (clk == Status::Active && m_simLastClk == Status::Inactive) {
-        if (m_simLastJ == Status::Active && m_simLastK == Status::Active) {
+    if (simRisingEdge(1)) {
+        const Status j = simPreviousInputs().at(0);
+        const Status k = simPreviousInputs().at(2);
+        if (j == Status::Active && k == Status::Active) {
             std::swap(q0, q1);
-        } else if (m_simLastJ == Status::Active) {
+        } else if (j == Status::Active) {
             q0 = Status::Active;
             q1 = Status::Inactive;
-        } else if (m_simLastK == Status::Active) {
+        } else if (k == Status::Active) {
             q0 = Status::Inactive;
             q1 = Status::Active;
         }
@@ -114,35 +111,6 @@ void JKFlipFlop::updateLogic()
         q0 = (prst == Status::Inactive) ? Status::Active : Status::Inactive;
         q1 = (clr == Status::Inactive) ? Status::Active : Status::Inactive;
     }
-    m_simLastClk = clk;
-    m_simLastJ = j;
-    m_simLastK = k;
     setOutputValue(0, q0);
     setOutputValue(1, q1);
-}
-
-void JKFlipFlop::resetSimState()
-{
-    GraphicElement::resetSimState();
-    m_simLastClk = Status::Inactive;
-    m_simLastJ   = Status::Active;
-    m_simLastK   = Status::Active;
-}
-
-void JKFlipFlop::saveSimState(QVector<Status> &out) const
-{
-    // Mirrors resetSimState(): the outputs via the base, then the edge-detection history, in a
-    // fixed order that restoreSimState() reads back identically.
-    GraphicElement::saveSimState(out);
-    out.append(m_simLastClk);
-    out.append(m_simLastJ);
-    out.append(m_simLastK);
-}
-
-void JKFlipFlop::restoreSimState(const QVector<Status> &in, int &cursor)
-{
-    GraphicElement::restoreSimState(in, cursor);
-    if (cursor < in.size()) { m_simLastClk = in.at(cursor++); }
-    if (cursor < in.size()) { m_simLastJ = in.at(cursor++); }
-    if (cursor < in.size()) { m_simLastK = in.at(cursor++); }
 }

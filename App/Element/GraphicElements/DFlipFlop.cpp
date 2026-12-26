@@ -79,57 +79,23 @@ void DFlipFlop::updateTheme()
 
 void DFlipFlop::updateLogic()
 {
-    if (!simUpdateInputs()) {
-        // Forget the last clock level while inputs are invalid: edge
-        // detection requires lastClk == Inactive, so recovery with the clock
-        // already high cannot fabricate a rising edge from stale state.
-        m_simLastClk = Status::Unknown;
+    if (!simUpdateClockedInputs()) {
         return;
     }
     Status q0 = simOutputs().at(0);
     Status q1 = simOutputs().at(1);
-    const Status D = simInputs().at(0);
-    const Status clk = simInputs().at(1);
     const Status prst = simInputs().at(2);
     const Status clr = simInputs().at(3);
 
-    if (clk == Status::Active && m_simLastClk == Status::Inactive) {
-        q0 = m_simLastValue;
-        q1 = (m_simLastValue == Status::Active) ? Status::Inactive : Status::Active;
+    if (simRisingEdge(1)) {
+        q0 = simPreviousInputs().at(0);
+        q1 = (q0 == Status::Active) ? Status::Inactive : Status::Active;
     }
 
     if (prst == Status::Inactive || clr == Status::Inactive) {
         q0 = (prst == Status::Inactive) ? Status::Active : Status::Inactive;
         q1 = (clr == Status::Inactive) ? Status::Active : Status::Inactive;
     }
-    m_simLastClk = clk;
-    m_simLastValue = D;
     setOutputValue(0, q0);
     setOutputValue(1, q1);
-}
-
-void DFlipFlop::resetSimState()
-{
-    // Reset Q/~Q to power-on defaults via the base class, then restore the
-    // edge-detection variables so column 0 of the next sweep is treated as
-    // a fresh start (no phantom rising edge from a prior run).
-    GraphicElement::resetSimState();
-    m_simLastClk   = Status::Inactive;
-    m_simLastValue = Status::Active;
-}
-
-void DFlipFlop::saveSimState(QVector<Status> &out) const
-{
-    // Mirrors resetSimState(): the outputs via the base, then the edge-detection history, in a
-    // fixed order that restoreSimState() reads back identically.
-    GraphicElement::saveSimState(out);
-    out.append(m_simLastClk);
-    out.append(m_simLastValue);
-}
-
-void DFlipFlop::restoreSimState(const QVector<Status> &in, int &cursor)
-{
-    GraphicElement::restoreSimState(in, cursor);
-    if (cursor < in.size()) { m_simLastClk = in.at(cursor++); }
-    if (cursor < in.size()) { m_simLastValue = in.at(cursor++); }
 }

@@ -380,10 +380,9 @@ public:
 
     /**
      * \brief Resets all simulation-visible state to power-on defaults.
-     * \details The base implementation resets each output slot to its port's
-     * defaultStatus().  Sequential elements (flip-flops, latches) override this
-     * to also clear their internal edge-detection variables (m_simLastClk, etc.)
-     * so that BeWavedDolphin can start every sweep from a known, reproducible state.
+     * \details Resets each output slot to its port's defaultStatus() and forgets the
+     * inputs that clock edges are compared with, so that BeWavedDolphin can start every
+     * sweep from a known, reproducible state. IC recurses into its internals.
      */
     virtual void resetSimState();
 
@@ -401,8 +400,8 @@ public:
     /**
      * \brief Appends this element's full simulation state to \a out.
      * \details The exact counterpart of resetSimState(): whatever a subclass clears there, it
-     * must save here and put back in restoreSimState(). The base handles the output values;
-     * sequential elements add their edge-detection history, and IC recurses into its internals.
+     * must save here and put back in restoreSimState(). The base handles the output values and
+     * the inputs that clock edges are compared with, and IC recurses into its internals.
      * Used to make a BeWavedDolphin sweep state-neutral for the live circuit -- the sweep resets
      * everything so its own results are reproducible, and must hand the user's circuit back
      * exactly as it found it.
@@ -449,8 +448,10 @@ public:
     /// normal change-detecting path so visuals refresh correctly.
     void commitDeferredOutputs() { m_sim.commitDeferredOutputs(); }
 
-    /// Allocates simulation I/O vectors with \a inputs inputs and \a outputs outputs.
-    void initSimulationVectors(const int inputCount, const int outputCount);
+    /// Allocates simulation I/O vectors with \a inputCount inputs and \a outputCount outputs. With \a keepState, an
+    /// element that was already simulated goes on from where it was; returns whether it does. See
+    /// ElementSimState::initVectors().
+    bool initSimulationVectors(const int inputCount, const int outputCount, const bool keepState = false);
 
     /// Polymorphic interface for drag-drop initialization (replaces elementType() == IC checks).
     virtual void loadFromDrop(const QString &fileName, const QString &contextDir);
@@ -623,6 +624,19 @@ protected:
      * \return \c true if all inputs are Active or Inactive (simulation can proceed).
      */
     bool simUpdateInputs() { return m_sim.updateInputs(false, m_ports.inputs()); }
+
+    /// simUpdateInputs() for an element that reacts to clock edges, which simRisingEdge() then tells.
+    bool simUpdateClockedInputs() { return m_sim.updateClockedInputs(m_ports.inputs()); }
+
+    /// Returns \c true if input \a index went from Inactive to Active since the previous tick ended. The first tick after
+    /// opening, a restart, or a tick with invalid inputs has no edge: there is no level to compare with.
+    bool simRisingEdge(const int index) const
+    {
+        return (simInputs().at(index) == Status::Active) && (simPreviousInputs().at(index) == Status::Inactive);
+    }
+
+    /// The inputs that the previous tick ended with: the data that a clock edge captures.
+    const QVector<Status> &simPreviousInputs() const { return m_sim.previousInputs(); }
 
     /**
      * \brief Like simUpdateInputs(), but allows Unknown/Error values through.

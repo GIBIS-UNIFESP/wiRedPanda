@@ -341,9 +341,7 @@ void TestClock::testUpdateClockLargeBacklogResyncsInsteadOfBursting()
     // Regression: a large elapsed gap (e.g. the OS suspended the process while the
     // simulation's QTimer stayed "active") used to be replayed as one toggle per subsequent
     // updateClock() call until caught up — for a long-enough gap, thousands of rapid toggles.
-    // updateClock() must instead resync immediately, on the very first call after the gap,
-    // exactly like Simulation::start()'s explicit resetClock() already does for the
-    // stop/start case.
+    // updateClock() must instead resync immediately, on the very first call after the gap.
     Clock clock;
     clock.setFrequency(1.0); // 500ms half-period
 

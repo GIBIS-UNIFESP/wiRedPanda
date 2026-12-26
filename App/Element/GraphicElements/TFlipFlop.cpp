@@ -79,20 +79,16 @@ void TFlipFlop::updateTheme()
 
 void TFlipFlop::updateLogic()
 {
-    if (!simUpdateInputs()) {
-        // Forget the last clock level while inputs are invalid (see DFlipFlop).
-        m_simLastClk = Status::Unknown;
+    if (!simUpdateClockedInputs()) {
         return;
     }
     Status q0 = simOutputs().at(0);
     Status q1 = simOutputs().at(1);
-    const Status T = simInputs().at(0);
-    const Status clk = simInputs().at(1);
     const Status prst = simInputs().at(2);
     const Status clr = simInputs().at(3);
 
-    if (clk == Status::Active && m_simLastClk == Status::Inactive) {
-        if (m_simLastValue == Status::Active) {
+    if (simRisingEdge(1)) {
+        if (simPreviousInputs().at(0) == Status::Active) {
             q0 = (q0 == Status::Active) ? Status::Inactive : Status::Active;
             q1 = (q1 == Status::Active) ? Status::Inactive : Status::Active;
         }
@@ -102,31 +98,6 @@ void TFlipFlop::updateLogic()
         q0 = (prst == Status::Inactive) ? Status::Active : Status::Inactive;
         q1 = (clr == Status::Inactive) ? Status::Active : Status::Inactive;
     }
-    m_simLastClk = clk;
-    m_simLastValue = T;
     setOutputValue(0, q0);
     setOutputValue(1, q1);
-}
-
-void TFlipFlop::resetSimState()
-{
-    GraphicElement::resetSimState();
-    m_simLastClk   = Status::Inactive;
-    m_simLastValue = Status::Active;
-}
-
-void TFlipFlop::saveSimState(QVector<Status> &out) const
-{
-    // Mirrors resetSimState(): the outputs via the base, then the edge-detection history, in a
-    // fixed order that restoreSimState() reads back identically.
-    GraphicElement::saveSimState(out);
-    out.append(m_simLastClk);
-    out.append(m_simLastValue);
-}
-
-void TFlipFlop::restoreSimState(const QVector<Status> &in, int &cursor)
-{
-    GraphicElement::restoreSimState(in, cursor);
-    if (cursor < in.size()) { m_simLastClk = in.at(cursor++); }
-    if (cursor < in.size()) { m_simLastValue = in.at(cursor++); }
 }

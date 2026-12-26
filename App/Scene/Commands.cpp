@@ -524,9 +524,9 @@ void UpdateCommand::refreshRuntimeState()
     }
 
     // Everything else this command carries is property-only (label, color, ...) — never
-    // topology — so it must not force a full Simulation::initialize(), which would rebuild
-    // every Clock's phase from scratch and disrupt a running simulation over an unrelated
-    // edit. setPropertyUpdateRequired() refreshes visuals/dirty-state only.
+    // topology — so it must not force a full Simulation::initialize(), which rebuilds the
+    // whole simulation over an unrelated edit. setPropertyUpdateRequired() refreshes
+    // visuals/dirty-state only.
     m_scene->setPropertyUpdateRequired();
 }
 

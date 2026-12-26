@@ -18,4 +18,8 @@ private slots:
     /// and Status::Error is 2, so casting one to bool makes BOTH true and brings an undefined
     /// input port back driven HIGH -- a sweep silently mutating the live circuit.
     void testRestorePreservesNonDefiniteStatus();
+    /// A sweep starts every flip-flop afresh, inside ICs too, and without an edge in the first column; afterwards the
+    /// circuit goes on as if nothing had happened.
+    void testSweepStartsFreshAndLeavesTheCircuitAlone_data();
+    void testSweepStartsFreshAndLeavesTheCircuitAlone();
 };

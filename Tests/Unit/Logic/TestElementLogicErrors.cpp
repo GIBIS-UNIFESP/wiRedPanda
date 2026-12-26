@@ -325,10 +325,10 @@ void TestElementLogicErrors::testBoolOverloadMapsToStatus()
 
 void TestElementLogicErrors::testFlipFlopNoSpuriousEdgeAfterInvalidInputs()
 {
-    // Regression test (F12): when simUpdateInputs() failed, the flip-flops
-    // kept m_simLastClk from before the invalid period. If the clock rose
-    // *while* inputs were invalid, recovery saw clk=Active with a stale
-    // lastClk=Inactive and fabricated a rising edge, latching stale data.
+    // Regression test (F12): when the inputs were invalid, the flip-flops
+    // kept the clock level from before that. If the clock rose *while* they
+    // were invalid, recovery saw clk=Active after a stale Inactive and
+    // fabricated a rising edge, latching stale data.
     DFlipFlop dff;
     InputVcc d, clk, prst, clr;
     initElm(dff);

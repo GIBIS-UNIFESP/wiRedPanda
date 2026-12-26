@@ -84,26 +84,23 @@ void SRFlipFlop::updateTheme()
 
 void SRFlipFlop::updateLogic()
 {
-    if (!simUpdateInputs()) {
-        // Forget the last clock level while inputs are invalid (see DFlipFlop).
-        m_simLastClk = Status::Unknown;
+    if (!simUpdateClockedInputs()) {
         return;
     }
     Status q0 = simOutputs().at(0);
     Status q1 = simOutputs().at(1);
-    const Status s = simInputs().at(0);
-    const Status clk = simInputs().at(1);
-    const Status r = simInputs().at(2);
     const Status prst = simInputs().at(3);
     const Status clr = simInputs().at(4);
 
-    if (clk == Status::Active && m_simLastClk == Status::Inactive) {
-        if (m_simLastS == Status::Active && m_simLastR == Status::Active) {
+    if (simRisingEdge(1)) {
+        const Status s = simPreviousInputs().at(0);
+        const Status r = simPreviousInputs().at(2);
+        if (s == Status::Active && r == Status::Active) {
             q0 = Status::Active;
             q1 = Status::Active;
-        } else if (m_simLastS != m_simLastR) {
-            q0 = m_simLastS;
-            q1 = m_simLastR;
+        } else if (s != r) {
+            q0 = s;
+            q1 = r;
         }
     }
 
@@ -111,35 +108,6 @@ void SRFlipFlop::updateLogic()
         q0 = (prst == Status::Inactive) ? Status::Active : Status::Inactive;
         q1 = (clr == Status::Inactive) ? Status::Active : Status::Inactive;
     }
-    m_simLastClk = clk;
-    m_simLastS = s;
-    m_simLastR = r;
     setOutputValue(0, q0);
     setOutputValue(1, q1);
-}
-
-void SRFlipFlop::resetSimState()
-{
-    GraphicElement::resetSimState();
-    m_simLastClk = Status::Inactive;
-    m_simLastS   = Status::Inactive;
-    m_simLastR   = Status::Inactive;
-}
-
-void SRFlipFlop::saveSimState(QVector<Status> &out) const
-{
-    // Mirrors resetSimState(): the outputs via the base, then the edge-detection history, in a
-    // fixed order that restoreSimState() reads back identically.
-    GraphicElement::saveSimState(out);
-    out.append(m_simLastClk);
-    out.append(m_simLastS);
-    out.append(m_simLastR);
-}
-
-void SRFlipFlop::restoreSimState(const QVector<Status> &in, int &cursor)
-{
-    GraphicElement::restoreSimState(in, cursor);
-    if (cursor < in.size()) { m_simLastClk = in.at(cursor++); }
-    if (cursor < in.size()) { m_simLastS = in.at(cursor++); }
-    if (cursor < in.size()) { m_simLastR = in.at(cursor++); }
 }

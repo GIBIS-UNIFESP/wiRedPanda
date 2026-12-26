@@ -35,4 +35,26 @@ private slots:
     /// A SimulationBlocker pause/resume cycle (every UpdateCommand redo/undo, including a
     /// plain InputSwitch click) must not force clocks HIGH or restart their phase.
     void testBlockerCyclePreservesClockLevel();
+
+    /// A clock that is high when a circuit opens, or restarts, is no edge: each flip-flop starts at Q = 0.
+    void testFlipFlopStartsWithoutAnEdge_data();
+    void testFlipFlopStartsWithoutAnEdge();
+
+    /// A clock that moves only while the gates before it settle, within one tick, is no edge either.
+    void testClockThatMovesWhileGatesSettleIsNoEdge();
+
+    /// A structural edit keeps each clock's level and phase and starts only new clocks; a restart starts them all.
+    void testClockBuiltWhileStoppedStartsWithTheSimulation();
+    void testRebuildKeepsClockPhase();
+
+    /// A rebuild keeps the outputs of the elements it keeps, so a flip-flop keeps its Q; a restart starts it afresh.
+    void testRebuildKeepsFlipFlopState_data();
+    void testRebuildKeepsFlipFlopState();
+
+    /// Only known levels are kept: a loop left Unknown by an unwired input settles once the input is wired.
+    void testRebuildSettlesALoopLeftUnknown();
+
+    /// A node put on a wire starts with the level of the wire, so a latch of gates that the wire belongs to holds.
+    void testSplitWireKeepsALatch_data();
+    void testSplitWireKeepsALatch();
 };

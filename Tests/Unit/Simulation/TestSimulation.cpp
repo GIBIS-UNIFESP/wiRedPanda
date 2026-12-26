@@ -3,17 +3,29 @@
 
 #include "Tests/Unit/Simulation/TestSimulation.h"
 
+#include <algorithm>
+
 #include <QElapsedTimer>
+#include <QTemporaryDir>
 
 #include "App/Core/Application.h"
 #include "App/Core/SimulationHost.h"
+#include "App/Core/StatusOps.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/Clock.h"
+#include "App/Element/GraphicElements/DFlipFlop.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
+#include "App/Element/GraphicElements/InputVCC.h"
 #include "App/Element/GraphicElements/JKFlipFlop.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Element/GraphicElements/Nand.h"
+#include "App/Element/GraphicElements/Nor.h"
+#include "App/Element/GraphicElements/Not.h"
+#include "App/Element/GraphicElements/Or.h"
+#include "App/Element/IC.h"
+#include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Simulation/Simulation.h"
@@ -36,6 +48,48 @@ public:
     bool m_muted = false;
 };
 } // namespace
+
+namespace TestSimulationHelpers {
+
+/// The switches and the LED of a circuit addFlipFlop() built.
+struct FlipFlopCircuit {
+    InputSwitch *data;
+    InputSwitch *clock;
+    Led *led;
+};
+
+/// Adds to \a scene a D flip-flop between a data and a clock switch and an LED on its Q, labelled so that the scene can
+/// be an IC's sub-circuit: the element itself, or the IC of the sub-circuit \a icFile in \a dir unless it is empty.
+FlipFlopCircuit addFlipFlop(Scene *scene, const QString &icFile, const QString &dir)
+{
+    const FlipFlopCircuit circuit{new InputSwitch(), new InputSwitch(), new Led()};
+    circuit.data->setLabel("D");
+    circuit.clock->setLabel("Clock");
+    circuit.clock->setPos(0, 64);
+    circuit.led->setLabel("Q");
+
+    CircuitBuilder builder(scene);
+    builder.add(circuit.data, circuit.clock, circuit.led);
+    if (icFile.isEmpty()) {
+        auto *flipFlop = new DFlipFlop();
+        builder.add(flipFlop);
+        builder.connect(circuit.data, 0, flipFlop, 0);
+        builder.connect(circuit.clock, 0, flipFlop, 1);
+        builder.connect(flipFlop, 0, circuit.led, 0);
+    } else {
+        auto *ic = new IC();
+        ic->loadFile(icFile, dir);
+        builder.add(ic);
+        builder.connect(circuit.data, 0, ic, "D");
+        builder.connect(circuit.clock, 0, ic, "Clock");
+        builder.connect(ic, "Q", circuit.led, 0);
+    }
+    return circuit;
+}
+
+} // namespace TestSimulationHelpers
+
+using TestSimulationHelpers::addFlipFlop;
 
 void TestSimulationUnit::testSimulationWithNoElements()
 {
@@ -394,4 +448,331 @@ void TestSimulationUnit::testBlockerCyclePreservesClockLevel()
              "resume after a SimulationBlocker cycle forced the clock HIGH mid-LOW-phase");
 
     sim->stop();
+}
+
+void TestSimulationUnit::testFlipFlopStartsWithoutAnEdge_data()
+{
+    QTest::addColumn<ElementType>("type");
+    for (const auto type : {ElementType::DFlipFlop, ElementType::TFlipFlop, ElementType::JKFlipFlop, ElementType::SRFlipFlop}) {
+        QTest::newRow(qPrintable(ElementFactory::typeToText(type))) << type;
+    }
+}
+
+void TestSimulationUnit::testFlipFlopStartsWithoutAnEdge()
+{
+    QFETCH(ElementType, type);
+
+    // Pin 0 is D, T, J or S: with it on, a rising edge from Q = 0 always gives Q = 1. K or R, on pin 2, stays off
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+    auto *data = new InputSwitch();
+    auto *clock = new InputSwitch();
+    auto *off = new InputSwitch();
+    auto *flipFlop = ElementFactory::buildElement(type);
+    builder.add(data, clock, off, flipFlop);
+    builder.connect(data, 0, flipFlop, 0);
+    builder.connect(clock, 0, flipFlop, 1);
+    if ((type == ElementType::JKFlipFlop) || (type == ElementType::SRFlipFlop)) {
+        builder.connect(off, 0, flipFlop, 2);
+    }
+    data->setOn(true);
+    clock->setOn(true);
+    auto *sim = builder.initSimulation();
+    const auto q = [&] {
+        sim->update();
+        return QList<Status>{flipFlop->outputValue(0), flipFlop->outputValue(1)};
+    };
+    const QList<Status> reset{Status::Inactive, Status::Active};
+    const QList<Status> set{Status::Active, Status::Inactive};
+
+    // Opened with its clock high
+    QCOMPARE(q(), reset);
+    QCOMPARE(q(), reset);
+
+    // The first real edge counts
+    clock->setOn(false);
+    QCOMPARE(q(), reset);
+    clock->setOn(true);
+    QCOMPARE(q(), set);
+
+    // A restart equals opening, whatever the clock's level is
+    sim->restart();
+    QCOMPARE(q(), reset);
+    QCOMPARE(q(), reset);
+    clock->setOn(false);
+    QCOMPARE(q(), reset);
+    sim->restart();
+    clock->setOn(true);
+    QCOMPARE(q(), reset);
+}
+
+void TestSimulationUnit::testClockThatMovesWhileGatesSettleIsNoEdge()
+{
+    // The clock is X and not X, which is never high. X also depends on Q, so all of it is one loop, evaluated several
+    // times in each tick; until the inverter has seen a new X, the And gate can give 1. The order in which a loop is
+    // evaluated depends on how it was built, so every order of its four parts and of the two wires from X is tried
+    QList<int> order{0, 1, 2, 3};
+    do {
+        for (const bool inverterWiredFirst : {true, false}) {
+            WorkSpace workspace;
+            CircuitBuilder builder(workspace.scene());
+            auto *start = new InputSwitch();
+            auto *high = new InputVcc();
+            auto *x = new Or();
+            auto *inverter = new Not();
+            auto *clock = new And();
+            auto *flipFlop = new DFlipFlop();
+            const QList<GraphicElement *> loop{x, inverter, clock, flipFlop};
+            builder.add(start, high);
+            for (const int index : std::as_const(order)) {
+                builder.add(loop.at(index));
+            }
+            builder.connect(start, 0, x, 0);
+            builder.connect(flipFlop, 0, x, 1);
+            if (inverterWiredFirst) {
+                builder.connect(x, 0, inverter, 0);
+                builder.connect(x, 0, clock, 0);
+            } else {
+                builder.connect(x, 0, clock, 0);
+                builder.connect(x, 0, inverter, 0);
+            }
+            builder.connect(inverter, 0, clock, 1);
+            builder.connect(high, 0, flipFlop, 0);
+            builder.connect(clock, 0, flipFlop, 1);
+
+            auto *sim = builder.initSimulation();
+            for (int change = 0; change < 4; ++change) {
+                start->setOn(change % 2 == 1);
+                sim->update();
+                sim->update();
+                QCOMPARE(clock->outputValue(0), Status::Inactive);
+                QCOMPARE(flipFlop->outputValue(0), Status::Inactive);
+            }
+        }
+    } while (std::next_permutation(order.begin(), order.end()));
+}
+
+void TestSimulationUnit::testClockBuiltWhileStoppedStartsWithTheSimulation()
+{
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+    auto *clock = new Clock();
+    clock->setFrequency(1); // 500 ms high, then 500 ms low
+    builder.add(clock);
+    auto *sim = builder.initSimulation();
+    QVERIFY(!sim->isRunning());
+
+    // The time between building and starting is no time for the clock
+    QTest::qSleep(600);
+    sim->start();
+    sim->update();
+    QVERIFY(clock->isOn());
+    sim->stop();
+}
+
+void TestSimulationUnit::testRebuildKeepsClockPhase()
+{
+    using namespace std::chrono_literals;
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *sim = scene->simulation();
+    const auto edit = [scene](GraphicElement *elm) { scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{elm}, scene)); };
+    const auto newClock = [] {
+        auto *clock = new Clock();
+        clock->setFrequency(0.2); // 2.5 s high, then 2.5 s low
+        return clock;
+    };
+    // Lets a clock run for 1.5 s without the wait: once is too little to change it, twice is enough
+    const auto run = [sim](Clock *clock) {
+        clock->shiftClock(-1500ms);
+        sim->update();
+    };
+
+    auto *clock = newClock();
+    edit(clock);
+    sim->start();
+    run(clock);
+    QVERIFY(clock->isOn());
+
+    // An edit elsewhere while it runs
+    edit(new And());
+    QVERIFY(sim->isRunning());
+    sim->update();
+    QVERIFY(clock->isOn());
+    run(clock);
+    QVERIFY2(!clock->isOn(), "the edit started the clock's phase again");
+
+    // A low clock stays low, and the clock that the edit adds starts high
+    auto *added = newClock();
+    edit(added);
+    sim->update();
+    QVERIFY2(!clock->isOn(), "the edit forced the clock high");
+    QVERIFY(added->isOn());
+
+    // An edit while paused, built by an update before the resume
+    run(clock);
+    sim->stop();
+    edit(new And());
+    sim->update();
+    sim->start();
+    QVERIFY(!clock->isOn());
+    run(clock);
+    QVERIFY2(clock->isOn(), "the edit while paused started the clock's phase again");
+
+    // Starting a simulation that already runs changes nothing
+    run(clock);
+    sim->start();
+    run(clock);
+    QVERIFY2(!clock->isOn(), "a second start started the clock's phase again");
+
+    // A restart starts it afresh, once
+    sim->restart();
+    sim->update();
+    QVERIFY(clock->isOn());
+    run(clock);
+    run(clock);
+    QVERIFY(!clock->isOn());
+    sim->invalidate();
+    sim->update();
+    QVERIFY(!clock->isOn());
+    sim->stop();
+}
+
+void TestSimulationUnit::testRebuildKeepsFlipFlopState_data()
+{
+    QTest::addColumn<int>("depth");
+    QTest::newRow("in the scene") << 0;
+    QTest::newRow("in an IC") << 1;
+    QTest::newRow("in an IC in an IC") << 2;
+}
+
+void TestSimulationUnit::testRebuildKeepsFlipFlopState()
+{
+    QFETCH(int, depth);
+
+    // Each level's sub-circuit holds the one below it, the innermost the flip-flop element itself: one built from gates
+    // settles to a level of its own
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto icFile = [&dir](const int level) { return dir.filePath(QString("level%1.panda").arg(level)); };
+    for (int level = 1; level <= depth; ++level) {
+        WorkSpace definition;
+        addFlipFlop(definition.scene(), (level == 1) ? QString() : icFile(level - 1), dir.path());
+        definition.save(icFile(level));
+    }
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    const auto [data, clock, led] = addFlipFlop(scene, (depth == 0) ? QString() : icFile(depth), dir.path());
+    auto *sim = scene->simulation();
+    const auto edit = [scene, sim] {
+        scene->receiveCommand(new AddItemsCommand(QList<QGraphicsItem *>{new And()}, scene));
+        sim->update();
+    };
+
+    // A rising edge stores D = 1; then D goes to 0
+    data->setOn(true);
+    clock->setOn(false);
+    sim->update();
+    clock->setOn(true);
+    sim->update();
+    data->setOn(false);
+    sim->update();
+    QCOMPARE(led->inputPort(0)->status(), Status::Active);
+
+    // A structural edit elsewhere rebuilds the simulation: with the clock high or low, that is no edge
+    edit();
+    QCOMPARE(led->inputPort(0)->status(), Status::Active);
+    clock->setOn(false);
+    sim->update();
+    edit();
+    QCOMPARE(led->inputPort(0)->status(), Status::Active);
+
+    // The next edge is one, though the clock was low only before the edit
+    clock->setOn(true);
+    edit();
+    QCOMPARE(led->inputPort(0)->status(), Status::Inactive);
+
+    // A restart starts it afresh
+    clock->setOn(false);
+    data->setOn(true);
+    sim->update();
+    clock->setOn(true);
+    sim->update();
+    QCOMPARE(led->inputPort(0)->status(), Status::Active);
+    sim->restart();
+    sim->update();
+    QCOMPARE(led->inputPort(0)->status(), Status::Inactive);
+}
+
+void TestSimulationUnit::testRebuildSettlesALoopLeftUnknown()
+{
+    // A latch of two NOR gates, holding (S = R = 0) but with S not wired yet: its loop reads Unknown
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    CircuitBuilder builder(scene);
+    auto *set = new InputSwitch();
+    auto *reset = new InputSwitch();
+    auto *q = new Nor();
+    auto *notQ = new Nor();
+    builder.add(set, reset, q, notQ);
+    builder.connect(reset, 0, q, 0);
+    builder.connect(notQ, 0, q, 1);
+    builder.connect(q, 0, notQ, 1);
+    auto *sim = builder.initSimulation();
+    sim->update();
+    QCOMPARE(q->outputValue(0), Status::Unknown);
+    QCOMPARE(notQ->outputValue(0), Status::Unknown);
+
+    // Wired, it settles to a level, which an Unknown kept through the rebuild would never leave
+    builder.connect(set, 0, notQ, 0);
+    sim->invalidate();
+    sim->update();
+    const Status level = q->outputValue(0);
+    QVERIFY((level == Status::Active) || (level == Status::Inactive));
+    QCOMPARE(notQ->outputValue(0), StatusOps::statusNot(level));
+}
+
+void TestSimulationUnit::testSplitWireKeepsALatch_data()
+{
+    QTest::addColumn<bool>("fromQ");
+    QTest::newRow("the wire from Q") << true;
+    QTest::newRow("the wire from ~Q") << false;
+}
+
+void TestSimulationUnit::testSplitWireKeepsALatch()
+{
+    QFETCH(bool, fromQ);
+
+    // Two NAND gates, each fed by the other. With both switches on, the latch holds
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    CircuitBuilder builder(scene);
+    auto *set = new InputSwitch();
+    auto *reset = new InputSwitch();
+    auto *q = new Nand();
+    auto *notQ = new Nand();
+    builder.add(set, reset, q, notQ);
+    builder.connect(set, 0, q, 0);
+    builder.connect(reset, 0, notQ, 0);
+    auto *wireFromQ = builder.connect(q, 0, notQ, 1);
+    auto *wireFromNotQ = builder.connect(notQ, 0, q, 1);
+    auto *sim = builder.initSimulation();
+
+    // The side whose wire is split is the one at 1, so a 0 from the new node would be noticed
+    auto *pressed = fromQ ? set : reset;
+    auto *other = fromQ ? reset : set;
+    other->setOn(true);
+    pressed->setOn(false);
+    sim->update();
+    pressed->setOn(true);
+    sim->update();
+    QCOMPARE(q->outputValue(0), fromQ ? Status::Active : Status::Inactive);
+    QCOMPARE(notQ->outputValue(0), fromQ ? Status::Inactive : Status::Active);
+
+    scene->receiveCommand(new SplitCommand(fromQ ? wireFromQ : wireFromNotQ, QPointF(100, 100), scene));
+    sim->update();
+    QCOMPARE(q->outputValue(0), fromQ ? Status::Active : Status::Inactive);
+    QCOMPARE(notQ->outputValue(0), fromQ ? Status::Inactive : Status::Active);
 }

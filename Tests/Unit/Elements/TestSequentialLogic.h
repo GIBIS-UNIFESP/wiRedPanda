@@ -26,8 +26,7 @@ private slots:
     void testSRLatchBehavior();
     void testTFlipFlopBehavior();
 
-    // resetSimState() tests (only the 4 asynchronous-preset/clear flip-flops override it;
-    // DLatch/SRLatch have no edge-detection state to restore)
+    // resetSimState() tests, for the four elements that react to a clock edge
     void testDFlipFlopResetSimState();
     void testJKFlipFlopResetSimState();
     void testSRFlipFlopResetSimState();

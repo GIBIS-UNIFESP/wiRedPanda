@@ -742,6 +742,9 @@ void GraphicElement::saveSimState(QVector<Status> &out) const
     for (int i = 0; i < static_cast<int>(m_sim.outputSize()); ++i) {
         out.append(m_sim.outputValue(i));
     }
+    for (int i = 0; i < static_cast<int>(m_sim.inputs().size()); ++i) {
+        out.append(m_sim.settledInput(i));
+    }
 }
 
 void GraphicElement::restoreSimState(const QVector<Status> &in, int &cursor)
@@ -752,6 +755,12 @@ void GraphicElement::restoreSimState(const QVector<Status> &in, int &cursor)
         }
         m_sim.setOutputValue(i, in.at(cursor++));
     }
+    for (int i = 0; i < static_cast<int>(m_sim.inputs().size()); ++i) {
+        if (cursor >= in.size()) {
+            return; // LCOV_EXCL_LINE -- see above
+        }
+        m_sim.restoreSettledInput(i, in.at(cursor++));
+    }
 }
 
 void GraphicElement::connectPredecessor(const int inputIndex, GraphicElement *source, const int outputPort)
@@ -759,9 +768,9 @@ void GraphicElement::connectPredecessor(const int inputIndex, GraphicElement *so
     m_sim.connectPredecessor(inputIndex, source, outputPort);
 }
 
-void GraphicElement::initSimulationVectors(const int inputCount, const int outputCount)
+bool GraphicElement::initSimulationVectors(const int inputCount, const int outputCount, const bool keepState)
 {
-    m_sim.initVectors(inputCount, outputCount, m_ports.outputs());
+    return m_sim.initVectors(inputCount, outputCount, m_ports.outputs(), keepState);
 }
 
 int GraphicElement::minOutputSize() const

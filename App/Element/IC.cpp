@@ -364,9 +364,9 @@ void IC::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidge
     ICRenderer::drawBody(*this, painter);
 }
 
-void IC::initializeSimulation()
+void IC::initializeSimulation(const bool keepState)
 {
-    ICSimulation::initialize(*this);
+    ICSimulation::initialize(*this, keepState);
 }
 
 void IC::updateLogic()
@@ -377,6 +377,16 @@ void IC::updateLogic()
 void IC::resettleCombinational()
 {
     ICSimulation::resettle(*this);
+}
+
+void IC::resetSimState()
+{
+    GraphicElement::resetSimState();
+    for (auto *internal : std::as_const(m_internalElements)) {
+        if (internal) {
+            internal->resetSimState();
+        }
+    }
 }
 
 void IC::saveSimState(QVector<Status> &out) const

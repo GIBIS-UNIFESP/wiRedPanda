@@ -677,19 +677,17 @@ Sequential elements like flip-flops store internal state and respond to clock ed
 
 ```cpp
 void DFlipFlop::updateLogic() {
-    if (!simUpdateInputs()) return;          // Strict: needs ALL inputs valid
+    if (!simUpdateClockedInputs()) return;   // Strict: needs ALL inputs valid
 
     Status q0 = simOutputs().at(0);          // Current Q
     Status q1 = simOutputs().at(1);          // Current ~Q
-    const Status D    = simInputs().at(0);   // Data input
-    const Status clk  = simInputs().at(1);   // Clock input
     const Status prst = simInputs().at(2);   // Async preset (active-low)
     const Status clr  = simInputs().at(3);   // Async clear (active-low)
 
-    // Rising edge detection
-    if (clk == Status::Active && m_simLastClk == Status::Inactive) {
-        q0 = m_simLastValue;                 // Latch D on rising edge
-        q1 = (m_simLastValue == Status::Active) ? Status::Inactive : Status::Active;
+    // Rising edge of the clock (input 1) since the previous tick
+    if (simRisingEdge(1)) {
+        q0 = simPreviousInputs().at(0);      // Store D from before the edge
+        q1 = (q0 == Status::Active) ? Status::Inactive : Status::Active;
     }
 
     // Asynchronous overrides (active-low, jointly evaluated)
@@ -698,8 +696,6 @@ void DFlipFlop::updateLogic() {
         q1 = (clr == Status::Inactive) ? Status::Active : Status::Inactive;
     }
 
-    m_simLastClk = clk;
-    m_simLastValue = D;
     setOutputValue(0, q0);
     setOutputValue(1, q1);
 }
@@ -707,8 +703,12 @@ void DFlipFlop::updateLogic() {
 
 Key differences from combinational gates:
 
-- Uses `simUpdateInputs()` (strict) instead of `simUpdateInputsAllowUnknown()`.
-- Stores `m_simLastClk` and `m_simLastValue` across cycles for edge detection.
+- Uses `simUpdateClockedInputs()` (strict) instead of `simUpdateInputsAllowUnknown()`.
+- Compares with `simPreviousInputs()`, the inputs that the previous tick ended with. They are Unknown on the first tick
+  after opening or a restart, so a clock that starts high is no edge. The state is kept, saved and reset by
+  `ElementSimState`: a new flip-flop needs no members of its own.
+- Within a tick, a circuit with a loop is evaluated several times until it settles. Each evaluation starts from the
+  outputs before the tick (`simOutputs()`), so only the last one counts.
 - Has custom port layout via `updatePortsProperties()` (Clock pin at bottom-left, Preset at top, etc.).
 
 ### Anatomy of an Input Element
@@ -793,7 +793,7 @@ This matters for simulation correctness: a combinational gate can produce a dete
 Elements choose which input-reading strategy to use:
 
 - **`simUpdateInputsAllowUnknown()`** (permissive) — Used by combinational gates. Allows `Unknown`/`Error` through so domination rules can resolve them. Only fails if a port is truly unconnected with no default.
-- **`simUpdateInputs()`** (strict) — Used by sequential elements. Any `Unknown` or `Error` input causes the element to propagate `Unknown` to all outputs and bail out. Sequential elements need complete, valid data.
+- **`simUpdateInputs()`** (strict) — Used by sequential elements, flip-flops through `simUpdateClockedInputs()`. Any `Unknown` or `Error` input causes the element to propagate `Unknown` to all outputs and bail out. Sequential elements need complete, valid data.
 
 ---
 
