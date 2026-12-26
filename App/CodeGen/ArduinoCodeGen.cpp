@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <limits>
 
 #include <QRegularExpression>
 #include <QSet>
@@ -408,12 +409,7 @@ void ArduinoCodeGen::declareAuxVariablesRec(const QVector<GraphicElement *> &ele
             switch (elm->elementType()) {
             case ElementType::Clock: {
                 if (!isBox) {
-                    auto *clk = qobject_cast<Clock *>(elm);
-                    if (!clk) {
-                        break; // LCOV_EXCL_LINE -- elementType() == Clock guarantees this cast succeeds
-                    }
-                    m_stream << "elapsedMillis " << varName2 << "_elapsed = 0;" << Qt::endl;
-                    m_stream << "int " << varName2 << "_interval = " << (std::max)(1, static_cast<int>(1000.0 / clk->frequency())) << ";" << Qt::endl;
+                    declareClockTimer(elm, varName2);
                 }
                 break;
             }
@@ -463,6 +459,23 @@ void ArduinoCodeGen::declareAuxVariablesRec(const QVector<GraphicElement *> &ele
     }
 }
 
+void ArduinoCodeGen::declareClockTimer(const GraphicElement *clock, const QString &varName)
+{
+    // A clock changes twice in each period, so the sketch counts half of one, as the app does.
+    const qint64 halfPeriod = Clock::halfPeriod(clock->frequency()).count(); // in microseconds
+
+    // Milliseconds are easier to read, but many frequencies have no whole number of them: 40 Hz is 12.5 ms, and 300 Hz
+    // would run at 500. From a second up, the part of a millisecond that is lost is less than the board's own error.
+    const bool inMillis = (halfPeriod % 1000 == 0) || (halfPeriod >= 1'000'000);
+    const qint64 longest = (std::numeric_limits<quint32>::max)();
+    const qint64 interval = (std::min)(inMillis ? halfPeriod / 1000 : halfPeriod, longest);
+
+    m_stream << (inMillis ? "elapsedMillis " : "elapsedMicros ") << varName << "_elapsed = 0;" << Qt::endl;
+    // Not an int, which has only 16 bits on boards such as the Uno: up to 32767
+    m_stream << "const unsigned long " << varName << "_interval = " << interval << "; // "
+             << (inMillis ? "ms" : "us") << ", half a period" << Qt::endl;
+}
+
 void ArduinoCodeGen::declareSequentialStateRec(const QVector<GraphicElement *> &elements, const bool topLevel)
 {
     for (auto *elm : elements) {
@@ -499,8 +512,7 @@ void ArduinoCodeGen::declareSequentialStateRec(const QVector<GraphicElement *> &
         case ElementType::Clock:
             // Mirror declareAuxVariablesRec: only top-level clocks are time-driven.
             if (topLevel) {
-                m_stream << "elapsedMillis " << varName << "_elapsed = 0;" << Qt::endl;
-                m_stream << "int " << varName << "_interval = 1000;" << Qt::endl;
+                declareClockTimer(elm, varName);
             }
             break;
         case ElementType::DFlipFlop:
@@ -1261,8 +1273,9 @@ void ArduinoCodeGen::loop()
                 continue; // LCOV_EXCL_LINE -- Clock always constructs with exactly one output port
             }
             QString varName = m_varMap.value(elmOutputs.constFirst());
-            m_stream << QString("    if (%1_elapsed > %1_interval) {").arg(varName) << Qt::endl;
-            m_stream << QString("        %1_elapsed = 0;").arg(varName) << Qt::endl;
+            // Takes the interval away instead of starting from 0, so the time that loop() takes adds up to no delay
+            m_stream << QString("    if (%1_elapsed >= %1_interval) {").arg(varName) << Qt::endl;
+            m_stream << QString("        %1_elapsed -= %1_interval;").arg(varName) << Qt::endl;
             m_stream << QString("        %1 = ! %1;").arg(varName) << Qt::endl;
             m_stream << QString("    }") << Qt::endl;
         }

@@ -82,6 +82,7 @@ private slots:
     void testClockGeneration();
     void testFlipFlopGeneration();
     void testLatchGeneration();
+    void testClockWithFrequency_data();
     void testClockWithFrequency();
 
     // Pin and Variable Mapping (3 tests)
@@ -174,4 +175,7 @@ private slots:
     void testAccentStripping();
     void testCycleDetection();
     void testSimavrFunctionalSimulation();
+
+    /// The clocks of a sketch change as often as the ones in the app, however long loop() takes.
+    void testExportedClocksKeepTheirSpeed();
 };

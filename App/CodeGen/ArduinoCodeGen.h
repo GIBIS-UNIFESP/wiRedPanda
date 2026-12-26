@@ -160,6 +160,8 @@ private:
     void declareAuxVariables();
     /// Recursive helper: emits auxiliary variable declarations for \a elements.
     void declareAuxVariablesRec(const QVector<GraphicElement *> &elements, const bool isBox, const QString &icPrefix);
+    /// Emits the time counter of \a clock and the time between its changes, named after \a varName.
+    void declareClockTimer(const GraphicElement *clock, const QString &varName);
     /// Recursive helper: emits the per-element sequential state variables
     /// (_inclk/_last for flip-flops, _elapsed/_interval for top-level clocks),
     /// descending into ICs. The testbench's computeLogic() recurses into nested

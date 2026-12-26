@@ -5,6 +5,8 @@
 
 QString TestArduino::s_cliCachePath;
 
+#include <algorithm>
+#include <cmath>
 #include <memory>
 #include <string>
 
@@ -535,9 +537,31 @@ void TestArduino::testLatchGeneration()
     qDeleteAll(elements);
 }
 
+void TestArduino::testClockWithFrequency_data()
+{
+    QTest::addColumn<double>("frequency");
+    QTest::addColumn<QString>("counter");
+    QTest::addColumn<QString>("interval");
+
+    QTest::newRow("1 Hz") << 1.0 << "elapsedMillis" << "500; // ms";
+    QTest::newRow("50 Hz, the fastest in the editor") << 50.0 << "elapsedMillis" << "10; // ms";
+    QTest::newRow("500 Hz, a whole millisecond") << 500.0 << "elapsedMillis" << "1; // ms";
+    QTest::newRow("40 Hz, half a millisecond left") << 40.0 << "elapsedMicros" << "12500; // us";
+    QTest::newRow("300 Hz") << 300.0 << "elapsedMicros" << "1666; // us";
+    QTest::newRow("2 kHz, less than a millisecond") << 2000.0 << "elapsedMicros" << "250; // us";
+    QTest::newRow("0.3 Hz, longer than a second") << 0.3 << "elapsedMillis" << "1666; // ms";
+    QTest::newRow("0.01 Hz, too long for 16 bits") << 0.01 << "elapsedMillis" << "50000; // ms";
+    QTest::newRow("too slow for 32 bits") << 1e-8 << "elapsedMillis" << "4294967295; // ms";
+}
+
 void TestArduino::testClockWithFrequency()
 {
+    QFETCH(double, frequency);
+    QFETCH(QString, counter);
+    QFETCH(QString, interval);
+
     auto clock = ElementFactory::buildElement(ElementType::Clock);
+    clock->setFrequency(frequency);
     auto out = ElementFactory::buildElement(ElementType::Led);
 
     QVector<GraphicElement *> elements;
@@ -549,11 +573,12 @@ void TestArduino::testClockWithFrequency()
     // Should have frequency-related code
     QVERIFY2(code.content.contains("#include <elapsedMillis.h>"), "Generated code should include elapsedMillis.h");
 
-    // Verify frequency calculation (_interval)
-    QVERIFY2(code.content.contains("_interval ="), "Generated code should initialize interval variable");
-
-    // Verify elapsedMillis variable declaration
-    QVERIFY2(code.content.contains("elapsedMillis"), "Generated code should use elapsedMillis for timing");
+    // Half a period between changes, in a type that holds it on every board
+    const QRegularExpression timer(R"((\w+) (\w+)_elapsed = 0;\s+const unsigned long \2_interval = (\d+; // \w+), half a period)");
+    const auto match = timer.match(code.content);
+    QVERIFY2(match.hasMatch(), qPrintable(code.content));
+    QCOMPARE(match.captured(1), counter);
+    QCOMPARE(match.captured(3), interval);
 
     qDeleteAll(elements);
 }
@@ -2932,17 +2957,57 @@ static const pin_t A0 = 14, A1 = 15, A2 = 16, A3 = 17, A4 = 18, A5 = 19;
 static bool g_clockPin = false;
 inline void pinMode(pin_t, int) {}
 inline bool digitalRead(pin_t) { return g_clockPin; }
-inline void digitalWrite(pin_t, bool) {}
+static int g_changes[80] = {}; // how often each pin changed
+inline void digitalWrite(pin_t pin, bool level)
+{
+    static bool levels[80] = {};
+    g_changes[pin] += (levels[pin] != level);
+    levels[pin] = level;
+}
 )CPP";
 
+/// The library's two counters, over a time that only the harness moves.
 constexpr auto kElapsedMillisStub = R"CPP(
 #pragma once
-struct elapsedMillis {
-    unsigned long v = 0;
-    operator unsigned long() const { return v; }
-    elapsedMillis &operator=(unsigned long x) { v = x; return *this; }
+inline unsigned long g_micros = 0;
+template <unsigned long Unit>
+struct Elapsed {
+    unsigned long start;
+    Elapsed(unsigned long x = 0) : start(g_micros / Unit - x) {}
+    operator unsigned long() const { return g_micros / Unit - start; }
+    Elapsed &operator=(unsigned long x) { start = g_micros / Unit - x; return *this; }
+    Elapsed &operator-=(unsigned long x) { start += x; return *this; }
 };
+using elapsedMillis = Elapsed<1000>;
+using elapsedMicros = Elapsed<1>;
 )CPP";
+
+/// Compiles \a harness, which includes the sketch in \a dir, and puts what it prints in \a printed.
+void runSketch(const QTemporaryDir &dir, const QString &harness, QString &printed)
+{
+    const auto writeFile = [&dir](const QString &name, const QString &text) {
+        QFile f(dir.filePath(name));
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Text)) { return false; }
+        QTextStream(&f) << text;
+        return true;
+    };
+    QVERIFY(writeFile("elapsedMillis.h", QString::fromUtf8(kElapsedMillisStub)));
+    QVERIFY(writeFile("harness.cpp", harness));
+
+    QProcess compile;
+    compile.setWorkingDirectory(dir.path());
+    compile.start("g++", {"-std=c++17", "-I.", "-o", "harness", "harness.cpp"});
+    QVERIFY2(compile.waitForFinished(60000), "g++ timed out");
+    QVERIFY2(compile.exitCode() == 0,
+             qPrintable("generated sketch did not compile:\n"
+                        + QString::fromUtf8(compile.readAllStandardError())));
+
+    QProcess run;
+    run.setWorkingDirectory(dir.path());
+    run.start(dir.filePath("harness"), {});
+    QVERIFY2(run.waitForFinished(30000), "harness timed out");
+    printed = QString::fromUtf8(run.readAllStandardOutput()).trimmed();
+}
 
 } // namespace
 
@@ -3011,14 +3076,6 @@ void TestArduino::testGeneratedSketchMatchesEngineOnRippleCounter()
     generator.generate();
     QVERIFY(QFile::exists(inoPath));
 
-    const auto writeFile = [](const QString &path, const QString &text) {
-        QFile f(path);
-        if (!f.open(QIODevice::WriteOnly | QIODevice::Text)) { return false; }
-        QTextStream(&f) << text;
-        return true;
-    };
-    QVERIFY(writeFile(dir.filePath("elapsedMillis.h"), QString::fromUtf8(kElapsedMillisStub)));
-
     QString harness = QString::fromUtf8(kArduinoStubs);
     harness += "#include \"sketch.ino\"\n";
     harness += R"CPP(
@@ -3050,21 +3107,75 @@ int main()
     const QString q1 = outputVars.at(0);
     const QString q2 = outputVars.at(1);
     harness.replace("FF1", q1).replace("FF2", q2);
-    QVERIFY(writeFile(dir.filePath("harness.cpp"), harness));
-
-    QProcess compile;
-    compile.setWorkingDirectory(dir.path());
-    compile.start("g++", {"-std=c++17", "-I.", "-o", "harness", "harness.cpp"});
-    QVERIFY2(compile.waitForFinished(60000), "g++ timed out");
-    QVERIFY2(compile.exitCode() == 0,
-             qPrintable("generated sketch did not compile:\n"
-                        + QString::fromUtf8(compile.readAllStandardError())));
-
-    QProcess run;
-    run.setWorkingDirectory(dir.path());
-    run.start(dir.filePath("harness"), {});
-    QVERIFY2(run.waitForFinished(30000), "harness timed out");
-    const QString sketchTrace = QString::fromUtf8(run.readAllStandardOutput()).trimmed();
+    QString sketchTrace;
+    runSketch(dir, harness, sketchTrace);
+    if (QTest::currentTestFailed()) {
+        return;
+    }
 
     QCOMPARE(sketchTrace, engineTrace.join(' '));
+}
+
+void TestArduino::testExportedClocksKeepTheirSpeed()
+{
+    // Checked at run time: after an unconditional skip, the compiler reports the rest as unreachable
+    if (QSysInfo::kernelType() != QLatin1String("linux")) {
+        QSKIP("running the sketch needs a host C++ compiler (Linux only)");
+    }
+    if (QStandardPaths::findExecutable("g++").isEmpty()) {
+        QSKIP("g++ not available");
+    }
+
+    const QList<double> frequencies{0.5, 1, 3, 40, 50, 300};
+    std::unique_ptr<WorkSpace> workspace = TestUtils::createWorkspace();
+    auto *scene = workspace->scene();
+    for (int i = 0; i < static_cast<int>(frequencies.size()); ++i) {
+        auto *clock = ElementFactory::buildElement(ElementType::Clock);
+        auto *led = ElementFactory::buildElement(ElementType::Led);
+        clock->setFrequency(frequencies.at(i));
+        clock->setPos(0, 100 * i);
+        led->setPos(200, 100 * i);
+        scene->addItem(clock);
+        scene->addItem(led);
+        auto *wire = new Connection();
+        scene->addItem(wire);
+        wire->setStartPort(clock->outputPort(0));
+        wire->setEndPort(led->inputPort(0));
+    }
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    ArduinoCodeGen generator(dir.filePath("sketch.ino"), scene->elements());
+    generator.generate();
+
+    // Twenty seconds, with a loop() that takes 0.7 ms: a counter that started from 0 at each change would lose up to that
+    // much every time
+    QString harness = QString::fromUtf8(kArduinoStubs);
+    harness += "#include \"sketch.ino\"\n";
+    harness += R"CPP(
+int main()
+{
+    setup();
+    while (g_micros < 20000000) { g_micros += 700; loop(); }
+    for (int changes : g_changes) { if (changes) { printf("%d ", changes); } }
+    return 0;
+}
+)CPP";
+    QString printed;
+    runSketch(dir, harness, printed);
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+
+    QList<int> changes;
+    for (const auto &count : printed.split(' ', Qt::SkipEmptyParts)) {
+        changes << count.toInt();
+    }
+    QCOMPARE(changes.size(), frequencies.size());
+    std::sort(changes.begin(), changes.end()); // the pins follow the order of the elements, which a scene does not promise
+    for (int i = 0; i < static_cast<int>(frequencies.size()); ++i) {
+        const double expected = 2 * 20 * frequencies.at(i);
+        QVERIFY2(std::abs(changes.at(i) - expected) <= 1 + expected / 1000,
+                 qPrintable(QString("%1 Hz changed %2 times in 20 s, not %3").arg(frequencies.at(i)).arg(changes.at(i)).arg(expected)));
+    }
 }

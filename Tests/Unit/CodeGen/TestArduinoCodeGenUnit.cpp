@@ -304,7 +304,7 @@ void TestArduinoCodeGenUnit::testGenerateTestbenchDeclaresSequentialState()
 
     // declareSequentialStateRec's per-type state declarations, only reachable via
     // generateTestbench() (not the main sketch).
-    QVERIFY2(content.contains("elapsedMillis") && content.contains("_interval = 1000;"),
+    QVERIFY2(content.contains("elapsedMillis") && content.contains("_interval = 500;"),
              "Top-level Clock state must be declared in the testbench");
     QCOMPARE(content.count("_inclk = LOW;"), 4); // D, T, JK, SR flip-flops each declare one
     QCOMPARE(content.count("_last = LOW;"), 1);  // only DFlipFlop declares this
