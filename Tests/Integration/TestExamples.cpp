@@ -5276,3 +5276,258 @@ void TestExamples::testPandaRun()
     QCOMPARE(step(), 1);
     QCOMPARE(runs(), 1);
 }
+
+void TestExamples::testMemoryCards()
+{
+    // The chip that mixes the cards gives each of the 16 places another number. The picture is the number without its bit 8,
+    // so each picture is there twice
+    QList<Values> deals;
+    {
+        Example mix("memory-cards/mix", 1);
+        const auto switches = mix.all(ElementType::InputSwitch); // Bits 1, 2, 4 and 8 of the place, and bits 8, 4, 2 and 1 of the deal
+        const auto lights = mix.all(ElementType::Led); // Bits 1, 2, 4 and 8
+        QCOMPARE(static_cast<int>(switches.size()), 8);
+        QCOMPARE(static_cast<int>(lights.size()), 4);
+        const QList<GraphicElement *> place{switches.at(3), switches.at(2), switches.at(1), switches.at(0)};
+        for (int deal = 0; deal < 10; ++deal) {
+            mix.set(switches.mid(4), deal);
+            QSet<int> numbers;
+            Values pictures;
+            for (int card = 0; card < 16; ++card) {
+                mix.set(place, card);
+                int number = 0;
+                for (int bit = 0; bit < 4; ++bit) {
+                    number += (Example::value(lights.at(bit)) == 1) ? (1 << bit) : 0;
+                }
+                numbers.insert(number);
+                pictures.append(number % 8);
+            }
+            QCOMPARE(static_cast<int>(numbers.size()), 16);
+            QVERIFY(!deals.contains(pictures));
+            deals.append(pictures);
+        }
+    }
+
+    // The chip that remembers the cards. All is 1 only when the last one is open
+    {
+        Example memory("memory-cards/memory", 2);
+        const auto switches = memory.all(ElementType::InputSwitch); // Not New, Clock, Turn, and bits 1, 2, 4 and 8 of the card
+        QCOMPARE(static_cast<int>(switches.size()), 7);
+        auto *notNew = switches.at(0);
+        auto *clock = switches.at(1);
+        const QList<GraphicElement *> card{switches.at(6), switches.at(5), switches.at(4), switches.at(3)};
+        auto *closed = memory.labeled("Closed");
+        auto *all = memory.labeled("All");
+        QList<GraphicElement *> lights;
+        for (int i = 0; i < 16; ++i) {
+            lights.append(memory.labeled(QString("Card %1").arg(i)));
+        }
+        const auto open = [&] {
+            int count = 0;
+            for (auto *light : std::as_const(lights)) {
+                count += Example::value(light);
+            }
+            return count;
+        };
+        memory.set(switches.at(2), true);
+        for (int i = 0; i < 16; ++i) {
+            memory.set(card, i);
+            QCOMPARE(Example::value(closed), 1);
+            memory.pulse(clock);
+            QCOMPARE(Example::value(closed), 0);
+            QCOMPARE(Example::value(lights.at(i)), 1);
+            QCOMPARE(open(), i + 1);
+            QCOMPARE(Example::value(all), int(i == 15));
+        }
+        memory.set(card, 9);
+        memory.pulse(clock); // An open card turns back
+        QCOMPARE(Example::value(lights.at(9)), 0);
+        QCOMPARE(open(), 15);
+        QCOMPARE(Example::value(all), 0);
+        memory.set(notNew, false);
+        QCOMPARE(open(), 0);
+    }
+
+    // The chip that counts the tries, and the time, stops at 99
+    {
+        Example count("memory-cards/count", 2);
+        const auto switches = count.all(ElementType::InputSwitch); // Not Clear, Clock and Count
+        const auto lights = count.all(ElementType::Led); // Bits 8, 4, 2 and 1 of the tens, and of the ones
+        QCOMPARE(static_cast<int>(switches.size()), 3);
+        QCOMPARE(static_cast<int>(lights.size()), 8);
+        count.set(switches.at(2), true);
+        for (int turn = 0; turn < 102; ++turn) {
+            const int number = qMin(turn, 99);
+            QCOMPARE(Example::values(lights), bits(number / 10, 4) + bits(number % 10, 4));
+            count.pulse(switches.at(1));
+        }
+    }
+
+    // One update for each change of the clock. It is what the app does while its clock catches up, after a moment in which the
+    // PC stopped, and the steps of a turn must stay right then too
+    Example example("memory-cards/memory-cards", 1);
+    auto *clock = example.all(ElementType::Clock).first();
+    auto cards = example.all(ElementType::InputButton); // The 16 cards, from the top left, and New game
+    QCOMPARE(static_cast<int>(cards.size()), 17);
+    auto *newGame = cards.takeLast();
+    QList<GraphicElement *> covers;
+    QList<GraphicElement *> pictures;
+    for (auto *light : example.all(ElementType::Led)) {
+        if (light->inputSize() == 4) {
+            pictures.append(light);
+        } else {
+            covers.append(light);
+        }
+    }
+    QCOMPARE(static_cast<int>(covers.size()), 16);
+    QCOMPARE(static_cast<int>(pictures.size()), 19); // The sign, the 16 pictures and the two digits of the tries
+    auto *sign = pictures.takeFirst();
+    auto *ones = pictures.takeLast();
+    auto *tens = pictures.takeLast();
+    const QString keys = "1234QWERASDFZXCV";
+    for (int i = 0; i < 16; ++i) { // Each button is over its card
+        QCOMPARE(cards.at(i)->trigger().toString(), QString(keys.at(i)));
+        QCOMPARE(cards.at(i)->pos(), covers.at(i)->pos());
+        QCOMPARE(cards.at(i)->pos(), pictures.at(i)->pos());
+    }
+
+    // The table: # is an open card
+    const auto table = [&] {
+        QString cardsNow;
+        for (auto *cover : std::as_const(covers)) {
+            const int value = Example::value(cover);
+            cardsNow.append(value == 1 ? "#" : value == 0 ? "." : "?");
+        }
+        return cardsNow;
+    };
+    const auto open = [](const QList<int> &places) {
+        QString cardsNow(16, QLatin1Char('.'));
+        for (const int place : places) {
+            cardsNow.replace(place, 1, QLatin1Char('#'));
+        }
+        return cardsNow;
+    };
+    const auto digit = [](GraphicElement *light) {
+        int number = 0;
+        for (int port = 0; port < 4; ++port) {
+            number = 2 * number + Example::value(light, port);
+        }
+        return number;
+    };
+    const auto tries = [&] { return 10 * digit(tens) + digit(ones); };
+    // What the sign says. Its inputs are All, Same, Second and Look
+    const auto says = [&] {
+        if (Example::value(sign, 3) == 1) {
+            return QString(Example::value(sign, 1) == 1 ? "same" : "different");
+        }
+        return QString(Example::value(sign, 2) == 1 ? "second" : Example::value(sign, 0) == 1 ? "end" : "first");
+    };
+    const auto pass = [&](const int turns) {
+        for (int turn = 0; turn < turns; ++turn) {
+            example.pulse(clock);
+        }
+    };
+    const auto change = [&](GraphicElement *button, const bool down) {
+        example.set(button, down);
+        example.set(clock, false); // One more update. Without it, the card would open one turn later
+    };
+    const auto press = [&](const QList<int> &places, const int turns) {
+        for (const int place : places) {
+            change(cards.at(place), true);
+        }
+        pass(turns);
+        for (const int place : places) {
+            change(cards.at(place), false);
+        }
+    };
+
+    // Ready to play when it opens. All the pictures get the same deal
+    pass(1);
+    QCOMPARE(table(), open({}));
+    QCOMPARE(says(), QString("first"));
+    QCOMPARE(tries(), 0);
+    for (auto *picture : std::as_const(pictures)) {
+        QCOMPARE(digit(picture), 1);
+    }
+    const Values deal = deals.at(1);
+    const auto pair = static_cast<int>(deal.indexOf(deal.at(0), 1)); // The card with the same picture as the first one
+    QVERIFY(pair > 0);
+    const int other = (deal.at(1) == deal.at(0)) ? 2 : 1;
+
+    // One press opens one card, and the same card again does nothing
+    press({0}, 3);
+    QCOMPARE(table(), open({0}));
+    QCOMPARE(says(), QString("second"));
+    pass(2);
+    press({0}, 1);
+    pass(2);
+    QCOMPARE(table(), open({0}));
+    QCOMPARE(says(), QString("second"));
+    QCOMPARE(tries(), 0);
+
+    // A very short click opens the second card. It is another picture, so both turn back after one second
+    press({other}, 0);
+    pass(1);
+    QCOMPARE(table(), open({0, other}));
+    QCOMPARE(says(), QString("different"));
+    QCOMPARE(tries(), 1);
+    pass(2);
+    change(cards.at(pair), true); // A third card does not open, now or later
+    pass(48);
+    QCOMPARE(table(), open({0, other}));
+    pass(1);
+    QCOMPARE(table(), open({other}));
+    pass(1);
+    QCOMPARE(table(), open({}));
+    pass(2);
+    QCOMPARE(table(), open({}));
+    QCOMPARE(says(), QString("first"));
+    change(cards.at(pair), false);
+    pass(2);
+
+    // A pair stays open
+    press({0}, 1);
+    pass(2);
+    press({pair}, 1);
+    QCOMPARE(says(), QString("same"));
+    QCOMPARE(tries(), 2);
+    pass(50);
+    QCOMPARE(says(), QString("same"));
+    pass(3);
+    QCOMPARE(says(), QString("first"));
+    QCOMPARE(table(), open({0, pair}));
+    press({pair}, 1); // A found card does nothing
+    pass(2);
+    QCOMPARE(table(), open({0, pair}));
+    QCOMPARE(says(), QString("first"));
+
+    // New game closes all the cards at once, and even a very short press changes their order
+    change(newGame, true);
+    QCOMPARE(table(), open({}));
+    QCOMPARE(tries(), 0);
+    change(newGame, false);
+    pass(1);
+    QCOMPARE(digit(pictures.first()), 2);
+    change(newGame, true);
+    pass(4);
+    change(newGame, false);
+    pass(1);
+    QCOMPARE(digit(pictures.first()), 7);
+    QCOMPARE(table(), open({}));
+
+    // Two buttons at the same moment: cards 1 and 2 make the number 3, which is not pressed. Cards 1 and 3 make 3 too
+    press({1, 2}, 1);
+    pass(2);
+    QCOMPARE(table(), open({}));
+    press({1, 3}, 1);
+    pass(2);
+    QCOMPARE(table(), open({3}));
+    QCOMPARE(says(), QString("second"));
+
+    // New game works in the middle of a turn too
+    change(newGame, true);
+    change(newGame, false);
+    pass(1);
+    QCOMPARE(table(), open({}));
+    QCOMPARE(says(), QString("first"));
+}

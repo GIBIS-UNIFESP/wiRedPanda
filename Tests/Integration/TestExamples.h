@@ -68,4 +68,5 @@ private slots:
     void testPandaRace();
     void testSecretMessages();
     void testPandaRun();
+    void testMemoryCards();
 };
