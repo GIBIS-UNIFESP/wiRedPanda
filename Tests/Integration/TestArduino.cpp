@@ -18,6 +18,7 @@ QString TestArduino::s_cliCachePath;
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QSysInfo>
 #include <QTemporaryDir>
 
 #include "App/CodeGen/ArduinoCodeGen.h"
@@ -2947,9 +2948,10 @@ struct elapsedMillis {
 
 void TestArduino::testGeneratedSketchMatchesEngineOnRippleCounter()
 {
-#ifndef Q_OS_LINUX
-    QSKIP("the sketch differential needs a host C++ compiler (Linux only)");
-#endif
+    // Checked at run time: after an unconditional skip, the compiler reports the rest as unreachable
+    if (QSysInfo::kernelType() != QLatin1String("linux")) {
+        QSKIP("the sketch differential needs a host C++ compiler (Linux only)");
+    }
     if (QStandardPaths::findExecutable("g++").isEmpty()) {
         QSKIP("g++ not available");
     }

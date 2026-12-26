@@ -10,6 +10,7 @@
 #include <QProcess>
 #include <QRandomGenerator>
 #include <QStandardPaths>
+#include <QSysInfo>
 #include <QTemporaryFile>
 #include <QTextStream>
 
@@ -388,9 +389,10 @@ bool TestSystemVerilogExport::validateWithTestbench(const QString &verilogFile,
 
 void TestSystemVerilogExport::testSystemVerilogExportHelper(const QString &icFile)
 {
-#ifndef Q_OS_LINUX
-    QSKIP("SystemVerilog export tests require iverilog/yosys/verilator (Linux only)");
-#endif
+    // Checked at run time: after an unconditional skip, the compiler reports the rest as unreachable
+    if (QSysInfo::kernelType() != QLatin1String("linux")) {
+        QSKIP("SystemVerilog export tests require iverilog/yosys/verilator (Linux only)");
+    }
 
     // Create workspace and circuit builder
     std::unique_ptr<WorkSpace> workspace = TestUtils::createWorkspace();
@@ -1197,9 +1199,10 @@ void TestSystemVerilogExport::testSystemVerilogExportSingleCycleCpu8Bit()
 
 void TestSystemVerilogExport::testTopLevelFeedbackLatchHoldsStateInExport()
 {
-#ifndef Q_OS_LINUX
-    QSKIP("SystemVerilog export tests require iverilog (Linux only)");
-#endif
+    // Checked at run time: after an unconditional skip, the compiler reports the rest as unreachable
+    if (QSysInfo::kernelType() != QLatin1String("linux")) {
+        QSKIP("SystemVerilog export tests require iverilog (Linux only)");
+    }
     if (QStandardPaths::findExecutable("iverilog").isEmpty()
         || QStandardPaths::findExecutable("vvp").isEmpty()) {
         QSKIP("iverilog/vvp not available");

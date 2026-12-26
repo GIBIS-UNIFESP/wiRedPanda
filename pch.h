@@ -10,6 +10,14 @@
 
 // Qt includes
 
+#if defined(_MSC_VER)
+// Qt 6.12's qnumeric.h has code that can't be reached for some types. The compiler reports it
+// even with /external:W0, because it finds it while generating code. Limited to Qt's headers, so
+// unreachable code of our own is still reported. Not push/pop, because those would also undo the
+// warnings that Qt's headers turn off for the code that includes them.
+#pragma warning(disable : 4702)
+#endif
+
 #include <QAbstractItemView>
 #include <QAction>
 #include <QActionGroup>
@@ -159,5 +167,9 @@
 #include <QWidget>
 #include <QtGlobal>
 #include <QtTest>
+
+#if defined(_MSC_VER)
+#pragma warning(default : 4702)
+#endif
 
 #endif
