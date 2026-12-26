@@ -876,6 +876,59 @@ void TestElementHandler::testHandleGetOutputValueRejectsOutOfRangePort()
 }
 
 // ============================================================================
+// list_ports
+// ============================================================================
+
+void TestElementHandler::testHandleListPortsRejectsMissingParams()
+{
+    MainWindow window;
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
+
+    const QJsonObject response = handler.handleCommand("list_ports", {}, 1);
+    QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::InvalidParams);
+}
+
+void TestElementHandler::testHandleListPortsRejectsUnknownElement()
+{
+    MainWindow window;
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
+
+    const QJsonObject response = handler.handleCommand("list_ports", {{"element_id", 999999}}, 1);
+    QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::ElementNotFound);
+}
+
+void TestElementHandler::testHandleListPortsReturnsNamesAndPlaces()
+{
+    MainWindow window;
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
+    const auto portsOf = [&](const int id, const QString &side) {
+        return handler.handleCommand("list_ports", {{"element_id", id}}, 1)["result"].toObject()[side].toArray();
+    };
+
+    const int latch = createElement(handler, "DLatch", 100, 200);
+    const QJsonArray inputs = portsOf(latch, "inputs");
+    QCOMPARE(inputs.size(), 2);
+    QCOMPARE(inputs.at(0).toObject()["name"].toString(), QStringLiteral("Data"));
+    QCOMPARE(inputs.at(1).toObject()["name"].toString(), QStringLiteral("Enable"));
+    QCOMPARE(portsOf(latch, "outputs").size(), 2);
+
+    // The places are the ones of the port items, also after a turn
+    const int gate = createElement(handler, "And", 100, 200);
+    const auto compareWithScene = [&] {
+        const auto *element = elementById(window, gate);
+        const QJsonObject input = portsOf(gate, "inputs").at(1).toObject();
+        const QJsonObject output = portsOf(gate, "outputs").at(0).toObject();
+        QCOMPARE(QPointF(input["x"].toDouble(), input["y"].toDouble()), element->inputPort(1)->scenePos());
+        QCOMPARE(QPointF(output["x"].toDouble(), output["y"].toDouble()), element->outputPort(0)->scenePos());
+    };
+    compareWithScene();
+    const QJsonObject before = portsOf(gate, "outputs").at(0).toObject();
+    handler.handleCommand("rotate_element", {{"element_id", gate}, {"angle", 90}}, 1);
+    compareWithScene();
+    QVERIFY(portsOf(gate, "outputs").at(0).toObject() != before);
+}
+
+// ============================================================================
 // rotate_element
 // ============================================================================
 

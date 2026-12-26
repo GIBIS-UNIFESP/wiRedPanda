@@ -51,7 +51,7 @@ void TestServerInfoHandler::testHandleListCommandsReturnsFullTableAndSortedCateg
     const QJsonObject result = response["result"].toObject();
 
     const QJsonArray commands = result["commands"].toArray();
-    QCOMPARE(commands.size(), 43); // matches MCPProcessor's real dispatch-map count
+    QCOMPARE(commands.size(), 44); // matches MCPProcessor's real dispatch-map count
 
     bool foundCreateElement = false;
     for (const auto &v : commands) {

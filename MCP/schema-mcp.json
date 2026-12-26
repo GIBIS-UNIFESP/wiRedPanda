@@ -89,6 +89,27 @@
       ],
       "additionalProperties": false
     },
+    "PortPlace": {
+      "type": "object",
+      "description": "A port of an element, and where wires meet it in scene coordinates",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
     "Element": {
       "type": "object",
       "properties": {
@@ -622,6 +643,50 @@
             },
             "params": {
               "type": "object",
+              "additionalProperties": false
+            },
+            "id": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "jsonrpc",
+            "method"
+          ],
+          "additionalProperties": false
+        },
+        "list_ports": {
+          "type": "object",
+          "description": "List the ports of an element: their names and where wires meet them",
+          "properties": {
+            "jsonrpc": {
+              "type": "string",
+              "const": "2.0"
+            },
+            "method": {
+              "const": "list_ports"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "element_id": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "element_id"
+              ],
               "additionalProperties": false
             },
             "id": {
@@ -2347,6 +2412,40 @@
                   },
                   "required": [
                     "elements"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "list_ports_response": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CommandResponse"
+            },
+            {
+              "properties": {
+                "result": {
+                  "type": "object",
+                  "description": "The ports on each side, in index order",
+                  "properties": {
+                    "inputs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/PortPlace"
+                      }
+                    },
+                    "outputs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/PortPlace"
+                      }
+                    }
+                  },
+                  "required": [
+                    "inputs",
+                    "outputs"
                   ],
                   "additionalProperties": false
                 }

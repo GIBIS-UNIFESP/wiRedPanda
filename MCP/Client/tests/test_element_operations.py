@@ -29,6 +29,7 @@ class ElementOperationTests(MCPTestBase):
             self.test_element_operations,
             self.test_element_creation,
             self.test_element_listing,
+            self.test_element_ports,
             self.test_element_deletion,
             self.test_element_management_commands,
         ]
@@ -152,6 +153,31 @@ class ElementOperationTests(MCPTestBase):
                     # Note: This is additional validation, but assert_success already handled the counting
 
         return all_passed
+
+    @beartype
+    async def test_element_ports(self) -> bool:
+        """Test that list_ports gives the names of the ports, and where they are"""
+        print("\n=== Element Ports Test ===")
+        self.set_test_context("test_element_ports")
+
+        latch_id = await self.create_element_checked("DLatch", 100, 100, "Create latch to list its ports")
+        if latch_id is None:
+            return False
+
+        resp = await self.send_command("list_ports", {"element_id": latch_id})
+        result = await self.assert_success_and_get_result(resp, "List ports of a latch")
+        if result is None:
+            return False
+        names = [[port["name"] for port in result[side]] for side in ("inputs", "outputs")]
+        if names != [["Data", "Enable"], ["Q", "~Q"]]:
+            print(f"❌ Wrong port names: {names}")
+            return False
+        if not all(port["x"] < output["x"] for port in result["inputs"] for output in result["outputs"]):
+            print(f"❌ The inputs are not at the left of the outputs: {result}")
+            return False
+
+        resp = await self.send_command("list_ports", {"element_id": 999999})
+        return await self.assert_failure(resp, "List ports of an element that does not exist")
 
     @beartype
     async def test_element_deletion(self) -> bool:

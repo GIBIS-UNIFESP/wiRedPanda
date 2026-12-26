@@ -115,7 +115,7 @@ MCPProcessor::MCPProcessor(MainWindow *mainWindow, QObject *parent)
         "export_arduino", "export_systemverilog"
     });
     addRoutes(m_elementHandler.get(), {
-        "create_element", "delete_element", "list_elements", "move_element",
+        "create_element", "delete_element", "list_elements", "list_ports", "move_element",
         "set_element_properties", "set_input_value", "get_output_value",
         "rotate_element", "flip_element", "update_element",
         "change_input_size", "change_output_size",

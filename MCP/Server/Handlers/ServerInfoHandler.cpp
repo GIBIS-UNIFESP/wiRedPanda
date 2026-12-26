@@ -35,6 +35,7 @@ constexpr CommandEntry kCommandTable[] = {
     {"create_element",            "element"},
     {"delete_element",            "element"},
     {"list_elements",             "element"},
+    {"list_ports",                "element"},
     {"move_element",              "element"},
     {"set_element_properties",    "element"},
     {"set_input_value",           "element"},

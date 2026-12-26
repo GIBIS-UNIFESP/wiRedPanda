@@ -160,6 +160,7 @@ with WiredPandaBridge() as bridge:
 | `create_element` | Create circuit element |
 | `delete_element` | Delete element |
 | `list_elements` | List all elements |
+| `list_ports` | List the ports of an element, with their names and positions |
 | `move_element` | Move to new position |
 | `set_element_properties` | Modify properties |
 

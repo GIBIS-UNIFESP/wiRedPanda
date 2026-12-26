@@ -35,6 +35,8 @@ QJsonObject ElementHandler::handleCommand(const QString &command, const QJsonObj
         return handleDeleteElement(params, requestId);
     } else if (command == "list_elements") {
         return handleListElements(params, requestId);
+    } else if (command == "list_ports") {
+        return handleListPorts(params, requestId);
     } else if (command == "move_element") {
         return handleMoveElement(params, requestId);
     } else if (command == "set_element_properties") {
@@ -233,6 +235,35 @@ QJsonObject ElementHandler::handleListElements(const QJsonObject &, const QJsonV
 
     QJsonObject result;
     result["elements"] = elements;
+
+    return createSuccessResponse(result, requestId);
+}
+
+QJsonObject ElementHandler::handleListPorts(const QJsonObject &params, const QJsonValue &requestId)
+{
+    if (!validateParameters(params, {"element_id"})) {
+        return createErrorResponse("Missing required parameter: element_id", requestId, JsonRpcError::InvalidParams);
+    }
+
+    QString errorMsg;
+    const auto *element = validatedElement(params, "element_id", errorMsg);
+    if (!element) {
+        return createErrorResponse(errorMsg, requestId, JsonRpcError::ElementNotFound);
+    }
+
+    const auto describe = [](const auto &ports) {
+        QJsonArray list;
+        for (const auto *port : ports) {
+            // Where wires meet the port, which moves with the size and the rotation of the element
+            const QPointF pos = port->scenePos();
+            list.append(QJsonObject{{"name", port->name()}, {"x", pos.x()}, {"y", pos.y()}});
+        }
+        return list;
+    };
+
+    QJsonObject result;
+    result["inputs"] = describe(element->inputs());
+    result["outputs"] = describe(element->outputs());
 
     return createSuccessResponse(result, requestId);
 }

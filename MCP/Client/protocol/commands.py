@@ -184,6 +184,17 @@ class ListElementsCommand(MCPCommand):
     params: EmptyParameters = Field(default_factory=EmptyParameters)
 
 
+class ListPortsCommand(MCPCommand):
+    """Model for list_ports command"""
+
+    class Parameters(BaseModel):
+        element_id: Annotated[int, Field(gt=0)]
+
+        model_config = ConfigDict(extra="forbid")
+
+    params: Parameters
+
+
 class SaveCircuitCommand(MCPCommand):
     """Model for save_circuit command"""
 

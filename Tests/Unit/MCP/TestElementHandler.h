@@ -81,6 +81,10 @@ private slots:
     void testHandleGetOutputValueRejectsInvalidPort();
     void testHandleGetOutputValueRejectsOutOfRangePort();
 
+    void testHandleListPortsRejectsMissingParams();
+    void testHandleListPortsRejectsUnknownElement();
+    void testHandleListPortsReturnsNamesAndPlaces();
+
     void testHandleRotateElementRejectsMissingParams();
     void testHandleRotateElementRejectsInvalidAngle();
     void testHandleRotateElementRejectsUnknownElement();

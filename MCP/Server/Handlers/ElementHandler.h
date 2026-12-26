@@ -24,6 +24,7 @@ private:
     QJsonObject handleCreateElement(const QJsonObject &params, const QJsonValue &requestId);
     QJsonObject handleDeleteElement(const QJsonObject &params, const QJsonValue &requestId);
     QJsonObject handleListElements(const QJsonObject &params, const QJsonValue &requestId);
+    QJsonObject handleListPorts(const QJsonObject &params, const QJsonValue &requestId);
     QJsonObject handleMoveElement(const QJsonObject &params, const QJsonValue &requestId);
     QJsonObject handleSetElementProperties(const QJsonObject &params, const QJsonValue &requestId);
     QJsonObject handleSetInputValue(const QJsonObject &params, const QJsonValue &requestId);

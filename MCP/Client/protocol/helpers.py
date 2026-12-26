@@ -33,6 +33,7 @@ from .commands import (
     ListConnectionsCommand,
     ListElementsCommand,
     ListIcsCommand,
+    ListPortsCommand,
     LoadCircuitCommand,
     MorphElementCommand,
     MoveElementCommand,
@@ -63,6 +64,7 @@ MCPCommandTypes = (
     | SetInputValueCommand
     | GetOutputValueCommand
     | ListElementsCommand
+    | ListPortsCommand
     | SaveCircuitCommand
     | LoadCircuitCommand
     | ExportImageCommand
@@ -108,6 +110,7 @@ def parse_mcp_command(data: dict[str, Any]) -> MCPCommandTypes:
         "get_output_value": GetOutputValueCommand,
         "list_connections": ListConnectionsCommand,
         "list_elements": ListElementsCommand,
+        "list_ports": ListPortsCommand,
         "save_circuit": SaveCircuitCommand,
         "load_circuit": LoadCircuitCommand,
         "export_image": ExportImageCommand,
