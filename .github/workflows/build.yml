@@ -243,6 +243,28 @@ jobs:
       run: |
         python3 MCP/Client/run_tests.py
 
+    # The saved components are what the tests load, so an edited generator (or a change in
+    # the application) that would produce another circuit must not go unnoticed.
+    - name: Check that the IC components match their generators
+      if: matrix.os == 'ubuntu-24.04' && matrix.qt == '6.9.3' && matrix.cmake_args == ''
+      timeout-minutes: 15
+      env:
+        QT_QPA_PLATFORM: offscreen
+      run: |
+        python3 Tests/Integration/IC/Generators/run_all_generators.py --check --jobs 4
+
+    # The other jobs compare the exported SystemVerilog with the saved files; this one runs it.
+    - name: Check the behavior of the exported SystemVerilog
+      if: matrix.os == 'ubuntu-24.04' && matrix.qt == '6.9.3' && matrix.cmake_args == ''
+      timeout-minutes: 30
+      env:
+        CHECK_SYSTEMVERILOG_BEHAVIOR: 1
+        QT_FORCE_STDERR_LOGGING: 1
+        QTEST_FUNCTION_TIMEOUT: 600000
+      run: |
+        sudo apt-get install -y --no-install-recommends iverilog yosys verilator
+        ./build-release/test_wiredpanda TestSystemVerilogExport
+
 # =================================
 
   # 32-bit (i386) coverage. Qt ships no 32-bit Linux binaries (neither the
