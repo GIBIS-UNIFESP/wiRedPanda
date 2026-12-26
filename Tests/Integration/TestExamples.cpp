@@ -4209,3 +4209,205 @@ void TestExamples::testMicrowave()
     }
     QCOMPARE(left(), 0);
 }
+
+void TestExamples::testDigitalClock()
+{
+    // The chips that count: Next is on only at the last number, and only while Count is on
+    for (const bool ofHours : {false, true}) {
+        Example counter(QString("digital-clock/") + (ofHours ? "hours" : "sixty"), 1);
+        auto *clock = counter.labeled("Clock");
+        const auto lights = counter.all(ElementType::Led); // Next, and then what each bit is worth: 40, 20, 10, 8, 4, 2 and 1
+        QCOMPARE(static_cast<int>(lights.size()), 8);
+        const int last = ofHours ? 23 : 59;
+        const auto shows = [](const int number, const bool next) {
+            return Values{next ? 1 : 0} + bits(number / 10, 3) + bits(number % 10, 4);
+        };
+        QCOMPARE(Example::values(lights), shows(0, false));
+        counter.pulse(clock);
+        QCOMPARE(Example::values(lights), shows(0, false));
+        for (const char *input : {"Count", "Step"}) {
+            const bool counts = QString(input) == "Count";
+            counter.set(input, true);
+            for (int number = 0; number <= last; ++number) {
+                QCOMPARE(Example::values(lights), shows(number, counts && number == last));
+                counter.pulse(clock);
+            }
+            counter.pulse(clock);
+            QCOMPARE(Example::values(lights), shows(1, false));
+            if (counts) { // Back to 0, for Step
+                for (int number = 1; number <= last; ++number) {
+                    counter.pulse(clock);
+                }
+            }
+            counter.set(input, false);
+        }
+        if (!ofHours) {
+            counter.set(counter.all(ElementType::InputSwitch).last(), false); // The opposite of Clear
+            QCOMPARE(Example::values(lights), shows(0, false));
+        }
+    }
+
+    // The chip behind the display: the switches are Show time, the seven bits of the alarm and the seven bits of the time
+    {
+        Example view("digital-clock/view", 1);
+        const auto switches = view.all(ElementType::InputSwitch);
+        const auto lights = view.across(ElementType::Led); // The seven bits, and Same
+        QCOMPARE(static_cast<int>(switches.size()), 15);
+        QCOMPARE(static_cast<int>(lights.size()), 8);
+        const auto alarmBits = switches.mid(1, 7);
+        const auto timeBits = switches.mid(8, 7);
+        for (const auto &[a, t] : {std::pair(0x00, 0x00), std::pair(0x23, 0x59), std::pair(0x47, 0x47), std::pair(0x58, 0x18), std::pair(0x30, 0x31)}) {
+            view.set(alarmBits, a);
+            view.set(timeBits, t);
+            const Values same{a == t ? 1 : 0};
+            view.set(switches.first(), false);
+            QCOMPARE(Example::values(lights), bits(a, 7) + same);
+            view.set(switches.first(), true);
+            QCOMPARE(Example::values(lights), bits(t, 7) + same);
+        }
+    }
+
+    // The chip that decides when to ring
+    {
+        Example alarm("digital-clock/alarm", 1);
+        auto *clock = alarm.labeled("Clock");
+        auto *ring = alarm.all(ElementType::Led).first();
+        // The time of the alarm begins: New minute is on for one turn, and in the next one the hours and minutes are the same
+        const auto begin = [&] {
+            alarm.set("Same minutes", false);
+            alarm.set("New minute", true);
+            alarm.pulse(clock);
+            alarm.set("New minute", false);
+            alarm.set("Same minutes", true);
+            alarm.pulse(clock);
+        };
+        const auto rings = [&](const int turns) {
+            for (int turn = 0; turn < turns; ++turn) {
+                alarm.pulse(clock);
+            }
+            return Example::value(ring) == 1;
+        };
+        alarm.set("Same hours", true);
+        begin();
+        QVERIFY(!rings(0)); // It is off
+        alarm.set("On", true);
+        QVERIFY(!rings(3)); // Too late for this minute
+        begin();
+        QVERIFY(rings(0));
+        QVERIFY(rings(5));
+        alarm.set("Same minutes", false); // The minute is over
+        QVERIFY(!rings(1));
+        alarm.set("Same minutes", true);
+        QVERIFY(!rings(3));
+        for (const char *input : {"Stop", "On"}) {
+            const bool value = QString(input) == "Stop";
+            begin();
+            QVERIFY(rings(2));
+            alarm.set(input, value);
+            QVERIFY(!rings(value ? 0 : 1)); // Stop acts at once
+            alarm.set(input, !value);
+            QVERIFY(!rings(3));
+        }
+        alarm.set("Same hours", false);
+        begin();
+        QVERIFY(!rings(3));
+    }
+
+    // Four updates for each turn: when a button makes a step, the seconds go back to 00 before the next turn
+    Example example("digital-clock/digital-clock", 2);
+    auto *clock = example.all(ElementType::Clock).first();
+    auto *buzzer = example.all(ElementType::Buzzer).first();
+    const auto buttons = example.all(ElementType::InputButton); // Hours, Minutes and Stop
+    QCOMPARE(static_cast<int>(buttons.size()), 3);
+    auto *hours = buttons.at(0);
+    auto *minutes = buttons.at(1);
+    const auto lights = example.all(ElementType::Led); // The clock, the panda, and the digits from the left to the right
+    QCOMPARE(static_cast<int>(lights.size()), 8);
+    auto *panda = lights.at(1);
+    const auto digits = lights.mid(2);
+
+    const auto pass = [&](const int turns) {
+        for (int turn = 0; turn < turns; ++turn) {
+            example.pulse(clock);
+        }
+    };
+    const auto click = [&](GraphicElement *button, const int times) {
+        for (int i = 0; i < times; ++i) {
+            example.pulse(button);
+            pass(2);
+        }
+    };
+    const auto shown = [&] {
+        QString text;
+        for (int place = 0; place < 6; ++place) {
+            const int size = (place % 2 == 0) ? 3 : 4; // The left digits only go up to 5
+            int number = 0;
+            for (int port = 0; port < size; ++port) {
+                number = 2 * number + Example::value(digits.at(place), port);
+            }
+            text += QString::number(number) + ((place == 1 || place == 3) ? ":" : "");
+        }
+        return text;
+    };
+    const auto mood = [&] { return Values{Example::value(panda, 0), Example::value(panda, 1)}; }; // It rings, and the time was set
+
+    // It opens at midnight, and the panda asks for the time. 60 turns are a second
+    QCOMPARE(shown(), QString("00:00:00"));
+    QCOMPARE(mood(), (Values{0, 0}));
+    pass(59);
+    QCOMPARE(shown(), QString("00:00:00"));
+    pass(1);
+    QCOMPARE(shown(), QString("00:00:01"));
+    QCOMPARE(mood(), (Values{0, 0}));
+
+    // The clock sees the button in the next turn, and the seconds go back to 00. While it stays down, a step comes every 20 turns
+    example.set(minutes, true);
+    pass(1);
+    QCOMPARE(shown(), QString("00:00:00"));
+    pass(1);
+    QCOMPARE(shown(), QString("00:01:00"));
+    QCOMPARE(mood(), (Values{0, 1}));
+    pass(19);
+    QCOMPARE(shown(), QString("00:01:00"));
+    pass(1);
+    QCOMPARE(shown(), QString("00:02:00"));
+    example.set(minutes, false);
+    pass(2);
+    click(minutes, 57);
+    click(hours, 9);
+    QCOMPARE(shown(), QString("09:59:00"));
+
+    // The same buttons set the alarm, and the time stays as it is
+    example.set("Display", false);
+    QCOMPARE(shown(), QString("00:00:00"));
+    click(hours, 10);
+    QCOMPARE(shown(), QString("10:00:00"));
+    example.set("Display", true);
+    QCOMPARE(shown(), QString("09:59:00"));
+
+    // With Fast, each turn is a second. At 09:59:59 all the counters go on together
+    example.set("Alarm", true);
+    example.set("Fast", true);
+    pass(59);
+    QCOMPARE(shown(), QString("09:59:59"));
+    pass(1);
+    QCOMPARE(shown(), QString("10:00:00"));
+    QCOMPARE(mood(), (Values{0, 1}));
+    example.set("Fast", false);
+
+    // The alarm rings from the next turn on, in strokes which are half of the time
+    int strokes = 0;
+    for (int turn = 0; turn < 60; ++turn) {
+        pass(1);
+        QCOMPARE(mood(), (Values{1, 1}));
+        QCOMPARE(Example::value(buzzer), Example::value(panda, 2));
+        strokes += Example::value(buzzer);
+    }
+    QCOMPARE(strokes, 30);
+    click(buttons.at(2), 1);
+    QCOMPARE(mood(), (Values{0, 1}));
+    pass(20);
+    QCOMPARE(mood(), (Values{0, 1}));
+    QCOMPARE(Example::value(buzzer), 0);
+    QCOMPARE(shown(), QString("10:00:01"));
+}

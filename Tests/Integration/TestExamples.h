@@ -62,4 +62,5 @@ private slots:
     void testWashingMachine();
     void testStopwatch();
     void testMicrowave();
+    void testDigitalClock();
 };
