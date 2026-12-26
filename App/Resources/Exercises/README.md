@@ -102,6 +102,12 @@ can never be satisfied.
 no-op. If your exercise needs to trigger something not in this list, add a case to
 `clickTarget()` first — there's no way to do it from JSON alone.
 
+### Where an exercise runs
+
+An exercise runs in the current tab. If it starts from its first step and that tab already has
+elements, it opens an empty tab: the elements that are already there would count as the user's
+answer. An exercise that the user continues stays in the current tab.
+
 ## Translations
 
 Step text (`instruction`, `hint`) and the root `title`/`description` never pass through Qt's

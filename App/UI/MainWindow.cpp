@@ -1404,8 +1404,11 @@ void MainWindow::startExercise(const QString &resourcePath)
         return;
     }
 
-    if (currentTab()) {
-        currentTab()->setExerciseOverlay(nullptr);
+    currentTab()->setExerciseOverlay(nullptr);
+
+    // Parts that are already there would count as the user's answer
+    if (Settings::exerciseProgress(m_exerciseEngine->exerciseId()) == 0 && !currentTab()->scene()->elements().isEmpty()) {
+        createNewTab();
     }
     delete m_exerciseOverlay;
     m_exerciseOverlay = new ExerciseOverlay(m_exerciseEngine, currentTab());

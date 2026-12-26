@@ -250,6 +250,7 @@ private slots:
     void testStartExerciseDrivesClickTargetsAndOverlayParenting();
     void testExerciseCloseRequestedDetachesOverlayFromOpenBewavedDolphin();
     void testStartTourDrivesClickTargetsAndOverlayParenting();
+    void testExerciseStartsOnAnEmptyTab();
     void testFirstWindowSizeComesFromTheScreen_data();
     void testFirstWindowSizeComesFromTheScreen();
     void testSavedWindowSizeIsKept();

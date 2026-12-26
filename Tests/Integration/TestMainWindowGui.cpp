@@ -4620,6 +4620,37 @@ void TestMainWindowGui::testStartTourDrivesClickTargetsAndOverlayParenting()
     QCOMPARE(window->m_tourEngine->currentStep(), 1);
 }
 
+void TestMainWindowGui::testExerciseStartsOnAnEmptyTab()
+{
+    const QString id = QStringLiteral("basic-and-gate");
+    const int progress = Settings::exerciseProgress(id);
+    const auto restore = qScopeGuard([&] { Settings::setExerciseProgress(id, progress); });
+    Settings::setExerciseProgress(id, 0);
+
+    // The welcome circuit has everything that this exercise asks for
+    std::unique_ptr<MainWindow> window(createMW());
+    auto *tabs = findTabs(window.get());
+    window->loadPandaFile(TestUtils::examplesDir() + "welcome/welcome.panda");
+    QCOMPARE(tabs->count(), 2);
+    window->startExercise(":/Exercises/basic-and-gate.json");
+    QCoreApplication::processEvents();
+
+    QCOMPARE(tabs->count(), 3);
+    QVERIFY(window->currentTab()->scene()->elements().isEmpty());
+    QVERIFY(window->m_exerciseEngine->isActive());
+    QCOMPARE(window->m_exerciseEngine->currentStep(), 0);
+
+    // An empty tab is good as it is, and so is the one where the user goes on
+    window->startExercise(":/Exercises/basic-and-gate.json");
+    QCOMPARE(tabs->count(), 3);
+    auto *scene = window->currentTab()->scene();
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    QVERIFY(TestUtils::waitFor([&] { return window->m_exerciseEngine->currentStep() == 1; }));
+    window->startExercise(":/Exercises/basic-and-gate.json");
+    QCOMPARE(tabs->count(), 3);
+    QCOMPARE(window->currentTab()->scene(), scene);
+}
+
 void TestMainWindowGui::testFirstWindowSizeComesFromTheScreen_data()
 {
     // The screens without their taskbar
