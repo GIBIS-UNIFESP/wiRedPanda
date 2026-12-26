@@ -10,16 +10,17 @@ inter-generator dependencies, ensuring that each generator's required
 components are available before it runs.
 
 Usage:
-    python3 run_all_generators.py [--verbose]
+    python3 run_all_generators.py [--verbose] [--jobs N]
+    python3 run_all_generators.py --check     # are the saved components up to date?
 
 Level Structure:
 - Level 1: Storage & Latching (4 generators)
 - Level 2: Simple Arithmetic & Logic (13 generators)
-- Level 3: Enhanced Logic & 1-bit Systems (4 generators)
-- Level 4: 4-bit Arithmetic & Systems (12 generators)
-- Level 5: 4-bit Control & Advanced (9 generators)
-- Level 6: 8-bit Arithmetic & Storage (9 generators)
-- Level 7: CPU Building Blocks (7 generators)
+- Level 3: Enhanced Logic & 1-bit Systems (5 generators)
+- Level 4: 4-bit Arithmetic & Systems (13 generators)
+- Level 5: 4-bit Control & Advanced (11 generators)
+- Level 6: 8-bit Arithmetic & Storage (8 generators)
+- Level 7: CPU Building Blocks (8 generators)
 - Level 8: Pipeline Stages (4 generators)
 - Level 9: Complete CPUs (6 generators)
 """
@@ -29,16 +30,19 @@ import asyncio
 import collections
 import os
 import re
+import shutil
+import signal
 import subprocess
 import sys
+import tempfile
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
-from typing import cast
 
 
 def discover_generators(generators_dir: Path) -> list[str]:
-    """Dynamically discover all generator scripts matching create_level*.py pattern"""
-    pattern = "create_level*.py"
+    """Dynamically discover all generator scripts matching create_*.py pattern"""
+    pattern = "create_*.py"
     generators = sorted([f.name for f in generators_dir.glob(pattern)])
     return generators
 
@@ -46,14 +50,14 @@ def discover_generators(generators_dir: Path) -> list[str]:
 def extract_component_names(script_path: Path) -> list[str]:
     """Extract all output component names from a generator script.
 
-    Reads the actual output_file variable from the script. For nbit generators
-    that produce multiple outputs via f-strings (e.g. level2_mux_{size}to1 with
-    sizes [2, 4, 8]), expands the template into all concrete output names.
+    Reads the output_file assignment from the script, or derives the name from
+    the script's own file name when the path is built elsewhere (the generators
+    that only configure a shared builder).
 
     Returns a list of component names (without .panda extension).
     """
     try:
-        content = script_path.read_text()
+        content = script_path.read_text(encoding="utf-8")
 
         # Look for literal string: output_file = ... / "component.panda"
         match = re.search(r'output_file\s*=\s*(?:str\()?\s*[^"]*?[/\\]\s*["\']([^"\']+)\.panda["\']', content)
@@ -93,7 +97,7 @@ def extract_dependencies(script_path: Path) -> set[str]:
     component_pattern = re.compile(r"level\d+_[a-z0-9_]+")
 
     try:
-        content = script_path.read_text()
+        content = script_path.read_text(encoding="utf-8")
     except OSError as e:
         print(f"⚠️  Could not read {script_path.name}: {e}")
         return dependencies
@@ -229,12 +233,97 @@ def topological_sort(
     return sorted_order
 
 
+def failure_reason(stdout: str, stderr: str) -> str:
+    """Summarise why a generator failed.
+
+    Generators report their own errors on stdout as lines starting with a cross
+    mark (ICBuilderBase.log_error), and uncaught exceptions go to stderr, so
+    both streams have to be looked at.
+    """
+    reported = [line.strip() for line in stdout.splitlines() if line.strip().startswith(("❌", "Error:"))]
+    crashed = [line.strip() for line in stderr.splitlines() if line.strip()][-3:]
+    return " | ".join(reported + crashed) or "no error output"
+
+
+async def outdated_components(saved_dir: Path, generated_dir: Path) -> list[str]:
+    """Return the names of the components whose circuit is not the same in both folders.
+
+    Files with the same bytes are the same circuit. The others are loaded to
+    compare their elements, positions and connections, because a new application
+    version can write the same circuit differently.
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "MCP" / "Client"))
+    from mcp_client.mcp_infrastructure import MCPInfrastructure
+
+    saved = {path.name: path for path in saved_dir.glob("*.panda")}
+    generated = {path.name: path for path in generated_dir.glob("*.panda")}
+    outdated = sorted(saved.keys() ^ generated.keys())
+    changed = [
+        name
+        for name in sorted(saved.keys() & generated.keys())
+        if saved[name].read_bytes() != generated[name].read_bytes()
+    ]
+    if not changed:
+        return outdated
+
+    mcp = MCPInfrastructure(enable_validation=False)
+
+    async def call(command: str, **parameters: str) -> dict:
+        response = await mcp.send_command(command, parameters, timeout=120.0)
+        if not response.success or response.result is None:
+            raise RuntimeError(f"{command} failed: {response.message}")
+        return response.result
+
+    async def circuit(path: Path) -> tuple[Counter, Counter]:
+        await call("load_circuit", filename=str(path))
+        elements = {
+            e["element_id"]: (e["type"], e["label"], e["input_size"], e["output_size"], round(e["x"]), round(e["y"]))
+            for e in (await call("list_elements"))["elements"]
+        }
+        connections = (await call("list_connections"))["connections"]
+        await call("close_circuit")
+        return Counter(elements.values()), Counter(
+            (elements[c["source_id"]], c["source_port"], elements[c["target_id"]], c["target_port"])
+            for c in connections
+        )
+
+    if not await mcp.start_mcp():
+        raise RuntimeError("Could not start wiRedPanda to compare the components")
+    try:
+        for name in changed:
+            if await circuit(saved[name]) != await circuit(generated[name]):
+                outdated.append(name)
+    finally:
+        await mcp.stop_mcp()
+    return sorted(outdated)
+
+
+def run_with_children(command: list[str], timeout: int, **options) -> subprocess.CompletedProcess[str]:
+    """subprocess.run() that on a timeout also ends what the command started.
+
+    A generator starts wiRedPanda; killing only the script would leave it running.
+    """
+    with subprocess.Popen(
+        command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=sys.platform != "win32", **options
+    ) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if sys.platform == "win32":
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True, check=False)
+            else:
+                os.killpg(process.pid, signal.SIGKILL)
+            raise
+    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+
+
 class GeneratorRunner:
     """Runs all IC generators and collects results"""
 
-    def __init__(self, verbose: bool = False, timeout: int = 120):
+    def __init__(self, verbose: bool = False, timeout: int = 120, jobs: int = 1):
         self.verbose = verbose
         self.timeout = timeout
+        self.jobs = jobs
         self.generators_dir = Path(__file__).parent
         self.results: dict[str, tuple[bool, str]] = {}
         self.start_time = None
@@ -257,25 +346,21 @@ class GeneratorRunner:
             env["PYTHONPATH"] = os.pathsep.join(filter(None, [mcp_client, env.get("PYTHONPATH", "")]))
 
             # Run the generator script
-            result = cast(
-                subprocess.CompletedProcess[str],
-                await asyncio.to_thread(
-                    subprocess.run,
-                    ["python3", str(script_path)],
-                    cwd=str(self.generators_dir),
-                    capture_output=True,
-                    text=True,
-                    timeout=self.timeout,
-                    env=env,
-                ),
+            result = await asyncio.to_thread(
+                run_with_children,
+                [sys.executable, str(script_path)],
+                timeout=self.timeout,
+                cwd=str(self.generators_dir),
+                # Generators write UTF-8 whatever the system code page is
+                # (mcp_infrastructure reconfigures their stdout).
+                encoding="utf-8",
+                errors="replace",
+                env=env,
             )
 
             if result.returncode == 0:
                 return True, "Success"
-            # Extract error message - take last 3 lines for context
-            error_lines = result.stderr.strip().split("\n")
-            error_msg = " | ".join(error_lines[-3:]) if error_lines else "Unknown error"
-            return False, f"Exit code {result.returncode}: {error_msg}"
+            return False, f"Exit code {result.returncode}: {failure_reason(result.stdout, result.stderr)}"
 
         except subprocess.TimeoutExpired:
             return False, f"Timeout ({self.timeout}s)"
@@ -295,18 +380,30 @@ class GeneratorRunner:
         print("   Execution order: Dependency-based (topologically sorted)")
         print()
 
-        # Run generators sequentially in dependency order
-        for i, script in enumerate(sorted_generators, 1):
-            status_str = f"[{i:2d}/{len(generators)}]"
-            print(f"{status_str} Running {script}...", end=" ", flush=True)
+        slots = asyncio.Semaphore(self.jobs)
+        tasks: dict[str, asyncio.Task[None]] = {}
 
-            success, message = await self.run_generator(script)
-            self.results[script] = (success, message)
+        async def run_after_dependencies(script: str) -> None:
+            dependencies = self.dependency_graph[script]
+            await asyncio.gather(*(tasks[self.component_to_gen[dep]] for dep in dependencies))
 
-            if success:
-                print("✅")
+            # A generator embeds its dependencies' .panda files, so running it after
+            # one of them failed would silently build on a stale copy. Skipped
+            # generators count as failed, which propagates down the chain.
+            failed_deps = sorted(dep for dep in dependencies if not self.results[self.component_to_gen[dep]][0])
+            if failed_deps:
+                success, message = False, f"Skipped: failed dependencies: {', '.join(failed_deps)}"
             else:
-                print(f"❌ {message}")
+                async with slots:
+                    success, message = await self.run_generator(script)
+            self.results[script] = (success, message)
+            print(f"[{len(self.results):2d}/{len(generators)}] {'✅' if success else '❌'} {script}", end="")
+            print("" if success else f": {message}", flush=True)
+
+        # Dependencies come first in this order, so their tasks already exist
+        for script in sorted_generators:
+            tasks[script] = asyncio.create_task(run_after_dependencies(script))
+        await asyncio.gather(*tasks.values())
 
         self.end_time = datetime.now()
         return self.results
@@ -358,8 +455,8 @@ class GeneratorRunner:
         print(f"⚠️  {failure_count} generator(s) failed. See details above.")
         return 1
 
-    async def verify_output_files(self) -> None:
-        """Verify that output .panda files were created and are valid"""
+    async def verify_output_files(self) -> bool:
+        """Verify that every generator's .panda file exists and that all of them are valid"""
         print("\n🔍 Verifying output IC component files...")
 
         components_dir = self.generators_dir.parent / "Components"
@@ -367,7 +464,8 @@ class GeneratorRunner:
 
         print(f"   Found {len(panda_files)} .panda files in {components_dir.name}/")
 
-        invalid = []
+        present = {panda_file.stem for panda_file in panda_files}
+        invalid = [(f"{name}.panda", "missing") for name in sorted(set(self.component_to_gen) - present)]
         for panda_file in sorted(panda_files):
             size = panda_file.stat().st_size
             if size == 0:
@@ -394,35 +492,64 @@ class GeneratorRunner:
             if len(panda_files) > 5:
                 print(f"     ... and {len(panda_files) - 5} more")
 
+        return not invalid
+
 
 async def main():
     """Main entry point"""
     import argparse
+
+    # A redirected stdout uses the system code page on Windows, which usually
+    # cannot represent the status symbols printed below.
+    if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
 
     parser = argparse.ArgumentParser(description="Run all IC generator scripts")
     parser.add_argument("--verbose", "-v", action="store_true", help="Verbose output")
     parser.add_argument(
         "--timeout", "-t", type=int, default=120, help="Timeout in seconds per generator (default: 120)"
     )
+    parser.add_argument("--jobs", "-j", type=int, default=1, help="Generators to run at the same time (default: 1)")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Fail if a saved component differs from what its generator makes; saves nothing",
+    )
     args = parser.parse_args()
 
-    runner = GeneratorRunner(verbose=args.verbose, timeout=args.timeout)
+    runner = GeneratorRunner(verbose=args.verbose, timeout=args.timeout, jobs=max(1, args.jobs))
+    components_dir = runner.generators_dir.parent / "Components"
+    saved_dir = Path(tempfile.mkdtemp(prefix="wiredpanda-components-")) if args.check else None
 
     try:
+        if saved_dir:
+            shutil.copytree(components_dir, saved_dir, dirs_exist_ok=True)
+
         # Discover generators dynamically
         generators = discover_generators(runner.generators_dir)
         if not generators:
-            print(f"❌ No generator scripts found matching 'create_level*.py' pattern in {runner.generators_dir}")
+            print(f"❌ No generator scripts found matching 'create_*.py' pattern in {runner.generators_dir}")
             return 1
 
         # Run all generators
         await runner.run_all(generators)
 
         # Verify output files
-        await runner.verify_output_files()
+        files_valid = await runner.verify_output_files()
 
         # Print summary and return exit code
-        return runner.print_summary()
+        exit_code = runner.print_summary()
+        if not files_valid:
+            print("⚠️  Some component files are missing or invalid. See the verification above.")
+            return 1
+        if saved_dir and exit_code == 0:
+            outdated = await outdated_components(saved_dir, components_dir)
+            if outdated:
+                print(f"❌ {len(outdated)} saved component(s) differ from their generator: {', '.join(outdated)}")
+                print("   Run run_all_generators.py and commit the result.")
+                return 1
+            print("✅ The saved components are up to date")
+        return exit_code
 
     except KeyboardInterrupt:
         print("\n⏹️  Interrupted by user")
@@ -433,6 +560,13 @@ async def main():
     except Exception as e:
         print(f"\n❌ Unexpected error: {e}")
         return 1
+    finally:
+        if saved_dir:
+            for path in components_dir.glob("*.panda"):
+                if not (saved_dir / path.name).exists():
+                    path.unlink()
+            shutil.copytree(saved_dir, components_dir, dirs_exist_ok=True)
+            shutil.rmtree(saved_dir)
 
 
 if __name__ == "__main__":
