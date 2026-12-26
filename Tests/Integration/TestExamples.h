@@ -59,4 +59,5 @@ private slots:
     void testVendingMachine();
     void testSortingMachine();
     void testSafe();
+    void testWashingMachine();
 };

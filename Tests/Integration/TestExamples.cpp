@@ -3651,3 +3651,182 @@ void TestExamples::testSafe()
     type({2, 4, 2, 1});
     QCOMPARE(seen(), (Values{1, 0, 0, 0}));
 }
+
+void TestExamples::testWashingMachine()
+{
+    // The end of a program and a new Start need more than one update, because a Preset acts after the clock
+    Example example("washing-machine/washing-machine", 3);
+    auto *clock = example.all(ElementType::Clock).at(0);
+    auto *turns = example.all(ElementType::Clock).at(1);
+    auto *quick = example.all(ElementType::InputSwitch).first();
+    auto *doorButton = example.across(ElementType::InputButton).at(0);
+    auto *start = example.across(ElementType::InputButton).at(1);
+    auto *beep = example.all(ElementType::Buzzer).first();
+
+    // The lights of the steps have names, and the pictures don't
+    QList<GraphicElement *> steps;
+    QList<GraphicElement *> bigPictures;
+    for (auto *led : example.across(ElementType::Led)) {
+        if (!led->label().isEmpty()) {
+            steps.append(led);
+        } else if (led->inputSize() == 4) {
+            bigPictures.append(led);
+        }
+    }
+    QList<GraphicElement *> pictures;
+    for (auto *led : example.all(ElementType::Led)) {
+        if (led->label().isEmpty() && led->inputSize() == 1) {
+            pictures.append(led);
+        }
+    }
+    QCOMPARE(steps.size(), 5);
+    QCOMPARE(bigPictures.size(), 2);
+    QCOMPARE(pictures.size(), 4);
+    auto *drum = bigPictures.at(0); // Its inputs are Fast, Motor, and the place of the drum
+    auto *water = bigPictures.at(1);
+    auto *valve = pictures.at(0);
+    auto *isFree = pictures.at(1);
+    auto *door = pictures.at(2);
+    auto *pump = pictures.at(3);
+
+    constexpr int fill = 0;
+    constexpr int wash = 1;
+    constexpr int drain = 2;
+    constexpr int spin = 3;
+    constexpr int ready = 5; // After End no step is on
+
+    const auto level = [&] {
+        int marks = 0;
+        for (int port = 0; port < 4; ++port) {
+            marks += Example::value(water, port);
+        }
+        return marks;
+    };
+    const auto place = [&] { return Example::value(drum, 2) + 2 * Example::value(drum, 3); };
+    const auto seen = [&] {
+        return Example::values(steps) + Example::values({valve, pump, isFree, door, beep}) + Values{Example::value(drum, 1), Example::value(drum, 0), level()};
+    };
+    // The rules: what works depends only on the step
+    const auto expected = [&](const int step, const int marks, const bool isBeeping = false, const bool isOpen = false) {
+        Values values;
+        for (int light = 0; light < ready; ++light) {
+            values.append(int(light == step));
+        }
+        const bool isWashing = (step == wash);
+        const bool isSpinning = (step == spin);
+        return values + Values{int(step == fill), int(step == drain || isSpinning), int(step == ready), int(isOpen), int(isBeeping),
+                               int(isWashing || isSpinning), int(isSpinning), marks};
+    };
+
+    // It opens ready, and nothing happens without Start
+    QCOMPARE(seen(), expected(ready, 0));
+    example.pulse(clock);
+    example.pulse(turns);
+    QCOMPARE(seen(), expected(ready, 0));
+
+    // With the door open, Start does nothing
+    example.pulse(doorButton);
+    QCOMPARE(seen(), expected(ready, 0, false, true));
+    example.pulse(start);
+    QCOMPARE(seen(), expected(ready, 0, false, true));
+    example.pulse(doorButton);
+    QCOMPARE(seen(), expected(ready, 0));
+
+    // A whole program of each kind. The first one changes to Quick in the sixth second of Spin, which still ends after 8 seconds
+    example.pulse(start);
+    int marks = 0;
+    int drumPlace = 0;
+    for (const bool isQuick : {false, true}) {
+        const QList<int> times = isQuick ? QList<int>{4, 4, 4, 4, 2} : QList<int>{4, 8, 4, 8, 2};
+        for (int step = fill; step < ready; ++step) {
+            for (int second = 1; second <= times.at(step); ++second) {
+                QCOMPARE(seen(), expected(step, marks));
+
+                if (second == 2) {
+                    // The door is locked, and the drum turns only when the motor works
+                    example.pulse(doorButton);
+                    example.pulse(turns);
+                    drumPlace = (drumPlace + ((step == wash || step == spin) ? 1 : 0)) % 4;
+                    QCOMPARE(place(), drumPlace);
+                    // Start does nothing in the middle. In the last program it is held until the end
+                    example.set(start, true);
+                    if (!isQuick || step < spin) {
+                        example.set(start, false);
+                    }
+                    QCOMPARE(seen(), expected(step, marks));
+                }
+                if (!isQuick && step == spin && second == 6) {
+                    example.set(quick, true);
+                    QCOMPARE(seen(), expected(step, marks));
+                }
+
+                // The next second begins, and there is a beep if it is the last one of its step
+                example.set(clock, true);
+                if (step == fill) {
+                    ++marks;
+                } else if (step == drain) {
+                    --marks;
+                }
+                const bool isOver = (second == times.at(step));
+                const int next = isOver ? step + 1 : step;
+                if (next < ready) {
+                    QCOMPARE(seen(), expected(next, marks, !isOver && second + 1 == times.at(step)));
+                }
+                example.set(clock, false);
+            }
+        }
+        if (!isQuick) {
+            QCOMPARE(seen(), expected(ready, 0));
+            example.pulse(start);
+        }
+    }
+    // Start was held, so another program begins at once, with all its time
+    for (int second = 1; second <= 4; ++second) {
+        QCOMPARE(seen(), expected(fill, second - 1));
+        example.pulse(clock);
+    }
+    QCOMPARE(seen(), expected(wash, 4));
+
+    // The timer alone: each output is on in the last second of its time
+    Example timer("washing-machine/timer", 2);
+    auto *timerClock = timer.labeled("Clock");
+    auto *next = timer.labeled("Next");
+    auto *isReady = timer.labeled("Ready");
+    const QList<GraphicElement *> times{timer.labeled("2 s"), timer.labeled("4 s"), timer.labeled("8 s")};
+    const auto inSecond = [](const int second) { return Values{int(second % 2 == 0), int(second % 4 == 0), int(second % 8 == 0)}; };
+    for (int second = 1; second <= 18; ++second) {
+        QCOMPARE(Example::values(times), inSecond(second));
+        timer.pulse(timerClock);
+    }
+    for (auto *input : {next, isReady}) { // Both send it back to the first second
+        timer.set(input, true);
+        timer.pulse(timerClock);
+        QCOMPARE(Example::values(times), inSecond(1));
+        timer.set(input, false);
+        for (int second = 2; second <= 4; ++second) {
+            timer.pulse(timerClock);
+            QCOMPARE(Example::values(times), inSecond(second));
+        }
+    }
+
+    // The water alone: it stops when the drum is full and when it is empty, and stays when nothing works
+    Example machine("washing-machine/drum", 2);
+    auto *machineClock = machine.labeled("Clock");
+    auto *machineValve = machine.labeled("Valve");
+    auto *machinePump = machine.labeled("Pump");
+    const QList<GraphicElement *> lights{machine.labeled("Water 1"), machine.labeled("Water 2"), machine.labeled("Water 3"), machine.labeled("Water 4")};
+    const auto lightsOn = [&] { return static_cast<int>(Example::values(lights).count(1)); };
+    machine.set(machineValve, true);
+    for (int second = 1; second <= 6; ++second) {
+        machine.pulse(machineClock);
+        QCOMPARE(lightsOn(), qMin(second, 4));
+    }
+    machine.set(machineValve, false);
+    machine.pulse(machineClock);
+    QCOMPARE(lightsOn(), 4);
+    machine.set(machinePump, true);
+    for (int second = 1; second <= 6; ++second) {
+        machine.pulse(machineClock);
+        QCOMPARE(lightsOn(), qMax(4 - second, 0));
+    }
+}
