@@ -41,6 +41,7 @@ private slots:
     void testSequential();
     void testTrafficLights();
 
+    void testWelcome();
     void testFlappyPanda();
     void testSmallCpu();
     void testPandaSays();

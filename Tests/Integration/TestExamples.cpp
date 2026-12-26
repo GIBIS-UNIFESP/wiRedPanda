@@ -746,6 +746,33 @@ void TestExamples::testTrafficLights()
     }
 }
 
+void TestExamples::testWelcome()
+{
+    Example example("welcome/welcome");
+
+    // It opens with only one switch on, so a click on the other one wakes the panda up
+    auto *panda = example.across(ElementType::Led).constFirst();
+    QCOMPARE(Example::value(panda), 0);
+    example.set("Bamboo", true);
+    QCOMPARE(Example::value(panda), 1);
+    example.set("Sun", false);
+    QCOMPARE(Example::value(panda), 0);
+
+    int number = example.digit();
+    QVERIFY(number >= 0);
+    for (int turn = 0; turn < 12; ++turn) {
+        example.pulse();
+        number = (number + 1) % 10;
+        QCOMPARE(example.digit(), number);
+    }
+
+    // The user connects these two
+    auto *button = example.across(ElementType::InputButton).constFirst();
+    auto *buzzer = example.across(ElementType::Buzzer).constFirst();
+    QVERIFY(button->outputPort()->connections().isEmpty());
+    QVERIFY(buzzer->inputPort()->connections().isEmpty());
+}
+
 void TestExamples::testFlappyPanda()
 {
     Example example("flappy-panda/flappy-panda", 3); // Its flip-flops share one clock
