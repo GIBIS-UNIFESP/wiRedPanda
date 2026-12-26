@@ -4928,3 +4928,148 @@ void TestExamples::testPandaRace()
     example.pulse(slow);
     QCOMPARE(step(), 1);
 }
+
+void TestExamples::testSecretMessages()
+{
+    Example example("secret-messages/secret-messages", 2);
+    QHash<QString, GraphicElement *> buttons;
+    for (auto *button : example.all(ElementType::InputButton)) {
+        buttons.insert(button->trigger().toString(), button);
+    }
+    QCOMPARE(static_cast<int>(buttons.size()), 12);
+
+    // From top to bottom: the word, the key of the sender, the secret text, the key of the friend, and what the friend reads.
+    // Each chip has a card, which is three lights over each other
+    const auto chips = example.all(ElementType::IC);
+    QCOMPARE(static_cast<int>(chips.size()), 14);
+    QList<GraphicElement *> lights;
+    for (auto *led : example.all(ElementType::Led)) {
+        if (led->inputSize() > 1) {
+            lights.append(led);
+        }
+    }
+    QCOMPARE(static_cast<int>(lights.size()), 42);
+    auto *cat = example.across(ElementType::Led).last();
+    QCOMPARE(cat->inputSize(), 1);
+
+    // The number that a chip gives, or -1 if its card gets something else, or if it is no letter
+    const auto number = [&](const int chip) {
+        int result = 0;
+        for (int port = 0; port < 5; ++port) {
+            result += (chips.at(chip)->outputPort(port)->status() == Status::Active ? 1 : 0) << port;
+        }
+        Values large;
+        int third = -1;
+        for (int i = 3 * chip; i < 3 * chip + 3; ++i) {
+            int index = 0;
+            for (int port = 0; port < lights.at(i)->inputSize(); ++port) {
+                index += Example::value(lights.at(i), port) << port;
+            }
+            if (lights.at(i)->inputSize() == 3) {
+                third = index;
+            } else {
+                large.append(index);
+            }
+        }
+        std::sort(large.begin(), large.end());
+        // One light has the wires 1, 2, 4 and 8, another one 1, 2, 4 and 16, and the third one 1, 8 and 16
+        Values expected{result % 16, result % 8 + result / 16 * 8};
+        std::sort(expected.begin(), expected.end());
+        const bool right = large == expected && third == result % 2 + result / 8 * 2;
+        return right && result < 26 ? result : -1;
+    };
+    const auto letters = [&](const int firstChip) {
+        QString word;
+        for (int chip = firstChip; chip < firstChip + 4; ++chip) {
+            word += QString("?ABCDEFGHIJKLMNOPQRSTUVWXYZ").at(number(chip) + 1);
+        }
+        return word;
+    };
+    // The word, the secret text, what the friend reads, the two keys, and if the cat can read the secret text
+    const auto seen = [&] {
+        return QString("%1 %2 %3 %4 %5 %6").arg(letters(0), letters(5), letters(10), QString::number(number(4)), QString::number(number(9)),
+                                                QString(Example::value(cat) == 1 ? "yes" : "no"));
+    };
+    const auto hold = [&](const QString &key, const bool down) { example.set(buttons.value(key), down); };
+    const auto press = [&](const QString &key, const int times) {
+        for (int i = 0; i < times; ++i) {
+            example.pulse(buttons.value(key));
+        }
+    };
+
+    // It opens with a word and the same key on both sides
+    QCOMPARE(seen(), QString("DODO GRGR DODO 3 3 no"));
+
+    // With another key, the friend reads a wrong word
+    press("W", 1);
+    QCOMPARE(seen(), QString("DODO GRGR CNCN 3 4 no"));
+    press("S", 2);
+    QCOMPARE(seen(), QString("DODO GRGR EPEP 3 2 no"));
+    press("W", 1);
+    QCOMPARE(seen(), QString("DODO GRGR DODO 3 3 no"));
+
+    // A long press is one step, when the button goes up
+    hold("Y", true);
+    hold("Y", true);
+    hold("Y", true);
+    QCOMPARE(seen(), QString("DODO GRGR DODO 3 3 no"));
+    hold("Y", false);
+    QCOMPARE(seen(), QString("EODO HRGR EODO 3 3 no"));
+    hold("Y", false);
+    QCOMPARE(seen(), QString("EODO HRGR EODO 3 3 no"));
+
+    // Two buttons at once are one step too, and the last one to go up gives its direction
+    hold("Y", true);
+    hold("H", true);
+    hold("Y", false);
+    QCOMPARE(seen(), QString("EODO HRGR EODO 3 3 no"));
+    hold("H", false);
+    QCOMPARE(seen(), QString("DODO GRGR DODO 3 3 no"));
+    hold("Y", true);
+    hold("H", true);
+    hold("H", false);
+    QCOMPARE(seen(), QString("DODO GRGR DODO 3 3 no"));
+    hold("Y", false);
+    QCOMPARE(seen(), QString("EODO HRGR EODO 3 3 no"));
+
+    // Around the end of the alphabet, in the wheel, in the secret text and in what the friend reads
+    press("H", 4);
+    QCOMPARE(seen(), QString("AODO DRGR AODO 3 3 no"));
+    press("H", 1);
+    QCOMPARE(seen(), QString("ZODO CRGR ZODO 3 3 no"));
+    press("Y", 1);
+    QCOMPARE(seen(), QString("AODO DRGR AODO 3 3 no"));
+    press("Y", 3);
+
+    // With the key 0 the cat can read everything. Before 0 comes 25
+    press("A", 3);
+    QCOMPARE(seen(), QString("DODO DODO ALAL 0 3 yes"));
+    press("A", 1);
+    QCOMPARE(seen(), QString("DODO CNCN ZKZK 25 3 no"));
+    press("Q", 4);
+    QCOMPARE(seen(), QString("DODO GRGR DODO 3 3 no"));
+
+    // All the letters and keys, with every wheel one step further each time, and then some steps back. The message always arrives
+    const QString alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const auto together = [&](const QString &keys, const bool down) {
+        for (const QChar key : keys) {
+            dynamic_cast<GraphicElementInput &>(*buttons.value(key)).setOn(down);
+        }
+        example.set(buttons.value(keys.at(0)), down); // This one runs the updates
+    };
+    for (int i = 1; i <= 30; ++i) {
+        const QString keys = i <= 26 ? "YUIOQW" : "HJKLAS";
+        together(keys, true);
+        together(keys, false);
+        const int step = i <= 26 ? i : 52 - i;
+        const int key = (3 + step) % 26;
+        QString word;
+        QString secret;
+        for (const int first : {3, 14, 3, 14}) {
+            const int letter = (first + step) % 26;
+            word += alphabet.at(letter);
+            secret += alphabet.at((letter + key) % 26);
+        }
+        QCOMPARE(seen(), QString("%1 %2 %1 %3 %3 %4").arg(word, secret, QString::number(key), QString(key == 0 ? "yes" : "no")));
+    }
+}

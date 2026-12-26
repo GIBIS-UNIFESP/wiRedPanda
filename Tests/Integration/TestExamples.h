@@ -66,4 +66,5 @@ private slots:
     void testGoodNight();
     void testMessageSign();
     void testPandaRace();
+    void testSecretMessages();
 };
