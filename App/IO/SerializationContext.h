@@ -69,6 +69,9 @@ struct SerializationContext {
     int nextLocalId = 1;
     /// Blob registry for resolving embedded IC blobNames during deserialization.
     QMap<QString, QByteArray> *blobRegistry = nullptr;
+    /// Set while an IC's hover preview reads the IC's circuit again. A picture or a sound that is gone since the load
+    /// keeps the element's default then, instead of failing the read, and a nested IC doesn't load its own circuit.
+    bool forPreview = false;
 };
 
 /**

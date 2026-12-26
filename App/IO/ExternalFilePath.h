@@ -78,4 +78,15 @@ inline std::optional<QString> forReading(const QString &storedValue, const QStri
     return resolve(storedValue, contextDir);
 }
 
+/// As above, for a value read under \a context. While a hover preview reads its circuit again, a file that is gone or
+/// not readable also returns std::nullopt: the preview shows the element's default in its place.
+inline std::optional<QString> forReading(const QString &storedValue, const SerializationContext &context)
+{
+    auto path = forReading(storedValue, context.contextDir, context.purpose);
+    if (context.forPreview && path && !QFileInfo(*path).isReadable()) {
+        return std::nullopt;
+    }
+    return path;
+}
+
 } // namespace ExternalFilePath

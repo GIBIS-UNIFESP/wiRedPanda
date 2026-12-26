@@ -5,14 +5,18 @@
 
 #include <limits>
 #include <memory>
+#include <utility>
 
 #include <QEnterEvent>
 #include <QFile>
 #include <QGraphicsSceneEvent>
 #include <QGraphicsSceneMouseEvent>
+#include <QImage>
 #include <QKeySequence>
+#include <QPixmap>
 #include <QPointF>
 #include <QSaveFile>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QVersionNumber>
@@ -22,6 +26,8 @@
 #include "App/Core/Settings.h"
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElements/And.h"
+#include "App/Element/GraphicElements/AudioBox.h"
+#include "App/Element/GraphicElements/Clock.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
@@ -36,6 +42,40 @@
 #include "App/Versions.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/TestUtils.h"
+
+namespace {
+
+QByteArray fileBytes(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+/// Saves a circuit with a switch wired to a LED to \a path. False if it isn't saved.
+bool saveSwitchAndLed(const QString &path)
+{
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+    auto *sw = new InputSwitch;
+    auto *led = new Led;
+    builder.add(sw, led);
+    led->setPos(200, 0);
+    builder.connect(sw, 0, led, 0);
+    return workspace.save(path) == WorkSpace::SaveOutcome::Saved;
+}
+
+/// Returns the first IC inside \a ic.
+IC *nestedIc(const IC &ic)
+{
+    for (auto *elm : ic.internalElements()) {
+        if (auto *nested = qobject_cast<IC *>(elm)) {
+            return nested;
+        }
+    }
+    return nullptr;
+}
+
+} // namespace
 
 void TestICUnit::testICLoadFromFile()
 {
@@ -328,6 +368,236 @@ void TestICUnit::testGeneratePreviewPixmapWithDegenerateAspectRatioIsEmpty()
     QVERIFY(ic.previewPixmap().isNull());
 }
 
+void TestICUnit::testPreviewRendersOnlyWhenShown()
+{
+    // A load used to render a preview for every IC, also for those nested in it, which nobody can hover. A circuit
+    // built from thousands of ICs needed gigabytes for them.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString innerPath = dir.filePath("inner.panda");
+    QVERIFY(saveSwitchAndLed(innerPath));
+
+    WorkSpace outer;
+    auto *inner = new IC;
+    inner->loadFile(innerPath, dir.path());
+    outer.scene()->addItem(inner);
+    const QString outerPath = dir.filePath("outer.panda");
+    QCOMPARE(outer.save(outerPath), WorkSpace::SaveOutcome::Saved);
+
+    IC ic;
+    ic.loadFile(outerPath, dir.path());
+    auto *nested = nestedIc(ic);
+    QVERIFY(nested);
+    QVERIFY2(ic.previewPixmap().isNull(), "loading an IC rendered its preview");
+    QVERIFY2(nested->previewPixmap().isNull(), "loading an IC rendered the preview of an IC nested in it");
+
+    QVERIFY2(!ic.preview().isNull(), "the IC shows no preview");
+    QCOMPARE(ic.previewPixmap().cacheKey(), ic.preview().cacheKey()); // rendered once
+    QVERIFY2(nested->previewPixmap().isNull(), "the IC's preview rendered the preview of an IC nested in it");
+
+    ic.loadFile(outerPath, dir.path());
+    QVERIFY2(ic.previewPixmap().isNull(), "a reload kept the preview of the circuit that it replaced");
+    QVERIFY(!ic.preview().isNull());
+}
+
+void TestICUnit::testPreviewDrawsNestedIcsAsLoaded_data()
+{
+    QTest::addColumn<bool>("nestedIsEmbedded");
+    QTest::addColumn<bool>("outerIsEmbedded");
+
+    QTest::newRow("files") << false << false;
+    QTest::newRow("a file in an embedded IC") << false << true;
+    QTest::newRow("an embedded IC in a file") << true << false;
+    QTest::newRow("embedded") << true << true;
+}
+
+void TestICUnit::testPreviewDrawsNestedIcsAsLoaded()
+{
+    // The preview doesn't load the circuits of nested ICs, but draws them as if it did. Of their unconnected pins, one
+    // rests at 1, and the clock is missing its wire: the file that is previewed says neither.
+    QFETCH(const bool, nestedIsEmbedded);
+    QFETCH(const bool, outerIsEmbedded);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString innerPath = dir.filePath("inner.panda");
+    {
+        WorkSpace workspace;
+        CircuitBuilder builder(workspace.scene());
+        auto *wired = new InputSwitch;
+        auto *restsAtOne = new InputSwitch;
+        auto *clock = new Clock;
+        auto *led = new Led;
+        builder.add(wired, restsAtOne, clock, led);
+        restsAtOne->setPos(0, 100);
+        restsAtOne->setOn(true);
+        clock->setPos(0, 200);
+        led->setPos(200, 0);
+        builder.connect(wired, 0, led, 0);
+        QCOMPARE(workspace.save(innerPath), WorkSpace::SaveOutcome::Saved);
+    }
+
+    const QString outerPath = dir.filePath("outer.panda");
+    {
+        WorkSpace workspace;
+        CircuitBuilder builder(workspace.scene());
+        auto *sw = new InputSwitch;
+        auto *inner = new IC;
+        if (nestedIsEmbedded) {
+            workspace.scene()->icRegistry()->setBlob("inner", fileBytes(innerPath));
+            inner->setBlobName("inner");
+            inner->loadFromBlob(fileBytes(innerPath), dir.path());
+        } else {
+            inner->loadFile(innerPath, dir.path());
+        }
+        auto *led = new Led;
+        builder.add(sw, inner, led);
+        inner->setPos(200, 0);
+        led->setPos(400, 0);
+        builder.connect(sw, 0, inner, 0);
+        builder.connect(inner, 0, led, 0);
+        QCOMPARE(workspace.save(outerPath), WorkSpace::SaveOutcome::Saved);
+    }
+
+    // The same circuit with its nested IC fully loaded
+    IC expected;
+    {
+        const QByteArray bytes = fileBytes(outerPath);
+        QDataStream stream(bytes);
+        auto preamble = Serialization::readPreamble(stream);
+        auto blobs = Serialization::deserializeBlobRegistry(preamble.metadata, preamble.version);
+        QHash<quint64, Port *> portMap;
+        SerializationContext context = {.portMap = portMap, .version = preamble.version, .purpose = SerializationPurpose::PortableFile, .contextDir = dir.path()};
+        context.blobRegistry = &blobs;
+        QDataStream elements(preamble.remainingPayload);
+        elements.setVersion(QDataStream::Qt_5_12);
+        WorkSpace workspace; // owns the elements after the drawing
+        const auto items = Serialization::deserialize(elements, context);
+        ICRenderer::generatePreviewPixmap(expected, items);
+        for (auto *item : items) {
+            workspace.scene()->addItem(item);
+        }
+    }
+    QVERIFY(!expected.previewPixmap().isNull());
+
+    IC ic;
+    if (outerIsEmbedded) {
+        ic.loadFromBlob(fileBytes(outerPath), dir.path());
+    } else {
+        ic.loadFile(outerPath, dir.path());
+    }
+    const auto *nested = nestedIc(ic);
+    QVERIFY(nested);
+    QCOMPARE(nested->inputSize(), 3);
+    QCOMPARE(nested->inputs().at(1)->status(), Status::Active);
+    QCOMPARE(nested->inputs().at(2)->status(), Status::Error);
+
+    QVERIFY(QFile::remove(innerPath)); // the preview doesn't need it
+    QVERIFY(!ic.preview().isNull());
+    QCOMPARE(ic.preview().toImage(), expected.previewPixmap().toImage());
+}
+
+void TestICUnit::testPreviewShowsDefaultsForMissingFiles()
+{
+    // A picture or a sound that is gone since the load shows its default, and doesn't cost the IC its preview
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString picture = dir.filePath("picture.png");
+    QImage red(64, 64, QImage::Format_ARGB32);
+    red.fill(Qt::red);
+    QVERIFY(red.save(picture));
+    const QString sound = dir.filePath("sound.wav");
+    QVERIFY(QFile::copy(":/Components/Output/Audio/wiredpanda.wav", sound));
+
+    const QString path = dir.filePath("files.panda");
+    {
+        WorkSpace workspace;
+        auto *gate = new And;
+        auto *audioBox = new AudioBox;
+        workspace.scene()->addItem(gate);
+        workspace.scene()->addItem(audioBox);
+        audioBox->setPos(200, 0);
+        gate->setAppearance(false, picture);
+        audioBox->setAudio(sound);
+        QCOMPARE(workspace.save(path), WorkSpace::SaveOutcome::Saved);
+    }
+
+    IC ic;
+    ic.loadFile(path, dir.path());
+    const QImage withPicture = ic.preview().toImage();
+    QVERIFY(!withPicture.isNull());
+
+    ic.loadFile(path, dir.path());
+    QVERIFY(QFile::remove(picture));
+    QVERIFY(QFile::setPermissions(sound, QFile::ReadOwner | QFile::WriteOwner));
+    QVERIFY(QFile::remove(sound));
+    QVERIFY2(!ic.preview().isNull(), "files that are gone cost the IC its preview");
+    QVERIFY2(ic.preview().toImage() != withPicture, "the preview shows a picture that is gone");
+}
+
+void TestICUnit::testPreviewIsNullWhenTheFileIsGone()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("gone.panda");
+    QVERIFY(saveSwitchAndLed(path));
+
+    IC ic;
+    ic.loadFile(path, dir.path());
+    QVERIFY(QFile::remove(path));
+
+    ICPreviewPopup popup;
+    popup.showForIC(&ic, QPoint(50, 50));
+    popup.executeShow();
+    QVERIFY(ic.previewPixmap().isNull());
+    QVERIFY2(popup.isVisible(), "the popup still shows the name");
+
+    // Nor from a file that isn't a circuit any more
+    QVERIFY(saveSwitchAndLed(path));
+    ic.loadFile(path, dir.path());
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("not a circuit");
+    file.close();
+    QVERIFY(ic.preview().isNull());
+}
+
+void TestICUnit::testPreviewOfAnOversizedCircuitReadsNothing()
+{
+    // Every read of a circuit logs once when it ends, so the messages count the reads. The load's own is the control.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("oversized.panda");
+    {
+        WorkSpace workspace;
+        for (int i = 0; i <= ICPreviewPopup::MaxElementCount; ++i) {
+            workspace.scene()->addItem(new And);
+        }
+        QCOMPARE(workspace.save(path), WorkSpace::SaveOutcome::Saved);
+    }
+
+    static int reads = 0;
+    reads = 0;
+    Comment::setVerbosity(1);
+    const auto previous = qInstallMessageHandler([](QtMsgType, const QMessageLogContext &, const QString &message) {
+        reads += message.contains("Finished deserializing.") ? 1 : 0;
+    });
+    const auto restore = qScopeGuard([previous] {
+        qInstallMessageHandler(previous);
+        Comment::setVerbosity(-1);
+    });
+
+    IC ic;
+    ic.loadFile(path, dir.path());
+    const int readsByLoad = std::exchange(reads, 0);
+    const bool isNull = ic.preview().isNull();
+    const int readsByPreview = reads;
+
+    QCOMPARE(readsByLoad, 1);
+    QVERIFY(isNull);
+    QCOMPARE(readsByPreview, 0);
+}
+
 void TestICUnit::testShowForIcNullIcIsNoOp()
 {
     ICPreviewPopup popup;
@@ -364,7 +634,7 @@ void TestICUnit::testExecuteShowWithNullPendingIcIsNoOp()
 
 void TestICUnit::testExecuteShowWithEmptyTitleAndNullPreviewHides()
 {
-    IC ic; // unloaded: displayName() and previewPixmap() are both empty/null
+    IC ic; // unloaded: displayName() and preview() are both empty/null
     ICPreviewPopup popup;
     popup.showForIC(&ic, QPoint(50, 50)); // sets m_pendingIC without starting/waiting on the timer
 
@@ -389,7 +659,7 @@ void TestICUnit::testExecuteShowWithTitleAndPreviewShowsBoth()
     auto ic = std::make_unique<IC>();
     ic->loadFile(subPath, subDir.path());
     QVERIFY2(!ic->displayName().isEmpty(), "a loaded IC's display name is its file's basename");
-    QVERIFY2(!ic->previewPixmap().isNull(), "loadFile() generates a preview pixmap for a small sub-circuit");
+    QVERIFY2(!ic->preview().isNull(), "a small sub-circuit has a preview");
 
     ICPreviewPopup popup;
     popup.showForIC(ic.get(), QPoint(50, 50));
@@ -412,7 +682,7 @@ void TestICUnit::testExecuteShowWithTitleButNullPreviewHidesImageOnly()
     auto ic = std::make_unique<IC>();
     ic->loadFile(subPath, subDir.path());
     QVERIFY2(!ic->displayName().isEmpty(), "a loaded IC's display name is its file's basename");
-    QVERIFY2(ic->previewPixmap().isNull(), "an empty sub-circuit must not produce a preview pixmap");
+    QVERIFY2(ic->preview().isNull(), "an empty sub-circuit must not produce a preview pixmap");
 
     ICPreviewPopup popup;
     popup.showForIC(ic.get(), QPoint(50, 50));

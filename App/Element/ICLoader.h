@@ -47,6 +47,14 @@ public:
     /// Scans \a elements for Input/Output groups, sorts by Y/X position, and builds labels.
     static IC::PortMetadata buildPortMetadata(const QVector<GraphicElement *> &elements);
 
+    /// Renders \a ic's hover preview from the circuit it loaded last, read again from its bytes or its file. The preview
+    /// stays null when the circuit no longer loads.
+    static void renderPreview(IC &ic);
+
+    /// Shows \a ic, nested in the circuit of a hover preview, by its body, the ports its record holds and its label. Its
+    /// own circuit isn't loaded: nobody sees it there, and with the ICs nested in it, it can take seconds to load.
+    static void showOutline(IC &ic);
+
 private:
     static void loadFileDirectly(IC &ic, const QFileInfo &fileInfo);
     /// Re-saves \a fileInfo in the current format. Pure: touches only its parameters, no IC state.
@@ -59,6 +67,8 @@ private:
     /// each pointer from \a items as ownership transfers so the caller's qScopeGuard
     /// only deletes still-owned items on throw (no double-free).
     static void processLoadedItems(IC &ic, QList<QGraphicsItem *> &items);
+    /// Sizes the body of \a ic to its ports, and puts the label below it.
+    static void fitBody(IC &ic);
     static void loadBoundaryElement(IC &ic, GraphicElement *elm, bool isInput);
     static void loadBoundaryPorts(IC &ic, bool isInput, const QVector<QString> &labels);
 };

@@ -133,6 +133,10 @@ void IC::load(QDataStream &stream, SerializationContext &context)
         // separator on Unix, so a Windows path like "C:\...\sub.panda" would be kept as-is.
         m_file = QFileInfo(QString(m_file).replace('\\', '/')).fileName();
 
+        if (context.forPreview) {
+            ICLoader::showOutline(*this);
+            return;
+        }
         loadFile(m_file, context.contextDir);
     }
 
@@ -154,6 +158,16 @@ void IC::load(QDataStream &stream, SerializationContext &context)
         const QString baseName = QFileInfo(name).baseName();
         const bool exactMatch = context.blobRegistry && context.blobRegistry->contains(name);
         const bool baseMatch = !exactMatch && context.blobRegistry && context.blobRegistry->contains(baseName);
+
+        if (context.forPreview) {
+            if (exactMatch || baseMatch) {
+                m_blobName = exactMatch ? name : baseName;
+            } else {
+                m_file = name;
+            }
+            ICLoader::showOutline(*this);
+            return;
+        }
 
         if (exactMatch) {
             const QByteArray blobBytes = context.blobRegistry->value(name);
@@ -249,6 +263,15 @@ void IC::loadFromBlob(const QByteArray &blob, const QString &contextDir)
 {
     ICLoader::loadFromBlob(*this, blob, contextDir);
     m_loadedBlobSnapshot = blob;
+}
+
+const QPixmap &IC::preview()
+{
+    if (!m_previewRendered) {
+        m_previewRendered = true;
+        ICLoader::renderPreview(*this);
+    }
+    return m_previewPixmap;
 }
 
 void IC::loadFromDrop(const QString &fileName, const QString &contextDir)

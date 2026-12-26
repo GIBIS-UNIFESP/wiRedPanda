@@ -5,6 +5,9 @@
 
 #include <algorithm>
 
+#include <QDataStream>
+#include <QFile>
+#include <QPixmap>
 #include <QSaveFile>
 #include <QScopeGuard>
 #include <QSet>
@@ -12,6 +15,7 @@
 #include "App/Core/Application.h"
 #include "App/Core/Common.h"
 #include "App/Element/ElementFactory.h"
+#include "App/Element/ICPreviewPopup.h"
 #include "App/Element/ICRenderer.h"
 #include "App/IO/ExternalFilePath.h"
 #include "App/IO/Serialization.h"
@@ -23,6 +27,33 @@
 #include "App/Wiring/Port.h"
 
 namespace {
+
+/// Gives the unconnected inputs of the ICs in \a items, which show only their outline, the level they rest at and
+/// whether they are required. Their records hold neither, but the same ICs are in \a loaded, in the same order.
+void copyInputDefaults(const QVector<GraphicElement *> &loaded, const QList<QGraphicsItem *> &items)
+{
+    auto from = loaded.cbegin();
+    for (auto *item : items) {
+        auto *outline = qobject_cast<IC *>(qgraphicsitem_cast<GraphicElement *>(item));
+        if (!outline) {
+            continue;
+        }
+
+        from = std::find_if(from, loaded.cend(), [](GraphicElement *elm) { return elm->elementType() == ElementType::IC; });
+        if (from == loaded.cend()) {
+            return; // The circuit's file has changed since the load
+        }
+
+        const auto &source = (*from++)->inputs();
+        const auto &target = outline->inputs();
+        for (qsizetype i = 0; i < qMin(source.size(), target.size()); ++i) {
+            if (target.at(i)->connections().isEmpty()) {
+                target.at(i)->setRequired(source.at(i)->isRequired());
+                target.at(i)->setDefaultStatus(source.at(i)->defaultValue());
+            }
+        }
+    }
+}
 
 bool comparePorts(Port *port1, Port *port2)
 {
@@ -201,6 +232,8 @@ void ICLoader::loadFileDirectly(IC &ic, const QFileInfo &fileInfo)
     // IC's previous internal graph would remain intact.
     ic.resetInternalState();
     processLoadedItems(ic, items);
+    ic.m_previewSource.clear();
+    ic.m_previewContextDir = fileInfo.absolutePath();
 
     if (ic.label().isEmpty()) {
         ic.setLabel(fileInfo.baseName().toUpper());
@@ -253,11 +286,16 @@ void ICLoader::migrateFile(const QFileInfo &fileInfo, const QList<QGraphicsItem 
 
 void ICLoader::processLoadedItems(IC &ic, QList<QGraphicsItem *> &items)
 {
-    // Snapshot the preview now, while the original Input/Output elements (buttons,
-    // switches, LEDs, …) are still alive in `items`.  loadBoundaryElement() below
-    // replaces each of them with a proxy Node, so a later render would only see
-    // the simulation graph.
-    ICRenderer::generatePreviewPixmap(ic, items);
+    // IC::preview() renders the preview when the popup first shows it. Rendering it here would give one to every IC
+    // nested in the circuit too, which nobody can hover, and they took most of the memory of a circuit built from many.
+    ic.m_previewPixmap = QPixmap();
+
+    // A circuit that is empty, or larger than the popup draws, has no preview: a hover needs no second read to find out.
+    // ICRenderer::generatePreviewPixmap() applies the same limits.
+    const auto elementCount = std::count_if(items.cbegin(), items.cend(), [](QGraphicsItem *item) {
+        return qgraphicsitem_cast<GraphicElement *>(item) != nullptr;
+    });
+    ic.m_previewRendered = (elementCount == 0) || (elementCount > ICPreviewPopup::MaxElementCount);
 
     // Drain items one at a time: as ownership of each transfers (to
     // m_internalConnections/m_internalElements) or the item is deleted
@@ -299,12 +337,26 @@ void ICLoader::processLoadedItems(IC &ic, QList<QGraphicsItem *> &items)
     loadBoundaryPorts(ic, true, inputLabels);
     loadBoundaryPorts(ic, false, outputLabels);
 
-    // --- Update visual representation ---
+    fitBody(ic);
+}
+
+void ICLoader::fitBody(IC &ic)
+{
     // Position label just below the IC body, which grows with port count
     const qreal bottom = ic.renderBodyBounds().bottom();
     ic.setLabelAnchor(QPointF(30, bottom + 5));
 
     ICRenderer::generatePixmap(ic);
+}
+
+void ICLoader::showOutline(IC &ic)
+{
+    // An IC without a label of its own shows the name of its file, as after loadFile()
+    if (!ic.isEmbedded() && ic.label().isEmpty()) {
+        ic.setLabel(QFileInfo(ic.m_file).baseName().toUpper());
+    }
+
+    fitBody(ic);
 }
 
 void ICLoader::deserializeAndLoad(IC &ic, const QByteArray &bytes, const QString &contextDir)
@@ -336,8 +388,8 @@ void ICLoader::deserializeAndLoad(IC &ic, const QByteArray &bytes, const QString
     // loadFileDirectly() (whose migrateFile() call can throw between items being
     // populated and processLoadedItems() draining them), nothing on this path can
     // currently throw in that window: resetInternalState() only asserts already-
-    // guaranteed invariants, and processLoadedItems()'s one step before its drain
-    // loop (generatePreviewPixmap()) has no throwing path of its own. The
+    // guaranteed invariants, and processLoadedItems()'s steps before its drain
+    // loop have no throwing path of their own. The
     // Connection-first deletion order below is therefore unreached today — kept
     // for structural symmetry with loadFileDirectly()'s identical-purpose guard,
     // which genuinely needs it.
@@ -354,6 +406,51 @@ void ICLoader::deserializeAndLoad(IC &ic, const QByteArray &bytes, const QString
     // Parsing succeeded — now clear old state and apply
     ic.resetInternalState();
     processLoadedItems(ic, items);
+    ic.m_previewSource = bytes;
+    ic.m_previewContextDir = contextDir;
+}
+
+void ICLoader::renderPreview(IC &ic)
+{
+    QByteArray bytes = ic.m_previewSource;
+    if (bytes.isEmpty()) {
+        QFile file(ic.m_file);
+        if (ic.m_file.isEmpty() || !file.open(QIODevice::ReadOnly)) {
+            return;
+        }
+        bytes = file.readAll();
+    }
+
+    QList<QGraphicsItem *> items;
+    // Connections first: an element deletes the connections still attached to its ports
+    const auto itemsGuard = qScopeGuard([&items] {
+        for (auto *&item : items) {
+            if (item->type() == Connection::Type) {
+                delete item;
+                item = nullptr;
+            }
+        }
+        qDeleteAll(items);
+    });
+
+    try {
+        QDataStream stream(&bytes, QIODevice::ReadOnly);
+        auto preamble = Serialization::readPreamble(stream);
+        auto blobRegistry = Serialization::deserializeBlobRegistry(preamble.metadata, preamble.version);
+
+        QHash<quint64, Port *> portMap;
+        SerializationContext context = {.portMap = portMap, .version = preamble.version, .purpose = SerializationPurpose::PortableFile, .contextDir = ic.m_previewContextDir};
+        context.blobRegistry = blobRegistry.isEmpty() ? nullptr : &blobRegistry;
+        context.forPreview = true;
+        QDataStream elementsStream(&preamble.remainingPayload, QIODevice::ReadOnly);
+        elementsStream.setVersion(QDataStream::Qt_5_12);
+        items = Serialization::deserialize(elementsStream, context);
+    } catch (const Pandaception &) {
+        return; // The circuit's file changed or is gone since the load: the popup shows the name alone
+    }
+
+    copyInputDefaults(ic.m_internalElements, items);
+    ICRenderer::generatePreviewPixmap(ic, items);
 }
 
 void ICLoader::loadFromBlob(IC &ic, const QByteArray &blob, const QString &contextDir)

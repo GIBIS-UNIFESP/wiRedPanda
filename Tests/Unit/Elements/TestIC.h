@@ -33,6 +33,14 @@ private slots:
     void testGeneratePreviewPixmapWithNonFiniteBoundsIsNoOp();
     void testGeneratePreviewPixmapWithDegenerateAspectRatioIsEmpty();
 
+    // IC::preview(): rendered when first shown, from the circuit read again
+    void testPreviewRendersOnlyWhenShown();
+    void testPreviewDrawsNestedIcsAsLoaded_data();
+    void testPreviewDrawsNestedIcsAsLoaded();
+    void testPreviewShowsDefaultsForMissingFiles();
+    void testPreviewIsNullWhenTheFileIsGone();
+    void testPreviewOfAnOversizedCircuitReadsNothing();
+
     // ICPreviewPopup::executeShow() and showForIC()'s remaining branches
     void testShowForIcNullIcIsNoOp();
     void testShowForIcImmediateWhenAlreadyVisible();

@@ -431,7 +431,7 @@ void GraphicElementSerializer::loadNewFormat(GraphicElement &element, QDataStrea
             continue;
         }
 
-        if (const auto resolved = ExternalFilePath::forReading(name, context.contextDir, context.purpose)) {
+        if (const auto resolved = ExternalFilePath::forReading(name, context)) {
             element.m_appearance.setAlternativeAppearanceAt(index, *resolved);
         }
 
@@ -671,7 +671,7 @@ void GraphicElementSerializer::loadPixmapAppearanceName(GraphicElement &element,
                            QString::number(index), QString::number(element.m_appearance.alternativeAppearances().size()), name);
     }
 
-    if (const auto resolved = ExternalFilePath::forReading(name, context.contextDir, context.purpose)) {
+    if (const auto resolved = ExternalFilePath::forReading(name, context)) {
         element.m_appearance.setAlternativeAppearanceAt(index, *resolved);
     }
 }
