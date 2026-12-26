@@ -300,6 +300,12 @@ input input_switch4,
 input input_switch5,
 
 /* ========= Outputs ========== */
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
 output led7_1,
 output led8_1,
 output led9_1,
@@ -331,13 +337,7 @@ output led34_1,
 output led35_1,
 output led36_1,
 output led37_1,
-output led38_1,
-output led39_1,
-output led40_1,
-output led41_1,
-output led42_1,
-output led43_1,
-output led44_1
+output led38_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL8_DECODE_STAGE (level8_decode_stage_ic)
@@ -429,42 +429,42 @@ level8_decode_stage_ic level8_decode_stage_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led7_1 = w_level8_decode_stage_ic_inst_1_aluop0;
-assign led8_1 = w_level8_decode_stage_ic_inst_1_regwrite;
-assign led9_1 = w_level8_decode_stage_ic_inst_1_memread;
-assign led10_1 = w_level8_decode_stage_ic_inst_1_memwrite;
-assign led11_1 = w_level8_decode_stage_ic_inst_1_aluop1;
-assign led12_1 = w_level8_decode_stage_ic_inst_1_aluop2;
-assign led13_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines0;
-assign led14_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines1;
-assign led15_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines2;
-assign led16_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines3;
-assign led17_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines4;
-assign led18_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines5;
-assign led19_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines6;
-assign led20_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines7;
-assign led21_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines8;
-assign led22_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines9;
-assign led23_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines10;
-assign led24_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines11;
-assign led25_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines12;
-assign led26_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines13;
-assign led27_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines14;
-assign led28_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines15;
-assign led29_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines16;
-assign led30_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines17;
-assign led31_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines18;
-assign led32_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines19;
-assign led33_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines20;
-assign led34_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines21;
-assign led35_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines22;
-assign led36_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines23;
-assign led37_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines24;
-assign led38_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines25;
-assign led39_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines26;
-assign led40_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines27;
-assign led41_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines28;
-assign led42_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines29;
-assign led43_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines30;
-assign led44_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines31;
+assign led1_1 = w_level8_decode_stage_ic_inst_1_aluop0;
+assign led2_1 = w_level8_decode_stage_ic_inst_1_regwrite;
+assign led3_1 = w_level8_decode_stage_ic_inst_1_memread;
+assign led4_1 = w_level8_decode_stage_ic_inst_1_memwrite;
+assign led5_1 = w_level8_decode_stage_ic_inst_1_aluop1;
+assign led6_1 = w_level8_decode_stage_ic_inst_1_aluop2;
+assign led7_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines0;
+assign led8_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines1;
+assign led9_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines2;
+assign led10_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines3;
+assign led11_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines4;
+assign led12_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines5;
+assign led13_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines6;
+assign led14_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines7;
+assign led15_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines8;
+assign led16_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines9;
+assign led17_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines10;
+assign led18_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines11;
+assign led19_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines12;
+assign led20_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines13;
+assign led21_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines14;
+assign led22_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines15;
+assign led23_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines16;
+assign led24_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines17;
+assign led25_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines18;
+assign led26_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines19;
+assign led27_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines20;
+assign led28_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines21;
+assign led29_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines22;
+assign led30_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines23;
+assign led31_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines24;
+assign led32_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines25;
+assign led33_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines26;
+assign led34_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines27;
+assign led35_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines28;
+assign led36_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines29;
+assign led37_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines30;
+assign led38_1 = w_level8_decode_stage_ic_inst_1_instrdecodedlines31;
 endmodule

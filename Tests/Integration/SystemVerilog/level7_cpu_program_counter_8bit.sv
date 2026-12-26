@@ -729,14 +729,14 @@ input input_switch11,
 input input_switch12,
 
 /* ========= Outputs ========== */
-output led14_1,
-output led15_1,
-output led16_1,
-output led17_1,
-output led18_1,
-output led19_1,
-output led20_1,
-output led21_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL7_CPU_PROGRAM_COUNTER_8BIT (level7_cpu_program_counter_8bit_ic)
@@ -775,12 +775,12 @@ level7_cpu_program_counter_8bit_ic level7_cpu_program_counter_8bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led14_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address0;
-assign led15_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address1;
-assign led16_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address2;
-assign led17_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address3;
-assign led18_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address4;
-assign led19_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address5;
-assign led20_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address6;
-assign led21_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address7;
+assign led1_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address0;
+assign led2_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address1;
+assign led3_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address2;
+assign led4_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address3;
+assign led5_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address4;
+assign led6_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address5;
+assign led7_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address6;
+assign led8_1 = w_level7_cpu_program_counter_8bit_ic_inst_1_address7;
 endmodule

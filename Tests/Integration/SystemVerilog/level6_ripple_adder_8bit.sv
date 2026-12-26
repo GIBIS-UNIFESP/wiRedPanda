@@ -174,15 +174,15 @@ input input_switch16,
 input input_switch17,
 
 /* ========= Outputs ========== */
-output led19_1,
-output led20_1,
-output led21_1,
-output led22_1,
-output led23_1,
-output led24_1,
-output led25_1,
-output led26_1,
-output led27_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1,
+output led9_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL6_RIPPLE_ADDER_8BIT (level6_ripple_adder_8bit_ic)
@@ -228,13 +228,13 @@ level6_ripple_adder_8bit_ic level6_ripple_adder_8bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led19_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum0;
-assign led20_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum1;
-assign led21_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum2;
-assign led22_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum3;
-assign led23_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum4;
-assign led24_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum5;
-assign led25_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum6;
-assign led26_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum7;
-assign led27_1 = w_level6_ripple_adder_8bit_ic_inst_1_carryout;
+assign led1_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum0;
+assign led2_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum1;
+assign led3_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum2;
+assign led4_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum3;
+assign led5_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum4;
+assign led6_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum5;
+assign led7_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum6;
+assign led8_1 = w_level6_ripple_adder_8bit_ic_inst_1_sum7;
+assign led9_1 = w_level6_ripple_adder_8bit_ic_inst_1_carryout;
 endmodule

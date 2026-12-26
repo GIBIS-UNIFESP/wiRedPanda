@@ -62,14 +62,14 @@ input input_switch3,
 input input_switch4,
 
 /* ========= Outputs ========== */
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
 output led6_1,
 output led7_1,
-output led8_1,
-output led9_1,
-output led10_1,
-output led11_1,
-output led12_1,
-output led13_1
+output led8_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL2_DECODER_3TO8 (level2_decoder_3to8_ic)
@@ -100,12 +100,12 @@ level2_decoder_3to8_ic level2_decoder_3to8_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led6_1 = w_level2_decoder_3to8_ic_inst_1_out0;
-assign led7_1 = w_level2_decoder_3to8_ic_inst_1_out1;
-assign led8_1 = w_level2_decoder_3to8_ic_inst_1_out2;
-assign led9_1 = w_level2_decoder_3to8_ic_inst_1_out3;
-assign led10_1 = w_level2_decoder_3to8_ic_inst_1_out4;
-assign led11_1 = w_level2_decoder_3to8_ic_inst_1_out5;
-assign led12_1 = w_level2_decoder_3to8_ic_inst_1_out6;
-assign led13_1 = w_level2_decoder_3to8_ic_inst_1_out7;
+assign led1_1 = w_level2_decoder_3to8_ic_inst_1_out0;
+assign led2_1 = w_level2_decoder_3to8_ic_inst_1_out1;
+assign led3_1 = w_level2_decoder_3to8_ic_inst_1_out2;
+assign led4_1 = w_level2_decoder_3to8_ic_inst_1_out3;
+assign led5_1 = w_level2_decoder_3to8_ic_inst_1_out4;
+assign led6_1 = w_level2_decoder_3to8_ic_inst_1_out5;
+assign led7_1 = w_level2_decoder_3to8_ic_inst_1_out6;
+assign led8_1 = w_level2_decoder_3to8_ic_inst_1_out7;
 endmodule

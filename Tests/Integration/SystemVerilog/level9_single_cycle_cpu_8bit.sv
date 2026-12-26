@@ -5545,32 +5545,32 @@ input input_switch30,
 input input_switch31,
 
 /* ========= Outputs ========== */
-output led33_1,
-output led34_1,
-output led35_1,
-output led36_1,
-output led37_1,
-output led38_1,
-output led39_1,
-output led40_1,
-output led41_1,
-output led42_1,
-output led43_1,
-output led44_1,
-output led45_1,
-output led46_1,
-output led47_1,
-output led48_1,
-output led49_1,
-output led50_1,
-output led51_1,
-output led52_1,
-output led53_1,
-output led54_1,
-output led55_1,
-output led56_1,
-output led57_1,
-output led58_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1,
+output led9_1,
+output led10_1,
+output led11_1,
+output led12_1,
+output led13_1,
+output led14_1,
+output led15_1,
+output led16_1,
+output led17_1,
+output led18_1,
+output led19_1,
+output led20_1,
+output led21_1,
+output led22_1,
+output led23_1,
+output led24_1,
+output led25_1,
+output led26_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL9_SINGLE_CYCLE_CPU_8BIT (level9_single_cycle_cpu_8bit_ic)
@@ -5664,30 +5664,30 @@ level9_single_cycle_cpu_8bit_ic level9_single_cycle_cpu_8bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led33_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc0;
-assign led34_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result0;
-assign led35_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction0;
-assign led36_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_zero;
-assign led37_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc1;
-assign led38_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result1;
-assign led39_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction1;
-assign led40_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_sign;
-assign led41_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc2;
-assign led42_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result2;
-assign led43_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction2;
-assign led44_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc3;
-assign led45_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result3;
-assign led46_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction3;
-assign led47_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc4;
-assign led48_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result4;
-assign led49_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction4;
-assign led50_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc5;
-assign led51_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result5;
-assign led52_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction5;
-assign led53_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc6;
-assign led54_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result6;
-assign led55_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction6;
-assign led56_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc7;
-assign led57_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result7;
-assign led58_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction7;
+assign led1_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc0;
+assign led2_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result0;
+assign led3_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction0;
+assign led4_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_zero;
+assign led5_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc1;
+assign led6_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result1;
+assign led7_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction1;
+assign led8_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_sign;
+assign led9_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc2;
+assign led10_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result2;
+assign led11_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction2;
+assign led12_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc3;
+assign led13_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result3;
+assign led14_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction3;
+assign led15_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc4;
+assign led16_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result4;
+assign led17_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction4;
+assign led18_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc5;
+assign led19_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result5;
+assign led20_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction5;
+assign led21_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc6;
+assign led22_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result6;
+assign led23_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction6;
+assign led24_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_pc7;
+assign led25_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_result7;
+assign led26_1 = w_level9_single_cycle_cpu_8bit_ic_inst_1_instruction7;
 endmodule

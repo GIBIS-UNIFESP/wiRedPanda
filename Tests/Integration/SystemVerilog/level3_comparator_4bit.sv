@@ -120,9 +120,9 @@ input input_switch10,
 input input_switch11,
 
 /* ========= Outputs ========== */
-output led13_1,
-output led14_1,
-output led15_1
+output led1_1,
+output led2_1,
+output led3_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL3_COMPARATOR_4BIT (level3_comparator_4bit_ic)
@@ -150,7 +150,7 @@ level3_comparator_4bit_ic level3_comparator_4bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led13_1 = w_level3_comparator_4bit_ic_inst_1_greater;
-assign led14_1 = w_level3_comparator_4bit_ic_inst_1_equal;
-assign led15_1 = w_level3_comparator_4bit_ic_inst_1_less;
+assign led1_1 = w_level3_comparator_4bit_ic_inst_1_greater;
+assign led2_1 = w_level3_comparator_4bit_ic_inst_1_equal;
+assign led3_1 = w_level3_comparator_4bit_ic_inst_1_less;
 endmodule

@@ -123,10 +123,10 @@ input input_switch1,
 input input_switch2,
 
 /* ========= Outputs ========== */
-output led4_1,
-output led5_1,
-output led6_1,
-output led7_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL4_SHIFT_REGISTER_SIPO (level4_shift_register_sipo_ic)
@@ -147,8 +147,8 @@ level4_shift_register_sipo_ic level4_shift_register_sipo_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led4_1 = w_level4_shift_register_sipo_ic_inst_1_q0;
-assign led5_1 = w_level4_shift_register_sipo_ic_inst_1_q1;
-assign led6_1 = w_level4_shift_register_sipo_ic_inst_1_q2;
-assign led7_1 = w_level4_shift_register_sipo_ic_inst_1_q3;
+assign led1_1 = w_level4_shift_register_sipo_ic_inst_1_q0;
+assign led2_1 = w_level4_shift_register_sipo_ic_inst_1_q1;
+assign led3_1 = w_level4_shift_register_sipo_ic_inst_1_q2;
+assign led4_1 = w_level4_shift_register_sipo_ic_inst_1_q3;
 endmodule

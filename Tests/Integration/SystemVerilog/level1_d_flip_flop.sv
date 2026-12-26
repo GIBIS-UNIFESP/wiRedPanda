@@ -62,8 +62,8 @@ input input_switch3,
 input input_switch4,
 
 /* ========= Outputs ========== */
-output led6_1,
-output led7_1
+output led1_1,
+output led2_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL1_D_FLIP_FLOP (level1_d_flip_flop_ic)
@@ -82,6 +82,6 @@ level1_d_flip_flop_ic level1_d_flip_flop_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led6_1 = w_level1_d_flip_flop_ic_inst_1_q;
-assign led7_1 = w_level1_d_flip_flop_ic_inst_1_q_bar;
+assign led1_1 = w_level1_d_flip_flop_ic_inst_1_q;
+assign led2_1 = w_level1_d_flip_flop_ic_inst_1_q_bar;
 endmodule

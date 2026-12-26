@@ -166,6 +166,13 @@ input input_switch5,
 input input_switch6,
 
 /* ========= Outputs ========== */
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
 output led8_1,
 output led9_1,
 output led10_1,
@@ -190,14 +197,7 @@ output led28_1,
 output led29_1,
 output led30_1,
 output led31_1,
-output led32_1,
-output led33_1,
-output led34_1,
-output led35_1,
-output led36_1,
-output led37_1,
-output led38_1,
-output led39_1
+output led32_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL2_DECODER_5TO32 (level2_decoder_5to32_ic)
@@ -278,36 +278,36 @@ level2_decoder_5to32_ic level2_decoder_5to32_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led8_1 = w_level2_decoder_5to32_ic_inst_1_out0;
-assign led9_1 = w_level2_decoder_5to32_ic_inst_1_out1;
-assign led10_1 = w_level2_decoder_5to32_ic_inst_1_out2;
-assign led11_1 = w_level2_decoder_5to32_ic_inst_1_out3;
-assign led12_1 = w_level2_decoder_5to32_ic_inst_1_out4;
-assign led13_1 = w_level2_decoder_5to32_ic_inst_1_out5;
-assign led14_1 = w_level2_decoder_5to32_ic_inst_1_out6;
-assign led15_1 = w_level2_decoder_5to32_ic_inst_1_out7;
-assign led16_1 = w_level2_decoder_5to32_ic_inst_1_out8;
-assign led17_1 = w_level2_decoder_5to32_ic_inst_1_out9;
-assign led18_1 = w_level2_decoder_5to32_ic_inst_1_out10;
-assign led19_1 = w_level2_decoder_5to32_ic_inst_1_out11;
-assign led20_1 = w_level2_decoder_5to32_ic_inst_1_out12;
-assign led21_1 = w_level2_decoder_5to32_ic_inst_1_out13;
-assign led22_1 = w_level2_decoder_5to32_ic_inst_1_out14;
-assign led23_1 = w_level2_decoder_5to32_ic_inst_1_out15;
-assign led24_1 = w_level2_decoder_5to32_ic_inst_1_out16;
-assign led25_1 = w_level2_decoder_5to32_ic_inst_1_out17;
-assign led26_1 = w_level2_decoder_5to32_ic_inst_1_out18;
-assign led27_1 = w_level2_decoder_5to32_ic_inst_1_out19;
-assign led28_1 = w_level2_decoder_5to32_ic_inst_1_out20;
-assign led29_1 = w_level2_decoder_5to32_ic_inst_1_out21;
-assign led30_1 = w_level2_decoder_5to32_ic_inst_1_out22;
-assign led31_1 = w_level2_decoder_5to32_ic_inst_1_out23;
-assign led32_1 = w_level2_decoder_5to32_ic_inst_1_out24;
-assign led33_1 = w_level2_decoder_5to32_ic_inst_1_out25;
-assign led34_1 = w_level2_decoder_5to32_ic_inst_1_out26;
-assign led35_1 = w_level2_decoder_5to32_ic_inst_1_out27;
-assign led36_1 = w_level2_decoder_5to32_ic_inst_1_out28;
-assign led37_1 = w_level2_decoder_5to32_ic_inst_1_out29;
-assign led38_1 = w_level2_decoder_5to32_ic_inst_1_out30;
-assign led39_1 = w_level2_decoder_5to32_ic_inst_1_out31;
+assign led1_1 = w_level2_decoder_5to32_ic_inst_1_out0;
+assign led2_1 = w_level2_decoder_5to32_ic_inst_1_out1;
+assign led3_1 = w_level2_decoder_5to32_ic_inst_1_out2;
+assign led4_1 = w_level2_decoder_5to32_ic_inst_1_out3;
+assign led5_1 = w_level2_decoder_5to32_ic_inst_1_out4;
+assign led6_1 = w_level2_decoder_5to32_ic_inst_1_out5;
+assign led7_1 = w_level2_decoder_5to32_ic_inst_1_out6;
+assign led8_1 = w_level2_decoder_5to32_ic_inst_1_out7;
+assign led9_1 = w_level2_decoder_5to32_ic_inst_1_out8;
+assign led10_1 = w_level2_decoder_5to32_ic_inst_1_out9;
+assign led11_1 = w_level2_decoder_5to32_ic_inst_1_out10;
+assign led12_1 = w_level2_decoder_5to32_ic_inst_1_out11;
+assign led13_1 = w_level2_decoder_5to32_ic_inst_1_out12;
+assign led14_1 = w_level2_decoder_5to32_ic_inst_1_out13;
+assign led15_1 = w_level2_decoder_5to32_ic_inst_1_out14;
+assign led16_1 = w_level2_decoder_5to32_ic_inst_1_out15;
+assign led17_1 = w_level2_decoder_5to32_ic_inst_1_out16;
+assign led18_1 = w_level2_decoder_5to32_ic_inst_1_out17;
+assign led19_1 = w_level2_decoder_5to32_ic_inst_1_out18;
+assign led20_1 = w_level2_decoder_5to32_ic_inst_1_out19;
+assign led21_1 = w_level2_decoder_5to32_ic_inst_1_out20;
+assign led22_1 = w_level2_decoder_5to32_ic_inst_1_out21;
+assign led23_1 = w_level2_decoder_5to32_ic_inst_1_out22;
+assign led24_1 = w_level2_decoder_5to32_ic_inst_1_out23;
+assign led25_1 = w_level2_decoder_5to32_ic_inst_1_out24;
+assign led26_1 = w_level2_decoder_5to32_ic_inst_1_out25;
+assign led27_1 = w_level2_decoder_5to32_ic_inst_1_out26;
+assign led28_1 = w_level2_decoder_5to32_ic_inst_1_out27;
+assign led29_1 = w_level2_decoder_5to32_ic_inst_1_out28;
+assign led30_1 = w_level2_decoder_5to32_ic_inst_1_out29;
+assign led31_1 = w_level2_decoder_5to32_ic_inst_1_out30;
+assign led32_1 = w_level2_decoder_5to32_ic_inst_1_out31;
 endmodule

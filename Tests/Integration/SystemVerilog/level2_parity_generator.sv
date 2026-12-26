@@ -36,7 +36,7 @@ input input_switch4,
 input input_switch5,
 
 /* ========= Outputs ========== */
-output led7_1
+output led1_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL2_PARITY_GENERATOR (level2_parity_generator_ic)
@@ -54,5 +54,5 @@ level2_parity_generator_ic level2_parity_generator_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led7_1 = w_level2_parity_generator_ic_inst_1_parity;
+assign led1_1 = w_level2_parity_generator_ic_inst_1_parity;
 endmodule

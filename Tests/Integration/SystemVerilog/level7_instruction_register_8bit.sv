@@ -273,22 +273,22 @@ input input_switch10,
 input input_switch11,
 
 /* ========= Outputs ========== */
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1,
+output led9_1,
+output led10_1,
+output led11_1,
+output led12_1,
 output led13_1,
 output led14_1,
 output led15_1,
-output led16_1,
-output led17_1,
-output led18_1,
-output led19_1,
-output led20_1,
-output led21_1,
-output led22_1,
-output led23_1,
-output led24_1,
-output led25_1,
-output led26_1,
-output led27_1,
-output led28_1
+output led16_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL7_INSTRUCTION_REGISTER_8BIT (level7_instruction_register_8bit_ic)
@@ -342,20 +342,20 @@ level7_instruction_register_8bit_ic level7_instruction_register_8bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led13_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction0;
-assign led14_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction1;
-assign led15_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction2;
-assign led16_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction3;
-assign led17_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction4;
-assign led18_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction5;
-assign led19_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction6;
-assign led20_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction7;
-assign led21_1 = w_level7_instruction_register_8bit_ic_inst_1_opcode0;
-assign led22_1 = w_level7_instruction_register_8bit_ic_inst_1_opcode1;
-assign led23_1 = w_level7_instruction_register_8bit_ic_inst_1_opcode2;
-assign led24_1 = w_level7_instruction_register_8bit_ic_inst_1_opcode3;
-assign led25_1 = w_level7_instruction_register_8bit_ic_inst_1_opcode4;
-assign led26_1 = w_level7_instruction_register_8bit_ic_inst_1_registeraddr0;
-assign led27_1 = w_level7_instruction_register_8bit_ic_inst_1_registeraddr1;
-assign led28_1 = w_level7_instruction_register_8bit_ic_inst_1_registeraddr2;
+assign led1_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction0;
+assign led2_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction1;
+assign led3_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction2;
+assign led4_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction3;
+assign led5_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction4;
+assign led6_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction5;
+assign led7_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction6;
+assign led8_1 = w_level7_instruction_register_8bit_ic_inst_1_instruction7;
+assign led9_1 = w_level7_instruction_register_8bit_ic_inst_1_opcode0;
+assign led10_1 = w_level7_instruction_register_8bit_ic_inst_1_opcode1;
+assign led11_1 = w_level7_instruction_register_8bit_ic_inst_1_opcode2;
+assign led12_1 = w_level7_instruction_register_8bit_ic_inst_1_opcode3;
+assign led13_1 = w_level7_instruction_register_8bit_ic_inst_1_opcode4;
+assign led14_1 = w_level7_instruction_register_8bit_ic_inst_1_registeraddr0;
+assign led15_1 = w_level7_instruction_register_8bit_ic_inst_1_registeraddr1;
+assign led16_1 = w_level7_instruction_register_8bit_ic_inst_1_registeraddr2;
 endmodule

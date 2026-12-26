@@ -175,10 +175,10 @@ input input_switch5,
 input input_switch6,
 
 /* ========= Outputs ========== */
-output led8_1,
-output led9_1,
-output led10_1,
-output led11_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL7_FLAG_REGISTER (level7_flag_register_ic)
@@ -203,8 +203,8 @@ level7_flag_register_ic level7_flag_register_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led8_1 = w_level7_flag_register_ic_inst_1_flagout0_zero;
-assign led9_1 = w_level7_flag_register_ic_inst_1_flagout1_sign;
-assign led10_1 = w_level7_flag_register_ic_inst_1_flagout2_carry;
-assign led11_1 = w_level7_flag_register_ic_inst_1_flagout3_overflow;
+assign led1_1 = w_level7_flag_register_ic_inst_1_flagout0_zero;
+assign led2_1 = w_level7_flag_register_ic_inst_1_flagout1_sign;
+assign led3_1 = w_level7_flag_register_ic_inst_1_flagout2_carry;
+assign led4_1 = w_level7_flag_register_ic_inst_1_flagout3_overflow;
 endmodule

@@ -629,14 +629,14 @@ input input_switch17,
 input input_switch18,
 
 /* ========= Outputs ========== */
-output led20_1,
-output led21_1,
-output led22_1,
-output led23_1,
-output led24_1,
-output led25_1,
-output led26_1,
-output led27_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL7_INSTRUCTION_MEMORY_INTERFACE (level7_instruction_memory_interface_ic)
@@ -681,12 +681,12 @@ level7_instruction_memory_interface_ic level7_instruction_memory_interface_ic_in
 );
 
 // Writing output data. //
-assign led20_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction0;
-assign led21_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction1;
-assign led22_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction2;
-assign led23_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction3;
-assign led24_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction4;
-assign led25_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction5;
-assign led26_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction6;
-assign led27_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction7;
+assign led1_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction0;
+assign led2_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction1;
+assign led3_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction2;
+assign led4_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction3;
+assign led5_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction4;
+assign led6_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction5;
+assign led7_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction6;
+assign led8_1 = w_level7_instruction_memory_interface_ic_inst_1_instruction7;
 endmodule

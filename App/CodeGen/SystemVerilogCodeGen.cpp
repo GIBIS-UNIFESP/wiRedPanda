@@ -683,8 +683,8 @@ void SystemVerilogCodeGen::declareOutputs()
                 }
                 m_outputMap.append(MappedPinSystemVerilog(elm, "", varName, port, i));
             }
+            ++counter;
         }
-        ++counter;
     }
     m_stream << ");" << Qt::endl;
 }
@@ -749,8 +749,14 @@ void SystemVerilogCodeGen::declareAuxVariablesRec(const QVector<GraphicElement *
                 continue;
             }
 
-            QString varName = QString("aux_%1_%2").arg(removeForbiddenChars(CodeGenUtils::stripAccents(elm->objectName()))).arg(m_globalCounter++);
             const auto outputs = elm->outputs();
+
+            // No outputs, no variable, and so no number: a text or an LED must not rename the parts after it.
+            if (outputs.isEmpty()) {
+                continue;
+            }
+
+            QString varName = QString("aux_%1_%2").arg(removeForbiddenChars(CodeGenUtils::stripAccents(elm->objectName()))).arg(m_globalCounter++);
 
             // Track which ports were already pre-mapped (e.g., IC module boundary ports)
             QSet<Port *> preMapped;

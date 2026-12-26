@@ -737,14 +737,14 @@ input input_switch27,
 input input_switch28,
 
 /* ========= Outputs ========== */
-output led30_1,
-output led31_1,
-output led32_1,
-output led33_1,
-output led34_1,
-output led35_1,
-output led36_1,
-output led37_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL8_MEMORY_STAGE (level8_memory_stage_ic)
@@ -799,12 +799,12 @@ level8_memory_stage_ic level8_memory_stage_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led30_1 = w_level8_memory_stage_ic_inst_1_dataout0;
-assign led31_1 = w_level8_memory_stage_ic_inst_1_dataout1;
-assign led32_1 = w_level8_memory_stage_ic_inst_1_dataout2;
-assign led33_1 = w_level8_memory_stage_ic_inst_1_dataout3;
-assign led34_1 = w_level8_memory_stage_ic_inst_1_dataout4;
-assign led35_1 = w_level8_memory_stage_ic_inst_1_dataout5;
-assign led36_1 = w_level8_memory_stage_ic_inst_1_dataout6;
-assign led37_1 = w_level8_memory_stage_ic_inst_1_dataout7;
+assign led1_1 = w_level8_memory_stage_ic_inst_1_dataout0;
+assign led2_1 = w_level8_memory_stage_ic_inst_1_dataout1;
+assign led3_1 = w_level8_memory_stage_ic_inst_1_dataout2;
+assign led4_1 = w_level8_memory_stage_ic_inst_1_dataout3;
+assign led5_1 = w_level8_memory_stage_ic_inst_1_dataout4;
+assign led6_1 = w_level8_memory_stage_ic_inst_1_dataout5;
+assign led7_1 = w_level8_memory_stage_ic_inst_1_dataout6;
+assign led8_1 = w_level8_memory_stage_ic_inst_1_dataout7;
 endmodule

@@ -28,8 +28,8 @@ input input_switch1,
 input input_switch2,
 
 /* ========= Outputs ========== */
-output led4_1,
-output led5_1
+output led1_1,
+output led2_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL2_HALF_ADDER (level2_half_adder_ic)
@@ -46,6 +46,6 @@ level2_half_adder_ic level2_half_adder_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led4_1 = w_level2_half_adder_ic_inst_1_sum;
-assign led5_1 = w_level2_half_adder_ic_inst_1_carry;
+assign led1_1 = w_level2_half_adder_ic_inst_1_sum;
+assign led2_1 = w_level2_half_adder_ic_inst_1_carry;
 endmodule

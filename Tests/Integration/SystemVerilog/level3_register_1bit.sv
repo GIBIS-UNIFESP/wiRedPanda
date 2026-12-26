@@ -60,8 +60,8 @@ input input_switch3,
 input input_switch4,
 
 /* ========= Outputs ========== */
-output led6_1,
-output led7_1
+output led1_1,
+output led2_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL3_REGISTER_1BIT (level3_register_1bit_ic)
@@ -80,6 +80,6 @@ level3_register_1bit_ic level3_register_1bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led6_1 = w_level3_register_1bit_ic_inst_1_q;
-assign led7_1 = w_level3_register_1bit_ic_inst_1_notq;
+assign led1_1 = w_level3_register_1bit_ic_inst_1_q;
+assign led2_1 = w_level3_register_1bit_ic_inst_1_notq;
 endmodule

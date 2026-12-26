@@ -1170,25 +1170,25 @@ input input_switch34,
 input input_switch35,
 
 /* ========= Outputs ========== */
-output led37_1,
-output led38_1,
-output led39_1,
-output led40_1,
-output led41_1,
-output led42_1,
-output led43_1,
-output led44_1,
-output led45_1,
-output led46_1,
-output led47_1,
-output led48_1,
-output led49_1,
-output led50_1,
-output led51_1,
-output led52_1,
-output led53_1,
-output led54_1,
-output led55_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1,
+output led9_1,
+output led10_1,
+output led11_1,
+output led12_1,
+output led13_1,
+output led14_1,
+output led15_1,
+output led16_1,
+output led17_1,
+output led18_1,
+output led19_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL7_ALU_16BIT (level7_alu_16bit_ic)
@@ -1272,23 +1272,23 @@ level7_alu_16bit_ic level7_alu_16bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led37_1 = w_level7_alu_16bit_ic_inst_1_result0;
-assign led38_1 = w_level7_alu_16bit_ic_inst_1_zero;
-assign led39_1 = w_level7_alu_16bit_ic_inst_1_result1;
-assign led40_1 = w_level7_alu_16bit_ic_inst_1_sign;
-assign led41_1 = w_level7_alu_16bit_ic_inst_1_result2;
-assign led42_1 = w_level7_alu_16bit_ic_inst_1_carry;
-assign led43_1 = w_level7_alu_16bit_ic_inst_1_result3;
-assign led44_1 = w_level7_alu_16bit_ic_inst_1_result4;
-assign led45_1 = w_level7_alu_16bit_ic_inst_1_result5;
-assign led46_1 = w_level7_alu_16bit_ic_inst_1_result6;
-assign led47_1 = w_level7_alu_16bit_ic_inst_1_result7;
-assign led48_1 = w_level7_alu_16bit_ic_inst_1_result8;
-assign led49_1 = w_level7_alu_16bit_ic_inst_1_result9;
-assign led50_1 = w_level7_alu_16bit_ic_inst_1_result10;
-assign led51_1 = w_level7_alu_16bit_ic_inst_1_result11;
-assign led52_1 = w_level7_alu_16bit_ic_inst_1_result12;
-assign led53_1 = w_level7_alu_16bit_ic_inst_1_result13;
-assign led54_1 = w_level7_alu_16bit_ic_inst_1_result14;
-assign led55_1 = w_level7_alu_16bit_ic_inst_1_result15;
+assign led1_1 = w_level7_alu_16bit_ic_inst_1_result0;
+assign led2_1 = w_level7_alu_16bit_ic_inst_1_zero;
+assign led3_1 = w_level7_alu_16bit_ic_inst_1_result1;
+assign led4_1 = w_level7_alu_16bit_ic_inst_1_sign;
+assign led5_1 = w_level7_alu_16bit_ic_inst_1_result2;
+assign led6_1 = w_level7_alu_16bit_ic_inst_1_carry;
+assign led7_1 = w_level7_alu_16bit_ic_inst_1_result3;
+assign led8_1 = w_level7_alu_16bit_ic_inst_1_result4;
+assign led9_1 = w_level7_alu_16bit_ic_inst_1_result5;
+assign led10_1 = w_level7_alu_16bit_ic_inst_1_result6;
+assign led11_1 = w_level7_alu_16bit_ic_inst_1_result7;
+assign led12_1 = w_level7_alu_16bit_ic_inst_1_result8;
+assign led13_1 = w_level7_alu_16bit_ic_inst_1_result9;
+assign led14_1 = w_level7_alu_16bit_ic_inst_1_result10;
+assign led15_1 = w_level7_alu_16bit_ic_inst_1_result11;
+assign led16_1 = w_level7_alu_16bit_ic_inst_1_result12;
+assign led17_1 = w_level7_alu_16bit_ic_inst_1_result13;
+assign led18_1 = w_level7_alu_16bit_ic_inst_1_result14;
+assign led19_1 = w_level7_alu_16bit_ic_inst_1_result15;
 endmodule

@@ -1728,22 +1728,22 @@ input input_switch18,
 input input_switch19,
 
 /* ========= Outputs ========== */
-output led21_1,
-output led22_1,
-output led23_1,
-output led24_1,
-output led25_1,
-output led26_1,
-output led27_1,
-output led28_1,
-output led29_1,
-output led30_1,
-output led31_1,
-output led32_1,
-output led33_1,
-output led34_1,
-output led35_1,
-output led36_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1,
+output led9_1,
+output led10_1,
+output led11_1,
+output led12_1,
+output led13_1,
+output led14_1,
+output led15_1,
+output led16_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL6_REGISTER_FILE_8X8 (level6_register_file_8x8_ic)
@@ -1805,20 +1805,20 @@ level6_register_file_8x8_ic level6_register_file_8x8_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led21_1 = w_level6_register_file_8x8_ic_inst_1_read_data10;
-assign led22_1 = w_level6_register_file_8x8_ic_inst_1_read_data11;
-assign led23_1 = w_level6_register_file_8x8_ic_inst_1_read_data12;
-assign led24_1 = w_level6_register_file_8x8_ic_inst_1_read_data13;
-assign led25_1 = w_level6_register_file_8x8_ic_inst_1_read_data14;
-assign led26_1 = w_level6_register_file_8x8_ic_inst_1_read_data15;
-assign led27_1 = w_level6_register_file_8x8_ic_inst_1_read_data16;
-assign led28_1 = w_level6_register_file_8x8_ic_inst_1_read_data17;
-assign led29_1 = w_level6_register_file_8x8_ic_inst_1_read_data20;
-assign led30_1 = w_level6_register_file_8x8_ic_inst_1_read_data21;
-assign led31_1 = w_level6_register_file_8x8_ic_inst_1_read_data22;
-assign led32_1 = w_level6_register_file_8x8_ic_inst_1_read_data23;
-assign led33_1 = w_level6_register_file_8x8_ic_inst_1_read_data24;
-assign led34_1 = w_level6_register_file_8x8_ic_inst_1_read_data25;
-assign led35_1 = w_level6_register_file_8x8_ic_inst_1_read_data26;
-assign led36_1 = w_level6_register_file_8x8_ic_inst_1_read_data27;
+assign led1_1 = w_level6_register_file_8x8_ic_inst_1_read_data10;
+assign led2_1 = w_level6_register_file_8x8_ic_inst_1_read_data11;
+assign led3_1 = w_level6_register_file_8x8_ic_inst_1_read_data12;
+assign led4_1 = w_level6_register_file_8x8_ic_inst_1_read_data13;
+assign led5_1 = w_level6_register_file_8x8_ic_inst_1_read_data14;
+assign led6_1 = w_level6_register_file_8x8_ic_inst_1_read_data15;
+assign led7_1 = w_level6_register_file_8x8_ic_inst_1_read_data16;
+assign led8_1 = w_level6_register_file_8x8_ic_inst_1_read_data17;
+assign led9_1 = w_level6_register_file_8x8_ic_inst_1_read_data20;
+assign led10_1 = w_level6_register_file_8x8_ic_inst_1_read_data21;
+assign led11_1 = w_level6_register_file_8x8_ic_inst_1_read_data22;
+assign led12_1 = w_level6_register_file_8x8_ic_inst_1_read_data23;
+assign led13_1 = w_level6_register_file_8x8_ic_inst_1_read_data24;
+assign led14_1 = w_level6_register_file_8x8_ic_inst_1_read_data25;
+assign led15_1 = w_level6_register_file_8x8_ic_inst_1_read_data26;
+assign led16_1 = w_level6_register_file_8x8_ic_inst_1_read_data27;
 endmodule

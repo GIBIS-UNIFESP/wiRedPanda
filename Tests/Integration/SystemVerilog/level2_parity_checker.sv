@@ -52,7 +52,7 @@ input input_switch8,
 input input_switch9,
 
 /* ========= Outputs ========== */
-output led11_1
+output led1_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL2_PARITY_CHECKER (level2_parity_checker_ic)
@@ -74,5 +74,5 @@ level2_parity_checker_ic level2_parity_checker_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led11_1 = w_level2_parity_checker_ic_inst_1_parity;
+assign led1_1 = w_level2_parity_checker_ic_inst_1_parity;
 endmodule

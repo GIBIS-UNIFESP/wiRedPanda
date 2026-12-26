@@ -16228,51 +16228,51 @@ input input_switch48,
 input input_switch49,
 
 /* ========= Outputs ========== */
-output led51_1,
-output led52_1,
-output led53_1,
-output led54_1,
-output led55_1,
-output led56_1,
-output led57_1,
-output led58_1,
-output led59_1,
-output led60_1,
-output led61_1,
-output led62_1,
-output led63_1,
-output led64_1,
-output led65_1,
-output led66_1,
-output led67_1,
-output led68_1,
-output led69_1,
-output led70_1,
-output led71_1,
-output led72_1,
-output led73_1,
-output led74_1,
-output led75_1,
-output led76_1,
-output led77_1,
-output led78_1,
-output led79_1,
-output led80_1,
-output led81_1,
-output led82_1,
-output led83_1,
-output led84_1,
-output led85_1,
-output led86_1,
-output led87_1,
-output led88_1,
-output led89_1,
-output led90_1,
-output led91_1,
-output led92_1,
-output led93_1,
-output led94_1,
-output led95_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1,
+output led9_1,
+output led10_1,
+output led11_1,
+output led12_1,
+output led13_1,
+output led14_1,
+output led15_1,
+output led16_1,
+output led17_1,
+output led18_1,
+output led19_1,
+output led20_1,
+output led21_1,
+output led22_1,
+output led23_1,
+output led24_1,
+output led25_1,
+output led26_1,
+output led27_1,
+output led28_1,
+output led29_1,
+output led30_1,
+output led31_1,
+output led32_1,
+output led33_1,
+output led34_1,
+output led35_1,
+output led36_1,
+output led37_1,
+output led38_1,
+output led39_1,
+output led40_1,
+output led41_1,
+output led42_1,
+output led43_1,
+output led44_1,
+output led45_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL9_CPU_16BIT_RISC (level9_cpu_16bit_risc_ic)
@@ -16422,49 +16422,49 @@ level9_cpu_16bit_risc_ic level9_cpu_16bit_risc_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led51_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc0;
-assign led52_1 = w_level9_cpu_16bit_risc_ic_inst_1_result0;
-assign led53_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction0;
-assign led54_1 = w_level9_cpu_16bit_risc_ic_inst_1_opcode0;
-assign led55_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc1;
-assign led56_1 = w_level9_cpu_16bit_risc_ic_inst_1_result1;
-assign led57_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction1;
-assign led58_1 = w_level9_cpu_16bit_risc_ic_inst_1_opcode1;
-assign led59_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc2;
-assign led60_1 = w_level9_cpu_16bit_risc_ic_inst_1_result2;
-assign led61_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction2;
-assign led62_1 = w_level9_cpu_16bit_risc_ic_inst_1_opcode2;
-assign led63_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc3;
-assign led64_1 = w_level9_cpu_16bit_risc_ic_inst_1_result3;
-assign led65_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction3;
-assign led66_1 = w_level9_cpu_16bit_risc_ic_inst_1_opcode3;
-assign led67_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc4;
-assign led68_1 = w_level9_cpu_16bit_risc_ic_inst_1_result4;
-assign led69_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction4;
-assign led70_1 = w_level9_cpu_16bit_risc_ic_inst_1_opcode4;
-assign led71_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc5;
-assign led72_1 = w_level9_cpu_16bit_risc_ic_inst_1_result5;
-assign led73_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction5;
-assign led74_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc6;
-assign led75_1 = w_level9_cpu_16bit_risc_ic_inst_1_result6;
-assign led76_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction6;
-assign led77_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc7;
-assign led78_1 = w_level9_cpu_16bit_risc_ic_inst_1_result7;
-assign led79_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction7;
-assign led80_1 = w_level9_cpu_16bit_risc_ic_inst_1_result8;
-assign led81_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction8;
-assign led82_1 = w_level9_cpu_16bit_risc_ic_inst_1_result9;
-assign led83_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction9;
-assign led84_1 = w_level9_cpu_16bit_risc_ic_inst_1_result10;
-assign led85_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction10;
-assign led86_1 = w_level9_cpu_16bit_risc_ic_inst_1_result11;
-assign led87_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction11;
-assign led88_1 = w_level9_cpu_16bit_risc_ic_inst_1_result12;
-assign led89_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction12;
-assign led90_1 = w_level9_cpu_16bit_risc_ic_inst_1_result13;
-assign led91_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction13;
-assign led92_1 = w_level9_cpu_16bit_risc_ic_inst_1_result14;
-assign led93_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction14;
-assign led94_1 = w_level9_cpu_16bit_risc_ic_inst_1_result15;
-assign led95_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction15;
+assign led1_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc0;
+assign led2_1 = w_level9_cpu_16bit_risc_ic_inst_1_result0;
+assign led3_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction0;
+assign led4_1 = w_level9_cpu_16bit_risc_ic_inst_1_opcode0;
+assign led5_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc1;
+assign led6_1 = w_level9_cpu_16bit_risc_ic_inst_1_result1;
+assign led7_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction1;
+assign led8_1 = w_level9_cpu_16bit_risc_ic_inst_1_opcode1;
+assign led9_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc2;
+assign led10_1 = w_level9_cpu_16bit_risc_ic_inst_1_result2;
+assign led11_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction2;
+assign led12_1 = w_level9_cpu_16bit_risc_ic_inst_1_opcode2;
+assign led13_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc3;
+assign led14_1 = w_level9_cpu_16bit_risc_ic_inst_1_result3;
+assign led15_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction3;
+assign led16_1 = w_level9_cpu_16bit_risc_ic_inst_1_opcode3;
+assign led17_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc4;
+assign led18_1 = w_level9_cpu_16bit_risc_ic_inst_1_result4;
+assign led19_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction4;
+assign led20_1 = w_level9_cpu_16bit_risc_ic_inst_1_opcode4;
+assign led21_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc5;
+assign led22_1 = w_level9_cpu_16bit_risc_ic_inst_1_result5;
+assign led23_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction5;
+assign led24_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc6;
+assign led25_1 = w_level9_cpu_16bit_risc_ic_inst_1_result6;
+assign led26_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction6;
+assign led27_1 = w_level9_cpu_16bit_risc_ic_inst_1_pc7;
+assign led28_1 = w_level9_cpu_16bit_risc_ic_inst_1_result7;
+assign led29_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction7;
+assign led30_1 = w_level9_cpu_16bit_risc_ic_inst_1_result8;
+assign led31_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction8;
+assign led32_1 = w_level9_cpu_16bit_risc_ic_inst_1_result9;
+assign led33_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction9;
+assign led34_1 = w_level9_cpu_16bit_risc_ic_inst_1_result10;
+assign led35_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction10;
+assign led36_1 = w_level9_cpu_16bit_risc_ic_inst_1_result11;
+assign led37_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction11;
+assign led38_1 = w_level9_cpu_16bit_risc_ic_inst_1_result12;
+assign led39_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction12;
+assign led40_1 = w_level9_cpu_16bit_risc_ic_inst_1_result13;
+assign led41_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction13;
+assign led42_1 = w_level9_cpu_16bit_risc_ic_inst_1_result14;
+assign led43_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction14;
+assign led44_1 = w_level9_cpu_16bit_risc_ic_inst_1_result15;
+assign led45_1 = w_level9_cpu_16bit_risc_ic_inst_1_instruction15;
 endmodule

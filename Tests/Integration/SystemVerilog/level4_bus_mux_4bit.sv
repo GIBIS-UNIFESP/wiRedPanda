@@ -106,10 +106,10 @@ input input_switch8,
 input input_switch9,
 
 /* ========= Outputs ========== */
-output led11_1,
-output led12_1,
-output led13_1,
-output led14_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL4_BUS_MUX_4BIT (level4_bus_mux_4bit_ic)
@@ -137,8 +137,8 @@ level4_bus_mux_4bit_ic level4_bus_mux_4bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led11_1 = w_level4_bus_mux_4bit_ic_inst_1_out0;
-assign led12_1 = w_level4_bus_mux_4bit_ic_inst_1_out1;
-assign led13_1 = w_level4_bus_mux_4bit_ic_inst_1_out2;
-assign led14_1 = w_level4_bus_mux_4bit_ic_inst_1_out3;
+assign led1_1 = w_level4_bus_mux_4bit_ic_inst_1_out0;
+assign led2_1 = w_level4_bus_mux_4bit_ic_inst_1_out1;
+assign led3_1 = w_level4_bus_mux_4bit_ic_inst_1_out2;
+assign led4_1 = w_level4_bus_mux_4bit_ic_inst_1_out3;
 endmodule

@@ -645,22 +645,22 @@ input input_switch11,
 input input_switch12,
 
 /* ========= Outputs ========== */
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1,
+output led9_1,
+output led10_1,
+output led11_1,
+output led12_1,
+output led13_1,
 output led14_1,
 output led15_1,
-output led16_1,
-output led17_1,
-output led18_1,
-output led19_1,
-output led20_1,
-output led21_1,
-output led22_1,
-output led23_1,
-output led24_1,
-output led25_1,
-output led26_1,
-output led27_1,
-output led28_1,
-output led29_1
+output led16_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL6_PROGRAM_COUNTER_8BIT_ARITHMETIC (level6_program_counter_8bit_arithmetic_ic)
@@ -715,20 +715,20 @@ level6_program_counter_8bit_arithmetic_ic level6_program_counter_8bit_arithmetic
 );
 
 // Writing output data. //
-assign led14_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc0;
-assign led15_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_10;
-assign led16_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc1;
-assign led17_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_11;
-assign led18_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc2;
-assign led19_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_12;
-assign led20_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc3;
-assign led21_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_13;
-assign led22_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc4;
-assign led23_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_14;
-assign led24_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc5;
-assign led25_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_15;
-assign led26_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc6;
-assign led27_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_16;
-assign led28_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc7;
-assign led29_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_17;
+assign led1_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc0;
+assign led2_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_10;
+assign led3_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc1;
+assign led4_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_11;
+assign led5_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc2;
+assign led6_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_12;
+assign led7_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc3;
+assign led8_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_13;
+assign led9_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc4;
+assign led10_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_14;
+assign led11_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc5;
+assign led12_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_15;
+assign led13_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc6;
+assign led14_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_16;
+assign led15_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc7;
+assign led16_1 = w_level6_program_counter_8bit_arithmetic_ic_inst_1_pc_plus_17;
 endmodule

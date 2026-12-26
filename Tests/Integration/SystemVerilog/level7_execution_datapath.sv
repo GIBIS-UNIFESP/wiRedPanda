@@ -1068,16 +1068,16 @@ input input_switch18,
 input input_switch19,
 
 /* ========= Outputs ========== */
-output led21_1,
-output led22_1,
-output led23_1,
-output led24_1,
-output led25_1,
-output led26_1,
-output led27_1,
-output led28_1,
-output led29_1,
-output led30_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1,
+output led9_1,
+output led10_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL7_EXECUTION_DATAPATH (level7_execution_datapath_ic)
@@ -1127,14 +1127,14 @@ level7_execution_datapath_ic level7_execution_datapath_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led21_1 = w_level7_execution_datapath_ic_inst_1_result0;
-assign led22_1 = w_level7_execution_datapath_ic_inst_1_zero;
-assign led23_1 = w_level7_execution_datapath_ic_inst_1_result1;
-assign led24_1 = w_level7_execution_datapath_ic_inst_1_sign;
-assign led25_1 = w_level7_execution_datapath_ic_inst_1_result2;
-assign led26_1 = w_level7_execution_datapath_ic_inst_1_result3;
-assign led27_1 = w_level7_execution_datapath_ic_inst_1_result4;
-assign led28_1 = w_level7_execution_datapath_ic_inst_1_result5;
-assign led29_1 = w_level7_execution_datapath_ic_inst_1_result6;
-assign led30_1 = w_level7_execution_datapath_ic_inst_1_result7;
+assign led1_1 = w_level7_execution_datapath_ic_inst_1_result0;
+assign led2_1 = w_level7_execution_datapath_ic_inst_1_zero;
+assign led3_1 = w_level7_execution_datapath_ic_inst_1_result1;
+assign led4_1 = w_level7_execution_datapath_ic_inst_1_sign;
+assign led5_1 = w_level7_execution_datapath_ic_inst_1_result2;
+assign led6_1 = w_level7_execution_datapath_ic_inst_1_result3;
+assign led7_1 = w_level7_execution_datapath_ic_inst_1_result4;
+assign led8_1 = w_level7_execution_datapath_ic_inst_1_result5;
+assign led9_1 = w_level7_execution_datapath_ic_inst_1_result6;
+assign led10_1 = w_level7_execution_datapath_ic_inst_1_result7;
 endmodule

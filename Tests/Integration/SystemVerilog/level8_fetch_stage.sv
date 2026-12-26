@@ -1858,38 +1858,38 @@ input input_switch29,
 input input_switch30,
 
 /* ========= Outputs ========== */
-output led32_1,
-output led33_1,
-output led34_1,
-output led35_1,
-output led36_1,
-output led37_1,
-output led38_1,
-output led39_1,
-output led40_1,
-output led41_1,
-output led42_1,
-output led43_1,
-output led44_1,
-output led45_1,
-output led46_1,
-output led47_1,
-output led48_1,
-output led49_1,
-output led50_1,
-output led51_1,
-output led52_1,
-output led53_1,
-output led54_1,
-output led55_1,
-output led56_1,
-output led57_1,
-output led58_1,
-output led59_1,
-output led60_1,
-output led61_1,
-output led62_1,
-output led63_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1,
+output led9_1,
+output led10_1,
+output led11_1,
+output led12_1,
+output led13_1,
+output led14_1,
+output led15_1,
+output led16_1,
+output led17_1,
+output led18_1,
+output led19_1,
+output led20_1,
+output led21_1,
+output led22_1,
+output led23_1,
+output led24_1,
+output led25_1,
+output led26_1,
+output led27_1,
+output led28_1,
+output led29_1,
+output led30_1,
+output led31_1,
+output led32_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL8_FETCH_STAGE (level8_fetch_stage_ic)
@@ -1994,36 +1994,36 @@ level8_fetch_stage_ic level8_fetch_stage_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led32_1 = w_level8_fetch_stage_ic_inst_1_pc0;
-assign led33_1 = w_level8_fetch_stage_ic_inst_1_instruction0;
-assign led34_1 = w_level8_fetch_stage_ic_inst_1_opcode0;
-assign led35_1 = w_level8_fetch_stage_ic_inst_1_registeraddr0;
-assign led36_1 = w_level8_fetch_stage_ic_inst_1_rawinstr0;
-assign led37_1 = w_level8_fetch_stage_ic_inst_1_pc1;
-assign led38_1 = w_level8_fetch_stage_ic_inst_1_instruction1;
-assign led39_1 = w_level8_fetch_stage_ic_inst_1_opcode1;
-assign led40_1 = w_level8_fetch_stage_ic_inst_1_registeraddr1;
-assign led41_1 = w_level8_fetch_stage_ic_inst_1_rawinstr1;
-assign led42_1 = w_level8_fetch_stage_ic_inst_1_pc2;
-assign led43_1 = w_level8_fetch_stage_ic_inst_1_instruction2;
-assign led44_1 = w_level8_fetch_stage_ic_inst_1_opcode2;
-assign led45_1 = w_level8_fetch_stage_ic_inst_1_registeraddr2;
-assign led46_1 = w_level8_fetch_stage_ic_inst_1_rawinstr2;
-assign led47_1 = w_level8_fetch_stage_ic_inst_1_pc3;
-assign led48_1 = w_level8_fetch_stage_ic_inst_1_instruction3;
-assign led49_1 = w_level8_fetch_stage_ic_inst_1_opcode3;
-assign led50_1 = w_level8_fetch_stage_ic_inst_1_rawinstr3;
-assign led51_1 = w_level8_fetch_stage_ic_inst_1_pc4;
-assign led52_1 = w_level8_fetch_stage_ic_inst_1_instruction4;
-assign led53_1 = w_level8_fetch_stage_ic_inst_1_opcode4;
-assign led54_1 = w_level8_fetch_stage_ic_inst_1_rawinstr4;
-assign led55_1 = w_level8_fetch_stage_ic_inst_1_pc5;
-assign led56_1 = w_level8_fetch_stage_ic_inst_1_instruction5;
-assign led57_1 = w_level8_fetch_stage_ic_inst_1_rawinstr5;
-assign led58_1 = w_level8_fetch_stage_ic_inst_1_pc6;
-assign led59_1 = w_level8_fetch_stage_ic_inst_1_instruction6;
-assign led60_1 = w_level8_fetch_stage_ic_inst_1_rawinstr6;
-assign led61_1 = w_level8_fetch_stage_ic_inst_1_pc7;
-assign led62_1 = w_level8_fetch_stage_ic_inst_1_instruction7;
-assign led63_1 = w_level8_fetch_stage_ic_inst_1_rawinstr7;
+assign led1_1 = w_level8_fetch_stage_ic_inst_1_pc0;
+assign led2_1 = w_level8_fetch_stage_ic_inst_1_instruction0;
+assign led3_1 = w_level8_fetch_stage_ic_inst_1_opcode0;
+assign led4_1 = w_level8_fetch_stage_ic_inst_1_registeraddr0;
+assign led5_1 = w_level8_fetch_stage_ic_inst_1_rawinstr0;
+assign led6_1 = w_level8_fetch_stage_ic_inst_1_pc1;
+assign led7_1 = w_level8_fetch_stage_ic_inst_1_instruction1;
+assign led8_1 = w_level8_fetch_stage_ic_inst_1_opcode1;
+assign led9_1 = w_level8_fetch_stage_ic_inst_1_registeraddr1;
+assign led10_1 = w_level8_fetch_stage_ic_inst_1_rawinstr1;
+assign led11_1 = w_level8_fetch_stage_ic_inst_1_pc2;
+assign led12_1 = w_level8_fetch_stage_ic_inst_1_instruction2;
+assign led13_1 = w_level8_fetch_stage_ic_inst_1_opcode2;
+assign led14_1 = w_level8_fetch_stage_ic_inst_1_registeraddr2;
+assign led15_1 = w_level8_fetch_stage_ic_inst_1_rawinstr2;
+assign led16_1 = w_level8_fetch_stage_ic_inst_1_pc3;
+assign led17_1 = w_level8_fetch_stage_ic_inst_1_instruction3;
+assign led18_1 = w_level8_fetch_stage_ic_inst_1_opcode3;
+assign led19_1 = w_level8_fetch_stage_ic_inst_1_rawinstr3;
+assign led20_1 = w_level8_fetch_stage_ic_inst_1_pc4;
+assign led21_1 = w_level8_fetch_stage_ic_inst_1_instruction4;
+assign led22_1 = w_level8_fetch_stage_ic_inst_1_opcode4;
+assign led23_1 = w_level8_fetch_stage_ic_inst_1_rawinstr4;
+assign led24_1 = w_level8_fetch_stage_ic_inst_1_pc5;
+assign led25_1 = w_level8_fetch_stage_ic_inst_1_instruction5;
+assign led26_1 = w_level8_fetch_stage_ic_inst_1_rawinstr5;
+assign led27_1 = w_level8_fetch_stage_ic_inst_1_pc6;
+assign led28_1 = w_level8_fetch_stage_ic_inst_1_instruction6;
+assign led29_1 = w_level8_fetch_stage_ic_inst_1_rawinstr6;
+assign led30_1 = w_level8_fetch_stage_ic_inst_1_pc7;
+assign led31_1 = w_level8_fetch_stage_ic_inst_1_instruction7;
+assign led32_1 = w_level8_fetch_stage_ic_inst_1_rawinstr7;
 endmodule

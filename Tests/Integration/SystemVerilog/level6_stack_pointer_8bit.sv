@@ -593,14 +593,14 @@ input input_switch12,
 input input_switch13,
 
 /* ========= Outputs ========== */
-output led15_1,
-output led16_1,
-output led17_1,
-output led18_1,
-output led19_1,
-output led20_1,
-output led21_1,
-output led22_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL6_STACK_POINTER_8BIT (level6_stack_pointer_8bit_ic)
@@ -640,12 +640,12 @@ level6_stack_pointer_8bit_ic level6_stack_pointer_8bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led15_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp0;
-assign led16_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp1;
-assign led17_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp2;
-assign led18_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp3;
-assign led19_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp4;
-assign led20_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp5;
-assign led21_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp6;
-assign led22_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp7;
+assign led1_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp0;
+assign led2_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp1;
+assign led3_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp2;
+assign led4_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp3;
+assign led5_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp4;
+assign led6_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp5;
+assign led7_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp6;
+assign led8_1 = w_level6_stack_pointer_8bit_ic_inst_1_sp7;
 endmodule

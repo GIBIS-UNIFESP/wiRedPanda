@@ -534,14 +534,14 @@ input input_switch11,
 input input_switch12,
 
 /* ========= Outputs ========== */
-output led14_1,
-output led15_1,
-output led16_1,
-output led17_1,
-output led18_1,
-output led19_1,
-output led20_1,
-output led21_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL5_REGISTER_FILE_4X4 (level5_register_file_4x4_ic)
@@ -580,12 +580,12 @@ level5_register_file_4x4_ic level5_register_file_4x4_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led14_1 = w_level5_register_file_4x4_ic_inst_1_read_data10;
-assign led15_1 = w_level5_register_file_4x4_ic_inst_1_read_data11;
-assign led16_1 = w_level5_register_file_4x4_ic_inst_1_read_data12;
-assign led17_1 = w_level5_register_file_4x4_ic_inst_1_read_data13;
-assign led18_1 = w_level5_register_file_4x4_ic_inst_1_read_data20;
-assign led19_1 = w_level5_register_file_4x4_ic_inst_1_read_data21;
-assign led20_1 = w_level5_register_file_4x4_ic_inst_1_read_data22;
-assign led21_1 = w_level5_register_file_4x4_ic_inst_1_read_data23;
+assign led1_1 = w_level5_register_file_4x4_ic_inst_1_read_data10;
+assign led2_1 = w_level5_register_file_4x4_ic_inst_1_read_data11;
+assign led3_1 = w_level5_register_file_4x4_ic_inst_1_read_data12;
+assign led4_1 = w_level5_register_file_4x4_ic_inst_1_read_data13;
+assign led5_1 = w_level5_register_file_4x4_ic_inst_1_read_data20;
+assign led6_1 = w_level5_register_file_4x4_ic_inst_1_read_data21;
+assign led7_1 = w_level5_register_file_4x4_ic_inst_1_read_data22;
+assign led8_1 = w_level5_register_file_4x4_ic_inst_1_read_data23;
 endmodule

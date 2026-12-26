@@ -98,7 +98,7 @@ input input_switch7,
 input input_switch8,
 
 /* ========= Outputs ========== */
-output led10_1
+output led1_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL3_ALU_SELECTOR_5WAY (level3_alu_selector_5way_ic)
@@ -119,5 +119,5 @@ level3_alu_selector_5way_ic level3_alu_selector_5way_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led10_1 = w_level3_alu_selector_5way_ic_inst_1_out;
+assign led1_1 = w_level3_alu_selector_5way_ic_inst_1_out;
 endmodule

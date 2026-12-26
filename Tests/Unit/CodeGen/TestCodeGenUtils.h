@@ -13,4 +13,7 @@ class TestCodeGenUtils : public QObject
 private slots:
     void testSanitizeCommentStripsLineBreaks();
     void testSanitizeCommentLeavesCleanTextUnchanged();
+
+    void testAnnotationsDoNotRenameVariables_data();
+    void testAnnotationsDoNotRenameVariables();
 };

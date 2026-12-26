@@ -354,6 +354,11 @@ void ArduinoCodeGen::declareAuxVariablesRec(const QVector<GraphicElement *> &ele
 
         const auto outputs = elm->outputs();
 
+        // No outputs, no variable, and so no number: a text or an LED must not rename the parts after it.
+        if (outputs.isEmpty()) {
+            continue;
+        }
+
         QString baseVarName;
         if (!icPrefix.isEmpty()) {
             baseVarName = QString("aux_%1%2_%3").arg(icPrefix, removeForbiddenChars(elm->objectName()), QString::number(counter++));

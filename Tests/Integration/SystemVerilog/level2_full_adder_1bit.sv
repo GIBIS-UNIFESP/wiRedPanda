@@ -36,8 +36,8 @@ input input_switch2,
 input input_switch3,
 
 /* ========= Outputs ========== */
-output led5_1,
-output led6_1
+output led1_1,
+output led2_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL2_FULL_ADDER_1BIT (level2_full_adder_1bit_ic)
@@ -55,6 +55,6 @@ level2_full_adder_1bit_ic level2_full_adder_1bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led5_1 = w_level2_full_adder_1bit_ic_inst_1_sum;
-assign led6_1 = w_level2_full_adder_1bit_ic_inst_1_cout;
+assign led1_1 = w_level2_full_adder_1bit_ic_inst_1_sum;
+assign led2_1 = w_level2_full_adder_1bit_ic_inst_1_cout;
 endmodule

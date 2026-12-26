@@ -225,11 +225,11 @@ input input_switch4,
 input input_switch5,
 
 /* ========= Outputs ========== */
-output led7_1,
-output led8_1,
-output led9_1,
-output led10_1,
-output led11_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL5_MODULO_COUNTER_4BIT (level5_modulo_counter_4bit_ic)
@@ -255,9 +255,9 @@ level5_modulo_counter_4bit_ic level5_modulo_counter_4bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led7_1 = w_level5_modulo_counter_4bit_ic_inst_1_q0;
-assign led8_1 = w_level5_modulo_counter_4bit_ic_inst_1_q1;
-assign led9_1 = w_level5_modulo_counter_4bit_ic_inst_1_q2;
-assign led10_1 = w_level5_modulo_counter_4bit_ic_inst_1_q3;
-assign led11_1 = w_level5_modulo_counter_4bit_ic_inst_1_overflow;
+assign led1_1 = w_level5_modulo_counter_4bit_ic_inst_1_q0;
+assign led2_1 = w_level5_modulo_counter_4bit_ic_inst_1_q1;
+assign led3_1 = w_level5_modulo_counter_4bit_ic_inst_1_q2;
+assign led4_1 = w_level5_modulo_counter_4bit_ic_inst_1_q3;
+assign led5_1 = w_level5_modulo_counter_4bit_ic_inst_1_overflow;
 endmodule

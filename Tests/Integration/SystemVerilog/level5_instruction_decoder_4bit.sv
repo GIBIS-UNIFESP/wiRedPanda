@@ -182,6 +182,11 @@ input input_switch3,
 input input_switch4,
 
 /* ========= Outputs ========== */
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
 output led6_1,
 output led7_1,
 output led8_1,
@@ -192,12 +197,7 @@ output led12_1,
 output led13_1,
 output led14_1,
 output led15_1,
-output led16_1,
-output led17_1,
-output led18_1,
-output led19_1,
-output led20_1,
-output led21_1
+output led16_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL5_INSTRUCTION_DECODER_4BIT (level5_instruction_decoder_4bit_ic)
@@ -244,20 +244,20 @@ level5_instruction_decoder_4bit_ic level5_instruction_decoder_4bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led6_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op0;
-assign led7_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op1;
-assign led8_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op2;
-assign led9_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op3;
-assign led10_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op4;
-assign led11_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op5;
-assign led12_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op6;
-assign led13_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op7;
-assign led14_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op8;
-assign led15_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op9;
-assign led16_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op10;
-assign led17_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op11;
-assign led18_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op12;
-assign led19_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op13;
-assign led20_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op14;
-assign led21_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op15;
+assign led1_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op0;
+assign led2_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op1;
+assign led3_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op2;
+assign led4_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op3;
+assign led5_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op4;
+assign led6_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op5;
+assign led7_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op6;
+assign led8_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op7;
+assign led9_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op8;
+assign led10_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op9;
+assign led11_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op10;
+assign led12_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op11;
+assign led13_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op12;
+assign led14_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op13;
+assign led15_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op14;
+assign led16_1 = w_level5_instruction_decoder_4bit_ic_inst_1_op15;
 endmodule

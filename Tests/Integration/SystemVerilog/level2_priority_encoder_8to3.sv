@@ -116,11 +116,11 @@ input input_switch8,
 input input_switch9,
 
 /* ========= Outputs ========== */
-output led11_1,
-output led12_1,
-output led13_1,
-output led14_1,
-output led15_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL2_PRIORITY_ENCODER_8TO3 (level2_priority_encoder_8to3_ic)
@@ -150,9 +150,9 @@ level2_priority_encoder_8to3_ic level2_priority_encoder_8to3_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led11_1 = w_level2_priority_encoder_8to3_ic_inst_1_addr0;
-assign led12_1 = w_level2_priority_encoder_8to3_ic_inst_1_addr1;
-assign led13_1 = w_level2_priority_encoder_8to3_ic_inst_1_addr2;
-assign led14_1 = w_level2_priority_encoder_8to3_ic_inst_1_valid;
-assign led15_1 = w_level2_priority_encoder_8to3_ic_inst_1_eo;
+assign led1_1 = w_level2_priority_encoder_8to3_ic_inst_1_addr0;
+assign led2_1 = w_level2_priority_encoder_8to3_ic_inst_1_addr1;
+assign led3_1 = w_level2_priority_encoder_8to3_ic_inst_1_addr2;
+assign led4_1 = w_level2_priority_encoder_8to3_ic_inst_1_valid;
+assign led5_1 = w_level2_priority_encoder_8to3_ic_inst_1_eo;
 endmodule

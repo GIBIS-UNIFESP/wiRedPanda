@@ -82,13 +82,13 @@ input input_switch3,
 input input_switch4,
 
 /* ========= Outputs ========== */
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
 output led6_1,
-output led7_1,
-output led8_1,
-output led9_1,
-output led10_1,
-output led11_1,
-output led12_1
+output led7_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL3_BCD_7SEGMENT_DECODER (level3_bcd_7segment_decoder_ic)
@@ -117,11 +117,11 @@ level3_bcd_7segment_decoder_ic level3_bcd_7segment_decoder_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led6_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_a;
-assign led7_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_b;
-assign led8_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_c;
-assign led9_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_d;
-assign led10_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_e;
-assign led11_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_f;
-assign led12_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_g;
+assign led1_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_a;
+assign led2_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_b;
+assign led3_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_c;
+assign led4_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_d;
+assign led5_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_e;
+assign led6_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_f;
+assign led7_1 = w_level3_bcd_7segment_decoder_ic_inst_1_segment_g;
 endmodule

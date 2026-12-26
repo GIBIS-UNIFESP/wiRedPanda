@@ -50,7 +50,7 @@ input input_switch4,
 input input_switch5,
 
 /* ========= Outputs ========== */
-output led7_1
+output led1_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL2_PRIORITY_MUX_3TO1 (level2_priority_mux_3to1_ic)
@@ -68,5 +68,5 @@ level2_priority_mux_3to1_ic level2_priority_mux_3to1_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led7_1 = w_level2_priority_mux_3to1_ic_inst_1_out;
+assign led1_1 = w_level2_priority_mux_3to1_ic_inst_1_out;
 endmodule

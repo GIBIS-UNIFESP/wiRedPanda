@@ -480,14 +480,14 @@ input input_switch7,
 input input_switch8,
 
 /* ========= Outputs ========== */
-output led10_1,
-output led11_1,
-output led12_1,
-output led13_1,
-output led14_1,
-output led15_1,
-output led16_1,
-output led17_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL5_PROGRAM_COUNTER_4BIT (level5_program_counter_4bit_ic)
@@ -522,12 +522,12 @@ level5_program_counter_4bit_ic level5_program_counter_4bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led10_1 = w_level5_program_counter_4bit_ic_inst_1_pc0;
-assign led11_1 = w_level5_program_counter_4bit_ic_inst_1_pc1;
-assign led12_1 = w_level5_program_counter_4bit_ic_inst_1_pc2;
-assign led13_1 = w_level5_program_counter_4bit_ic_inst_1_pc3;
-assign led14_1 = w_level5_program_counter_4bit_ic_inst_1_pc_plus_10;
-assign led15_1 = w_level5_program_counter_4bit_ic_inst_1_pc_plus_11;
-assign led16_1 = w_level5_program_counter_4bit_ic_inst_1_pc_plus_12;
-assign led17_1 = w_level5_program_counter_4bit_ic_inst_1_pc_plus_13;
+assign led1_1 = w_level5_program_counter_4bit_ic_inst_1_pc0;
+assign led2_1 = w_level5_program_counter_4bit_ic_inst_1_pc1;
+assign led3_1 = w_level5_program_counter_4bit_ic_inst_1_pc2;
+assign led4_1 = w_level5_program_counter_4bit_ic_inst_1_pc3;
+assign led5_1 = w_level5_program_counter_4bit_ic_inst_1_pc_plus_10;
+assign led6_1 = w_level5_program_counter_4bit_ic_inst_1_pc_plus_11;
+assign led7_1 = w_level5_program_counter_4bit_ic_inst_1_pc_plus_12;
+assign led8_1 = w_level5_program_counter_4bit_ic_inst_1_pc_plus_13;
 endmodule

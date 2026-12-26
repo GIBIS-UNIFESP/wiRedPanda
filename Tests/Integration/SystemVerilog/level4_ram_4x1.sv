@@ -243,7 +243,7 @@ input input_switch5,
 input input_switch6,
 
 /* ========= Outputs ========== */
-output led8_1
+output led1_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL4_RAM_4X1 (level4_ram_4x1_ic)
@@ -262,5 +262,5 @@ level4_ram_4x1_ic level4_ram_4x1_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led8_1 = w_level4_ram_4x1_ic_inst_1_dataout;
+assign led1_1 = w_level4_ram_4x1_ic_inst_1_dataout;
 endmodule

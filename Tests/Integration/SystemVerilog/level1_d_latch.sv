@@ -36,8 +36,8 @@ input input_switch1,
 input input_switch2,
 
 /* ========= Outputs ========== */
-output led4_1,
-output led5_1
+output led1_1,
+output led2_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL1_D_LATCH (level1_d_latch_ic)
@@ -54,6 +54,6 @@ level1_d_latch_ic level1_d_latch_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led4_1 = w_level1_d_latch_ic_inst_1_q;
-assign led5_1 = w_level1_d_latch_ic_inst_1_q_bar;
+assign led1_1 = w_level1_d_latch_ic_inst_1_q;
+assign led2_1 = w_level1_d_latch_ic_inst_1_q_bar;
 endmodule

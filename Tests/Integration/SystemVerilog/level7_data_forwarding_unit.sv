@@ -229,14 +229,14 @@ input input_switch33,
 input input_switch34,
 
 /* ========= Outputs ========== */
-output led36_1,
-output led37_1,
-output led38_1,
-output led39_1,
-output led40_1,
-output led41_1,
-output led42_1,
-output led43_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1,
+output led5_1,
+output led6_1,
+output led7_1,
+output led8_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL7_DATA_FORWARDING_UNIT (level7_data_forwarding_unit_ic)
@@ -297,12 +297,12 @@ level7_data_forwarding_unit_ic level7_data_forwarding_unit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led36_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata0;
-assign led37_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata1;
-assign led38_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata2;
-assign led39_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata3;
-assign led40_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata4;
-assign led41_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata5;
-assign led42_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata6;
-assign led43_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata7;
+assign led1_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata0;
+assign led2_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata1;
+assign led3_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata2;
+assign led4_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata3;
+assign led5_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata4;
+assign led6_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata5;
+assign led7_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata6;
+assign led8_1 = w_level7_data_forwarding_unit_ic_inst_1_forwardeddata7;
 endmodule

@@ -293,7 +293,7 @@ input input_switch5,
 input input_switch6,
 
 /* ========= Outputs ========== */
-output led8_1
+output led1_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL4_SHIFT_REGISTER_PISO (level4_shift_register_piso_ic)
@@ -312,5 +312,5 @@ level4_shift_register_piso_ic level4_shift_register_piso_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led8_1 = w_level4_shift_register_piso_ic_inst_1_sout;
+assign led1_1 = w_level4_shift_register_piso_ic_inst_1_sout;
 endmodule

@@ -34,10 +34,10 @@ input input_switch3,
 input input_switch4,
 
 /* ========= Outputs ========== */
-output led6_1,
-output led7_1,
-output led8_1,
-output led9_1
+output led1_1,
+output led2_1,
+output led3_1,
+output led4_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL5_CONTROLLER_4BIT (level5_controller_4bit_ic)
@@ -60,8 +60,8 @@ level5_controller_4bit_ic level5_controller_4bit_ic_inst_1 (
 );
 
 // Writing output data. //
-assign led6_1 = w_level5_controller_4bit_ic_inst_1_ctrl0;
-assign led7_1 = w_level5_controller_4bit_ic_inst_1_ctrl1;
-assign led8_1 = w_level5_controller_4bit_ic_inst_1_ctrl2;
-assign led9_1 = w_level5_controller_4bit_ic_inst_1_ctrl3;
+assign led1_1 = w_level5_controller_4bit_ic_inst_1_ctrl0;
+assign led2_1 = w_level5_controller_4bit_ic_inst_1_ctrl1;
+assign led3_1 = w_level5_controller_4bit_ic_inst_1_ctrl2;
+assign led4_1 = w_level5_controller_4bit_ic_inst_1_ctrl3;
 endmodule
