@@ -279,10 +279,10 @@ void Connection::paint(QPainter *painter, const QStyleOptionGraphicsItem *option
     }
 
     // Highlight is drawn as a wider blue halo beneath the normal wire, so users can
-    // easily see which wires belong to a selected element
+    // easily see which wires are connected to the selection
     if (m_highLight) {
         painter->save();
-        painter->setPen(QPen(Qt::blue, 10));
+        painter->setPen(QPen(ThemeManager::attributes().m_highlight, 10));
         painter->drawPath(path());
         painter->restore();
     }
@@ -293,23 +293,6 @@ void Connection::paint(QPainter *painter, const QStyleOptionGraphicsItem *option
     painter->drawPath(path());
 }
 
-QVariant Connection::itemChange(GraphicsItemChange change, const QVariant &value)
-{
-    // When the wire is selected/deselected, visually highlight both endpoint ports
-    // so the user can see which element pins are connected by this wire
-    if (change == ItemSelectedChange) {
-        if (value.toBool()) {
-            if (startPort()) startPort()->hoverEnter();
-            if (endPort()) endPort()->hoverEnter();
-        } else {
-            if (startPort()) startPort()->hoverLeave();
-            if (endPort()) endPort()->hoverLeave();
-        }
-    }
-
-    return QGraphicsPathItem::itemChange(change, value);
-}
-
 bool Connection::highLight()
 {
     return m_highLight;
@@ -317,6 +300,9 @@ bool Connection::highLight()
 
 void Connection::setHighLight(const bool highLight)
 {
+    if (m_highLight == highLight) {
+        return;
+    }
     m_highLight = highLight;
     update();
 }

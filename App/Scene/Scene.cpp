@@ -99,6 +99,7 @@ Scene::Scene(QObject *parent)
     connect(m_redoAction, &QAction::triggered, &m_undoStack, &QUndoStack::redo);
 
     connect(&ThemeManager::instance(), &ThemeManager::themeChanged, this, &Scene::updateTheme);
+    connect(this, &QGraphicsScene::selectionChanged, &m_selectionHighlighter, &SelectionHighlighter::schedule);
     // Emit autosave signal only after each undo-stack index change (not on every internal state update)
     connect(&m_undoStack,              &QUndoStack::indexChanged,   this, &Scene::checkUpdateRequest);
 
@@ -349,6 +350,9 @@ void Scene::setPropertyUpdateRequired()
     // which is fine for one edit but pathological for a tight batch of them (MCP-driven
     // circuit construction, multi-element paste/delete) — O(N) per edit, O(N^2) overall.
     m_visibilityDirty = true;
+
+    // The edit may have changed what the selected items are connected to
+    m_selectionHighlighter.schedule();
 
     update();
 

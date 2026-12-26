@@ -29,6 +29,7 @@
 #include "App/Scene/SceneDropHandler.h"
 #include "App/Scene/SceneInteraction.h"
 #include "App/Scene/SceneItemRegistry.h"
+#include "App/Scene/SelectionHighlighter.h"
 #include "App/Scene/VisibilityManager.h"
 #include "App/Simulation/Simulation.h"
 #include "App/Wiring/Port.h"
@@ -545,6 +546,9 @@ private:
 
     // Visibility control (delegated to VisibilityManager)
     VisibilityManager m_visibilityManager = VisibilityManager(this);
+
+    // What the selection is connected to (delegated to SelectionHighlighter)
+    SelectionHighlighter m_selectionHighlighter{this};
 
     // Set by setPropertyUpdateRequired() whenever a structural edit may have left some
     // item's visibility out of sync with the current show-wires/show-gates toggles;

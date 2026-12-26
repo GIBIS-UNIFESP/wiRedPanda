@@ -91,6 +91,7 @@ set(SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SceneDropHandler.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SceneInteraction.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SceneItemRegistry.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SelectionHighlighter.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/VisibilityManager.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/TextToolBar.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/Workspace.cpp
@@ -251,6 +252,7 @@ set(HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SceneDropHandler.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SceneInteraction.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SceneItemRegistry.h
+    ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SelectionHighlighter.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/VisibilityManager.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/TextToolBar.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/Workspace.h

@@ -379,6 +379,7 @@ void ThemeAttributes::setTheme(const Theme theme)
     m_portErrorPen = QColor(Qt::red);
 
     m_portHoverPort = QColor(Qt::yellow); // bright yellow on hover for high visibility regardless of theme
+    m_highlight = QColor(Qt::blue);
 
     // Hover-label chips reuse the forced tooltip palette (see the QToolTip stylesheet above):
     // #2a82da background with white text, theme-invariant so the labels read clearly on both themes.

@@ -175,20 +175,10 @@ void Port::setDefaultStatus(const Status defaultStatus)
     setStatus(defaultStatus);
 }
 
-QBrush Port::currentBrush() const
-{
-    return m_currentBrush;
-}
-
 void Port::setCurrentBrush(const QBrush &currentBrush)
 {
     m_currentBrush = currentBrush;
-
-    // Qt::yellow is used by hoverEnter() as a transient highlight; don't overwrite it
-    // with the status colour while the user is hovering over the port
-    if (brush().color() != Qt::yellow) {
-        setBrush(currentBrush);
-    }
+    applyBrush();
 }
 
 bool Port::isRequired() const
@@ -212,12 +202,25 @@ void Port::setGraphicElement(GraphicElement *graphicElement)
 
 void Port::hoverLeave()
 {
-    setBrush(currentBrush());
+    m_hovered = false;
+    applyBrush();
 }
 
 void Port::hoverEnter()
 {
-    setBrush(QBrush(ThemeManager::attributes().m_portHoverPort));
+    m_hovered = true;
+    applyBrush();
+}
+
+void Port::setHighLight(const bool highLight)
+{
+    m_highLight = highLight;
+    applyBrush();
+}
+
+void Port::applyBrush()
+{
+    setBrush((m_hovered || m_highLight) ? QBrush(ThemeManager::attributes().m_portHoverPort) : m_currentBrush);
 }
 
 void Port::updateTheme()

@@ -74,6 +74,30 @@ void Node::updatePortsProperties()
     outputPort()->setPos(32, 16);
 }
 
+void Node::setHighLight(const bool highLight)
+{
+    if (m_highLight == highLight) {
+        return;
+    }
+    m_highLight = highLight;
+    update();
+}
+
+void Node::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
+{
+    // The same halo as around a wire. A selected node has its own look.
+    if (m_highLight && !isSelected()) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(ThemeManager::attributes().m_highlight);
+        painter->drawEllipse(QPointF(16, 16), 13, 13);
+        painter->restore();
+    }
+
+    GraphicElement::paint(painter, option, widget);
+}
+
 void Node::updateLogic()
 {
     if (!simUpdateInputsAllowUnknown()) {

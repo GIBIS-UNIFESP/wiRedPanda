@@ -139,6 +139,9 @@ public:
     /// Reverts hover-enter visual feedback.
     void hoverLeave();
 
+    /// Shows or hides that a selected wire ends here. It looks like the hover, and doesn't depend on it.
+    void setHighLight(const bool highLight);
+
     /// Reapplies the status-based pen and brush from the current ThemeManager palette.
     void updateTheme();
 
@@ -220,7 +223,11 @@ protected:
     int m_index = 0;
 
 private:
-    QBrush currentBrush() const;
+    /// Fills the port with its status colour, or with the highlight's.
+    void applyBrush();
+
+    bool m_hovered = false;
+    bool m_highLight = false;
 };
 
 /**

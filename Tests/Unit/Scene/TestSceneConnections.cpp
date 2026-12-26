@@ -6,13 +6,88 @@
 #include <algorithm>
 #include <memory>
 
+#include <QCoreApplication>
 #include <QTemporaryDir>
 
+#include "App/Core/ThemeManager.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElements/Node.h"
+#include "App/IO/Serialization.h"
+#include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
+#include "App/Scene/Workspace.h"
 #include "App/Wiring/Connection.h"
+#include "App/Wiring/Port.h"
 #include "Tests/Common/TestUtils.h"
+
+namespace {
+
+/// A circuit to select things in, one element below the other.
+struct HighlightCircuit {
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    int rows = 0;
+
+    GraphicElement *add(const ElementType type)
+    {
+        auto *element = ElementFactory::buildElement(type);
+        element->setPos(0, 64 * rows++);
+        scene->addItem(element);
+        return element;
+    }
+
+    Node *addNode(const WirelessMode mode, const QString &channel)
+    {
+        auto *node = qobject_cast<Node *>(add(ElementType::Node));
+        node->setLabel(channel);
+        node->setWirelessMode(mode);
+        return node;
+    }
+
+    Connection *connect(GraphicElement *from, GraphicElement *to, const int toPort = 0)
+    {
+        auto *wire = new Connection();
+        wire->setStartPort(from->outputPort(0));
+        wire->setEndPort(to->inputPort(toPort));
+        scene->addItem(wire);
+        return wire;
+    }
+
+    /// Selects only \a item, or nothing, and lets the highlights follow.
+    void select(QGraphicsItem *item)
+    {
+        scene->clearSelection();
+        if (item) {
+            item->setSelected(true);
+        }
+        settle();
+    }
+
+    static void settle() { QCoreApplication::sendPostedEvents(); }
+
+    /// The wires, wireless nodes and ports that are highlighted.
+    QSet<const void *> highlighted() const
+    {
+        QSet<const void *> result;
+        const auto items = scene->items();
+        for (auto *item : items) {
+            if (auto *wire = qgraphicsitem_cast<Connection *>(item); wire && wire->highLight()) {
+                result.insert(wire);
+            } else if (auto *port = qgraphicsitem_cast<Port *>(item); port && isYellow(port)) {
+                result.insert(port);
+            } else if (auto *node = qobject_cast<Node *>(qgraphicsitem_cast<GraphicElement *>(item)); node && node->highLight()) {
+                result.insert(node);
+            }
+        }
+        return result;
+    }
+
+    static bool isYellow(const Port *port) { return port->brush().color() == ThemeManager::attributes().m_portHoverPort; }
+};
+
+using Items = QSet<const void *>;
+
+} // namespace
 
 void TestSceneConnections::initTestCase()
 {
@@ -408,4 +483,233 @@ void TestSceneConnections::testWirelessNoneModeNodePortIsRequired()
 
     QCOMPARE(node->inputPort(0)->connections().size(), 1);
     QVERIFY(node->inputPort()->isRequired());  // required status unchanged by a connection
+}
+
+// ============================================================
+// Highlight of What the Selection Is Connected to
+// ============================================================
+
+void TestSceneConnections::testSelectedElementHighlightsItsWires()
+{
+    HighlightCircuit circuit;
+    auto *sw = circuit.add(ElementType::InputSwitch);
+    auto *gate = circuit.add(ElementType::And);
+    auto *led = circuit.add(ElementType::Led);
+    auto *in = circuit.connect(sw, gate);
+    auto *out = circuit.connect(gate, led);
+
+    circuit.select(sw);
+    QCOMPARE(circuit.highlighted(), Items({in}));
+
+    circuit.select(gate);
+    QCOMPARE(circuit.highlighted(), Items({in, out}));
+
+    // A wire stays highlighted while one of its two elements is selected
+    sw->setSelected(true);
+    circuit.settle();
+    gate->setSelected(false);
+    circuit.settle();
+    QCOMPARE(circuit.highlighted(), Items({in}));
+
+    circuit.select(nullptr);
+    QCOMPARE(circuit.highlighted(), Items());
+}
+
+void TestSceneConnections::testSelectedWireHighlightsItsPorts()
+{
+    HighlightCircuit circuit;
+    auto *sw = circuit.add(ElementType::InputSwitch);
+    auto *led = circuit.add(ElementType::Led);
+    auto *wire = circuit.connect(sw, led);
+
+    circuit.select(wire);
+    QCOMPARE(circuit.highlighted(), Items({sw->outputPort(0), led->inputPort(0)}));
+
+    // The mouse going over a port doesn't end its highlight, nor does another value
+    led->inputPort(0)->hoverEnter();
+    led->inputPort(0)->hoverLeave();
+    wire->setStatus(Status::Active);
+    led->inputPort(0)->setStatus(Status::Active);
+    QCOMPARE(circuit.highlighted(), Items({sw->outputPort(0), led->inputPort(0)}));
+
+    // Nor does a deleted wire leave its ports highlighted
+    circuit.scene->receiveCommand(new DeleteItemsCommand({wire}, circuit.scene));
+    circuit.settle();
+    QCOMPARE(circuit.highlighted(), Items());
+}
+
+void TestSceneConnections::testSelectedSenderWireHighlightsEveryReceiver()
+{
+    HighlightCircuit circuit;
+    auto *sw = circuit.add(ElementType::InputSwitch);
+    auto *sender = circuit.addNode(WirelessMode::Tx, "A");
+    auto *receiver1 = circuit.addNode(WirelessMode::Rx, "A");
+    auto *receiver2 = circuit.addNode(WirelessMode::Rx, "A");
+    auto *other = circuit.addNode(WirelessMode::Rx, "B");
+    auto *led1 = circuit.add(ElementType::Led);
+    auto *led2 = circuit.add(ElementType::Led);
+    auto *led3 = circuit.add(ElementType::Led);
+    auto *source = circuit.connect(sw, sender);
+    auto *load1 = circuit.connect(receiver1, led1);
+    auto *load2 = circuit.connect(receiver2, led2);
+    circuit.connect(other, led3);
+
+    // The wire itself has the look of the selection
+    circuit.select(source);
+    QCOMPARE(circuit.highlighted(), Items({
+        sender, receiver1, receiver2, load1, load2,
+        sw->outputPort(0), sender->inputPort(0),
+        receiver1->outputPort(0), led1->inputPort(0),
+        receiver2->outputPort(0), led2->inputPort(0),
+    }));
+
+    // From the node, or from the element that drives it, the same without the ports
+    const Items reached{sender, receiver1, receiver2, source, load1, load2};
+    circuit.select(sender);
+    QCOMPARE(circuit.highlighted(), reached);
+    circuit.select(sw);
+    QCOMPARE(circuit.highlighted(), reached);
+
+    circuit.select(nullptr);
+    QCOMPARE(circuit.highlighted(), Items());
+}
+
+void TestSceneConnections::testSelectedReceiverHighlightsOnlyItsSender()
+{
+    HighlightCircuit circuit;
+    auto *sw = circuit.add(ElementType::InputSwitch);
+    auto *sender = circuit.addNode(WirelessMode::Tx, "A");
+    auto *receiver1 = circuit.addNode(WirelessMode::Rx, "A");
+    auto *receiver2 = circuit.addNode(WirelessMode::Rx, "A");
+    auto *led1 = circuit.add(ElementType::Led);
+    auto *led2 = circuit.add(ElementType::Led);
+    auto *source = circuit.connect(sw, sender);
+    auto *load1 = circuit.connect(receiver1, led1);
+    circuit.connect(receiver2, led2);
+
+    circuit.select(load1);
+    QCOMPARE(circuit.highlighted(), Items({
+        sender, receiver1, source,
+        sw->outputPort(0), sender->inputPort(0),
+        receiver1->outputPort(0), led1->inputPort(0),
+    }));
+
+    const Items reached{sender, receiver1, source, load1};
+    circuit.select(receiver1);
+    QCOMPARE(circuit.highlighted(), reached);
+    circuit.select(led1);
+    QCOMPARE(circuit.highlighted(), reached);
+
+    // A node without a name, or without a sender, has only its wire
+    auto *alone = circuit.addNode(WirelessMode::Rx, "C");
+    auto *unnamed = circuit.addNode(WirelessMode::Rx, "");
+    circuit.addNode(WirelessMode::Tx, "");
+    auto *aloneWire = circuit.connect(alone, circuit.add(ElementType::Led));
+    auto *unnamedWire = circuit.connect(unnamed, circuit.add(ElementType::Led));
+    circuit.select(alone);
+    QCOMPARE(circuit.highlighted(), Items({aloneWire}));
+    circuit.select(unnamed);
+    QCOMPARE(circuit.highlighted(), Items({unnamedWire}));
+}
+
+void TestSceneConnections::testHighlightFollowsWirelessChainsAndLoops()
+{
+    HighlightCircuit circuit;
+    auto *sw = circuit.add(ElementType::InputSwitch);
+    auto *senderA = circuit.addNode(WirelessMode::Tx, "A");
+    auto *receiverA = circuit.addNode(WirelessMode::Rx, "A");
+    auto *senderB = circuit.addNode(WirelessMode::Tx, "B");
+    auto *receiverB = circuit.addNode(WirelessMode::Rx, "B");
+    auto *led = circuit.add(ElementType::Led);
+    auto *first = circuit.connect(sw, senderA);
+    auto *middle = circuit.connect(receiverA, senderB);
+    auto *last = circuit.connect(receiverB, led);
+
+    const Items nodes{senderA, receiverA, senderB, receiverB};
+    circuit.select(sw);
+    QCOMPARE(circuit.highlighted(), nodes + Items({first, middle, last}));
+    circuit.select(led);
+    QCOMPARE(circuit.highlighted(), nodes + Items({first, middle, last}));
+    circuit.select(receiverA);
+    QCOMPARE(circuit.highlighted(), nodes + Items({first, middle, last}));
+
+    // A receiver that feeds its own sender ends where it began
+    auto *senderC = circuit.addNode(WirelessMode::Tx, "C");
+    auto *receiverC = circuit.addNode(WirelessMode::Rx, "C");
+    auto *loop = circuit.connect(receiverC, senderC);
+    circuit.select(senderC);
+    QCOMPARE(circuit.highlighted(), Items({senderC, receiverC, loop}));
+}
+
+void TestSceneConnections::testHighlightFollowsEdits()
+{
+    HighlightCircuit circuit;
+    auto *sw = circuit.add(ElementType::InputSwitch);
+    auto *sender = circuit.addNode(WirelessMode::Tx, "A");
+    auto *receiver = circuit.addNode(WirelessMode::Rx, "B");
+    auto *led = circuit.add(ElementType::Led);
+    auto *source = circuit.connect(sw, sender);
+    auto *load = circuit.connect(receiver, led);
+    auto *undoStack = circuit.scene->undoStack();
+
+    circuit.select(receiver);
+    QCOMPARE(circuit.highlighted(), Items({load}));
+
+    // Another name, while the node stays selected, as in the property editor
+    QByteArray oldData;
+    QDataStream stream(&oldData, QIODevice::WriteOnly);
+    Serialization::writePandaHeader(stream);
+    receiver->save(stream, {.purpose = SerializationPurpose::InMemorySnapshot});
+    receiver->setLabel("A");
+    circuit.scene->receiveCommand(new UpdateCommand({receiver}, oldData, circuit.scene));
+    circuit.settle();
+    QCOMPARE(circuit.highlighted(), Items({sender, receiver, source, load}));
+
+    undoStack->undo();
+    circuit.settle();
+    QCOMPARE(circuit.highlighted(), Items({load}));
+    undoStack->redo();
+    circuit.settle();
+    QCOMPARE(circuit.highlighted(), Items({sender, receiver, source, load}));
+
+    // Another wire on the selected node
+    auto *gate = circuit.add(ElementType::And);
+    auto *added = new Connection();
+    added->setStartPort(receiver->outputPort(0));
+    added->setEndPort(gate->inputPort(0));
+    circuit.scene->receiveCommand(new AddItemsCommand({added}, circuit.scene));
+    circuit.settle();
+    QVERIFY(added->highLight());
+
+    // The sender goes away, and comes back as a new item
+    circuit.scene->receiveCommand(new DeleteItemsCommand({sender}, circuit.scene));
+    circuit.select(receiver);
+    QCOMPARE(circuit.highlighted(), Items({load, added}));
+    undoStack->undo();
+    circuit.select(receiver);
+    QCOMPARE(circuit.highlighted().size(), 5); // both nodes and the three wires
+}
+
+void TestSceneConnections::testHighlightTakesTheSenderTheSimulationUses()
+{
+    // Two senders with the same name can come from an old file: only the topmost one is heard
+    HighlightCircuit circuit;
+    auto *heard = circuit.addNode(WirelessMode::Tx, "A");
+    auto *ignored = circuit.addNode(WirelessMode::Tx, "A");
+    auto *receiver = circuit.addNode(WirelessMode::Rx, "A");
+    auto *low = circuit.add(ElementType::InputGnd);
+    auto *high = circuit.add(ElementType::InputVcc);
+    auto *source = circuit.connect(high, heard);
+    auto *ignoredWire = circuit.connect(low, ignored);
+
+    auto *simulation = circuit.scene->simulation();
+    QVERIFY(simulation->initialize());
+    simulation->update();
+    simulation->update();
+    QVERIFY(TestUtils::outputStatus(receiver));
+
+    circuit.select(receiver);
+    QCOMPARE(circuit.highlighted(), Items({heard, receiver, source}));
+    circuit.select(ignored);
+    QCOMPARE(circuit.highlighted(), Items({ignoredWire}));
 }

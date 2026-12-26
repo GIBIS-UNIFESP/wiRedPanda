@@ -113,8 +113,6 @@ protected:
     // --- Qt event overrides ---
 
     /// \reimp
-    QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
-    /// \reimp
     bool sceneEvent(QEvent *event) override;
 
 private:

@@ -349,13 +349,6 @@ QVariant GraphicElement::itemChange(QGraphicsItem::GraphicsItemChange change, co
         }
     }
 
-    if (change == ItemSelectedHasChanged) {
-        m_selected = value.toBool();
-        // Propagate selection highlight to all connected wires so users see which
-        // signals are attached to the selected element
-        highlight(m_selected);
-    }
-
     return QGraphicsItem::itemChange(change, value);
 }
 
@@ -812,21 +805,6 @@ void GraphicElement::setMinInputSize(const int minInputSize)
 void GraphicElement::setMinOutputSize(const int minOutputSize)
 {
     m_minOutputSize = static_cast<quint64>(minOutputSize);
-}
-
-void GraphicElement::highlight(const bool isSelected)
-{
-    for (auto *port : allPorts()) {
-        for (auto *connection : port->connections()) {
-            // Skip connections already in the desired highlight state to avoid
-            // triggering unnecessary repaints
-            if (connection->highLight() == isSelected) {
-                continue;
-            }
-
-            connection->setHighLight(isSelected);
-        }
-    }
 }
 
 void GraphicElement::retranslate()

@@ -600,12 +600,11 @@ protected:
     // --- Qt Event Handling ---
 
     /**
-     * \brief Handles item state changes such as position, rotation, and selection.
-     * \details Three change types are intercepted:
+     * \brief Handles item state changes such as position and rotation.
+     * \details Two kinds of change are intercepted:
      * - ItemPositionChange: snaps the new position to half the scene grid size.
      * - ItemScenePositionHasChanged / ItemRotationHasChanged / ItemTransformHasChanged:
      *   calls updateConnections() on all ports to redraw attached wires.
-     * - ItemSelectedHasChanged: toggles connection highlight via highlight().
      * \param change The type of change that occurred.
      * \param value  The new value associated with the change.
      * \return The (possibly modified) value to use, or the base class result.
@@ -744,14 +743,6 @@ private:
 
     // --- Display & Interaction ---
 
-    /**
-     * \brief Highlights or un-highlights all connections attached to this element.
-     * \details Iterates over every port and every connection, toggling the highLight
-     * flag to match the element's new selection state.
-     * \param isSelected true when the element has just been selected.
-     */
-    void highlight(const bool isSelected);
-
     /// Counter-orients the name label about its own centre for the current rotation + flip
     /// state, so the text reads upright and unmirrored at any element orientation. Recomputed
     /// whenever the orientation or the label text (which moves the pivot) changes.
@@ -781,7 +772,6 @@ private:
     // --- Members: Capabilities & Display State ---
 
     bool m_hasColors = false;
-    bool m_selected = false;
 
     /// Owns the rotation angle and flip flags, and the transform math that applies them to
     /// the item and its ports; this element forwards its orientation interface here.

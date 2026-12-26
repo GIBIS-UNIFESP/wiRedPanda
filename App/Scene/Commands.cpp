@@ -880,7 +880,6 @@ void MorphCommand::transferPortConnections(GraphicElement *oldElm, GraphicElemen
                 } else {
                     conn->setStartPort(static_cast<OutputPort *>(newPort));
                 }
-                conn->setHighLight(false);
             } else {
                 // Port no longer exists on the morphed element — record before deleting
                 Port *otherPort = isInput ? static_cast<Port *>(conn->startPort())

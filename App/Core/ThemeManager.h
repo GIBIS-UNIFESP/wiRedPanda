@@ -97,6 +97,10 @@ public:
 
     QColor m_portHoverPort;
 
+    // --- Members: Highlight ---
+
+    QColor m_highlight; ///< Around the wires and wireless nodes the selection is connected to.
+
     // --- Members: Port Hover Label ---
 
     QColor m_portHoverLabelBg;

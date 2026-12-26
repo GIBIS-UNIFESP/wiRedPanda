@@ -35,6 +35,16 @@ public:
     /// Recalculates port positions for the current port count.
     void updatePortsProperties() override;
 
+    /// Returns \c true if the node is highlighted.
+    bool highLight() const { return m_highLight; }
+    /// Shows or hides that the selection is connected to this node over a wireless channel.
+    void setHighLight(const bool highLight);
+
+    /// \reimp
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
+
+    // --- Logic ---
+
     /// Copies the single input value to the single output (pass-through).
     void updateLogic() override;
 
@@ -66,4 +76,5 @@ private:
     WirelessMode m_wirelessMode = WirelessMode::None;
     QGraphicsPixmapItem *m_wirelessIndicator = nullptr;
     QColor m_wirelessColor;
+    bool m_highLight = false;
 };
