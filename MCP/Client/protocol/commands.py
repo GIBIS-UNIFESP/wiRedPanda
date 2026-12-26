@@ -162,6 +162,7 @@ class GetOutputValueCommand(MCPCommand):
 
     class Parameters(BaseModel):
         element_id: Annotated[int, Field(gt=0)]
+        port: Annotated[int | None, Field(ge=0, description="Port index, 0 if not given")] = None
 
         model_config = ConfigDict(extra="forbid")
 

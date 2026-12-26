@@ -79,6 +79,15 @@ class SimulationTests(MCPTestBase):
         )
         all_passed &= await self.assert_success(resp, "Set input value to False")
 
+        # An input element reports its own value, with the same fields as any other
+        for on, status in ((True, "high"), (False, "low")):
+            await self.send_command("set_input_value", {"element_id": input_id, "value": on})
+            resp = await self.send_command("get_output_value", {"element_id": input_id, "port": 0})
+            result = await self.assert_success_and_get_result(resp, f"Get value of input set to {on}")
+            if result != {"value": on, "status": status}:
+                self.test_results.errors.append(f"Input set to {on} reported {result}")
+                all_passed = False
+
         # Test basic get output value command
         resp = await self.send_command("get_output_value", {"element_id": output_id})
         all_passed &= await self.assert_success(resp, "Get output value")

@@ -6,7 +6,7 @@ This module contains result classes for MCP (Model Context Protocol) responses.
 These classes define the structure of data returned by various commands.
 """
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -40,7 +40,8 @@ class ConnectionListResult(BaseModel):
 class OutputValueResult(BaseModel):
     """Result data for output value queries"""
 
-    value: bool = Field(description="Output value")
+    value: bool = Field(description="True only for logic high; prefer status")
+    status: Literal["low", "high", "unknown", "error"] = Field(description="Four-state port status")
 
     model_config = ConfigDict(extra="forbid")
 

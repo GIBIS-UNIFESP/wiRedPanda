@@ -758,6 +758,31 @@ void TestElementHandler::testHandleGetOutputValueReturnsInputElementValue()
     const QJsonObject response = handler.handleCommand("get_output_value", {{"element_id", id}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["result"].toObject()["value"].toBool(), true);
+    QCOMPARE(response["result"].toObject()["status"].toString(), QStringLiteral("high"));
+
+    inputElm->setOn(false);
+    const QJsonObject off = handler.handleCommand("get_output_value", {{"element_id", id}}, 1);
+    QCOMPARE(off["result"].toObject()["value"].toBool(), false);
+    QCOMPARE(off["result"].toObject()["status"].toString(), QStringLiteral("low"));
+}
+
+void TestElementHandler::testHandleGetOutputValueReadsEachPortOfAnInput()
+{
+    MainWindow window;
+    ElementHandler handler(&window, nullptr);
+    const int id = createElement(handler, "InputRotary");
+    auto *rotary = dynamic_cast<GraphicElementInput *>(elementById(window, id));
+    QVERIFY(rotary);
+    rotary->setOn(true, 1);
+
+    const auto statusOf = [&](const int port) {
+        return handler.handleCommand("get_output_value", {{"element_id", id}, {"port", port}}, 1)["result"].toObject()["status"].toString();
+    };
+    QCOMPARE(statusOf(0), QStringLiteral("low"));
+    QCOMPARE(statusOf(1), QStringLiteral("high"));
+
+    const QJsonObject outOfRange = handler.handleCommand("get_output_value", {{"element_id", id}, {"port", 99}}, 1);
+    QCOMPARE(outOfRange["error"].toObject()["code"].toInt(), JsonRpcError::ValidationError);
 }
 
 void TestElementHandler::testHandleGetOutputValueReturnsGenericElementValue()

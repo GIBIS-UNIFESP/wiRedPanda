@@ -581,7 +581,13 @@ QJsonObject ElementHandler::handleGetOutputValue(const QJsonObject &params, cons
 
     auto *inputElement = dynamic_cast<GraphicElementInput *>(element);
     if (inputElement) {
-        result["value"] = inputElement->isOn();
+        if (!validatePortRange(element, portIndex, true, "port", errorMsg)) {
+            return createErrorResponse(errorMsg, requestId, JsonRpcError::ValidationError);
+        }
+        // What the user set, which the port only shows after the next simulation step
+        const bool isOn = inputElement->isOn(portIndex);
+        result["value"] = isOn;
+        result["status"] = statusName(isOn ? Status::Active : Status::Inactive);
     } else {
         ElementGroup group = element->elementGroup();
 
