@@ -57,6 +57,7 @@ class PerformanceTests(MCPTestBase):
 
             if not resp.success:
                 print(f"❌ Rapid command {i} failed")
+                all_passed = False
                 break
 
             self.infrastructure.output.success(f"✅ Rapid command {i}: {(end_time - start_time):.3f}s")
@@ -105,6 +106,7 @@ class PerformanceTests(MCPTestBase):
                 self.infrastructure.output.success("✅ Element creation order maintained")
             else:
                 print("❌ Element creation order corrupted")
+                all_passed = False
 
         return all_passed
 
@@ -156,6 +158,7 @@ class PerformanceTests(MCPTestBase):
             self.infrastructure.output.success("✅ Interleaved commands handled correctly")
         else:
             print("❌ Interleaved command handling failed")
+            all_passed = False
 
         return all_passed
 
@@ -229,6 +232,7 @@ class PerformanceTests(MCPTestBase):
                     f"❌ Excessive memory growth: {memory_growth:.1f} MB "
                     f"(expected ≤{expected_max_memory_growth:.1f} MB)"
                 )
+                all_passed = False
             else:
                 self.infrastructure.output.success(f"✅ Memory usage stable: {memory_growth:.1f} MB growth")
 
@@ -237,6 +241,7 @@ class PerformanceTests(MCPTestBase):
                 print("❌ Process not found for memory testing")
             else:
                 print(f"❌ Memory test error: {e}")
+            all_passed = False
 
         return all_passed
 
@@ -290,6 +295,7 @@ class PerformanceTests(MCPTestBase):
                     f"❌ Excessive simulation memory growth: {sim_memory_growth:.1f} MB "
                     f"(expected ≤{expected_max_sim_memory_growth:.1f} MB)"
                 )
+                all_passed = False
             else:
                 self.infrastructure.output.success(f"✅ Simulation memory stable: {sim_memory_growth:.1f} MB")
 
@@ -298,5 +304,6 @@ class PerformanceTests(MCPTestBase):
                 print("❌ Process not found for memory testing")
             else:
                 print(f"❌ Memory test error: {e}")
+            all_passed = False
 
         return all_passed
