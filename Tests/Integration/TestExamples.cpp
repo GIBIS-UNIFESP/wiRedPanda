@@ -2080,3 +2080,135 @@ void TestExamples::testWaterTank()
         QCOMPARE(Example::value(spill), 0);
     }
 }
+
+void TestExamples::testRailwayCrossing()
+{
+    Example example("railway-crossing/railway-crossing", 3); // A sensor changes in the first update, and the memory in the second one
+    auto *send = example.labeled("Send");
+    auto *speed = example.labeled("Speed");
+    auto *clock = example.labeled("Clock");
+    auto *memory = example.labeled("Train here");
+    auto *bell = example.labeled("Bell");
+
+    // The picture is made of lights: 8 for the parts of the track, one for the sensors, one for the lamps and one for the barrier
+    QList<GraphicElement *> train;
+    QList<GraphicElement *> pairs;
+    GraphicElement *barrier = nullptr;
+    for (auto *led : example.across(ElementType::Led)) {
+        if (led->inputSize() == 4) {
+            train.append(led);
+        } else if (led->inputSize() == 3) {
+            barrier = led;
+        } else if (led->inputSize() == 2) {
+            pairs.append(led);
+        }
+    }
+    QCOMPARE(train.size(), 8);
+    QCOMPARE(pairs.size(), 2);
+    QVERIFY(barrier != nullptr);
+    auto *sensors = pairs.first();
+    auto *lamps = pairs.last();
+    // Some start at the same place and others end at the same place, but no two have the same middle. Their pins are at the right side
+    std::sort(train.begin(), train.end(), [](const auto *a, const auto *b) {
+        return a->pos().x() + a->inputPort(0)->scenePos().x() < b->pos().x() + b->inputPort(0)->scenePos().x();
+    });
+
+    // The front of the train moves through 64 places, 16 pixels each. It is over a sensor in 16 of them, and on the road in 22
+    constexpr int places = 64;
+    constexpr int firstSensor = 8;
+    constexpr int secondSensor = 40;
+    constexpr int over = 16;
+    constexpr int roadBegins = 28;
+    constexpr int roadEnds = 50;
+
+    const auto shownPlace = [&] {
+        int place = -1;
+        for (int part = 0; part < 8; ++part) {
+            auto *led = train.at(part);
+            if (Example::value(led, 3) == 1) {
+                if (place != -1) {
+                    return -1; // Two trains
+                }
+                place = 8 * part + 4 * Example::value(led, 2) + 2 * Example::value(led, 1) + Example::value(led, 0);
+            }
+        }
+        return place;
+    };
+    const auto stepsDown = [&] {
+        return Example::value(barrier, 0) + Example::value(barrier, 1) + Example::value(barrier, 2);
+    };
+    const auto problem = [&](const int place) -> QString {
+        const int sensor1 = (place >= firstSensor && place < firstSensor + over) ? 1 : 0;
+        const int sensor2 = (place >= secondSensor && place < secondSensor + over) ? 1 : 0;
+        const int isHere = (place >= firstSensor && place < secondSensor + over) ? 1 : 0;
+        if (shownPlace() != place) {
+            return "The train is in another place";
+        }
+        if (Example::value(sensors, 0) != sensor1 || Example::value(sensors, 1) != sensor2) {
+            return "A sensor is wrong";
+        }
+        if (Example::value(memory) != isHere) {
+            return "The memory is wrong";
+        }
+        if (Example::value(lamps, 0) + Example::value(lamps, 1) != isHere) {
+            return "One lamp must be on while the train is here, and none without it";
+        }
+        if (Example::value(bell) != Example::value(lamps, 0)) {
+            return "The bell must ring with the first lamp";
+        }
+        if (place >= roadBegins && place < roadEnds && stepsDown() != 3) {
+            return "The train is on the road, and the barrier is not down";
+        }
+        return {};
+    };
+
+    // It opens with the barrier up, and nothing happens until somebody sends a train
+    for (int i = 0; i < 4; ++i) {
+        QCOMPARE(problem(0), QString());
+        QCOMPARE(stepsDown(), 0);
+        example.pulse(speed);
+        example.pulse(clock);
+    }
+
+    // A run for each delay between the two clocks, in units of 50 ms: the train moves every 2, and the clock of the control changes every 5
+    for (int delay = 0; delay < 10; ++delay) {
+        example.pulse(send);
+        int place = 0;
+        int strokes = 0;
+        int lastBell = 0;
+        for (int moment = 0; moment < 2 * (places + 20); ++moment) {
+            const bool moves = (moment % 2) == 0;
+            example.set(speed, moves);
+            if (moves && (place > 0 || moment == 0)) {
+                place = (place + 1) % places;
+            }
+            QCOMPARE(problem(place), QString());
+            if ((moment + delay) % 5 == 0) {
+                example.set(clock, ((moment + delay) / 5) % 2 == 1);
+                QCOMPARE(problem(place), QString());
+            }
+            if (delay == 0 && place > 0) { // Another press while the train is on the way changes nothing
+                example.pulse(send);
+                QCOMPARE(problem(place), QString());
+            }
+            const int nowBell = Example::value(bell);
+            strokes += (nowBell == 1 && lastBell == 0) ? 1 : 0;
+            lastBell = nowBell;
+        }
+        QCOMPARE(place, 0);
+        QCOMPARE(stepsDown(), 0); // The barrier goes up after every train
+        QVERIFY(strokes >= 8);
+    }
+
+    // With the button held, another train comes after the first one
+    example.set(send, true);
+    for (int step = 1; step <= places + 1; ++step) {
+        example.pulse(speed);
+        QCOMPARE(shownPlace(), step % places);
+    }
+    example.set(send, false);
+    for (int step = 2; step <= places + 1; ++step) {
+        example.pulse(speed);
+        QCOMPARE(shownPlace(), step > places ? 0 : step % places);
+    }
+}

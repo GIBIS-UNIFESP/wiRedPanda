@@ -50,4 +50,5 @@ private slots:
     void testParkingLot();
     void testQuizBuzzer();
     void testWaterTank();
+    void testRailwayCrossing();
 };
