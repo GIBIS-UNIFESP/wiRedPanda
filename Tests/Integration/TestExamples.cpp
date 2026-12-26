@@ -655,3 +655,63 @@ void TestExamples::testFlappyPanda()
     QCOMPARE(state(), over);
     QVERIFY(height() < floor);
 }
+
+void TestExamples::testSmallCpu()
+{
+    Example example("small-cpu/small-cpu", 1); // Its flip-flops share one clock, and there are no other loops
+    auto *step = example.labeled("Step");
+    auto *output = example.labeled("OUTPUT");
+    auto *showLight = example.labeled("SHOW");
+    auto *stopLight = example.labeled("STOP");
+    QCOMPARE(Example::output(output, 0, 8), 0); // Everything starts at 0, although the clocks start at 1
+    example.set("Run", false);
+
+    QList<GraphicElement *> switches;
+    for (auto *element : example.all(ElementType::InputSwitch)) {
+        if (element->label().isEmpty()) {
+            switches.append(element);
+        }
+    }
+    QCOMPARE(switches.size(), 128);
+
+    // Each instruction is its code and its number, as in the rows of switches
+    const auto write = [&](const Values &program) {
+        for (int row = 0; row < 16; ++row) {
+            // Rows 0 to 7 are on the left and 8 to 15 on the right, each one with two lines of four switches
+            const int first = 16 * (row % 8) + 4 * (row / 8);
+            const auto word = switches.mid(first, 4) + switches.mid(first + 8, 4);
+            for (int bit = 0; bit < 8; ++bit) {
+                dynamic_cast<GraphicElementInput &>(*word.at(bit)).setOn((program.value(row) >> (7 - bit)) & 1);
+            }
+        }
+        example.pulse(example.labeled("Restart"));
+    };
+
+    // Runs the program until it stops, and returns the numbers that it showed
+    const auto run = [&] {
+        Values numbers;
+        for (int instruction = 0; instruction < 200; ++instruction) {
+            example.pulse(step); // Fetch
+            if (Example::value(stopLight) == 1) {
+                return numbers;
+            }
+            const bool shows = Example::value(showLight) == 1;
+            example.pulse(step); // Execute
+            if (shows) {
+                const int number = Example::output(output, 0, 8);
+                // The display leaves out the zeros on the left
+                const Values digits{number < 100 ? -1 : number / 100, number < 10 ? -1 : number / 10 % 10, number % 10};
+                const bool same = digits == Values{example.digit(0), example.digit(1), example.digit(2)};
+                numbers.append(same ? number : -1);
+            }
+        }
+        return Values{}; // It never stopped
+    };
+
+    // The program that the example opens with, and the two in its notes
+    QCOMPARE(run(), (Values{1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233}));
+    write({0x11, 0x30, 0x19, 0x90, 0x77, 0x50, 0x63});
+    QCOMPARE(run(), (Values{9, 8, 7, 6, 5, 4, 3, 2, 1, 0}));
+    write({0x17, 0x30, 0x16, 0x31, 0x11, 0x33, 0x22, 0x40, 0x32, 0x90, 0x21, 0x53, 0x31, 0x7F, 0x66});
+    QCOMPARE(run(), (Values{7, 14, 21, 28, 35, 42}));
+}

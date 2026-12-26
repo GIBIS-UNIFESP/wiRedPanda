@@ -41,4 +41,5 @@ private slots:
     void testSequential();
 
     void testFlappyPanda();
+    void testSmallCpu();
 };
