@@ -163,6 +163,8 @@
 #include "Tests/Unit/Elements/TestLogicGates.h"
 #include "Tests/Unit/Elements/TestMultiplexing.h"
 #include "Tests/Unit/Elements/TestSequentialLogic.h"
+#include "Tests/Unit/Elements/TestRichText.h"
+#include "Tests/Unit/Elements/TestText.h"
 #include "Tests/Unit/Elements/TestTruthTable.h"
 #include "Tests/Unit/Elements/TestWirelessNode.h"
 // unit/exercise
@@ -193,6 +195,7 @@
 #include "Tests/Unit/Scene/TestConnectionValidity.h"
 #include "Tests/Unit/Scene/TestGraphicsView.h"
 #include "Tests/Unit/Scene/TestPropertyShortcutHandler.h"
+#include "Tests/Unit/Scene/TestTextToolBar.h"
 #include "Tests/Unit/Scene/TestScene.h"
 #include "Tests/Unit/Scene/TestSceneConnections.h"
 #include "Tests/Unit/Scene/TestSceneDropHandler.h"
@@ -399,6 +402,8 @@ int main(int argc, char **argv)
         {"TestMultiplexing", []() -> QObject * { return new TestMultiplexing; }},
         {"TestMux", []() -> QObject * { return new TestMux; }},
         {"TestSequentialLogic", []() -> QObject * { return new TestSequentialLogic; }},
+        {"TestRichText", []() -> QObject * { return new TestRichText; }},
+        {"TestText", []() -> QObject * { return new TestText; }},
         {"TestTruthTable", []() -> QObject * { return new TestTruthTable; }},
         {"TestICRegistry", []() -> QObject * { return new TestICRegistry; }},
         {"TestElementFactory", []() -> QObject * { return new TestElementFactory; }},
@@ -430,6 +435,7 @@ int main(int argc, char **argv)
         {"TestSceneState", []() -> QObject * { return new TestSceneState; }},
         {"TestSceneUndoredo", []() -> QObject * { return new TestSceneUndoredo; }},
         {"TestPropertyShortcutHandler", []() -> QObject * { return new TestPropertyShortcutHandler; }},
+        {"TestTextToolBar", []() -> QObject * { return new TestTextToolBar; }},
         {"TestWorkspaceUnit", []() -> QObject * { return new TestWorkspaceUnit; }},
         {"TestDolphinClipboard", []() -> QObject * { return new TestDolphinClipboard; }},
         {"TestDolphinEdits", []() -> QObject * { return new TestDolphinEdits; }},

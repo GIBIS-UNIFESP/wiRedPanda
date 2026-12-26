@@ -7,6 +7,7 @@
 
 #include "App/Core/Enums.h"
 #include "App/Element/GraphicElement.h"
+#include "App/Element/GraphicElements/Text.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Commands.h"
@@ -92,6 +93,10 @@ void PropertyShortcutHandler::adjustMainProperty(int dir)
                 applyWithUndo(element, [element, dir] { element->setColor(dir < 0 ? element->previousColor() : element->nextColor()); });
             break;
 
+        case ElementType::Text:
+            applyWithUndo(element, [element, dir] { static_cast<Text *>(element)->enlarge(dir); });
+            break;
+
         // Not implemented for these types
         case ElementType::AudioBox:
         case ElementType::DFlipFlop:
@@ -111,7 +116,6 @@ void PropertyShortcutHandler::adjustMainProperty(int dir)
         case ElementType::SRFlipFlop:
         case ElementType::SRLatch:
         case ElementType::TFlipFlop:
-        case ElementType::Text:
         case ElementType::Unknown:
             break;
         }
@@ -155,6 +159,7 @@ void PropertyShortcutHandler::adjustSecondaryProperty(int dir)
             break;
         }
         case ElementType::Led:
+        case ElementType::Text:
             if (element->hasColors())
                 applyWithUndo(element, [element, dir] { element->setColor(dir < 0 ? element->previousColor() : element->nextColor()); });
             break;
@@ -187,7 +192,6 @@ void PropertyShortcutHandler::adjustSecondaryProperty(int dir)
         case ElementType::SRFlipFlop:
         case ElementType::SRLatch:
         case ElementType::TFlipFlop:
-        case ElementType::Text:
         case ElementType::Unknown:
         case ElementType::Xnor:
         case ElementType::Xor:

@@ -11,6 +11,9 @@
 #include <utility>
 
 #include <QBitArray>
+#include <QMap>
+#include <QStringList>
+#include <QVariant>
 #include <QGraphicsItem>
 #include <QKeySequence>
 #include <QList>
@@ -81,6 +84,11 @@ signals:
     /// actual inline edit widget -- see InlineLabelEditor.
     void inlineEditRequested(GraphicElement *element);
 
+    /// Emitted when the user finishes changing \a element directly on the canvas (for example by
+    /// dragging a handle). \a oldData is its state from before the change, as UpdateCommand
+    /// expects it. The owning Scene turns this into an undoable command.
+    void editedOnCanvas(GraphicElement *element, const QByteArray &oldData);
+
 public:
     // --- External file dependencies ---
 
@@ -101,6 +109,17 @@ public:
      * \param context carries portMap, version, contextDir and optional copy-operation state.
      */
     virtual void load(QDataStream &stream, SerializationContext &context);
+
+    /**
+     * \brief Adds element-specific properties to the element's main property map.
+     * \details Unknown keys in that map are skipped on load, so a property added here needs no
+     * file format change: older versions still open the file and only miss the property.
+     */
+    virtual void saveProperties(QMap<QString, QVariant> &map) const { Q_UNUSED(map) }
+
+    /// Reads back what saveProperties() wrote. Called on every load, also when \a map comes from
+    /// an older file without the keys (or is empty, for files from before the map existed).
+    virtual void loadProperties(const QMap<QString, QVariant> &map) { Q_UNUSED(map) }
 
     // --- Port Management ---
 
@@ -245,6 +264,9 @@ public:
     /// Returns \c true if this element type supports color selection.
     bool hasColors() const;
 
+    /// Returns the color names this element accepts in setColor(), in the order they are offered.
+    virtual QStringList availableColors() const;
+
     /// Maps a color name ("White","Red","Green","Blue","Purple") to indices 0–4.
     static int colorNameToIndex(const QString &color);
 
@@ -315,6 +337,17 @@ public:
 
     /// Loads and applies the appearance at position \a index in the appearance list.
     void setPixmap(const int index);
+
+    // --- Text Style ---
+
+    /// Returns \c true if this element holds a block of text with a style and a background.
+    virtual bool hasTextStyle() const { return false; }
+
+    // --- Placement ---
+
+    /// Returns the point of this element, in local coordinates, that goes under the cursor when
+    /// the user drops it on the canvas. \a grabPoint is where the palette icon was held.
+    virtual QPointF dropAnchor(const QPointF &grabPoint) const { return grabPoint; }
 
     // --- Truth Table ---
 

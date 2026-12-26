@@ -490,27 +490,25 @@ QRectF GraphicElement::labelSceneBoundingRect() const
     return m_label->sceneBoundingRect();
 }
 
-// Color cycle (forward): White → Red → Green → Blue → Purple → White
-// These two functions implement previous/next steps in that cycle so the
-// property editor can wrap around without knowing the full list
+QStringList GraphicElement::availableColors() const
+{
+    return {"White", "Red", "Green", "Blue", "Purple"};
+}
+
+// Both wrap around the element's own color list. A color outside the list (such as the empty
+// one of an element without colors) gives the first color.
 QString GraphicElement::previousColor() const
 {
-    if (color() == "White") return "Purple";
-    if (color() == "Red") return "White";
-    if (color() == "Green") return "Red";
-    if (color() == "Blue") return "Green";
-    if (color() == "Purple") return "Blue";
-    return "White"; // Standard
+    const QStringList colors = availableColors();
+    const auto index = colors.indexOf(color());
+    return (index < 0) ? colors.constFirst() : colors.at((index + colors.size() - 1) % colors.size());
 }
 
 QString GraphicElement::nextColor() const
 {
-    if (color() == "White") return "Red";
-    if (color() == "Red") return "Green";
-    if (color() == "Green") return "Blue";
-    if (color() == "Blue") return "Purple";
-    if (color() == "Purple") return "White";
-    return "White"; // Standard
+    const QStringList colors = availableColors();
+    const auto index = colors.indexOf(color());
+    return (index < 0) ? colors.constFirst() : colors.at((index + 1) % colors.size());
 }
 
 void GraphicElement::updateTheme()
@@ -641,7 +639,8 @@ void GraphicElement::setVolume(float)
 QList<PropertyDescriptor> GraphicElement::editableProperties() const
 {
     QList<PropertyDescriptor> props;
-    if (hasLabel())      props.append({PropertyDescriptor::Type::Label});
+    // A text is edited on the canvas: its label is only the words, without their formatting
+    if (hasLabel() && !hasTextStyle()) props.append({PropertyDescriptor::Type::Label});
     if (hasColors())     props.append({PropertyDescriptor::Type::Color});
     if (hasFrequency())  props.append({PropertyDescriptor::Type::Frequency});
     if (hasDelay())      props.append({PropertyDescriptor::Type::Delay});
@@ -652,6 +651,7 @@ QList<PropertyDescriptor> GraphicElement::editableProperties() const
     if (hasTruthTable()) props.append({PropertyDescriptor::Type::TruthTable});
     if (canChangeAppearance())    props.append({PropertyDescriptor::Type::Appearance});
     if (hasWirelessMode())  props.append({PropertyDescriptor::Type::WirelessModeSelector});
+    if (hasTextStyle())  props.append({PropertyDescriptor::Type::TextBackground});
     return props;
 } // LCOV_EXCL_LINE — recurring pattern 1: compiler-generated cleanup for the returned QList<PropertyDescriptor>, never reached after the return above.
 

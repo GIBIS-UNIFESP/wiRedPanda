@@ -934,6 +934,7 @@ add_test(NAME TestRAMCell1Bit COMMAND test_wiredpanda TestRAMCell1Bit WORKING_DI
 add_test(NAME TestRecentFiles COMMAND test_wiredpanda TestRecentFiles WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestScene COMMAND test_wiredpanda TestScene WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSceneConnections COMMAND test_wiredpanda TestSceneConnections WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestRichText COMMAND test_wiredpanda TestRichText WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSceneDropHandler COMMAND test_wiredpanda TestSceneDropHandler WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSceneState COMMAND test_wiredpanda TestSceneState WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSceneUndoredo COMMAND test_wiredpanda TestSceneUndoredo WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -947,6 +948,8 @@ add_test(NAME TestSimulationBlocker COMMAND test_wiredpanda TestSimulationBlocke
 add_test(NAME TestStatusOps COMMAND test_wiredpanda TestStatusOps WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestSystemVerilogExport COMMAND test_wiredpanda TestSystemVerilogExport WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestThemeManager COMMAND test_wiredpanda TestThemeManager WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestText COMMAND test_wiredpanda TestText WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestTextToolBar COMMAND test_wiredpanda TestTextToolBar WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestTruthTable COMMAND test_wiredpanda TestTruthTable WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestWaveform COMMAND test_wiredpanda TestWaveform WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestWaveformSimulator COMMAND test_wiredpanda TestWaveformSimulator WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1063,7 +1066,7 @@ endforeach()
 foreach(TEST TestBewavedDolphinGui TestAudioBox TestBuzzer TestClock TestClocksAdvanced TestComponents TestDisplays
         TestElementAppearance TestElementLabel TestElementProperties TestFeatures TestGeometry
         TestGraphicElementSerializer TestGraphicelementAdvanced TestIcons TestInputElements TestInputRotary TestLED
-        TestLogicGates TestMultiplexing TestSequentialLogic TestTruthTable TestWaveform
+        TestLogicGates TestMultiplexing TestRichText TestSequentialLogic TestText TestTruthTable TestWaveform
         TestWirelessNode)
     set_tests_properties(${TEST} PROPERTIES LABELS "unit")
 endforeach()
@@ -1082,6 +1085,12 @@ endforeach()
 
 # Tests that touch the system clipboard must not run in parallel (Windows OLE contention).
 set_tests_properties(TestScene TestSceneUndoredo TestICInline TestDolphinClipboard PROPERTIES RESOURCE_LOCK clipboard)
+
+# On Windows, a new window takes the keyboard from the others, also from those of tests that run at the same time.
+# This ends the typing of a label or a text, so the tests that open windows take turns.
+set_tests_properties(TestElementEditor TestExerciseEngine TestGraphicsView TestICUnit TestSceneUiBinder
+    TestTextToolBar TestTourEngine TestWorkspaceUnit PROPERTIES RESOURCE_LOCK active_window)
+set_tests_properties(TestText PROPERTIES RESOURCE_LOCK "clipboard;active_window")
 
 # Serialization and Command Tests - Integration category
 foreach(TEST TestSerialization TestSimulationBlocker)
@@ -1138,7 +1147,7 @@ set(ALL_TESTS
     TestIcons TestWaveform TestAudioBox TestBuzzer TestClock TestClocksAdvanced
     TestComponents TestDisplays TestElementAppearance TestElementLabel TestElementProperties TestFeatures
     TestGeometry TestGraphicElementSerializer TestGraphicelementAdvanced TestInputElements TestInputRotary TestLED
-    TestLogicGates TestMultiplexing TestSequentialLogic TestTruthTable TestWirelessNode
+    TestLogicGates TestMultiplexing TestRichText TestSequentialLogic TestText TestTruthTable TestWirelessNode
     TestElementFactory TestElementLogic TestElementLogicErrors TestNodeLogic TestStatusOps
     TestConnectionSerialization TestConnectionValidity TestConnections TestScene
     TestSceneConnections TestSceneState TestSceneUndoredo
@@ -1152,7 +1161,7 @@ set(ALL_TESTS
     TestElementTabNavigator TestExportController TestICController TestICDropZone TestLabeledSlider
     TestLanguageManager TestMinimapWidget TestSceneUiBinder TestSelectionCapabilities
     TestTrashButton TestWorkspaceManager
-    TestConnection TestConnectionManager TestGraphicsView TestPropertyShortcutHandler TestPort TestSceneDropHandler
+    TestConnection TestConnectionManager TestGraphicsView TestPropertyShortcutHandler TestPort TestSceneDropHandler TestTextToolBar
     TestDemux TestDisplay TestDisplay7 TestGraphicElement TestICRegistry TestICUnit TestMux
     TestDolphinClipboard TestDolphinEdits TestDolphinExporter TestDolphinFile TestDolphinModelBuilder
     TestDolphinSerializer TestDolphinZoom TestSignalDelegate TestWaveformSimulator TestFileUtils TestRecentFilesUnit

@@ -75,6 +75,14 @@ void ElementEditorUi::setupUi(QWidget *ElementEditor)
     comboBoxColor->setObjectName("comboBoxColor");
     gridLayoutIdentity->addWidget(comboBoxColor, 1, 1, 1, 1);
 
+    labelTextBackground = new QLabel(groupBoxIdentity);
+    labelTextBackground->setObjectName("labelTextBackground");
+    gridLayoutIdentity->addWidget(labelTextBackground, 3, 0, 1, 1);
+
+    checkBoxTextBackground = new QCheckBox(groupBoxIdentity);
+    checkBoxTextBackground->setObjectName("checkBoxTextBackground");
+    gridLayoutIdentity->addWidget(checkBoxTextBackground, 3, 1, 1, 1);
+
     // --- Ports: Inputs, Outputs, Value, Locked ---
 
     labelInputs = new QLabel(groupBoxPorts);
@@ -314,6 +322,7 @@ void ElementEditorUi::retranslateUi(QWidget *ElementEditor)
     checkBoxLocked->setText(QString());
     labelLabels->setText(QCoreApplication::translate("ElementEditor", "Label:"));
     labelTrigger->setText(QCoreApplication::translate("ElementEditor", "Trigger:"));
+    labelTextBackground->setText(QCoreApplication::translate("ElementEditor", "Background:"));
     pushButtonTruthTable->setText(QCoreApplication::translate("ElementEditor", "Edit Truth Table"));
     labelAppearanceState->setText(QCoreApplication::translate("ElementEditor", "Appearance for:"));
     pushButtonChangeAppearance->setText(QCoreApplication::translate("ElementEditor", "Change appearance to ..."));

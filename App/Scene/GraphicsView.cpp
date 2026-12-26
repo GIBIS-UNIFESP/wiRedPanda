@@ -8,6 +8,7 @@
 #include <QApplication>
 #include <QDebug>
 #include <QElapsedTimer>
+#include <QEnterEvent>
 #include <QGraphicsItem>
 #include <QKeyEvent>
 #include <QScrollBar>
@@ -72,6 +73,18 @@ bool GraphicsView::canZoomOut() const
     return m_zoomLevel > kMinViewZoomLevel;
 }
 
+void GraphicsView::enterEvent(QEnterEvent *event)
+{
+    QGraphicsView::enterEvent(event);
+
+    // From version 6.9 on, Qt crashes if the item under the mouse loses its cursor before the view has had any
+    // mouse event: QGraphicsViewPrivate::lastMouseEvent is read while it's still empty. This happens when a
+    // window opens under a mouse that doesn't move, and a text is edited in it.
+    QMouseEvent move(QEvent::MouseMove, viewport()->mapFromGlobal(event->globalPosition()), event->globalPosition(),
+                     Qt::NoButton, Qt::NoButton, event->modifiers());
+    QGraphicsView::mouseMoveEvent(&move);
+}
+
 void GraphicsView::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::MiddleButton) {
@@ -132,7 +145,8 @@ void GraphicsView::keyPressEvent(QKeyEvent *event)
         return;
     }
 
-    if (event->key() == Qt::Key_Space) {
+    const auto *circuit = qobject_cast<Scene *>(scene());
+    if (event->key() == Qt::Key_Space && !(circuit && circuit->isInlineEditing())) {
         // Spacebar held = pan mode (same as middle-mouse drag), a common convention
         // in design tools; the flag is checked in mouseMoveEvent
         m_space = true;

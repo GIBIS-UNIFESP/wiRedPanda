@@ -13,6 +13,7 @@
 
 class QGraphicsSceneDragDropEvent;
 class QMimeData;
+class GraphicElement;
 class Scene;
 
 /**
@@ -45,5 +46,8 @@ public:
     void addFromMimeData(QMimeData *mimeData, std::optional<QPointF> scenePos = std::nullopt);
 
 private:
+    /// Lets the user type right away when \a element is a text that was just placed.
+    void startTyping(GraphicElement *element);
+
     Scene *m_scene;
 };

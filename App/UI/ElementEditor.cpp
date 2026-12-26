@@ -10,7 +10,9 @@
 #include <QFile>
 #include <QIcon>
 #include <QImageReader>
+#include <QMap>
 #include <QMessageBox>
+#include <QPainter>
 #include <QScopedValueRollback>
 #include <QSize>
 #include <QToolButton>
@@ -22,6 +24,7 @@
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/Node.h"
+#include "App/Element/GraphicElements/Text.h"
 #include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
@@ -66,6 +69,7 @@ ElementEditor::ElementEditor(QWidget *parent)
     m_ui->sliderVolume->installEventFilter(m_tabNavigator);
     m_ui->comboBoxWirelessMode->installEventFilter(m_tabNavigator);
     m_ui->lineEditElementLabel->installEventFilter(m_tabNavigator);
+    m_ui->checkBoxTextBackground->installEventFilter(m_tabNavigator);
     m_ui->lineEditTrigger->installEventFilter(m_tabNavigator);
     // The truth table editor is a floating dialog rather than embedded in the
     // panel so it doesn't push other properties off-screen for large tables.
@@ -90,6 +94,10 @@ ElementEditor::ElementEditor(QWidget *parent)
     connect(m_ui->sliderVolume,            qOverload<int>(&QSlider::valueChanged),           this, &ElementEditor::apply);
     connect(m_ui->comboBoxWirelessMode,   qOverload<int>(&QComboBox::currentIndexChanged),  this, &ElementEditor::apply);
     connect(m_ui->lineEditElementLabel,   &QLineEdit::textChanged,                          this, &ElementEditor::apply);
+    connect(m_ui->checkBoxTextBackground, &QCheckBox::clicked,                              this, [this] {
+        m_ui->checkBoxTextBackground->setTristate(false); // the mixed state was only for showing it
+        apply();
+    });
     connect(m_ui->lineEditTrigger,        &QLineEdit::textChanged,                          this, &ElementEditor::triggerChanged);
     connect(m_ui->lineEditBlobName,       &QLineEdit::editingFinished,                      this, &ElementEditor::blobNameEditingFinished);
     connect(m_ui->pushButtonAudioBox,     &QPushButton::clicked,                            this, &ElementEditor::audioBox);
@@ -161,6 +169,14 @@ void ElementEditor::contextMenu(QPoint screenPos, QGraphicsItem *itemAtMouse)
 
 void ElementEditor::renameAction()
 {
+    // A text is edited where it is, with its formatting
+    if (m_caps.hasTextStyle) {
+        if (m_scene && m_elements.size() == 1) {
+            m_scene->startInlineEdit(m_elements.constFirst());
+        }
+        return;
+    }
+
     m_ui->lineEditElementLabel->setFocus();
     m_ui->lineEditElementLabel->selectAll();
 }
@@ -284,17 +300,38 @@ void ElementEditor::setScene(Scene *scene)
 
 void ElementEditor::fillColorComboBox()
 {
+    fillColorComboBox({"White", "Red", "Green", "Blue", "Purple"});
+}
+
+void ElementEditor::fillColorComboBox(const QStringList &colors)
+{
+    // Colors with an LED image are the ones of LEDs and displays; the rest are for annotations
+    static const QMap<QString, const char *> names{
+        {"White", QT_TR_NOOP("White")}, {"Red", QT_TR_NOOP("Red")}, {"Green", QT_TR_NOOP("Green")},
+        {"Blue", QT_TR_NOOP("Blue")}, {"Purple", QT_TR_NOOP("Purple")}, {"Default", QT_TR_NOOP("Default")},
+        {"Gray", QT_TR_NOOP("Gray")}, {"Orange", QT_TR_NOOP("Orange")},
+    };
+    const bool annotation = (colors == ThemeAttributes::annotationColorNames());
+
     // Block signals while rebuilding to avoid triggering apply() for each
     // addItem() call, which would create spurious undo commands.
     QSignalBlocker blocker(m_ui->comboBoxColor);
     m_ui->comboBoxColor->clear();
-    // item data stores the untranslated English colour name used internally
-    // by GraphicElement::setColor(); item text is the translated display name.
-    m_ui->comboBoxColor->addItem(QIcon(QPixmap(":/Components/Output/Led/WhiteLed.svg")),  tr("White"),  "White");
-    m_ui->comboBoxColor->addItem(QIcon(QPixmap(":/Components/Output/Led/RedLed.svg")),    tr("Red"),    "Red");
-    m_ui->comboBoxColor->addItem(QIcon(QPixmap(":/Components/Output/Led/GreenLed.svg")),  tr("Green"),  "Green");
-    m_ui->comboBoxColor->addItem(QIcon(QPixmap(":/Components/Output/Led/BlueLed.svg")),   tr("Blue"),   "Blue");
-    m_ui->comboBoxColor->addItem(QIcon(QPixmap(":/Components/Output/Led/PurpleLed.svg")), tr("Purple"), "Purple");
+    for (const auto &color : colors) {
+        QPixmap icon(QStringLiteral(":/Components/Output/Led/%1Led.svg").arg(color));
+        if (annotation) {
+            icon = QPixmap(32, 32);
+            icon.fill(Qt::transparent);
+            QPainter painter(&icon);
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.setBrush(ThemeManager::attributes().annotationColor(color));
+            painter.setPen(QPen(ThemeManager::attributes().m_annotationGray, 1));
+            painter.drawEllipse(3, 3, 26, 26);
+        }
+        // item data stores the untranslated English colour name used internally
+        // by GraphicElement::setColor(); item text is the translated display name.
+        m_ui->comboBoxColor->addItem(QIcon(icon), tr(names.value(color, "")), color);
+    }
 }
 
 void ElementEditor::retranslateUi()
@@ -340,12 +377,24 @@ void ElementEditor::applyCapabilitiesToUi()
     m_ui->groupBox->setTitle(ElementFactory::typeToTitleText(c.elementType));
 
     /* Label */
-    setSection(c.hasLabel, m_ui->labelLabels, m_ui->lineEditElementLabel);
-    if (c.hasLabel) {
+    const bool showLabel = c.hasLabel && !c.hasTextStyle;
+    setSection(showLabel, m_ui->labelLabels, m_ui->lineEditElementLabel);
+    if (showLabel) {
         m_ui->lineEditElementLabel->setText(c.hasSameLabel ? firstElement->label() : m_manyLabels);
     }
 
+    /* Background of a text */
+    setSection(c.hasTextStyle, m_ui->labelTextBackground, m_ui->checkBoxTextBackground);
+    if (const auto *text = qobject_cast<Text *>(firstElement); text && c.hasTextStyle) {
+        m_ui->checkBoxTextBackground->setTristate(!c.hasSameTextBackground);
+        m_ui->checkBoxTextBackground->setCheckState(!c.hasSameTextBackground ? Qt::PartiallyChecked
+                                                    : text->hasBackground() ? Qt::Checked : Qt::Unchecked);
+    }
+
     /* Color */
+    if (c.hasColors) {
+        fillColorComboBox(firstElement->availableColors());
+    }
     setSection(c.hasColors, m_ui->labelColor, m_ui->comboBoxColor);
     if (prepareCombo(m_ui->comboBoxColor, c.hasColors, c.hasSameColors, m_manyColors)) {
         m_ui->comboBoxColor->setCurrentIndex(m_ui->comboBoxColor->findData(firstElement->color()));
@@ -578,6 +627,11 @@ void ElementEditor::applyProperty(GraphicElement *elm, PropertyDescriptor::Type 
     case PropertyDescriptor::Type::Label:
         if (m_ui->lineEditElementLabel->text() != m_manyLabels) {
             elm->setLabel(m_ui->lineEditElementLabel->text());
+        }
+        break;
+    case PropertyDescriptor::Type::TextBackground:
+        if (auto *text = qobject_cast<Text *>(elm); text && m_ui->checkBoxTextBackground->checkState() != Qt::PartiallyChecked) {
+            text->setBackground(m_ui->checkBoxTextBackground->isChecked());
         }
         break;
     case PropertyDescriptor::Type::Color:

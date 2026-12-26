@@ -9,6 +9,7 @@
 
 #include <QColor>
 #include <QObject>
+#include <QStringList>
 #include <QPalette>
 
 #include "App/Core/Application.h"
@@ -45,6 +46,30 @@ public:
     // --- Members: Label Colors ---
 
     QColor m_graphicElementLabelColor;
+
+    // --- Members: Annotation Colors (text, notes) ---
+
+    QColor m_annotationGray;
+    QColor m_annotationBlue;
+    QColor m_annotationGreen;
+    QColor m_annotationOrange;
+    QColor m_annotationPurple;
+    QColor m_annotationNoteFill; ///< Background of a note in the default color.
+    QColor m_annotationNoteInk;  ///< Text over m_annotationNoteFill.
+
+    /// The names annotationColor() understands, in the order they are offered to the user.
+    static QStringList annotationColorNames();
+
+    /// The shade this theme uses for the annotation color \a name. Files store the name, not the
+    /// shade, so a text stays readable in both themes. Unknown names give the label color.
+    QColor annotationColor(const QString &name) const;
+
+    /// Background for a note in the annotation color \a name: a light tint over the canvas.
+    QColor annotationFill(const QString &name) const;
+
+    /// The shade of the annotation color \a name for words over a note in the color \a note: as
+    /// close to annotationColor() as it can be and still be easy to read.
+    QColor annotationInk(const QString &name, const QString &note) const;
 
     // --- Members: Connection Colors ---
 

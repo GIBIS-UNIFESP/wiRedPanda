@@ -86,6 +86,41 @@ void TestElementHandler::testSetElementPropertiesRejectsClockDelayOutOfRange()
              "delay=-1.5 is outside Clock::setDelay()'s [-1, 1] range and must be rejected");
 }
 
+void TestElementHandler::testSetElementPropertiesFormatsTexts()
+{
+    MainWindow window;
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
+    const QJsonObject created = handler.handleCommand("create_element", {{"type", "Text"}, {"x", 0}, {"y", 0}}, 1);
+    const int id = created["result"].toObject()["element_id"].toInt();
+    QVERIFY2(id != 0, qPrintable(QJsonDocument(created).toJson()));
+    const auto set = [&](const QString &name, const QString &value) {
+        return handler.handleCommand("set_element_properties", {{"element_id", id}, {name, value}}, 2);
+    };
+    const auto listed = [&](const QString &name) {
+        const QJsonObject response = handler.handleCommand("list_elements", {}, 3);
+        return response["result"].toObject()["elements"].toArray().first().toObject()[name].toString();
+    };
+
+    const QString html = "<h1>Title</h1><ul><li><b>one</b></li></ul>";
+    QVERIFY(set("text_html", html + "<p><img src=\"x\"/>two</p>").contains("result"));
+    QCOMPARE(listed("text_html"), html + "<p>two</p>");
+    QCOMPARE(listed("label"), QString("Title\n\u2022 one\ntwo"));
+
+    const QJsonObject refused = set("text_html", "<p>open");
+    QCOMPARE(refused["error"].toObject()["code"].toInt(), JsonRpcError::ValidationError);
+    QCOMPARE(listed("text_html"), html + "<p>two</p>");
+
+    // One step back in the history
+    window.currentTab()->scene()->undoStack()->undo();
+    QCOMPARE(listed("text_html"), QString("<p></p>"));
+    window.currentTab()->scene()->undoStack()->redo();
+
+    QVERIFY(set("text_style", "Small").contains("result"));
+    QCOMPARE(listed("text_html"), QString("<p class=\"small\">Title</p><ul><li class=\"small\"><b>one</b></li></ul><p class=\"small\">two</p>"));
+    QVERIFY(set("label", "plain").contains("result"));
+    QCOMPARE(listed("text_html"), QString("<p class=\"small\">plain</p>"));
+}
+
 // ============================================================================
 // create_element
 // ============================================================================

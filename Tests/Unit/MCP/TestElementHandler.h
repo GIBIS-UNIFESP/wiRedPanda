@@ -16,6 +16,7 @@ class TestElementHandler : public QObject
 private slots:
     void testSetElementPropertiesAcceptsNegativeClockDelay();
     void testSetElementPropertiesRejectsClockDelayOutOfRange();
+    void testSetElementPropertiesFormatsTexts();
 
     void testHandleCreateElementRejectsMissingParams();
     void testHandleCreateElementRejectsEmptyType();

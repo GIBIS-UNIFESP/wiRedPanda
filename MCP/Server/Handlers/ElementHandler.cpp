@@ -4,6 +4,7 @@
 #include "MCP/Server/Handlers/ElementHandler.h"
 
 #include <QIODevice>
+#include <QMetaEnum>
 #include <QJsonArray>
 
 #include "App/Core/Common.h"
@@ -11,6 +12,7 @@
 #include "App/Core/Enums.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElement.h"
+#include "App/Element/GraphicElements/Text.h"
 #include "App/Element/GraphicElementInput.h"
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Element/GraphicElements/TruthTable.h"
@@ -211,6 +213,12 @@ QJsonObject ElementHandler::handleListElements(const QJsonObject &, const QJsonV
         if (element->hasColors()) {
             elementObj["color"] = element->color();
         }
+        if (const auto *text = qobject_cast<const Text *>(element)) {
+            elementObj["text_style"] = QVariant::fromValue(text->style()).toString();
+            elementObj["text_html"] = RichText::toHtml(text->content());
+            elementObj["text_background"] = text->hasBackground();
+            elementObj["text_width"] = text->textWidth();
+        }
         if (element->hasFrequency()) {
             elementObj["frequency"] = element->frequency();
         }
@@ -393,6 +401,41 @@ QJsonObject ElementHandler::handleSetElementProperties(const QJsonObject &params
         newProperties["color"] = newColor;
 
         element->setColor(newColor);
+    }
+
+    if (auto *text = qobject_cast<Text *>(element)) {
+        // Before the style, which changes all of the text
+        if (params.contains("text_html")) {
+            const auto content = RichText::fromHtml(params.value("text_html").toString());
+            if (!content) {
+                return createErrorResponse("Parameter 'text_html' must be well-formed: every tag has to be closed, in the right order",
+                                           requestId, JsonRpcError::ValidationError);
+            }
+            oldProperties["text_html"] = RichText::toHtml(text->content());
+            text->setContent(*content);
+            newProperties["text_html"] = RichText::toHtml(text->content()); // without what a text can't have
+        }
+        const auto styles = QMetaEnum::fromType<Text::Style>();
+        if (params.contains("text_style")) {
+            bool known = false;
+            const int style = styles.keyToValue(params.value("text_style").toString().toLatin1().constData(), &known);
+            if (!known) {
+                return createErrorResponse("Parameter 'text_style' must be Title, Heading, Normal or Small", requestId, JsonRpcError::ValidationError);
+            }
+            oldProperties["text_style"] = QVariant::fromValue(text->style()).toString();
+            newProperties["text_style"] = params.value("text_style");
+            text->setStyle(static_cast<Text::Style>(style));
+        }
+        if (params.contains("text_background")) {
+            oldProperties["text_background"] = text->hasBackground();
+            newProperties["text_background"] = params.value("text_background").toBool();
+            text->setBackground(params.value("text_background").toBool());
+        }
+        if (params.contains("text_width")) {
+            oldProperties["text_width"] = text->textWidth();
+            text->setTextWidth(params.value("text_width").toDouble());
+            newProperties["text_width"] = text->textWidth();
+        }
     }
 
     if (params.contains("frequency") && element->hasFrequency()) {

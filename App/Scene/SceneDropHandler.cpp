@@ -36,6 +36,15 @@ bool SceneDropHandler::isSupportedDropFormat(const QMimeData *mimeData)
            || formats.contains(MimeType::CloneDrag);
 }
 
+void SceneDropHandler::startTyping(GraphicElement *element)
+{
+    // A new text is useless until it says something. Queued, so that the drop or the double-click
+    // that created it ends first and doesn't take the keyboard back.
+    if (element->hasTextStyle()) {
+        QMetaObject::invokeMethod(element, [scene = m_scene, element] { scene->startInlineEdit(element); }, Qt::QueuedConnection);
+    }
+}
+
 void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
 {
     // Both MIME types carry the same payload; the newer format has a namespaced key
@@ -54,9 +63,7 @@ void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
 
     const auto payload = readDragDropPayload(stream);
 
-    // Subtract the drag offset so the element lands under the original grab point
-    QPointF pos = event->scenePos() - payload.offset;
-    qCDebug(zero) << payload.type << " at position: " << pos.x() << ", " << pos.y() << ", label: " << payload.icFileName;
+    qCDebug(zero) << payload.type << " at position: " << event->scenePos() << ", label: " << payload.icFileName;
 
     std::unique_ptr<GraphicElement> element(ElementFactory::buildElement(payload.type));
     qCDebug(zero) << "Valid element.";
@@ -82,7 +89,9 @@ void SceneDropHandler::handleNewElementDrop(QGraphicsSceneDragDropEvent *event)
     raw->setSelected(true);
 
     qCDebug(zero) << "Adjusting the position of the element.";
-    raw->setPos(pos);
+    // Subtract the drag offset so the element lands under the original grab point
+    raw->setPos(event->scenePos() - raw->dropAnchor(payload.offset));
+    startTyping(raw);
 }
 
 void SceneDropHandler::handleCloneDrag(QGraphicsSceneDragDropEvent *event)
@@ -162,6 +171,7 @@ void SceneDropHandler::addFromMimeData(QMimeData *mimeData, std::optional<QPoint
     // centre) so it lands in sight instead of at the scene origin. The grid snap in
     // GraphicElement::itemChange rounds the final position.
     if (scenePos) {
-        raw->setPos(*scenePos);
+        raw->setPos(*scenePos - raw->dropAnchor({}));
     }
+    startTyping(raw);
 }

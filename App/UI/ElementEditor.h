@@ -57,6 +57,8 @@ public:
     void updateTheme();
     /// Repopulates the color combo box with available color options.
     void fillColorComboBox();
+    /// Fills the color combo box with \a colors, as returned by GraphicElement::availableColors().
+    void fillColorComboBox(const QStringList &colors);
 
     // --- User Actions ---
 

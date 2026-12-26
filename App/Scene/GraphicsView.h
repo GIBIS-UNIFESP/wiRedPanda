@@ -76,6 +76,9 @@ protected:
     /// antialiasing can adapt to the measured paint workload (see Scene).
     void paintEvent(QPaintEvent *event) override;
 
+    /// \reimp Makes sure that Qt knows where the mouse is before any item asks.
+    void enterEvent(QEnterEvent *event) override;
+
     void keyPressEvent(QKeyEvent *event) override;
     /// \reimp
     void keyReleaseEvent(QKeyEvent *event) override;

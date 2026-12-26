@@ -249,6 +249,7 @@ QFileInfo WorkSpace::fileInfo() const
 WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
 {
     sentryBreadcrumb("file", QStringLiteral("Save: %1").arg(fileName));
+    m_scene.commitInlineEdit(); // include a text that is still being typed
 
     // The user save supersedes any pending autosave; cancel it so the timer
     // doesn't fire after we've removed the autosave file and re-create it.

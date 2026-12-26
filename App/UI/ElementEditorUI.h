@@ -75,6 +75,10 @@ public:
     QLabel *labelLabels = nullptr;
     QLineEdit *lineEditElementLabel = nullptr;
 
+    // Background of a text (Text only); its words are edited on the canvas
+    QLabel *labelTextBackground = nullptr;
+    QCheckBox *checkBoxTextBackground = nullptr;
+
     // Color selection
     QLabel *labelColor = nullptr;
     QComboBox *comboBoxColor = nullptr;

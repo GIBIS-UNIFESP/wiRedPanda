@@ -26,6 +26,7 @@
 #include "App/Core/Priorities.h"
 #include "App/Core/SentryHelpers.h"
 #include "App/Core/ThemeManager.h"
+#include "App/Element/AnnotationHandle.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElementInput.h"
@@ -143,6 +144,10 @@ void Scene::addItem(QGraphicsItem *item)
         }
         connect(elm, &GraphicElement::inlineEditRequested, this, [this](GraphicElement *element) {
             m_inlineLabelEditor.start(element);
+        });
+        connect(elm, &GraphicElement::editedOnCanvas, this, [this](GraphicElement *element, const QByteArray &oldData) {
+            receiveCommand(new UpdateCommand({element}, oldData, this));
+            resizeScene();
         });
         if (auto *ic = qobject_cast<IC *>(elm)) {
             if (!ic->file().isEmpty()) {
@@ -894,6 +899,7 @@ void Scene::duplicateAction()
 void Scene::deleteAction()
 {
     sentryBreadcrumb("ui", QStringLiteral("Delete"));
+    commitInlineEdit();
     const auto selectedItems_ = selectedItems();
     // Clear selection before the command so that the scene's selectedItems()
     // list is empty during the command's redo() — avoids double-processing
@@ -1304,6 +1310,12 @@ bool Scene::nudgeSelection(QKeyEvent *event)
 
 void Scene::keyPressEvent(QKeyEvent *event)
 {
+    // While typing on the canvas, letters must not flip switches nor arrows move the element
+    if (isInlineEditing()) {
+        QGraphicsScene::keyPressEvent(event);
+        return;
+    }
+
     // Ignore auto-repeat: holding a trigger key must fire once, not oscillate an InputSwitch
     // (whose keyboard trigger toggles on every press) dozens of times a second.
     if (event->isAutoRepeat()) {
@@ -1333,6 +1345,11 @@ void Scene::keyPressEvent(QKeyEvent *event)
 
 void Scene::keyReleaseEvent(QKeyEvent *event)
 {
+    if (isInlineEditing()) {
+        QGraphicsScene::keyReleaseEvent(event);
+        return;
+    }
+
     // Ignore auto-repeat: on X11 a held key emits release/press pairs, which would otherwise
     // release a momentary InputButton mid-hold.
     if (event->isAutoRepeat()) {
@@ -1356,7 +1373,8 @@ void Scene::keyReleaseEvent(QKeyEvent *event)
 
 bool Scene::eventFilter(QObject *watched, QEvent *event)
 {
-    if (auto *mouseEvent = dynamic_cast<QGraphicsSceneMouseEvent *>(event)) {
+    if (auto *mouseEvent = dynamic_cast<QGraphicsSceneMouseEvent *>(event); mouseEvent
+        && (mouseEvent->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier)) && !belongsToItem(mouseEvent->scenePos())) {
         // Qt's default QGraphicsScene selection behaviour treats Shift+click as
         // "extend selection to range" (like a list widget), which is meaningless for
         // a free-form canvas.  Remapping Shift→Ctrl activates the Ctrl toggle-select
@@ -1380,8 +1398,32 @@ bool Scene::eventFilter(QObject *watched, QEvent *event)
     return QGraphicsScene::eventFilter(watched, event);
 }
 
+bool Scene::belongsToItem(const QPointF scenePos) const
+{
+    if (isInlineEditing() && m_inlineLabelEditor.contains(scenePos)) {
+        return true;
+    }
+    const auto items_ = items(scenePos, Qt::IntersectsItemShape, Qt::DescendingOrder);
+    for (const auto *item : items_) {
+        if (item->type() == AnnotationHandle::Type) {
+            return true;
+        }
+        if (item->type() == GraphicElement::Type || item->type() == Port::Type) {
+            return false; // it covers any handle below
+        }
+    }
+    return false;
+}
+
 void Scene::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
+    if (belongsToItem(event->scenePos())) {
+        QGraphicsScene::mousePressEvent(event);
+        return;
+    }
+
+    commitInlineEdit(); // a click elsewhere ends the edit
+
     if (!m_interaction.mousePress(event)) {
         QGraphicsScene::mousePressEvent(event);
     }
@@ -1417,7 +1459,7 @@ void Scene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 
 void Scene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
 {
-    if (!m_interaction.mouseDoubleClick(event)) {
+    if (belongsToItem(event->scenePos()) || !m_interaction.mouseDoubleClick(event)) {
         QGraphicsScene::mouseDoubleClickEvent(event);
     }
 }

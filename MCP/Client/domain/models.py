@@ -28,6 +28,10 @@ class ElementInfo(BaseModel):
     output_size: Annotated[int, Field(ge=0, le=64)] | None = None
     rotation: Annotated[float, Field(ge=-360, le=360)] | None = None
     color: str | None = None
+    text_html: str | None = None
+    text_style: str | None = None
+    text_background: bool | None = None
+    text_width: float | None = None
     frequency: Annotated[float, Field(ge=0)] | None = None
     delay: Annotated[float, Field(ge=0)] | None = None
     trigger: str | None = None

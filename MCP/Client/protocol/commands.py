@@ -7,7 +7,7 @@ These classes define the structure and validation rules for all available comman
 """
 
 import math
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -361,6 +361,18 @@ class SetElementPropertiesCommand(MCPCommand):
         element_id: Annotated[int, Field(gt=0)]
         label: str | None = Field(default=None)
         color: str | None = Field(default=None)
+        text_html: str | None = Field(
+            default=None,
+            description=(
+                "Text with its formatting, as HTML with only h1, h2, p, ul, ol, li, table, tr, th, td, br, "
+                "b, i, u, sub, sup and span with a color as its class. Every tag has to be closed"
+            ),
+        )
+        text_style: Literal["Title", "Heading", "Normal", "Small"] | None = None
+        text_background: bool | None = None
+        text_width: float | None = Field(
+            default=None, description="Width where a text wraps; 0 fits the text, -1 never wraps"
+        )
         frequency: Annotated[float, Field(ge=0)] | None = None
         rotation: float | None = Field(default=None)
         delay: Annotated[float, Field(ge=0)] | None = None

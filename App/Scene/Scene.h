@@ -226,6 +226,17 @@ public:
     /// status bar (used to explain a rejected wire instead of dropping it silently).
     void showStatusMessage(const QString &message);
 
+    // --- Editing on the canvas ---
+
+    /// Starts typing the label of \a element directly on the canvas.
+    void startInlineEdit(GraphicElement *element) { m_inlineLabelEditor.start(element); }
+
+    /// Keeps what was typed so far and stops the edit on the canvas, if there is one.
+    void commitInlineEdit() { m_inlineLabelEditor.commit(); }
+
+    /// Returns \c true while the user types on the canvas, when keys don't belong to the circuit.
+    bool isInlineEditing() const { return m_inlineLabelEditor.isActive(); }
+
     // --- Connection Manager ---
 
     /// Returns the connection manager that handles wire creation, deletion, and hover feedback.
@@ -554,6 +565,10 @@ private:
 
     // Drag-and-drop payload decoding (delegated to SceneDropHandler)
     SceneDropHandler m_dropHandler = SceneDropHandler(this);
+
+    /// Returns \c true if a mouse event at \a scenePos is for the text being typed or for the
+    /// handle of an annotation, rather than for selecting, dragging or wiring.
+    bool belongsToItem(QPointF scenePos) const;
 
     // On-canvas inline label rename/edit (delegated to InlineLabelEditor)
     InlineLabelEditor m_inlineLabelEditor = InlineLabelEditor(this);

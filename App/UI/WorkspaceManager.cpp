@@ -571,6 +571,8 @@ bool WorkspaceManager::hasModifiedFiles()
             continue; // LCOV_EXCL_LINE — see above.
         }
 
+        scene->commitInlineEdit(); // a text still being typed is a change too
+
         // An un-clean undo stack means uncommitted edits since the last save.
         if (!undoStack->isClean()) {
             return true;
@@ -690,6 +692,7 @@ bool WorkspaceManager::closeTab(const int tabIndex)
     if (m_currentTab) {
         auto *scene = m_currentTab->scene();
         if (scene) {
+            scene->commitInlineEdit(); // a text still being typed is a change too
             auto *undoStack = scene->undoStack();
             needsSave = undoStack && !undoStack->isClean();
         }

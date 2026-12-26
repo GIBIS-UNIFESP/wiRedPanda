@@ -123,6 +123,7 @@ void GraphicElementSerializer::save(const GraphicElement &element, QDataStream &
     }
     if (element.isFlippedX()) { map.insert("flippedX", true); }
     if (element.isFlippedY()) { map.insert("flippedY", true); }
+    element.saveProperties(map);
     stream << map;
 
     // -------------------------------------------
@@ -249,6 +250,7 @@ void GraphicElementSerializer::loadOldFormat(GraphicElement &element, QDataStrea
     loadOutputPorts(element, stream, context);
     /* <\Version2.7> */
     loadPixmapAppearanceNames(element, stream, context);
+    element.loadProperties({});
 }
 
 // ========== New format (4.1+) ==========
@@ -290,6 +292,8 @@ void GraphicElementSerializer::loadNewFormat(GraphicElement &element, QDataStrea
 
     element.m_orientation.setFlippedXRaw(map.value("flippedX", false).toBool());
     element.m_orientation.setFlippedYRaw(map.value("flippedY", false).toBool());
+
+    element.loadProperties(map);
 
     // Slim PortableFile streams store one "id" per element instead of a
     // serialId per port; the loops below re-derive each port's serialId from

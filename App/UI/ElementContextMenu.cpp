@@ -50,7 +50,7 @@ void ElementContextMenu::exec(QPoint screenPos,
     const QString flipVerticalText(QObject::tr("Flip vertically"));
     const QString frequencyText(QObject::tr("Change frequency"));
     const QString morphMenuText(QObject::tr("Morph to..."));
-    const QString renameText(QObject::tr("Rename"));
+    const QString renameText(caps.hasTextStyle ? QObject::tr("Edit text") : QObject::tr("Rename"));
     const QString revertAppearanceText(QObject::tr("Restore default appearance"));
     const QString rotateLeftText(QObject::tr("Rotate left"));
     const QString rotateRightText(QObject::tr("Rotate right"));

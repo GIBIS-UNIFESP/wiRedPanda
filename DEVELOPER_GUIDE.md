@@ -187,6 +187,7 @@ wiRedPanda/
 │   │   ├── ICRenderer.cpp/h                #     Draws an IC's body and cached pixmaps
 │   │   ├── ICSimulation.cpp/h              #     Builds/runs an IC's internal simulation graph
 │   │   ├── GraphicElementSerializer.cpp/h  #     Serialization
+│   │   ├── RichText.cpp/h                  #     Texts with formatting: content, HTML, editing
 │   │   └── GraphicElements/                #     31 concrete element implementations
 │   ├── Simulation/                         #   Simulation engine
 │   │   ├── Simulation.cpp/h                #     Main simulation loop
@@ -201,6 +202,8 @@ wiRedPanda/
 │   │   ├── Workspace.cpp/h                 #     Workspace management
 │   │   ├── ClipboardManager.cpp/h          #     Copy/paste
 │   │   ├── ConnectionManager.cpp/h         #     Connection creation
+│   │   ├── InlineLabelEditor.cpp/h         #     Typing on the canvas
+│   │   ├── TextToolBar.cpp/h               #     Formatting buttons above a text
 │   │   └── ICRegistry.cpp/h                #     Central IC registry (moved here from App/Element/)
 │   ├── IO/                                 #   File serialization
 │   │   ├── Serialization.cpp/h             #     .panda format
@@ -598,7 +601,7 @@ The 31 concrete elements live in `App/Element/GraphicElements/`:
 | Clock      | `Clock.cpp`      | Clock generator with adjustable freq  |
 | Node       | `Node.cpp`       | Wire junction / wireless node (Tx/Rx) |
 | Line       | `Line.cpp`       | Decorative line (no logic function)   |
-| Text       | `Text.cpp`       | Text annotation                       |
+| Text       | `Text.cpp`       | Text with headings, lists and tables  |
 | TruthTable | `TruthTable.cpp` | Element defined by a truth table      |
 
 ### Anatomy of a Logic Gate
@@ -945,6 +948,15 @@ The `CommandUtils` namespace provides helpers for serializing/deserializing item
 3. `redo()` adds the element to the scene.
 4. If the user presses Ctrl+Z, `undo()` removes the element.
 5. If they press Ctrl+Y, `redo()` re-adds it.
+
+### Editing Texts on the Canvas
+
+A double-click on a `Text` opens it for editing where it is, through `InlineLabelEditor`. The whole edit is one `UpdateCommand`.
+
+- **`RichText::Content`** (`App/Element/RichText.h`) is what a text has: paragraphs with a style, and tables. It is saved as a small part of HTML in the `textHtml` property, only if the text has formatting. The plain words always go into the label, for older versions of the app.
+- During the edit, Qt's text editor holds the content in a `QTextDocument`. The document only stores what the user chose, such as "Heading" or "blue". `RichText::Look` adds the sizes and the colors of the theme when the text is drawn, so a change of theme is no edit.
+- **`TextToolBar`** calls the functions of `RichText` that change the document, such as `setStyle()` or `insertTable()`. A new kind of formatting needs a function there, a button, and its place in `toHtml()` and `fromHtml()`.
+- Pasted and dropped content only keeps the formatting that a text can have (`fromPastedHtml()`), and never loads images or files.
 
 ### Workspace
 
@@ -1754,6 +1766,7 @@ Ordered by difficulty:
 | `App/Element/ElementMetadata.h`     | Element metadata (icons, names, capabilities)         |
 | `App/Element/IC.h`                  | Integrated circuit element                            |
 | `App/Element/ICLoader.h`            | Loads an IC's sub-circuit from file or embedded blob  |
+| `App/Element/RichText.h`            | Content and formatting of the texts                   |
 | `App/Scene/ICRegistry.h`            | Central IC registry with file monitoring              |
 | `App/Simulation/Simulation.h`       | Simulation engine and update loop                     |
 | `App/Scene/Scene.h`                 | Main graphics scene                                   |

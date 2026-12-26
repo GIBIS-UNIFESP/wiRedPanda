@@ -146,6 +146,21 @@
           "type": "integer",
           "minimum": 0
         },
+        "text_html": {
+          "type": "string",
+          "description": "Text with its formatting, as HTML with only h1, h2, p, ul, ol, li, table, tr, th, td, br, b, i, u, sub, sup and span with a color as its class. Every tag has to be closed"
+        },
+        "text_style": {
+          "type": "string",
+          "enum": ["Title", "Heading", "Normal", "Small"]
+        },
+        "text_background": {
+          "type": "boolean"
+        },
+        "text_width": {
+          "type": "number",
+          "description": "Width where a text wraps; 0 fits the text, -1 never wraps"
+        },
         "color": {
           "type": "string"
         },
@@ -1699,6 +1714,21 @@
                 "label": {
                   "type": "string"
                 },
+                "text_html": {
+                  "type": "string",
+                  "description": "Text with its formatting, as HTML with only h1, h2, p, ul, ol, li, table, tr, th, td, br, b, i, u, sub, sup and span with a color as its class. Every tag has to be closed"
+                },
+                "text_style": {
+                  "type": "string",
+                  "enum": ["Title", "Heading", "Normal", "Small"]
+                },
+                "text_background": {
+                  "type": "boolean"
+                },
+                "text_width": {
+                  "type": "number",
+                  "description": "Width where a text wraps; 0 fits the text, -1 never wraps"
+                },
                 "color": {
                   "type": "string"
                 },
@@ -1893,6 +1923,21 @@
                 "label": {
                   "type": "string",
                   "description": "Element label"
+                },
+                "text_html": {
+                  "type": "string",
+                  "description": "Text with its formatting, as HTML with only h1, h2, p, ul, ol, li, table, tr, th, td, br, b, i, u, sub, sup and span with a color as its class. Every tag has to be closed"
+                },
+                "text_style": {
+                  "type": "string",
+                  "enum": ["Title", "Heading", "Normal", "Small"]
+                },
+                "text_background": {
+                  "type": "boolean"
+                },
+                "text_width": {
+                  "type": "number",
+                  "description": "Width where a text wraps; 0 fits the text, -1 never wraps"
                 },
                 "color": {
                   "type": "string",

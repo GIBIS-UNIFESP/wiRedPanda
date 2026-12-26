@@ -3,6 +3,9 @@
 
 #include "App/Core/ThemeManager.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <QCoreApplication>
 #include <QFont>
 #include <QStyleHints>
@@ -164,6 +167,65 @@ const ThemeAttributes &ThemeManager::attributes()
     return instance().m_attributes;
 }
 
+QStringList ThemeAttributes::annotationColorNames()
+{
+    return {"Default", "Gray", "Blue", "Green", "Orange", "Purple"};
+}
+
+QColor ThemeAttributes::annotationColor(const QString &name) const
+{
+    if (name == "Gray")   { return m_annotationGray; }
+    if (name == "Blue")   { return m_annotationBlue; }
+    if (name == "Green")  { return m_annotationGreen; }
+    if (name == "Orange") { return m_annotationOrange; }
+    if (name == "Purple") { return m_annotationPurple; }
+    return m_graphicElementLabelColor;
+}
+
+QColor ThemeAttributes::annotationFill(const QString &name) const
+{
+    if (name == "Default" || !annotationColorNames().contains(name)) {
+        return m_annotationNoteFill;
+    }
+
+    // Mixed with the canvas color rather than made transparent, so that wires passing
+    // behind a note don't show through its text.
+    constexpr float tint = 0.22f;
+    const QColor color = annotationColor(name);
+    const auto mix = [](const float over, const float under) { return (over * tint) + (under * (1.0f - tint)); };
+    return QColor::fromRgbF(mix(color.redF(), m_sceneBgBrush.redF()),
+                            mix(color.greenF(), m_sceneBgBrush.greenF()),
+                            mix(color.blueF(), m_sceneBgBrush.blueF()));
+}
+
+QColor ThemeAttributes::annotationInk(const QString &name, const QString &note) const
+{
+    // Contrast as defined by the WCAG, which asks for at least 4.5 in normal text
+    const auto luminance = [](const QColor &color) {
+        const auto part = [](const float channel) {
+            const double value = static_cast<double>(channel);
+            return (value <= 0.03928) ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
+        };
+        return (0.2126 * part(color.redF())) + (0.7152 * part(color.greenF())) + (0.0722 * part(color.blueF()));
+    };
+
+    const QColor color = annotationColor(name);
+    const double under = luminance(annotationFill(note));
+    // Black in the light theme and white in the dark one
+    const QColor strongest = m_graphicElementLabelColor;
+    for (float amount = 0.0f; amount < 1.0f; amount += 0.1f) {
+        const auto mix = [amount](const float to, const float from) { return (to * amount) + (from * (1.0f - amount)); };
+        const QColor ink = QColor::fromRgbF(mix(strongest.redF(), color.redF()),
+                                            mix(strongest.greenF(), color.greenF()),
+                                            mix(strongest.blueF(), color.blueF()));
+        const double over = luminance(ink);
+        if (((std::max)(over, under) + 0.05) / ((std::min)(over, under) + 0.05) >= 4.5) {
+            return ink;
+        }
+    }
+    return strongest;
+}
+
 void ThemeAttributes::setTheme(const Theme theme)
 {
     switch (theme) {
@@ -175,6 +237,14 @@ void ThemeAttributes::setTheme(const Theme theme)
         m_selectionPen = QColor(175, 0, 0, 255);   // fully-opaque red border for the selection rectangle
 
         m_graphicElementLabelColor = QColor(Qt::black);
+
+        m_annotationGray = QColor(102, 102, 92);
+        m_annotationBlue = QColor(31, 95, 191);
+        m_annotationGreen = QColor(44, 122, 44);
+        m_annotationOrange = QColor(179, 90, 0);
+        m_annotationPurple = QColor(117, 64, 176);
+        m_annotationNoteFill = QColor(255, 229, 138);
+        m_annotationNoteInk = QColor(58, 46, 0);
 
         m_connectionUnknown = QColor(140, 140, 140);    // neutral gray — "nothing is driving this"
         m_connectionInactive = QColor(Qt::darkGreen);
@@ -219,6 +289,14 @@ void ThemeAttributes::setTheme(const Theme theme)
         m_selectionPen = QColor(230, 255, 85, 255);   // fully-opaque for a crisp selection border
 
         m_graphicElementLabelColor = QColor(Qt::white);
+
+        m_annotationGray = QColor(195, 200, 210);
+        m_annotationBlue = QColor(143, 188, 255);
+        m_annotationGreen = QColor(147, 220, 147);
+        m_annotationOrange = QColor(255, 179, 102);
+        m_annotationPurple = QColor(207, 168, 255);
+        m_annotationNoteFill = QColor(107, 90, 30);
+        m_annotationNoteInk = QColor(255, 243, 196);
 
         m_connectionUnknown = QColor(160, 160, 160, 255);    // light gray — "nothing is driving this"
         m_connectionInactive = QColor(65, 150, 130, 255);  // muted teal; visible on dark background without competing with active wires

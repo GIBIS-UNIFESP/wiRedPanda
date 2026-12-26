@@ -33,6 +33,7 @@ struct PropertyDescriptor {
         Appearance,   ///< Custom pixmap appearance selection.
         Volume,       ///< Audio playback volume (AudioBox, Buzzer).
         WirelessModeSelector, ///< Wireless routing mode (None / Tx / Rx) — Node elements only.
+        TextBackground, ///< Whether a text has a background (Text elements only).
     };
 
     Type type; ///< Which property this descriptor represents.

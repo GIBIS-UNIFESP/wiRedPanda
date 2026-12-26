@@ -6,6 +6,7 @@
 #include "App/Core/Enums.h"
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElementInput.h"
+#include "App/Element/GraphicElements/Text.h"
 
 SelectionCapabilities computeCapabilities(const QList<GraphicElement *> &elements)
 {
@@ -20,17 +21,21 @@ SelectionCapabilities computeCapabilities(const QList<GraphicElement *> &element
 
     // Start all flags true; AND-reduce over the selection below.
     c.hasAudioBox = c.hasAudio = c.hasColors = c.hasDelay = c.hasElements = true;
-    c.hasFrequency = c.hasLabel = c.hasOnlyInputs = c.hasLatchedValue = c.hasWirelessMode = c.hasTrigger = c.hasTruthTable = c.hasVolume = true;
+    c.hasFrequency = c.hasLabel = c.hasOnlyInputs = c.hasLatchedValue = c.hasWirelessMode = c.hasTrigger = c.hasTruthTable = c.hasVolume = c.hasTextStyle = true;
     c.canChangeAppearance = c.canMorph = true;
     c.isFileBacked = c.isEmbedded = (firstElement->elementType() == ElementType::IC);
     c.hasSameAudio = c.hasSameColors = c.hasSameDelay = c.hasSameFrequency = c.hasSameVolume = true;
     c.hasSameInputSize = c.hasSameLabel = c.hasSameOutputSize = true;
     c.hasSameOutputValue = c.hasSameTrigger = c.hasSameType = true;
     c.sameCheckState = true;
+    c.hasSameTextBackground = true;
+    const auto *firstText = qobject_cast<Text *>(firstElement);
+    const QStringList firstColors = firstElement->availableColors();
     // Start at a very high "infinity" so std::min finds the real maximum.
     c.maximumInputs = c.maximumOutputs = c.maxCurrentOutputSize = 100000000;
     c.elementType = firstElement->elementType();
 
+    bool hasText = false;
     for (auto *elm : elements) {
         const auto group      = elm->elementGroup();
         const auto firstGroup = firstElement->elementGroup();
@@ -38,7 +43,8 @@ SelectionCapabilities computeCapabilities(const QList<GraphicElement *> &element
         c.hasTruthTable &= elm->hasTruthTable();
         c.hasLabel      &= elm->hasLabel();
         c.canChangeAppearance &= elm->canChangeAppearance();
-        c.hasColors     &= elm->hasColors();
+        // Elements that offer different colors can't share one list of them
+        c.hasColors     &= elm->hasColors() && (elm->availableColors() == firstColors);
         c.hasAudio      &= elm->hasAudio();
         c.hasAudioBox   &= elm->hasAudioBox();
         c.hasFrequency  &= elm->hasFrequency();
@@ -50,6 +56,12 @@ SelectionCapabilities computeCapabilities(const QList<GraphicElement *> &element
         c.hasVolume       &= elm->hasVolume();
         c.hasWirelessMode &= elm->hasWirelessMode();
         c.hasTrigger      &= elm->hasTrigger();
+        c.hasTextStyle    &= elm->hasTextStyle();
+        hasText           |= elm->hasTextStyle();
+
+        if (const auto *text = qobject_cast<Text *>(elm); text && firstText) {
+            c.hasSameTextBackground &= (text->hasBackground() == firstText->hasBackground());
+        }
 
         c.hasSameLabel      &= (elm->label()    == firstElement->label());
         c.hasSameColors     &= (elm->color()    == firstElement->color());
@@ -88,6 +100,11 @@ SelectionCapabilities computeCapabilities(const QList<GraphicElement *> &element
         c.hasOnlyInputs    &= (group == ElementGroup::Input);
         c.hasLatchedValue  &= (group == ElementGroup::Input) && (elm->elementType() != ElementType::InputButton);
         c.canMorph         &= sameElementGroup;
+    }
+
+    // The words of a text are edited on the canvas, one text at a time
+    if (hasText && elements.size() > 1) {
+        c.hasLabel = false;
     }
 
     if (!c.hasSameType) {

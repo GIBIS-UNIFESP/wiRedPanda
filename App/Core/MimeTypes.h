@@ -24,6 +24,9 @@ constexpr const char *Clipboard       = "application/x-wiredpanda-clipboard";
 /// Legacy clipboard MIME type retained for backward compatibility.
 constexpr const char *ClipboardLegacy = "wpanda/copydata";
 
+/// Part of a text on the canvas, with its formatting (see RichText).
+constexpr const char *RichText        = "application/x-wiredpanda-richtext";
+
 /// Legacy blob registry MIME type (no explicit QDataStream version — kept for
 /// reading clipboard data produced by older app versions).
 constexpr const char *BlobRegistry    = "application/x-wiredpanda-blobregistry";
