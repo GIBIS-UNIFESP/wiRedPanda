@@ -18,6 +18,7 @@
 #include "App/Wiring/Port.h"
 #include "MCP/Server/Core/JsonRpcError.h"
 #include "MCP/Server/Handlers/ConnectionHandler.h"
+#include "Tests/Unit/MCP/SchemaCheckedHandler.h"
 
 namespace {
 
@@ -33,7 +34,7 @@ int addAnd(Scene *scene)
 void TestConnectionHandler::testConnectElementsRejectsMissingParams()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("connect_elements", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -43,7 +44,7 @@ void TestConnectionHandler::testConnectElementsRejectsMissingParams()
 void TestConnectionHandler::testConnectElementsRejectsUnknownSourceOrTarget()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
 
@@ -59,7 +60,7 @@ void TestConnectionHandler::testConnectElementsRejectsUnknownSourceOrTarget()
 void TestConnectionHandler::testConnectElementsRejectsMissingPortSpec()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -73,7 +74,7 @@ void TestConnectionHandler::testConnectElementsRejectsMissingPortSpec()
 void TestConnectionHandler::testConnectElementsRejectsInvalidPortLabel()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -88,7 +89,7 @@ void TestConnectionHandler::testConnectElementsRejectsInvalidPortLabel()
 void TestConnectionHandler::testConnectElementsRejectsEmptyPortLabel()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -103,7 +104,7 @@ void TestConnectionHandler::testConnectElementsRejectsEmptyPortLabel()
 void TestConnectionHandler::testConnectElementsRejectsNegativePortIndex()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -118,7 +119,7 @@ void TestConnectionHandler::testConnectElementsRejectsNegativePortIndex()
 void TestConnectionHandler::testConnectElementsRejectsOutOfRangePortIndex()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -133,7 +134,7 @@ void TestConnectionHandler::testConnectElementsRejectsOutOfRangePortIndex()
 void TestConnectionHandler::testConnectElementsResolvesPortByLabel()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -153,7 +154,7 @@ void TestConnectionHandler::testConnectElementsResolvesPortByLabel()
 void TestConnectionHandler::testConnectElementsRejectsDisallowedConnection()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -171,7 +172,7 @@ void TestConnectionHandler::testConnectElementsRejectsDisallowedConnection()
 void TestConnectionHandler::testConnectElementsCreatesRealConnection()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -187,7 +188,7 @@ void TestConnectionHandler::testConnectElementsCreatesRealConnection()
 void TestConnectionHandler::testDisconnectElementsRejectsMissingParams()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("disconnect_elements", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -197,7 +198,7 @@ void TestConnectionHandler::testDisconnectElementsRejectsMissingParams()
 void TestConnectionHandler::testDisconnectElementsRejectsUnknownElements()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
 
@@ -209,7 +210,7 @@ void TestConnectionHandler::testDisconnectElementsRejectsUnknownElements()
 void TestConnectionHandler::testDisconnectElementsRejectsUnknownSourceElement()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int b = addAnd(scene);
 
@@ -221,7 +222,7 @@ void TestConnectionHandler::testDisconnectElementsRejectsUnknownSourceElement()
 void TestConnectionHandler::testDisconnectElementsRejectsWhenNoConnectionExists()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -235,7 +236,7 @@ void TestConnectionHandler::testDisconnectElementsRejectsWhenNoConnectionExists(
 void TestConnectionHandler::testDisconnectElementsSkipsInProgressConnection()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -259,7 +260,7 @@ void TestConnectionHandler::testDisconnectElementsSkipsInProgressConnection()
 void TestConnectionHandler::testDisconnectElementsMatchesReversedSourceTarget()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -280,7 +281,7 @@ void TestConnectionHandler::testDisconnectElementsMatchesReversedSourceTarget()
 void TestConnectionHandler::testDisconnectElementsRemovesRealConnection()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -305,7 +306,7 @@ void TestConnectionHandler::testListConnectionsRejectsNoScene()
     emit tabs->tabCloseRequested(0);
     QVERIFY(!window.currentTab());
 
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("list_connections", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::SceneNotAvailable);
@@ -314,7 +315,7 @@ void TestConnectionHandler::testListConnectionsRejectsNoScene()
 void TestConnectionHandler::testListConnectionsReturnsEmptyWhenNoneExist()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("list_connections", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -324,7 +325,7 @@ void TestConnectionHandler::testListConnectionsReturnsEmptyWhenNoneExist()
 void TestConnectionHandler::testListConnectionsReturnsRealConnections()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -345,7 +346,7 @@ void TestConnectionHandler::testListConnectionsReturnsRealConnections()
 void TestConnectionHandler::testListConnectionsSkipsInProgressConnection()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
 
     // A wire with no ports set at all -- the same shape as a connection mid-drag,
@@ -361,7 +362,7 @@ void TestConnectionHandler::testListConnectionsSkipsInProgressConnection()
 void TestConnectionHandler::testSplitConnectionRejectsMissingParams()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("split_connection", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -371,7 +372,7 @@ void TestConnectionHandler::testSplitConnectionRejectsMissingParams()
 void TestConnectionHandler::testSplitConnectionRejectsInvalidPortsOrCoordinates()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -400,7 +401,7 @@ void TestConnectionHandler::testSplitConnectionRejectsInvalidPortsOrCoordinates(
 void TestConnectionHandler::testSplitConnectionRejectsUnknownSourceOrTarget()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -419,7 +420,7 @@ void TestConnectionHandler::testSplitConnectionRejectsUnknownSourceOrTarget()
 void TestConnectionHandler::testSplitConnectionRejectsWhenNotFound()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -434,7 +435,7 @@ void TestConnectionHandler::testSplitConnectionRejectsWhenNotFound()
 void TestConnectionHandler::testSplitConnectionSkipsInProgressConnection()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -460,7 +461,7 @@ void TestConnectionHandler::testSplitConnectionSkipsInProgressConnection()
 void TestConnectionHandler::testSplitConnectionPerformsRealSplit()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = addAnd(scene);
     const int b = addAnd(scene);
@@ -486,7 +487,7 @@ void TestConnectionHandler::testSplitConnectionPerformsRealSplit()
 void TestConnectionHandler::testHandleCommandRejectsUnknownCommand()
 {
     MainWindow window;
-    ConnectionHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ConnectionHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("totally_made_up", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));

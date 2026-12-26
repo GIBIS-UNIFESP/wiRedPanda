@@ -24,6 +24,7 @@ private slots:
     void testProcessCommandRejectsSchemaViolation();
     void testProcessCommandRejectsUnknownMethod();
     void testProcessCommandDispatchesKnownMethodSuccessfully();
+    void testProcessCommandAnswersCommandWithoutId();
 
     // These drive the real QSocketNotifier -- MCPProcessor uses a dedicated StdinReader
     // thread on Windows instead (see MCPProcessor.h), so there's no m_stdinNotifier there.

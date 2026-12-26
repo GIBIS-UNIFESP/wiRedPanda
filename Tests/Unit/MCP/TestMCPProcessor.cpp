@@ -219,6 +219,23 @@ void TestMCPProcessor::testProcessCommandDispatchesKnownMethodSuccessfully()
     QCOMPARE(response["id"].toInt(), 1);
 }
 
+void TestMCPProcessor::testProcessCommandAnswersCommandWithoutId()
+{
+    MainWindow window;
+    MCPProcessor processor(&window);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    TestUtils::ScopedStdoutCapture capture(dir.filePath("stdout.txt"));
+
+    sendLine(processor, QStringLiteral(R"({"jsonrpc":"2.0","method":"get_server_info","params":{}})"));
+
+    const QJsonObject response = capture.json();
+    QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
+    QVERIFY(response.contains("id"));
+    QVERIFY(response["id"].isNull());
+}
+
 // These drive the real QSocketNotifier -- MCPProcessor uses a dedicated StdinReader thread
 // on Windows instead (see MCPProcessor.h), so there's no m_stdinNotifier there.
 #ifndef Q_OS_WIN

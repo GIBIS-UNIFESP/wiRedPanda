@@ -18,6 +18,7 @@
 #include "App/Scene/Workspace.h"
 #include "App/UI/MainWindow.h"
 #include "MCP/Server/Handlers/ICHandler.h"
+#include "Tests/Unit/MCP/SchemaCheckedHandler.h"
 
 namespace {
 
@@ -64,7 +65,7 @@ void TestICHandlerSecurity::testEmbedIcRejectsPathTraversalBlobName()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject instParams{{"ic_name", icFileName}, {"x", 0}, {"y", 0}};
     const QJsonObject instResponse = handler.handleCommand("instantiate_ic", instParams, {});
@@ -90,7 +91,7 @@ void TestICHandlerSecurity::testInstantiateIcInlineRejectsPathTraversalBlobName(
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject params{
         {"ic_name", icFileName}, {"x", 0}, {"y", 0}, {"inline", true}, {"blob_name", "../../evil"}};
@@ -109,7 +110,7 @@ void TestICHandlerSecurity::testExtractIcConfinesFileNameToProjectDirectory()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     // No IC in the scene references this blob, so extractToFile() never re-parses it after
     // writing — it only needs to exist for hasBlob() to pass while the confinement check
@@ -154,7 +155,7 @@ void TestICHandlerSecurity::testInstantiateIcLeavesNoElementOnLoadFailure()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     Scene *scene = window.currentTab()->scene();
     const qsizetype countBefore = scene->elements().size();

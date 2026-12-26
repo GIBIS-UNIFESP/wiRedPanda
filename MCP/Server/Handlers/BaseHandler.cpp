@@ -20,14 +20,19 @@ BaseHandler::BaseHandler(MainWindow *mainWindow, const MCPValidator *validator)
 {
 }
 
+/// JSON-RPC 2.0 requires every response to have an id, null when the request's is not known.
+/// Assigning an undefined value would leave the key out.
+static QJsonValue responseId(const QJsonValue &requestId)
+{
+    return requestId.isUndefined() ? QJsonValue(QJsonValue::Null) : requestId;
+}
+
 QJsonObject BaseHandler::createSuccessResponse(const QJsonObject &result, const QJsonValue &requestId) const
 {
     QJsonObject response;
     response["jsonrpc"] = "2.0";
     response["result"] = result;
-    if (!requestId.isNull()) {
-        response["id"] = requestId;
-    }
+    response["id"] = responseId(requestId);
     return response;
 } // LCOV_EXCL_LINE -- compiler-generated cleanup for the returned QJsonObject (pattern 1)
 
@@ -41,9 +46,7 @@ QJsonObject BaseHandler::createErrorResponse(const QString &error, const QJsonVa
     errorObject["message"] = error;
     response["error"] = errorObject;
 
-    if (!requestId.isNull()) {
-        response["id"] = requestId;
-    }
+    response["id"] = responseId(requestId);
     return response;
 }
 

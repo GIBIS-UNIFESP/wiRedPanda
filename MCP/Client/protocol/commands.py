@@ -239,7 +239,7 @@ class CreateWaveformCommand(MCPCommand):
         elements: list[Annotated[int, Field(gt=0)]] | None = Field(
             default=None, description="Optional list of element IDs to analyze"
         )
-        duration: Annotated[int, Field(ge=1, le=1024)] | None = Field(
+        duration: Annotated[int, Field(ge=1, le=2048)] | None = Field(
             default=64, description="Number of simulation steps"
         )
         input_patterns: dict[str, list[Annotated[int, Field(ge=0, le=1)]]] | None = Field(

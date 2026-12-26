@@ -26,6 +26,7 @@
 #include "App/UI/MainWindow.h"
 #include "MCP/Server/Core/JsonRpcError.h"
 #include "MCP/Server/Handlers/ICHandler.h"
+#include "Tests/Unit/MCP/SchemaCheckedHandler.h"
 
 namespace {
 
@@ -90,7 +91,7 @@ void TestICHandler::cleanup()
 void TestICHandler::testHandleCommandRejectsUnknownCommand()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("not_a_real_command", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -104,7 +105,7 @@ void TestICHandler::testHandleCommandRejectsUnknownCommand()
 void TestICHandler::testHandleCreateIcRejectsMissingParams()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_ic", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -115,7 +116,7 @@ void TestICHandler::testHandleCreateIcRejectsNoScene()
 {
     MainWindow window;
     closeCurrentTab(window);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_ic", {{"name", "MyIC"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -125,7 +126,7 @@ void TestICHandler::testHandleCreateIcRejectsNoScene()
 void TestICHandler::testHandleCreateIcRejectsEmptyName()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_ic", {{"name", ""}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -135,7 +136,7 @@ void TestICHandler::testHandleCreateIcRejectsEmptyName()
 void TestICHandler::testHandleCreateIcRejectsNameWithPathSeparator()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_ic", {{"name", "sub/dir"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -155,7 +156,7 @@ void TestICHandler::testHandleCreateIcCreatesRealFile()
     scene->addItem(new InputSwitch());
     scene->addItem(new Led());
 
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand(
         "create_ic", {{"name", "MyNewIc"}, {"description", "a test IC"}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -184,7 +185,7 @@ void TestICHandler::testHandleCreateIcRejectsExistingFile()
     window.loadPandaFile(projectPath);
     window.currentTab()->scene()->addItem(new InputSwitch());
 
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("create_ic", {{"name", "Existing"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::IcError);
@@ -200,7 +201,7 @@ void TestICHandler::testHandleCreateIcRejectsEmptyCircuit()
     MainWindow window;
     window.loadPandaFile(projectPath);
 
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("create_ic", {{"name", "Empty"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::IcError);
@@ -230,7 +231,7 @@ void TestICHandler::testHandleCreateIcFailsOnUnwritableTarget()
     QVERIFY(QFile::setPermissions(tmpDir.path(), QFileDevice::ReadOwner | QFileDevice::ExeOwner));
     ScopedDirPermissionsRestore permGuard{tmpDir.path()};
 
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("create_ic", {{"name", "Unwritable"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::OperationFailed);
@@ -244,7 +245,7 @@ void TestICHandler::testHandleCreateIcFailsOnUnwritableTarget()
 void TestICHandler::testHandleInstantiateIcRejectsMissingParams()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("instantiate_ic", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -255,7 +256,7 @@ void TestICHandler::testHandleInstantiateIcRejectsNoScene()
 {
     MainWindow window;
     closeCurrentTab(window);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("instantiate_ic", {{"ic_name", "leaf"}, {"x", 0}, {"y", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -265,7 +266,7 @@ void TestICHandler::testHandleInstantiateIcRejectsNoScene()
 void TestICHandler::testHandleInstantiateIcRejectsEmptyName()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("instantiate_ic", {{"ic_name", ""}, {"x", 0}, {"y", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -275,7 +276,7 @@ void TestICHandler::testHandleInstantiateIcRejectsEmptyName()
 void TestICHandler::testHandleInstantiateIcRejectsAbsolutePathWithDotDot()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand(
         "instantiate_ic", {{"ic_name", "/tmp/../etc/evil"}, {"x", 0}, {"y", 0}}, 1);
@@ -286,7 +287,7 @@ void TestICHandler::testHandleInstantiateIcRejectsAbsolutePathWithDotDot()
 void TestICHandler::testHandleInstantiateIcRejectsRelativeNameWithPathSeparator()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("instantiate_ic", {{"ic_name", "sub/dir"}, {"x", 0}, {"y", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -302,7 +303,7 @@ void TestICHandler::testHandleInstantiateIcRejectsMissingFile()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand(
         "instantiate_ic", {{"ic_name", "does_not_exist"}, {"x", 0}, {"y", 0}}, 1);
@@ -320,7 +321,7 @@ void TestICHandler::testHandleInstantiateIcInstantiatesRealFileBackedIc()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("instantiate_ic", {{"ic_name", "leaf"}, {"x", 13}, {"y", 27}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -350,7 +351,7 @@ void TestICHandler::testHandleInstantiateIcInstantiatesViaAbsolutePath()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QString absoluteIcName = icDir.path() + "/leaf2";
     const QJsonObject response = handler.handleCommand(
@@ -379,7 +380,7 @@ void TestICHandler::testHandleInstantiateIcInlineRejectsUnreadableFile()
         QVERIFY(!f.open(QIODevice::ReadOnly));
     }
 
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand(
         "instantiate_ic", {{"ic_name", "leaf3"}, {"x", 0}, {"y", 0}, {"inline", true}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -399,7 +400,7 @@ void TestICHandler::testHandleInstantiateIcInlineDefaultsBlobNameToBaseName()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand(
         "instantiate_ic", {{"ic_name", "leaf4"}, {"x", 0}, {"y", 0}, {"inline", true}}, 1);
@@ -422,7 +423,7 @@ void TestICHandler::testHandleInstantiateIcInlineRejectsBlobNameCollision()
     window.loadPandaFile(projectPath);
     window.currentTab()->scene()->icRegistry()->registerBlob("dup", leafIcHandlerBytes());
 
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand(
         "instantiate_ic", {{"ic_name", "leaf5"}, {"x", 0}, {"y", 0}, {"inline", true}, {"blob_name", "dup"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -439,7 +440,7 @@ void TestICHandler::testHandleInstantiateIcInlineCreatesRealEmbeddedIc()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand(
         "instantiate_ic", {{"ic_name", "leaf6"}, {"x", 0}, {"y", 0}, {"inline", true}, {"blob_name", "myblob"}}, 1);
@@ -466,7 +467,7 @@ void TestICHandler::testHandleListIcsReturnsRealDefinitions()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("list_ics", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -508,7 +509,7 @@ void TestICHandler::testHandleListIcsSkipsUnreadableFile()
     WorkSpace().save(projectPath);
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("list_ics", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -550,7 +551,7 @@ void TestICHandler::testHandleListIcsMarksCorruptBodyAsInvalidDefinition()
     WorkSpace().save(projectPath);
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("list_ics", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -591,7 +592,7 @@ void TestICHandler::testHandleListIcsSkipsCorruptHeaderViaOuterCatch()
     WorkSpace().save(projectPath);
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("list_ics", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -618,7 +619,7 @@ void TestICHandler::testHandleListIcsSkipsCorruptHeaderViaOuterCatch()
 void TestICHandler::testHandleEmbedIcRejectsMissingParams()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("embed_ic", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -629,7 +630,7 @@ void TestICHandler::testHandleEmbedIcRejectsNoScene()
 {
     MainWindow window;
     closeCurrentTab(window);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("embed_ic", {{"element_id", 1}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -639,7 +640,7 @@ void TestICHandler::testHandleEmbedIcRejectsNoScene()
 void TestICHandler::testHandleEmbedIcRejectsNonPositiveElementId()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("embed_ic", {{"element_id", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -649,7 +650,7 @@ void TestICHandler::testHandleEmbedIcRejectsNonPositiveElementId()
 void TestICHandler::testHandleEmbedIcRejectsUnknownElement()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("embed_ic", {{"element_id", 999999}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -663,7 +664,7 @@ void TestICHandler::testHandleEmbedIcRejectsNonIcElement()
     auto *elm = new And();
     scene->addItem(elm);
 
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("embed_ic", {{"element_id", elm->id()}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::ValidationError);
@@ -679,7 +680,7 @@ void TestICHandler::testHandleEmbedIcRejectsAlreadyEmbedded()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject instResponse = handler.handleCommand(
         "instantiate_ic", {{"ic_name", "leaf8"}, {"x", 0}, {"y", 0}, {"inline", true}}, 1);
@@ -697,7 +698,7 @@ void TestICHandler::testHandleEmbedIcRejectsNoReferencedFile()
     auto *ic = new IC();
     scene->addItem(ic);
 
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("embed_ic", {{"element_id", ic->id()}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::IcError);
@@ -713,7 +714,7 @@ void TestICHandler::testHandleEmbedIcRejectsProjectNotSaved()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject instResponse = handler.handleCommand("instantiate_ic", {{"ic_name", "leaf9"}, {"x", 0}, {"y", 0}}, 1);
     const int id = instResponse["result"].toObject()["element_id"].toInt();
@@ -740,7 +741,7 @@ void TestICHandler::testHandleEmbedIcRejectsUnreadableFile()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject instResponse = handler.handleCommand("instantiate_ic", {{"ic_name", "leaf10"}, {"x", 0}, {"y", 0}}, 1);
     const int id = instResponse["result"].toObject()["element_id"].toInt();
@@ -770,7 +771,7 @@ void TestICHandler::testHandleEmbedIcRejectsBlobNameCollision()
     MainWindow window;
     window.loadPandaFile(projectPath);
     window.currentTab()->scene()->icRegistry()->registerBlob("dup2", leafIcHandlerBytes());
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject instResponse = handler.handleCommand("instantiate_ic", {{"ic_name", "leaf11"}, {"x", 0}, {"y", 0}}, 1);
     const int id = instResponse["result"].toObject()["element_id"].toInt();
@@ -790,7 +791,7 @@ void TestICHandler::testHandleEmbedIcEmbedsRealFileDefaultingBlobName()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject instResponse = handler.handleCommand("instantiate_ic", {{"ic_name", "leaf12"}, {"x", 0}, {"y", 0}}, 1);
     const int id = instResponse["result"].toObject()["element_id"].toInt();
@@ -814,7 +815,7 @@ void TestICHandler::testHandleEmbedIcEmbedsRealFileDefaultingBlobName()
 void TestICHandler::testHandleExtractIcRejectsMissingParams()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("extract_ic", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -825,7 +826,7 @@ void TestICHandler::testHandleExtractIcRejectsNoScene()
 {
     MainWindow window;
     closeCurrentTab(window);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("extract_ic", {{"blob_name", "whatever"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -835,7 +836,7 @@ void TestICHandler::testHandleExtractIcRejectsNoScene()
 void TestICHandler::testHandleExtractIcRejectsProjectNotSaved()
 {
     MainWindow window;
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("extract_ic", {{"blob_name", "whatever"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -851,7 +852,7 @@ void TestICHandler::testHandleExtractIcRejectsEmptyBlobName()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("extract_ic", {{"blob_name", ""}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -867,7 +868,7 @@ void TestICHandler::testHandleExtractIcRejectsUnknownBlob()
 
     MainWindow window;
     window.loadPandaFile(projectPath);
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("extract_ic", {{"blob_name", "nope"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -884,7 +885,7 @@ void TestICHandler::testHandleExtractIcAppendsPandaExtension()
     MainWindow window;
     window.loadPandaFile(projectPath);
     window.currentTab()->scene()->icRegistry()->registerBlob("blobext", leafIcHandlerBytes());
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("extract_ic", {{"blob_name", "blobext"}, {"file_name", "myoutput"}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -910,7 +911,7 @@ void TestICHandler::testHandleExtractIcRejectsExistingFileWithoutOverwrite()
         f.write("x");
     }
 
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand(
         "extract_ic", {{"blob_name", "blobexist"}, {"file_name", "existing.panda"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -935,7 +936,7 @@ void TestICHandler::testHandleExtractIcOverwritesExistingFileWhenRequested()
         f.write("x");
     }
 
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand(
         "extract_ic", {{"blob_name", "blobexist2"}, {"file_name", "existing2.panda"}, {"overwrite", true}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -951,7 +952,7 @@ void TestICHandler::testHandleExtractIcExtractsRealFileWithDefaultName()
     MainWindow window;
     window.loadPandaFile(projectPath);
     window.currentTab()->scene()->icRegistry()->registerBlob("blobdefault", leafIcHandlerBytes());
-    ICHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ICHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("extract_ic", {{"blob_name", "blobdefault"}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));

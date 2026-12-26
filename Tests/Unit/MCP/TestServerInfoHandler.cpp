@@ -15,6 +15,7 @@
 #include "MCP/Server/Core/JsonRpcError.h"
 #include "MCP/Server/Core/MCPValidator.h"
 #include "MCP/Server/Handlers/ServerInfoHandler.h"
+#include "Tests/Unit/MCP/SchemaCheckedHandler.h"
 
 namespace {
 QString serverInfoRealSchemaPath()
@@ -26,7 +27,7 @@ QString serverInfoRealSchemaPath()
 void TestServerInfoHandler::testHandleGetServerInfoReturnsRealInfo()
 {
     MainWindow window;
-    ServerInfoHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ServerInfoHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("get_server_info", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -43,7 +44,7 @@ void TestServerInfoHandler::testHandleGetServerInfoReturnsRealInfo()
 void TestServerInfoHandler::testHandleListCommandsReturnsFullTableAndSortedCategories()
 {
     MainWindow window;
-    ServerInfoHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ServerInfoHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("list_commands", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -75,7 +76,7 @@ void TestServerInfoHandler::testHandleListCommandsReturnsFullTableAndSortedCateg
 void TestServerInfoHandler::testHandleDescribeCommandRejectsMissingName()
 {
     MainWindow window;
-    ServerInfoHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ServerInfoHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("describe_command", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -85,7 +86,7 @@ void TestServerInfoHandler::testHandleDescribeCommandRejectsMissingName()
 void TestServerInfoHandler::testHandleDescribeCommandRejectsEmptyName()
 {
     MainWindow window;
-    ServerInfoHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ServerInfoHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("describe_command", {{"name", ""}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -95,7 +96,7 @@ void TestServerInfoHandler::testHandleDescribeCommandRejectsEmptyName()
 void TestServerInfoHandler::testHandleDescribeCommandRejectsUnknownName()
 {
     MainWindow window;
-    ServerInfoHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ServerInfoHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("describe_command", {{"name", "totally_made_up"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -105,7 +106,7 @@ void TestServerInfoHandler::testHandleDescribeCommandRejectsUnknownName()
 void TestServerInfoHandler::testHandleDescribeCommandRejectsNoValidator()
 {
     MainWindow window;
-    ServerInfoHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ServerInfoHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("describe_command", {{"name", "get_server_info"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -120,7 +121,7 @@ void TestServerInfoHandler::testHandleDescribeCommandReturnsRealSchemas()
     QVERIFY(validator.isSchemaLoaded());
 
     MainWindow window;
-    ServerInfoHandler handler(&window, &validator);
+    SchemaCheckedHandler<ServerInfoHandler> handler(&window, &validator);
 
     const QJsonObject response = handler.handleCommand("describe_command", {{"name", "create_element"}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -135,7 +136,7 @@ void TestServerInfoHandler::testHandleDescribeCommandReturnsRealSchemas()
 void TestServerInfoHandler::testHandleCommandRejectsUnknownCommand()
 {
     MainWindow window;
-    ServerInfoHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ServerInfoHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("totally_made_up", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));

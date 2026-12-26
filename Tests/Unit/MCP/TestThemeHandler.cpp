@@ -12,6 +12,7 @@
 #include "MCP/Server/Core/JsonRpcError.h"
 #include "MCP/Server/Handlers/ThemeHandler.h"
 #include "Tests/Common/TestUtils.h"
+#include "Tests/Unit/MCP/SchemaCheckedHandler.h"
 
 void TestThemeHandler::testHandleGetThemeReturnsCurrentTheme()
 {
@@ -19,7 +20,7 @@ void TestThemeHandler::testHandleGetThemeReturnsCurrentTheme()
     ThemeManager::setTheme(Theme::Dark);
 
     MainWindow window;
-    ThemeHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ThemeHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("get_theme", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -33,7 +34,8 @@ void TestThemeHandler::testHandleSetThemeAppliesLightDarkAndSystem()
     const Theme prevTheme = ThemeManager::theme();
 
     MainWindow window;
-    ThemeHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ThemeHandler> handler(&window, nullptr);
+    handler.checkCommands = false;
 
     const QJsonObject lightResponse = handler.handleCommand("set_theme", {{"theme", "light"}}, 1);
     QVERIFY2(lightResponse.contains("result"), qPrintable(QJsonDocument(lightResponse).toJson()));
@@ -55,7 +57,7 @@ void TestThemeHandler::testHandleSetThemeAppliesLightDarkAndSystem()
 void TestThemeHandler::testHandleSetThemeRejectsMissingParam()
 {
     MainWindow window;
-    ThemeHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ThemeHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("set_theme", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -65,7 +67,7 @@ void TestThemeHandler::testHandleSetThemeRejectsMissingParam()
 void TestThemeHandler::testHandleSetThemeRejectsInvalidValue()
 {
     MainWindow window;
-    ThemeHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ThemeHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("set_theme", {{"theme", "purple"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -78,7 +80,7 @@ void TestThemeHandler::testHandleGetEffectiveThemeReturnsResolvedTheme()
     ThemeManager::setTheme(Theme::Light);
 
     MainWindow window;
-    ThemeHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ThemeHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("get_effective_theme", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -97,7 +99,7 @@ void TestThemeHandler::testHandleGetEffectiveThemeResolvesSystemTheme()
     ThemeManager::setTheme(Theme::System);
 
     MainWindow window;
-    ThemeHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ThemeHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("get_effective_theme", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -109,7 +111,7 @@ void TestThemeHandler::testHandleGetEffectiveThemeResolvesSystemTheme()
 void TestThemeHandler::testHandleCommandRejectsUnknownCommand()
 {
     MainWindow window;
-    ThemeHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ThemeHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("totally_made_up", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));

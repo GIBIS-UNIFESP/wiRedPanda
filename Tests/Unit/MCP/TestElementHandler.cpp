@@ -23,6 +23,7 @@
 #include "App/Wiring/Port.h"
 #include "MCP/Server/Core/JsonRpcError.h"
 #include "MCP/Server/Handlers/ElementHandler.h"
+#include "Tests/Unit/MCP/SchemaCheckedHandler.h"
 
 namespace {
 
@@ -54,7 +55,7 @@ void TestElementHandler::testSetElementPropertiesAcceptsNegativeClockDelay()
     // so a legitimate negative phase delay was rejected outright via the MCP path even
     // though the GUI property editor and a direct C++ call both accept it.
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const int clockId = createClock(handler);
     QVERIFY(clockId != 0);
@@ -71,7 +72,7 @@ void TestElementHandler::testSetElementPropertiesAcceptsNegativeClockDelay()
 void TestElementHandler::testSetElementPropertiesRejectsClockDelayOutOfRange()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const int clockId = createClock(handler);
     QVERIFY(clockId != 0);
@@ -92,7 +93,7 @@ void TestElementHandler::testSetElementPropertiesRejectsClockDelayOutOfRange()
 void TestElementHandler::testHandleCreateElementRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_element", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -102,7 +103,7 @@ void TestElementHandler::testHandleCreateElementRejectsMissingParams()
 void TestElementHandler::testHandleCreateElementRejectsEmptyType()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_element", {{"type", ""}, {"x", 0}, {"y", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -112,7 +113,7 @@ void TestElementHandler::testHandleCreateElementRejectsEmptyType()
 void TestElementHandler::testHandleCreateElementRejectsNonNumericX()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_element", {{"type", "And"}, {"x", "bad"}, {"y", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -122,7 +123,7 @@ void TestElementHandler::testHandleCreateElementRejectsNonNumericX()
 void TestElementHandler::testHandleCreateElementRejectsNonNumericY()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_element", {{"type", "And"}, {"x", 0}, {"y", "bad"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -132,7 +133,7 @@ void TestElementHandler::testHandleCreateElementRejectsNonNumericY()
 void TestElementHandler::testHandleCreateElementRejectsInvalidType()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_element", {{"type", "NotARealType"}, {"x", 0}, {"y", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -147,7 +148,7 @@ void TestElementHandler::testHandleCreateElementRejectsNoScene()
     emit tabs->tabCloseRequested(0);
     QVERIFY(!window.currentTab());
 
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("create_element", {{"type", "And"}, {"x", 0}, {"y", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::SceneNotAvailable);
@@ -156,7 +157,7 @@ void TestElementHandler::testHandleCreateElementRejectsNoScene()
 void TestElementHandler::testHandleCreateElementCreatesRealElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_element", {{"type", "And"}, {"x", 10}, {"y", 20}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -172,7 +173,7 @@ void TestElementHandler::testHandleCreateElementCreatesRealElement()
 void TestElementHandler::testHandleCreateElementAppliesLabel()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("create_element", {{"type", "And"}, {"x", 0}, {"y", 0}, {"label", "MyGate"}}, 1);
     const int id = response["result"].toObject()["element_id"].toInt();
@@ -186,7 +187,7 @@ void TestElementHandler::testHandleCreateElementAppliesLabel()
 void TestElementHandler::testHandleDeleteElementRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("delete_element", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -196,7 +197,7 @@ void TestElementHandler::testHandleDeleteElementRejectsMissingParams()
 void TestElementHandler::testHandleDeleteElementRejectsUnknownElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("delete_element", {{"element_id", 999999}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -206,7 +207,7 @@ void TestElementHandler::testHandleDeleteElementRejectsUnknownElement()
 void TestElementHandler::testHandleDeleteElementDeletesRealElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
     QVERIFY(elementById(window, id));
 
@@ -227,7 +228,7 @@ void TestElementHandler::testHandleListElementsRejectsNoScene()
     emit tabs->tabCloseRequested(0);
     QVERIFY(!window.currentTab());
 
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("list_elements", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::SceneNotAvailable);
@@ -236,7 +237,7 @@ void TestElementHandler::testHandleListElementsRejectsNoScene()
 void TestElementHandler::testHandleListElementsReturnsRealElements()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     createElement(handler, "And", 5, 5);
     const int clockId = createClock(handler);
     createElement(handler, "InputSwitch"); // hasTrigger, GraphicElementInput ("locked")
@@ -288,7 +289,7 @@ void TestElementHandler::testHandleListElementsReturnsRealElements()
 void TestElementHandler::testHandleMoveElementRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("move_element", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -298,7 +299,7 @@ void TestElementHandler::testHandleMoveElementRejectsMissingParams()
 void TestElementHandler::testHandleMoveElementRejectsInvalidCoordinates()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("move_element", {{"element_id", id}, {"x", "bad"}, {"y", 0}}, 1);
@@ -309,7 +310,7 @@ void TestElementHandler::testHandleMoveElementRejectsInvalidCoordinates()
 void TestElementHandler::testHandleMoveElementRejectsNonNumericY()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("move_element", {{"element_id", id}, {"x", 0}, {"y", "bad"}}, 1);
@@ -320,7 +321,7 @@ void TestElementHandler::testHandleMoveElementRejectsNonNumericY()
 void TestElementHandler::testHandleMoveElementRejectsUnknownElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("move_element", {{"element_id", 999999}, {"x", 0}, {"y", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -330,7 +331,7 @@ void TestElementHandler::testHandleMoveElementRejectsUnknownElement()
 void TestElementHandler::testHandleMoveElementMovesRealElementSnappedToGrid()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And", 0, 0);
 
     // gridSize is 16, snap unit is gridSize/2 == 8: 103 -> round(12.875)*8 == 104, 97 -> round(12.125)*8 == 96.
@@ -351,7 +352,7 @@ void TestElementHandler::testHandleMoveElementMovesRealElementSnappedToGrid()
 void TestElementHandler::testHandleSetElementPropertiesRejectsMissingElementId()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -361,7 +362,7 @@ void TestElementHandler::testHandleSetElementPropertiesRejectsMissingElementId()
 void TestElementHandler::testHandleSetElementPropertiesRejectsUnknownElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", 999999}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -371,7 +372,7 @@ void TestElementHandler::testHandleSetElementPropertiesRejectsUnknownElement()
 void TestElementHandler::testHandleSetElementPropertiesRejectsPortSizeParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"input_size", 3}}, 1);
@@ -382,7 +383,7 @@ void TestElementHandler::testHandleSetElementPropertiesRejectsPortSizeParams()
 void TestElementHandler::testGetOutputValueReportsFourStateStatus()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
     auto *element = elementById(window, id);
     QVERIFY(element);
@@ -414,7 +415,7 @@ void TestElementHandler::testGetOutputValueReportsFourStateStatus()
 void TestElementHandler::testHandleSetElementPropertiesChangesLabel()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"label", "NewLabel"}}, 1);
@@ -426,7 +427,7 @@ void TestElementHandler::testHandleSetElementPropertiesChangesLabel()
 void TestElementHandler::testHandleSetElementPropertiesChangesColorWhenSupported()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "Led"); // hasColors
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"color", "blue"}}, 1);
@@ -437,7 +438,7 @@ void TestElementHandler::testHandleSetElementPropertiesChangesColorWhenSupported
 void TestElementHandler::testHandleSetElementPropertiesChangesFrequencyWhenSupported()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createClock(handler); // hasFrequency
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"frequency", 2.5}}, 1);
@@ -448,7 +449,7 @@ void TestElementHandler::testHandleSetElementPropertiesChangesFrequencyWhenSuppo
 void TestElementHandler::testHandleSetElementPropertiesRejectsInvalidFrequency()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createClock(handler);
 
     QCOMPARE(handler.handleCommand("set_element_properties", {{"element_id", id}, {"frequency", "bad"}}, 1)["error"].toObject()["code"].toInt(),
@@ -462,7 +463,7 @@ void TestElementHandler::testHandleSetElementPropertiesRejectsInvalidFrequency()
 void TestElementHandler::testHandleSetElementPropertiesRejectsNonNumericDelay()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createClock(handler); // hasDelay
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"delay", "bad"}}, 1);
@@ -473,7 +474,7 @@ void TestElementHandler::testHandleSetElementPropertiesRejectsNonNumericDelay()
 void TestElementHandler::testHandleSetElementPropertiesChangesRotation()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"rotation", 90}}, 1);
@@ -484,7 +485,7 @@ void TestElementHandler::testHandleSetElementPropertiesChangesRotation()
 void TestElementHandler::testHandleSetElementPropertiesChangesTriggerWhenSupported()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "InputSwitch"); // hasTrigger
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"trigger", "Ctrl+K"}}, 1);
@@ -495,7 +496,7 @@ void TestElementHandler::testHandleSetElementPropertiesChangesTriggerWhenSupport
 void TestElementHandler::testHandleSetElementPropertiesChangesLockedState()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "InputSwitch");
     auto *inputElm = dynamic_cast<GraphicElementInput *>(elementById(window, id));
     QVERIFY(inputElm);
@@ -509,7 +510,7 @@ void TestElementHandler::testHandleSetElementPropertiesChangesLockedState()
 void TestElementHandler::testHandleSetElementPropertiesChangesVolumeWhenSupported()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "Buzzer"); // hasVolume
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"volume", 0.5}}, 1);
@@ -520,7 +521,7 @@ void TestElementHandler::testHandleSetElementPropertiesChangesVolumeWhenSupporte
 void TestElementHandler::testHandleSetElementPropertiesRejectsInvalidVolume()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "Buzzer");
 
     QCOMPARE(handler.handleCommand("set_element_properties", {{"element_id", id}, {"volume", "bad"}}, 1)["error"].toObject()["code"].toInt(),
@@ -534,7 +535,7 @@ void TestElementHandler::testHandleSetElementPropertiesRejectsInvalidVolume()
 void TestElementHandler::testHandleSetElementPropertiesChangesAppearance()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And"); // canChangeAppearance
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"appearance", ""}}, 1);
@@ -545,7 +546,7 @@ void TestElementHandler::testHandleSetElementPropertiesChangesAppearance()
 void TestElementHandler::testHandleSetElementPropertiesChangesAppearanceAtIndex()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("set_element_properties",
@@ -557,7 +558,7 @@ void TestElementHandler::testHandleSetElementPropertiesChangesAppearanceAtIndex(
 void TestElementHandler::testHandleSetElementPropertiesChangesWirelessModeAndSeversConnections()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
 
     const int nodeId = createElement(handler, "Node");
@@ -587,7 +588,7 @@ void TestElementHandler::testHandleSetElementPropertiesRxModeSeversInputConnecti
     // receives wirelessly, so a wired connection on its now-redundant *input* port must be
     // severed (mirrors the Tx test, which severs the output port instead).
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
 
     const int nodeId = createElement(handler, "Node");
@@ -612,7 +613,7 @@ void TestElementHandler::testHandleSetElementPropertiesRxModeSeversInputConnecti
 void TestElementHandler::testHandleSetElementPropertiesAcceptsWirelessModeNoneForRealNode()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
 
     const int nodeId = createElement(handler, "Node");
@@ -639,7 +640,7 @@ void TestElementHandler::testHandleSetElementPropertiesAcceptsWirelessModeNoneFo
 void TestElementHandler::testHandleSetElementPropertiesRejectsInvalidWirelessMode()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int nodeId = createElement(handler, "Node");
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", nodeId}, {"wireless_mode", 99}}, 1);
@@ -650,7 +651,7 @@ void TestElementHandler::testHandleSetElementPropertiesRejectsInvalidWirelessMod
 void TestElementHandler::testHandleSetElementPropertiesIgnoresWirelessModeForNonNode()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("set_element_properties", {{"element_id", id}, {"wireless_mode", 1}}, 1);
@@ -661,7 +662,7 @@ void TestElementHandler::testHandleSetElementPropertiesIgnoresWirelessModeForNon
 void TestElementHandler::testHandleSetElementPropertiesPushesUndoableCommand()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
     auto *scene = window.currentTab()->scene();
     auto *element = elementById(window, id);
@@ -681,7 +682,7 @@ void TestElementHandler::testHandleSetElementPropertiesPushesUndoableCommand()
 void TestElementHandler::testHandleSetInputValueRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("set_input_value", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -691,7 +692,7 @@ void TestElementHandler::testHandleSetInputValueRejectsMissingParams()
 void TestElementHandler::testHandleSetInputValueRejectsUnknownElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("set_input_value", {{"element_id", 999999}, {"value", true}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -701,7 +702,7 @@ void TestElementHandler::testHandleSetInputValueRejectsUnknownElement()
 void TestElementHandler::testHandleSetInputValueRejectsNonInputElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("set_input_value", {{"element_id", id}, {"value", true}}, 1);
@@ -712,7 +713,7 @@ void TestElementHandler::testHandleSetInputValueRejectsNonInputElement()
 void TestElementHandler::testHandleSetInputValueSetsRealValue()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "InputSwitch");
     auto *inputElm = dynamic_cast<GraphicElementInput *>(elementById(window, id));
     QVERIFY(inputElm);
@@ -730,7 +731,7 @@ void TestElementHandler::testHandleSetInputValueSetsRealValue()
 void TestElementHandler::testHandleGetOutputValueRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("get_output_value", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -740,7 +741,7 @@ void TestElementHandler::testHandleGetOutputValueRejectsMissingParams()
 void TestElementHandler::testHandleGetOutputValueRejectsUnknownElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("get_output_value", {{"element_id", 999999}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -750,7 +751,7 @@ void TestElementHandler::testHandleGetOutputValueRejectsUnknownElement()
 void TestElementHandler::testHandleGetOutputValueReturnsInputElementValue()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "InputSwitch");
     auto *inputElm = dynamic_cast<GraphicElementInput *>(elementById(window, id));
     inputElm->setOn(true);
@@ -769,7 +770,7 @@ void TestElementHandler::testHandleGetOutputValueReturnsInputElementValue()
 void TestElementHandler::testHandleGetOutputValueReadsEachPortOfAnInput()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "InputRotary");
     auto *rotary = dynamic_cast<GraphicElementInput *>(elementById(window, id));
     QVERIFY(rotary);
@@ -788,7 +789,7 @@ void TestElementHandler::testHandleGetOutputValueReadsEachPortOfAnInput()
 void TestElementHandler::testHandleGetOutputValueReturnsGenericElementValue()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And"); // generic (non-input, non-Output-group) element
 
     const QJsonObject response = handler.handleCommand("get_output_value", {{"element_id", id}}, 1);
@@ -799,7 +800,7 @@ void TestElementHandler::testHandleGetOutputValueReturnsGenericElementValue()
 void TestElementHandler::testHandleGetOutputValueReturnsOutputGroupValue()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "Led"); // ElementGroup::Output
 
     const QJsonObject response = handler.handleCommand("get_output_value", {{"element_id", id}, {"port", 0}}, 1);
@@ -810,7 +811,7 @@ void TestElementHandler::testHandleGetOutputValueReturnsOutputGroupValue()
 void TestElementHandler::testHandleGetOutputValueRejectsInvalidPort()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("get_output_value", {{"element_id", id}, {"port", -1}}, 1);
@@ -821,7 +822,7 @@ void TestElementHandler::testHandleGetOutputValueRejectsInvalidPort()
 void TestElementHandler::testHandleGetOutputValueRejectsOutOfRangePort()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int andId = createElement(handler, "And");
     QCOMPARE(handler.handleCommand("get_output_value", {{"element_id", andId}, {"port", 99}}, 1)["error"].toObject()["code"].toInt(),
              JsonRpcError::ValidationError);
@@ -838,7 +839,7 @@ void TestElementHandler::testHandleGetOutputValueRejectsOutOfRangePort()
 void TestElementHandler::testHandleRotateElementRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("rotate_element", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -848,7 +849,7 @@ void TestElementHandler::testHandleRotateElementRejectsMissingParams()
 void TestElementHandler::testHandleRotateElementRejectsInvalidAngle()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("rotate_element", {{"element_id", id}, {"angle", "bad"}}, 1);
@@ -859,7 +860,7 @@ void TestElementHandler::testHandleRotateElementRejectsInvalidAngle()
 void TestElementHandler::testHandleRotateElementRejectsUnknownElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("rotate_element", {{"element_id", 999999}, {"angle", 90}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -869,7 +870,7 @@ void TestElementHandler::testHandleRotateElementRejectsUnknownElement()
 void TestElementHandler::testHandleRotateElementNormalizesAngle()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("rotate_element", {{"element_id", id}, {"angle", 450}}, 1);
@@ -888,7 +889,7 @@ void TestElementHandler::testHandleRotateElementNormalizesAngle()
 void TestElementHandler::testHandleFlipElementRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("flip_element", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -898,7 +899,7 @@ void TestElementHandler::testHandleFlipElementRejectsMissingParams()
 void TestElementHandler::testHandleFlipElementRejectsInvalidAxis()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     QCOMPARE(handler.handleCommand("flip_element", {{"element_id", id}, {"axis", "bad"}}, 1)["error"].toObject()["code"].toInt(),
@@ -910,7 +911,7 @@ void TestElementHandler::testHandleFlipElementRejectsInvalidAxis()
 void TestElementHandler::testHandleFlipElementRejectsUnknownElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("flip_element", {{"element_id", 999999}, {"axis", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -920,7 +921,7 @@ void TestElementHandler::testHandleFlipElementRejectsUnknownElement()
 void TestElementHandler::testHandleFlipElementFlipsRealElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject hResponse = handler.handleCommand("flip_element", {{"element_id", id}, {"axis", 0}}, 1);
@@ -938,7 +939,7 @@ void TestElementHandler::testHandleFlipElementFlipsRealElement()
 void TestElementHandler::testHandleUpdateElementDelegatesAndSimplifiesResponse()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("update_element", {{"element_id", id}, {"label", "Updated"}}, 1);
@@ -951,7 +952,7 @@ void TestElementHandler::testHandleUpdateElementDelegatesAndSimplifiesResponse()
 void TestElementHandler::testHandleUpdateElementPropagatesErrors()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("update_element", {{"element_id", 999999}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -965,7 +966,7 @@ void TestElementHandler::testHandleUpdateElementPropagatesErrors()
 void TestElementHandler::testHandleChangeInputSizeRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("change_input_size", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -975,7 +976,7 @@ void TestElementHandler::testHandleChangeInputSizeRejectsMissingParams()
 void TestElementHandler::testHandleChangeInputSizeRejectsInvalidSize()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("change_input_size", {{"element_id", id}, {"size", 0}}, 1);
@@ -986,7 +987,7 @@ void TestElementHandler::testHandleChangeInputSizeRejectsInvalidSize()
 void TestElementHandler::testHandleChangeInputSizeRejectsOutOfRangeSize()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And"); // input range [2, 8]
 
     QCOMPARE(handler.handleCommand("change_input_size", {{"element_id", id}, {"size", 1}}, 1)["error"].toObject()["code"].toInt(),
@@ -998,7 +999,7 @@ void TestElementHandler::testHandleChangeInputSizeRejectsOutOfRangeSize()
 void TestElementHandler::testHandleChangeInputSizeRejectsUnknownElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("change_input_size", {{"element_id", 999999}, {"size", 4}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -1008,7 +1009,7 @@ void TestElementHandler::testHandleChangeInputSizeRejectsUnknownElement()
 void TestElementHandler::testHandleChangeInputSizeChangesRealSize()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("change_input_size", {{"element_id", id}, {"size", 4}}, 1);
@@ -1020,7 +1021,7 @@ void TestElementHandler::testHandleChangeInputSizeChangesRealSize()
 void TestElementHandler::testHandleChangeOutputSizeRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("change_output_size", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -1030,7 +1031,7 @@ void TestElementHandler::testHandleChangeOutputSizeRejectsMissingParams()
 void TestElementHandler::testHandleChangeOutputSizeRejectsInvalidSize()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "Demux");
 
     const QJsonObject response = handler.handleCommand("change_output_size", {{"element_id", id}, {"size", 0}}, 1);
@@ -1041,7 +1042,7 @@ void TestElementHandler::testHandleChangeOutputSizeRejectsInvalidSize()
 void TestElementHandler::testHandleChangeOutputSizeRejectsOutOfRangeSize()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "Demux"); // output range [2, 8]
 
     QCOMPARE(handler.handleCommand("change_output_size", {{"element_id", id}, {"size", 1}}, 1)["error"].toObject()["code"].toInt(),
@@ -1053,7 +1054,7 @@ void TestElementHandler::testHandleChangeOutputSizeRejectsOutOfRangeSize()
 void TestElementHandler::testHandleChangeOutputSizeRejectsUnknownElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("change_output_size", {{"element_id", 999999}, {"size", 4}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -1063,7 +1064,7 @@ void TestElementHandler::testHandleChangeOutputSizeRejectsUnknownElement()
 void TestElementHandler::testHandleChangeOutputSizeChangesRealSize()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "Demux");
 
     const QJsonObject response = handler.handleCommand("change_output_size", {{"element_id", id}, {"size", 4}}, 1);
@@ -1079,7 +1080,7 @@ void TestElementHandler::testHandleChangeOutputSizeChangesRealSize()
 void TestElementHandler::testHandleToggleTruthTableOutputRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("toggle_truth_table_output", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -1089,7 +1090,7 @@ void TestElementHandler::testHandleToggleTruthTableOutputRejectsMissingParams()
 void TestElementHandler::testHandleToggleTruthTableOutputRejectsInvalidPosition()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "TruthTable");
 
     const QJsonObject response = handler.handleCommand("toggle_truth_table_output", {{"element_id", id}, {"position", -1}}, 1);
@@ -1100,7 +1101,7 @@ void TestElementHandler::testHandleToggleTruthTableOutputRejectsInvalidPosition(
 void TestElementHandler::testHandleToggleTruthTableOutputRejectsUnknownElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("toggle_truth_table_output", {{"element_id", 999999}, {"position", 0}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -1110,7 +1111,7 @@ void TestElementHandler::testHandleToggleTruthTableOutputRejectsUnknownElement()
 void TestElementHandler::testHandleToggleTruthTableOutputRejectsNonTruthTable()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("toggle_truth_table_output", {{"element_id", id}, {"position", 0}}, 1);
@@ -1121,7 +1122,7 @@ void TestElementHandler::testHandleToggleTruthTableOutputRejectsNonTruthTable()
 void TestElementHandler::testHandleToggleTruthTableOutputRejectsOutOfRangePosition()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "TruthTable");
     auto *truthTable = dynamic_cast<TruthTable *>(elementById(window, id));
     const int maxPosition = 256 * truthTable->outputSize();
@@ -1134,7 +1135,7 @@ void TestElementHandler::testHandleToggleTruthTableOutputRejectsOutOfRangePositi
 void TestElementHandler::testHandleToggleTruthTableOutputTogglesRealCell()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "TruthTable");
     auto *truthTable = dynamic_cast<TruthTable *>(elementById(window, id));
 
@@ -1151,7 +1152,7 @@ void TestElementHandler::testHandleToggleTruthTableOutputTogglesRealCell()
 void TestElementHandler::testHandleMorphElementRejectsMissingParams()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("morph_element", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -1161,7 +1162,7 @@ void TestElementHandler::testHandleMorphElementRejectsMissingParams()
 void TestElementHandler::testHandleMorphElementRejectsNonArrayElementIds()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("morph_element", {{"element_ids", 5}, {"target_type", "Or"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -1171,7 +1172,7 @@ void TestElementHandler::testHandleMorphElementRejectsNonArrayElementIds()
 void TestElementHandler::testHandleMorphElementRejectsEmptyElementIds()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("morph_element", {{"element_ids", QJsonArray()}, {"target_type", "Or"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -1181,7 +1182,7 @@ void TestElementHandler::testHandleMorphElementRejectsEmptyElementIds()
 void TestElementHandler::testHandleMorphElementRejectsEmptyTargetType()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("morph_element", {{"element_ids", QJsonArray{id}}, {"target_type", ""}}, 1);
@@ -1192,7 +1193,7 @@ void TestElementHandler::testHandleMorphElementRejectsEmptyTargetType()
 void TestElementHandler::testHandleMorphElementRejectsInvalidTargetType()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("morph_element", {{"element_ids", QJsonArray{id}}, {"target_type", "NotReal"}}, 1);
@@ -1203,7 +1204,7 @@ void TestElementHandler::testHandleMorphElementRejectsInvalidTargetType()
 void TestElementHandler::testHandleMorphElementRejectsNonIntegerElementId()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("morph_element", {{"element_ids", QJsonArray{"not a number"}}, {"target_type", "Or"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -1213,7 +1214,7 @@ void TestElementHandler::testHandleMorphElementRejectsNonIntegerElementId()
 void TestElementHandler::testHandleMorphElementRejectsUnknownElementId()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("morph_element", {{"element_ids", QJsonArray{999999}}, {"target_type", "Or"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -1223,7 +1224,7 @@ void TestElementHandler::testHandleMorphElementRejectsUnknownElementId()
 void TestElementHandler::testHandleMorphElementRejectsNonGraphicElementItem()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     const int a = createElement(handler, "And");
     const int b = createElement(handler, "And", 100, 100);
@@ -1242,7 +1243,7 @@ void TestElementHandler::testHandleMorphElementRejectsNonGraphicElementItem()
 void TestElementHandler::testHandleMorphElementMorphsRealElement()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
     const int id = createElement(handler, "And");
 
     const QJsonObject response = handler.handleCommand("morph_element", {{"element_ids", QJsonArray{id}}, {"target_type", "Or"}}, 1);
@@ -1259,7 +1260,7 @@ void TestElementHandler::testHandleMorphElementMorphsRealElement()
 void TestElementHandler::testHandleCommandRejectsUnknownCommand()
 {
     MainWindow window;
-    ElementHandler handler(&window, nullptr);
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("totally_made_up", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));

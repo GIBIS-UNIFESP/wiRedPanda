@@ -14,6 +14,7 @@
 #include "App/UI/CircuitExporter.h"
 #include "App/UI/MainWindow.h"
 #include "MCP/Server/Handlers/FileHandler.h"
+#include "Tests/Unit/MCP/SchemaCheckedHandler.h"
 
 void TestFileHandlerSecurity::testExportImagePngClampsExtremeSceneDimensions()
 {
@@ -22,7 +23,7 @@ void TestFileHandlerSecurity::testExportImagePngClampsExtremeSceneDimensions()
     window.currentTab()->scene()->addItem(sw);
     sw->setPos(1e9, 1e9);
 
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     QTemporaryDir tmpDir;
     QVERIFY(tmpDir.isValid());
@@ -43,7 +44,8 @@ void TestFileHandlerSecurity::testExportImageClampsExcessivePadding()
     MainWindow window;
     window.currentTab()->scene()->addItem(new InputSwitch());
 
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
+    handler.checkCommands = false;
 
     QTemporaryDir tmpDir;
     QVERIFY(tmpDir.isValid());
@@ -69,7 +71,8 @@ void TestFileHandlerSecurity::testExportImageClampsNegativePadding()
     MainWindow window;
     window.currentTab()->scene()->addItem(new InputSwitch());
 
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
+    handler.checkCommands = false;
 
     QTemporaryDir tmpDir;
     QVERIFY(tmpDir.isValid());

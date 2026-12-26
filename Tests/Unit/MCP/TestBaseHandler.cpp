@@ -50,7 +50,8 @@ void TestBaseHandler::testCreateSuccessResponseOmitsIdWhenNull()
     StubHandler handler(&window, nullptr);
 
     const QJsonObject response = handler.createSuccessResponse();
-    QVERIFY(!response.contains("id"));
+    QVERIFY(response.contains("id"));
+    QVERIFY(response.value("id").isNull());
 }
 
 void TestBaseHandler::testCreateErrorResponseIncludesCodeAndMessage()
@@ -71,7 +72,8 @@ void TestBaseHandler::testCreateErrorResponseOmitsIdWhenNull()
     StubHandler handler(&window, nullptr);
 
     const QJsonObject response = handler.createErrorResponse("boom");
-    QVERIFY(!response.contains("id"));
+    QVERIFY(response.contains("id"));
+    QVERIFY(response.value("id").isNull());
 }
 
 void TestBaseHandler::testValidateParametersAcceptsWhenAllPresent()

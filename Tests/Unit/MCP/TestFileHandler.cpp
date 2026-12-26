@@ -20,6 +20,7 @@
 #include "App/UI/MainWindow.h"
 #include "MCP/Server/Core/JsonRpcError.h"
 #include "MCP/Server/Handlers/FileHandler.h"
+#include "Tests/Unit/MCP/SchemaCheckedHandler.h"
 
 namespace {
 
@@ -33,7 +34,7 @@ void addAndGate(Scene *scene)
 void TestFileHandler::testHandleLoadCircuitRejectsMissingFilename()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("load_circuit", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -43,7 +44,7 @@ void TestFileHandler::testHandleLoadCircuitRejectsMissingFilename()
 void TestFileHandler::testHandleLoadCircuitRejectsEmptyFilename()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("load_circuit", {{"filename", ""}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -52,7 +53,7 @@ void TestFileHandler::testHandleLoadCircuitRejectsEmptyFilename()
 
 void TestFileHandler::testHandleLoadCircuitRejectsNoMainWindow()
 {
-    FileHandler handler(nullptr, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(nullptr, nullptr);
 
     const QJsonObject response = handler.handleCommand("load_circuit", {{"filename", "x.panda"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -62,7 +63,7 @@ void TestFileHandler::testHandleLoadCircuitRejectsNoMainWindow()
 void TestFileHandler::testHandleLoadCircuitLoadsRealFile()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     addAndGate(window.currentTab()->scene());
 
     QTemporaryDir dir;
@@ -77,7 +78,7 @@ void TestFileHandler::testHandleLoadCircuitLoadsRealFile()
 void TestFileHandler::testHandleSaveCircuitRejectsMissingFilename()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("save_circuit", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -87,7 +88,7 @@ void TestFileHandler::testHandleSaveCircuitRejectsMissingFilename()
 void TestFileHandler::testHandleSaveCircuitRejectsEmptyFilename()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("save_circuit", {{"filename", ""}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -97,7 +98,7 @@ void TestFileHandler::testHandleSaveCircuitRejectsEmptyFilename()
 void TestFileHandler::testHandleSaveCircuitRejectsWrongExtension()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("save_circuit", {{"filename", "circuit.txt"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -106,7 +107,7 @@ void TestFileHandler::testHandleSaveCircuitRejectsWrongExtension()
 
 void TestFileHandler::testHandleSaveCircuitRejectsNoMainWindow()
 {
-    FileHandler handler(nullptr, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(nullptr, nullptr);
 
     const QJsonObject response = handler.handleCommand("save_circuit", {{"filename", "x.panda"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -116,7 +117,7 @@ void TestFileHandler::testHandleSaveCircuitRejectsNoMainWindow()
 void TestFileHandler::testHandleSaveCircuitSavesRealFile()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     addAndGate(window.currentTab()->scene());
 
     QTemporaryDir dir;
@@ -131,7 +132,7 @@ void TestFileHandler::testHandleSaveCircuitSavesRealFile()
 
 void TestFileHandler::testHandleNewCircuitRejectsNoMainWindow()
 {
-    FileHandler handler(nullptr, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(nullptr, nullptr);
 
     const QJsonObject response = handler.handleCommand("new_circuit", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -141,7 +142,7 @@ void TestFileHandler::testHandleNewCircuitRejectsNoMainWindow()
 void TestFileHandler::testHandleNewCircuitCreatesRealTab()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     auto *tabs = window.findChild<QTabWidget *>();
     QVERIFY(tabs);
     const int countBefore = tabs->count();
@@ -153,7 +154,7 @@ void TestFileHandler::testHandleNewCircuitCreatesRealTab()
 
 void TestFileHandler::testHandleCloseCircuitRejectsNoMainWindow()
 {
-    FileHandler handler(nullptr, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(nullptr, nullptr);
 
     const QJsonObject response = handler.handleCommand("close_circuit", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -163,7 +164,7 @@ void TestFileHandler::testHandleCloseCircuitRejectsNoMainWindow()
 void TestFileHandler::testHandleCloseCircuitRejectsNoTabs()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     auto *tabs = window.findChild<QTabWidget *>();
     QVERIFY(tabs);
     emit tabs->tabCloseRequested(0);
@@ -177,7 +178,7 @@ void TestFileHandler::testHandleCloseCircuitRejectsNoTabs()
 void TestFileHandler::testHandleCloseCircuitClosesRealTab()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     auto *tabs = window.findChild<QTabWidget *>();
     QVERIFY(tabs);
     QCOMPARE(tabs->count(), 1);
@@ -189,7 +190,7 @@ void TestFileHandler::testHandleCloseCircuitClosesRealTab()
 
 void TestFileHandler::testHandleGetTabCountRejectsNoMainWindow()
 {
-    FileHandler handler(nullptr, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(nullptr, nullptr);
 
     const QJsonObject response = handler.handleCommand("get_tab_count", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -199,7 +200,7 @@ void TestFileHandler::testHandleGetTabCountRejectsNoMainWindow()
 void TestFileHandler::testHandleGetTabCountReturnsRealCount()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     window.createNewTab();
     window.createNewTab();
 
@@ -211,7 +212,7 @@ void TestFileHandler::testHandleGetTabCountReturnsRealCount()
 void TestFileHandler::testHandleExportImageRejectsMissingParams()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("export_image", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -221,7 +222,7 @@ void TestFileHandler::testHandleExportImageRejectsMissingParams()
 void TestFileHandler::testHandleExportImageRejectsEmptyFilenameOrFormat()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     QCOMPARE(handler.handleCommand("export_image", {{"filename", ""}, {"format", "png"}}, 1)["error"].toObject()["code"].toInt(),
              JsonRpcError::InvalidParams);
@@ -237,7 +238,7 @@ void TestFileHandler::testHandleExportImageRejectsNoScene()
     emit tabs->tabCloseRequested(0);
     QVERIFY(!window.currentTab());
 
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("export_image", {{"filename", "x.png"}, {"format", "png"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::SceneNotAvailable);
@@ -246,7 +247,7 @@ void TestFileHandler::testHandleExportImageRejectsNoScene()
 void TestFileHandler::testHandleExportImageRejectsUnsupportedFormat()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     addAndGate(window.currentTab()->scene());
 
     const QJsonObject response = handler.handleCommand("export_image", {{"filename", "x.xyz"}, {"format", "xyz"}}, 1);
@@ -257,7 +258,7 @@ void TestFileHandler::testHandleExportImageRejectsUnsupportedFormat()
 void TestFileHandler::testHandleExportImageExportsRealPng()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     addAndGate(window.currentTab()->scene());
 
     QTemporaryDir dir;
@@ -273,7 +274,7 @@ void TestFileHandler::testHandleExportImageExportsRealPng()
 void TestFileHandler::testHandleExportImageExportsRealSvg()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     addAndGate(window.currentTab()->scene());
 
     QTemporaryDir dir;
@@ -289,7 +290,7 @@ void TestFileHandler::testHandleExportImageExportsRealSvg()
 void TestFileHandler::testHandleExportImageExportsRealPdf()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     addAndGate(window.currentTab()->scene());
 
     QTemporaryDir dir;
@@ -305,7 +306,7 @@ void TestFileHandler::testHandleExportImageExportsRealPdf()
 void TestFileHandler::testHandleExportImageRejectsSvgOpenFailure()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     addAndGate(window.currentTab()->scene());
 
     const QJsonObject response = handler.handleCommand("export_image", {{"filename", "/nonexistent/directory/x.svg"}, {"format", "svg"}}, 1);
@@ -322,7 +323,7 @@ void TestFileHandler::testHandleExportImageRejectsSvgWriteFailure()
     // size() == 0 afterward -- a real way to make the post-write existence/size check fail
     // without needing a contrived disk-full condition.
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     addAndGate(window.currentTab()->scene());
 
     const QJsonObject response = handler.handleCommand("export_image", {{"filename", "/dev/null"}, {"format", "svg"}}, 1);
@@ -334,7 +335,7 @@ void TestFileHandler::testHandleExportImageRejectsSvgWriteFailure()
 void TestFileHandler::testHandleExportImageRejectsPdfOpenFailure()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     addAndGate(window.currentTab()->scene());
 
     const QJsonObject response = handler.handleCommand("export_image", {{"filename", "/nonexistent/directory/x.pdf"}, {"format", "pdf"}}, 1);
@@ -345,7 +346,7 @@ void TestFileHandler::testHandleExportImageRejectsPdfOpenFailure()
 void TestFileHandler::testHandleExportImageRejectsPngSaveFailure()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     addAndGate(window.currentTab()->scene());
 
     const QJsonObject response = handler.handleCommand("export_image", {{"filename", "/nonexistent/directory/x.png"}, {"format", "png"}}, 1);
@@ -356,7 +357,7 @@ void TestFileHandler::testHandleExportImageRejectsPngSaveFailure()
 void TestFileHandler::testHandleExportArduinoRejectsMissingFilename()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("export_arduino", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -366,7 +367,7 @@ void TestFileHandler::testHandleExportArduinoRejectsMissingFilename()
 void TestFileHandler::testHandleExportArduinoRejectsEmptyFilename()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("export_arduino", {{"filename", ""}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -375,7 +376,7 @@ void TestFileHandler::testHandleExportArduinoRejectsEmptyFilename()
 
 void TestFileHandler::testHandleExportArduinoRejectsNoMainWindow()
 {
-    FileHandler handler(nullptr, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(nullptr, nullptr);
 
     const QJsonObject response = handler.handleCommand("export_arduino", {{"filename", "x.ino"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -385,7 +386,7 @@ void TestFileHandler::testHandleExportArduinoRejectsNoMainWindow()
 void TestFileHandler::testHandleExportArduinoExportsRealFile()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     auto *sw = new InputSwitch();
     auto *led = new Led();
@@ -405,7 +406,7 @@ void TestFileHandler::testHandleExportArduinoExportsRealFile()
 void TestFileHandler::testHandleExportSystemVerilogRejectsMissingFilename()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("export_systemverilog", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -415,7 +416,7 @@ void TestFileHandler::testHandleExportSystemVerilogRejectsMissingFilename()
 void TestFileHandler::testHandleExportSystemVerilogRejectsEmptyFilename()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("export_systemverilog", {{"filename", ""}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -424,7 +425,7 @@ void TestFileHandler::testHandleExportSystemVerilogRejectsEmptyFilename()
 
 void TestFileHandler::testHandleExportSystemVerilogRejectsNoMainWindow()
 {
-    FileHandler handler(nullptr, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(nullptr, nullptr);
 
     const QJsonObject response = handler.handleCommand("export_systemverilog", {{"filename", "x.sv"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -434,7 +435,7 @@ void TestFileHandler::testHandleExportSystemVerilogRejectsNoMainWindow()
 void TestFileHandler::testHandleExportSystemVerilogExportsRealFile()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
     auto *scene = window.currentTab()->scene();
     auto *sw = new InputSwitch();
     auto *led = new Led();
@@ -454,7 +455,7 @@ void TestFileHandler::testHandleExportSystemVerilogExportsRealFile()
 void TestFileHandler::testHandleCommandRejectsUnknownCommand()
 {
     MainWindow window;
-    FileHandler handler(&window, nullptr);
+    SchemaCheckedHandler<FileHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("totally_made_up", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));

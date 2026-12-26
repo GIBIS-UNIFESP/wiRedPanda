@@ -16,6 +16,7 @@
 #include "App/UI/MainWindow.h"
 #include "MCP/Server/Core/JsonRpcError.h"
 #include "MCP/Server/Handlers/HistoryHandler.h"
+#include "Tests/Unit/MCP/SchemaCheckedHandler.h"
 
 void TestHistoryHandler::testHandleUndoRejectsNoScene()
 {
@@ -25,7 +26,7 @@ void TestHistoryHandler::testHandleUndoRejectsNoScene()
     emit tabs->tabCloseRequested(0);
     QVERIFY(!window.currentTab());
 
-    HistoryHandler handler(&window, nullptr);
+    SchemaCheckedHandler<HistoryHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("undo", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::SceneNotAvailable);
@@ -39,7 +40,7 @@ void TestHistoryHandler::testHandleRedoRejectsNoScene()
     emit tabs->tabCloseRequested(0);
     QVERIFY(!window.currentTab());
 
-    HistoryHandler handler(&window, nullptr);
+    SchemaCheckedHandler<HistoryHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("redo", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::SceneNotAvailable);
@@ -53,7 +54,7 @@ void TestHistoryHandler::testHandleGetUndoStackRejectsNoScene()
     emit tabs->tabCloseRequested(0);
     QVERIFY(!window.currentTab());
 
-    HistoryHandler handler(&window, nullptr);
+    SchemaCheckedHandler<HistoryHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("get_undo_stack", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::SceneNotAvailable);
@@ -62,7 +63,7 @@ void TestHistoryHandler::testHandleGetUndoStackRejectsNoScene()
 void TestHistoryHandler::testHandleUndoReportsNothingToUndo()
 {
     MainWindow window;
-    HistoryHandler handler(&window, nullptr);
+    SchemaCheckedHandler<HistoryHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("undo", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -80,7 +81,7 @@ void TestHistoryHandler::testHandleUndoPerformsRealUndo()
     const int elementId = andGate->id();
     QVERIFY(scene->itemById(elementId));
 
-    HistoryHandler handler(&window, nullptr);
+    SchemaCheckedHandler<HistoryHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("undo", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
     const QJsonObject result = response["result"].toObject();
@@ -96,7 +97,7 @@ void TestHistoryHandler::testHandleUndoPerformsRealUndo()
 void TestHistoryHandler::testHandleRedoReportsNothingToRedo()
 {
     MainWindow window;
-    HistoryHandler handler(&window, nullptr);
+    SchemaCheckedHandler<HistoryHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("redo", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
@@ -116,7 +117,7 @@ void TestHistoryHandler::testHandleRedoPerformsRealRedo()
     scene->undoStack()->undo();
     QVERIFY(!scene->itemById(elementId));
 
-    HistoryHandler handler(&window, nullptr);
+    SchemaCheckedHandler<HistoryHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("redo", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
     const QJsonObject result = response["result"].toObject();
@@ -136,7 +137,7 @@ void TestHistoryHandler::testHandleGetUndoStackReportsRealState()
     auto *andGate = new And();
     scene->receiveCommand(new AddItemsCommand({andGate}, scene));
 
-    HistoryHandler handler(&window, nullptr);
+    SchemaCheckedHandler<HistoryHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("get_undo_stack", {}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
     const QJsonObject result = response["result"].toObject();
@@ -154,7 +155,7 @@ void TestHistoryHandler::testHandleGetUndoStackReportsRealState()
 void TestHistoryHandler::testHandleCommandRejectsUnknownCommand()
 {
     MainWindow window;
-    HistoryHandler handler(&window, nullptr);
+    SchemaCheckedHandler<HistoryHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("totally_made_up", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));

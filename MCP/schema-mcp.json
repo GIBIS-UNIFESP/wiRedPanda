@@ -1276,7 +1276,7 @@
                 "duration": {
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 1024,
+                  "maximum": 2048,
                   "default": 32,
                   "description": "Number of simulation steps"
                 },

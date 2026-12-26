@@ -27,6 +27,7 @@
 #include "MCP/Server/Core/JsonRpcError.h"
 #include "MCP/Server/Core/MCPValidator.h"
 #include "MCP/Server/Handlers/SimulationHandler.h"
+#include "Tests/Unit/MCP/SchemaCheckedHandler.h"
 
 namespace {
 
@@ -43,7 +44,7 @@ void addInputAndLed(Scene *scene, const QString &inputLabel = "sw1")
 void TestSimulationHandler::testSimulationControlRejectsMissingAction()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("simulation_control", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -53,7 +54,7 @@ void TestSimulationHandler::testSimulationControlRejectsMissingAction()
 void TestSimulationHandler::testSimulationControlRejectsEmptyAction()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("simulation_control", {{"action", ""}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -68,7 +69,7 @@ void TestSimulationHandler::testSimulationControlRejectsNoScene()
     emit tabs->tabCloseRequested(0);
     QVERIFY(!window.currentTab());
 
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("simulation_control", {{"action", "start"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::SceneNotAvailable);
@@ -77,7 +78,7 @@ void TestSimulationHandler::testSimulationControlRejectsNoScene()
 void TestSimulationHandler::testSimulationControlStartStopRestartUpdate()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     auto *simulation = window.currentTab()->scene()->simulation();
 
     QVERIFY(handler.handleCommand("simulation_control", {{"action", "stop"}}, 1).contains("result"));
@@ -95,7 +96,7 @@ void TestSimulationHandler::testSimulationControlStartStopRestartUpdate()
 void TestSimulationHandler::testSimulationControlRejectsInvalidAction()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("simulation_control", {{"action", "not_a_real_action"}}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -110,7 +111,7 @@ void TestSimulationHandler::testCreateWaveformRejectsNoScene()
     emit tabs->tabCloseRequested(0);
     QVERIFY(!window.currentTab());
 
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     const QJsonObject response = handler.handleCommand("create_waveform", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
     QCOMPARE(response["error"].toObject()["code"].toInt(), JsonRpcError::SceneNotAvailable);
@@ -119,7 +120,7 @@ void TestSimulationHandler::testCreateWaveformRejectsNoScene()
 void TestSimulationHandler::testCreateWaveformRejectsInvalidDuration()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene());
 
     QCOMPARE(handler.handleCommand("create_waveform", {{"duration", 0}}, 1)["error"].toObject()["code"].toInt(),
@@ -139,7 +140,7 @@ void TestSimulationHandler::testCreateWaveformAcceptsMaxDuration()
     // The other half of the boundary: kMaxColumns itself is the top of the valid range and
     // must succeed, not just fail one-past-the-end.
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene());
 
     const QJsonObject response = handler.handleCommand("create_waveform", {{"duration", SignalModel::kMaxColumns}}, 1);
@@ -150,7 +151,7 @@ void TestSimulationHandler::testCreateWaveformAcceptsMaxDuration()
 void TestSimulationHandler::testCreateWaveformCreatesRealWaveform()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene(), "sw1");
 
     const QJsonObject response = handler.handleCommand("create_waveform", {{"duration", 8}}, 1);
@@ -171,7 +172,7 @@ void TestSimulationHandler::testCreateWaveformCreatesRealWaveformWithInputPatter
     // none of them ever reach setCellValue() at all, since each returns before it. Drive a
     // real valid pattern and confirm it actually lands in the response's waveform data.
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene(), "sw1");
 
     const QJsonObject params{{"duration", 4}, {"input_patterns", QJsonObject{{"sw1", QJsonArray{0, 1, 0, 1}}}}};
@@ -188,7 +189,7 @@ void TestSimulationHandler::testCreateWaveformCreatesRealWaveformWithInputPatter
 void TestSimulationHandler::testCreateWaveformRejectsUnknownInputLabel()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene(), "sw1");
 
     const QJsonObject params{{"duration", 4}, {"input_patterns", QJsonObject{{"no_such_input", QJsonArray{0, 1, 0, 1}}}}};
@@ -200,7 +201,7 @@ void TestSimulationHandler::testCreateWaveformRejectsUnknownInputLabel()
 void TestSimulationHandler::testCreateWaveformRejectsPatternLengthMismatch()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene(), "sw1");
 
     const QJsonObject params{{"duration", 4}, {"input_patterns", QJsonObject{{"sw1", QJsonArray{0, 1}}}}};
@@ -212,7 +213,7 @@ void TestSimulationHandler::testCreateWaveformRejectsPatternLengthMismatch()
 void TestSimulationHandler::testCreateWaveformRejectsInvalidPatternValue()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene(), "sw1");
 
     const QJsonObject params{{"duration", 4}, {"input_patterns", QJsonObject{{"sw1", QJsonArray{0, 1, 2, 1}}}}};
@@ -224,7 +225,7 @@ void TestSimulationHandler::testCreateWaveformRejectsInvalidPatternValue()
 void TestSimulationHandler::testCreateWaveformReplacesExistingDolphin()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene(), "sw1");
 
     QVERIFY(handler.handleCommand("create_waveform", {{"duration", 4}}, 1).contains("result"));
@@ -247,7 +248,7 @@ void TestSimulationHandler::testCreateWaveformResponseValidatesAgainstTheSchema(
     // port falls back to a defaultValue() of Inactive and reports a plain 0, which would leave
     // this guard unable to distinguish a correct vocabulary from a two-state one.
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     Scene *scene = window.currentTab()->scene();
 
     auto *sw = new InputSwitch();
@@ -291,7 +292,7 @@ void TestSimulationHandler::testCreateWaveformResponseValidatesAgainstTheSchema(
 void TestSimulationHandler::testExportWaveformRejectsMissingParams()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("export_waveform", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -301,7 +302,7 @@ void TestSimulationHandler::testExportWaveformRejectsMissingParams()
 void TestSimulationHandler::testExportWaveformRejectsInvalidFormat()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
 
     const QJsonObject params{{"filename", "out.xyz"}, {"format", "xyz"}};
     const QJsonObject response = handler.handleCommand("export_waveform", params, 1);
@@ -312,7 +313,7 @@ void TestSimulationHandler::testExportWaveformRejectsInvalidFormat()
 void TestSimulationHandler::testExportWaveformRejectsNoWaveformYet()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
 
     const QJsonObject params{{"filename", "out.txt"}, {"format", "txt"}};
     const QJsonObject response = handler.handleCommand("export_waveform", params, 1);
@@ -323,7 +324,8 @@ void TestSimulationHandler::testExportWaveformRejectsNoWaveformYet()
 void TestSimulationHandler::testExportWaveformExportsRealTxtFile()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
+    handler.checkCommands = false;
     addInputAndLed(window.currentTab()->scene(), "sw1");
     QVERIFY(handler.handleCommand("create_waveform", {{"duration", 4}}, 1).contains("result"));
 
@@ -341,7 +343,7 @@ void TestSimulationHandler::testExportWaveformExportsRealTxtFile()
 void TestSimulationHandler::testExportWaveformRejectsFileOpenFailure()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene(), "sw1");
     QVERIFY(handler.handleCommand("create_waveform", {{"duration", 4}}, 1).contains("result"));
 
@@ -354,7 +356,7 @@ void TestSimulationHandler::testExportWaveformRejectsFileOpenFailure()
 void TestSimulationHandler::testExportWaveformExportsRealPngFile()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene(), "sw1");
     QVERIFY(handler.handleCommand("create_waveform", {{"duration", 4}}, 1).contains("result"));
 
@@ -372,7 +374,7 @@ void TestSimulationHandler::testExportWaveformExportsRealPngFile()
 void TestSimulationHandler::testExportWaveformRejectsPngExportFailure()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
     addInputAndLed(window.currentTab()->scene(), "sw1");
     QVERIFY(handler.handleCommand("create_waveform", {{"duration", 4}}, 1).contains("result"));
 
@@ -385,7 +387,7 @@ void TestSimulationHandler::testExportWaveformRejectsPngExportFailure()
 void TestSimulationHandler::testHandleCommandRejectsUnknownCommand()
 {
     MainWindow window;
-    SimulationHandler handler(&window, nullptr);
+    SchemaCheckedHandler<SimulationHandler> handler(&window, nullptr);
 
     const QJsonObject response = handler.handleCommand("totally_made_up", {}, 1);
     QVERIFY2(response.contains("error"), qPrintable(QJsonDocument(response).toJson()));
@@ -399,7 +401,7 @@ void TestSimulationHandler::testHeapAllocationDeletesCleanly()
     // virtual-destructor's separate "deleting destructor" entry point (pattern 35), and also
     // exercises the real body here (deleting a persistent m_persistentDolphin, if any).
     MainWindow window;
-    auto *handler = new SimulationHandler(&window, nullptr);
+    auto *handler = new SchemaCheckedHandler<SimulationHandler>(&window, nullptr);
     addInputAndLed(window.currentTab()->scene(), "sw1");
     QVERIFY(handler->handleCommand("create_waveform", {{"duration", 4}}, 1).contains("result"));
     delete handler;
