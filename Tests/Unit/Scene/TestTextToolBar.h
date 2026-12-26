@@ -21,6 +21,7 @@ private slots:
     void testTableMenu();
     void testWholeEditIsOneUndoStep();
     void testStaysOverTheText();
+    void testTwoRowsOnANarrowCanvas();
     void testCanvasIgnoresClicksOnIt();
     void testThemeChangesWhileEditing();
 };

@@ -15,6 +15,7 @@
 #include "App/Element/RichText.h"
 
 class GraphicsView;
+class QBoxLayout;
 class QMenu;
 class QTextCursor;
 class Text;
@@ -25,8 +26,8 @@ class TextToolButton;
  * \brief Floating toolbar that formats the text being edited on the canvas.
  *
  * \details Acts on the selection, or on the place where the user is typing. It keeps its size at
- * any zoom, and follows the text when the canvas moves. It never takes the keyboard, because the
- * edit ends when the text loses it.
+ * any zoom, and follows the text when the canvas moves. On a narrow canvas its buttons are in two
+ * rows. It never takes the keyboard, because the edit ends when the text loses it.
  */
 class TextToolBar : public QWidget
 {
@@ -54,6 +55,8 @@ private:
     /// Places the toolbar above the text or, without space there, where it covers the least.
     void place();
 
+    /// Starts a part of the toolbar that can be a row by itself. What is added next goes in it.
+    void addPart();
     TextToolButton *addButton(const QString &name, const QString &toolTip);
     void addSeparator();
     QMenu *createStyleMenu();
@@ -65,6 +68,10 @@ private:
     QPointer<Text> m_text;
     QPointer<GraphicsView> m_view;
     RichText::State m_state;
+
+    QBoxLayout *m_parts = nullptr; ///< The parts, side by side or, on a narrow canvas, as rows.
+    QBoxLayout *m_part = nullptr;  ///< The last part.
+    int m_room = -1;               ///< The width that they are arranged for.
 
     TextToolButton *m_style = nullptr;
     TextToolButton *m_bold = nullptr;

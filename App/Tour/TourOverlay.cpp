@@ -21,6 +21,7 @@
 
 #include "App/Core/ThemeManager.h"
 #include "App/Tour/TourEngine.h"
+#include "App/UI/PanelSize.h"
 
 static constexpr int kCalloutWidth   = 360;
 static constexpr int kSpotlightPad   = 6;
@@ -289,19 +290,7 @@ void TourOverlay::onTourFinished()
 
 void TourOverlay::fitCallout()
 {
-    // The style sheets set the fonts, and only polished widgets have them
-    const auto children = m_callout->findChildren<QWidget *>();
-    for (auto *child : children) {
-        child->ensurePolished();
-        child->updateGeometry();
-    }
-    auto *layout = m_callout->layout();
-    layout->invalidate();
-    layout->activate(); // Also forgets the sizes in the rows of the layout
-
-    // Without any text that wraps, the layout has no height for a width
-    const int height = layout->hasHeightForWidth() ? layout->totalHeightForWidth(kCalloutWidth) : layout->totalSizeHint().height();
-    m_callout->resize(kCalloutWidth, height);
+    setPanelWidth(m_callout, kCalloutWidth);
 }
 
 void TourOverlay::repositionCallout()

@@ -8,6 +8,7 @@
 
 #include "App/Exercise/ExerciseStep.h"
 
+class QBoxLayout;
 class QLabel;
 class QPushButton;
 class ExerciseEngine;
@@ -21,7 +22,7 @@ class ExerciseOverlay : public QWidget
 public:
     explicit ExerciseOverlay(ExerciseEngine *engine, QWidget *parent = nullptr);
 
-    /// Repositions the overlay to the bottom-centre of its parent widget.
+    /// Fits the overlay in its parent widget, at the bottom centre.
     /// Called by WorkSpace::resizeEvent and after reparenting.
     void repositionToParent();
 
@@ -39,6 +40,8 @@ protected:
 private:
     void setupUi();
     void updateNextButton(bool isLastStep);
+    /// Gives the panel this width, and the height that its texts and buttons need there.
+    void fitWidth(int width);
     void applyTheme();
 
     /// Scales a \a basePx literal (tuned against a 13px baseline) by the application's current
@@ -60,6 +63,7 @@ private:
     QPushButton  *m_prevButton       = nullptr;
     QPushButton  *m_nextButton       = nullptr;
     QPushButton  *m_closeButton      = nullptr;
+    QBoxLayout   *m_buttons          = nullptr;
 
     bool m_hintVisible = false;
 };

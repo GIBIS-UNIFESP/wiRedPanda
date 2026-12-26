@@ -998,6 +998,46 @@ void TestExerciseEngine::testOverlayRepositionToParentNoParentIsNoOp()
     QCOMPARE(overlay.pos(), posBefore);
 }
 
+void TestExerciseEngine::testOverlayFitsInANarrowParent()
+{
+    QWidget parent;
+    parent.resize(326, 500); // The narrowest canvas in the main window
+    parent.show();
+
+    ExerciseEngine engine;
+    auto *overlay = new ExerciseOverlay(&engine, &parent);
+    overlay->show();
+
+    ExerciseStep step;
+    step.instruction = QStringLiteral("Connect the output of the first gate to an input of the second one. ").repeated(3);
+    step.hint = QStringLiteral("The outputs are at the right of a gate, and the inputs at the left. ").repeated(3);
+    overlay->onStepChanged(1, 5, step);
+    QTest::mouseClick(overlay->m_hintButton, Qt::LeftButton);
+    // Some languages have long words here
+    overlay->m_hintButton->setText(QStringLiteral("A long name for it"));
+    overlay->m_prevButton->setText(QStringLiteral("Another long name"));
+    overlay->repositionToParent();
+    QCoreApplication::processEvents();
+
+    QVERIFY(parent.rect().contains(overlay->geometry()));
+    QVERIFY(overlay->m_prevButton->y() > overlay->m_hintButton->geometry().bottom());
+    for (const auto *button : {overlay->m_closeButton, overlay->m_hintButton, overlay->m_prevButton, overlay->m_nextButton}) {
+        QVERIFY(overlay->rect().contains(button->geometry()));
+        QVERIFY(button->width() >= button->sizeHint().width());
+    }
+    for (const auto *label : {overlay->m_instructionLabel, overlay->m_hintLabel}) {
+        QVERIFY(overlay->rect().contains(label->geometry()));
+        QVERIFY(label->height() >= label->heightForWidth(label->width()));
+    }
+
+    // With more room, it is as wide as usual again and the buttons share a row
+    parent.resize(800, 600);
+    overlay->repositionToParent();
+    QCoreApplication::processEvents();
+    QCOMPARE(overlay->width(), 480);
+    QCOMPARE(overlay->m_prevButton->y(), overlay->m_hintButton->y());
+}
+
 void TestExerciseEngine::testOverlayPaintEventDrawsRoundedBackground()
 {
     ExerciseEngine engine;

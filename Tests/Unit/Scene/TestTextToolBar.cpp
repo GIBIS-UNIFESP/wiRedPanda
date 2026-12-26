@@ -418,6 +418,29 @@ void TestTextToolBar::testStaysOverTheText()
     QVERIFY(!area().intersects(caret));
 }
 
+void TestTextToolBar::testTwoRowsOnANarrowCanvas()
+{
+    Editing editing;
+    QVERIFY(editing.start());
+    const QSize oneRow = editing.bar()->size();
+    QCOMPARE(editing.button("textStyle")->y(), editing.button("textTable")->y());
+
+    // The narrowest canvas in the main window
+    editing.workspace.resize(326, 500);
+    QCoreApplication::processEvents();
+    QVERIFY(editing.button("textTable")->y() > editing.button("textStyle")->geometry().bottom());
+    QVERIFY(editing.workspace.rect().contains(editing.bar()->geometry()));
+    const auto buttons = editing.bar()->findChildren<QToolButton *>();
+    for (const auto *button : buttons) {
+        QVERIFY2(editing.bar()->rect().contains(button->geometry()), qPrintable(button->objectName()));
+    }
+
+    editing.workspace.resize(1100, 700);
+    QCoreApplication::processEvents();
+    QCOMPARE(editing.bar()->size(), oneRow);
+    QCOMPARE(editing.button("textStyle")->y(), editing.button("textTable")->y());
+}
+
 void TestTextToolBar::testCanvasIgnoresClicksOnIt()
 {
     Editing editing;

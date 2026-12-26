@@ -266,6 +266,7 @@ private slots:
     void testFirstWindowSizeComesFromTheScreen_data();
     void testFirstWindowSizeComesFromTheScreen();
     void testSavedWindowSizeIsKept();
+    void testCanvasFitsInANarrowWindow();
     void testWelcomeTourStartsOnlyOnce();
     void testWelcomeTourWaitsForRecoveredWork();
 

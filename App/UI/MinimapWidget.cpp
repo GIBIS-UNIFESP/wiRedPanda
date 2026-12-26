@@ -100,7 +100,11 @@ void MinimapWidget::applyPlacement()
 
     QSize size = m_placement.size;
     if (!size.isValid()) {
+        // On a narrow canvas its usual size would cover most of the circuit
         size = sizeHint();
+        if (size.width() > m_canvas.width() / 2) {
+            size.scale(m_canvas.width() / 2, size.height(), Qt::KeepAspectRatio);
+        }
     }
     setGeometry(m_placement.geometry(area(), size.boundedTo(area().size()).expandedTo(minimumSize())));
 }

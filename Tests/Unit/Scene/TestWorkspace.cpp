@@ -222,6 +222,25 @@ void TestWorkspaceUnit::testMinimapTakesTheOldGeometry()
     QCOMPARE(QPoint(after.left(), after.bottom()), QPoint(before.left(), before.bottom()));
 }
 
+void TestWorkspaceUnit::testMinimapIsSmallerOnANarrowCanvas()
+{
+    Settings::setMinimapPlacement({});
+    const auto restore = qScopeGuard([] { Settings::setMinimapPlacement({}); });
+
+    WorkSpace workspace;
+    workspace.resize(326, 500); // The narrowest canvas in the main window
+    workspace.show();
+    QCoreApplication::processEvents();
+    QCOMPARE(workspace.m_minimap->size(), workspace.m_minimap->minimumSize());
+
+    // The user can move it there without choosing that size for a wide canvas too
+    TestUtils::dragWidget(workspace.m_minimap, {80, 12}, {0, -60});
+
+    workspace.resize(700, 500);
+    QCoreApplication::processEvents();
+    QCOMPARE(workspace.m_minimap->size(), workspace.m_minimap->sizeHint());
+}
+
 void TestWorkspaceUnit::testResizeRepositionsVisibleExerciseOverlay()
 {
     WorkSpace workspace;

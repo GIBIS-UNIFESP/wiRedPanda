@@ -579,7 +579,9 @@ void MainWindowUi::setupUi(QMainWindow *MainWindow)
     sizePolicy7.setVerticalStretch(0);
     sizePolicy7.setHeightForWidth(tab->sizePolicy().hasHeightForWidth());
     tab->setSizePolicy(sizePolicy7);
-    tab->setMinimumSize(QSize(570, 0));
+    // With the left panel, this makes a window of 640: half of a 1280 px wide screen. The panels
+    // that float on the canvas (TextToolBar, ExerciseOverlay) must fit in it.
+    tab->setMinimumSize(QSize(330, 0));
     tab->setMaximumSize(QSize(16777215, 16777215));
     tab->setTabsClosable(true);
     tab->setMovable(true); // let users drag tabs to reorder them

@@ -5001,6 +5001,24 @@ void TestMainWindowGui::testSavedWindowSizeIsKept()
     QCOMPARE(window.size(), QSize(780, 640));
 }
 
+void TestMainWindowGui::testCanvasFitsInANarrowWindow()
+{
+    // Half of a 1280 px wide screen, or of a 1920 px wide one at 150 %
+    std::unique_ptr<MainWindow> window(createMW());
+    window->setWindowState(Qt::WindowNoState);
+    window->resize(640, 600);
+    QCoreApplication::processEvents();
+    QCOMPARE(window->width(), 640);
+
+    const auto inWindow = [&window](const QWidget *widget) {
+        return QRect(widget->mapTo(window.get(), QPoint()), widget->size());
+    };
+    const auto *view = window->currentTab()->view();
+    QVERIFY(window->rect().contains(inWindow(view)));
+    QVERIFY(window->rect().contains(inWindow(view->verticalScrollBar())));
+    QVERIFY(!inWindow(view).intersects(inWindow(window->findChild<QTabWidget *>("tabElements"))));
+}
+
 void TestMainWindowGui::testWelcomeTourStartsOnlyOnce()
 {
     const bool shown = Settings::welcomeTourShown();

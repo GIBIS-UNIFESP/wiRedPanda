@@ -22,6 +22,7 @@ private slots:
     void testMinimapIsAtItsCornerInTheNextTab();
     void testMinimapFitsInASmallerCanvas();
     void testMinimapTakesTheOldGeometry();
+    void testMinimapIsSmallerOnANarrowCanvas();
 
     void testResizeRepositionsVisibleExerciseOverlay();
     void testSaveWarnsAndNoOpsForNewerVersionFile();

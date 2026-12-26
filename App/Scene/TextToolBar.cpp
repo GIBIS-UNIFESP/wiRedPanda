@@ -25,8 +25,9 @@ namespace {
 
 constexpr int kButtonSize = 32;
 constexpr int kIconSize = 18;
-constexpr int kGap = 10;   ///< Between the toolbar and the text.
-constexpr int kMargin = 6; ///< Between the toolbar and the edges of the view.
+constexpr int kGap = 10;    ///< Between the toolbar and the text.
+constexpr int kMargin = 6;  ///< Between the toolbar and the edges of the view.
+constexpr int kSpacing = 2; ///< Between two buttons.
 
 QColor mixed(const QColor &over, const QColor &under, const float amount)
 {
@@ -372,9 +373,10 @@ TextToolBar::TextToolBar(Text *text, GraphicsView *view)
     setObjectName("textToolBar");
     setCursor(Qt::ArrowCursor);
 
-    auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(kMargin, kMargin, kMargin, kMargin);
-    layout->setSpacing(2);
+    m_parts = new QBoxLayout(QBoxLayout::LeftToRight, this);
+    m_parts->setContentsMargins(kMargin, kMargin, kMargin, kMargin);
+    m_parts->setSpacing(kSpacing);
+    addPart();
 
     const auto shortcut = [](const QString &name, const QKeySequence::StandardKey key) {
         return QStringLiteral("%1 (%2)").arg(name, QKeySequence(key).toString(QKeySequence::NativeText));
@@ -411,6 +413,7 @@ TextToolBar::TextToolBar(Text *text, GraphicsView *view)
     m_superscript->setDrawing(script(true));
     connect(m_superscript, &QToolButton::clicked, this, [toggleScript] { toggleScript(RichText::Script::Super); });
 
+    addPart();
     m_color = addButton("textColor", tr("Color of the words"));
     m_color->openMenu(createColorMenu());
     addSeparator();
@@ -447,8 +450,6 @@ TextToolBar::TextToolBar(Text *text, GraphicsView *view)
     view->viewport()->installEventFilter(this);
 
     refresh();
-    adjustSize();
-    place();
     show();
     raise();
 }
@@ -550,6 +551,15 @@ void TextToolBar::place()
     const QRect text = toParent(m_text->sceneBoundingRect());
     const QRect area(viewport->mapTo(parentWidget(), QPoint(kMargin, kMargin)), viewport->size() - QSize(2 * kMargin, 2 * kMargin));
 
+    if (area.width() != m_room) {
+        m_room = area.width();
+        m_parts->setDirection(QBoxLayout::LeftToRight);
+        if (sizeHint().width() > m_room) {
+            m_parts->setDirection(QBoxLayout::TopToBottom);
+        }
+        resize(sizeHint());
+    }
+
     int y = text.top() - kGap - height();
     if (y < area.top()) {
         y = text.bottom() + kGap;
@@ -565,13 +575,21 @@ void TextToolBar::place()
     move(x, y);
 }
 
+void TextToolBar::addPart()
+{
+    m_part = new QHBoxLayout;
+    m_part->setSpacing(kSpacing);
+    m_parts->addLayout(m_part);
+    m_parts->setAlignment(m_part, Qt::AlignLeft);
+}
+
 TextToolButton *TextToolBar::addButton(const QString &name, const QString &toolTip)
 {
     auto *button = new TextToolButton(this);
     button->setObjectName(name);
     button->setToolTip(toolTip);
     button->setAccessibleName(toolTip);
-    layout()->addWidget(button);
+    m_part->addWidget(button);
     return button;
 }
 
@@ -593,7 +611,7 @@ void TextToolBar::addSeparator()
 
     auto *separator = new Separator(this);
     separator->setFixedSize(11, kButtonSize);
-    layout()->addWidget(separator);
+    m_part->addWidget(separator);
 }
 
 QMenu *TextToolBar::createStyleMenu()

@@ -85,5 +85,6 @@ private slots:
     void testOverlayOnExerciseCompletedShowsCompletionUiAndClosesOnNextClick();
     void testOverlayRepositionToParentMovesToBottomCenterOfParent();
     void testOverlayRepositionToParentNoParentIsNoOp();
+    void testOverlayFitsInANarrowParent();
     void testOverlayPaintEventDrawsRoundedBackground();
 };

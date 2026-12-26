@@ -13,12 +13,15 @@
 
 #include "App/Core/ThemeManager.h"
 #include "App/Exercise/ExerciseEngine.h"
+#include "App/UI/PanelSize.h"
+
+static constexpr int kPanelWidth  = 480; ///< Less if the canvas is narrower.
+static constexpr int kPanelMargin = 12;  ///< Between the panel and the edges of the canvas.
 
 ExerciseOverlay::ExerciseOverlay(ExerciseEngine *engine, QWidget *parent)
     : QWidget(parent)
     , m_engine(engine)
 {
-    setFixedWidth(480);
     setAttribute(Qt::WA_TranslucentBackground);
 
     setupUi();
@@ -51,9 +54,14 @@ void ExerciseOverlay::setupUi()
     m_hintLabel->hide();
     outerLayout->addWidget(m_hintLabel);
 
-    // Navigation row: [Exit] [Hint] ←stretch→ [← Back] [Next →]
-    auto *btnRow = new QHBoxLayout;
-    btnRow->setSpacing(6);
+    // Navigation row: [Exit] [Hint] ←stretch→ [← Back] [Next →]. Its halves are two rows
+    // if the canvas is too narrow for all the buttons.
+    m_buttons = new QBoxLayout(QBoxLayout::LeftToRight);
+    m_buttons->setSpacing(6);
+    auto *leftButtons = new QHBoxLayout;
+    leftButtons->setSpacing(6);
+    auto *rightButtons = new QHBoxLayout;
+    rightButtons->setSpacing(6);
 
     m_closeButton = new QPushButton(tr("Exit"), this);
     m_closeButton->setToolTip(tr("Close exercise"));
@@ -65,21 +73,21 @@ void ExerciseOverlay::setupUi()
     m_nextButton = new QPushButton(tr("Next →"), this);
     m_nextButton->setEnabled(false);
 
-    btnRow->addWidget(m_closeButton);
-    btnRow->addWidget(m_hintButton);
-    btnRow->addStretch();
-    btnRow->addWidget(m_prevButton);
-    btnRow->addWidget(m_nextButton);
-    outerLayout->addLayout(btnRow);
-
-    adjustSize();
+    leftButtons->addWidget(m_closeButton);
+    leftButtons->addWidget(m_hintButton);
+    leftButtons->addStretch();
+    rightButtons->addStretch();
+    rightButtons->addWidget(m_prevButton);
+    rightButtons->addWidget(m_nextButton);
+    m_buttons->addLayout(leftButtons);
+    m_buttons->addLayout(rightButtons);
+    outerLayout->addLayout(m_buttons);
 
     connect(m_closeButton, &QPushButton::clicked, this, &ExerciseOverlay::closeRequested);
     connect(m_hintButton,  &QPushButton::clicked, this, [this] {
         m_hintVisible = !m_hintVisible;
         m_hintLabel->setVisible(m_hintVisible);
         m_hintButton->setText(m_hintVisible ? tr("Hide hint") : tr("Hint"));
-        adjustSize();
         repositionToParent();
     });
     connect(m_prevButton, &QPushButton::clicked, this, [this] {
@@ -90,6 +98,7 @@ void ExerciseOverlay::setupUi()
     });
 
     applyTheme();
+    fitWidth(kPanelWidth);
 }
 
 int ExerciseOverlay::scaledFontPx(int basePx)
@@ -149,10 +158,21 @@ void ExerciseOverlay::repositionToParent()
     if (!parentWidget()) {
         return;
     }
-    adjustSize();
+    fitWidth(qMin(kPanelWidth, parentWidget()->width() - 2 * kPanelMargin));
     const int x = (parentWidget()->width() - width()) / 2;
-    const int y = parentWidget()->height() - height() - 12;
+    const int y = parentWidget()->height() - height() - kPanelMargin;
     move(x, y);
+}
+
+void ExerciseOverlay::fitWidth(const int width)
+{
+    m_buttons->setDirection(QBoxLayout::LeftToRight);
+    setPanelWidth(this, width);
+    const QMargins margins = layout()->contentsMargins();
+    if (m_buttons->minimumSize().width() > width - margins.left() - margins.right()) {
+        m_buttons->setDirection(QBoxLayout::TopToBottom);
+        setPanelWidth(this, width);
+    }
 }
 
 void ExerciseOverlay::onStepChanged(int step, int total, const ExerciseStep &stepData)
@@ -175,7 +195,6 @@ void ExerciseOverlay::onStepChanged(int step, int total, const ExerciseStep &ste
 
     m_prevButton->setEnabled(step > 0);
 
-    adjustSize();
     repositionToParent();
 }
 
@@ -195,7 +214,6 @@ void ExerciseOverlay::onRetranslated()
     m_hintButton->setText(m_hintVisible ? tr("Hide hint") : tr("Hint"));
     m_prevButton->setText(tr("← Back"));
 
-    adjustSize();
     repositionToParent();
 }
 
@@ -210,7 +228,6 @@ void ExerciseOverlay::onExerciseCompleted()
     m_nextButton->setEnabled(true);
     disconnect(m_nextButton, &QPushButton::clicked, nullptr, nullptr);
     connect(m_nextButton, &QPushButton::clicked, this, &ExerciseOverlay::closeRequested);
-    adjustSize();
     repositionToParent();
 }
 
