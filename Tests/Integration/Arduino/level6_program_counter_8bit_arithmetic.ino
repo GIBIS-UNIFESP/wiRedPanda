@@ -1,0 +1,1733 @@
+// ==================================================================== //
+// ======= This code was generated automatically by wiRedPanda ======== //
+// ==================================================================== //
+//
+// Target Board: Arduino Mega 2560
+// Pin Usage: 28/68 pins
+//
+
+
+#include <elapsedMillis.h>
+/* ========= Inputs ========== */
+const int input_switch1 = A0;
+const int input_switch2 = A1;
+const int input_switch3 = A2;
+const int input_switch4 = A3;
+const int input_switch5 = A4;
+const int input_switch6 = A5;
+const int input_switch7 = A6;
+const int input_switch8 = A7;
+const int input_switch9 = A8;
+const int input_switch10 = A9;
+const int input_switch11 = A10;
+const int input_switch12 = A11;
+
+/* ========= Outputs ========== */
+const int led1_1 = A12;
+const int led2_1 = A13;
+const int led3_1 = A14;
+const int led4_1 = A15;
+const int led5_1 = 2;
+const int led6_1 = 3;
+const int led7_1 = 4;
+const int led8_1 = 5;
+const int led9_1 = 6;
+const int led10_1 = 7;
+const int led11_1 = 8;
+const int led12_1 = 9;
+const int led13_1 = 10;
+const int led14_1 = 11;
+const int led15_1 = 12;
+const int led16_1 = 13;
+
+/* ====== Aux. Variables ====== */
+bool input_switch1_val = LOW;
+bool input_switch2_val = LOW;
+bool input_switch3_val = LOW;
+bool input_switch4_val = LOW;
+bool input_switch5_val = LOW;
+bool input_switch6_val = LOW;
+bool input_switch7_val = LOW;
+bool input_switch8_val = LOW;
+bool input_switch9_val = LOW;
+bool input_switch10_val = LOW;
+bool input_switch11_val = LOW;
+bool input_switch12_val = LOW;
+// IC: LEVEL6_PROGRAM_COUNTER_8BIT_ARITHMETIC
+bool aux_level6_program_counter_8bit_arithmetic_0_pc0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pc1_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pc2_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pc3_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pc4_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pc5_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pc6_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pc7_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pcplus10_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pcplus11_9 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pcplus12_10 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pcplus13_11 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pcplus14_12 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pcplus15_13 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pcplus16_14 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_pcplus17_15 = LOW;
+// IC: LoadMux
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out1_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out2_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out3_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out4_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out5_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out6_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out7_7 = LOW;
+// IC: MuxLow
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out1_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out2_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out3_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_9 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_10 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_11 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_12 = LOW;
+// IC: Mux0
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_out = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_mux_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_and_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_3 = LOW;
+// End IC: Mux0
+// IC: Mux1
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_out = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_mux_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_and_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_3 = LOW;
+// End IC: Mux1
+// IC: Mux2
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_out = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_mux_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_and_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_3 = LOW;
+// End IC: Mux2
+// IC: Mux3
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_out = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_mux_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_and_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_3 = LOW;
+// End IC: Mux3
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_3 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_4 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_5 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_7 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_8 = LOW;
+// End IC: MuxLow
+// IC: MuxHigh
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out1_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out2_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out3_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_9 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_10 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_11 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_12 = LOW;
+// IC: Mux0
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_out = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_mux_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_and_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_3 = LOW;
+// End IC: Mux0
+// IC: Mux1
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_out = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_mux_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_and_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_3 = LOW;
+// End IC: Mux1
+// IC: Mux2
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_out = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_mux_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_and_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_3 = LOW;
+// End IC: Mux2
+// IC: Mux3
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_out = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_mux_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_and_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_3 = LOW;
+// End IC: Mux3
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_3 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_4 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_5 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_7 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_8 = LOW;
+// End IC: MuxHigh
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_9 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_10 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_11 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_12 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_13 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_14 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_15 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_16 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_17 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_18 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_19 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_20 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_21 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_22 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_23 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_24 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_25 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_26 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_3 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_4 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_5 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_7 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_8 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_10 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_11 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_12 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_13 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_14 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_15 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_16 = LOW;
+// End IC: LoadMux
+// IC: Register
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_q0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_q1_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_q2_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_q3_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_q4_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_q5_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_q6_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_q7_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_9 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_10 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_11 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_12 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_13 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_14 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_15 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_16 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_17 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_node_18 = LOW;
+// IC: Reg0
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_q_bar_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_mux_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_not_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_next = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_1_q = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_1_q_next = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_inclk = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_last = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_3 = LOW;
+// End IC: Reg0
+// IC: Reg1
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_q_bar_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_mux_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_not_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_next = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_1_q = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_1_q_next = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_inclk = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_last = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_3 = LOW;
+// End IC: Reg1
+// IC: Reg2
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_q_bar_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_mux_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_not_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_next = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_1_q = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_1_q_next = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_inclk = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_last = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_3 = LOW;
+// End IC: Reg2
+// IC: Reg3
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_q_bar_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_mux_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_not_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_next = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_1_q = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_1_q_next = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_inclk = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_last = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_3 = LOW;
+// End IC: Reg3
+// IC: Reg4
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_q_bar_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_mux_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_not_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_next = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_1_q = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_1_q_next = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_inclk = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_last = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_3 = LOW;
+// End IC: Reg4
+// IC: Reg5
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_q_bar_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_mux_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_not_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_next = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_1_q = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_1_q_next = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_inclk = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_last = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_3 = LOW;
+// End IC: Reg5
+// IC: Reg6
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_q_bar_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_mux_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_not_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_next = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_1_q = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_1_q_next = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_inclk = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_last = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_3 = LOW;
+// End IC: Reg6
+// IC: Reg7
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_q_bar_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_mux_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_not_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_next = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_1_q = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_1_q_next = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_inclk = HIGH;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_last = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_3 = LOW;
+// End IC: Reg7
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_3 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_4 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_5 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_7 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_8 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_10 = LOW;
+// End IC: Register
+// IC: PlusOne
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum1_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum2_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum3_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum4_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum5_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum6_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum7_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_carryout_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_9 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_10 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_11 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_12 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_13 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_14 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_15 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_16 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_17 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_18 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_19 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_20 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_21 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_22 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_23 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_24 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_25 = LOW;
+// IC: FA0
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_sum = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_carryout_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_xor_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_and_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_xor_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_and_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_or_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_2 = LOW;
+// End IC: FA0
+// IC: FA1
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_sum = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_carryout_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_xor_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_and_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_xor_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_and_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_or_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_2 = LOW;
+// End IC: FA1
+// IC: FA2
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_sum = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_carryout_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_xor_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_and_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_xor_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_and_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_or_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_2 = LOW;
+// End IC: FA2
+// IC: FA3
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_sum = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_carryout_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_xor_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_and_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_xor_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_and_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_or_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_2 = LOW;
+// End IC: FA3
+// IC: FA4
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_sum = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_carryout_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_xor_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_and_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_xor_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_and_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_or_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_2 = LOW;
+// End IC: FA4
+// IC: FA5
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_sum = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_carryout_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_xor_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_and_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_xor_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_and_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_or_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_2 = LOW;
+// End IC: FA5
+// IC: FA6
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_sum = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_carryout_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_xor_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_and_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_xor_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_and_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_or_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_2 = LOW;
+// End IC: FA6
+// IC: FA7
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_sum = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_carryout_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_0 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_1 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_2 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_xor_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_and_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_xor_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_and_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_or_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_2 = LOW;
+// End IC: FA7
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_3 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_4 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_5 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_7 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_8 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_10 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_11 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_12 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_13 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_14 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_15 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_16 = LOW;
+// End IC: PlusOne
+bool aux_level6_program_counter_8bit_arithmetic_0_node_3 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_4 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_5 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_6 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_7 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_8 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_9 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_10 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_11 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_12 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_13 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_14 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_15 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_16 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_17 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_18 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_19 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_20 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_21 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_22 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_23 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_24 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_25 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_26 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_27 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_28 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_29 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_node_30 = LOW;
+bool aux_level6_program_counter_8bit_arithmetic_0_or_31 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_0 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_1 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_2 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_3 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_4 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_5 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_6 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_7 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_8 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_9 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_10 = LOW;
+bool aux_ic_input_level6_program_counter_8bit_arithmetic_0_11 = LOW;
+// End IC: LEVEL6_PROGRAM_COUNTER_8BIT_ARITHMETIC
+
+bool g_sample = true;
+
+void setup() {
+    pinMode(input_switch1, INPUT);
+    pinMode(input_switch2, INPUT);
+    pinMode(input_switch3, INPUT);
+    pinMode(input_switch4, INPUT);
+    pinMode(input_switch5, INPUT);
+    pinMode(input_switch6, INPUT);
+    pinMode(input_switch7, INPUT);
+    pinMode(input_switch8, INPUT);
+    pinMode(input_switch9, INPUT);
+    pinMode(input_switch10, INPUT);
+    pinMode(input_switch11, INPUT);
+    pinMode(input_switch12, INPUT);
+    pinMode(led1_1, OUTPUT);
+    pinMode(led2_1, OUTPUT);
+    pinMode(led3_1, OUTPUT);
+    pinMode(led4_1, OUTPUT);
+    pinMode(led5_1, OUTPUT);
+    pinMode(led6_1, OUTPUT);
+    pinMode(led7_1, OUTPUT);
+    pinMode(led8_1, OUTPUT);
+    pinMode(led9_1, OUTPUT);
+    pinMode(led10_1, OUTPUT);
+    pinMode(led11_1, OUTPUT);
+    pinMode(led12_1, OUTPUT);
+    pinMode(led13_1, OUTPUT);
+    pinMode(led14_1, OUTPUT);
+    pinMode(led15_1, OUTPUT);
+    pinMode(led16_1, OUTPUT);
+}
+
+void computeLogic() {
+    // Assigning aux variables. //
+    // IC: LEVEL6_PROGRAM_COUNTER_8BIT_ARITHMETIC
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_0 = input_switch1_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_1 = input_switch2_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_2 = input_switch3_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_3 = input_switch4_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_4 = input_switch5_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_5 = input_switch6_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_6 = input_switch7_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_7 = input_switch8_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_8 = input_switch9_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_9 = input_switch10_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_10 = input_switch11_val;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_11 = input_switch12_val;
+    aux_level6_program_counter_8bit_arithmetic_0_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_0;
+    aux_level6_program_counter_8bit_arithmetic_0_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_1;
+    aux_level6_program_counter_8bit_arithmetic_0_node_5 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_2;
+    aux_level6_program_counter_8bit_arithmetic_0_node_6 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_3;
+    aux_level6_program_counter_8bit_arithmetic_0_node_7 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_4;
+    aux_level6_program_counter_8bit_arithmetic_0_node_8 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_5;
+    aux_level6_program_counter_8bit_arithmetic_0_node_9 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_6;
+    aux_level6_program_counter_8bit_arithmetic_0_node_10 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_7;
+    aux_level6_program_counter_8bit_arithmetic_0_node_11 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_8;
+    aux_level6_program_counter_8bit_arithmetic_0_node_12 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_9;
+    aux_level6_program_counter_8bit_arithmetic_0_node_13 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_10;
+    aux_level6_program_counter_8bit_arithmetic_0_node_14 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_11;
+    // IC: LoadMux
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_0 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum0;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum1_1;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_2 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum2_2;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_3 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum3_3;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_4 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum4_4;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_5 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum5_5;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_6 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum6_6;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_7 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum7_7;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_8 = aux_level6_program_counter_8bit_arithmetic_0_node_3;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_9 = aux_level6_program_counter_8bit_arithmetic_0_node_4;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_10 = aux_level6_program_counter_8bit_arithmetic_0_node_5;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_11 = aux_level6_program_counter_8bit_arithmetic_0_node_6;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_12 = aux_level6_program_counter_8bit_arithmetic_0_node_7;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_13 = aux_level6_program_counter_8bit_arithmetic_0_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_14 = aux_level6_program_counter_8bit_arithmetic_0_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_15 = aux_level6_program_counter_8bit_arithmetic_0_node_10;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_16 = aux_level6_program_counter_8bit_arithmetic_0_node_11;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_5 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_3;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_6 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_7 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_8 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_6;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_9 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_7;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_10 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_8;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_11 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_9;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_12 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_10;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_13 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_11;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_14 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_12;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_15 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_13;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_16 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_14;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_17 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_15;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_18 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_16;
+    // IC: MuxLow
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_2;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_3;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_4;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_5;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_4 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_10;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_11;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_12;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_7 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_13;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_8 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_18;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_3;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_5 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_6 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_6;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_7 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_7;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_8 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_8;
+    // IC: Mux0
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_0;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_4;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_3 = HIGH;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_3;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_0;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_1;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_mux_3 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_and_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_mux_3 && aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_and_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_out = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_node_6;
+    // End IC: Mux0
+    // IC: Mux1
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_1;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_5;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_3 = HIGH;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_3;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_0;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_1;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_mux_3 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_and_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_mux_3 && aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_and_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_out = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_node_6;
+    // End IC: Mux1
+    // IC: Mux2
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_2;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_6;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_3 = HIGH;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_3;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_0;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_1;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_mux_3 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_and_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_mux_3 && aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_and_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_out = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_node_6;
+    // End IC: Mux2
+    // IC: Mux3
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_3;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_7;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_3 = HIGH;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_3;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_0;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_1;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_mux_3 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_and_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_mux_3 && aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_and_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_out = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_node_6;
+    // End IC: Mux3
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_9 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux0_13_out;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_10 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux1_14_out;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_11 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux2_15_out;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_12 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_mux3_16_out;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_9;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out1_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_10;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out2_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_11;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out3_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_node_12;
+    // End IC: MuxLow
+    // IC: MuxHigh
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_6;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_7;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_4 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_14;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_15;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_16;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_7 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_17;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_8 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_18;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_3;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_5 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_6 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_6;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_7 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_7;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_8 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_8;
+    // IC: Mux0
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_0;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_4;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_3 = HIGH;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_3;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_0;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_1;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_mux_3 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_and_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_mux_3 && aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_and_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_out = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_node_6;
+    // End IC: Mux0
+    // IC: Mux1
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_1;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_5;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_3 = HIGH;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_3;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_0;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_1;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_mux_3 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_and_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_mux_3 && aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_and_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_out = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_node_6;
+    // End IC: Mux1
+    // IC: Mux2
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_2;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_6;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_3 = HIGH;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_3;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_0;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_1;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_mux_3 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_and_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_mux_3 && aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_and_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_out = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_node_6;
+    // End IC: Mux2
+    // IC: Mux3
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_3;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_7;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_3 = HIGH;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_3;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_0;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_mux_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_1;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_mux_3 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_and_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_mux_3 && aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_4;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_and_5;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_out = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_node_6;
+    // End IC: Mux3
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_9 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux0_13_out;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_10 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux1_14_out;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_11 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux2_15_out;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_12 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_mux3_16_out;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_9;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out1_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_10;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out2_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_11;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out3_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_node_12;
+    // End IC: MuxHigh
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_19 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_20 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out1_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_21 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out2_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_22 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxlow_0_out3_3;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_23 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out0;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_24 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out1_1;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_25 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out2_2;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_26 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_muxhigh_1_out3_3;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_19;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out1_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_20;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out2_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_21;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out3_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_22;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out4_4 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_23;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out5_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_24;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out6_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_25;
+    aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out7_7 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_node_26;
+    // End IC: LoadMux
+    aux_level6_program_counter_8bit_arithmetic_0_or_31 = aux_level6_program_counter_8bit_arithmetic_0_node_11 || aux_level6_program_counter_8bit_arithmetic_0_node_12;
+    // IC: Register
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_0 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out0;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_1 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out1_1;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_2 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out2_2;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_3 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out3_3;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_4 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out4_4;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_5 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out5_5;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_6 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out6_6;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_7 = aux_level6_program_counter_8bit_arithmetic_0_loadmux_0_out7_7;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_8 = aux_level6_program_counter_8bit_arithmetic_0_node_14;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_9 = aux_level6_program_counter_8bit_arithmetic_0_or_31;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_10 = aux_level6_program_counter_8bit_arithmetic_0_node_13;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_0;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_1;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_2;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_3;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_4;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_5 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_5;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_6 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_6;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_7 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_7;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_8 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_8;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_9 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_9;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_10 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_10;
+    // IC: Reg0
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_0 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_0;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_2 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_3 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_10;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_0;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_2;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_3;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_1;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_0;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_mux_4 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_not_5 = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_3;
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_1_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_1_q;
+    if (aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_1 && !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_inclk) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_last;
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_last;
+    }
+    if (!HIGH || !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_not_5) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_next = !HIGH; //Preset
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_not_5; //Clear
+    }
+    }
+    //End of D FlipFlop
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_8 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_9 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_1_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_q_bar_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_9;
+    // End IC: Reg0
+    // IC: Reg1
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_0 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_1;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_2 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_3 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_10;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_0;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_2;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_3;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_1;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_0;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_mux_4 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_not_5 = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_3;
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_1_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_1_q;
+    if (aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_1 && !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_inclk) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_last;
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_last;
+    }
+    if (!HIGH || !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_not_5) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_next = !HIGH; //Preset
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_not_5; //Clear
+    }
+    }
+    //End of D FlipFlop
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_8 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_9 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_1_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_q_bar_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_9;
+    // End IC: Reg1
+    // IC: Reg2
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_0 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_2;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_2 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_3 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_10;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_0;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_2;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_3;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_1;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_0;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_mux_4 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_not_5 = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_3;
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_1_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_1_q;
+    if (aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_1 && !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_inclk) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_last;
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_last;
+    }
+    if (!HIGH || !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_not_5) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_next = !HIGH; //Preset
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_not_5; //Clear
+    }
+    }
+    //End of D FlipFlop
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_8 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_9 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_1_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_q_bar_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_9;
+    // End IC: Reg2
+    // IC: Reg3
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_0 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_3;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_2 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_3 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_10;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_0;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_2;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_3;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_1;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_0;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_mux_4 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_not_5 = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_3;
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_1_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_1_q;
+    if (aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_1 && !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_inclk) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_last;
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_last;
+    }
+    if (!HIGH || !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_not_5) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_next = !HIGH; //Preset
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_not_5; //Clear
+    }
+    }
+    //End of D FlipFlop
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_8 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_9 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_1_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_q_bar_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_9;
+    // End IC: Reg3
+    // IC: Reg4
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_0 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_4;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_2 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_3 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_10;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_0;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_2;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_3;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_1;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_0;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_mux_4 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_not_5 = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_3;
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_1_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_1_q;
+    if (aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_1 && !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_inclk) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_last;
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_last;
+    }
+    if (!HIGH || !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_not_5) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_next = !HIGH; //Preset
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_not_5; //Clear
+    }
+    }
+    //End of D FlipFlop
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_8 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_9 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_1_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_q_bar_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_9;
+    // End IC: Reg4
+    // IC: Reg5
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_0 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_5;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_2 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_3 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_10;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_0;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_2;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_3;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_1;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_0;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_mux_4 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_not_5 = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_3;
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_1_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_1_q;
+    if (aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_1 && !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_inclk) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_last;
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_last;
+    }
+    if (!HIGH || !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_not_5) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_next = !HIGH; //Preset
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_not_5; //Clear
+    }
+    }
+    //End of D FlipFlop
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_8 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_9 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_1_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_q_bar_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_9;
+    // End IC: Reg5
+    // IC: Reg6
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_0 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_6;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_2 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_3 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_10;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_0;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_2;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_3;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_1;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_0;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_mux_4 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_not_5 = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_3;
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_1_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_1_q;
+    if (aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_1 && !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_inclk) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_last;
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_last;
+    }
+    if (!HIGH || !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_not_5) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_next = !HIGH; //Preset
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_not_5; //Clear
+    }
+    }
+    //End of D FlipFlop
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_8 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_9 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_1_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_q_bar_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_9;
+    // End IC: Reg6
+    // IC: Reg7
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_0 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_7;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_2 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_3 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_10;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_0;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_2;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_3;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_1;
+    //Multiplexer
+    if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_2) == 0) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q;
+    } else if ((aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_2) == 1) {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_mux_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_0;
+    } else {
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_mux_4 = LOW;
+    }
+    //End of Multiplexer
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_not_5 = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_3;
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_1_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_1_q;
+    if (aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_1 && !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_inclk) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_next = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_last;
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_last;
+    }
+    if (!HIGH || !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_not_5) { 
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_next = !HIGH; //Preset
+        aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_1_q_next = !aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_not_5; //Clear
+    }
+    }
+    //End of D FlipFlop
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_8 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_9 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_1_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_q_bar_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_9;
+    // End IC: Reg7
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_11 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_12 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_13 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_14 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_15 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_16 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_17 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_node_18 = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_q;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_q0 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_11;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_q1_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_12;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_q2_2 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_13;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_q3_3 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_14;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_q4_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_15;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_q5_5 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_16;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_q6_6 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_17;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_q7_7 = aux_level6_program_counter_8bit_arithmetic_0_register_1_node_18;
+    // End IC: Register
+    // IC: PlusOne
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_0 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q0;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_1 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q1_1;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_2 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q2_2;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_3 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q3_3;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_4 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q4_4;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_5 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q5_5;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_6 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q6_6;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_7 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q7_7;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_8 = HIGH;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_9 = LOW;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_10 = LOW;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_11 = LOW;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_12 = LOW;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_13 = LOW;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_14 = LOW;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_15 = LOW;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_16 = LOW;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_0;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_8 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_8;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_16 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_16;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_9 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_9;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_10 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_10;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_3 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_3;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_11 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_11;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_4 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_4;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_12 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_12;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_5 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_5;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_13 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_13;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_6 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_6;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_14 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_14;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_7 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_7;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_15 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_15;
+    // IC: FA0
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_0 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_0;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_8;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_2 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_16;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_0;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_xor_3 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_0 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_and_4 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_0 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_and_6 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_xor_3 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_xor_5 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_xor_3 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_or_7 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_and_4 || aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_and_6;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_8 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_xor_5;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_9 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_or_7;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_sum = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_carryout_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_node_9;
+    // End IC: FA0
+    // IC: FA1
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_0 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_1;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_9;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_2 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_carryout_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_0;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_xor_3 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_0 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_and_4 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_0 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_and_6 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_xor_3 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_xor_5 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_xor_3 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_or_7 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_and_4 || aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_and_6;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_8 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_xor_5;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_9 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_or_7;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_sum = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_carryout_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_node_9;
+    // End IC: FA1
+    // IC: FA2
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_0 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_2;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_10;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_2 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_carryout_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_0;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_xor_3 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_0 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_and_4 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_0 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_and_6 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_xor_3 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_xor_5 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_xor_3 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_or_7 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_and_4 || aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_and_6;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_8 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_xor_5;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_9 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_or_7;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_sum = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_carryout_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_node_9;
+    // End IC: FA2
+    // IC: FA3
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_0 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_3;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_11;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_2 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_carryout_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_0;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_xor_3 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_0 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_and_4 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_0 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_and_6 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_xor_3 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_xor_5 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_xor_3 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_or_7 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_and_4 || aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_and_6;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_8 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_xor_5;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_9 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_or_7;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_sum = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_carryout_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_node_9;
+    // End IC: FA3
+    // IC: FA4
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_0 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_4;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_12;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_2 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_carryout_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_0;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_xor_3 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_0 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_and_4 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_0 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_and_6 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_xor_3 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_xor_5 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_xor_3 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_or_7 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_and_4 || aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_and_6;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_8 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_xor_5;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_9 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_or_7;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_sum = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_carryout_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_node_9;
+    // End IC: FA4
+    // IC: FA5
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_0 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_5;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_13;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_2 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_carryout_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_0;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_xor_3 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_0 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_and_4 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_0 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_and_6 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_xor_3 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_xor_5 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_xor_3 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_or_7 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_and_4 || aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_and_6;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_8 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_xor_5;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_9 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_or_7;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_sum = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_carryout_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_node_9;
+    // End IC: FA5
+    // IC: FA6
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_0 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_6;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_14;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_2 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_carryout_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_0;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_xor_3 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_0 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_and_4 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_0 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_and_6 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_xor_3 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_xor_5 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_xor_3 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_or_7 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_and_4 || aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_and_6;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_8 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_xor_5;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_9 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_or_7;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_sum = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_carryout_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_node_9;
+    // End IC: FA6
+    // IC: FA7
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_0 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_7;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_15;
+    aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_2 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_carryout_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_0 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_0;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_1 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_2 = aux_ic_input_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_xor_3 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_0 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_and_4 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_0 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_and_6 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_xor_3 && aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_xor_5 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_xor_3 ^ aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_2;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_or_7 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_and_4 || aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_and_6;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_8 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_xor_5;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_9 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_or_7;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_sum = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_8;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_carryout_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_node_9;
+    // End IC: FA7
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_17 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa0_26_sum;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_18 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa1_27_sum;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_19 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa2_28_sum;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_20 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa3_29_sum;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_21 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa4_30_sum;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_22 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa5_31_sum;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_23 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa6_32_sum;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_24 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_sum;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_25 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_fa7_33_carryout_1;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum0 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_17;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum1_1 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_18;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum2_2 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_19;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum3_3 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_20;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum4_4 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_21;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum5_5 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_22;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum6_6 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_23;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum7_7 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_24;
+    aux_level6_program_counter_8bit_arithmetic_0_plusone_2_carryout_8 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_node_25;
+    // End IC: PlusOne
+    aux_level6_program_counter_8bit_arithmetic_0_node_15 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q0;
+    aux_level6_program_counter_8bit_arithmetic_0_node_16 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q1_1;
+    aux_level6_program_counter_8bit_arithmetic_0_node_17 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q2_2;
+    aux_level6_program_counter_8bit_arithmetic_0_node_18 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q3_3;
+    aux_level6_program_counter_8bit_arithmetic_0_node_19 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q4_4;
+    aux_level6_program_counter_8bit_arithmetic_0_node_20 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q5_5;
+    aux_level6_program_counter_8bit_arithmetic_0_node_21 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q6_6;
+    aux_level6_program_counter_8bit_arithmetic_0_node_22 = aux_level6_program_counter_8bit_arithmetic_0_register_1_q7_7;
+    aux_level6_program_counter_8bit_arithmetic_0_node_23 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum0;
+    aux_level6_program_counter_8bit_arithmetic_0_node_24 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum1_1;
+    aux_level6_program_counter_8bit_arithmetic_0_node_25 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum2_2;
+    aux_level6_program_counter_8bit_arithmetic_0_node_26 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum3_3;
+    aux_level6_program_counter_8bit_arithmetic_0_node_27 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum4_4;
+    aux_level6_program_counter_8bit_arithmetic_0_node_28 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum5_5;
+    aux_level6_program_counter_8bit_arithmetic_0_node_29 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum6_6;
+    aux_level6_program_counter_8bit_arithmetic_0_node_30 = aux_level6_program_counter_8bit_arithmetic_0_plusone_2_sum7_7;
+    aux_level6_program_counter_8bit_arithmetic_0_pc0 = aux_level6_program_counter_8bit_arithmetic_0_node_15;
+    aux_level6_program_counter_8bit_arithmetic_0_pc1_1 = aux_level6_program_counter_8bit_arithmetic_0_node_16;
+    aux_level6_program_counter_8bit_arithmetic_0_pc2_2 = aux_level6_program_counter_8bit_arithmetic_0_node_17;
+    aux_level6_program_counter_8bit_arithmetic_0_pc3_3 = aux_level6_program_counter_8bit_arithmetic_0_node_18;
+    aux_level6_program_counter_8bit_arithmetic_0_pc4_4 = aux_level6_program_counter_8bit_arithmetic_0_node_19;
+    aux_level6_program_counter_8bit_arithmetic_0_pc5_5 = aux_level6_program_counter_8bit_arithmetic_0_node_20;
+    aux_level6_program_counter_8bit_arithmetic_0_pc6_6 = aux_level6_program_counter_8bit_arithmetic_0_node_21;
+    aux_level6_program_counter_8bit_arithmetic_0_pc7_7 = aux_level6_program_counter_8bit_arithmetic_0_node_22;
+    aux_level6_program_counter_8bit_arithmetic_0_pcplus10_8 = aux_level6_program_counter_8bit_arithmetic_0_node_23;
+    aux_level6_program_counter_8bit_arithmetic_0_pcplus11_9 = aux_level6_program_counter_8bit_arithmetic_0_node_24;
+    aux_level6_program_counter_8bit_arithmetic_0_pcplus12_10 = aux_level6_program_counter_8bit_arithmetic_0_node_25;
+    aux_level6_program_counter_8bit_arithmetic_0_pcplus13_11 = aux_level6_program_counter_8bit_arithmetic_0_node_26;
+    aux_level6_program_counter_8bit_arithmetic_0_pcplus14_12 = aux_level6_program_counter_8bit_arithmetic_0_node_27;
+    aux_level6_program_counter_8bit_arithmetic_0_pcplus15_13 = aux_level6_program_counter_8bit_arithmetic_0_node_28;
+    aux_level6_program_counter_8bit_arithmetic_0_pcplus16_14 = aux_level6_program_counter_8bit_arithmetic_0_node_29;
+    aux_level6_program_counter_8bit_arithmetic_0_pcplus17_15 = aux_level6_program_counter_8bit_arithmetic_0_node_30;
+    // End IC: LEVEL6_PROGRAM_COUNTER_8BIT_ARITHMETIC
+}
+
+void commitFlipFlops() {
+    // Clocks and data at the end of this tick, for the next one to compare with. //
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_inclk = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_last = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_mux_4;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_inclk = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_last = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_mux_4;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_inclk = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_last = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_mux_4;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_inclk = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_last = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_mux_4;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_inclk = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_last = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_mux_4;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_inclk = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_last = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_mux_4;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_inclk = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_last = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_mux_4;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_inclk = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_node_1;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_last = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_mux_4;
+    // All outputs at once. //
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_0_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_1_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg0_19_d_flip_flop_7_1_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_0_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_1_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg1_20_d_flip_flop_7_1_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_0_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_1_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg2_21_d_flip_flop_7_1_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_0_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_1_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg3_22_d_flip_flop_7_1_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_0_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_1_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg4_23_d_flip_flop_7_1_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_0_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_1_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg5_24_d_flip_flop_7_1_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_0_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_1_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg6_25_d_flip_flop_7_1_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_0_q_next;
+    aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_1_q = aux_level6_program_counter_8bit_arithmetic_0_register_1_reg7_26_d_flip_flop_7_1_q_next;
+}
+
+void loop() {
+    // Reading input data //.
+    input_switch1_val = digitalRead(input_switch1);
+    input_switch2_val = digitalRead(input_switch2);
+    input_switch3_val = digitalRead(input_switch3);
+    input_switch4_val = digitalRead(input_switch4);
+    input_switch5_val = digitalRead(input_switch5);
+    input_switch6_val = digitalRead(input_switch6);
+    input_switch7_val = digitalRead(input_switch7);
+    input_switch8_val = digitalRead(input_switch8);
+    input_switch9_val = digitalRead(input_switch9);
+    input_switch10_val = digitalRead(input_switch10);
+    input_switch11_val = digitalRead(input_switch11);
+    input_switch12_val = digitalRead(input_switch12);
+
+    // Updating clocks. //
+
+    g_sample = true;
+    for (int s = 0; s < 10; s++) { computeLogic(); }
+    commitFlipFlops();
+    g_sample = false;
+    for (int s = 0; s < 10; s++) { computeLogic(); }
+
+    // Writing output data. //
+    digitalWrite(led1_1, aux_level6_program_counter_8bit_arithmetic_0_pc0);
+    digitalWrite(led2_1, aux_level6_program_counter_8bit_arithmetic_0_pc1_1);
+    digitalWrite(led3_1, aux_level6_program_counter_8bit_arithmetic_0_pc2_2);
+    digitalWrite(led4_1, aux_level6_program_counter_8bit_arithmetic_0_pc3_3);
+    digitalWrite(led5_1, aux_level6_program_counter_8bit_arithmetic_0_pc4_4);
+    digitalWrite(led6_1, aux_level6_program_counter_8bit_arithmetic_0_pc5_5);
+    digitalWrite(led7_1, aux_level6_program_counter_8bit_arithmetic_0_pc6_6);
+    digitalWrite(led8_1, aux_level6_program_counter_8bit_arithmetic_0_pc7_7);
+    digitalWrite(led9_1, aux_level6_program_counter_8bit_arithmetic_0_pcplus10_8);
+    digitalWrite(led10_1, aux_level6_program_counter_8bit_arithmetic_0_pcplus11_9);
+    digitalWrite(led11_1, aux_level6_program_counter_8bit_arithmetic_0_pcplus12_10);
+    digitalWrite(led12_1, aux_level6_program_counter_8bit_arithmetic_0_pcplus13_11);
+    digitalWrite(led13_1, aux_level6_program_counter_8bit_arithmetic_0_pcplus14_12);
+    digitalWrite(led14_1, aux_level6_program_counter_8bit_arithmetic_0_pcplus15_13);
+    digitalWrite(led15_1, aux_level6_program_counter_8bit_arithmetic_0_pcplus16_14);
+    digitalWrite(led16_1, aux_level6_program_counter_8bit_arithmetic_0_pcplus17_15);
+}

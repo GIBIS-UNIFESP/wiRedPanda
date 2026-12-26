@@ -88,7 +88,7 @@ public:
      */
     struct TestVector {
         QVector<bool> inputs;   ///< Input pin values.
-        QVector<bool> outputs;  ///< Expected output pin values.
+        QVector<bool> outputs;  ///< Expected output pin values; empty to only drive the inputs.
     };
 
     /**

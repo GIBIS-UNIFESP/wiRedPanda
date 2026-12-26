@@ -20,7 +20,6 @@ QString TestArduino::s_cliCachePath;
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
-#include <QSysInfo>
 #include <QTemporaryDir>
 
 #include "App/CodeGen/ArduinoCodeGen.h"
@@ -42,18 +41,8 @@ QString TestArduino::s_cliCachePath;
 #include "App/Simulation/Simulation.h"
 #include "Tests/Common/ICTestHelpers.h"
 #include "Tests/Common/TestUtils.h"
+#include "Tests/Integration/IC/Tests/Cpu/Cpu8bitIsa.h"
 #include "Tests/Integration/IC/Tests/CpuTestUtils.h"
-
-// ============================================================================
-// Platform-Specific Helpers
-// ============================================================================
-
-static inline void requireLinuxForArduinoTools()
-{
-#ifndef Q_OS_LINUX
-    QSKIP("Arduino-cli and simavr only available on Linux (CI: Ubuntu)");
-#endif
-}
 
 // ============================================================================
 // Helper Methods
@@ -2275,11 +2264,18 @@ QVector<ArduinoCodeGen::TestVector> TestArduino::generateTruthTable(
              > priorities.value(const_cast<GraphicElement *>(b), -1);
     });
 
+    // Every combination if the table fits in the flash of the smallest board, otherwise a
+    // sample. An odd stride never repeats a combination, and one near combos / golden ratio
+    // spreads the sample evenly, high bits included.
+    constexpr int maxTableBytes = 12 * 1024;
     const int combos = 1 << N;
+    const int rows = (std::min)(combos, maxTableBytes / (N + static_cast<int>(outputs.size())));
+    const qint64 stride = (rows == combos) ? 1 : (static_cast<qint64>(combos * 0.618) | 1);
     QVector<ArduinoCodeGen::TestVector> table;
-    table.reserve(combos);
+    table.reserve(rows);
 
-    for (int i = 0; i < combos; ++i) {
+    for (int row = 0; row < rows; ++row) {
+        const int i = static_cast<int>((row * stride) % combos);
         for (int j = 0; j < N; ++j) {
             const bool bit = (i >> j) & 1;
             inputs[j].elm->setOutputValue(inputs[j].portIndex, bit);
@@ -2343,15 +2339,6 @@ bool TestArduino::runTestbench(const QString &tbInoPath, int timeoutMs, const QS
     compile.start(cliPath, tbArgs);
     if (!compile.waitForFinished(120000) || compile.exitCode() != 0) {
         const QString compileOut = QString::fromUtf8(compile.readAllStandardOutput());
-        if (compileOut.contains("data section exceeds") || compileOut.contains("Not enough memory")
-            || compileOut.contains("text section exceeds") || compileOut.contains("Sketch too big")
-            || compileOut.contains("size of array")) {
-            // The last case is the exhaustive VECTORS[1<<N] truth table overflowing
-            // the AVR's static-array limit (hit at N >= 12 inputs, e.g. the 8:1 mux
-            // once it gained an enable). Verilator validates these without the limit.
-            qInfo() << "Testbench skipped — too large for target board (" << fqbn << "):" << tbInoPath;
-            return true;
-        }
         qWarning() << "arduino-cli testbench compile failed:" << compileOut;
         return false;
     }
@@ -2395,6 +2382,76 @@ bool TestArduino::runTestbench(const QString &tbInoPath, int timeoutMs, const QS
         return false;
     }
     return output.contains("ALL PASS");
+}
+
+namespace {
+
+/// The library's two counters, over a time that only the harness moves.
+constexpr auto kElapsedMillisStub = R"CPP(
+#pragma once
+inline unsigned long g_micros = 0;
+template <unsigned long Unit>
+struct Elapsed {
+    unsigned long start;
+    Elapsed(unsigned long x = 0) : start(g_micros / Unit - x) {}
+    operator unsigned long() const { return g_micros / Unit - start; }
+    Elapsed &operator=(unsigned long x) { start = g_micros / Unit - x; return *this; }
+    Elapsed &operator-=(unsigned long x) { start += x; return *this; }
+};
+using elapsedMillis = Elapsed<1000>;
+using elapsedMicros = Elapsed<1>;
+)CPP";
+
+} // namespace
+
+bool TestArduino::runTestbenchOnHost(const QString &tbInoPath)
+{
+    QTemporaryDir dir;
+    if (!dir.isValid() || !QDir(dir.path()).mkdir("avr")) {
+        return false;
+    }
+    const auto writeFile = [&dir](const QString &name, const QByteArray &text) {
+        QFile file(dir.filePath(name));
+        return file.open(QIODevice::WriteOnly) && file.write(text) == text.size();
+    };
+    const QByteArray harness = R"CPP(#include <cstdio>
+#define HIGH 1
+#define LOW 0
+struct { void begin(long) {} void flush() {} void print(const char *s) { fputs(s, stdout); }
+         void println(const char *s) { puts(s); } void println(int i) { printf("%d\n", i); } } Serial;
+#include "testbench.ino"
+int main() { setup(); return 0; }
+)CPP";
+    if (!writeFile("avr/pgmspace.h", "#define PROGMEM\n#define pgm_read_byte(p) (*(const unsigned char *)(p))\n")
+        || !writeFile("avr/sleep.h", "#define SLEEP_MODE_PWR_DOWN 0\n#define set_sleep_mode(m)\n#define sleep_mode()\n")
+        || !writeFile("elapsedMillis.h", kElapsedMillisStub)
+        || !writeFile("harness.cpp", harness) || !QFile::copy(tbInoPath, dir.filePath("testbench.ino"))) {
+        return false;
+    }
+
+    QProcess process;
+    process.setProcessChannelMode(QProcess::MergedChannels);
+    const auto run = [&process](const QString &program, const QStringList &arguments) {
+        process.start(program, arguments);
+        const bool finished = process.waitForFinished(120000);
+        if (!finished) {
+            process.kill();
+            process.waitForFinished();
+        }
+        return finished && process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+    };
+    const QString exePath = dir.filePath("testbench.exe");
+    // The sketch of a CPU is one function with 100,000 lines: optimizing it takes ten times longer, and saves nothing.
+    if (!run("g++", {"-std=c++17", "-O0", "-w", "-I", dir.path(), "-o", exePath, dir.filePath("harness.cpp")}) || !run(exePath, {})) {
+        qWarning().noquote() << "Host testbench did not run:" << QString::fromUtf8(process.readAll()).left(4000);
+        return false;
+    }
+    const QString output = QString::fromUtf8(process.readAll());
+    if (!output.contains("ALL PASS")) {
+        qWarning().noquote() << "Host testbench reported failures:" << output.left(4000);
+        return false;
+    }
+    return true;
 }
 
 // ============================================================================
@@ -2514,7 +2571,7 @@ void TestArduino::testArduinoExportHelper(const QString &icFile)
         // Save generated code for future reference
         QDir().mkpath(expectedDir);
         QFile expectedFile(expectedPath);
-        QVERIFY2(expectedFile.open(QIODevice::WriteOnly | QIODevice::Text),
+        QVERIFY2(expectedFile.open(QIODevice::WriteOnly), // not Text: the references are LF everywhere
             qPrintable(QString("Could not write expected file: %1").arg(expectedPath)));
         expectedFile.write(content.toUtf8());
         expectedFile.close();
@@ -2533,31 +2590,63 @@ void TestArduino::testArduinoExportHelper(const QString &icFile)
         }
     }
 
-    // Functional testbench validation for combinational circuits (Phase 5). Runs whenever
-    // arduino-cli + simavr are actually available (the dev container; not the stock CI
-    // runners, which don't install them -- see testArduinoSequentialMultiCycleCpu8Bit's same
-    // graceful-skip pattern), not just when regenerating goldens: gating real functional
-    // validation behind a manual env var meant it never ran in normal test runs at all.
-    if (QStandardPaths::findExecutable("arduino-cli").isEmpty() || QStandardPaths::findExecutable("simavr").isEmpty()) {
-        qInfo() << "Testbench functional validation skipped for" << icFile << "-- arduino-cli/simavr not found";
-    } else if (isCombinationalCircuit(allElements)) {
-        const auto truthTable = generateTruthTable(allElements);
-        if (!truthTable.isEmpty()) {
-            const QString tbSketchName = baseName + "_tb";
-            const QString tbSketchFolder = tempDir.filePath(tbSketchName);
-            if (QDir().mkdir(tbSketchFolder)) {
-                const QString tbInoPath = tbSketchFolder + "/" + tbSketchName + ".ino";
-                try {
-                    generator.generateTestbench(tbInoPath, truthTable);
-                    QVERIFY2(runTestbench(tbInoPath),
-                        qPrintable(QString("Testbench functional validation failed for %1").arg(icFile)));
-                } catch (const std::exception &ex) {
-                    QFAIL(qPrintable(QString("Testbench generation failed for %1: %2")
-                        .arg(icFile, QString::fromStdString(ex.what()))));
-                }
+    // Behaviour: runs the sketch against the engine, compiled with g++ where there is one, and
+    // on a simulated board where arduino-cli + simavr are available (the dev container).
+    const bool hasHostCompiler = !QStandardPaths::findExecutable("g++").isEmpty();
+    const bool hasBoardTools = !QStandardPaths::findExecutable("arduino-cli").isEmpty()
+        && !QStandardPaths::findExecutable("simavr").isEmpty();
+    if (!hasHostCompiler && !hasBoardTools) {
+        qInfo() << "Behaviour not checked for" << icFile << "-- neither g++ nor arduino-cli/simavr found";
+        return;
+    }
+
+    QVector<ArduinoCodeGen::TestVector> vectors;
+    if (isCombinationalCircuit(allElements)) {
+        vectors = generateTruthTable(allElements);
+    } else {
+        Simulation *sim = builder.initSimulation();
+        QVERIFY(sim != nullptr);
+        const auto steps = TestUtils::generateDifferentialStimulus(ic, switches, leds, sim).steps;
+
+        // The steps are in port order; the sketch numbers its pins in scene order.
+        QVector<qsizetype> inputOrder;
+        QVector<qsizetype> outputOrder;
+        for (auto *elm : std::as_const(allElements)) {
+            if (auto *sw = qobject_cast<InputSwitch *>(elm)) {
+                inputOrder.append(switches.indexOf(sw));
+            } else if (auto *led = qobject_cast<Led *>(elm)) {
+                outputOrder.append(leds.indexOf(led));
             }
         }
+        for (const auto &step : steps) {
+            ArduinoCodeGen::TestVector vector;
+            for (const auto i : std::as_const(inputOrder)) {
+                vector.inputs.append(step.inputBits.at(i) != 0);
+            }
+            if (!step.expectedOut.isEmpty()) {
+                for (const auto i : std::as_const(outputOrder)) {
+                    vector.outputs.append(step.expectedOut.at(i) != 0);
+                }
+            }
+            vectors.append(vector);
+        }
     }
+    QVERIFY2(!vectors.isEmpty(), qPrintable(QString("No test vectors for %1").arg(icFile)));
+
+    const QString tbSketchName = baseName + "_tb";
+    const QString tbSketchFolder = tempDir.filePath(tbSketchName);
+    QVERIFY(QDir().mkdir(tbSketchFolder));
+    const QString tbInoPath = tbSketchFolder + "/" + tbSketchName + ".ino";
+    try {
+        generator.generateTestbench(tbInoPath, vectors);
+    } catch (const std::exception &ex) {
+        QFAIL(qPrintable(QString("Testbench generation failed for %1: %2").arg(icFile, QString::fromStdString(ex.what()))));
+    }
+    QVERIFY2(!hasHostCompiler || runTestbenchOnHost(tbInoPath),
+        qPrintable(QString("Testbench validation on the host failed for %1").arg(icFile)));
+    // A Mega, because the larger circuits and their vectors do not fit an Uno.
+    QVERIFY2(!hasBoardTools || runTestbench(tbInoPath, 90000, QStringLiteral("arduino:avr:mega"), QStringLiteral("atmega2560")),
+        qPrintable(QString("Testbench functional validation failed for %1").arg(icFile)));
 }
 
 // ============================================================================
@@ -2599,36 +2688,56 @@ void TestArduino::testArduinoExport_data()
     QTest::newRow("RippleAdder4Bit") << "level4_ripple_adder_4bit.panda";
     QTest::newRow("Register4Bit") << "level4_register_4bit.panda";
     QTest::newRow("BinaryCounter4Bit") << "level4_binary_counter_4bit.panda";
+    QTest::newRow("Level4Comparator4bit") << "level4_comparator_4bit.panda";
+    QTest::newRow("Level4JohnsonCounter4bit") << "level4_johnson_counter_4bit.panda";
+    QTest::newRow("Level4Ram4x1") << "level4_ram_4x1.panda";
+    QTest::newRow("Level4Ram8x1") << "level4_ram_8x1.panda";
+    QTest::newRow("Level4RingCounter4bit") << "level4_ring_counter_4bit.panda";
+    QTest::newRow("Level4RippleAlu4bit") << "level4_ripple_alu_4bit.panda";
+    QTest::newRow("Level4ShiftRegisterPiso") << "level4_shift_register_piso.panda";
+    QTest::newRow("Level4ShiftRegisterSipo") << "level4_shift_register_sipo.panda";
+    QTest::newRow("Level4BusMux4bit") << "level4_bus_mux_4bit.panda";
+    QTest::newRow("Level4BusMux8bit") << "level4_bus_mux_8bit.panda";
+
+    // Levels 5 and 6: the ones with few enough pins for a board
+    QTest::newRow("Level5BarrelRotator") << "level5_barrel_rotator.panda";
+    QTest::newRow("Level5BarrelShifter4bit") << "level5_barrel_shifter_4bit.panda";
+    QTest::newRow("Level5ClockGatedDecoder") << "level5_clock_gated_decoder.panda";
+    QTest::newRow("Level5Controller4bit") << "level5_controller_4bit.panda";
+    QTest::newRow("Level5InstructionDecoder4bit") << "level5_instruction_decoder_4bit.panda";
+    QTest::newRow("Level5LoadableCounter4bit") << "level5_loadable_counter_4bit.panda";
+    QTest::newRow("Level5ModuloCounter4bit") << "level5_modulo_counter_4bit.panda";
+    QTest::newRow("Level5ProgramCounter4bit") << "level5_program_counter_4bit.panda";
+    QTest::newRow("Level5RegisterFile4x4") << "level5_register_file_4x4.panda";
+    QTest::newRow("Level5UpDownCounter4bit") << "level5_up_down_counter_4bit.panda";
+    QTest::newRow("Level6Alu8bit") << "level6_alu_8bit.panda";
+    QTest::newRow("Level6ProgramCounter8bitArithmetic") << "level6_program_counter_8bit_arithmetic.panda";
+    QTest::newRow("Level6Ram8x8") << "level6_ram_8x8.panda";
+    QTest::newRow("Level6Register8bit") << "level6_register_8bit.panda";
+    QTest::newRow("Level6RippleAdder8bit") << "level6_ripple_adder_8bit.panda";
+    QTest::newRow("Level6StackPointer8bit") << "level6_stack_pointer_8bit.panda";
 }
 
 void TestArduino::testArduinoExport()
 {
-    requireLinuxForArduinoTools();
     QFETCH(QString, icFile);
     testArduinoExportHelper(icFile);
 }
 
 // Sequential (clocked) functional validation: drive a reset+clock sequence
 // through the engine, capture outputs each step, then run the generated Arduino
-// sketch against that same sequence under simavr. The multi-cycle CPU gates its
+// sketch against that same sequence. The multi-cycle CPU gates its
 // PC/state flip-flop clocks with the cycle counter, exercising:
 //   (A) globally-unique variable naming (register file / RAM repeated sub-ICs),
 //   (B) recursive testbench state declaration (nested flip-flops),
 //   (C) non-blocking computeLogic() (gated-clock faithfulness to the engine).
 void TestArduino::testArduinoSequentialMultiCycleCpu8Bit()
 {
-    requireLinuxForArduinoTools();
 
-    // Unlike the export tests above (which only compare goldens), this test
-    // compiles and runs an actual Arduino sketch under simavr, so it needs
-    // arduino-cli + simavr. They are present in the dev container but not on the
-    // stock CI runners — skip gracefully there instead of hard-failing, matching
-    // testSimavrFunctionalSimulation().
-    if (QStandardPaths::findExecutable("arduino-cli").isEmpty()) {
-        QSKIP("arduino-cli not found — skipping multi-cycle CPU testbench validation");
-    }
-    if (QStandardPaths::findExecutable("simavr").isEmpty()) {
-        QSKIP("simavr not found — skipping multi-cycle CPU testbench validation");
+    // With one byte per signal the CPU needs about 12 KB of RAM and the largest AVR board has 8,
+    // so this can only run on the host.
+    if (QStandardPaths::findExecutable("g++").isEmpty()) {
+        QSKIP("g++ not found — skipping multi-cycle CPU testbench validation");
     }
 
     std::unique_ptr<WorkSpace> workspace = TestUtils::createWorkspace();
@@ -2649,11 +2758,10 @@ void TestArduino::testArduinoSequentialMultiCycleCpu8Bit()
     //   + RegProgAddr[3] + RegProgData[8] + RegProgWrite
     QCOMPARE(ic->inputSize(), 31);
 
-    // Drive Clock and Reset (by port label, robust to input ordering); hold the
-    // whole programming interface inactive so the CPU free-runs a blank program.
+    // Drive every input by port label, robust to input ordering.
     // This test checks Arduino-codegen vs engine equivalence over a clock
-    // sequence, not ISA behaviour, so a blank program still exercises the full
-    // datapath (cycle counter, fetch/decode/execute/memory, clock-enables).
+    // sequence; the program writes registers and memory, so the state that has to
+    // agree is not just the cycle counter and the PC.
     auto *clk = new InputSwitch();
     auto *rst = new InputSwitch();
     builder.add(clk);
@@ -2661,18 +2769,22 @@ void TestArduino::testArduinoSequentialMultiCycleCpu8Bit()
     builder.connect(clk, 0, ic, "Clock");
     builder.connect(rst, 0, ic, "Reset");
 
-    QStringList progLabels;
-    for (int i = 0; i < 8; ++i) progLabels << QString("ProgAddr[%1]").arg(i);
-    for (int i = 0; i < 8; ++i) progLabels << QString("ProgData[%1]").arg(i);
-    progLabels << QStringLiteral("ProgWrite");
-    for (int i = 0; i < 3; ++i) progLabels << QString("RegProgAddr[%1]").arg(i);
-    for (int i = 0; i < 8; ++i) progLabels << QString("RegProgData[%1]").arg(i);
-    progLabels << QStringLiteral("RegProgWrite");
-    for (const auto &lbl : std::as_const(progLabels)) {
-        auto *sw = new InputSwitch();
-        builder.add(sw);
-        builder.connect(sw, 0, ic, lbl);  // held low (inactive)
-    }
+    const auto addBus = [&](const QString &label, const int width) {
+        QVector<InputSwitch *> bus;
+        for (int i = 0; i < width; ++i) {
+            auto *sw = new InputSwitch();
+            builder.add(sw);
+            builder.connect(sw, 0, ic, width == 1 ? label : QString("%1[%2]").arg(label).arg(i));
+            bus.append(sw);
+        }
+        return bus;
+    };
+    const auto progAddr = addBus("ProgAddr", 8);
+    const auto progData = addBus("ProgData", 8);
+    const auto progWrite = addBus("ProgWrite", 1);
+    const auto regProgAddr = addBus("RegProgAddr", 3);
+    const auto regProgData = addBus("RegProgData", 8);
+    const auto regProgWrite = addBus("RegProgWrite", 1);
     QVector<Led *> leds;
     for (int i = 0; i < ic->outputSize(); ++i) {
         auto *led = new Led();
@@ -2711,8 +2823,7 @@ void TestArduino::testArduinoSequentialMultiCycleCpu8Bit()
         ArduinoCodeGen::TestVector v;
         v.inputs.reserve(scanInputs.size());
         for (auto *sw : std::as_const(scanInputs)) {
-            // Clock/Reset take the stepped values; programming inputs stay low.
-            v.inputs.append(sw == clk ? clkOn : (sw == rst ? rstOn : false));
+            v.inputs.append(sw->isOn());
         }
         v.outputs.reserve(scanOutputs.size());
         for (auto *led : std::as_const(scanOutputs)) {
@@ -2721,9 +2832,33 @@ void TestArduino::testArduinoSequentialMultiCycleCpu8Bit()
         vectors.append(v);
     };
 
+    const auto write = [&](const QVector<InputSwitch *> &addr, const QVector<InputSwitch *> &data,
+                           InputSwitch *enable, const int address, const int value) {
+        TestUtils::setMultiBitInput(addr, address);
+        TestUtils::setMultiBitInput(data, value);
+        enable->setOn(true);
+        step(false, true);
+        step(true, true);
+        step(false, true);
+        enable->setOn(false);
+    };
+
+    const int program[] = {
+        encodeStore(6),            // mem[6] = 0x42
+        encodeInstruction(ADD, 1), // R0 = 0x47
+        encodeInstruction(XOR, 0), // R0 = 0
+        encodeLoad(6),             // R0 = 0x42
+        encodeInstruction(SUB, 1), // R0 = 0x3D
+    };
     step(false, true);
+    write(regProgAddr, regProgData, regProgWrite.first(), 0, 0x42);
+    write(regProgAddr, regProgData, regProgWrite.first(), 1, 0x05);
+    for (int addr = 0; addr < static_cast<int>(std::size(program)); ++addr) {
+        write(progAddr, progData, progWrite.first(), addr, program[addr]);
+    }
+
     step(false, false);
-    for (int cycle = 0; cycle < 10; ++cycle) {
+    for (int cycle = 0; cycle < 4 * static_cast<int>(std::size(program)); ++cycle) {
         step(true, false);
         step(false, false);
     }
@@ -2760,10 +2895,7 @@ void TestArduino::testArduinoSequentialMultiCycleCpu8Bit()
     const QString tbPath = tbFolder + "/" + tbName + ".ino";
     generator.generateTestbench(tbPath, vectors);
 
-    // The flattened CPU is far too large for an Uno (58 KB > 32 KB flash); target
-    // an Arduino Mega 2560 (256 KB flash, 8 KB RAM) for these large sketches.
-    const bool ok = runTestbench(tbPath, /*timeoutMs*/ 90000,
-                                 QStringLiteral("arduino:avr:mega"), QStringLiteral("atmega2560"));
+    const bool ok = runTestbenchOnHost(tbPath);
     QVERIFY2(ok, "Arduino sketch diverged from the engine over the clock sequence "
                  "(the multi-cycle CPU uses clock-enables, not gated clocks, so the "
                  "blocking codegen and the engine must stay in agreement)");
@@ -2854,7 +2986,6 @@ void TestArduino::testSimavrFunctionalSimulation()
     if (!qEnvironmentVariableIsSet("GENERATE_EXPECTED_ARDUINO")) {
         QSKIP("Skipped in non-generate mode (no external tools needed)");
     }
-    requireLinuxForArduinoTools();
     // Skip the whole test if neither arduino-cli nor simavr are available.
     if (QStandardPaths::findExecutable("arduino-cli").isEmpty()) {
         QSKIP("arduino-cli not found — skipping simavr functional simulation test");
@@ -2968,22 +3099,6 @@ inline void digitalWrite(pin_t pin, bool level)
 }
 )CPP";
 
-/// The library's two counters, over a time that only the harness moves.
-constexpr auto kElapsedMillisStub = R"CPP(
-#pragma once
-inline unsigned long g_micros = 0;
-template <unsigned long Unit>
-struct Elapsed {
-    unsigned long start;
-    Elapsed(unsigned long x = 0) : start(g_micros / Unit - x) {}
-    operator unsigned long() const { return g_micros / Unit - start; }
-    Elapsed &operator=(unsigned long x) { start = g_micros / Unit - x; return *this; }
-    Elapsed &operator-=(unsigned long x) { start += x; return *this; }
-};
-using elapsedMillis = Elapsed<1000>;
-using elapsedMicros = Elapsed<1>;
-)CPP";
-
 /// Compiles \a harness, which includes the sketch in \a dir, and puts what it prints in \a printed.
 void runSketch(const QTemporaryDir &dir, const QString &harness, QString &printed)
 {
@@ -3015,10 +3130,6 @@ void runSketch(const QTemporaryDir &dir, const QString &harness, QString &printe
 
 void TestArduino::testGeneratedSketchMatchesEngineOnRippleCounter()
 {
-    // Checked at run time: after an unconditional skip, the compiler reports the rest as unreachable
-    if (QSysInfo::kernelType() != QLatin1String("linux")) {
-        QSKIP("the sketch differential needs a host C++ compiler (Linux only)");
-    }
     if (QStandardPaths::findExecutable("g++").isEmpty()) {
         QSKIP("g++ not available");
     }
@@ -3118,12 +3229,44 @@ int main()
     QCOMPARE(sketchTrace, engineTrace.join(' '));
 }
 
+/// The export tests rely on runTestbenchOnHost() failing when the sketch is wrong.
+void TestArduino::testHostTestbenchDetectsMismatch()
+{
+    if (QStandardPaths::findExecutable("g++").isEmpty()) {
+        QSKIP("g++ not available");
+    }
+
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+    auto *sw = new InputSwitch();
+    auto *notGate = ElementFactory::buildElement(ElementType::Not);
+    auto *led = new Led();
+    builder.add(sw, notGate, led);
+    builder.connect(sw, 0, notGate, 0);
+    builder.connect(notGate, 0, led, 0);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    ArduinoCodeGen generator(dir.filePath("sketch.ino"), {sw, notGate, led});
+    generator.generate();
+
+    const QString right = dir.filePath("right.ino");
+    generator.generateTestbench(right, {{{false}, {true}}, {{true}, {false}}});
+    QVERIFY(runTestbenchOnHost(right));
+
+    const QString wrong = dir.filePath("wrong.ino");
+    generator.generateTestbench(wrong, {{{false}, {true}}, {{true}, {true}}});
+    QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Host testbench reported failures"));
+    QVERIFY(!runTestbenchOnHost(wrong));
+
+    // Without expected outputs a vector only drives the inputs
+    const QString unchecked = dir.filePath("unchecked.ino");
+    generator.generateTestbench(unchecked, {{{false}, {}}});
+    QVERIFY(runTestbenchOnHost(unchecked));
+}
+
 void TestArduino::testExportedClocksKeepTheirSpeed()
 {
-    // Checked at run time: after an unconditional skip, the compiler reports the rest as unreachable
-    if (QSysInfo::kernelType() != QLatin1String("linux")) {
-        QSKIP("running the sketch needs a host C++ compiler (Linux only)");
-    }
     if (QStandardPaths::findExecutable("g++").isEmpty()) {
         QSKIP("g++ not available");
     }
@@ -3184,10 +3327,6 @@ int main()
 
 void TestArduino::testExportedFlipFlopsStoreWhatTheAppStores()
 {
-    // Checked at run time: after an unconditional skip, the compiler reports the rest as unreachable
-    if (QSysInfo::kernelType() != QLatin1String("linux")) {
-        QSKIP("running the sketch needs a host C++ compiler (Linux only)");
-    }
     if (QStandardPaths::findExecutable("g++").isEmpty()) {
         QSKIP("g++ not available");
     }

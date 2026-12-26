@@ -86,6 +86,7 @@ private slots:
     void testSystemVerilogExportRippleAdder8Bit();
     void testSystemVerilogExportALU8Bit();
     void testSystemVerilogExportProgramCounter8BitArithmetic();
+    void testSystemVerilogExportRam64x8();
     void testSystemVerilogExportRam8x8();
     void testSystemVerilogExportRegister8Bit();
     void testSystemVerilogExportRegisterFile8x8Level6();

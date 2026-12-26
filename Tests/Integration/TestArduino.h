@@ -32,10 +32,14 @@ private:
                              const QString &fqbn = QStringLiteral("arduino:avr:uno"),
                              const QString &simavrMcu = QStringLiteral("atmega328p"));
 
+    /// Same testbench, compiled with the host's g++ instead: needs no Arduino tools, and has
+    /// no board limits.
+    static bool runTestbenchOnHost(const QString &tbInoPath);
+
     static QString s_cliCachePath;
 
     // Truth table generation from the wiRedPanda simulator
-    static QVector<ArduinoCodeGen::TestVector> generateTruthTable(const QVector<GraphicElement *> &elements, int maxInputBits = 12);
+    static QVector<ArduinoCodeGen::TestVector> generateTruthTable(const QVector<GraphicElement *> &elements, int maxInputBits = 24);
     static bool isCombinationalCircuit(const QVector<GraphicElement *> &elements);
 
     // Flip-flop specific helpers
@@ -160,9 +164,9 @@ private slots:
 
     void testOutputPinExhaustion();
 
-    // Level 1-4 IC export tests (from real .panda files), data-driven -- see
+    // Level 1-6 IC export tests (from real .panda files), data-driven -- see
     // testArduinoExport_data() for the full fixture list (Level 1 sequential,
-    // Level 2 combinational, Level 3 medium-complexity, Level 4 nested ICs).
+    // Level 2 combinational, Level 3 medium-complexity, Levels 4-6 nested ICs).
     void testArduinoExport_data();
     void testArduinoExport();
 
@@ -175,6 +179,7 @@ private slots:
     void testAccentStripping();
     void testCycleDetection();
     void testSimavrFunctionalSimulation();
+    void testHostTestbenchDetectsMismatch();
 
     /// The clocks of a sketch change as often as the ones in the app, however long loop() takes.
     void testExportedClocksKeepTheirSpeed();

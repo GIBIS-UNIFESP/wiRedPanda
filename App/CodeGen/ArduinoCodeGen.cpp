@@ -1227,6 +1227,7 @@ void ArduinoCodeGen::generateTestbench(const QString &tbFileName, const QVector<
         m_stream << "// ====== Testbench generated automatically by wiRedPanda ====== //" << Qt::endl;
         m_stream << "// ============================================================ //" << Qt::endl;
         m_stream << Qt::endl;
+        m_stream << "#include <avr/pgmspace.h>" << Qt::endl;
         m_stream << "#include <avr/sleep.h>" << Qt::endl;
         m_stream << "#include <elapsedMillis.h>" << Qt::endl;
         m_stream << Qt::endl;
@@ -1275,7 +1276,7 @@ void ArduinoCodeGen::generateTestbench(const QString &tbFileName, const QVector<
             outputVarNames.append(varName);
         }
 
-        // Test vector table
+        // Test vector table, in flash: a plain const array would be copied to the few KB of RAM
         const int numInputs = static_cast<int>(m_inputMap.size());
         const int numOutputs = static_cast<int>(m_outputMap.size());
         const int numTests = static_cast<int>(vectors.size());
@@ -1284,10 +1285,11 @@ void ArduinoCodeGen::generateTestbench(const QString &tbFileName, const QVector<
         m_stream << "struct TestVec {" << Qt::endl;
         m_stream << "    bool in[" << (std::max)(1, numInputs) << "];" << Qt::endl;
         m_stream << "    bool out[" << (std::max)(1, numOutputs) << "];" << Qt::endl;
+        m_stream << "    bool check;" << Qt::endl;
         m_stream << "};" << Qt::endl;
         m_stream << Qt::endl;
         m_stream << "const int NUM_TESTS = " << numTests << ";" << Qt::endl;
-        m_stream << "const TestVec VECTORS[" << (std::max)(1, numTests) << "] = {" << Qt::endl;
+        m_stream << "const TestVec VECTORS[" << (std::max)(1, numTests) << "] PROGMEM = {" << Qt::endl;
         for (const auto &v : vectors) {
             m_stream << "    {{";
             for (int j = 0; j < v.inputs.size(); ++j) {
@@ -1299,7 +1301,7 @@ void ArduinoCodeGen::generateTestbench(const QString &tbFileName, const QVector<
                 if (k > 0) m_stream << ", ";
                 m_stream << (v.outputs[k] ? "HIGH" : "LOW");
             }
-            m_stream << "}}," << Qt::endl;
+            m_stream << "}, " << (v.outputs.isEmpty() ? "false" : "true") << "}," << Qt::endl;
         }
         m_stream << "};" << Qt::endl;
         m_stream << Qt::endl;
@@ -1310,7 +1312,7 @@ void ArduinoCodeGen::generateTestbench(const QString &tbFileName, const QVector<
         m_stream << "    bool allPassed = true;" << Qt::endl;
         m_stream << "    for (int t = 0; t < NUM_TESTS; t++) {" << Qt::endl;
         for (int j = 0; j < numInputs; ++j) {
-            m_stream << "        " << m_inputMap.at(j).m_varName << "_val = VECTORS[t].in[" << j << "];" << Qt::endl;
+            m_stream << "        " << m_inputMap.at(j).m_varName << "_val = pgm_read_byte(&VECTORS[t].in[" << j << "]);" << Qt::endl;
         }
         // One simulation tick. For sequential circuits this mirrors the engine's
         // non-blocking commit: settle while flip-flops sample into _next (reading
@@ -1331,9 +1333,9 @@ void ArduinoCodeGen::generateTestbench(const QString &tbFileName, const QVector<
         }
         m_stream << "        bool pass = true;" << Qt::endl;
         for (int k = 0; k < numOutputs; ++k) {
-            m_stream << "        pass = pass && (" << outputVarNames.at(k) << " == VECTORS[t].out[" << k << "]);" << Qt::endl;
+            m_stream << "        pass = pass && (" << outputVarNames.at(k) << " == (pgm_read_byte(&VECTORS[t].out[" << k << "]) != 0));" << Qt::endl;
         }
-        m_stream << "        if (!pass) {" << Qt::endl;
+        m_stream << "        if (!pass && pgm_read_byte(&VECTORS[t].check)) {" << Qt::endl;
         m_stream << "            allPassed = false;" << Qt::endl;
         m_stream << "            Serial.print(\"FAIL vector \");" << Qt::endl;
         m_stream << "            Serial.println(t);" << Qt::endl;

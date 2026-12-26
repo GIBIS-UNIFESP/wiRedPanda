@@ -10,7 +10,6 @@
 #include <QProcess>
 #include <QRandomGenerator>
 #include <QStandardPaths>
-#include <QSysInfo>
 #include <QTemporaryFile>
 #include <QTextStream>
 
@@ -26,101 +25,19 @@
 #include "Tests/Common/TestUtils.h"
 #include "Tests/Integration/IC/Tests/CpuTestUtils.h"
 
-// --- Sequential IC detection and testbench support ---
-
-enum class SequentialICType { None, SRLatch, DLatch, DFlipFlop, JKFlipFlop };
-
-static SequentialICType detectSequentialType(IC *ic)
-{
-    if (ic->outputSize() != 2) {
-        return SequentialICType::None;
-    }
-    QString out0 = ic->outputPort(0)->name().toLower().trimmed();
-    QString out1 = ic->outputPort(1)->name().toLower().trimmed();
-    if (out0 != "q" || out1 != "q_bar") {
-        return SequentialICType::None;
-    }
-
-    const int n = ic->inputSize();
-    auto portName = [&](int i) { return ic->inputPort(i)->name().toLower().trimmed(); };
-
-    if (n == 2 && portName(0) == "s" && portName(1) == "r") {
-        return SequentialICType::SRLatch;
-    }
-    if (n == 2 && portName(0) == "d" && portName(1) == "enable") {
-        return SequentialICType::DLatch;
-    }
-    if (n == 4 && portName(0) == "d" && portName(1) == "clock"
-        && portName(2) == "preset" && portName(3) == "clear") {
-        return SequentialICType::DFlipFlop;
-    }
-    if (n == 5 && portName(0) == "j" && portName(1) == "k" && portName(2) == "clock"
-        && portName(3) == "preset" && portName(4) == "clear") {
-        return SequentialICType::JKFlipFlop;
-    }
-
-    return SequentialICType::None;
-}
-
-// --- Generic sequential IC detection for categories A-F ---
-
-struct PortRoles {
-    int clockIdx = -1;
-    int resetIdx = -1;      // active-HIGH reset
-    int presetIdx = -1;     // active-LOW preset
-    int weIdx = -1;         // write enable
-    int loadIdx = -1;       // parallel load
-    int enableIdx = -1;     // count/operation enable
-    int directionIdx = -1;  // up/down direction
-    int sinIdx = -1;        // serial input
-    QVector<int> dataIdxs;  // everything else (data/address buses)
-};
-
-static PortRoles detectPortRoles(IC *ic)
-{
-    PortRoles roles;
-    for (int i = 0; i < ic->inputSize(); ++i) {
-        const QString name = ic->inputPort(i)->name().toLower().trimmed();
-        if (name == "clock" || name == "clk") {
-            roles.clockIdx = i;
-        } else if (name == "reset" || name == "sp_reset" || name == "init") {
-            // "init" is an active-HIGH seed input (e.g. Johnson/ring counters
-            // load a known non-zero state). Treating it like a reset lets the
-            // harness assert it to establish a defined power-on state, so the
-            // engine and the exported SystemVerilog agree on the first sample
-            // instead of diverging on the master-slave DFF's ambiguous cold
-            // start.
-            roles.resetIdx = i;
-        } else if (name == "preset") {
-            roles.presetIdx = i;
-        } else if (name == "writeenable" || name == "write_enable") {
-            roles.weIdx = i;
-        } else if (name == "load") {
-            roles.loadIdx = i;
-        } else if (name == "enable") {
-            roles.enableIdx = i;
-        } else if (name == "direction") {
-            roles.directionIdx = i;
-        } else if (name == "sin") {
-            roles.sinIdx = i;
-        } else {
-            roles.dataIdxs.append(i);
-        }
-    }
-    return roles;
-}
-
-// Seeded-random differential stimulus parameters (deterministic across runs).
+// Seed of the random input vectors for wide combinational circuits.
 static constexpr quint32 kDiffSeed = 0x5EEDC0DEU;
-static constexpr int kDiffSteps = 48;
+
+// The larger ICs export thousands of flip-flops, which take yosys a while.
+static constexpr int kToolTimeoutMs = 120000;
 
 void TestSystemVerilogExport::initTestCase()
 {
     // Most tests in this class (testWirelessNodeGeneration, testWirelessOrphanedRxCodegen,
     // testEmbeddedICLabelWithNewlineDoesNotInjectCode) only check generated SystemVerilog text
     // content -- no external tool required. Only testSystemVerilogExportHelper()'s ~70+ callers
-    // actually invoke iverilog/yosys/verilator, so the Linux/tool requirement is gated there
-    // instead of skipping this entire class up front.
+    // invoke iverilog/yosys/verilator, and only when GENERATE_EXPECTED_SYSTEMVERILOG is set.
+    // Otherwise they compare the export with the saved reference file.
     TestUtils::setupTestEnvironment();
 }
 
@@ -304,18 +221,31 @@ void TestSystemVerilogExport::testEmbeddedICLabelWithNewlineDoesNotInjectCode()
              "Label newline must not inject a bare module declaration into the generated file");
 }
 
-bool TestSystemVerilogExport::validateWithIverilog(const QString &verilogFile)
+/// Runs an external tool; on failure the tool's own messages go to the test log.
+static bool runTool(const QString &program, const QStringList &arguments)
 {
     QProcess process;
     process.setProcessChannelMode(QProcess::MergedChannels);
-    process.start("iverilog", QStringList{"-g2012", "-o", "/dev/null", verilogFile});
+    process.start(program, arguments);
 
-    if (!process.waitForFinished(5000)) {
+    if (!process.waitForFinished(kToolTimeoutMs)) {
+        qWarning().noquote() << program << "did not finish:" << process.errorString();
         process.kill();
+        process.waitForFinished();
         return false;
     }
 
-    return (process.exitCode() == 0);
+    if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
+        const QString output = QString::fromUtf8(process.readAll());
+        qWarning().noquote() << program << "failed, exit code" << process.exitCode() << "\n" << output.right(4000);
+        return false;
+    }
+    return true;
+}
+
+bool TestSystemVerilogExport::validateWithIverilog(const QString &verilogFile)
+{
+    return runTool("iverilog", {"-g2012", "-t", "null", verilogFile});
 }
 
 bool TestSystemVerilogExport::validateWithYosys(const QString &verilogFile, const QString &moduleName)
@@ -330,30 +260,13 @@ bool TestSystemVerilogExport::validateWithYosys(const QString &verilogFile, cons
     commands << "-p"
              << QString("read_verilog -sv %1; synth -top %2").arg(verilogFile, modName);
 
-    QProcess process;
-    process.setProcessChannelMode(QProcess::MergedChannels);
-    process.start("yosys", commands);
-
-    if (!process.waitForFinished(5000)) {
-        process.kill();
-        return false;
-    }
-
-    return (process.exitCode() == 0);
+    return runTool("yosys", commands);
 }
 
 bool TestSystemVerilogExport::validateWithVerilator(const QString &verilogFile)
 {
-    QProcess process;
-    process.setProcessChannelMode(QProcess::MergedChannels);
-    process.start("verilator", QStringList{"--lint-only", verilogFile});
-
-    if (!process.waitForFinished(5000)) {
-        process.kill();
-        return false;
-    }
-
-    return (process.exitCode() == 0);
+    // UNOPTFLAT is about simulation speed: a latch built from gates is a combinational loop.
+    return runTool("verilator", {"--lint-only", "-Wno-UNOPTFLAT", verilogFile});
 }
 
 bool TestSystemVerilogExport::validateWithTestbench(const QString &verilogFile,
@@ -365,7 +278,7 @@ bool TestSystemVerilogExport::validateWithTestbench(const QString &verilogFile,
     compile.setProcessChannelMode(QProcess::MergedChannels);
     compile.start("iverilog", {"-g2012", "-o", simOut, tbFile, verilogFile});
 
-    if (!compile.waitForFinished(30000) || compile.exitCode() != 0) {
+    if (!compile.waitForFinished(kToolTimeoutMs) || compile.exitCode() != 0) {
         qWarning() << "Testbench compilation failed:" << compile.readAll();
         QFile::remove(simOut);
         return false;
@@ -375,7 +288,7 @@ bool TestSystemVerilogExport::validateWithTestbench(const QString &verilogFile,
     run.setProcessChannelMode(QProcess::MergedChannels);
     run.start("vvp", {simOut});
 
-    if (!run.waitForFinished(30000)) {
+    if (!run.waitForFinished(kToolTimeoutMs)) {
         run.kill();
         QFile::remove(simOut);
         return false;
@@ -389,11 +302,6 @@ bool TestSystemVerilogExport::validateWithTestbench(const QString &verilogFile,
 
 void TestSystemVerilogExport::testSystemVerilogExportHelper(const QString &icFile)
 {
-    // Checked at run time: after an unconditional skip, the compiler reports the rest as unreachable
-    if (QSysInfo::kernelType() != QLatin1String("linux")) {
-        QSKIP("SystemVerilog export tests require iverilog/yosys/verilator (Linux only)");
-    }
-
     // Create workspace and circuit builder
     std::unique_ptr<WorkSpace> workspace = TestUtils::createWorkspace();
     QVERIFY(workspace != nullptr);
@@ -443,9 +351,6 @@ void TestSystemVerilogExport::testSystemVerilogExportHelper(const QString &icFil
     }
     QVERIFY(sim != nullptr);
 
-    // Detect sequential IC type for clock-aware testbenches
-    SequentialICType seqType = detectSequentialType(ic);
-
     // Get all elements from scene
     QVector<GraphicElement *> allElements;
     for (auto *item : scene->items()) {
@@ -490,12 +395,14 @@ void TestSystemVerilogExport::testSystemVerilogExportHelper(const QString &icFil
     QVERIFY2(!content.isEmpty(), "Generated SystemVerilog should not be empty");
 
     // Generate or compare against expected SystemVerilog output
+    // Generating always validates first; CHECK_SYSTEMVERILOG_BEHAVIOR validates without writing.
     const bool generateMode = qEnvironmentVariableIsSet("GENERATE_EXPECTED_SYSTEMVERILOG");
+    const bool validate = generateMode || qEnvironmentVariableIsSet("CHECK_SYSTEMVERILOG_BEHAVIOR");
     const QString expectedDir = TestUtils::systemVerilogExpectedDir();
     const QString baseName = icFile.split('/').last().replace(".panda", "");
     const QString expectedPath = expectedDir + baseName + ".sv";
 
-    if (generateMode) {
+    if (validate) {
         // Full validation with external tools
         QVERIFY2(validateWithIverilog(verilogPath), qPrintable(QString("iverilog validation failed for %1").arg(icFile)));
         QVERIFY2(validateWithYosys(verilogPath), qPrintable(QString("yosys validation failed for %1").arg(icFile)));
@@ -510,35 +417,11 @@ void TestSystemVerilogExport::testSystemVerilogExportHelper(const QString &icFil
         // clock (if any) is pulsed with a mid-pulse sample, which makes the check
         // edge-polarity sensitive. A circuit is sequential if it is a recognised
         // latch or exposes a clock.
-        QVector<TestUtils::DiffStep> seqSteps;
-        // Active-low async controls (preset/clear) held inactive throughout the
-        // differential run: two of them low is the forbidden state, whose
-        // metastable release is undefined and resolves differently in the engine
-        // vs a faithful gate-level export — so the check stays out of it. The
-        // testbench's t=0 init must hold these HIGH too, else SV starts inside
-        // the forbidden state while the engine never does.
-        QVector<int> holdInactive;
-        QVector<int> asyncHighReset;
-        {
-            const PortRoles roles = detectPortRoles(ic);
-            const bool isSequential = (seqType != SequentialICType::None) || (roles.clockIdx >= 0);
-            if (isSequential) {
-                for (int i = 0; i < ic->inputSize(); ++i) {
-                    const QString nm = ic->inputPort(i)->name().toLower().trimmed();
-                    if (nm == "preset" || nm == "clear") {
-                        holdInactive.append(i);
-                    } else if (nm == "reset" || nm == "sp_reset" || nm == "init") {
-                        // Active-high boundary reset/seed: the preamble pulses it
-                        // to put the embedded flip-flops in a defined state both
-                        // the engine and the export agree on (else the run starts
-                        // from the flip-flops' ambiguous power-on value).
-                        asyncHighReset.append(i);
-                    }
-                }
-                seqSteps = TestUtils::generateDifferentialVectors(
-                    switches, leds, sim, roles.clockIdx, holdInactive, asyncHighReset, kDiffSeed, kDiffSteps);
-            }
-        }
+        // Active-low async controls (preset/clear) start inactive: two of them low is
+        // the forbidden state, whose release is undefined and resolves differently in
+        // the engine and in a faithful gate-level export, so the testbench's t=0 init
+        // must hold these HIGH too.
+        const auto [holdInactive, seqSteps] = TestUtils::generateDifferentialStimulus(ic, switches, leds, sim);
 
         if (!seqSteps.isEmpty()) {
             // --- Sequential testbench: clock-aware multi-step validation ---
@@ -793,10 +676,13 @@ void TestSystemVerilogExport::testSystemVerilogExportHelper(const QString &icFil
             }
         }
 
+    }
+
+    if (generateMode) {
         // Save validated code as reference
         QDir().mkpath(expectedDir);
         QFile expectedFile(expectedPath);
-        QVERIFY2(expectedFile.open(QIODevice::WriteOnly | QIODevice::Text),
+        QVERIFY2(expectedFile.open(QIODevice::WriteOnly), // not Text: the references are LF everywhere
             qPrintable(QString("Could not write expected file: %1").arg(expectedPath)));
         expectedFile.write(content.toUtf8());
         expectedFile.close();
@@ -1076,6 +962,11 @@ void TestSystemVerilogExport::testSystemVerilogExportProgramCounter8BitArithmeti
     testSystemVerilogExportHelper("level6_program_counter_8bit_arithmetic.panda");
 }
 
+void TestSystemVerilogExport::testSystemVerilogExportRam64x8()
+{
+    testSystemVerilogExportHelper("level6_ram_64x8.panda");
+}
+
 void TestSystemVerilogExport::testSystemVerilogExportRam8x8()
 {
     testSystemVerilogExportHelper("level6_ram_8x8.panda");
@@ -1199,10 +1090,6 @@ void TestSystemVerilogExport::testSystemVerilogExportSingleCycleCpu8Bit()
 
 void TestSystemVerilogExport::testTopLevelFeedbackLatchHoldsStateInExport()
 {
-    // Checked at run time: after an unconditional skip, the compiler reports the rest as unreachable
-    if (QSysInfo::kernelType() != QLatin1String("linux")) {
-        QSKIP("SystemVerilog export tests require iverilog (Linux only)");
-    }
     if (QStandardPaths::findExecutable("iverilog").isEmpty()
         || QStandardPaths::findExecutable("vvp").isEmpty()) {
         QSKIP("iverilog/vvp not available");
@@ -1296,14 +1183,14 @@ void TestSystemVerilogExport::testTopLevelFeedbackLatchHoldsStateInExport()
     QProcess compile;
     compile.setProcessChannelMode(QProcess::MergedChannels);
     compile.start("iverilog", {"-g2012", "-o", simOut, tbPath, svPath});
-    QVERIFY2(compile.waitForFinished(30000), "iverilog timed out");
+    QVERIFY2(compile.waitForFinished(kToolTimeoutMs), "iverilog timed out");
     QVERIFY2(compile.exitCode() == 0,
              qPrintable(QString("generated top-level module did not compile:\n%1\n--- sv ---\n%2")
                             .arg(QString::fromUtf8(compile.readAll()), sv)));
 
     QProcess run;
-    run.start(simOut, {});
-    QVERIFY2(run.waitForFinished(30000), "vvp timed out");
+    run.start("vvp", {simOut}); // the output only runs by itself where the shell honours "#!"
+    QVERIFY2(run.waitForFinished(kToolTimeoutMs), "vvp timed out");
     const QString out = QString::fromUtf8(run.readAllStandardOutput());
 
     QVERIFY2(out.contains("PASS") && !out.contains("FAIL"),
