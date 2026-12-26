@@ -1917,3 +1917,166 @@ void TestExamples::testQuizBuzzer()
         QCOMPARE(seen(), expected());
     }
 }
+
+void TestExamples::testWaterTank()
+{
+    Example example("water-tank/water-tank", 2); // The first update turns the flip-flops, and the second one the latch
+    auto *clock = example.all(ElementType::Clock).first();
+    auto *cable = example.labeled("Cable");
+    auto *low = example.labeled("Low");
+    auto *high = example.labeled("High");
+    auto *overflow = example.labeled("Overflow");
+    auto *alarm = example.labeled("Alarm");
+    // The tap, the tank and the pump are pictures without a label
+    GraphicElement *tap = nullptr;
+    GraphicElement *tank = nullptr;
+    GraphicElement *pump = nullptr;
+    for (auto *input : example.all(ElementType::InputSwitch)) {
+        if (input != cable) {
+            tap = input;
+        }
+    }
+    for (auto *led : example.all(ElementType::Led)) {
+        if (led->inputSize() == 4) {
+            tank = led;
+        } else if (led->label().isEmpty()) {
+            pump = led;
+        }
+    }
+    QVERIFY(tap != nullptr);
+    QVERIFY(tank != nullptr);
+    QVERIFY(pump != nullptr);
+
+    // The rules: the pump adds one at each turn, and the open tap takes one away at every second turn
+    constexpr int almostEmpty = 3; // The first level that doesn't cover the low sensor
+    constexpr int full = 12;       // The first level that covers the high sensor
+    constexpr int top = 15;
+    int level = 0;
+    bool isPumping = true;
+    bool isOpen = true;
+    bool isConnected = true;
+    bool isTaking = false;
+    const auto control = [&] {
+        if (level <= almostEmpty) {
+            isPumping = true;
+        } else if (level >= full && isConnected) {
+            isPumping = false;
+        }
+    };
+    const auto turn = [&] {
+        level = qBound(0, level + (isPumping ? 1 : 0) - (isTaking ? 1 : 0), top);
+        isTaking = isOpen && !isTaking;
+        control();
+    };
+    const auto useTap = [&] {
+        isOpen = !isOpen;
+        isTaking = false;
+    };
+
+    const auto seen = [&] {
+        int number = 0;
+        for (int port = 0; port < 4; ++port) {
+            number += (Example::value(tank, port) == 1) ? (1 << port) : 0;
+        }
+        return Values{number} + Example::values({pump, low, high, overflow, alarm});
+    };
+    const auto expected = [&](const bool isClockHigh) {
+        const int spills = (isPumping && level == top && isClockHigh) ? 1 : 0;
+        return Values{level, int(isPumping), int(level > almostEmpty), int(level >= full), spills, spills};
+    };
+
+    // It opens empty, and the pump starts by itself
+    QCOMPARE(seen(), expected(false));
+
+    int changes = 0;
+    for (int count = 0; count < 500; ++count) {
+        // For 100 turns nobody touches it. Then the tap opens and closes many times
+        if (count >= 100 && count < 300 && (count % 5 == 0 || count % 7 == 0)) {
+            useTap();
+            example.set(tap, isOpen);
+            QCOMPARE(seen(), expected(false));
+        }
+        if (count == 300 && !isOpen) {
+            useTap();
+            example.set(tap, true);
+        }
+        // Without the cable, the control doesn't know that the tank is full
+        if (count == 340 || count == 400) {
+            QCOMPARE(level == top, count == 400);
+            isConnected = (count == 400);
+            control();
+            example.set(cable, isConnected);
+            QCOMPARE(seen(), expected(false));
+        }
+        // With the tap closed, the pump ends its work and waits
+        if (count == 460) {
+            useTap();
+            example.set(tap, false);
+        }
+
+        const bool wasPumping = isPumping;
+        example.set(clock, true);
+        turn();
+        QCOMPARE(seen(), expected(true));
+        example.set(clock, false);
+        QCOMPARE(seen(), expected(false));
+
+        // The pump starts only when the tank is almost empty, and stops only when it is full
+        if (isPumping != wasPumping) {
+            QCOMPARE(level, isPumping ? almostEmpty : full);
+            ++changes;
+        }
+        if (count == 99) {
+            QCOMPARE(changes, 5); // It stops after 23 turns, and then there is a change every 17
+        }
+        if (isConnected && count > 10 && (count < 340 || count > 420)) {
+            QVERIFY(level >= almostEmpty && level <= full);
+        }
+    }
+    QVERIFY(!isPumping);
+
+    // The tap opens or closes in the same moment as a turn of the clock, which still sees it as it was before
+    for (int count = 0; count < 60; ++count) {
+        const bool changesTap = (count % 3 == 0 || count % 7 == 0);
+        if (changesTap) {
+            dynamic_cast<GraphicElementInput &>(*tap).setOn(!isOpen);
+        }
+        example.set(clock, true);
+        turn();
+        if (changesTap) {
+            useTap();
+        }
+        QCOMPARE(seen(), expected(true));
+        example.set(clock, false);
+        QCOMPARE(seen(), expected(false));
+    }
+
+    // The chip alone, with any pump: the water stops at both ends, and never jumps from one to the other
+    Example water("water-tank/water", 2);
+    auto *chipClock = water.labeled("Clock");
+    auto *chipTap = water.labeled("Tap");
+    auto *chipPump = water.labeled("Pump");
+    auto *spill = water.labeled("Spill");
+    const QList<GraphicElement *> digits{water.labeled("8"), water.labeled("4"), water.labeled("2"), water.labeled("1")};
+    water.set(chipTap, true);
+    for (int count = 0; count < 4; ++count) { // Nothing comes out of an empty tank
+        water.pulse(chipClock);
+        QCOMPARE(Example::values(digits), bits(0, 4));
+    }
+    water.set(chipTap, false);
+    water.set(chipPump, true);
+    for (int count = 1; count <= 20; ++count) {
+        water.set(chipClock, true);
+        QCOMPARE(Example::values(digits), bits(qMin(count, top), 4));
+        QCOMPARE(Example::value(spill), int(count >= top));
+        water.set(chipClock, false);
+        QCOMPARE(Example::value(spill), 0);
+    }
+    water.set(chipPump, false);
+    water.set(chipTap, true);
+    for (int count = 1; count <= 36; ++count) {
+        water.pulse(chipClock);
+        QCOMPARE(Example::values(digits), bits(qMax(top - count / 2, 0), 4));
+        QCOMPARE(Example::value(spill), 0);
+    }
+}
