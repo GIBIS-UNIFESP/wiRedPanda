@@ -1581,3 +1581,178 @@ void TestExamples::testTicTacToe()
     QCOMPARE(marks(), empty);
     QCOMPARE(usedRule(), 0);
 }
+
+void TestExamples::testParkingLot()
+{
+    Example example("parking-lot/parking-lot", 3); // A press is cleared one update after its barrier opens
+    constexpr int spaces = 7;
+    auto *clock = example.all(ElementType::Clock).first();
+    const auto buttons = example.all(ElementType::InputButton);
+    QCOMPARE(buttons.size(), 2);
+    auto *enter = buttons.first();
+    auto *leave = buttons.last();
+    QCOMPARE(enter->trigger().toString(), QString("E"));
+    QCOMPARE(leave->trigger().toString(), QString("L"));
+
+    GraphicElement *lotPicture = nullptr;  // The entrance and the spaces
+    GraphicElement *exitPicture = nullptr;
+    GraphicElement *sign = nullptr;
+    GraphicElement *fullLight = nullptr;
+    QList<GraphicElement *> lamps; // The lights of the counter, worth 4, 2 and 1
+    for (auto *led : example.all(ElementType::Led)) {
+        if (led->inputSize() == 4) {
+            lotPicture = led;
+        } else if (led->inputSize() == 3) {
+            sign = led;
+        } else if (led->label() == "FULL") {
+            fullLight = led;
+        } else if (led->label().isEmpty()) {
+            exitPicture = led;
+        } else {
+            lamps.prepend(led);
+        }
+    }
+    QVERIFY(lotPicture != nullptr);
+    QVERIFY(exitPicture != nullptr);
+    QVERIFY(sign != nullptr);
+    QVERIFY(fullLight != nullptr);
+    QCOMPARE(lamps.size(), 3);
+
+    // The rules. A press waits for the clock, and then the barrier stays open for four turns
+    struct Barrier {
+        bool pressed = false;
+        int turnsLeft = 0;
+    };
+    Barrier entrance;
+    Barrier wayOut;
+    int cars = 0;
+
+    const auto expected = [&] {
+        return Values{cars, spaces - cars, spaces - cars, int(cars == spaces), int(entrance.turnsLeft > 0), int(wayOut.turnsLeft > 0)};
+    };
+    const auto seen = [&] {
+        // The first three inputs of the two pictures are the free spaces
+        const auto number = [](GraphicElement *picture) {
+            return 4 * Example::value(picture, 0) + 2 * Example::value(picture, 1) + Example::value(picture, 2);
+        };
+        const Values lit = Example::values(lamps);
+        return Values{4 * lit.at(0) + 2 * lit.at(1) + lit.at(2), number(sign), number(lotPicture), Example::value(fullLight),
+                      Example::value(lotPicture, 3), Example::value(exitPicture)};
+    };
+    int broken = 0; // How many times the lights didn't agree with the rules
+    const auto compare = [&] {
+        if (seen() != expected()) {
+            ++broken;
+        }
+    };
+
+    // The entrance hears its button if there is a free space, the exit if there is a car, and both only while they are closed
+    const auto hold = [&](GraphicElement *button) {
+        example.set(button, true);
+        if (button == enter) {
+            entrance.pressed = entrance.pressed || (entrance.turnsLeft == 0 && cars < spaces);
+        } else {
+            wayOut.pressed = wayOut.pressed || (wayOut.turnsLeft == 0 && cars > 0);
+        }
+        compare();
+    };
+    const auto press = [&](GraphicElement *button) {
+        hold(button);
+        example.set(button, false);
+        compare();
+    };
+    const auto turn = [&](const int times = 1) {
+        for (int i = 0; i < times; ++i) {
+            example.set(clock, true);
+            cars += int(entrance.pressed) - int(wayOut.pressed);
+            for (auto *barrier : {&entrance, &wayOut}) {
+                barrier->turnsLeft = barrier->pressed ? 4 : qMax(barrier->turnsLeft - 1, 0);
+                barrier->pressed = false;
+            }
+            compare();
+            example.set(clock, false);
+            compare();
+        }
+    };
+    constexpr int untilClosed = 5; // The turn that opens a barrier, and the four until it closes
+
+    // It opens empty, with both barriers closed. No car can leave
+    QCOMPARE(seen(), (Values{0, 7, 7, 0, 0, 0}));
+    turn(3);
+    press(leave);
+    turn(untilClosed);
+    QCOMPARE(seen(), (Values{0, 7, 7, 0, 0, 0}));
+
+    // Seven cars fill it. Pressing again while the barrier is open does nothing
+    for (int car = 1; car <= spaces; ++car) {
+        press(enter);
+        turn();
+        QCOMPARE(seen(), (Values{car, spaces - car, spaces - car, int(car == spaces), 1, 0}));
+        press(enter);
+        turn(untilClosed);
+        QCOMPARE(seen(), (Values{car, spaces - car, spaces - car, int(car == spaces), 0, 0}));
+    }
+
+    // The entrance of a full lot stays closed, and the exit still works
+    press(enter);
+    turn(untilClosed);
+    QCOMPARE(seen(), (Values{7, 0, 0, 1, 0, 0}));
+    press(enter);
+    press(leave);
+    turn();
+    QCOMPARE(seen(), (Values{6, 1, 1, 0, 0, 1}));
+    turn(untilClosed);
+
+    // From 6 to 1: a car that comes and one that leaves in the same turn don't change the number. Then one more leaves
+    for (int number = spaces - 1; number > 0; --number) {
+        press(enter);
+        press(leave);
+        turn();
+        QCOMPARE(seen(), (Values{number, spaces - number, spaces - number, 0, 1, 1}));
+        turn(untilClosed);
+        press(leave);
+        turn();
+        QCOMPARE(seen(), (Values{number - 1, spaces - number + 1, spaces - number + 1, 0, 0, 1}));
+        turn(untilClosed);
+    }
+
+    // A button that is held is only one car
+    hold(enter);
+    turn(3 * untilClosed);
+    example.set(enter, false);
+    turn(untilClosed);
+    QCOMPARE(seen(), (Values{1, 6, 6, 0, 0, 0}));
+
+    // Both buttons go down together with the clock: they count at the next turn
+    for (auto *button : buttons) {
+        dynamic_cast<GraphicElementInput &>(*button).setOn(true);
+    }
+    turn();
+    QCOMPARE(seen(), (Values{1, 6, 6, 0, 0, 0}));
+    entrance.pressed = true;
+    wayOut.pressed = true;
+    turn();
+    QCOMPARE(seen(), (Values{1, 6, 6, 0, 1, 1}));
+    example.set(enter, false);
+    example.set(leave, false);
+    turn(untilClosed);
+
+    // Presses at many moments. First more cars come, and then more leave
+    QSet<int> numbers;
+    for (int i = 0; i < 240; ++i) {
+        const bool filling = (i / 60) % 2 == 0;
+        if (i % 3 != 0) {
+            press(filling ? enter : leave);
+        }
+        if (i % 29 == 0) {
+            press(filling ? leave : enter);
+        }
+        turn();
+        numbers.insert(cars);
+    }
+    QCOMPARE(numbers.size(), spaces + 1);
+    turn(untilClosed);
+    QCOMPARE(entrance.turnsLeft + wayOut.turnsLeft, 0);
+    QCOMPARE(seen(), expected());
+    QCOMPARE(broken, 0);
+}
