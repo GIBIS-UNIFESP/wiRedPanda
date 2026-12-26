@@ -68,6 +68,8 @@ that a person who opens one can follow it:
   its heading and its explanation in the same text. A list with numbers for what happens in
   that order, and with bullets for the rest. Headings in a long explanation. Bold for the
   name that a line is about, not for every pin.
+  No subscripts in names such as `R0`, because the labels of the parts can't have them, and no
+  colors for the names of colors, because a text can't be red, yellow or pink.
 - **Frames** around the parts that work together: Blue for logic, Green for memory and
   results, Orange and Purple for the rest. A table has no frame.
 - **Arrows** only for what the wires don't show, such as the direction in which bits move.
