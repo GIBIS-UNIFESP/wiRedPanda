@@ -178,8 +178,8 @@ void SceneUiBinder::bind(WorkSpace *tab)
         m_previewPopup->showForIC(ic, screenPos);
     });
     connect(scene, &Scene::icPreviewMoved, this, [this](IC *ic, const QPoint &screenPos) {
-        // Keep tracking the cursor while a show is pending, but re-arm the show
-        // when the cursor returns from a port within the same hover.
+        // Keep tracking the cursor while a show is pending, but re-arm the show if it was
+        // cancelled while the cursor stayed over the loupe.
         if (m_previewPopup->isShowActiveFor(ic)) {
             m_previewPopup->updatePendingPos(screenPos);
         } else {

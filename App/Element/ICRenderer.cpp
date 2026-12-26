@@ -23,6 +23,23 @@ static QSvgRenderer &icLogoRenderer()
     return renderer;
 }
 
+/// The body is narrower than the item by this much on each side, so that the port dots visually
+/// overlap its border, matching the TruthTable and the physical DIP look.
+static constexpr qreal kBodyInset = 7;
+
+/// Height of the dark strip at the bottom edge of the body.
+static constexpr qreal kShadowHeight = 3;
+
+/// Turns \a painter about \a center so that what it draws there reads upright at any orientation
+/// of \a ic: rotate outer, flip inner — the inverse of the item's Flip∘Rotate.
+static void setUpright(const IC &ic, QPainter *painter, const QPointF &center)
+{
+    painter->translate(center);
+    painter->rotate(-ic.rotation());
+    painter->scale(ic.isFlippedX() ? -1 : 1, ic.isFlippedY() ? -1 : 1);
+    painter->translate(-center);
+}
+
 void ICRenderer::generatePixmap(IC &ic)
 {
     // The body is now drawn as vectors in drawBody()/paint(); m_pixmap is kept only so that the
@@ -58,25 +75,19 @@ void ICRenderer::drawBody(IC &ic, QPainter *painter)
     const QColor bodyColor = ic.isEmbedded() ? QColor(90, 126, 160) : QColor(126, 126, 126);
     const QColor outlineColor = ic.isEmbedded() ? QColor(58, 82, 110) : QColor(78, 78, 78);
 
-    // IC body: styled like a physical DIP package. 7px inset on each side (14px total) so the port
-    // connector dots visually overlap the border, matching the TruthTable and physical DIP look.
+    // IC body: styled like a physical DIP package.
     painter->setBrush(bodyColor);
     painter->setPen(QPen(QBrush(outlineColor), 0.5, Qt::SolidLine));
-    const QRectF finalRect(QPointF(7, 0), QSizeF(bounds.width() - 14, bounds.height()));
+    const QRectF finalRect = bounds.adjusted(kBodyInset, 0, -kBodyInset, 0);
     painter->drawRoundedRect(finalRect, 3, 3);
 
     // Centre the wiRedPanda mascot logo on the body, rendered as vectors at its native size.
-    // The mascot is decoration, like the baked-in SVG pin text: counter-orient it about its own
-    // centre (rotate outer, flip inner — the inverse of the item's Flip∘Rotate) so it reads
-    // upright at any element orientation.
+    // The mascot is decoration, like the baked-in SVG pin text, so it stays upright.
     QSvgRenderer &logo = icLogoRenderer();
     const QSizeF logoSize = logo.defaultSize();
     const QRectF logoRect(finalRect.center() - QPointF(logoSize.width() / 2, logoSize.height() / 2), logoSize);
     painter->save();
-    painter->translate(logoRect.center());
-    painter->rotate(-ic.rotation());
-    painter->scale(ic.isFlippedX() ? -1 : 1, ic.isFlippedY() ? -1 : 1);
-    painter->translate(-logoRect.center());
+    setUpright(ic, painter, logoRect.center());
     logo.render(painter, logoRect);
     painter->restore();
 
@@ -84,13 +95,42 @@ void ICRenderer::drawBody(IC &ic, QPainter *painter)
     painter->setBrush(outlineColor);
     painter->setPen(QPen(QBrush(outlineColor), 0.5, Qt::SolidLine));
     QRectF shadowRect(finalRect.bottomLeft(), finalRect.bottomRight());
-    shadowRect.adjust(0, -3, 0, 0);
+    shadowRect.adjust(0, -kShadowHeight, 0, 0);
     painter->drawRoundedRect(shadowRect, 3, 3);
 
     // Orientation notch (semicircle) at the top centre, matching the physical DIP pin-1 convention.
     // drawChord angle parameters are in 1/16th-degree units; -180*16 = lower half-circle.
     const QRectF topCenter(finalRect.topLeft() + QPointF(18, -12), QSizeF(24, 24));
     painter->drawChord(topCenter, 0, -180 * 16);
+
+    painter->restore();
+}
+
+QRectF ICRenderer::loupeRect(const IC &ic)
+{
+    constexpr qreal size = 14;
+    const QPointF bodyCorner = ic.boundingRect().bottomRight() - QPointF(kBodyInset, kShadowHeight);
+    return {bodyCorner - QPointF(size + 4, size + 1), QSizeF(size, size)};
+}
+
+void ICRenderer::drawLoupe(const IC &ic, QPainter *painter)
+{
+    const QRectF rect = loupeRect(ic);
+    const QColor inkColor(50, 50, 50);
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+    setUpright(ic, painter, rect.center());
+
+    // A light plate, so that the loupe stands out from both body colours
+    painter->setPen(QPen(inkColor, 0.5));
+    painter->setBrush(QColor(245, 245, 245));
+    painter->drawRoundedRect(rect, 3, 3);
+
+    painter->setPen(QPen(inkColor, 1.6, Qt::SolidLine, Qt::RoundCap));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawEllipse(rect.topLeft() + QPointF(6, 6), 3.2, 3.2);
+    painter->drawLine(rect.topLeft() + QPointF(8.5, 8.5), rect.topLeft() + QPointF(11.2, 11.2));
 
     painter->restore();
 }

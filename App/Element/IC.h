@@ -153,14 +153,13 @@ protected:
     /// \reimp Opens the IC sub-circuit for editing on double-click.
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;
 
-    /// \reimp Schedules a floating preview of the internal circuit after a short hover delay.
+    /// \reimp Shows the loupe.
     void hoverEnterEvent(QGraphicsSceneHoverEvent *event) override;
 
-    /// \reimp Updates the pending preview position so the popup appears near
-    /// the current cursor when the show delay elapses, not at the entry point.
+    /// \reimp Requests the preview over the loupe, and its end over the rest of the IC.
     void hoverMoveEvent(QGraphicsSceneHoverEvent *event) override;
 
-    /// \reimp Dismisses the floating preview with a short delay.
+    /// \reimp Hides the loupe and the preview.
     void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override;
 
 private:
@@ -168,9 +167,8 @@ private:
 
     // --- Utility methods ---
 
-    /// True when \a localPos (in IC item coordinates) lies over one of this IC's
-    /// ports.  Used to suppress the hover preview over the connection pins.
-    bool isCursorOverPort(const QPointF &localPos) const;
+    /// Emits the preview signal for the mouse going to, over or away from the loupe.
+    void updatePreviewHover(const QGraphicsSceneHoverEvent *event);
 
     /// Clears the internal element/connection/port vectors and derived simulation state,
     /// freeing the previously-loaded sub-circuit.  Called before loading a new one.
@@ -197,6 +195,7 @@ private:
 
     // --- Members: Hover preview ---
 
+    bool m_isLoupeHovered = false;     ///< Whether the mouse was over the loupe at the last hover event.
     QPixmap m_previewPixmap;           ///< The designed circuit, rendered by preview().
     bool m_previewRendered = false;    ///< Whether preview() is done with the circuit loaded last.
     /// The bytes the circuit loaded last came from, for preview() to read again; empty when they came from m_file.

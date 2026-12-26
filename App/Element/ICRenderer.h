@@ -8,6 +8,7 @@
 #pragma once
 
 #include <QList>
+#include <QRectF>
 
 class IC;
 class QGraphicsItem;
@@ -29,6 +30,13 @@ public:
     /// Draws the IC body (DIP rect, mascot logo, shadow, pin-1 notch) straight onto \a painter
     /// as vectors, so it stays crisp at any zoom instead of blitting a fixed-resolution pixmap.
     static void drawBody(IC &ic, QPainter *painter);
+
+    /// Draws the loupe that shows the preview when it is hovered, in loupeRect().
+    static void drawLoupe(const IC &ic, QPainter *painter);
+
+    /// Returns where the loupe is, in \a ic's coordinates: the bottom right corner of the body,
+    /// clear of the ports and of the shadow.
+    static QRectF loupeRect(const IC &ic);
 
     /// Rebuilds \a ic's sizing pixmap (its image content is never displayed; only its size,
     /// which pixmapCenter()/boundingRect() depend on, matters — the body is drawn as vectors).

@@ -54,8 +54,10 @@ private slots:
     // IC::load()'s stale-portMap-key eviction (fuzz-hardening: reload shrinks port count)
     void testReloadWithFewerPortsEvictsStalePortMapKeys();
 
-    // hoverEnterEvent()/hoverMoveEvent()'s "cursor over a port" branch
-    void testHoverOverPortRequestsPreviewHide();
+    // The loupe: shown on an IC under the mouse, and the only place that shows the preview
+    void testOnlyTheLoupeRequestsThePreview();
+    void testLoupeIsClearOfThePorts();
+    void testLoupeShowsOnlyUnderTheMouse();
 
     // displayName() for an embedded (blob-backed) IC
     void testDisplayNameForEmbeddedIc();

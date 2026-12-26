@@ -3,7 +3,7 @@
 
 #include "App/Element/IC.h"
 
-#include <algorithm>
+#include <utility>
 
 #include <QFileInfo>
 #include <QGraphicsSceneMouseEvent>
@@ -11,6 +11,7 @@
 #include <QStyleOptionGraphicsItem>
 
 #include "App/Core/Common.h"
+#include "App/Core/Settings.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/ElementInfo.h"
 #include "App/Element/ICLoader.h"
@@ -57,7 +58,7 @@ IC::IC(QGraphicsItem *parent)
     // convention of reading IC labels along the side of a physical DIP package
     m_label->setRotation(90);
 
-    // Enable hover events so the preview popup can be shown/hidden
+    // Enable hover events so the loupe and the preview popup can be shown/hidden
     setAcceptHoverEvents(true);
 }
 
@@ -302,43 +303,40 @@ QString IC::displayName() const
     return m_file.isEmpty() ? QString() : QFileInfo(m_file).fileName();
 }
 
-bool IC::isCursorOverPort(const QPointF &localPos) const
+void IC::updatePreviewHover(const QGraphicsSceneHoverEvent *event)
 {
-    const auto ports = allPorts();
-    return std::any_of(ports.cbegin(), ports.cend(), [&](const Port *port) {
-        return port->contains(mapToItem(port, localPos));
-    });
+    const bool isHovered = ICRenderer::loupeRect(*this).contains(event->pos());
+    const bool wasHovered = std::exchange(m_isLoupeHovered, isHovered);
+
+    // The end is requested once, not at every move over the body: each request starts the
+    // popup's hide delay again, so the popup would stay for as long as the mouse moves.
+    if (isHovered && !wasHovered) {
+        emit previewRequested(this, event->screenPos());
+    } else if (isHovered) {
+        emit previewMoved(this, event->screenPos());
+    } else if (wasHovered) {
+        emit previewHideRequested();
+    }
 }
 
 void IC::hoverEnterEvent(QGraphicsSceneHoverEvent *event)
 {
-    // The preview belongs to the IC body only — the ports are child items that
-    // don't consume hover events, so the IC also receives them over the pins.
-    if (isCursorOverPort(event->pos())) {
-        emit previewHideRequested();
-        return;
-    }
-
-    emit previewRequested(this, event->screenPos());
+    // An IC that was removed from under the mouse, and is back by an undo, got no leave event
+    m_isLoupeHovered = false;
+    update(); // paint() draws the loupe
+    updatePreviewHover(event);
 }
 
 void IC::hoverMoveEvent(QGraphicsSceneHoverEvent *event)
 {
-    if (isCursorOverPort(event->pos())) {
-        emit previewHideRequested();
-        return;
-    }
-
-    // Over the body: keep tracking the cursor while a show is pending, but
-    // re-arm the show when the cursor returns from a port within the same hover.
-    // (The "already active" vs. "needs re-arming" distinction is made by whoever
-    // drives the popup off this signal — see SceneUiBinder.)
-    emit previewMoved(this, event->screenPos());
+    updatePreviewHover(event);
 }
 
 void IC::hoverLeaveEvent(QGraphicsSceneHoverEvent *event)
 {
     Q_UNUSED(event)
+    m_isLoupeHovered = false;
+    update();
     emit previewHideRequested();
 }
 
@@ -350,7 +348,6 @@ QRectF IC::boundingRect() const
 void IC::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
 {
     Q_UNUSED(widget)
-    Q_UNUSED(option)
 
     if (isSelected()) {
         painter->save();
@@ -362,6 +359,10 @@ void IC::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidge
 
     // Draw the body as vectors (crisp at any zoom) rather than blitting a fixed-resolution pixmap.
     ICRenderer::drawBody(*this, painter);
+
+    if (option->state.testFlag(QStyle::State_MouseOver) && !Settings::icPreviewDisabled()) {
+        ICRenderer::drawLoupe(*this, painter);
+    }
 }
 
 void IC::initializeSimulation(const bool keepState)

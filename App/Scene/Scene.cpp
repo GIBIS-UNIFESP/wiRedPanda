@@ -306,7 +306,10 @@ void Scene::drawItems(QPainter *painter, int numItems, QGraphicsItem *items[], c
         painter->save();
         painter->setWorldTransform(items[i]->deviceTransform(sceneTransform));
         painter->setOpacity(itemOpacity);
-        items[i]->paint(painter, &options[i], widget);
+        // What an item shows only under the mouse, like an IC's loupe, doesn't belong in a picture
+        QStyleOptionGraphicsItem option = options[i];
+        option.state.setFlag(QStyle::State_MouseOver, false);
+        items[i]->paint(painter, &option, widget);
         painter->restore();
     }
 }

@@ -766,7 +766,7 @@ The IC system allows reusing circuits as sub-components, split across several fo
 - **`ICLoader.cpp/h`** (`App/Element/`): loads an IC's sub-circuit from an external `.panda` file or an embedded blob
 - **`ICRenderer.cpp/h`** (`App/Element/`): draws the IC's body and builds its cached pixmaps
 - **`ICSimulation.cpp/h`** (`App/Element/`): builds and runs the IC's internal simulation graph
-- **`ICPreviewPopup.cpp/h`** (`App/Element/`): frameless popup showing a preview of an IC's internal circuit on hover
+- **`ICPreviewPopup.cpp/h`** (`App/Element/`): frameless popup showing a preview of an IC's internal circuit, when the loupe on the IC is hovered
 - **`ICRegistry.cpp/h`** (`App/Scene/`): central registry that monitors `.panda` files and auto-updates ICs when the file changes
 
 ICs support **arbitrary hierarchy** — an IC can contain other ICs inside it. The tests include up to 9 levels of complexity, culminating in complete CPU implementations.

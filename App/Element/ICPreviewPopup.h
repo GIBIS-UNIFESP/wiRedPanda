@@ -18,10 +18,10 @@ class IC;
  * \class ICPreviewPopup
  * \brief Frameless tooltip-like widget showing a rendered preview of an IC's sub-circuit.
  *
- * \details Displayed on hover over an IC element.  The preview is rendered from
+ * \details Displayed on hover over the loupe of an IC element.  The preview is rendered from
  * the IC's internal elements and connections into a QPixmap at reduced scale.
  * The popup is dismissed with a short delay (300ms) when the mouse leaves either
- * the IC or the popup itself.
+ * the loupe or the popup itself.
  */
 class ICPreviewPopup : public QWidget
 {

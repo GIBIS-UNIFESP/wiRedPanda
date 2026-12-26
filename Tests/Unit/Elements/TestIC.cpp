@@ -14,6 +14,7 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QImage>
 #include <QKeySequence>
+#include <QPainter>
 #include <QPixmap>
 #include <QPointF>
 #include <QSaveFile>
@@ -37,6 +38,7 @@
 #include "App/Element/ICRenderer.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
+#include "App/Scene/GraphicsView.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -50,6 +52,14 @@ QByteArray fileBytes(const QString &path)
 {
     QFile file(path);
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+/// Moves the mouse to \a scenePos of \a scene.
+void hover(Scene *scene, const QPointF &scenePos)
+{
+    QGraphicsSceneHoverEvent event(QEvent::GraphicsSceneHoverMove);
+    event.setScenePos(scenePos);
+    QCoreApplication::sendEvent(scene, &event);
 }
 
 /// Saves a circuit with a switch wired to a LED to \a path. False if it isn't saved.
@@ -808,51 +818,123 @@ void TestICUnit::testReloadWithFewerPortsEvictsStalePortMapKeys()
     QVERIFY(!portMap.contains(201));
 }
 
-void TestICUnit::testHoverOverPortRequestsPreviewHide()
+void TestICUnit::testOnlyTheLoupeRequestsThePreview()
 {
-    // isCursorOverPort() checks the hover position against each port's own small circular
-    // shape; the IC's own hover handlers must request the preview be hidden (not shown) while
-    // hovering directly over a pin, since the ports are child items that don't themselves
-    // consume hover events -- the IC receives them even over the pins.
     QTemporaryDir subDir;
     QVERIFY(subDir.isValid());
-    WorkSpace subWorkspace;
-    CircuitBuilder subBuilder(subWorkspace.scene());
-    InputSwitch sw;
-    Led led;
-    subBuilder.add(&sw, &led);
-    subBuilder.connect(&sw, 0, &led, 0);
     const QString subPath = subDir.path() + "/hover_probe.panda";
-    QCOMPARE(subWorkspace.save(subPath), WorkSpace::SaveOutcome::Saved);
+    QVERIFY(saveSwitchAndLed(subPath));
 
     WorkSpace workspace;
     auto *ic = new IC;
     workspace.scene()->addItem(ic);
     ic->loadFile(subPath, subDir.path());
-    QVERIFY(ic->inputSize() >= 1);
 
+    QSignalSpy requestSpy(ic, &IC::previewRequested);
+    QSignalSpy moveSpy(ic, &IC::previewMoved);
     QSignalSpy hideSpy(ic, &IC::previewHideRequested);
-    QSignalSpy showSpy(ic, &IC::previewRequested);
 
-    QGraphicsSceneHoverEvent enterEvent(QEvent::GraphicsSceneHoverEnter);
-    enterEvent.setPos(ic->inputPort(0)->pos()); // IC-local position exactly at the port's own origin
-    enterEvent.setScenePos(ic->mapToScene(ic->inputPort(0)->pos()));
-    QCoreApplication::sendEvent(workspace.scene(), &enterEvent);
+    const QPointF body = ic->boundingRect().center();
+    const QPointF loupe = ICRenderer::loupeRect(*ic).center();
 
-    // QGraphicsScene synthesizes an immediate hoverMove alongside hoverEnter, so both handlers'
-    // "over port" branches (hoverEnterEvent's and hoverMoveEvent's) may already have fired once
-    // each from this single dispatch -- assert at least one hide, never a show.
-    const auto hideCountAfterEnter = hideSpy.count();
-    QVERIFY2(hideCountAfterEnter >= 1, "hovering over a port must request the preview be hidden");
-    QCOMPARE(showSpy.count(), 0);
+    hover(workspace.scene(), ic->mapToScene(body));
+    hover(workspace.scene(), ic->mapToScene(ic->outputPort(0)->pos()));
+    QCOMPARE(requestSpy.count() + moveSpy.count(), 0);
 
-    QGraphicsSceneHoverEvent moveEvent(QEvent::GraphicsSceneHoverMove);
-    moveEvent.setPos(ic->inputPort(0)->pos());
-    moveEvent.setScenePos(ic->mapToScene(ic->inputPort(0)->pos()));
-    QCoreApplication::sendEvent(workspace.scene(), &moveEvent);
+    hover(workspace.scene(), ic->mapToScene(loupe));
+    QCOMPARE(requestSpy.count(), 1);
+    hover(workspace.scene(), ic->mapToScene(loupe + QPointF(1, 1)));
+    QCOMPARE(requestSpy.count(), 1);
+    QCOMPARE(moveSpy.count(), 1);
+    QCOMPARE(hideSpy.count(), 0);
 
-    QVERIFY2(hideSpy.count() > hideCountAfterEnter, "a further hover-move over the port must request hide again");
-    QCOMPARE(showSpy.count(), 0);
+    // Once: a request at every move would start the popup's hide delay again and again
+    hover(workspace.scene(), ic->mapToScene(body));
+    hover(workspace.scene(), ic->mapToScene(body + QPointF(1, 1)));
+    QCOMPARE(hideSpy.count(), 1);
+
+    // Back on the loupe, a new request cancels a hide that is still pending
+    hover(workspace.scene(), ic->mapToScene(loupe));
+    QCOMPARE(requestSpy.count(), 2);
+    hover(workspace.scene(), ic->mapToScene(ic->boundingRect().bottomRight() + QPointF(100, 100)));
+    QCOMPARE(hideSpy.count(), 2);
+}
+
+void TestICUnit::testLoupeIsClearOfThePorts()
+{
+    // The body grows with the number of ports, and is narrower without inputs or outputs
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("ports.panda");
+
+    for (const auto &[inputs, outputs] : {std::pair{1, 1}, {4, 4}, {5, 5}, {16, 16}, {4, 0}, {0, 4}}) {
+        WorkSpace workspace;
+        for (int i = 0; i < inputs; ++i) {
+            workspace.scene()->addItem(new InputSwitch);
+        }
+        for (int i = 0; i < outputs; ++i) {
+            workspace.scene()->addItem(new Led);
+        }
+        QCOMPARE(workspace.save(path), WorkSpace::SaveOutcome::Saved);
+
+        IC ic;
+        ic.loadFile(path, dir.path());
+        QCOMPARE(ic.inputSize(), inputs);
+        QCOMPARE(ic.outputSize(), outputs);
+
+        const QRectF loupe = ICRenderer::loupeRect(ic);
+        QVERIFY(ic.boundingRect().contains(loupe));
+        const auto ports = ic.allPorts();
+        for (const auto *port : ports) {
+            QVERIFY2(!ic.mapRectFromItem(port, port->shape().boundingRect()).intersects(loupe),
+                     qPrintable(QString("the loupe covers a port of an IC with %1 inputs and %2 outputs").arg(inputs).arg(outputs)));
+        }
+    }
+}
+
+void TestICUnit::testLoupeShowsOnlyUnderTheMouse()
+{
+    const bool originalIcPreviewDisabled = Settings::icPreviewDisabled();
+    const auto restoreSetting = qScopeGuard([=] { Settings::setIcPreviewDisabled(originalIcPreviewDisabled); });
+    Settings::setIcPreviewDisabled(false);
+
+    QTemporaryDir subDir;
+    QVERIFY(subDir.isValid());
+    const QString subPath = subDir.path() + "/loupe_probe.panda";
+    QVERIFY(saveSwitchAndLed(subPath));
+
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *ic = new IC;
+    scene->addItem(ic);
+    ic->loadFile(subPath, subDir.path());
+    workspace.resize(400, 300);
+    workspace.view()->centerOn(ic);
+
+    const auto onScreen = [&] { return workspace.view()->viewport()->grab().toImage(); };
+    const auto exported = [&] {
+        QImage image(200, 200, QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::white);
+        QPainter painter(&image);
+        scene->render(&painter, image.rect(), ic->sceneBoundingRect());
+        return image;
+    };
+
+    const QPointF body = ic->mapToScene(ic->boundingRect().center());
+    const QPointF outside = ic->sceneBoundingRect().bottomRight() + QPointF(100, 100);
+    const QImage screenBefore = onScreen();
+    const QImage exportBefore = exported();
+
+    hover(scene, body);
+    QVERIFY2(onScreen() != screenBefore, "an IC under the mouse shows no loupe");
+    QVERIFY2(exported() == exportBefore, "the loupe is in a picture of the circuit");
+
+    hover(scene, outside);
+    QVERIFY2(onScreen() == screenBefore, "the loupe stayed after the mouse left");
+
+    Settings::setIcPreviewDisabled(true);
+    hover(scene, body);
+    QVERIFY2(onScreen() == screenBefore, "there is a loupe although the previews are off");
 }
 
 void TestICUnit::testDisplayNameForEmbeddedIc()
