@@ -2538,3 +2538,187 @@ void TestExamples::testMusicBox()
         QCOMPARE(Example::values(buzzers), silent);
     }
 }
+
+void TestExamples::testRockPaperScissors()
+{
+    Example example("rock-paper-scissors/rock-paper-scissors", 3); // The hands are stored one update after Round changes
+    auto *clock = example.all(ElementType::Clock).first();
+    QMap<QString, GraphicElement *> keys; // N is New game
+    for (auto *button : example.all(ElementType::InputButton)) {
+        keys.insert(button->trigger().toString(), button);
+    }
+    QCOMPARE(keys.keys().join(""), QString("NPRS"));
+    // Your hand, your points, the result, the points of the circuit, and its hand
+    const auto pictures = example.across(ElementType::Led);
+    QCOMPARE(static_cast<int>(pictures.size()), 5);
+    // In each of the first three rows there is one of yours and one of the circuit's. Then comes Round, and the counter
+    const auto flipFlops = example.all(ElementType::DFlipFlop);
+    QCOMPARE(static_cast<int>(flipFlops.size()), 9);
+
+    // The number that chooses the picture: its first input is worth 1, the second one 2, and so on
+    const auto number = [&](const int picture) {
+        auto *led = pictures.at(picture);
+        int sum = 0;
+        for (int port = 0; port < led->inputSize(); ++port) {
+            const int bit = Example::value(led, port);
+            if (bit < 0) {
+                return -1;
+            }
+            sum += bit << port;
+        }
+        return sum;
+    };
+    // The two hands, which are dashes before the first round, and the points of both sides
+    const auto score = [&] {
+        static const QMap<int, QString> hands{{0, "-"}, {1, "R"}, {2, "P"}, {4, "S"}};
+        return QString("%1%2 %3:%4").arg(hands.value(number(0), "?"), hands.value(number(4), "?")).arg(number(1)).arg(number(3));
+    };
+    const auto result = [&] {
+        static const QMap<int, QString> results{
+            {4, "choose"}, {12, "tie"}, {13, "you"}, {14, "circuit"}, {9, "you, match"}, {10, "circuit, match"}};
+        return results.value(number(2), QString::number(number(2)));
+    };
+    // The hand that the circuit has at this moment, from the wires that go to its flip-flops
+    const auto choice = [&] {
+        QString hand;
+        for (int row = 0; row < 3; ++row) {
+            if (Example::value(flipFlops.at(2 * row + 1)) != 0) {
+                hand.append(QString("RPS").at(row));
+            }
+        }
+        return hand;
+    };
+
+    const auto turn = [&](const int times) {
+        for (int i = 0; i < times; ++i) {
+            example.pulse(clock);
+        }
+    };
+    const auto press = [&](const QString &key, const int turns) {
+        example.set(keys.value(key), true);
+        turn(turns);
+        example.set(keys.value(key), false);
+        turn(1);
+    };
+    // Its choice goes from rock to scissors and to paper. This waits until a press meets the given one
+    const QMap<QString, QString> next{{"R", "S"}, {"S", "P"}, {"P", "R"}};
+    const auto waitFor = [&](const QString &hand) {
+        for (int i = 0; i < 3 && next.value(choice()) != hand; ++i) {
+            turn(1);
+        }
+    };
+
+    // Nothing happens before the first press
+    QCOMPARE(score(), QString("-- 0:0"));
+    QCOMPARE(result(), QString("choose"));
+    turn(4);
+    QCOMPARE(score(), QString("-- 0:0"));
+    QCOMPARE(result(), QString("choose"));
+
+    // The nine pairs. Holding the button longer changes nothing, and the point comes when it goes up
+    const QMap<QString, QString> beats{{"R", "S"}, {"S", "P"}, {"P", "R"}};
+    for (const QString &you : beats.keys()) {
+        for (const QString &circuit : beats.keys()) {
+            press("N", 1);
+            QCOMPARE(score(), QString("-- 0:0"));
+            QCOMPARE(result(), QString("choose"));
+            waitFor(circuit);
+            const bool tie = (you == circuit);
+            const bool youWin = (beats.value(you) == circuit);
+            const QString winner = tie ? "tie" : (youWin ? "you" : "circuit");
+            example.set(keys.value(you), true);
+            QCOMPARE(score(), QString("-- 0:0")); // The clock hasn't turned yet
+            for (int i = 0; i < 5; ++i) {
+                turn(1);
+                QCOMPARE(score(), you + circuit + " 0:0");
+                QCOMPARE(result(), winner);
+            }
+            example.set(keys.value(you), false);
+            turn(3);
+            QCOMPARE(score(), you + circuit + (tie ? " 0:0" : (youWin ? " 1:0" : " 0:1")));
+            QCOMPARE(result(), winner);
+        }
+    }
+
+    // The same press meets each of the three hands once, depending only on the moment
+    for (const QString &you : beats.keys()) {
+        QString met;
+        for (int moment = 0; moment < 3; ++moment) {
+            press("N", 1);
+            waitFor("R");
+            turn(moment);
+            press(you, 1);
+            met.append(score().at(1));
+        }
+        QCOMPARE(met, QString("RSP"));
+    }
+
+    // Each side wins a match. After its end only New game does something
+    for (const bool youWin : {true, false}) {
+        press("N", 1);
+        for (int points = 1; points <= 5; ++points) {
+            waitFor("R"); // A tie gives no point
+            press("R", 1);
+            QCOMPARE(result(), QString("tie"));
+            waitFor(youWin ? "S" : "P");
+            press("R", 1);
+            QCOMPARE(score(), (youWin ? QString("RS %1:0") : QString("RP 0:%1")).arg(points));
+            QCOMPARE(result(), QString(youWin ? "you" : "circuit") + (points == 5 ? ", match" : ""));
+        }
+        const QString end = score();
+        for (const QString &key : beats.keys()) {
+            press(key, 2);
+            QCOMPARE(score(), end);
+            QCOMPARE(result(), QString(youWin ? "you, match" : "circuit, match"));
+        }
+    }
+    press("N", 1);
+    QCOMPARE(score(), QString("-- 0:0"));
+    QCOMPARE(result(), QString("choose"));
+
+    // Two buttons at once: rock counts before paper, and paper before scissors
+    for (const QString &both : {QString("RP"), QString("RS"), QString("PS")}) {
+        press("N", 1);
+        example.set(keys.value(both.at(1)), true);
+        example.set(keys.value(both.at(0)), true);
+        turn(2);
+        QCOMPARE(score().at(0), both.at(0));
+        example.set(keys.value(both.at(0)), false);
+        turn(2);
+        QCOMPARE(score().at(0), both.at(0)); // The other one is still down, and that is no new round
+        QVERIFY(score().endsWith(" 0:0"));
+        example.set(keys.value(both.at(1)), false);
+        turn(2);
+        QCOMPARE(score().at(0), both.at(0));
+    }
+
+    // New game in the middle of a round: the button that is still down gives no hand and no point
+    waitFor("S");
+    example.set(keys.value("R"), true);
+    turn(1);
+    QCOMPARE(result(), QString("you"));
+    example.pulse(keys.value("N"));
+    turn(2);
+    QCOMPARE(score(), QString("-- 0:0"));
+    example.set(keys.value("R"), false);
+    turn(2);
+    QCOMPARE(score(), QString("-- 0:0"));
+    QCOMPARE(result(), QString("choose"));
+
+    // The counter never has both flip-flops on. That is forced here with the presets, which are free inputs and act when
+    // they are 0. One turn of the clock later it has one hand again
+    const auto counter = flipFlops.last(2);
+    for (auto *flipFlop : counter) {
+        flipFlop->inputPort(2)->setDefaultStatus(Status::Inactive);
+    }
+    example.set(keys.value("N"), true); // The simulation only looks at them when an input changes
+    for (auto *flipFlop : counter) {
+        flipFlop->inputPort(2)->setDefaultStatus(Status::Active);
+    }
+    example.set(keys.value("N"), false);
+    QCOMPARE(choice(), QString("PS"));
+    turn(1);
+    QCOMPARE(choice(), QString("P"));
+    turn(1);
+    QCOMPARE(choice(), QString("R"));
+}
