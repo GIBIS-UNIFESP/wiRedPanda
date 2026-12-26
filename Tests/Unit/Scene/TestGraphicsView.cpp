@@ -352,3 +352,34 @@ void TestGraphicsView::testShowWholeCircuitWithNoSceneIsNoOp()
     view.showWholeCircuit();
     QCOMPARE(zoomSpy.count(), 0);
 }
+
+void TestGraphicsView::testViewStaysInPlaceWhenTheSceneGrows_data()
+{
+    QTest::addColumn<Qt::LayoutDirection>("direction");
+
+    QTest::newRow("left to right") << Qt::LeftToRight;
+    QTest::newRow("right to left") << Qt::RightToLeft;
+}
+
+void TestGraphicsView::testViewStaysInPlaceWhenTheSceneGrows()
+{
+    QFETCH(Qt::LayoutDirection, direction);
+    WorkSpace workspace;
+    workspace.setLayoutDirection(direction);
+    auto *scene = workspace.scene();
+    GraphicsView *view = workspace.view();
+    scene->addItem(new Led());
+    workspace.resize(500, 400);
+    workspace.show();
+    view->showWholeCircuit();
+    QCoreApplication::processEvents();
+    const QPointF before = view->mapToScene(QPoint(0, 0));
+
+    for (const QPointF pos : {QPointF(3000, 0), QPointF(-2000, 0)}) {
+        auto *element = new Led();
+        element->setPos(pos);
+        scene->addItem(element);
+        scene->resizeScene();
+        QCOMPARE(view->mapToScene(QPoint(0, 0)), before);
+    }
+}

@@ -42,4 +42,6 @@ private slots:
     void testShowWholeCircuitNeverEnlarges();
     void testShowWholeCircuitWaitsUntilShown();
     void testShowWholeCircuitWithNoSceneIsNoOp();
+    void testViewStaysInPlaceWhenTheSceneGrows_data();
+    void testViewStaysInPlaceWhenTheSceneGrows();
 };

@@ -686,10 +686,14 @@ void Scene::resizeScene()
             // Preserve exact scrollbar positions across the scene rect change.
             // centerOn() converts scene floats to integer pixels, causing 1px
             // drift — saving/restoring scrollbar values avoids the rounding.
-            const int hVal = view->horizontalScrollBar()->value();
+            // In a right-to-left layout the horizontal value counts from the right end.
+            const auto fromLeft = [view, bar = view->horizontalScrollBar()](const int value) {
+                return view->isRightToLeft() ? bar->minimum() + bar->maximum() - value : value;
+            };
+            const int hVal = fromLeft(view->horizontalScrollBar()->value());
             const int vVal = view->verticalScrollBar()->value();
             setSceneRect(quantizeOutward(tightRect));
-            view->horizontalScrollBar()->setValue(hVal);
+            view->horizontalScrollBar()->setValue(fromLeft(hVal));
             view->verticalScrollBar()->setValue(vVal);
         } else {
             setSceneRect(quantizeOutward(tightRect));
