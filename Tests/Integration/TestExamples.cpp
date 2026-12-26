@@ -2212,3 +2212,202 @@ void TestExamples::testRailwayCrossing()
         QCOMPARE(shownPlace(), step > places ? 0 : step % places);
     }
 }
+
+void TestExamples::testHouseAlarm()
+{
+    Example example("house-alarm/house-alarm", 4); // The end of a count changes the timer, then Armed, and then the rooms
+    auto *clock = example.all(ElementType::Clock).first();
+
+    // The switches of the windows and of the front door are images on the plan, from top to bottom, and only Alarm has a label
+    QList<GraphicElement *> sensors;
+    GraphicElement *alarmSwitch = nullptr;
+    for (auto *input : example.all(ElementType::InputSwitch)) {
+        if (input->label().isEmpty()) {
+            sensors.append(input);
+        } else {
+            alarmSwitch = input;
+        }
+    }
+    QVERIFY(alarmSwitch != nullptr);
+    QCOMPARE(sensors.size(), 4);
+
+    // The rooms are at the left side, from top to bottom. The states and the timer are rows, from left to right
+    QList<GraphicElement *> lights;
+    QList<GraphicElement *> timer;
+    for (auto *led : example.across(ElementType::Led)) {
+        if (!led->label().isEmpty()) {
+            lights.append(led);
+        } else if (led->color() == "Purple") {
+            timer.append(led);
+        }
+    }
+    QList<GraphicElement *> rooms;
+    for (auto *led : example.all(ElementType::Led)) {
+        if (led->label().isEmpty() && led->color() != "Purple") {
+            rooms.append(led);
+        }
+    }
+    QCOMPARE(lights.size(), 5);
+    QCOMPARE(timer.size(), 5);
+    QCOMPARE(rooms.size(), 4);
+    const auto buzzers = example.all(ElementType::Buzzer); // The low tone, and the high one below it
+    QCOMPARE(buzzers.size(), 2);
+
+    // The rules, in the order of the lights
+    constexpr int off = 0;
+    constexpr int leaving = 1;
+    constexpr int watching = 2;
+    constexpr int entering = 3;
+    constexpr int siren = 4;
+    constexpr int door = 3; // The last sensor. The other ones are windows
+    constexpr int hall = 1;
+    int state = off;
+    int seconds = 0;
+    int red = 0;  // The rooms that opened, with the first one as the highest bit
+    int openNow = 0; // What is open now
+    bool high = false;
+
+    const auto look = [&] {
+        if (state == off || state == leaving) {
+            return;
+        }
+        red |= openNow; // What was already open when it begins to watch counts too
+        if ((red & ~hall) != 0) {
+            state = siren;
+        } else if (red != 0 && state == watching) {
+            state = entering;
+        }
+    };
+    const auto expected = [&] {
+        const bool sounds = (state != off && state != watching);
+        return bits(16 >> state, 5) + bits(31 - (31 >> seconds), 5) + bits(red, 4)
+               + Values{int(state == siren && !high), int(sounds && high)};
+    };
+    const auto seen = [&] {
+        return Example::values(lights) + Example::values(timer) + Example::values(rooms) + Example::values(buzzers);
+    };
+
+    const auto setAlarm = [&](const bool on) {
+        example.set(alarmSwitch, on);
+        state = on ? leaving : off;
+        seconds = 0;
+        red = 0;
+    };
+    const auto toggle = [&](const int sensor) {
+        openNow ^= 8 >> sensor;
+        example.set(sensors.at(sensor), (openNow & (8 >> sensor)) != 0);
+        look();
+    };
+    const auto turn = [&] { // Half a second
+        high = !high;
+        example.set(clock, high);
+        if (!high || state == off || state == watching) {
+            return;
+        }
+        seconds = qMin(seconds + 1, 5);
+        if (seconds == 5 && state == leaving) {
+            state = watching;
+            seconds = 0;
+            look();
+        } else if (seconds == 5 && state == entering) {
+            state = siren;
+        }
+    };
+    const auto waitFor = [&](const int turns) {
+        for (int i = 0; i < turns; ++i) {
+            turn();
+            QCOMPARE(seen(), expected());
+        }
+    };
+
+    QCOMPARE(seen(), expected()); // It opens off
+    for (int sensor = 0; sensor < 4; ++sensor) { // While it is off, nothing starts it
+        toggle(sensor);
+        QCOMPARE(seen(), expected());
+        waitFor(4);
+        toggle(sensor);
+    }
+
+    for (int sensor = 0; sensor < 4; ++sensor) {
+        for (const bool early : {false, true}) { // It opens while the alarm watches, or was already open before
+            setAlarm(true);
+            QCOMPARE(seen(), expected());
+            if (early) {
+                toggle(sensor);
+                QCOMPARE(seen(), expected());
+            }
+            waitFor(10);
+            if (!early) {
+                QCOMPARE(state, watching);
+                waitFor(12); // It has no end
+                QCOMPARE(state, watching);
+                toggle(sensor);
+            }
+            QCOMPARE(state, sensor == door ? entering : siren);
+            QCOMPARE(seen(), expected());
+            toggle(sensor); // Closing it changes nothing
+            QCOMPARE(seen(), expected());
+            waitFor(10);
+            QCOMPARE(state, siren);
+            for (int other = 0; other < 4; ++other) { // Now each room that opens is shown too
+                toggle(other);
+                QCOMPARE(seen(), expected());
+                toggle(other);
+            }
+            QCOMPARE(red, 15);
+            setAlarm(false);
+            QCOMPARE(seen(), expected());
+        }
+    }
+
+    // A window doesn't wait for the end of the count of the front door
+    setAlarm(true);
+    waitFor(10);
+    toggle(door);
+    waitFor(4);
+    QCOMPARE(state, entering);
+    toggle(0);
+    QCOMPARE(state, siren);
+    QCOMPARE(seen(), expected());
+    toggle(0);
+    toggle(door);
+    setAlarm(false);
+
+    // Any order, with enough turns of the clock to reach every state, and the switch turns it off from each of them
+    QRandomGenerator dice(1);
+    int offFrom = 0;
+    for (int step = 0; step < 600; ++step) {
+        const int choice = dice.bounded(20);
+        if (choice < 2 && state == off) {
+            setAlarm(true);
+        } else if (choice < 1) {
+            offFrom |= 1 << state;
+            setAlarm(false);
+        } else if (choice < 5) {
+            toggle(dice.bounded(4));
+        } else {
+            turn();
+        }
+        QCOMPARE(seen(), expected());
+    }
+    for (const int from : {leaving, watching, entering, siren}) { // These ones for certain
+        if (state != off) {
+            setAlarm(false);
+        }
+        for (int sensor = 0; sensor < 4; ++sensor) {
+            if ((openNow & (8 >> sensor)) != 0) {
+                toggle(sensor);
+            }
+        }
+        setAlarm(true);
+        waitFor(from == leaving ? 3 : 10);
+        if (from == entering || from == siren) {
+            toggle(from == siren ? 0 : door);
+        }
+        QCOMPARE(state, from);
+        offFrom |= 1 << state;
+        setAlarm(false);
+        QCOMPARE(seen(), expected());
+    }
+    QCOMPARE(offFrom, 0b11110);
+}
