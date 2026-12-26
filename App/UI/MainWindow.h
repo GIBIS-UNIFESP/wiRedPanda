@@ -276,8 +276,10 @@ private:
 
     /// Initialises language/translation: detects system locale, loads .qm file, populates the Language menu.
     void setupLanguage();
-    /// Restores window and splitter geometry from the previous session.
+    /// Restores window and splitter geometry from the previous session, or chooses a size if there is none.
     void setupGeometry();
+    /// Sets the size of a first start, for a screen with \a available free space.
+    void setFirstGeometry(const QRect &available);
     /// Creates the theme action group, connects ThemeManager, applies fast-mode / label-under-icons state.
     void setupTheme();
     /// Constructs RecentFiles and wires its update signals.

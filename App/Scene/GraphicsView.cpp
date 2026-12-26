@@ -262,6 +262,27 @@ void GraphicsView::showWholeCircuit()
     m_showWholeCircuitWhenShown = !isVisible();
     if (!m_showWholeCircuitWhenShown) {
         fitTarget(circuitRect(), 0);
+        m_wholeCircuitSize = size();
+        m_wholeCircuitTransform = transform();
+        m_wholeCircuitScroll = scrollPosition();
+    }
+}
+
+QPoint GraphicsView::scrollPosition() const
+{
+    return {horizontalScrollBar()->value(), verticalScrollBar()->value()};
+}
+
+void GraphicsView::resizeEvent(QResizeEvent *event)
+{
+    // The size of the whole view, because the scrollbars that a new zoom shows or hides resize the viewport
+    const bool keepWhole = m_wholeCircuitSize.isValid() && m_wholeCircuitSize != size()
+                           && m_wholeCircuitTransform == transform() && m_wholeCircuitScroll == scrollPosition();
+
+    QGraphicsView::resizeEvent(event);
+
+    if (keepWhole) {
+        showWholeCircuit();
     }
 }
 

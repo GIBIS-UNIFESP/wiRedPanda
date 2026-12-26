@@ -46,7 +46,8 @@ public:
 
     /// Shows the whole circuit, for when a file has just been opened. Like zoomToFit(), but never
     /// enlarges it above 1:1. If the view isn't visible yet, its size isn't known, so this
-    /// waits until it is shown.
+    /// waits until it is shown. It runs again when the view is resized, until the user zooms
+    /// or scrolls.
     void showWholeCircuit();
 
     /// Increases the view magnification by one zoom step.
@@ -70,6 +71,8 @@ signals:
 protected:
     // --- Event handlers ---
 
+    /// \reimp Keeps the whole circuit in the view if that is what it shows.
+    void resizeEvent(QResizeEvent *event) override;
     /// \reimp Runs a showWholeCircuit() that was waiting for the view to be shown.
     void showEvent(QShowEvent *event) override;
     /// \reimp Times each pass and feeds Scene::recordWirePaintPass() so wire
@@ -102,9 +105,15 @@ private:
     /// Returns the area that the whole circuit covers.
     QRectF circuitRect() const;
 
+    /// Returns the values of the scrollbars.
+    QPoint scrollPosition() const;
+
     // --- Members ---
 
     bool m_showWholeCircuitWhenShown = false; ///< True while showWholeCircuit() waits for the view to be shown.
+    QSize m_wholeCircuitSize;                 ///< Size of the view at the last showWholeCircuit(). Not valid before the first.
+    QTransform m_wholeCircuitTransform;       ///< What that call set, to tell if the user has zoomed since then.
+    QPoint m_wholeCircuitScroll;              ///< The same, to tell if the user has scrolled.
     bool m_pan = false;    ///< True while the user is middle-click or space-drag panning.
     bool m_space = false;  ///< True while the space bar is held (enables pan mode).
     int m_panStartX = 0;   ///< Mouse X at the start of the current pan gesture.

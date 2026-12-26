@@ -27,6 +27,7 @@
 #include <QMessageBox>
 #include <QPixmapCache>
 #include <QPushButton>
+#include <QScreen>
 #include <QShortcut>
 #include <QStyle>
 #include <QTabBar>
@@ -199,10 +200,27 @@ void MainWindow::setupLanguage()
 void MainWindow::setupGeometry()
 {
     qCDebug(zero) << "Restoring geometry and setting zoom controls.";
-    restoreGeometry(Settings::mainWindowGeometry());
+    if (!restoreGeometry(Settings::mainWindowGeometry())) {
+    #ifndef Q_OS_WASM
+        setFirstGeometry(screen()->availableGeometry());
+    #endif
+    }
     restoreState(Settings::mainWindowState());
     m_ui->splitter->restoreGeometry(Settings::splitterGeometry());
     m_ui->splitter->restoreState(Settings::splitterState());
+}
+
+void MainWindow::setFirstGeometry(const QRect &available)
+{
+    // Large enough to show the welcome circuit at 100 % and all the properties of its parts
+    // on a 1920x1080 screen, but not huge on a larger one
+    const QSize size(qMin(available.width() * 80 / 100, 1600), qMin(available.height() * 92 / 100, 1000));
+    setGeometry(QStyle::alignedRect(layoutDirection(), Qt::AlignCenter, size, available));
+
+    // A laptop needs all its height. The size above is for when the user restores the window.
+    if (available.height() < 900) {
+        setWindowState(windowState() | Qt::WindowMaximized);
+    }
 }
 
 void MainWindow::setupTheme()

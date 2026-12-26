@@ -7,6 +7,7 @@
 #include <QGraphicsScene>
 #include <QKeyEvent>
 #include <QPainter>
+#include <QScrollBar>
 #include <QSignalSpy>
 #include <QWheelEvent>
 
@@ -351,6 +352,68 @@ void TestGraphicsView::testShowWholeCircuitWithNoSceneIsNoOp()
     view.show();
     view.showWholeCircuit();
     QCOMPARE(zoomSpy.count(), 0);
+}
+
+void TestGraphicsView::testWholeCircuitStaysInTheViewWhenResized()
+{
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    GraphicsView *view = workspace.view();
+    for (const QPointF pos : {QPointF(0, 0), QPointF(700, 600)}) {
+        auto *element = new Led();
+        element->setPos(pos);
+        scene->addItem(element);
+    }
+    workspace.resize(500, 400);
+    workspace.show();
+    view->showWholeCircuit();
+    QCoreApplication::processEvents();
+    const double small = view->transform().m11();
+    QVERIFY(small < 1.0);
+
+    // As a window that opens maximized: the circuit gets larger, and is in the middle
+    const QPointF centre = scene->circuitBoundingRect().center();
+    workspace.resize(1200, 1000);
+    QCoreApplication::processEvents();
+    QCOMPARE(view->transform().m11(), 1.0);
+    const QPoint offset = view->mapFromScene(centre) - view->viewport()->rect().center();
+    QVERIFY2(offset.manhattanLength() <= 2, qPrintable(QString("%1,%2").arg(offset.x()).arg(offset.y())));
+
+    workspace.resize(500, 400);
+    QCoreApplication::processEvents();
+    QCOMPARE(view->transform().m11(), small);
+    QVERIFY(view->viewport()->rect().contains(view->mapFromScene(scene->circuitBoundingRect()).boundingRect()));
+}
+
+void TestGraphicsView::testResizeKeepsWhatTheUserZoomedOrScrolledTo()
+{
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    GraphicsView *view = workspace.view();
+    for (const QPointF pos : {QPointF(0, 0), QPointF(700, 600)}) {
+        auto *element = new Led();
+        element->setPos(pos);
+        scene->addItem(element);
+    }
+    workspace.resize(500, 400);
+    workspace.show();
+    view->showWholeCircuit();
+    QCoreApplication::processEvents();
+
+    view->zoomIn();
+    const double zoomed = view->transform().m11();
+    workspace.resize(1200, 1000);
+    QCoreApplication::processEvents();
+    QCOMPARE(view->transform().m11(), zoomed);
+
+    workspace.resize(500, 400);
+    QCoreApplication::processEvents();
+    view->showWholeCircuit();
+    const double whole = view->transform().m11();
+    view->horizontalScrollBar()->setValue(view->horizontalScrollBar()->value() + 40);
+    workspace.resize(1200, 1000);
+    QCoreApplication::processEvents();
+    QCOMPARE(view->transform().m11(), whole);
 }
 
 void TestGraphicsView::testViewShowsChangesAfterTheSceneIsRendered_data()

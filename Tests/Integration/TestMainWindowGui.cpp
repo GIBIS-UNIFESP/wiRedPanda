@@ -4620,4 +4620,51 @@ void TestMainWindowGui::testStartTourDrivesClickTargetsAndOverlayParenting()
     QCOMPARE(window->m_tourEngine->currentStep(), 1);
 }
 
+void TestMainWindowGui::testFirstWindowSizeComesFromTheScreen_data()
+{
+    // The screens without their taskbar
+    QTest::addColumn<QRect>("available");
+    QTest::addColumn<QRect>("expected");
+    QTest::addColumn<bool>("maximized");
+    QTest::newRow("1366x768") << QRect(0, 0, 1366, 728) << QRect(137, 30, 1092, 669) << true;
+    QTest::newRow("1600x900") << QRect(0, 0, 1600, 860) << QRect(160, 35, 1280, 791) << true;
+    QTest::newRow("1920x1080") << QRect(0, 0, 1920, 1040) << QRect(192, 42, 1536, 956) << false;
+    QTest::newRow("4096x2160") << QRect(0, 0, 4096, 2120) << QRect(1248, 560, 1600, 1000) << false;
+    QTest::newRow("taskbar at the left") << QRect(60, 0, 1860, 1080) << QRect(246, 44, 1488, 993) << false;
+}
+
+void TestMainWindowGui::testFirstWindowSizeComesFromTheScreen()
+{
+    QFETCH(QRect, available);
+    QFETCH(QRect, expected);
+    QFETCH(bool, maximized);
+
+    MainWindow window;
+    window.setWindowState(Qt::WindowNoState);
+    window.setFirstGeometry(available);
+    QCOMPARE(window.isMaximized(), maximized);
+    window.setWindowState(Qt::WindowNoState);
+    QCOMPARE(window.geometry(), expected);
+}
+
+void TestMainWindowGui::testSavedWindowSizeIsKept()
+{
+    const QByteArray saved = Settings::mainWindowGeometry();
+    const auto restore = qScopeGuard([&saved] { Settings::setMainWindowGeometry(saved); });
+
+    QByteArray geometry;
+    {
+        MainWindow window;
+        window.setWindowState(Qt::WindowNoState);
+        window.setGeometry(20, 40, 780, 640); // The screen of the tests has 800x800
+        geometry = window.saveGeometry();
+    }
+    Settings::setMainWindowGeometry(geometry);
+
+    // This screen is short, so a first start would have opened it maximized
+    MainWindow window;
+    QVERIFY(!window.isMaximized());
+    QCOMPARE(window.size(), QSize(780, 640));
+}
+
 #include "TestMainWindowGui.moc"

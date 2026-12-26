@@ -14,8 +14,9 @@ void MainWindowUi::setupUi(QMainWindow *MainWindow)
     }
 
     // --- Window defaults ---
-    // 886×765 is the designed comfortable default; 150 px minimum height
-    // prevents the toolbar/menu from being completely collapsed.
+    // MainWindow::setupGeometry() replaces this size, except on the web, where the window
+    // fills the page. 150 px minimum height prevents the toolbar/menu from being completely
+    // collapsed.
     MainWindow->resize(886, 765);
     MainWindow->setMinimumSize(QSize(0, 150));
     MainWindow->setWindowTitle("");

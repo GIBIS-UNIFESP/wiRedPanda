@@ -42,6 +42,8 @@ private slots:
     void testShowWholeCircuitNeverEnlarges();
     void testShowWholeCircuitWaitsUntilShown();
     void testShowWholeCircuitWithNoSceneIsNoOp();
+    void testWholeCircuitStaysInTheViewWhenResized();
+    void testResizeKeepsWhatTheUserZoomedOrScrolledTo();
     void testViewStaysInPlaceWhenTheSceneGrows_data();
     void testViewStaysInPlaceWhenTheSceneGrows();
 

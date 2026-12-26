@@ -250,6 +250,9 @@ private slots:
     void testStartExerciseDrivesClickTargetsAndOverlayParenting();
     void testExerciseCloseRequestedDetachesOverlayFromOpenBewavedDolphin();
     void testStartTourDrivesClickTargetsAndOverlayParenting();
+    void testFirstWindowSizeComesFromTheScreen_data();
+    void testFirstWindowSizeComesFromTheScreen();
+    void testSavedWindowSizeIsKept();
 
 private:
     QTemporaryDir m_tempDir;
