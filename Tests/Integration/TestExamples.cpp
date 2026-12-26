@@ -3517,3 +3517,137 @@ void TestExamples::testSortingMachine()
         QCOMPARE(broken, 0);
     }
 }
+
+void TestExamples::testSafe()
+{
+    Example example("safe/safe", 3);
+    auto *fast = example.labeled("50 Hz");
+    auto *slow = example.labeled("3 Hz");
+    const auto keys = example.all(ElementType::InputButton); // 1 to 4, and C
+    QCOMPARE(keys.size(), 5);
+    for (int i = 0; i < 5; ++i) {
+        QCOMPARE(keys.at(i)->trigger().toString(), QString("1234C").mid(i, 1));
+    }
+    const auto leds = example.across(ElementType::Led); // The room, the three lights, and the screen
+    QCOMPARE(leds.size(), 3);
+    auto *room = leds.at(0);
+    auto *lights = leds.at(1);
+    auto *screen = leds.at(2);
+    QCOMPARE(room->inputSize(), 4);
+    auto *buzzer = example.all(ElementType::Buzzer).first();
+
+    // How far the door is open (0 to 3), the alarm light, the mistakes, and how many digits were typed
+    const auto seen = [&] {
+        const auto ones = [](GraphicElement *led) {
+            return Example::value(led, 0) + Example::value(led, 1) + Example::value(led, 2);
+        };
+        int typed = 0;
+        for (int i = 0; i < 3; ++i) {
+            if (Example::value(screen, i) == 1) {
+                typed = i + 1;
+            }
+        }
+        return Values{ones(room), Example::value(room, 3), ones(lights), typed};
+    };
+    // The fast clock goes down first, so that a key that changed just before is seen when it goes up
+    const auto turn = [&] {
+        example.set(fast, false);
+        example.set(fast, true);
+    };
+    const auto hold = [&](const int key, const bool down) {
+        dynamic_cast<GraphicElementInput &>(*keys.at(key - 1)).setOn(down);
+    };
+    const auto type = [&](const Values &digits) {
+        for (const int digit : digits) {
+            hold(digit, true);
+            turn();
+            hold(digit, false);
+            turn();
+        }
+    };
+    const auto close = [&] { example.pulse(keys.last()); };
+
+    // It opens locked and silent. The answer comes after the fourth digit, and the door moves with the slow clock
+    QCOMPARE(seen(), (Values{0, 0, 0, 0}));
+    type({1, 1, 1});
+    QCOMPARE(seen(), (Values{0, 0, 0, 3}));
+    type({1});
+    QCOMPARE(seen(), (Values{1, 0, 0, 0}));
+    example.pulse(slow);
+    example.pulse(slow);
+    QCOMPARE(seen(), (Values{3, 0, 0, 0}));
+
+    // A new code. The old one doesn't open the safe any more, and nothing tells which digit was wrong
+    type({4, 3, 2});
+    QCOMPARE(seen(), (Values{3, 0, 0, 3}));
+    type({1});
+    QCOMPARE(seen(), (Values{3, 0, 0, 0}));
+    close();
+    QCOMPARE(seen(), (Values{2, 0, 0, 0}));
+    example.pulse(slow);
+    example.pulse(slow);
+    QCOMPARE(seen(), (Values{0, 0, 0, 0}));
+    type({1, 1, 1});
+    QCOMPARE(seen(), (Values{0, 0, 0, 3}));
+    type({1});
+    QCOMPARE(seen(), (Values{0, 0, 1, 0}));
+    type({4, 3, 2});
+    QCOMPARE(seen(), (Values{0, 0, 1, 3}));
+    type({2});
+    QCOMPARE(seen(), (Values{0, 0, 2, 0}));
+
+    // C forgets what was typed, but not the mistakes. The right code forgets them
+    type({1, 1});
+    QCOMPARE(seen(), (Values{0, 0, 2, 2}));
+    close();
+    QCOMPARE(seen(), (Values{0, 0, 2, 0}));
+    type({4, 3, 2, 1});
+    QCOMPARE(seen(), (Values{1, 0, 0, 0}));
+
+    // A key that is held is one digit, and another key does nothing meanwhile
+    hold(2, true);
+    for (int i = 0; i < 4; ++i) {
+        turn();
+    }
+    hold(3, true);
+    turn();
+    hold(2, false);
+    turn();
+    hold(3, false);
+    turn();
+    QCOMPARE(seen(), (Values{1, 0, 0, 1}));
+    // If two go down together, the higher one counts
+    hold(2, true);
+    hold(4, true);
+    turn();
+    hold(2, false);
+    hold(4, false);
+    turn();
+    QCOMPARE(seen(), (Values{1, 0, 0, 2}));
+
+    // Closed in the middle of a new code: it begins with the new 2 4, and ends with the 2 1 from before.
+    // Three mistakes, with the first, the second and the third digit
+    close();
+    type({1, 4, 2, 1});
+    QCOMPARE(seen(), (Values{0, 0, 1, 0}));
+    type({2, 3, 2, 1});
+    QCOMPARE(seen(), (Values{0, 0, 2, 0}));
+    type({2, 4, 1, 1});
+    QCOMPARE(seen(), (Values{0, 0, 3, 0}));
+
+    // The alarm lasts for 15 turns of the slow clock. Not even the right code opens the safe
+    for (int i = 1; i < 15; ++i) {
+        example.pulse(slow);
+        QCOMPARE(seen(), (Values{0, i % 2, 3, 0}));
+        QCOMPARE(Example::value(buzzer), i % 2);
+        if (i == 7) {
+            type({2, 4, 2, 1});
+            QCOMPARE(seen(), (Values{0, 1, 3, 0}));
+        }
+    }
+    example.pulse(slow);
+    QCOMPARE(seen(), (Values{0, 0, 0, 0}));
+    QCOMPARE(Example::value(buzzer), 0);
+    type({2, 4, 2, 1});
+    QCOMPARE(seen(), (Values{1, 0, 0, 0}));
+}

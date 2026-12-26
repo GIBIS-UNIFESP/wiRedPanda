@@ -58,4 +58,5 @@ private slots:
     void testBambooCatch();
     void testVendingMachine();
     void testSortingMachine();
+    void testSafe();
 };
