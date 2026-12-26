@@ -409,6 +409,46 @@ async def create_chain_a(mcp: MCPInfrastructure) -> bool:
     return True
 
 
+async def annotate_example_nested(mcp: MCPInfrastructure, led_id: int) -> bool:
+    """Add the title, the explanations and the truth table of Examples/nested.panda."""
+    truth_table = "<tr><th>A</th><th>B</th><th>NAND</th></tr>" + "".join(
+        f"<tr><td>{a}</td><td>{b}</td><td>{1 - a * b}</td></tr>" for a in (0, 1) for b in (0, 1)
+    )
+    # Each one is: x, y, words, properties. A text's words start 64 px below its position.
+    texts: list[tuple[int, int, str, dict[str, int | str]]] = [
+        (0, -64, "A chip inside a chip", {"text_style": "Title", "text_width": 400}),
+        (
+            0,
+            -12,
+            "The chip chain_b has two parts inside: an And, and another chip, chain_c, which is a Not. "
+            "Together they make a Nand.",
+            {"text_style": "Normal", "text_width": 640},
+        ),
+        (560, 64, "", {"text_html": f'<h2>Truth table</h2><table border="1">{truth_table}</table>'}),
+        (
+            0,
+            336,
+            "Double-click chain_b to see what is inside, and then double-click chain_c.\n\n"
+            "Both chips are saved inside this file, so it works without any other file.",
+            {"text_style": "Normal", "text_width": 720},
+        ),
+    ]
+    properties: list[tuple[int, dict[str, int | str]]] = [(led_id, {"color": "Green"})]
+    for x, y, words, extra in texts:
+        r = await mcp.send_command("create_element", {"type": "Text", "x": x, "y": y, "label": words})
+        if not r.success:
+            print(f"  FAIL create text: {r.message}")
+            return False
+        properties.append((_result(r)["element_id"], extra))
+
+    for element_id, extra in properties:
+        r = await mcp.send_command("set_element_properties", {"element_id": element_id, **extra})
+        if not r.success:
+            print(f"  FAIL properties: {r.message}")
+            return False
+    return True
+
+
 async def create_example_nested(mcp: MCPInfrastructure) -> bool:
     """Create Examples/nested.panda: truly nested embedded IC.
 
@@ -420,6 +460,8 @@ async def create_example_nested(mcp: MCPInfrastructure) -> bool:
     chain_b = AND gate → IC(chain_c)
     chain_c = NOT gate
     So chain_b computes NAND.
+
+    The title, the explanations and the truth table are part of the example too.
     """
     print("\n=== Creating Examples/nested.panda ===")
 
@@ -432,7 +474,7 @@ async def create_example_nested(mcp: MCPInfrastructure) -> bool:
         return False
 
     # Embed chain_b as inline IC — flattenBlob will recursively embed chain_c
-    ic_nand = await mcp.send_command("instantiate_ic", {"ic_name": "chain_b", "x": 304, "y": 144, "inline": True})
+    ic_nand = await mcp.send_command("instantiate_ic", {"ic_name": "chain_b", "x": 208, "y": 208, "inline": True})
     if not ic_nand.success:
         print(f"  FAIL instantiate chain_b inline: {ic_nand.message}")
         return False
@@ -440,9 +482,9 @@ async def create_example_nested(mcp: MCPInfrastructure) -> bool:
     print("    (chain_b blob contains chain_c, recursively flattened)")
 
     # Create input switches and LED
-    inp_a = await mcp.send_command("create_element", {"type": "InputSwitch", "x": 96, "y": 96, "label": "A"})
-    inp_b = await mcp.send_command("create_element", {"type": "InputSwitch", "x": 96, "y": 192, "label": "B"})
-    led = await mcp.send_command("create_element", {"type": "Led", "x": 512, "y": 144, "label": "NAND"})
+    inp_a = await mcp.send_command("create_element", {"type": "InputSwitch", "x": 0, "y": 160, "label": "A"})
+    inp_b = await mcp.send_command("create_element", {"type": "InputSwitch", "x": 0, "y": 256, "label": "B"})
+    led = await mcp.send_command("create_element", {"type": "Led", "x": 416, "y": 208, "label": "NAND"})
 
     for r in [inp_a, inp_b, led]:
         if not r.success:
@@ -475,6 +517,9 @@ async def create_example_nested(mcp: MCPInfrastructure) -> bool:
         if not r.success:
             print(f"  FAIL connect: {r.message}")
             return False
+
+    if not await annotate_example_nested(mcp, _result(led)["element_id"]):
+        return False
 
     path = str(examples_dir / "nested.panda")
     r = await mcp.send_command("save_circuit", {"filename": path})
