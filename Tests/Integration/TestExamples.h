@@ -60,4 +60,5 @@ private slots:
     void testSortingMachine();
     void testSafe();
     void testWashingMachine();
+    void testStopwatch();
 };

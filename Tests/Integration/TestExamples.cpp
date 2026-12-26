@@ -3830,3 +3830,195 @@ void TestExamples::testWashingMachine()
         QCOMPARE(lightsOn(), qMax(4 - second, 0));
     }
 }
+
+void TestExamples::testStopwatch()
+{
+    Example example("stopwatch/stopwatch", 3); // A button changes Run, then Started, and then the digits
+    auto *clock = example.all(ElementType::Clock).first();
+    const auto buttons = example.all(ElementType::InputButton); // From the top: Start/Stop, Reset and Lap
+    QCOMPARE(static_cast<int>(buttons.size()), 3);
+    auto *startStop = buttons.at(0);
+    auto *reset = buttons.at(1);
+    auto *lap = buttons.at(2);
+
+    // The digits are images, and their inputs make the number of the image, the first one being its lowest bit.
+    // From the top there are four rows of them: the time, and the last three laps
+    GraphicElement *running = nullptr;
+    QList<GraphicElement *> digits;
+    for (auto *led : example.all(ElementType::Led)) {
+        if (led->inputSize() == 4) {
+            digits.append(led);
+        } else {
+            running = led;
+        }
+    }
+    QVERIFY(running != nullptr);
+    QCOMPARE(static_cast<int>(digits.size()), 16);
+
+    // A row as one number: 1234 is 1:23.4, and an empty lap has the number 15 in all its digits, which is the picture of a dash
+    constexpr int none = 15 * 1111;
+    const auto shown = [&](const int row) {
+        int number = 0;
+        for (int i = 4 * row; i < 4 * row + 4; ++i) {
+            int digit = 0;
+            for (int port = 3; port >= 0; --port) {
+                digit = 2 * digit + Example::value(digits.at(i), port);
+            }
+            number = 10 * number + digit;
+        }
+        return number;
+    };
+    const auto seen = [&] { return Values{Example::value(running), shown(0), shown(1), shown(2), shown(3)}; };
+    const auto turn = [&](const int times) {
+        for (int i = 0; i < times; ++i) {
+            example.pulse(clock);
+        }
+    };
+
+    // It opens at zero, stopped, and without laps. Lap and Reset do nothing before the first Start
+    QCOMPARE(seen(), (Values{0, 0, none, none, none}));
+    example.pulse(lap);
+    example.pulse(reset);
+    turn(2);
+    QCOMPARE(seen(), (Values{0, 0, none, none, none}));
+
+    // One press is one action, however long the button is held
+    example.set(startStop, true);
+    turn(3);
+    QCOMPARE(seen(), (Values{1, 3, none, none, none}));
+    example.set(startStop, false);
+    QCOMPARE(seen(), (Values{1, 3, none, none, none}));
+    example.set(lap, true);
+    turn(2);
+    QCOMPARE(seen(), (Values{1, 5, 3, none, none}));
+    example.set(lap, false);
+
+    // While it runs, Reset does nothing
+    example.set(reset, true);
+    turn(4);
+    example.set(reset, false);
+    QCOMPARE(seen(), (Values{1, 9, 3, none, none}));
+
+    // A lap in the same update as the clock keeps the time from before, also when more than one digit changes
+    dynamic_cast<GraphicElementInput &>(*lap).setOn(true); // Without an update
+    example.set(clock, true);
+    QCOMPARE(seen(), (Values{1, 10, 9, 3, none}));
+    example.set(clock, false);
+    example.set(lap, false);
+    QCOMPARE(seen(), (Values{1, 10, 9, 3, none}));
+
+    // The fourth lap moves the first one out
+    example.pulse(lap);
+    turn(1);
+    example.pulse(lap);
+    QCOMPARE(seen(), (Values{1, 11, 11, 10, 9}));
+
+    // Stopped, the time stays, and Lap can still copy it. Then it goes on from the same time
+    example.pulse(startStop);
+    turn(3);
+    example.pulse(lap);
+    QCOMPARE(seen(), (Values{0, 11, 11, 11, 10}));
+    example.pulse(startStop);
+    turn(2);
+    QCOMPARE(seen(), (Values{1, 13, 11, 11, 10}));
+
+    // Reset clears everything when it is stopped, also if it is held since before the Stop
+    example.set(reset, true);
+    QCOMPARE(seen(), (Values{1, 13, 11, 11, 10}));
+    example.pulse(startStop);
+    QCOMPARE(seen(), (Values{0, 0, none, none, none}));
+    example.pulse(lap); // There is nothing to keep
+    example.set(reset, false);
+    turn(2);
+    QCOMPARE(seen(), (Values{0, 0, none, none, none}));
+
+    // Two buttons in the same update
+    dynamic_cast<GraphicElementInput &>(*startStop).setOn(true);
+    example.set(reset, true);
+    turn(1);
+    QCOMPARE(seen(), (Values{1, 1, none, none, none}));
+    example.set(startStop, false);
+    example.set(reset, false);
+    dynamic_cast<GraphicElementInput &>(*startStop).setOn(true);
+    example.set(lap, true);
+    turn(1);
+    QCOMPARE(seen(), (Values{0, 1, 1, none, none}));
+
+    // A digit counts only when Turn and Count are 1, and Next is 1 at its last number, for the next digit
+    for (const int last : {9, 5}) {
+        Example digit((last == 9) ? "stopwatch/digit" : "stopwatch/six", 1); // Its flip-flops share one clock
+        auto *digitClock = digit.labeled("Clock");
+        auto *digitTurn = digit.labeled("Turn");
+        auto *digitCount = digit.labeled("Count");
+        auto *digitReset = digit.labeled("¬Reset"); // Active low
+        GraphicElement *next = nullptr;
+        QMap<int, GraphicElement *> lights; // By what they are worth
+        for (auto *led : digit.all(ElementType::Led)) {
+            if (led->label() == "Next") {
+                next = led;
+            } else {
+                lights.insert(led->label().toInt(), led);
+            }
+        }
+        QVERIFY(next != nullptr);
+        QCOMPARE(static_cast<int>(lights.size()), (last == 9) ? 4 : 3);
+        const auto number = [&] {
+            int sum = 0;
+            for (auto it = lights.cbegin(); it != lights.cend(); ++it) {
+                sum += it.key() * Example::value(it.value());
+            }
+            return sum;
+        };
+
+        digit.set(digitReset, true);
+        for (int i = 0; i <= last; ++i) {
+            digit.set(digitTurn, false);
+            digit.set(digitCount, true);
+            digit.pulse(digitClock);
+            QCOMPARE((Values{number(), Example::value(next)}), (Values{i, 0}));
+            digit.set(digitTurn, true);
+            digit.set(digitCount, false);
+            digit.pulse(digitClock);
+            QCOMPARE((Values{number(), Example::value(next)}), (Values{i, (i == last) ? 1 : 0}));
+            digit.set(digitCount, true);
+            digit.pulse(digitClock);
+            QCOMPARE(number(), (i == last) ? 0 : i + 1);
+        }
+        digit.pulse(digitClock);
+        digit.set(digitReset, false);
+        QCOMPARE(number(), 0);
+    }
+
+    // The digits together, past the first minute. The end at 9:59.9 needs ten times as many turns, and is not tested here
+    Example counter("stopwatch/time", 1); // Its flip-flops share one clock
+    auto *counterClock = counter.labeled("Clock");
+    const QStringList places{"M", "D", "S", "T"}; // Minutes, tens of seconds, seconds and tenths
+    QList<GraphicElement *> outputs; // From the highest bit of the minutes to the lowest one of the tenths
+    for (const auto &place : places) {
+        for (const int worth : {8, 4, 2, 1}) {
+            const QString label = place + QString::number(worth);
+            for (auto *led : counter.all(ElementType::Led)) {
+                if (led->label() == label) {
+                    outputs.append(led);
+                }
+            }
+        }
+    }
+    QCOMPARE(static_cast<int>(outputs.size()), 16);
+    counter.set("¬Reset", true); // Active low
+    counter.set("Count", true);
+    int wrong = 0;
+    constexpr int turns = 605;
+    for (int i = 0; i <= turns; ++i) {
+        const Values expected = bits(i / 600, 4) + bits(i / 100 % 6, 4) + bits(i / 10 % 10, 4) + bits(i % 10, 4);
+        wrong += (Example::values(outputs) == expected) ? 0 : 1;
+        counter.pulse(counterClock);
+    }
+    QCOMPARE(wrong, 0);
+    const Values stopped = bits(1, 4) + bits(0, 4) + bits(0, 4) + bits(6, 4); // 1:00.6
+    counter.set("Count", false);
+    counter.pulse(counterClock);
+    QCOMPARE(Example::values(outputs), stopped);
+    counter.set("¬Reset", false);
+    QCOMPARE(Example::values(outputs), bits(0, 16));
+}
