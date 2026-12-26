@@ -65,4 +65,5 @@ private slots:
     void testDigitalClock();
     void testGoodNight();
     void testMessageSign();
+    void testPandaRace();
 };

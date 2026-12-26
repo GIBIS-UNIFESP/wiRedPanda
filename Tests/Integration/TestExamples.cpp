@@ -4721,3 +4721,210 @@ void TestExamples::testMessageSign()
         QCOMPARE(seen(), expected(steps));
     }
 }
+
+void TestExamples::testPandaRace()
+{
+    // The chip of one lane: the cars go one place ahead at each clock, and leave the road after place 6
+    {
+        Example lane("panda-race/lane", 2);
+        const auto switches = lane.all(ElementType::InputSwitch); // In, Clock, and Clear, which clears while it is 0
+        QCOMPARE(static_cast<int>(switches.size()), 3);
+        const auto lights = lane.all(ElementType::Led); // Place 6 is at the top
+        QCOMPARE(static_cast<int>(lights.size()), 6);
+        int road = 0; // Place 1 is the lowest bit
+        for (const int car : {1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1}) {
+            lane.set(switches.at(0), car == 1);
+            lane.pulse(switches.at(1));
+            road = (2 * road + car) % 64;
+            QCOMPARE(Example::values(lights), bits(road, 6));
+        }
+        lane.set(switches.at(2), false);
+        lane.pulse(switches.at(1));
+        QCOMPARE(Example::values(lights), bits(0, 6));
+    }
+
+    // The chip of the score stops at 99, and says when there are 10 and 20 points
+    {
+        Example score("panda-race/score", 2);
+        const auto switches = score.all(ElementType::InputSwitch); // Clear, which clears while it is 0, Clock and Point
+        QCOMPARE(static_cast<int>(switches.size()), 3);
+        const auto lights = score.all(ElementType::Led); // The tens, the ones, 10+ and 20+
+        QCOMPARE(static_cast<int>(lights.size()), 10);
+        score.pulse(switches.at(1));
+        QCOMPARE(Example::values(lights), bits(0, 10));
+        score.set(switches.at(2), true);
+        for (int points = 0; points < 105; ++points) {
+            const int shown = qMin(points, 99);
+            QCOMPARE(Example::values(lights), bits(shown / 10, 4) + bits(shown % 10, 4) + Values({shown >= 10 ? 1 : 0, shown >= 20 ? 1 : 0}));
+            score.pulse(switches.at(1));
+        }
+        score.set(switches.at(0), false);
+        QCOMPARE(Example::values(lights), bits(0, 10));
+    }
+
+    // Two updates for each change: a key turns on a flip-flop at once, and the next one sees it later
+    Example example("panda-race/panda-race", 2);
+    const auto clocks = example.all(ElementType::Clock); // Fast, Medium, Slow, and the one of the keys
+    QCOMPARE(static_cast<int>(clocks.size()), 4);
+    auto *slow = clocks.at(2);
+    auto *frames = clocks.at(3);
+    const auto buttons = example.across(ElementType::InputButton);
+    QCOMPARE(static_cast<int>(buttons.size()), 3);
+    auto *start = buttons.at(0);
+    auto *left = buttons.at(1);
+    auto *right = buttons.at(2);
+    QCOMPARE(start->trigger().toString(), QString("S"));
+    QCOMPARE(left->trigger().toString(), QString("A"));
+    QCOMPARE(right->trigger().toString(), QString("D"));
+
+    // The sign, the first two places of the three lanes, the road, the next four places, the panda and the two digits
+    const auto lights = example.all(ElementType::Led);
+    QCOMPARE(static_cast<int>(lights.size()), 14);
+    auto *sign = lights.at(0);
+    auto *road = lights.at(4);
+    const auto cars = lights.mid(1, 3) + lights.mid(5, 6);
+    auto *panda = lights.at(11);
+    const auto digits = lights.mid(12);
+
+    const auto step = [&] {
+        int number = 0;
+        for (int port = 0; port < 4; ++port) {
+            number += (Example::value(road, port) == 1) ? 1 << port : 0;
+        }
+        return number;
+    };
+    // The three lanes from left to right, each one with its places from the top: # is a car
+    const auto traffic = [&] {
+        QStringList lanes;
+        for (int lane = 0; lane < 3; ++lane) {
+            QString places;
+            for (int place = 0; place < 6; ++place) {
+                places.append(Example::value(cars.at(3 * (place / 2) + lane), 2 + place % 2) == 1 ? "#" : ".");
+            }
+            lanes.append(places);
+        }
+        return lanes;
+    };
+    const auto lane = [&] { return Example::value(panda, 0) == 1 ? 0 : Example::value(panda, 1) == 1 ? 2 : 1; };
+    const auto score = [&] {
+        int number = 0;
+        for (auto *digit : digits) {
+            int value = 0;
+            for (int port = 0; port < 4; ++port) {
+                value = 2 * value + Example::value(digit, port);
+            }
+            number = 10 * number + value;
+        }
+        return number;
+    };
+    const auto press = [&](GraphicElement *button) {
+        example.pulse(button);
+        example.pulse(frames);
+        example.pulse(frames);
+    };
+    const QStringList empty(3, QString("......"));
+
+    // Before Start nothing moves
+    example.pulse(slow);
+    press(left);
+    QCOMPARE(Example::value(sign), 0);
+    QCOMPARE(step(), 0);
+    QCOMPARE(lane(), 1);
+    QCOMPARE(traffic(), empty);
+    QCOMPARE(score(), 0);
+
+    // Each press moves one lane, and the car can't leave the road
+    example.pulse(start);
+    QCOMPARE(Example::value(sign), 1);
+    for (const int next : {0, 0}) {
+        press(left);
+        QCOMPARE(lane(), next);
+    }
+    for (const int next : {1, 2, 2}) {
+        press(right);
+        QCOMPARE(lane(), next);
+    }
+    example.set(left, true);
+    for (int frame = 0; frame < 6; ++frame) {
+        example.pulse(frames);
+    }
+    QCOMPARE(lane(), 1);
+    example.set(left, false);
+
+    // Both keys at the same time are like Left
+    example.set(right, true);
+    press(left);
+    example.set(right, false);
+    QCOMPARE(lane(), 0);
+    press(right);
+    QCOMPARE(lane(), 1);
+
+    // Plays, and goes around the cars up to 2 points. Then it doesn't move any more, up to a hit
+    int points = 0;
+    int steps = 0;
+    bool hit = false;
+    while (!hit) {
+        QVERIFY(++steps < 400);
+        const auto before = traffic();
+        example.pulse(slow);
+        QCOMPARE(step(), steps % 16);
+        const auto now = traffic();
+        if (steps % 4 == 0) { // The cars go one place ahead, and new ones come only in every fourth place
+            int added = 0;
+            bool passed = false;
+            for (int i = 0; i < 3; ++i) {
+                QCOMPARE(now.at(i).mid(1), before.at(i).left(5));
+                added += now.at(i).startsWith(QChar('#')) ? 1 : 0;
+                passed = passed || before.at(i).endsWith(QChar('#'));
+            }
+            QVERIFY(added <= (steps % 16 == 0 ? 2 : 0));
+            points += passed ? 1 : 0;
+            example.pulse(frames); // The random bits go on
+        } else {
+            QCOMPARE(now, before);
+        }
+        for (auto *light : cars) { // They are drawn at the same step as the road
+            QCOMPARE(Example::value(light, 0), steps % 2);
+            QCOMPARE(Example::value(light, 1), steps / 2 % 2);
+        }
+        QCOMPARE(score(), points);
+
+        hit = now.at(lane()).endsWith(QChar('#'));
+        QCOMPARE(Example::value(panda, 2), hit ? 1 : 0);
+        QCOMPARE(Example::value(sign), hit ? 0 : 1);
+        if (points < 2 && now.at(lane()).at(4) == QChar('#')) {
+            // The free lane that is nearest. From an end of the road it can be the other end
+            const int from = lane();
+            const auto isFree = [&](const int i) { return i >= 0 && i < 3 && now.at(i).at(4) != QChar('#'); };
+            const bool goesLeft = isFree(from - 1) || (!isFree(from + 1) && isFree(from - 2));
+            while (now.at(lane()).at(4) == QChar('#')) {
+                press(goesLeft ? left : right);
+            }
+        }
+    }
+    QVERIFY(points >= 2);
+
+    // After a hit nothing moves
+    const auto end = traffic();
+    const int last = lane();
+    for (auto *clock : clocks) {
+        example.pulse(clock);
+    }
+    press(left);
+    press(right);
+    press(right);
+    QCOMPARE(traffic(), end);
+    QCOMPARE(step(), steps % 16);
+    QCOMPARE(lane(), last);
+    QCOMPARE(score(), points);
+
+    // Start begins again with a free road
+    example.pulse(start);
+    QCOMPARE(Example::value(sign), 1);
+    QCOMPARE(Example::value(panda, 2), 0);
+    QCOMPARE(traffic(), empty);
+    QCOMPARE(step(), 0);
+    QCOMPARE(score(), 0);
+    example.pulse(slow);
+    QCOMPARE(step(), 1);
+}
