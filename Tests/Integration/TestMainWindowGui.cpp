@@ -128,6 +128,21 @@ public:
     }
 };
 
+/// A language in which every text has a mark. The names of the keys keep their meaning.
+class MarkingTranslator : public QTranslator
+{
+public:
+    static constexpr QChar kMark = u'\u00a4';
+
+    bool isEmpty() const override { return false; }
+    QString translate(const char *context, const char *sourceText, const char *disambiguation = nullptr, int n = -1) const override
+    {
+        Q_UNUSED(disambiguation)
+        Q_UNUSED(n)
+        return qstrcmp(context, "QShortcut") == 0 ? QString() : QString::fromUtf8(sourceText) + kMark;
+    }
+};
+
 /// Sends a mouse click at the scene position of an element.
 static void clickElement(GraphicsView *view, GraphicElement *elm, Qt::KeyboardModifiers mods = Qt::NoModifier)
 {
@@ -1258,6 +1273,54 @@ void TestMainWindowGui::testLanguageChange()
     window->loadTranslation("en");
     QCOMPARE(Settings::language(), QStringLiteral("en"));
     QCOMPARE(window->windowTitle(), titleEn);
+}
+
+void TestMainWindowGui::testLanguageChangeUpdatesEveryText()
+{
+    std::unique_ptr<MainWindow> window(createMW());
+    auto *tabs = findTabs(window.get());
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    window->currentTab()->setRecovered(true);
+    window->currentTab()->scene()->receiveCommand(new AddItemsCommand({new And()}, window->currentTab()->scene()));
+    window->loadPandaFile(TestUtils::examplesDir() + "welcome/welcome.panda"); // It has a chip next to it
+    QCoreApplication::processEvents();
+    const QString total = QString::number(window->currentTab()->scene()->elements().size());
+    QVERIFY(window->findChild<QLabel *>("statusInfoLabel")->text().endsWith("/ " + total));
+    tabs->setCurrentIndex(1);
+
+    // The first change is to a language, and the second one back from it
+    MarkingTranslator marking;
+    for (const bool marked : {true, false}) {
+        marked ? qApp->installTranslator(&marking) : qApp->removeTranslator(&marking);
+        window->loadTranslation(marked ? "es" : "en");
+        QCoreApplication::processEvents();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete); // The old close buttons
+
+        QStringList wrong;
+        const auto check = [&](const QObject *object, const char *what, const QString &text) {
+            if (!text.isEmpty() && text.contains(MarkingTranslator::kMark) != marked) {
+                wrong << QStringLiteral("%1 %2 of %3: %4").arg(object->metaObject()->className(), what, object->objectName(), text);
+            }
+        };
+        const QString mark = marked ? QString(MarkingTranslator::kMark) : QString();
+        QCOMPARE(tabs->tabText(0), QStringLiteral("New Project") + mark);
+        QCOMPARE(tabs->tabText(1), QStringLiteral("New Project 2") + mark + QStringLiteral(" (recovered)") + mark + '*');
+        QCOMPARE(tabs->tabText(2), QStringLiteral("welcome.panda"));
+        check(window.get(), "title", window->windowTitle());
+        QVERIFY(window->windowTitle().contains(QStringLiteral("New Project 2") + mark));
+        check(window.get(), "status bar", window->findChild<QLabel *>("statusInfoLabel")->text());
+        const auto widgets = window->findChildren<QWidget *>();
+        for (const auto *widget : widgets) {
+            // Qt names the arrows of its tab bars only once, for screen readers
+            if (widget->objectName() == "ScrollLeftButton" || widget->objectName() == "ScrollRightButton") {
+                continue;
+            }
+            check(widget, "tooltip", widget->toolTip());
+            check(widget, "accessible name", widget->accessibleName());
+            check(widget, "description", widget->whatsThis());
+        }
+        QVERIFY2(wrong.isEmpty(), qPrintable('\n' + wrong.join('\n')));
+    }
 }
 
 void TestMainWindowGui::testSetupLanguageAutoDetectExactMatch()

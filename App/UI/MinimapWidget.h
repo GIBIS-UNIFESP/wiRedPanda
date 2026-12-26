@@ -37,6 +37,9 @@ public:
     /// a MinimapPlacement in the first canvas that the user sees.
     void setOldGeometry(const QRect &geometry);
 
+    /// Updates the texts to the current language.
+    void retranslateUi();
+
 public slots:
     void invalidateCache();
     void onThrottleTimeout();

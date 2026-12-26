@@ -22,12 +22,7 @@ ElementPalette::ElementPalette(MainWindowUi *ui, QObject *parent)
     : QObject(parent)
     , m_ui(ui)
 {
-    m_ui->lineEditSearch->setAccessibleName(tr("Search elements"));
-    m_ui->lineEditSearch->setWhatsThis(tr("Type to filter the palette by element name. Press "
-                                           "Enter to add the first match to the circuit."));
-    m_ui->tabElements->setAccessibleName(tr("Element palette"));
-    m_ui->tabElements->setWhatsThis(tr("Elements grouped by category. Drag one onto the canvas, "
-                                        "or double-click to add it to the active circuit."));
+    retranslateUi();
 
     connect(m_ui->lineEditSearch, &QLineEdit::textChanged,   this, &ElementPalette::onSearchTextChanged);
     connect(m_ui->lineEditSearch, &QLineEdit::returnPressed, this, &ElementPalette::onSearchReturnPressed);
@@ -155,11 +150,18 @@ void ElementPalette::updateEmbeddedICList(Scene *scene)
     m_ui->scrollAreaWidgetContents_EmbeddedIC->layout()->addItem(m_ui->verticalSpacer_EmbeddedIC);
 }
 
-void ElementPalette::retranslateLabels()
+void ElementPalette::retranslateUi()
 {
+    m_ui->lineEditSearch->setAccessibleName(tr("Search elements"));
+    m_ui->lineEditSearch->setWhatsThis(tr("Type to filter the palette by element name. Press "
+                                           "Enter to add the first match to the circuit."));
+    m_ui->tabElements->setAccessibleName(tr("Element palette"));
+    m_ui->tabElements->setWhatsThis(tr("Elements grouped by category. Drag one onto the canvas, "
+                                        "or double-click to add it to the active circuit."));
+
     const auto items = m_ui->tabElements->findChildren<ElementLabel *>();
     for (auto *item : items) {
-        item->updateName();
+        item->retranslateUi();
     }
 }
 

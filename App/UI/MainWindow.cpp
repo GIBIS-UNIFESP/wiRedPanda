@@ -1054,37 +1054,9 @@ void MainWindow::retranslateUi()
 {
     m_ui->retranslateUi();
     m_ui->elementEditor->retranslateUi();
-    m_palette->retranslateLabels();
-
-    for (int index = 0; index < m_ui->tab->count(); ++index) {
-        auto *workspace = qobject_cast<WorkSpace *>(m_ui->tab->widget(index));
-        if (!workspace) { // LCOV_EXCL_LINE — WorkspaceManager::createNewTab()/openICInTab() are the only two call sites that ever add a widget to m_ui->tab, and both always add a real WorkSpace.
-            continue; // LCOV_EXCL_LINE — see above.
-        }
-        auto *scene = workspace->scene();
-        if (!scene) { // LCOV_EXCL_LINE — WorkSpace::scene() returns &m_scene (a value member's address), never null.
-            continue; // LCOV_EXCL_LINE — see above.
-        }
-        QString text;
-        if (workspace->isInlineIC()) {
-            text = "[" + workspace->inlineBlobName() + "]";
-        } else {
-            auto fileInfo = workspace->fileInfo();
-            text = fileInfo.exists() ? fileInfo.fileName() : tr("New Project");
-        }
-
-        if (workspace->isModified()) {
-            text += "*";
-        }
-
-        m_ui->tab->setTabText(index, text);
-
-        scene->retranslateUi();
-
-        for (auto *elm : workspace->scene()->elements()) {
-            elm->retranslate();
-        }
-    }
+    m_palette->retranslateUi();
+    m_binder->retranslateUi();
+    m_workspaceManager->retranslateUi();
 
     if (m_exerciseEngine->isActive()) {
         m_exerciseEngine->retranslate();

@@ -43,25 +43,30 @@ ICDropZone::ICDropZone(Section section, QWidget *parent)
 {
     setAcceptDrops(true);
 
-    setAccessibleName(m_section == Section::Embedded ? tr("Embedded IC drop zone") : tr("File-based IC drop zone"));
-    setWhatsThis(m_section == Section::Embedded
-                     ? tr("Drop a file-based IC here to embed it directly in the circuit.")
-                     : tr("Drop an embedded IC here to extract it to its own file."));
-
     // Cross-section drag-to-convert is otherwise invisible. A raised overlay, shown only
     // while a compatible IC is dragged over, spells out what the drop will do.
     m_hintOverlay = new QLabel(this);
     m_hintOverlay->setObjectName("icDropHint");
     m_hintOverlay->setAlignment(Qt::AlignCenter);
     m_hintOverlay->setWordWrap(true);
-    m_hintOverlay->setText(m_section == Section::Embedded
-                               ? tr("Drop here to embed this IC in the circuit")
-                               : tr("Drop here to extract this IC to a file"));
     // Concrete rgba (Qt Style Sheets don't support palette()); blue+white reads on both themes.
     m_hintOverlay->setStyleSheet(QStringLiteral(
         "QLabel { background: rgba(51, 129, 204, 215); color: white;"
         " border: 2px dashed white; border-radius: 6px; padding: 8px; font-weight: bold; }"));
     m_hintOverlay->hide();
+
+    retranslateUi();
+}
+
+void ICDropZone::retranslateUi()
+{
+    setAccessibleName(m_section == Section::Embedded ? tr("Embedded IC drop zone") : tr("File-based IC drop zone"));
+    setWhatsThis(m_section == Section::Embedded
+                     ? tr("Drop a file-based IC here to embed it directly in the circuit.")
+                     : tr("Drop an embedded IC here to extract it to its own file."));
+    m_hintOverlay->setText(m_section == Section::Embedded
+                               ? tr("Drop here to embed this IC in the circuit")
+                               : tr("Drop here to extract this IC to a file"));
 }
 
 void ICDropZone::setHintVisible(bool visible)

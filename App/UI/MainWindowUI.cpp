@@ -872,6 +872,8 @@ void MainWindowUi::retranslateUi()
     pushButtonRemoveEmbeddedIC->setText(QCoreApplication::translate("MainWindow", "Remove IC"));
     tabElements->setTabText(tabElements->indexOf(ic), QString());
     tabElements->setTabToolTip(tabElements->indexOf(ic), QCoreApplication::translate("MainWindow", "Integrated Circuits"));
+    dropZoneFileBased->retranslateUi();
+    dropZoneEmbedded->retranslateUi();
     tabElements->setTabText(tabElements->indexOf(misc), QString());
     tabElements->setTabToolTip(tabElements->indexOf(misc), QCoreApplication::translate("MainWindow", "Miscellaneous"));
     tabElements->setTabText(tabElements->indexOf(search), QString());

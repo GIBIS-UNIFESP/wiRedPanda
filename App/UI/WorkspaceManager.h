@@ -55,6 +55,9 @@ public:
 
     // --- Headless operations (called by CLI batch mode, the MCP server, and tests) ---
 
+    /// Updates the tabs and what is in them to the current language.
+    void retranslateUi();
+
     void createNewTab();
     void loadPandaFile(const QString &fileName);
     void openICInTab(const QString &blobName, int icElementId, const QByteArray &blob);
@@ -115,9 +118,12 @@ private:
     /// and the window title so they stay in step.
     [[nodiscard]] QString displayName(const WorkSpace *ws, const QFileInfo &fileInfo) const;
 
-    /// Returns the lowest-unused "New Project" placeholder title (unnumbered, then " 2",
-    /// " 3", …) not already shown by another open tab, so fresh tabs stay distinguishable.
-    [[nodiscard]] QString nextUntitledTitle() const;
+    /// Text of the tab of \a ws: its displayName(), with a "*" if it has unsaved changes.
+    [[nodiscard]] QString tabText(WorkSpace *ws, const QFileInfo &fileInfo) const;
+
+    /// Returns the lowest number that no unsaved tab has in its placeholder title, so fresh
+    /// tabs stay distinguishable.
+    [[nodiscard]] int nextUntitledNumber() const;
 
     /// Warns and offers to switch tabs if \a fileName is already open in another tab.
     /// Returns \c true if a conflict was found (and shown), \c false if the save should proceed.

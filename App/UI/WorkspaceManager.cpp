@@ -9,6 +9,7 @@
 #include <QMessageBox>
 #include <QMouseEvent>
 #include <QPushButton>
+#include <QSet>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QUndoStack>
@@ -68,10 +69,10 @@ QString WorkspaceManager::displayName(const WorkSpace *ws, const QFileInfo &file
     if (fileInfo.exists()) {
         return fileInfo.fileName();
     }
-    // Unsaved tab: the numbered placeholder assigned at creation (fall back for any
-    // workspace not created through createNewTab), plus a marker if it was recovered from
-    // an autosave so the user can tell it apart from a fresh, empty tab.
-    QString name = ws->untitledTitle().isEmpty() ? tr("New Project") : ws->untitledTitle();
+    // Unsaved tab: a placeholder with the number assigned at creation, plus a marker if it was
+    // recovered from an autosave so the user can tell it apart from a fresh, empty tab.
+    const int number = ws->untitledNumber();
+    QString name = number == 1 ? tr("New Project") : tr("New Project %1").arg(number);
     if (ws->isRecovered()) {
         name += tr(" (recovered)");
     }
@@ -118,29 +119,44 @@ void WorkspaceManager::setDolphinFileName(const QString &fileName)
     m_currentTab->setDolphinFileName(fileName);
 }
 
-QString WorkspaceManager::nextUntitledTitle() const
+QString WorkspaceManager::tabText(WorkSpace *ws, const QFileInfo &fileInfo) const
 {
-    // Collect the titles other tabs currently show, minus any trailing unsaved "*".
-    QStringList taken;
-    taken.reserve(m_tab->count());
+    // An asterisk shows that there are unsaved changes, as in most editors
+    const QString name = displayName(ws, fileInfo);
+    return ws->isModified() ? name + QLatin1Char('*') : name;
+}
+
+int WorkspaceManager::nextUntitledNumber() const
+{
+    QSet<int> taken;
     for (int i = 0; i < m_tab->count(); ++i) {
-        QString title = m_tab->tabText(i);
-        if (title.endsWith(QLatin1Char('*'))) {
-            title.chop(1);
+        const auto *ws = qobject_cast<WorkSpace *>(m_tab->widget(i));
+        if (ws && !ws->isInlineIC() && !ws->fileInfo().exists()) {
+            taken.insert(ws->untitledNumber());
         }
-        taken.append(title);
     }
 
-    const QString base = tr("New Project");
-    if (!taken.contains(base)) {
-        return base;
+    int number = 1;
+    while (taken.contains(number)) {
+        ++number;
     }
-    for (int n = 2;; ++n) {
-        const QString candidate = tr("New Project %1").arg(n);
-        if (!taken.contains(candidate)) {
-            return candidate;
+    return number;
+}
+
+void WorkspaceManager::retranslateUi()
+{
+    for (int i = 0; i < m_tab->count(); ++i) {
+        if (auto *ws = qobject_cast<WorkSpace *>(m_tab->widget(i))) {
+            m_tab->setTabText(i, tabText(ws, ws->fileInfo()));
+            ws->retranslateUi();
         }
     }
+
+    // Qt gives the close buttons their tooltip when it creates them
+    m_tab->setTabsClosable(false);
+    m_tab->setTabsClosable(true);
+
+    emit titleChanged();
 }
 
 void WorkspaceManager::createNewTab()
@@ -154,11 +170,10 @@ void WorkspaceManager::createNewTab()
     workspace->scene()->updateTheme();
 
     // Number the placeholder title so several unsaved tabs stay distinguishable.
-    const QString untitledTitle = nextUntitledTitle();
-    workspace->setUntitledTitle(untitledTitle);
+    workspace->setUntitledNumber(nextUntitledNumber());
 
     qCDebug(zero) << "Adding tab. #tabs: " << m_tab->count() << ", current tab: " << m_tabIndex;
-    m_tab->addTab(workspace, untitledTitle);
+    m_tab->addTab(workspace, tabText(workspace, workspace->fileInfo()));
     sentryBreadcrumb("ui", QStringLiteral("Tab opened"));
 
     qCDebug(zero) << "Selecting the newly created tab.";
@@ -659,15 +674,7 @@ void WorkspaceManager::setCurrentFile(const QFileInfo &fileInfo)
         return;
     }
 
-    QString text = displayName(senderWs, fileInfo);
-
-    // Append an asterisk to the tab title to indicate unsaved changes,
-    // following the common editor convention.
-    if (senderWs->isModified()) {
-        text += "*";
-    }
-
-    m_tab->setTabText(tabIndex, text);
+    m_tab->setTabText(tabIndex, tabText(senderWs, fileInfo));
 
     // Keep the window title in step when it's the visible tab that changed.
     if (senderWs == m_currentTab) {

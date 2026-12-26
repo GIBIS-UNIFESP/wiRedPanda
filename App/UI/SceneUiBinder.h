@@ -54,6 +54,9 @@ public:
     /// Tears down the connections established by bind() for the currently bound tab.
     void unbind();
 
+    /// Updates the status bar to the current language.
+    void retranslateUi();
+
 signals:
     /// The bound scene asked to open an embedded IC in a tab (forwarded to the tab owner).
     void openICRequested(const QString &blobName, int icElementId, const QByteArray &blob);

@@ -144,6 +144,18 @@ void WorkSpace::showEvent(QShowEvent *event)
     m_minimap->setOldGeometry(Settings::oldMinimapGeometry());
 }
 
+void WorkSpace::retranslateUi()
+{
+    m_view.retranslateUi();
+    m_minimap->retranslateUi();
+    m_scene.retranslateUi();
+
+    const auto elements = m_scene.elements();
+    for (auto *element : elements) {
+        element->retranslate();
+    }
+}
+
 void WorkSpace::setMinimapVisible(bool visible)
 {
     if (!m_minimap) return;

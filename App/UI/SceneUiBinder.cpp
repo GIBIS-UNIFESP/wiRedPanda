@@ -46,6 +46,11 @@ SceneUiBinder::SceneUiBinder(MainWindowUi *ui, ElementPalette *palette, ICPrevie
     m_ui->statusBar->addPermanentWidget(m_statusInfo);
 }
 
+void SceneUiBinder::retranslateUi()
+{
+    updateStatusInfo();
+}
+
 void SceneUiBinder::updateStatusInfo()
 {
     if (!m_bound || !m_bound->scene() || !m_bound->view()) {

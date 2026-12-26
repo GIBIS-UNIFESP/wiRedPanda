@@ -50,6 +50,9 @@ public:
     /// or scrolls.
     void showWholeCircuit();
 
+    /// Updates the texts to the current language.
+    void retranslateUi();
+
     /// Increases the view magnification by one zoom step.
     void zoomIn();
 

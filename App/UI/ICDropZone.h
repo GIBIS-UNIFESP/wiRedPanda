@@ -33,6 +33,9 @@ public:
     /// Constructs a drop zone for the given palette \a section.
     explicit ICDropZone(Section section, QWidget *parent = nullptr);
 
+    /// Updates the texts to the current language.
+    void retranslateUi();
+
 signals:
     /// Emitted when a file-based IC is dropped onto the embedded section.
     void embedByFileRequested(const QString &fileName);

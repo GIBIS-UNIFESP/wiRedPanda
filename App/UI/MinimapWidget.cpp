@@ -28,10 +28,7 @@ MinimapWidget::MinimapWidget(Scene *scene, GraphicsView *view, QWidget *parent)
     setMinimumSize(160, 120);
     resize(MinimapWidget::sizeHint());
     setMouseTracking(true); // hover cursor feedback over resize/move handles without a button held
-    setToolTip(tr("Mini-map: click or drag to navigate"));
-    setAccessibleName(tr("Circuit minimap"));
-    setWhatsThis(tr("A miniature overview of the whole circuit. Click or drag inside it to "
-                     "jump the main canvas to that location."));
+    retranslateUi();
 
     if (m_scene) {
         connect(m_scene, &Scene::circuitHasChanged, this, &MinimapWidget::invalidateCache);
@@ -56,6 +53,14 @@ MinimapWidget::MinimapWidget(Scene *scene, GraphicsView *view, QWidget *parent)
     m_throttle.setInterval(200);
     m_throttle.setSingleShot(true);
     connect(&m_throttle, &QTimer::timeout, this, &MinimapWidget::onThrottleTimeout);
+}
+
+void MinimapWidget::retranslateUi()
+{
+    setToolTip(tr("Mini-map: click or drag to navigate"));
+    setAccessibleName(tr("Circuit minimap"));
+    setWhatsThis(tr("A miniature overview of the whole circuit. Click or drag inside it to "
+                     "jump the main canvas to that location."));
 }
 
 QSize MinimapWidget::sizeHint() const

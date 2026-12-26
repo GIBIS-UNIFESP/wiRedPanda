@@ -64,8 +64,8 @@ public:
 
     // --- Display updates ---
 
-    /// Updates the displayed name to match the current application locale.
-    void updateName();
+    /// Updates the name and the tooltip to the current language. The name of an IC is the one of its file.
+    void retranslateUi();
 
     /// Updates colors to match the current application theme.
     void updateTheme();

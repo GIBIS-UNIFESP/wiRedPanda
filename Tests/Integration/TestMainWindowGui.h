@@ -94,6 +94,7 @@ private slots:
     void testBackgroundSimulation();
     void testOpenWaveformEditor();
     void testLanguageChange();
+    void testLanguageChangeUpdatesEveryText();
     void testSetupLanguageAutoDetectExactMatch();
     void testSetupLanguageAutoDetectBaseLanguageMatch();
 

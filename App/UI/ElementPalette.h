@@ -64,8 +64,8 @@ public:
     /// Refreshes the embedded-IC section of the palette from the scene's blob registry.
     void updateEmbeddedICList(Scene *scene);
 
-    /// Calls updateName() on every ElementLabel in the palette (on language change).
-    void retranslateLabels();
+    /// Updates all the texts of the palette to the current language.
+    void retranslateUi();
 
     /// Updates the memory tab icon and all memory-tab ElementLabel themes.
     void updateTheme();

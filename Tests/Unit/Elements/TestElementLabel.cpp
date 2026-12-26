@@ -91,7 +91,7 @@ void TestElementLabel::testUpdateNameStandardElement()
     ElementLabel label(pixmap, ElementType::And, "");
 
     QString originalName = label.name();
-    label.updateName();
+    label.retranslateUi();
 
     // Name should remain the same after update for standard elements
     QCOMPARE(label.name(), originalName);
@@ -108,7 +108,7 @@ void TestElementLabel::testUpdateNameICElement()
     QVERIFY(!name.isEmpty());
 
     // After update, it should still be based on filename
-    label.updateName();
+    label.retranslateUi();
     QVERIFY(!label.name().isEmpty());
 }
 

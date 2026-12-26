@@ -131,11 +131,11 @@ public:
     /// the tab title -- the caller (WorkspaceManager) also owns retitling the QTabWidget entry.
     void setInlineBlobName(const QString &blobName) { m_inlineBlobName = blobName; }
 
-    /// Stable placeholder title for an unsaved tab, e.g. "New Project" or "New Project 2".
+    /// Number in the placeholder title of an unsaved tab: 1 is "New Project", 2 is "New Project 2".
     /// Assigned once at creation so the tab keeps the same number across edits; unused once
     /// the workspace is saved to a real file.
-    const QString &untitledTitle() const { return m_untitledTitle; }
-    void setUntitledTitle(const QString &title) { m_untitledTitle = title; }
+    int untitledNumber() const { return m_untitledNumber; }
+    void setUntitledNumber(int number) { m_untitledNumber = number; }
 
     /// True if this tab was restored from an autosave on launch. Surfaced as a "(recovered)"
     /// title marker until the user saves it to a real file, so recovered work is obvious.
@@ -147,6 +147,9 @@ public:
 
     // Minimap control
     void setMinimapVisible(bool visible);
+
+    /// Updates the texts of the canvas and its circuit to the current language.
+    void retranslateUi();
 
     // --- Waveform Integration ---
 
@@ -220,7 +223,7 @@ private:
     QPointer<WorkSpace> m_parentWorkspace;
     int m_parentICElementId = -1;
     QString m_inlineBlobName;
-    QString m_untitledTitle;
+    int m_untitledNumber = 1;
     bool m_isRecovered = false;
     bool m_isPractice = false;
 
