@@ -1195,3 +1195,176 @@ void TestExamples::testGameOfLife()
         QCOMPARE(board(), expected);
     }
 }
+
+void TestExamples::testElevator()
+{
+    Example example("elevator/elevator", 1); // One update is enough: the flip-flops share one clock, or have a button as their clock
+    constexpr int steps = 5;                 // Places of the cabin from one floor to the next
+    auto *clock = example.all(ElementType::Clock).first();
+    auto *cabin = example.labeled("CABIN");
+    auto *doors = example.labeled("DOORS");
+    auto *direction = example.labeled("DIRECTION");
+    QList<GraphicElement *> calls;
+    for (int number = 1; number <= 4; ++number) {
+        calls.append(example.labeled(QString::number(number)));
+    }
+    // From the top floor to the first one, each floor has two buttons (in the cabin, at the floor) and two lights (at the floor, in the cabin)
+    const auto buttons = example.all(ElementType::InputButton);
+    QCOMPARE(buttons.size(), 8);
+    QList<GraphicElement *> lights;
+    QList<GraphicElement *> pictures; // The sign on the roof, and then the cabin and the doors, which are at the same place
+    for (auto *led : example.all(ElementType::Led)) {
+        if (led->inputSize() == 4) {
+            pictures.append(led);
+        } else if (led->pos().x() < 640) {
+            lights.append(led);
+        }
+    }
+    QCOMPARE(lights.size(), 8);
+    QCOMPARE(pictures.size(), 3);
+
+    const auto place = [&] { return Example::output(cabin, 0, 4); };
+    const auto isClosed = [&] { return Example::output(doors, 0, 1) == 1; };
+    const auto isOpen = [&] { return Example::output(doors, 2, 1) == 1; };
+    const auto isClosing = [&] { return Example::output(doors, 3, 1) == 1; };
+    const auto width = [&] { return Example::output(doors, 5, 2); };
+    const auto isStopped = [&] { return Example::output(direction, 3, 1) == 1; };
+    const auto hallButton = [&](const int number) { return buttons.at(2 * (4 - number) + 1); };
+    const auto cabinButton = [&](const int number) { return buttons.at(2 * (4 - number)); };
+    const auto shown = [](GraphicElement *picture) {
+        int number = 0;
+        for (int port = 0; port < 4; ++port) {
+            number = 2 * number + (Example::value(picture, port) == 1 ? 1 : 0);
+        }
+        return number;
+    };
+
+    // The floors that wait, or -1 if a light doesn't agree with its call
+    const auto waiting = [&] {
+        Values numbers;
+        for (int number = 1; number <= 4; ++number) {
+            const int call = Example::output(calls.at(number - 1), 0, 1);
+            const int first = 2 * (4 - number);
+            if (Example::value(lights.at(first)) != call || Example::value(lights.at(first + 1)) != call) {
+                numbers.append(-1);
+            } else if (call == 1) {
+                numbers.append(number);
+            }
+        }
+        return numbers;
+    };
+
+    // One turn of the clock. Counts the turns that break a rule
+    int broken = 0;
+    const auto turn = [&] {
+        const int before = place();
+        const bool ready = isClosed();
+        example.pulse(clock);
+        const int moved = qAbs(place() - before);
+        const bool jumps = moved > 1; // Also from the last floor to the first one, and back
+        const bool movesOpen = moved != 0 && !(ready && isClosed());
+        const bool opensBetween = width() != 0 && place() % steps != 0;
+        if (jumps || movesOpen || opensBetween) {
+            ++broken;
+        }
+    };
+
+    // Goes on until the cabin rests, and returns the floors where the doors opened, in order
+    const auto serve = [&] {
+        Values opened;
+        bool wasOpen = isOpen();
+        for (int count = 0; count < 200; ++count) {
+            turn();
+            if (isOpen() && !wasOpen) {
+                opened.append(place() / steps + 1);
+            }
+            wasOpen = isOpen();
+            if (isStopped() && waiting().isEmpty()) {
+                return opened;
+            }
+        }
+        return Values{-1}; // It never rested
+    };
+
+    // It opens at the first floor, and stays there
+    turn();
+    QCOMPARE(place(), 0);
+    QVERIFY(isStopped());
+    QVERIFY(waiting().isEmpty());
+
+    // On the way to 4, it stops at 3 because that is ahead, and it goes back to 1 after 4
+    example.pulse(cabinButton(4));
+    for (int count = 0; count < 6; ++count) {
+        turn();
+    }
+    QCOMPARE(place(), 6);
+    QCOMPARE(shown(pictures.at(0)), 0b0111); // Floor 2, up, on the way
+    QCOMPARE(qMax(shown(pictures.at(1)), shown(pictures.at(2))), 6);      // The cabin
+    QCOMPARE(qMin(shown(pictures.at(1)), shown(pictures.at(2))), 0b0001); // The doors: closed, and floor 2
+    example.pulse(hallButton(1));
+    example.pulse(hallButton(3));
+    QCOMPARE(waiting(), (Values{1, 3, 4}));
+    QCOMPARE(serve(), (Values{3, 4, 1}));
+
+    // All the buttons at once: the one of this floor is first
+    for (auto *button : buttons) {
+        example.pulse(button);
+    }
+    QCOMPARE(waiting(), (Values{1, 2, 3, 4}));
+    QCOMPARE(serve(), (Values{1, 2, 3, 4}));
+
+    // A button that is held down is only one call
+    example.set(hallButton(2), true);
+    QCOMPARE(serve(), (Values{2}));
+    QCOMPARE(serve(), Values{});
+    example.set(hallButton(2), false);
+    QVERIFY(waiting().isEmpty());
+
+    // A call at the same floor opens the doors. While they are open it is answered at once, and while they close it opens them again
+    example.pulse(cabinButton(2));
+    for (int count = 0; count < 10 && !isOpen(); ++count) {
+        turn();
+    }
+    QVERIFY(isOpen());
+    QCOMPARE(width(), 3);
+    example.pulse(cabinButton(2));
+    QVERIFY(waiting().isEmpty());
+    for (int count = 0; count < 20 && !isClosing(); ++count) {
+        turn();
+    }
+    QVERIFY(isClosing());
+    example.pulse(hallButton(2));
+    QCOMPARE(waiting(), (Values{2}));
+    QCOMPARE(serve(), (Values{2}));
+
+    // Another call in the very moment when the cabin arrives at 3, or when the call to 3 is answered, isn't lost
+    for (const int number : {3, 4}) {
+        for (int delay = 9; delay <= 11; ++delay) {
+            example.pulse(cabinButton(1));
+            serve();
+            QCOMPARE(place(), 0);
+            example.pulse(cabinButton(3));
+            // With the calls above and the cabin going down, the first turn is only to change the direction
+            for (int count = 0; count <= delay; ++count) {
+                turn();
+            }
+            dynamic_cast<GraphicElementInput &>(*hallButton(number)).setOn(true); // Together with the clock
+            turn();
+            example.set(hallButton(number), false);
+            QVERIFY(serve().contains(number));
+            QCOMPARE(place(), steps * (number - 1));
+        }
+    }
+
+    // Many calls, at any moment
+    for (int count = 0; count < 200; ++count) {
+        if (count % 7 == 0) {
+            const int number = (3 * (count / 7) + count / 28) % 4 + 1;
+            example.pulse(count % 2 == 0 ? hallButton(number) : cabinButton(number));
+        }
+        turn();
+    }
+    QVERIFY(!serve().contains(-1));
+    QVERIFY(waiting().isEmpty());
+    QCOMPARE(broken, 0);
+}

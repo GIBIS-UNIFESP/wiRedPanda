@@ -45,4 +45,5 @@ private slots:
     void testSmallCpu();
     void testPandaSays();
     void testGameOfLife();
+    void testElevator();
 };
