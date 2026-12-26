@@ -31,10 +31,45 @@ class SimulationTests(MCPTestBase):
             self.test_simulation_control,
             self.test_simulation_start_stop_operations,
             self.test_simulation_input_output_operations,
+            self.test_rotary_position,
         ]
 
     # ==================== TEST METHODS ====================
     # Test method implementations
+
+    @beartype
+    async def test_rotary_position(self) -> bool:
+        """The port of set_input_value selects the position of a rotary, and the wire follows"""
+        self.set_test_context("test_rotary_position")
+        resp = await self.send_command("new_circuit", {})
+        if not await self.assert_success(resp, "New circuit for the rotary"):
+            return False
+        rotary = await self.create_element_checked("InputRotary", 100, 100, "Create rotary")
+        created = [await self.create_element_checked("Led", 300, 100 + 100 * i, f"Create LED {i}") for i in range(2)]
+        leds = [led for led in created if led is not None]
+        if rotary is None or len(leds) != len(created):
+            return False
+
+        all_passed = True
+        for port, led in enumerate(leds):
+            resp = await self.connect_elements(rotary, port, led, 0)
+            all_passed &= await self.assert_success(resp, f"Connect position {port}")
+        all_passed &= await self.assert_success(
+            await self.send_command("simulation_control", {"action": "start"}), "Start simulation"
+        )
+
+        for selected in (1, 0):
+            resp = await self.send_command("set_input_value", {"element_id": rotary, "port": selected, "value": True})
+            all_passed &= await self.assert_success(resp, f"Select position {selected}")
+            await asyncio.sleep(0.1)
+            for port, led in enumerate(leds):
+                all_passed &= await self.verify_output_value(
+                    led, port == selected, f"Position {selected} selected: LED {port}"
+                )
+
+        resp = await self.send_command("set_input_value", {"element_id": rotary, "port": 0, "value": False})
+        all_passed &= await self.assert_failure(resp, "Turn off the selected position")
+        return all_passed
 
     @beartype
     async def test_simulation_control(self) -> bool:

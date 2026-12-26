@@ -724,6 +724,49 @@ void TestElementHandler::testHandleSetInputValueSetsRealValue()
     QVERIFY(inputElm->isOn());
 }
 
+void TestElementHandler::testHandleSetInputValueSelectsRotaryPosition()
+{
+    MainWindow window;
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
+    const int id = createElement(handler, "InputRotary");
+    QVERIFY(!handler.handleCommand("change_output_size", {{"element_id", id}, {"size", 4}}, 1).contains("error"));
+    auto *rotary = dynamic_cast<GraphicElementInput *>(elementById(window, id));
+    QVERIFY(rotary);
+
+    const auto set = [&](const int port, const bool value) {
+        return handler.handleCommand("set_input_value", {{"element_id", id}, {"port", port}, {"value", value}}, 1);
+    };
+
+    for (const int selected : {2, 0, 3}) {
+        QVERIFY(set(selected, true).contains("result"));
+        for (int port = 0; port < 4; ++port) {
+            QCOMPARE(rotary->isOn(port), port == selected);
+        }
+    }
+
+    // Turning off a position that is not selected changes nothing
+    QVERIFY(set(1, false).contains("result"));
+    QCOMPARE(rotary->outputValue(), 3);
+
+    // One position is always selected
+    QCOMPARE(set(3, false)["error"].toObject()["code"].toInt(), JsonRpcError::ValidationError);
+    QCOMPARE(rotary->outputValue(), 3);
+}
+
+void TestElementHandler::testHandleSetInputValueRejectsInvalidPort()
+{
+    MainWindow window;
+    SchemaCheckedHandler<ElementHandler> handler(&window, nullptr);
+    const int id = createElement(handler, "InputSwitch");
+
+    const auto errorCode = [&](const int port) {
+        return handler.handleCommand("set_input_value", {{"element_id", id}, {"port", port}, {"value", true}}, 1)["error"].toObject()["code"].toInt();
+    };
+    QCOMPARE(errorCode(-1), JsonRpcError::InvalidParams);
+    QCOMPARE(errorCode(1), JsonRpcError::ValidationError);
+    QVERIFY(!dynamic_cast<GraphicElementInput *>(elementById(window, id))->isOn());
+}
+
 // ============================================================================
 // get_output_value
 // ============================================================================

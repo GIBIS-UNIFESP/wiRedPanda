@@ -175,8 +175,8 @@ with WiredPandaBridge() as bridge:
 | Command | Description |
 | --- | --- |
 | `simulation_control` | Start/stop/restart simulation |
-| `set_input_value` | Set input element values |
-| `get_output_value` | Read output values |
+| `set_input_value` | Set input element values (`port` selects the position of a rotary) |
+| `get_output_value` | Read output values (optional `port`) |
 
 ### Export & Analysis
 

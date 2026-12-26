@@ -145,6 +145,9 @@ class SetInputValueCommand(MCPCommand):
     class Parameters(BaseModel):
         element_id: Annotated[int, Field(gt=0)]
         value: bool = Field(description="Input value to set")
+        port: Annotated[
+            int | None, Field(ge=0, description="Port index, 0 if not given; selects a rotary's position")
+        ] = None
 
         model_config = ConfigDict(extra="forbid")
 

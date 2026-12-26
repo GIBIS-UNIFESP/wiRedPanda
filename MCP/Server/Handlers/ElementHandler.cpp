@@ -541,9 +541,27 @@ QJsonObject ElementHandler::handleSetInputValue(const QJsonObject &params, const
     }
     const bool value = params.value("value").toBool();
 
+    // Optional port index (defaults to 0).
+    int portIndex = 0;
+    if (params.contains("port")) {
+        if (!validateNonNegativeInteger(params.value("port"), "port", errorMsg)) {
+            return createErrorResponse(errorMsg, requestId, JsonRpcError::InvalidParams);
+        }
+        portIndex = params.value("port").toInt();
+    }
+
     auto *inputElement = dynamic_cast<GraphicElementInput *>(element);
     if (inputElement) {
-        inputElement->setOn(value);
+        if (!validatePortRange(element, portIndex, true, "port", errorMsg)) {
+            return createErrorResponse(errorMsg, requestId, JsonRpcError::ValidationError);
+        }
+
+        // Unlike setOn(), which selects a rotary's position even when the value is false
+        inputElement->setWaveformValue(value, portIndex);
+        if (inputElement->isOn(portIndex) != value) {
+            return createErrorResponse("The selected position of a rotary cannot be turned off; turn on another one instead",
+                                       requestId, JsonRpcError::ValidationError);
+        }
 
         Scene *scene = currentScene();
         if (scene && scene->simulation()) {

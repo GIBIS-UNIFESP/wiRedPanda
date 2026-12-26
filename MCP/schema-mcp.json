@@ -812,6 +812,12 @@
                 },
                 "value": {
                   "type": "boolean"
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "default": 0,
+                  "description": "Output port of the input element. True on a port of a rotary selects that position; the selected one cannot be set to false."
                 }
               },
               "required": [
