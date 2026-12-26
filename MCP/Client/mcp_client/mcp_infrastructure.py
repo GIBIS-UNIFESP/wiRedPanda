@@ -55,42 +55,14 @@ class MCPInfrastructure:
     @beartype
     async def start_mcp(self) -> bool:
         """Start MCP process"""
-        # Try to get executable from config first, then fallback to manual search
         from .mcp_test_config import config
 
-        executable_path = None
-
-        # Try the config's smart detection
-        if config.wiredpanda_exe and config.wiredpanda_exe.exists():
-            executable_path = str(config.wiredpanda_exe)
-        else:
-            # Fallback to manual search relative to script location
-            script_dir = os.path.dirname(os.path.abspath(__file__))
-            # script_dir is MCP/Client/mcp_client/, so the wiRedPanda repo root
-            # is three levels up (mcp_client/.. = Client/, ../.. = MCP/, ../../.. = repo).
-            project_root = os.path.dirname(os.path.dirname(os.path.dirname(script_dir)))
-
-            if sys.platform == "win32":
-                # Windows paths relative to project root
-                possible_paths = [
-                    os.path.join(project_root, "build", "Debug", "wiredpanda.exe"),
-                    os.path.join(project_root, "build", "Release", "wiredpanda.exe"),
-                    os.path.join(project_root, "build", "wiredpanda.exe"),
-                ]
-            else:
-                # Unix/Linux/macOS paths relative to project root
-                possible_paths = [
-                    os.path.join(project_root, "build", "wiredpanda"),
-                ]
-
-            for path in possible_paths:
-                if os.path.exists(path):
-                    executable_path = path
-                    break
-
-        if not executable_path:
-            platform_name = "Windows" if sys.platform == "win32" else "Unix"
-            print(f"❌ Could not find wiredpanda executable ({platform_name})")
+        if config.wiredpanda_exe is None:
+            print("❌ Could not find the wiRedPanda executable in any build directory")
+            return False
+        executable_path = str(config.wiredpanda_exe)
+        if not os.path.exists(executable_path):
+            print(f"❌ Executable {executable_path} does not exist (check WIREDPANDA_EXE)")
             return False
 
         # Check executable permissions on Unix systems
@@ -150,7 +122,7 @@ class MCPInfrastructure:
                 print("   Common fixes for Linux:")
                 print("   - Install Qt6: sudo apt-get install qt6-base-dev")
                 print("   - Set headless mode: export QT_QPA_PLATFORM=offscreen")
-                print("   - Make executable: chmod +x {executable_path}")
+                print(f"   - Make executable: chmod +x {executable_path}")
             return False
 
     @beartype

@@ -43,9 +43,10 @@ class TestConfig:
         entirely — CI uses it to point at a specific build (e.g. the
         coverage-instrumented binary under build-coverage/).
         """
-        # Explicit override takes precedence over any auto-detection.
+        # Returned even if it does not exist, so that a wrong path is an error
+        # instead of a run of another build.
         env_exe = os.environ.get("WIREDPANDA_EXE")
-        if env_exe and Path(env_exe).exists():
+        if env_exe:
             return Path(env_exe)
 
         # Each preset gets its own binary dir — see CMakePresets.json
@@ -58,7 +59,7 @@ class TestConfig:
 
         # All preset binaryDirs from CMakePresets.json, in priority order
         # (most-likely first).  Windows multi-config may put the binary under
-        # a Release/ or RelWithDebInfo/ subdir of the parent build dir.
+        # a Release/, RelWithDebInfo/ or Debug/ subdir of the parent build dir.
         roots = [
             project_root / "build-release",
             project_root / "build-sentry-crashpad",
@@ -73,6 +74,7 @@ class TestConfig:
             candidate_build_dirs.append(root)
             candidate_build_dirs.append(root / "Release")
             candidate_build_dirs.append(root / "RelWithDebInfo")
+            candidate_build_dirs.append(root / "Debug")
 
         # Check for different possible executable names
         possible_names = [
@@ -119,14 +121,6 @@ class TestConfig:
         self.temp_files_dir.mkdir(parents=True, exist_ok=True)
         return str(self.temp_files_dir)
 
-    def get_wiredpanda_executable(self) -> str:
-        """Get the WiredPanda executable path as string"""
-        if self.wiredpanda_exe:
-            return str(self.wiredpanda_exe)
-
-        # Fallback to the current hardcoded path
-        return "../build/Release/wiredpanda.exe"
-
 
 # Global configuration instance
 config = TestConfig()
@@ -147,8 +141,3 @@ def get_test_exports_dir() -> str:
 def get_temp_files_dir() -> str:
     """Get the test circuits directory path"""
     return config.get_temp_files_dir()
-
-
-def get_wiredpanda_executable() -> str:
-    """Get the WiredPanda executable path"""
-    return config.get_wiredpanda_executable()
