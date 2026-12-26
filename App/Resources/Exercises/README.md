@@ -121,3 +121,7 @@ normal web UI (a *separate* "JSON file" component from the app's main `.ts` comp
 translators never touch this folder's `.json` files directly. If a translation is missing or a
 step has no `key`, the app falls back to the raw English text here. See
 `../Tours/README.md` for the equivalent for guided UI tours.
+
+Thai has no spaces between words, and Qt can only find them with a library that the Windows, macOS
+and web versions don't have. So the Thai texts have a zero-width space (U+200B) at the end of each
+word, where a line can break. Without them, a long phrase is cut off at the edge of the panel.
