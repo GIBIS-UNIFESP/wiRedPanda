@@ -54,4 +54,5 @@ private slots:
     void testHouseAlarm();
     void testMusicBox();
     void testRockPaperScissors();
+    void testReactionTimer();
 };

@@ -2722,3 +2722,195 @@ void TestExamples::testRockPaperScissors()
     turn(1);
     QCOMPARE(choice(), QString("R"));
 }
+
+void TestExamples::testReactionTimer()
+{
+    Example example("reaction-timer/reaction-timer", 1); // Its flip-flops share one clock
+    auto *clock = example.all(ElementType::Clock).first();
+    const auto buttons = example.all(ElementType::InputButton); // The keys of the two players, and Start below them
+    QCOMPARE(static_cast<int>(buttons.size()), 3);
+    auto *first = buttons.at(0);
+    auto *second = buttons.at(1);
+    auto *start = buttons.at(2);
+
+    // From the top: the sign, the lights of the two players, and the three digits. All of them are images,
+    // and their inputs make the number of the image, the first one being its highest bit
+    const auto pictures = example.all(ElementType::Led);
+    QCOMPARE(static_cast<int>(pictures.size()), 6);
+    const auto shown = [&](const int picture) {
+        auto *led = pictures.at(picture);
+        int number = 0;
+        for (int port = 0; port < led->inputSize(); ++port) {
+            number = 2 * number + Example::value(led, port);
+        }
+        return number;
+    };
+
+    // The sign shows if the round goes on, and if the light is on
+    constexpr int ready = 0, end = 1, wait = 2, go = 3;
+    constexpr int nothing = 0, early = 1, wins = 2;
+    const auto seen = [&] { return Values{shown(0), shown(1), shown(2), 100 * shown(3) + 10 * shown(4) + shown(5)}; };
+
+    // The number that decides how long the wait is. It never stops, and Start only clears its last bit
+    int number = 0;
+    const auto turn = [&] {
+        example.pulse(clock);
+        number = (number + 1) % 512;
+    };
+    const auto begin = [&] {
+        example.pulse(start);
+        number %= 256;
+    };
+    // Goes on until the light should turn on in the next turn. Counts the turns that show something else than the wait
+    const auto waitForLight = [&] {
+        int wrong = 0;
+        while (number != 511) {
+            turn();
+            wrong += (seen() == Values{wait, nothing, nothing, 0}) ? 0 : 1;
+        }
+        return wrong;
+    };
+
+    // It opens ready to play, and the keys do nothing before Start
+    QCOMPARE(seen(), (Values{ready, nothing, nothing, 0}));
+    example.set(first, true);
+    turn();
+    turn();
+    QCOMPARE(seen(), (Values{ready, nothing, nothing, 0}));
+
+    // A key that is down when the round begins is too early, and the other player wins
+    begin();
+    QCOMPARE(seen(), (Values{wait, nothing, nothing, 0}));
+    turn();
+    QCOMPARE(seen(), (Values{ready, early, wins, 0}));
+
+    // The keys do nothing after the end
+    example.set(first, false);
+    example.set(second, true);
+    turn();
+    turn();
+    QCOMPARE(seen(), (Values{ready, early, wins, 0}));
+    example.set(second, false);
+
+    // Both can be too early in the same turn, and then nobody wins
+    begin();
+    turn();
+    QCOMPARE(seen(), (Values{wait, nothing, nothing, 0}));
+    example.set(first, true);
+    example.set(second, true);
+    turn();
+    QCOMPARE(seen(), (Values{ready, early, early, 0}));
+    example.set(first, false);
+    example.set(second, false);
+
+    // The time is the number of turns since the light. The count of the wait ends once more in the meantime, and changes nothing
+    begin();
+    QCOMPARE(waitForLight(), 0);
+    turn();
+    QCOMPARE(seen(), (Values{go, nothing, nothing, 0}));
+    int wrong = 0;
+    for (int time = 1; time <= 999; ++time) {
+        turn();
+        wrong += (seen() == Values{go, nothing, nothing, time}) ? 0 : 1;
+    }
+    QCOMPARE(wrong, 0);
+
+    // It stops at 9.99, and nobody wins
+    turn();
+    QCOMPARE(seen(), (Values{end, nothing, nothing, 999}));
+    example.set(first, true);
+    turn();
+    turn();
+    QCOMPARE(seen(), (Values{end, nothing, nothing, 999}));
+    example.set(first, false);
+
+    // Start in the middle of a round begins another one
+    begin();
+    turn();
+    begin();
+    QCOMPARE(waitForLight(), 0);
+    turn();
+    for (int time = 1; time <= 9; ++time) {
+        turn();
+    }
+
+    // The first one to press wins, and the time stops. One turn later is too late
+    example.set(second, true);
+    turn();
+    QCOMPARE(seen(), (Values{end, nothing, wins, 9}));
+    example.set(first, true);
+    turn();
+    turn();
+    QCOMPARE(seen(), (Values{end, nothing, wins, 9}));
+    example.set(first, false);
+    example.set(second, false);
+    turn();
+    QCOMPARE(seen(), (Values{end, nothing, wins, 9}));
+
+    // A key that goes down in the last turn of the wait is too early, and the light stays off
+    begin();
+    QCOMPARE(waitForLight(), 0);
+    example.set(first, true);
+    turn();
+    QCOMPARE(seen(), (Values{ready, early, wins, 0}));
+    example.set(first, false);
+    turn();
+    QCOMPARE(seen(), (Values{ready, early, wins, 0}));
+
+    // What a player gets, for everything that the two of them can do
+    Example result("reaction-timer/result", 1);
+    auto *winsLight = result.all(ElementType::Led).at(0);
+    auto *earlyLight = result.all(ElementType::Led).at(1);
+    const auto inputs = result.all(ElementType::InputSwitch); // Pressed, Other and Light
+    QCOMPARE(static_cast<int>(inputs.size()), 3);
+    const QMap<int, Values> results{{0b000, {0, 0}},  // Nobody pressed
+                                    {0b001, {0, 0}},
+                                    {0b010, {1, 0}},  // The other one was too early
+                                    {0b011, {0, 0}},  // The other one was first
+                                    {0b100, {0, 1}},  // Too early
+                                    {0b101, {1, 0}},  // First
+                                    {0b110, {0, 1}},  // Both too early
+                                    {0b111, {1, 0}}}; // Both in the same hundredth of a second: both win
+    for (auto it = results.cbegin(); it != results.cend(); ++it) {
+        result.set(inputs, it.key());
+        QCOMPARE((Values{Example::value(winsLight), Example::value(earlyLight)}), it.value());
+    }
+
+    // The wait ends 257 to 512 turns after Start, once for each of the 256 numbers that the other eight bits can have
+    Example counter("reaction-timer/wait", 1);
+    auto *endLight = counter.all(ElementType::Led).first();
+    auto *counterClock = counter.labeled("Clock");
+    auto *counterStart = counter.labeled("¬Start"); // Active low
+    const auto flipFlops = counter.all(ElementType::TFlipFlop); // Bits 1 to 256
+    QCOMPARE(static_cast<int>(flipFlops.size()), 9);
+    const auto count = [&] {
+        int sum = 0;
+        for (int bit = 0; bit < 9; ++bit) {
+            sum += Example::output(flipFlops.at(bit), 0, 1) << bit;
+        }
+        return sum;
+    };
+    Values ends;
+    wrong = 0;
+    for (int i = 0; i < 512; ++i) {
+        wrong += (count() == i) ? 0 : 1;
+        if (Example::value(endLight) == 1) {
+            ends.append(i);
+        }
+        if (i < 256) { // Start changes nothing here
+            counter.set(counterStart, false);
+            wrong += (count() == i) ? 0 : 1;
+            counter.set(counterStart, true);
+        }
+        counter.pulse(counterClock);
+    }
+    QCOMPARE(wrong, 0);
+    QCOMPARE(count(), 0);
+    QCOMPARE(ends, (Values{511}));
+    for (int i = 0; i < 300; ++i) {
+        counter.pulse(counterClock);
+    }
+    counter.set(counterStart, false);
+    counter.set(counterStart, true);
+    QCOMPARE(count(), 300 - 256);
+}
