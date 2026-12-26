@@ -48,4 +48,5 @@ private slots:
     void testElevator();
     void testTicTacToe();
     void testParkingLot();
+    void testQuizBuzzer();
 };

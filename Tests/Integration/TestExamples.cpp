@@ -13,6 +13,7 @@
 #include <QMap>
 #include <QMetaMethod>
 #include <QPointF>
+#include <QRandomGenerator>
 #include <QSet>
 #include <QString>
 #include <QStringList>
@@ -1755,4 +1756,164 @@ void TestExamples::testParkingLot()
     QCOMPARE(entrance.turnsLeft + wayOut.turnsLeft, 0);
     QCOMPARE(seen(), expected());
     QCOMPARE(broken, 0);
+}
+
+void TestExamples::testQuizBuzzer()
+{
+    Example example("quiz-buzzer", 1); // A single update after each change, to miss nothing that happens in between
+    const auto buttons = example.all(ElementType::InputButton); // The players, from left to right, and the host
+    const auto leds = example.all(ElementType::Led);            // Their lights, and below them the five of the time
+    const auto buzzers = example.all(ElementType::Buzzer);      // For the first press, and when the time is over
+    const auto clocks = example.all(ElementType::Clock);        // For the time, and a faster one for the first sound
+    QCOMPARE(buttons.size(), 5);
+    QCOMPARE(buttons.last()->label(), QString("Clear"));
+    QCOMPARE(leds.size(), 9);
+    QCOMPARE(leds.last()->label(), QString("5 s"));
+    QCOMPARE(buzzers.size(), 2);
+    QCOMPARE(clocks.size(), 2);
+    QCOMPARE(clocks.first()->label(), QString("1 Hz"));
+
+    // What happens in the same update. Each player who holds the button down is a bit: 1, 2, 4 and 8
+    struct Moment {
+        int down;
+        bool clear;
+        bool second; // A turn of the clock of the time
+        bool beat;   // A turn of the faster clock
+    };
+    QList<Moment> moments;
+    const auto add = [&moments](const int down, const bool clear = false, const bool second = false, const bool beat = false) {
+        moments.append(Moment{down, clear, second, beat});
+    };
+
+    // Nobody presses, and nothing happens
+    for (int i = 0; i < 8; ++i) {
+        add(0, false, true, true);
+    }
+
+    // Every order of the players, who hold their buttons down, or press for a single moment
+    QList<int> order{0, 1, 2, 3};
+    do {
+        int down = 0;
+        for (const int player : std::as_const(order)) {
+            down |= 1 << player;
+            add(down);
+        }
+        for (const int player : std::as_const(order)) {
+            down &= ~(1 << player);
+            add(down);
+        }
+        add(0, true);
+        for (const int player : std::as_const(order)) {
+            add(1 << player);
+            add(0);
+        }
+        add(0, true);
+    } while (std::next_permutation(order.begin(), order.end()));
+
+    // Every group of players at the same moment. Then everybody presses, which changes nothing
+    for (int group = 1; group < 16; ++group) {
+        add(group);
+        add(0);
+        add(15);
+        add(0, true);
+    }
+
+    // A button that is held down while the host clears doesn't win, and doesn't stop the others. A new press counts
+    for (int player = 0; player < 4; ++player) {
+        const int button = 1 << player;
+        const int other = 1 << ((player + 1) % 4);
+        add(button);
+        add(button, true);
+        add(button);
+        add(button | other);
+        add(button, true);
+        add(0);
+        add(button);
+        add(0, true);
+        add(button, true); // Too early: the host has not finished
+        add(button);
+        add(0);
+        add(button);
+        add(0, true);
+    }
+
+    // The time and the sounds, cleared after each number of turns
+    for (int turns = 0; turns < 9; ++turns) {
+        add(4);
+        for (int i = 0; i < turns; ++i) {
+            add(0, false, true, i % 2 == 0);
+        }
+        add(0, true);
+        add(8, false, true, true); // A turn at the moment of the press doesn't count
+        for (int i = 0; i < turns; ++i) {
+            add(0, false, false, true);
+        }
+        add(0, true, true, true);
+    }
+
+    // Anything at any moment
+    QRandomGenerator dice(1);
+    int down = 0;
+    for (int i = 0; i < 600; ++i) {
+        for (int player = 0; player < 4; ++player) {
+            if (dice.bounded(4) == 0) {
+                down ^= 1 << player;
+            }
+        }
+        add(down, dice.bounded(16) == 0, dice.bounded(2) == 0, dice.bounded(2) == 0);
+    }
+
+    int winner = -1;
+    int seconds = 0;
+    int beats = 0;
+    int before = 0;
+    const auto expected = [&] {
+        Values result;
+        for (int player = 0; player < 4; ++player) {
+            result.append(player == winner ? 1 : 0);
+        }
+        for (int light = 0; light < 5; ++light) {
+            result.append(seconds > light ? 1 : 0);
+        }
+        result.append((winner >= 0 && beats < 2) ? 1 : 0); // The first sound
+        result.append(seconds == 5 ? 1 : 0);               // The time is over
+        return result;
+    };
+    const auto seen = [&] { return Example::values(leds) + Example::values(buzzers); };
+    const auto put = [](GraphicElement *input, const bool value) { // Without an update
+        dynamic_cast<GraphicElementInput &>(*input).setOn(value);
+    };
+
+    QCOMPARE(seen(), expected()); // It opens with every light off
+    for (const auto &moment : std::as_const(moments)) {
+        if (winner >= 0) {
+            seconds += moment.second ? 1 : 0;
+            beats += moment.beat ? 1 : 0;
+        }
+        const int pressed = moment.down & ~before; // Only the buttons that go down now
+        before = moment.down;
+        if (moment.clear) {
+            winner = -1;
+        } else if (winner < 0 && pressed != 0) {
+            winner = 0;
+            while (((pressed >> winner) & 1) == 0) { // The lowest number
+                ++winner;
+            }
+        }
+        if (winner < 0) {
+            seconds = 0;
+            beats = 0;
+        }
+
+        for (int player = 0; player < 4; ++player) {
+            put(buttons.at(player), ((moment.down >> player) & 1) == 1);
+        }
+        put(clocks.first(), moment.second);
+        put(clocks.last(), moment.beat);
+        example.set(buttons.last(), moment.clear);
+        QCOMPARE(seen().first(4), expected().first(4)); // The light of the winner is right in the same update
+        put(clocks.first(), false);
+        example.set(clocks.last(), false);
+        QCOMPARE(seen(), expected());
+    }
 }
