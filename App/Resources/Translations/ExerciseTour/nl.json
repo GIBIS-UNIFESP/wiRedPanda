@@ -275,47 +275,59 @@
             "instruction": "Verbind de resterende Invoerschakelaar met de T-ingang, de Klok met de Clk-ingang, en de Q- en Q̅-uitgangen met de LED's"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Bouw hier je circuit. Sleep componenten vanuit het palet en verbind ze vervolgens door te klikken en te slepen van een uitgangspoort (rechterkant van een component) naar een ingangspoort (linkerkant van een andere).",
-            "title": "Het canvas"
+    "waveforms": {
+        "circuit": {
+            "body": "Twee schakelaars hebben vier combinaties, en je zou ze met de hand kunnen proberen. De golfvormviewer probeert ze voor je en toont alle resultaten bij elkaar.",
+            "title": "Alle combinaties"
         },
-        "combinational-mode": {
-            "body": "De gemarkeerde knop (Combinatorisch) is zojuist automatisch geactiveerd — deze vult de invoerrijen met elke mogelijke 0/1-combinatie, wat je in één klik een volledige waarheidstabel geeft.",
-            "title": "Combinatorische modus"
+        "combinational": {
+            "body": "Deze knop vult de rijen van de schakelaars met alle combinaties. Er is zojuist voor je op geklikt: de LED staat alleen op 1 in de laatste kolom, waar beide schakelaars op 1 staan.",
+            "title": "De waarheidstabel"
         },
-        "component-palette": {
-            "body": "Dit paneel toont alle beschikbare componenten — logische poorten, ingangen, uitgangen, flipflops en meer. Componenten zijn per categorie georganiseerd via de tabbladen bovenaan. Klik op een tabblad om die categorie te bekijken.",
-            "title": "Componentenpalet"
+        "description": "Bekijk de signalen van een schakeling in de tijd en krijg de waarheidstabel ervan.",
+        "edit-cells": {
+            "body": "Dubbelklik op een cel van een schakelaar om hem tussen 0 en 1 te wisselen. De rij van de LED volgt.",
+            "title": "Probeer je eigen waarden"
         },
-        "description": "Een begeleide rondleiding door de hoofdinterface — palet, canvas, werkbalk en eigenschappenpaneel.",
-        "editing-cells": {
-            "body": "Je kunt de golfvorm ook handmatig bewerken. Dubbelklik op een willekeurige cel in de Klok-rij om deze tussen 0 en 1 om te schakelen — de LED-rij wordt direct bijgewerkt om de nieuwe uitgang weer te geven.",
-            "title": "Cellen handmatig bewerken"
+        "open-viewer": {
+            "body": "Deze knop opent hem. Klik erop of ga naar de volgende stap.",
+            "title": "De golfvormviewer"
         },
-        "element-properties": {
-            "body": "Wanneer je een component op het canvas selecteert, verschijnen de eigenschappen hier. Je kunt labels, kleuren, triggertypen en andere componentspecifieke instellingen instellen. Probeer een geplaatst component te selecteren om de opties ervan te zien.",
-            "title": "Elementeigenschappen"
+        "rows": {
+            "body": "De schakelaars staan bovenaan, en de LED met de panda staat eronder. Elke kolom is een stap in de tijd. De schakelaars staan nog op 0.",
+            "title": "Een rij voor elk signaal"
         },
-        "logic-gates": {
-            "body": "Het tabblad Poorten bevat EN, OF, NIET, NAND, NOR, XOR en andere fundamentele logische poorten. Sleep een willekeurige poort uit deze lijst naar het canvas om deze aan je circuit toe te voegen.",
-            "title": "Logische poorten"
+        "title": "Golfvormen"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Een klok laat deze chip van 0 tot 9 tellen. Dubbelklik op de chip om te zien waar hij uit bestaat. Ga naar de volgende stap als je uitgekeken bent.",
+            "title": "Een schakeling in een andere"
         },
-        "search-bar": {
-            "body": "Gebruik de zoekbalk om snel een component op naam te vinden. Terwijl je typt, verschijnt hieronder een gefilterde lijst met overeenkomende componenten uit alle categorieën.",
-            "title": "Zoekbalk"
+        "description": "Een eerste blik op de app, met een schakeling die al werkt.",
+        "first-wire": {
+            "body": "Sleep van de pin van de knop naar de rode pin van de zoemer. Druk daarna op de knop om hem te horen.",
+            "title": "Je eerste draad"
         },
-        "title": "Rondleiding door de wiRedPanda-interface",
-        "waveform-table": {
-            "body": "De golfvormtabel toont elk signaal in je circuit. De Klok-rij is de ingang; de LED-rij is de berekende uitgang. Elke kolom is één simulatietijdstap — zo zie je precies hoe de uitgang de ingang volgt.",
-            "title": "De golfvormtabel lezen"
+        "next-steps": {
+            "body": "Het menu Leren heeft een rondleiding over golfvormen en oefeningen die je helpen je eerste schakelingen te bouwen. Het menu Voorbeelden heeft spelletjes, en zelfs een kleine computer.",
+            "title": "Hoe nu verder"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda bevat een golfvormviewer genaamd BeWavedDolphin. Deze toont hoe elk signaal in je circuit in de loop van de tijd verandert — ingangen als rijen bovenaan, uitgangen daaronder, waarbij elke kolom één simulatietijdstap voorstelt. Klik op de gemarkeerde knop in de werkbalk om deze te openen.",
-            "title": "Golfvormviewer"
+        "parts": {
+            "body": "Poorten, ingangen, uitgangen, geheugen en chips: elk tabblad heeft een groep componenten. Sleep er een naar het canvas om hem te gebruiken. Wil je een component op naam vinden, typ die dan in het zoekvak.",
+            "title": "Alle componenten"
         },
+        "properties": {
+            "body": "De klok is nu geselecteerd en dit paneel toont zijn eigenschappen. Zet de frequentie op 5 Hz, dan telt het display sneller.",
+            "title": "Verander een component"
+        },
+        "switches": {
+            "body": "De schakelaar \"Sun\" (zon) staat al aan. Klik ook op \"Bamboo\" (bamboe): de AND-poort maakt de panda alleen wakker als ze allebei aan staan. Lichte draden voeren een 1, donkere een 0.",
+            "title": "Maak de panda wakker"
+        },
+        "title": "Welkom bij wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda is een simulator voor digitale logische circuits. Je kunt circuits bouwen door componenten te plaatsen en ze met elkaar te verbinden. Deze rondleiding laat je de belangrijkste onderdelen van de interface zien.",
+            "body": "Hier bouw je digitale schakelingen en zie je ze werken. Deze draait al, dus je kunt er meteen mee spelen.",
             "title": "Welkom bij wiRedPanda!"
         }
     }

@@ -275,47 +275,59 @@
             "instruction": "Připojte zbývající Vstupní spínač ke vstupu T, Hodiny ke vstupu Clk a výstupy Q a Q̅ k LED"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Sestavte zde svůj obvod. Přetahujte komponenty z palety a poté je propojujte kliknutím a tažením z výstupního portu (pravá strana komponenty) na vstupní port (levá strana jiné).",
-            "title": "Pracovní plocha"
+    "waveforms": {
+        "circuit": {
+            "body": "Dva spínače mají čtyři kombinace a mohli byste je vyzkoušet ručně. Prohlížeč časových průběhů je vyzkouší za vás a ukáže všechny výsledky najednou.",
+            "title": "Všechny kombinace"
         },
-        "combinational-mode": {
-            "body": "Zvýrazněné tlačítko (Kombinační) bylo právě automaticky aktivováno — vyplní vstupní řádky všemi možnými kombinacemi 0/1 a poskytne vám kompletní tabulku pravdivosti na jedno kliknutí.",
-            "title": "Kombinační režim"
+        "combinational": {
+            "body": "Toto tlačítko vyplní řádky spínačů všemi kombinacemi. Právě bylo stisknuto za vás: LED je na 1 jen v posledním sloupci, kde jsou oba spínače na 1.",
+            "title": "Pravdivostní tabulka"
         },
-        "component-palette": {
-            "body": "Tento panel uvádí všechny dostupné komponenty — logická hradla, vstupy, výstupy, klopné obvody a další. Komponenty jsou uspořádány podle kategorií pomocí karet nahoře. Kliknutím na kartu procházejte její kategorii.",
-            "title": "Paleta komponent"
+        "description": "Podívejte se na signály obvodu v čase a získejte jeho pravdivostní tabulku.",
+        "edit-cells": {
+            "body": "Dvojitým kliknutím na buňku spínače ji přepnete mezi 0 a 1. Řádek LED se přizpůsobí.",
+            "title": "Zkuste vlastní hodnoty"
         },
-        "description": "Průvodce hlavním rozhraním — paleta, pracovní plocha, panel nástrojů a panel vlastností.",
-        "editing-cells": {
-            "body": "Časový průběh můžete také upravovat ručně. Dvojklikem na libovolnou buňku v řádku Hodiny ji přepnete mezi 0 a 1 — řádek LED se okamžitě aktualizuje, aby odrážel nový výstup.",
-            "title": "Ruční úprava buněk"
-        },
-        "element-properties": {
-            "body": "Když na pracovní ploše vyberete komponentu, zobrazí se zde její vlastnosti. Můžete nastavit popisky, barvy, typy spouštění a další nastavení specifická pro danou komponentu. Vyzkoušejte vybrat umístěnou komponentu, abyste viděli její možnosti.",
-            "title": "Vlastnosti prvku"
-        },
-        "logic-gates": {
-            "body": "Karta Hradla obsahuje hradla A, Nebo, Ne, NAND, NOR, Xor a další základní logická hradla. Přetáhněte libovolné hradlo z tohoto seznamu na pracovní plochu, abyste ho přidali do svého obvodu.",
-            "title": "Logická hradla"
-        },
-        "search-bar": {
-            "body": "Pomocí vyhledávací lišty rychle najdete libovolnou komponentu podle názvu. Během psaní se níže zobrazuje filtrovaný seznam odpovídajících komponent ze všech kategorií.",
-            "title": "Vyhledávací lišta"
-        },
-        "title": "Prohlídka rozhraní wiRedPanda",
-        "waveform-table": {
-            "body": "Tabulka časových průběhů zobrazuje každý signál ve vašem obvodu. Řádek Hodiny je vstup; řádek LED je vypočítaný výstup. Každý sloupec je jeden časový krok simulace — přesně vidíte, jak výstup sleduje vstup.",
-            "title": "Čtení tabulky časových průběhů"
-        },
-        "waveform-viewer": {
-            "body": "wiRedPanda obsahuje prohlížeč časových průběhů zvaný BeWavedDolphin. Ukazuje, jak se každý signál ve vašem obvodu mění v čase — vstupy jako řádky nahoře, výstupy pod nimi, přičemž každý sloupec představuje jeden časový krok simulace. Otevřete jej kliknutím na zvýrazněné tlačítko na panelu nástrojů.",
+        "open-viewer": {
+            "body": "Otevře ho toto tlačítko. Klikněte na něj, nebo přejděte na další krok.",
             "title": "Prohlížeč časových průběhů"
         },
+        "rows": {
+            "body": "Spínače jsou nahoře a LED s pandou je pod nimi. Každý sloupec je jeden krok v čase. Spínače jsou zatím na 0.",
+            "title": "Jeden řádek pro každý signál"
+        },
+        "title": "Časové průběhy"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Díky hodinám tento čip počítá od 0 do 9. Dvojitým kliknutím na čip uvidíte, z čeho se skládá. Až si ho prohlédnete, přejděte na další krok.",
+            "title": "Obvod uvnitř jiného"
+        },
+        "description": "První pohled na aplikaci s obvodem, který už běží.",
+        "first-wire": {
+            "body": "Táhněte od pinu tlačítka k červenému pinu bzučáku. Pak tlačítko stiskněte a bzučák uslyšíte.",
+            "title": "Váš první vodič"
+        },
+        "next-steps": {
+            "body": "Nabídka Výuka obsahuje prohlídku o časových průbězích a cvičení, která vám pomohou postavit první obvody. Nabídka Příklady obsahuje hry, a dokonce i malý počítač.",
+            "title": "Co dál"
+        },
+        "parts": {
+            "body": "Hradla, vstupy, výstupy, paměť a čipy: každá karta má svou skupinu součástek. Chcete-li součástku použít, přetáhněte ji na pracovní plochu. Chcete-li ji najít podle názvu, napište ho do vyhledávacího pole.",
+            "title": "Všechny součástky"
+        },
+        "properties": {
+            "body": "Hodiny jsou teď vybrané a tento panel ukazuje jejich vlastnosti. Nastavte frekvenci na 5 Hz a displej bude počítat rychleji.",
+            "title": "Změňte součástku"
+        },
+        "switches": {
+            "body": "Spínač „Sun“ (slunce) je už zapnutý. Klikněte i na „Bamboo“ (bambus): hradlo AND probudí pandu, jen když jsou zapnuté oba. Světlé vodiče nesou 1 a tmavé 0.",
+            "title": "Probuďte pandu"
+        },
+        "title": "Vítejte ve wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda je simulátor digitálních logických obvodů. Můžete sestavovat obvody umísťováním komponent a jejich vzájemným propojováním. Tato prohlídka vám ukáže hlavní části rozhraní.",
+            "body": "Tady stavíte digitální obvody a sledujete, jak pracují. Tento už běží, takže si s ním můžete začít hrát.",
             "title": "Vítejte ve wiRedPanda!"
         }
     }

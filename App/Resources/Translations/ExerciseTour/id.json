@@ -275,48 +275,60 @@
             "instruction": "Hubungkan Saklar Input yang tersisa ke input T, Clock ke input Clk, dan output Q serta Q̅ ke LED"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Bangun rangkaian Anda di sini. Seret komponen dari palet, lalu hubungkan dengan mengklik dan menyeret dari port output (sisi kanan komponen) ke port input (sisi kiri komponen lain).",
-            "title": "Kanvas"
+    "waveforms": {
+        "circuit": {
+            "body": "Dua saklar memiliki empat kombinasi, dan Anda bisa mencobanya satu per satu. Penampil bentuk gelombang mencobanya untuk Anda dan menampilkan semua hasilnya sekaligus.",
+            "title": "Semua kombinasi"
         },
-        "combinational-mode": {
-            "body": "Tombol yang disorot (Kombinasional) baru saja dipicu secara otomatis — ini mengisi baris input dengan setiap kombinasi 0/1 yang mungkin, memberi Anda tabel kebenaran lengkap hanya dengan satu klik.",
-            "title": "Mode Kombinasional"
+        "combinational": {
+            "body": "Tombol ini mengisi baris saklar dengan semua kombinasi. Tombol ini baru saja ditekan untuk Anda: LED bernilai 1 hanya di kolom terakhir, saat kedua saklar bernilai 1.",
+            "title": "Tabel kebenaran"
         },
-        "component-palette": {
-            "body": "Panel ini mencantumkan semua komponen yang tersedia — gerbang logika, input, output, flip-flop, dan lainnya. Komponen diatur berdasarkan kategori menggunakan tab di bagian atas. Klik tab untuk menelusuri kategorinya.",
-            "title": "Palet Komponen"
+        "description": "Lihat sinyal sebuah rangkaian dari waktu ke waktu, dan dapatkan tabel kebenarannya.",
+        "edit-cells": {
+            "body": "Klik dua kali sel sebuah saklar untuk mengubahnya antara 0 dan 1. Baris LED akan mengikuti.",
+            "title": "Coba nilai Anda sendiri"
         },
-        "description": "Tur berpemandu melalui antarmuka utama — palet, kanvas, bilah alat, dan panel properti.",
-        "editing-cells": {
-            "body": "Anda juga dapat mengedit bentuk gelombang secara manual. Klik dua kali sel mana pun di baris Clock untuk mengalihkannya antara 0 dan 1 — baris LED diperbarui secara instan untuk mencerminkan output baru.",
-            "title": "Mengedit Sel Secara Manual"
+        "open-viewer": {
+            "body": "Tombol ini membukanya. Klik tombolnya, atau lanjutkan ke langkah berikutnya.",
+            "title": "Penampil bentuk gelombang"
         },
-        "element-properties": {
-            "body": "Ketika Anda memilih komponen di kanvas, propertinya muncul di sini. Anda dapat mengatur label, warna, jenis pemicu, dan pengaturan spesifik komponen lainnya. Coba pilih komponen yang telah ditempatkan untuk melihat opsinya.",
-            "title": "Properti Elemen"
+        "rows": {
+            "body": "Saklar ada di bagian atas, dan LED dengan panda ada di bawahnya. Setiap kolom adalah satu langkah waktu. Kedua saklar masih bernilai 0.",
+            "title": "Satu baris untuk setiap sinyal"
         },
-        "logic-gates": {
-            "body": "Tab Gerbang berisi And, Or, Not, Nand, Nor, Xor, dan gerbang logika dasar lainnya. Seret gerbang mana pun dari daftar ini ke kanvas untuk menambahkannya ke rangkaian Anda.",
-            "title": "Gerbang Logika"
+        "title": "Bentuk gelombang"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Sebuah jam membuat chip ini menghitung dari 0 sampai 9. Klik dua kali chip itu untuk melihat isinya. Setelah selesai melihat, lanjutkan ke langkah berikutnya.",
+            "title": "Rangkaian di dalam rangkaian lain"
         },
-        "search-bar": {
-            "body": "Gunakan bilah pencarian untuk dengan cepat menemukan komponen apa pun berdasarkan nama. Saat Anda mengetik, daftar yang difilter akan muncul di bawah menampilkan komponen yang cocok dari semua kategori.",
-            "title": "Bilah Pencarian"
+        "description": "Perkenalan pertama dengan aplikasi, dengan rangkaian yang sudah berjalan.",
+        "first-wire": {
+            "body": "Seret dari pin tombol ke pin merah bel. Lalu tekan tombolnya untuk mendengar bunyinya.",
+            "title": "Kabel pertama Anda"
         },
-        "title": "Tur Antarmuka wiRedPanda",
-        "waveform-table": {
-            "body": "Tabel bentuk gelombang menunjukkan setiap sinyal dalam rangkaian Anda. Baris Clock adalah input; baris LED adalah output yang dihitung. Setiap kolom adalah satu langkah waktu simulasi — Anda dapat melihat persis bagaimana output mengikuti input.",
-            "title": "Membaca Tabel Bentuk Gelombang"
+        "next-steps": {
+            "body": "Menu Pelajari berisi tur tentang bentuk gelombang dan latihan yang membantu Anda membuat rangkaian pertama. Menu Contoh berisi permainan, bahkan sebuah komputer kecil.",
+            "title": "Apa selanjutnya"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda menyertakan penampil bentuk gelombang bernama BeWavedDolphin. Ini menunjukkan bagaimana setiap sinyal dalam rangkaian Anda berubah seiring waktu — input sebagai baris di bagian atas, output di bawah, dengan setiap kolom mewakili satu langkah waktu simulasi. Klik tombol bilah alat yang disorot untuk membukanya.",
-            "title": "Penampil Bentuk Gelombang"
+        "parts": {
+            "body": "Gerbang, input, output, memori, dan chip: setiap tab berisi satu kelompok komponen. Seret salah satunya ke kanvas untuk memakainya. Untuk mencari komponen berdasarkan nama, ketik namanya di kotak pencarian.",
+            "title": "Semua komponen"
         },
+        "properties": {
+            "body": "Jam sekarang terpilih, dan panel ini menampilkan propertinya. Atur frekuensinya ke 5 Hz, dan tampilan akan menghitung lebih cepat.",
+            "title": "Ubah sebuah komponen"
+        },
+        "switches": {
+            "body": "Saklar \"Sun\" (matahari) sudah menyala. Klik juga \"Bamboo\" (bambu): gerbang AND membangunkan panda hanya jika keduanya menyala. Kabel terang membawa 1, dan kabel gelap membawa 0.",
+            "title": "Bangunkan pandanya"
+        },
+        "title": "Selamat datang di wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda adalah simulator rangkaian logika digital. Anda dapat membangun rangkaian dengan menempatkan komponen dan menghubungkannya satu sama lain. Tur ini akan menunjukkan kepada Anda bagian-bagian utama antarmuka.",
-            "title": "Selamat Datang di wiRedPanda!"
+            "body": "Di sini Anda membuat rangkaian digital dan melihatnya bekerja. Rangkaian ini sudah berjalan, jadi Anda bisa mulai dengan bermain-main dengannya.",
+            "title": "Selamat datang di wiRedPanda!"
         }
     }
 }

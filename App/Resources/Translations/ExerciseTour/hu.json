@@ -275,48 +275,60 @@
             "instruction": "Kösse össze a megmaradt Bemeneti kapcsoló-et a T bemenettel, az Órát a Clk bemenettel, valamint a Q és Q̅ kimeneteket a LED-ekkel"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Építse fel itt az áramkörét. Húzzon komponenseket a palettáról, majd kapcsolja össze őket kattintással és húzással egy kimeneti porttól (egy komponens jobb oldala) egy bemeneti portig (egy másik bal oldala).",
-            "title": "A munkaterület"
+    "waveforms": {
+        "circuit": {
+            "body": "Két kapcsolónak négy kombinációja van, és ezeket kézzel is kipróbálhatná. A hullámforma-megjelenítő kipróbálja őket Ön helyett, és együtt mutatja az összes eredményt.",
+            "title": "Minden kombináció"
         },
-        "combinational-mode": {
-            "body": "A kiemelt gomb (Kombinációs) most automatikusan aktiválódott — feltölti a bemeneti sorokat minden lehetséges 0/1 kombinációval, egyetlen kattintással teljes igazságtáblát adva.",
-            "title": "Kombinációs mód"
+        "combinational": {
+            "body": "Ez a gomb minden kombinációval kitölti a kapcsolók sorait. Az imént megnyomtuk Ön helyett: a LED csak az utolsó oszlopban 1, ahol mindkét kapcsoló 1.",
+            "title": "Az igazságtáblázat"
         },
-        "component-palette": {
-            "body": "Ez a panel felsorolja az összes elérhető komponenst — logikai kapukat, bemeneteket, kimeneteket, flip-flopokat és egyebeket. A komponensek kategóriák szerint vannak rendezve a felül lévő fülek segítségével. Kattintson egy fülre a kategória böngészéséhez.",
-            "title": "Komponenspaletta"
+        "description": "Nézze meg egy áramkör jeleit az időben, és kapja meg az igazságtáblázatát.",
+        "edit-cells": {
+            "body": "Kattintson duplán egy kapcsoló cellájára, hogy 0 és 1 között váltson. A LED sora követi.",
+            "title": "Próbáljon ki saját értékeket"
         },
-        "description": "A fő felület vezetett bemutatója — paletta, munkaterület, eszköztár és tulajdonságpanel.",
-        "editing-cells": {
-            "body": "A hullámformát kézzel is szerkesztheti. Kattintson duplán bármelyik cellára az Óra sorban, hogy 0 és 1 között kapcsolja — a LED sor azonnal frissül, tükrözve az új kimenetet.",
-            "title": "Cellák kézi szerkesztése"
+        "open-viewer": {
+            "body": "Ez a gomb nyitja meg. Kattintson rá, vagy lépjen a következő lépésre.",
+            "title": "A hullámforma-megjelenítő"
         },
-        "element-properties": {
-            "body": "Amikor kiválaszt egy komponenst a munkaterületen, itt jelennek meg a tulajdonságai. Beállíthat címkéket, színeket, kiváltási típusokat és egyéb komponens-specifikus beállításokat. Próbáljon kiválasztani egy elhelyezett komponenst az opcióinak megtekintéséhez.",
-            "title": "Elemtulajdonságok"
+        "rows": {
+            "body": "A kapcsolók felül vannak, a pandás LED pedig alattuk. Minden oszlop egy lépés az időben. A kapcsolók még 0-n állnak.",
+            "title": "Minden jelnek egy sora van"
         },
-        "logic-gates": {
-            "body": "A Kapuk fül tartalmazza az ÉS, VAGY, Not, Nand, Nor, Xor és más alapvető logikai kapukat. Húzzon bármely kaput erről a listáról a munkaterületre, hogy hozzáadja az áramköréhez.",
-            "title": "Logikai kapuk"
+        "title": "Hullámformák"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Egy órajel hatására ez a chip 0-tól 9-ig számol. Kattintson duplán a chipre, hogy lássa, miből áll. Ha megnézte, lépjen a következő lépésre.",
+            "title": "Áramkör egy másikban"
         },
-        "search-bar": {
-            "body": "Használja a keresősávot bármely komponens gyors megtalálásához név szerint. Gépelés közben alul megjelenik egy szűrt lista, amely az összes kategóriában megjeleníti a megfelelő komponenseket.",
-            "title": "Keresősáv"
+        "description": "Első pillantás az alkalmazásra egy már működő áramkörrel.",
+        "first-wire": {
+            "body": "Húzza az egeret a gomb lábától a csengő piros lábáig. Ezután nyomja meg a gombot, hogy meghallja.",
+            "title": "Az első vezetéke"
         },
-        "title": "wiRedPanda felület bemutatása",
-        "waveform-table": {
-            "body": "A hullámforma-táblázat megjeleníti az áramköre minden jelét. Az Óra sor a bemenet; a LED sor a kiszámított kimenet. Minden oszlop egy szimulációs időlépés — pontosan láthatja, hogyan követi a kimenet a bemenetet.",
-            "title": "A hullámforma-táblázat olvasása"
+        "next-steps": {
+            "body": "A Tanulás menüben talál egy túrát a hullámformákról, és gyakorlatokat, amelyek segítenek az első áramkörök megépítésében. A Példák menüben játékok vannak, sőt egy kis számítógép is.",
+            "title": "Hogyan tovább?"
         },
-        "waveform-viewer": {
-            "body": "A wiRedPanda tartalmaz egy BeWavedDolphin nevű hullámforma-megjelenítőt. Megmutatja, hogyan változik az áramköre minden jele az idő múlásával — a bemenetek sorokként felül, a kimenetek alul, minden oszlop egy szimulációs időlépést jelent. Kattintson a kiemelt eszköztárgombra a megnyitásához.",
-            "title": "Hullámforma-megjelenítő"
+        "parts": {
+            "body": "Kapuk, bemenetek, kimenetek, memória és chipek: minden lapon egy-egy alkatrészcsoport van. A használatához húzzon egyet a munkaterületre. Ha név szerint keres egy alkatrészt, írja be a nevét a keresőmezőbe.",
+            "title": "Az összes alkatrész"
         },
+        "properties": {
+            "body": "Most az órajel van kijelölve, és ez a panel a tulajdonságait mutatja. Állítsa a frekvenciáját 5 Hz-re, és a kijelző gyorsabban számol.",
+            "title": "Módosítson egy alkatrészt"
+        },
+        "switches": {
+            "body": "A „Sun” (nap) kapcsoló már be van kapcsolva. Kattintson a „Bamboo” (bambusz) kapcsolóra is: az AND kapu csak akkor ébreszti fel a pandát, ha mindkettő be van kapcsolva. A világos vezetékek 1-et, a sötétek 0-t visznek.",
+            "title": "Ébressze fel a pandát"
+        },
+        "title": "Üdvözli a wiRedPanda",
         "welcome": {
-            "body": "A wiRedPanda egy digitális logikai áramkör-szimulátor. Áramköröket építhet komponensek elhelyezésével és összekapcsolásával. Ez a túra bemutatja a felület fő részeit.",
-            "title": "Üdvözöljük a wiRedPanda-ban!"
+            "body": "Itt digitális áramköröket építhet, és figyelheti a működésüket. Ez már fut, ezért kezdheti azzal, hogy játszik vele.",
+            "title": "Üdvözli a wiRedPanda!"
         }
     }
 }

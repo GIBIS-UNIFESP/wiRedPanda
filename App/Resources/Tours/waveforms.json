@@ -1,0 +1,44 @@
+{
+  "id": "waveforms",
+  "title": "Waveforms",
+  "description": "See the signals of a circuit over time, and get its truth table.",
+  "circuit": "welcome/waveforms.panda",
+  "steps": [
+    {
+      "key": "circuit",
+      "title": "Every combination",
+      "body": "Two switches have four combinations, and you could try them by hand. The waveform viewer tries them for you, and shows all the results together.",
+      "target": "frame:And gate"
+    },
+    {
+      "key": "open-viewer",
+      "title": "The waveform viewer",
+      "body": "This button opens it. Click it, or go to the next step.",
+      "target": "toolbar"
+    },
+    {
+      "key": "rows",
+      "title": "One row for each signal",
+      "body": "The switches are at the top, and the LED with the panda is below them. Each column is one step in time. The switches are still at 0.",
+      "target": "bwd:tableView",
+      "click": [
+        "actionWaveform"
+      ]
+    },
+    {
+      "key": "combinational",
+      "title": "The truth table",
+      "body": "This button fills the rows of the switches with every combination. It was just pressed for you: the LED is at 1 only in the last column, where both switches are at 1.",
+      "target": "bwd:toolbar",
+      "click": [
+        "bwd:actionCombinational"
+      ]
+    },
+    {
+      "key": "edit-cells",
+      "title": "Try your own values",
+      "body": "Double-click a cell of a switch to change it between 0 and 1. The row of the LED follows.",
+      "target": "bwd:tableView"
+    }
+  ]
+}

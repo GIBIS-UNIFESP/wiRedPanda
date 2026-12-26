@@ -4,11 +4,16 @@
 #include "Tests/Unit/Tour/TestTourEngine.h"
 
 #include <QApplication>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QFont>
+#include <QFrame>
 #include <QLabel>
+#include <QLayout>
 #include <QPushButton>
 #include <QResizeEvent>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 
@@ -54,6 +59,11 @@ QString writeJsonFile(const QTemporaryDir &dir, const QString &name, const char 
 }
 
 } // namespace
+
+void TestTourEngine::init()
+{
+    Settings::setTourProgress(QLatin1String(kTourFixtureId), 0);
+}
 
 void TestTourEngine::testRetranslateBeforeLoadIsNoOp()
 {
@@ -759,4 +769,206 @@ void TestTourEngine::testPaintEventReResolvesHighlightRectFromResolver()
 
     QCOMPARE(overlay.m_highlightRect, resolvedRect);
     QVERIFY2(TestUtils::pixmapHasInk(pixmap), "paintEvent() must draw a visible spotlight outline");
+}
+
+void TestTourEngine::testCircuitIsLookedForNextToTheTour()
+{
+    // The same file as an example, so this also shows which one comes first
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir(dir.path()).mkpath("welcome"));
+    QVERIFY(!writeJsonFile(dir, "welcome/welcome.panda", "").isEmpty());
+    const QString path = writeJsonFile(dir, "with_circuit.json", R"({
+        "id": "with-circuit", "title": "T", "circuit": "welcome/welcome.panda", "steps": [ { "title": "x" } ]
+    })");
+
+    TourEngine engine;
+    QVERIFY(engine.loadFromResource(path));
+    QCOMPARE(engine.circuitPath(), dir.filePath("welcome/welcome.panda"));
+}
+
+void TestTourEngine::testCircuitIsLookedForAmongTheExamples()
+{
+    const QString previousDir = QDir::currentPath();
+    const auto restoreDir = qScopeGuard([&previousDir] { QDir::setCurrent(previousDir); });
+    QVERIFY(QDir::setCurrent(TestUtils::examplesDir() + ".."));
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = writeJsonFile(dir, "with_example.json", R"({
+        "id": "with-example", "title": "T", "circuit": "welcome/welcome.panda", "steps": [ { "title": "x" } ]
+    })");
+
+    TourEngine engine;
+    QVERIFY(engine.loadFromResource(path));
+    QCOMPARE(QFileInfo(engine.circuitPath()).canonicalFilePath(),
+             QFileInfo(TestUtils::examplesDir() + "welcome/welcome.panda").canonicalFilePath());
+
+    // A file that isn't anywhere still has a path, for the error message
+    const QString missingPath = writeJsonFile(dir, "with_missing.json", R"({
+        "id": "with-missing", "title": "T", "circuit": "missing.panda", "steps": [ { "title": "x" } ]
+    })");
+    QVERIFY(engine.loadFromResource(missingPath));
+    QVERIFY(engine.circuitPath().endsWith("missing.panda"));
+    QVERIFY(!QFileInfo::exists(engine.circuitPath()));
+}
+
+void TestTourEngine::testTourWithoutACircuitHasNoCircuitPath()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+
+    TourEngine engine;
+    QVERIFY(engine.loadFromResource(writeJsonFile(dir, "with_circuit.json", R"({
+        "id": "with-circuit", "title": "T", "circuit": "some.panda", "steps": [ { "title": "x" } ]
+    })")));
+    QVERIFY(!engine.circuitPath().isEmpty());
+
+    // The one of the previous tour must not stay
+    QVERIFY(engine.loadFromResource(writeTourFixture(dir)));
+    QVERIFY(engine.circuitPath().isEmpty());
+}
+
+void TestTourEngine::testNextStepDataIsEmptyAfterTheLastStep()
+{
+    Settings::setTourProgress(QLatin1String(kTourFixtureId), 0);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+
+    TourEngine engine;
+    QVERIFY(engine.loadFromResource(writeTourFixture(dir)));
+    engine.start();
+    QCOMPARE(engine.nextStepData().title, QStringLiteral("Title 1"));
+
+    engine.advanceStep();
+    QVERIFY(engine.nextStepData().title.isEmpty());
+}
+
+void TestTourEngine::testCalloutGoesToTheLeftWhenThereIsNoRoomElsewhere()
+{
+    TourEngine engine;
+    TourOverlay overlay(&engine);
+    overlay.resize(800, 600);
+
+    overlay.setTargetResolver([](const QString &) { return QRect(500, 0, 300, 600); });
+    TourStep step;
+    step.target = QStringLiteral("right-side");
+    overlay.onStepChanged(0, 1, step);
+
+    QVERIFY(!overlay.m_callout->geometry().intersects(overlay.m_highlightRect));
+    QVERIFY(overlay.m_callout->geometry().right() < 500);
+}
+
+void TestTourEngine::testCalloutCoversOnlyACornerOfALargeTarget()
+{
+    TourEngine engine;
+    TourOverlay overlay(&engine);
+    overlay.resize(886, 765);
+
+    // The canvas in the window of a first start: the parts are on its left, but aren't wide enough
+    overlay.setTargetResolver([](const QString &) { return QRect(310, 130, 540, 590); });
+    TourStep step;
+    step.title = QStringLiteral("Title");
+    step.body = QStringLiteral("A text that doesn't fit in only one line, as those of most steps. ").repeated(3);
+    step.target = QStringLiteral("canvas");
+    overlay.onStepChanged(0, 1, step);
+
+    const QRect callout = overlay.m_callout->geometry();
+    QVERIFY(overlay.rect().contains(callout));
+    QVERIFY2(callout.right() < 310 + 540 / 4, "Most of it must be over the parts");
+    QVERIFY2(callout.top() > overlay.height() / 2, "It must be at the bottom");
+
+    // The same for a language that is read from right to left
+    overlay.setTargetResolver([](const QString &) { return QRect(36, 130, 540, 590); });
+    overlay.refreshTarget();
+    QVERIFY2(overlay.m_callout->geometry().left() > 36 + 540 * 3 / 4, "Most of it must be over the parts");
+}
+
+void TestTourEngine::testCalloutFitsItsTexts()
+{
+    TourEngine engine;
+    TourOverlay overlay(&engine);
+    overlay.resize(800, 600);
+    overlay.show(); // Hidden widgets are laid out later
+
+    TourStep step;
+    step.title = QStringLiteral("Title");
+    step.body = QStringLiteral("One line");
+    overlay.onStepChanged(0, 2, step);
+    const int small = overlay.m_callout->height();
+
+    step.body = QStringLiteral("A text that doesn't fit in only one line, as those of most steps. ").repeated(3);
+    overlay.onStepChanged(1, 2, step);
+    QVERIFY(overlay.m_callout->height() > small);
+    QCOMPARE(overlay.m_callout->width(), 360);
+
+    // Every label has the height that it needs, and nothing more
+    for (const auto *label : {overlay.m_titleLabel, overlay.m_bodyLabel}) {
+        QCOMPARE(label->height(), label->heightForWidth(label->width()));
+    }
+
+    step.body = QStringLiteral("One line");
+    overlay.onStepChanged(0, 2, step);
+    QCOMPARE(overlay.m_callout->height(), small);
+
+    // Even without texts the buttons must be there
+    overlay.onStepChanged(0, 2, TourStep());
+    QCOMPARE(overlay.m_nextButton->height(), overlay.m_nextButton->sizeHint().height());
+}
+
+void TestTourEngine::testMouseGoesThroughTheSpotlightOnly()
+{
+    TourEngine engine;
+    QWidget window;
+    window.resize(800, 600);
+    auto *target = new QPushButton(&window);
+    target->setGeometry(100, 50, 200, 40);
+    auto *other = new QPushButton(&window);
+    other->setGeometry(100, 500, 200, 40);
+
+    auto *overlay = new TourOverlay(&engine, &window);
+    overlay->setTargetResolver([target](const QString &) { return target->geometry(); });
+    window.show();
+    overlay->show();
+
+    // Without a target nothing can be clicked, as in the first step of a tour
+    TourStep step;
+    overlay->onStepChanged(0, 2, step);
+    QCOMPARE(window.childAt(target->geometry().center()), overlay);
+
+    step.target = QStringLiteral("target");
+    overlay->onStepChanged(1, 2, step);
+    QCOMPARE(window.childAt(target->geometry().center()), target);
+    QCOMPARE(window.childAt(other->geometry().center()), overlay);
+    QCOMPARE(window.childAt(overlay->m_nextButton->mapTo(&window, overlay->m_nextButton->rect().center())), overlay->m_nextButton);
+
+    // The callout can be clicked even when it is over the target
+    target->setGeometry(window.rect());
+    overlay->refreshTarget();
+    QCOMPARE(window.childAt(QPoint(400, 20)), target);
+    QCOMPARE(window.childAt(overlay->m_nextButton->mapTo(&window, overlay->m_nextButton->rect().center())), overlay->m_nextButton);
+}
+
+void TestTourEngine::testMouseHoleFollowsTheTarget()
+{
+    TourEngine engine;
+    QWidget window;
+    window.resize(800, 600);
+    auto *target = new QPushButton(&window);
+    target->setGeometry(100, 50, 200, 40);
+
+    auto *overlay = new TourOverlay(&engine, &window);
+    overlay->setTargetResolver([target](const QString &) { return target->geometry(); });
+    window.show();
+    overlay->show();
+    TourStep step;
+    step.target = QStringLiteral("target");
+    overlay->onStepChanged(0, 1, step);
+
+    // Something else in the window moved it, and only the next paint can notice that
+    target->move(400, 90);
+    overlay->grab();
+    QCoreApplication::processEvents();
+    QCOMPARE(window.childAt(target->geometry().center()), target);
+    QCOMPARE(window.childAt(QPoint(110, 60)), overlay);
 }

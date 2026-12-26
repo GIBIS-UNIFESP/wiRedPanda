@@ -11,6 +11,8 @@ class TestTourEngine : public QObject
     Q_OBJECT
 
 private slots:
+    void init();
+
     void testRetranslateBeforeLoadIsNoOp();
     void testRetranslateWhileInactiveIsNoOp();
     void testRetranslatePreservesProgressAndData();
@@ -36,6 +38,10 @@ private slots:
     void testStepTargetAndClickFieldsParsedFromJson();
     void testCurrentStepDataBeforeLoadReturnsEmptyStep();
     void testRetranslateReloadFailureDeactivatesEngine();
+    void testCircuitIsLookedForNextToTheTour();
+    void testCircuitIsLookedForAmongTheExamples();
+    void testTourWithoutACircuitHasNoCircuitPath();
+    void testNextStepDataIsEmptyAfterTheLastStep();
 
     // TourOverlay
     void testOverlayConstructionBuildsUiWidgets();
@@ -56,6 +62,11 @@ private slots:
     void testRepositionCalloutPositionsBelowSpotlight();
     void testRepositionCalloutPositionsAboveWhenNoRoomBelow();
     void testRepositionCalloutCentersRightWhenNoRoomAboveOrBelow();
+    void testCalloutGoesToTheLeftWhenThereIsNoRoomElsewhere();
+    void testCalloutCoversOnlyACornerOfALargeTarget();
+    void testCalloutFitsItsTexts();
+    void testMouseGoesThroughTheSpotlightOnly();
+    void testMouseHoleFollowsTheTarget();
     void testPaintEventDrawsWithoutHighlight();
     void testPaintEventReResolvesHighlightRectFromResolver();
 };

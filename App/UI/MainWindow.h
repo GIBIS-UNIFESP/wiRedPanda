@@ -31,6 +31,7 @@ class RecentFiles;
 class SceneUiBinder;
 class TourEngine;
 class TourOverlay;
+struct TourStep;
 class WorkSpace;
 class WorkspaceManager;
 
@@ -60,6 +61,9 @@ public:
 
     /// Shows the window and initializes child widget state.
     void show();
+
+    /// Starts the welcome tour if this is the first time that the app is used.
+    void startWelcomeTour();
 
     // --- Tab Management ---
 
@@ -225,6 +229,10 @@ private:
 
     void startExercise(const QString &resourcePath);
     void startTour(const QString &resourcePath);
+    /// Ends the running tour, if any. What the user did in its circuit isn't unsaved work.
+    void endTour();
+    /// Brings the tour's circuit to the front, with the frame that \a step shows in view.
+    void showTourCircuit(const TourStep &step);
     QRect resolveTourTarget(const QString &id) const;
 
     void clickTarget(const QString &id);
@@ -333,12 +341,17 @@ private:
     /// QPointer: can be destroyed as a side effect of a WA_DeleteOnClose window
     /// (e.g. BeWavedDolphin) it was reparented onto, outside our own control.
     QPointer<TourOverlay> m_tourOverlay;
+    /// The tab with the circuit that the running tour is about, if it has one.
+    QPointer<WorkSpace> m_tourCircuit;
 
     QPointer<BewavedDolphin> m_bwd;
     /// Severed in ~MainWindow. The waveform window is a child of this one, so its destroyed()
     /// is emitted from QObjectPrivate::deleteChildren() inside ~QWidget -- by which point
     /// ~MainWindow's body has run and the slot's captured `this` is only a QWidget.
     QMetaObject::Connection m_bwdDestroyed;
+    /// The same for the tour's overlay and circuit, whose end is the end of the tour.
+    QMetaObject::Connection m_tourOverlayDestroyed;
+    QMetaObject::Connection m_tourCircuitDestroyed;
 
     /// The tab being left, captured for onCurrentTabChanged(): by the time that slot runs,
     /// currentTab() already reflects the arriving tab (WorkspaceManager updates its current-tab

@@ -275,48 +275,60 @@
             "instruction": "Sambungkan Suis Input yang tinggal ke input T, Jam ke input Clk, dan output Q serta Q̅ ke LED"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Bina litar anda di sini. Seret komponen daripada palet, kemudian sambungkannya dengan mengklik dan menyeret dari port output (sebelah kanan komponen) ke port input (sebelah kiri komponen lain).",
-            "title": "Kanvas"
+    "waveforms": {
+        "circuit": {
+            "body": "Dua suis mempunyai empat gabungan, dan anda boleh mencubanya sendiri satu demi satu. Pemapar bentuk gelombang mencubanya untuk anda dan menunjukkan semua hasilnya bersama-sama.",
+            "title": "Semua gabungan"
         },
-        "combinational-mode": {
-            "body": "Butang yang disorot (Gabungan) baru sahaja dicetuskan secara automatik — ia mengisi baris input dengan setiap kombinasi 0/1 yang mungkin, memberikan anda jadual kebenaran lengkap dengan satu klik.",
-            "title": "Mod Gabungan"
+        "combinational": {
+            "body": "Butang ini mengisi baris suis dengan semua gabungan. Butang ini baru sahaja ditekan untuk anda: LED bernilai 1 hanya pada lajur terakhir, apabila kedua-dua suis bernilai 1.",
+            "title": "Jadual kebenaran"
         },
-        "component-palette": {
-            "body": "Panel ini menyenaraikan semua komponen yang tersedia — get logik, input, output, flip-flop dan banyak lagi. Komponen disusun mengikut kategori menggunakan tab di bahagian atas. Klik tab untuk menyemak imbas kategorinya.",
-            "title": "Palet Komponen"
+        "description": "Lihat isyarat sebuah litar dari masa ke masa, dan dapatkan jadual kebenarannya.",
+        "edit-cells": {
+            "body": "Klik dua kali pada sel suis untuk menukarnya antara 0 dan 1. Baris LED akan mengikutinya.",
+            "title": "Cuba nilai anda sendiri"
         },
-        "description": "Lawatan berpandu melalui antara muka utama — palet, kanvas, bar alat dan panel sifat.",
-        "editing-cells": {
-            "body": "Anda juga boleh menyunting bentuk gelombang secara manual. Klik dua kali mana-mana sel dalam baris Jam untuk menogolnya antara 0 dan 1 — baris LED dikemas kini serta-merta untuk mencerminkan output baharu.",
-            "title": "Menyunting Sel Secara Manual"
+        "open-viewer": {
+            "body": "Butang ini membukanya. Klik butang ini, atau pergi ke langkah seterusnya.",
+            "title": "Pemapar bentuk gelombang"
         },
-        "element-properties": {
-            "body": "Apabila anda memilih komponen pada kanvas, sifatnya muncul di sini. Anda boleh menetapkan label, warna, jenis pencetus dan tetapan khusus komponen lain. Cuba pilih komponen yang telah diletakkan untuk melihat pilihannya.",
-            "title": "Sifat Elemen"
+        "rows": {
+            "body": "Suis berada di atas, dan LED dengan panda berada di bawahnya. Setiap lajur ialah satu langkah masa. Suis masih bernilai 0.",
+            "title": "Satu baris bagi setiap isyarat"
         },
-        "logic-gates": {
-            "body": "Tab Get mengandungi Dan, Atau, Bukan, Nand, Nor, Xor dan get logik asas lain. Seret mana-mana get daripada senarai ini ke kanvas untuk menambahnya ke litar anda.",
-            "title": "Get Logik"
+        "title": "Bentuk gelombang"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Jam membuat cip ini mengira dari 0 hingga 9. Klik dua kali pada cip untuk melihat kandungannya. Setelah selesai melihat, pergi ke langkah seterusnya.",
+            "title": "Litar di dalam litar lain"
         },
-        "search-bar": {
-            "body": "Gunakan bar carian untuk mencari mana-mana komponen dengan cepat mengikut nama. Semasa anda menaip, senarai yang ditapis muncul di bawah menunjukkan komponen yang sepadan daripada semua kategori.",
-            "title": "Bar Carian"
+        "description": "Pandangan pertama pada aplikasi, dengan litar yang sudah berjalan.",
+        "first-wire": {
+            "body": "Seret dari pin butang ke pin merah penggera. Kemudian tekan butang untuk mendengarnya.",
+            "title": "Wayar pertama anda"
         },
-        "title": "Lawatan Antara Muka wiRedPanda",
-        "waveform-table": {
-            "body": "Jadual bentuk gelombang menunjukkan setiap isyarat dalam litar anda. Baris Jam ialah input; baris LED ialah output yang dikira. Setiap lajur ialah satu langkah masa simulasi — anda boleh melihat dengan tepat bagaimana output mengikut input.",
-            "title": "Membaca Jadual Bentuk Gelombang"
+        "next-steps": {
+            "body": "Menu Belajar mempunyai lawatan tentang bentuk gelombang dan latihan yang membantu anda membina litar pertama. Menu Contoh mempunyai permainan, malah sebuah komputer kecil.",
+            "title": "Apa seterusnya"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda merangkumi pemapar bentuk gelombang bernama BeWavedDolphin. Ia menunjukkan bagaimana setiap isyarat dalam litar anda berubah dari semasa ke semasa — input sebagai baris di bahagian atas, output di bawah, dengan setiap lajur mewakili satu langkah masa simulasi. Klik butang bar alat yang disorot untuk membukanya.",
-            "title": "Pemapar Bentuk Gelombang"
+        "parts": {
+            "body": "Get, input, output, memori dan cip: setiap tab mempunyai satu kumpulan komponen. Seret satu ke kanvas untuk menggunakannya. Untuk mencari komponen mengikut nama, taip namanya dalam kotak carian.",
+            "title": "Semua komponen"
         },
+        "properties": {
+            "body": "Jam kini dipilih, dan panel ini menunjukkan sifatnya. Tetapkan frekuensinya kepada 5 Hz, dan paparan akan mengira dengan lebih laju.",
+            "title": "Ubah satu komponen"
+        },
+        "switches": {
+            "body": "Suis \"Sun\" (matahari) sudah dihidupkan. Klik juga \"Bamboo\" (buluh): get AND mengejutkan panda hanya apabila kedua-duanya dihidupkan. Wayar cerah membawa 1, dan wayar gelap membawa 0.",
+            "title": "Kejutkan panda"
+        },
+        "title": "Selamat datang ke wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda ialah simulator litar logik digital. Anda boleh membina litar dengan meletakkan komponen dan menyambungkannya bersama. Lawatan ini akan menunjukkan kepada anda bahagian utama antara muka.",
-            "title": "Selamat Datang ke wiRedPanda!"
+            "body": "Di sini anda membina litar digital dan melihatnya berfungsi. Litar ini sudah berjalan, jadi anda boleh mula dengan bermain dengannya.",
+            "title": "Selamat datang ke wiRedPanda!"
         }
     }
 }

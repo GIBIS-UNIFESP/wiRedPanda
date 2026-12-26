@@ -275,47 +275,59 @@
             "instruction": "Połącz pozostały Przełącznik wejściowy z wejściem T, Zegar z wejściem Clk oraz wyjścia Q i Q̅ z diodami LED"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Buduj tutaj swój obwód. Przeciągaj komponenty z palety, a następnie łącz je, klikając i przeciągając od portu wyjściowego (prawa strona komponentu) do portu wejściowego (lewa strona innego).",
-            "title": "Obszar roboczy"
+    "waveforms": {
+        "circuit": {
+            "body": "Dwa przełączniki mają cztery kombinacje, które można sprawdzić ręcznie. Podgląd przebiegów sprawdza je za ciebie i pokazuje wszystkie wyniki razem.",
+            "title": "Wszystkie kombinacje"
         },
-        "combinational-mode": {
-            "body": "Podświetlony przycisk (Kombinacyjny) został właśnie automatycznie uruchomiony — wypełnia wiersze wejściowe wszystkimi możliwymi kombinacjami 0/1, dając ci pełną tabelę prawdy jednym kliknięciem.",
-            "title": "Tryb kombinacyjny"
+        "combinational": {
+            "body": "Ten przycisk wypełnia wiersze przełączników wszystkimi kombinacjami. Właśnie został naciśnięty za ciebie: dioda LED ma 1 tylko w ostatniej kolumnie, gdzie oba przełączniki mają 1.",
+            "title": "Tabela prawdy"
         },
-        "component-palette": {
-            "body": "Ten panel zawiera listę wszystkich dostępnych komponentów — bramek logicznych, wejść, wyjść, przerzutników i innych. Komponenty są zorganizowane według kategorii za pomocą kart u góry. Kliknij kartę, aby przeglądać jej kategorię.",
-            "title": "Paleta komponentów"
+        "description": "Zobacz sygnały układu w czasie i uzyskaj jego tabelę prawdy.",
+        "edit-cells": {
+            "body": "Kliknij dwukrotnie komórkę przełącznika, aby zmienić ją między 0 a 1. Wiersz diody LED zmieni się razem z nią.",
+            "title": "Wypróbuj własne wartości"
         },
-        "description": "Przewodnik po głównym interfejsie — paleta, obszar roboczy, pasek narzędzi i panel właściwości.",
-        "editing-cells": {
-            "body": "Możesz też edytować przebieg ręcznie. Kliknij dwukrotnie dowolną komórkę w wierszu Zegar, aby przełączyć ją między 0 a 1 — wiersz LED natychmiast się aktualizuje, odzwierciedlając nowe wyjście.",
-            "title": "Ręczna edycja komórek"
-        },
-        "element-properties": {
-            "body": "Gdy wybierzesz komponent na obszarze roboczym, jego właściwości pojawią się tutaj. Możesz ustawić etykiety, kolory, typy wyzwalania i inne ustawienia specyficzne dla komponentu. Spróbuj wybrać umieszczony komponent, aby zobaczyć jego opcje.",
-            "title": "Właściwości elementu"
-        },
-        "logic-gates": {
-            "body": "Karta Bramki zawiera AND, OR, NOT, NAND, NOR, XOR i inne podstawowe bramki logiczne. Przeciągnij dowolną bramkę z tej listy na obszar roboczy, aby dodać ją do swojego obwodu.",
-            "title": "Bramki logiczne"
-        },
-        "search-bar": {
-            "body": "Użyj paska wyszukiwania, aby szybko znaleźć dowolny komponent po nazwie. W trakcie pisania poniżej pojawia się przefiltrowana lista pasujących komponentów ze wszystkich kategorii.",
-            "title": "Pasek wyszukiwania"
-        },
-        "title": "Wycieczka po interfejsie wiRedPanda",
-        "waveform-table": {
-            "body": "Tabela przebiegów pokazuje każdy sygnał w twoim obwodzie. Wiersz Zegar to wejście; wiersz LED to obliczone wyjście. Każda kolumna to jeden krok czasowy symulacji — możesz dokładnie zobaczyć, jak wyjście podąża za wejściem.",
-            "title": "Odczytywanie tabeli przebiegów"
-        },
-        "waveform-viewer": {
-            "body": "wiRedPanda zawiera podgląd przebiegów o nazwie BeWavedDolphin. Pokazuje on, jak każdy sygnał w twoim obwodzie zmienia się w czasie — wejścia jako wiersze u góry, wyjścia poniżej, przy czym każda kolumna reprezentuje jeden krok czasowy symulacji. Kliknij podświetlony przycisk na pasku narzędzi, aby go otworzyć.",
+        "open-viewer": {
+            "body": "Ten przycisk go otwiera. Kliknij go albo przejdź do następnego kroku.",
             "title": "Podgląd przebiegów"
         },
+        "rows": {
+            "body": "Przełączniki są na górze, a dioda LED z pandą jest pod nimi. Każda kolumna to jeden krok w czasie. Przełączniki mają jeszcze wartość 0.",
+            "title": "Jeden wiersz dla każdego sygnału"
+        },
+        "title": "Przebiegi"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Zegar sprawia, że ten układ scalony liczy od 0 do 9. Kliknij go dwukrotnie, aby zobaczyć, z czego się składa. Gdy skończysz oglądać, przejdź do następnego kroku.",
+            "title": "Układ wewnątrz innego"
+        },
+        "description": "Pierwsze spojrzenie na aplikację, z układem, który już działa.",
+        "first-wire": {
+            "body": "Przeciągnij od pinu przycisku do czerwonego pinu brzęczyka. Potem naciśnij przycisk, aby go usłyszeć.",
+            "title": "Twój pierwszy przewód"
+        },
+        "next-steps": {
+            "body": "Menu Nauka zawiera wycieczkę o przebiegach i ćwiczenia, które pomogą ci zbudować pierwsze układy. Menu Przykłady zawiera gry, a nawet mały komputer.",
+            "title": "Co dalej"
+        },
+        "parts": {
+            "body": "Bramki, wejścia, wyjścia, pamięć i układy scalone: każda karta zawiera grupę elementów. Przeciągnij element na obszar roboczy, aby go użyć. Aby znaleźć element po nazwie, wpisz ją w polu wyszukiwania.",
+            "title": "Wszystkie elementy"
+        },
+        "properties": {
+            "body": "Zegar jest teraz zaznaczony, a ten panel pokazuje jego właściwości. Ustaw częstotliwość na 5 Hz, a wyświetlacz będzie liczył szybciej.",
+            "title": "Zmień element"
+        },
+        "switches": {
+            "body": "Przełącznik „Sun” (słońce) jest już włączony. Kliknij też „Bamboo” (bambus): bramka AND budzi pandę tylko wtedy, gdy oba są włączone. Jasne przewody niosą 1, a ciemne 0.",
+            "title": "Obudź pandę"
+        },
+        "title": "Witamy w wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda to symulator cyfrowych obwodów logicznych. Możesz budować obwody, umieszczając komponenty i łącząc je ze sobą. Ta wycieczka pokaże ci główne części interfejsu.",
+            "body": "Tutaj budujesz układy cyfrowe i patrzysz, jak działają. Ten już działa, więc możesz zacząć od zabawy z nim.",
             "title": "Witamy w wiRedPanda!"
         }
     }

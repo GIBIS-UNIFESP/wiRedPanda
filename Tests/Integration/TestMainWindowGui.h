@@ -6,6 +6,8 @@
 #include <QObject>
 #include <QTemporaryDir>
 
+class MainWindow;
+
 /// GUI-level tests for MainWindow operations using simulated keyboard/mouse input.
 class TestMainWindowGui : public QObject
 {
@@ -250,12 +252,27 @@ private slots:
     void testStartExerciseDrivesClickTargetsAndOverlayParenting();
     void testExerciseCloseRequestedDetachesOverlayFromOpenBewavedDolphin();
     void testStartTourDrivesClickTargetsAndOverlayParenting();
+    void testEveryStepOfTheToursHasItsTarget_data();
+    void testEveryStepOfTheToursHasItsTarget();
+    void testTourLeavesNothingBehindOnTheScreen_data();
+    void testTourLeavesNothingBehindOnTheScreen();
+    void testTourCircuitIsNotUnsavedWork();
+    void testTourOpensItsCircuitAgain();
+    void testTourFollowsTheUserIntoAChip();
+    void testTourEndsWithItsCircuitOrItsWindow();
+    void testTourGoesOnWhenTheUserOpensTheWaveforms();
+    void testTourLetsAPartBeDroppedOnTheCanvas();
     void testExerciseStartsOnAnEmptyTab();
     void testFirstWindowSizeComesFromTheScreen_data();
     void testFirstWindowSizeComesFromTheScreen();
     void testSavedWindowSizeIsKept();
+    void testWelcomeTourStartsOnlyOnce();
+    void testWelcomeTourWaitsForRecoveredWork();
 
 private:
+    /// Starts a tour of the app. Its circuit is found from the source directory.
+    static void startBuiltInTour(MainWindow *window, const QString &name);
+
     QTemporaryDir m_tempDir;
     QString m_fixtureDir;
 };

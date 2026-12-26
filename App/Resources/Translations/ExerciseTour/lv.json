@@ -275,47 +275,59 @@
             "instruction": "Savienojiet atlikušo Ieejas slēdzis ar T ieeju, Pulksteni ar Clk ieeju, un Q un Q̅ izejas ar gaismas diodēm"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Veidojiet savu shēmu šeit. Velciet komponentes no paletes, pēc tam savienojiet tās, noklikšķinot un velkot no izejas porta (komponentes labā puse) uz ieejas portu (citas komponentes kreisā puse).",
-            "title": "Darbvirsma"
+    "waveforms": {
+        "circuit": {
+            "body": "Diviem slēdžiem ir četras kombinācijas, un jūs tās varētu izmēģināt ar roku. Viļņu formu skatītājs tās izmēģina jūsu vietā un parāda visus rezultātus kopā.",
+            "title": "Visas kombinācijas"
         },
-        "combinational-mode": {
-            "body": "Izceltā poga (Kombinacionāls) tikko tika automātiski aktivizēta — tā aizpilda ieejas rindas ar visām iespējamām 0/1 kombinācijām, dodot jums pilnu patiesuma tabulu ar vienu klikšķi.",
-            "title": "Kombinacionālais režīms"
+        "combinational": {
+            "body": "Šī poga aizpilda slēdžu rindas ar visām kombinācijām. Tā tikko tika nospiesta jūsu vietā: LED ir 1 tikai pēdējā kolonnā, kur abi slēdži ir 1.",
+            "title": "Patiesības tabula"
         },
-        "component-palette": {
-            "body": "Šis panelis uzskaita visas pieejamās komponentes — loģiskos elementus, ieejas, izejas, trigerus un citas. Komponentes ir sakārtotas pa kategorijām, izmantojot cilnes augšpusē. Noklikšķiniet uz cilnes, lai pārlūkotu tās kategoriju.",
-            "title": "Komponenšu palete"
+        "description": "Skatiet shēmas signālus laika gaitā un iegūstiet tās patiesības tabulu.",
+        "edit-cells": {
+            "body": "Veiciet dubultklikšķi uz slēdža šūnas, lai pārslēgtu to starp 0 un 1. LED rinda mainās līdzi.",
+            "title": "Izmēģiniet savas vērtības"
         },
-        "description": "Vadīts galvenās saskarnes apskats — palete, darbvirsma, rīkjosla un īpašību panelis.",
-        "editing-cells": {
-            "body": "Jūs varat arī rediģēt viļņu formu manuāli. Veiciet dubultklikšķi uz jebkuras šūnas Pulksteņa rindā, lai to pārslēgtu starp 0 un 1 — LED rinda nekavējoties atjaunojas, atspoguļojot jauno izeju.",
-            "title": "Manuāla šūnu rediģēšana"
-        },
-        "element-properties": {
-            "body": "Kad izvēlaties komponenti darbvirsmā, šeit parādās tās īpašības. Jūs varat iestatīt etiķetes, krāsas, aktivizācijas veidus un citus komponentei specifiskus iestatījumus. Mēģiniet izvēlēties izvietotu komponenti, lai redzētu tās opcijas.",
-            "title": "Elementa īpašības"
-        },
-        "logic-gates": {
-            "body": "Cilne Elementi satur Un, Vai, Ne, Nand, Nor, Xor un citus pamata loģiskos elementus. Velciet jebkuru elementu no šī saraksta uz darbvirsmu, lai pievienotu to savai shēmai.",
-            "title": "Loģiskie elementi"
-        },
-        "search-bar": {
-            "body": "Izmantojiet meklēšanas joslu, lai ātri atrastu jebkuru komponenti pēc nosaukuma. Rakstot, zemāk parādās filtrēts saraksts, kas rāda atbilstošās komponentes no visām kategorijām.",
-            "title": "Meklēšanas josla"
-        },
-        "title": "wiRedPanda saskarnes apskats",
-        "waveform-table": {
-            "body": "Viļņu formu tabula rāda katru jūsu shēmas signālu. Pulksteņa rinda ir ieeja; LED rinda ir aprēķinātā izeja. Katra kolonna ir viens simulācijas laika solis — jūs varat precīzi redzēt, kā izeja seko ieejai.",
-            "title": "Viļņu formu tabulas lasīšana"
-        },
-        "waveform-viewer": {
-            "body": "wiRedPanda ietver viļņu formu skatītāju ar nosaukumu BeWavedDolphin. Tas parāda, kā katrs jūsu shēmas signāls mainās laika gaitā — ieejas kā rindas augšpusē, izejas apakšā, katrai kolonnai pārstāvot vienu simulācijas laika soli. Noklikšķiniet uz izceltās rīkjoslas pogas, lai to atvērtu.",
+        "open-viewer": {
+            "body": "To atver šī poga. Noklikšķiniet uz tās vai pārejiet uz nākamo soli.",
             "title": "Viļņu formu skatītājs"
         },
+        "rows": {
+            "body": "Slēdži ir augšpusē, un LED ar pandu ir zem tiem. Katra kolonna ir viens solis laikā. Slēdži joprojām ir 0.",
+            "title": "Viena rinda katram signālam"
+        },
+        "title": "Viļņu formas"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Pulkstenis liek šai mikroshēmai skaitīt no 0 līdz 9. Veiciet dubultklikšķi uz mikroshēmas, lai redzētu, no kā tā sastāv. Kad esat to apskatījis, pārejiet uz nākamo soli.",
+            "title": "Shēma citas shēmas iekšpusē"
+        },
+        "description": "Pirmais ieskats lietotnē ar shēmu, kas jau darbojas.",
+        "first-wire": {
+            "body": "Velciet no pogas kontakta līdz signāldevēja sarkanajam kontaktam. Pēc tam nospiediet pogu, lai to dzirdētu.",
+            "title": "Jūsu pirmais vads"
+        },
+        "next-steps": {
+            "body": "Izvēlnē “Mācīties” ir ekskursija par viļņu formām un vingrinājumi, kas palīdz izveidot pirmās shēmas. Izvēlnē “Piemēri” ir spēles un pat neliels dators.",
+            "title": "Ko darīt tālāk"
+        },
+        "parts": {
+            "body": "Loģiskie elementi, ieejas, izejas, atmiņa un mikroshēmas: katrā cilnē ir sava komponentu grupa. Lai komponentu izmantotu, velciet to uz darbvirsmu. Lai atrastu komponentu pēc nosaukuma, ierakstiet to meklēšanas lodziņā.",
+            "title": "Visi komponenti"
+        },
+        "properties": {
+            "body": "Tagad ir atlasīts pulkstenis, un šis panelis rāda tā īpašības. Iestatiet frekvenci uz 5 Hz, un displejs skaitīs ātrāk.",
+            "title": "Mainiet komponentu"
+        },
+        "switches": {
+            "body": "Slēdzis “Sun” (saule) jau ir ieslēgts. Noklikšķiniet arī uz “Bamboo” (bambuss): AND elements pamodina pandu tikai tad, kad ieslēgti abi. Gaišie vadi nes 1, bet tumšie – 0.",
+            "title": "Pamodiniet pandu"
+        },
+        "title": "Laipni lūdzam wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda ir digitālo loģisko shēmu simulators. Jūs varat veidot shēmas, izvietojot komponentes un tās savienojot. Šis apskats parādīs jums saskarnes galvenās daļas.",
+            "body": "Šeit jūs veidojat digitālas shēmas un vērojat, kā tās darbojas. Šī jau darbojas, tāpēc varat sākt, ar to parotaļājoties.",
             "title": "Laipni lūdzam wiRedPanda!"
         }
     }

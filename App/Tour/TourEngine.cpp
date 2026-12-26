@@ -3,7 +3,14 @@
 
 #include "App/Tour/TourEngine.h"
 
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+
 #include "App/Core/ExerciseTourResources.h"
+#include "App/Core/InstallRelativePaths.h"
 #include "App/Core/Settings.h"
 
 namespace {
@@ -27,6 +34,24 @@ void fillTourStepFields(const QString &id, const QJsonObject &stepObj, TourStep 
     step.click  = stepObj.value("click").toVariant().toStringList();
 }
 
+QString findCircuit(const QString &tourPath)
+{
+    QFile file(tourPath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    const QString circuit = QJsonDocument::fromJson(file.readAll()).object().value("circuit").toString();
+    if (circuit.isEmpty()) {
+        return {};
+    }
+
+    const QString besideTour = QFileInfo(tourPath).dir().filePath(circuit);
+    if (QFileInfo::exists(besideTour)) {
+        return besideTour;
+    }
+    return QDir(InstallRelativePaths::resolve(QStringLiteral("Examples"))).filePath(circuit);
+}
+
 } // namespace
 
 TourEngine::TourEngine(QObject *parent)
@@ -39,7 +64,9 @@ TourEngine::TourEngine(QObject *parent)
 
 bool TourEngine::loadFromResource(const QString &resourcePath)
 {
-    return m_core.loadFromResource(resourcePath);
+    const bool loaded = m_core.loadFromResource(resourcePath);
+    m_circuitPath = loaded ? findCircuit(resourcePath) : QString();
+    return loaded;
 }
 
 const TourStep &TourEngine::currentStepData() const

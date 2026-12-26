@@ -275,47 +275,59 @@
             "instruction": "Anslut den återstående Ingångsomkopplare till T-ingången, Klockan till Clk-ingången, och Q- och Q̅-utgångarna till LED:erna"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Bygg din krets här. Dra komponenter från paletten och anslut dem sedan genom att klicka och dra från en utgångsport (höger sida av en komponent) till en ingångsport (vänster sida av en annan).",
-            "title": "Arbetsytan"
+    "waveforms": {
+        "circuit": {
+            "body": "Två omkopplare har fyra kombinationer, och du skulle kunna prova dem för hand. Vågformsvisaren provar dem åt dig och visar alla resultat tillsammans.",
+            "title": "Alla kombinationer"
         },
-        "combinational-mode": {
-            "body": "Den markerade knappen (Kombinatorisk) utlöstes just automatiskt — den fyller ingångsraderna med varje möjlig 0/1-kombination, vilket ger dig en fullständig sanningstabell med ett klick.",
-            "title": "Kombinatoriskt läge"
+        "combinational": {
+            "body": "Den här knappen fyller omkopplarnas rader med alla kombinationer. Den har just tryckts ned åt dig: lysdioden är 1 bara i den sista kolumnen, där båda omkopplarna är 1.",
+            "title": "Sanningstabellen"
         },
-        "component-palette": {
-            "body": "Den här panelen listar alla tillgängliga komponenter — logiska grindar, ingångar, utgångar, vippor och mer. Komponenterna är organiserade efter kategori med hjälp av flikarna högst upp. Klicka på en flik för att bläddra i dess kategori.",
-            "title": "Komponentpalett"
+        "description": "Se signalerna i en krets över tid och få dess sanningstabell.",
+        "edit-cells": {
+            "body": "Dubbelklicka på en cell för en omkopplare för att växla den mellan 0 och 1. Lysdiodens rad följer med.",
+            "title": "Prova egna värden"
         },
-        "description": "En guidad genomgång av huvudgränssnittet — palett, arbetsyta, verktygsfält och egenskapspanel.",
-        "editing-cells": {
-            "body": "Du kan också redigera vågformen för hand. Dubbelklicka på valfri cell i Klocka-raden för att växla den mellan 0 och 1 — LED-raden uppdateras direkt för att återspegla den nya utgången.",
-            "title": "Redigera celler manuellt"
+        "open-viewer": {
+            "body": "Den här knappen öppnar den. Klicka på den eller gå till nästa steg.",
+            "title": "Vågformsvisaren"
         },
-        "element-properties": {
-            "body": "När du väljer en komponent på arbetsytan visas dess egenskaper här. Du kan ställa in etiketter, färger, triggertyper och andra komponentspecifika inställningar. Prova att välja en placerad komponent för att se dess alternativ.",
-            "title": "Elementegenskaper"
+        "rows": {
+            "body": "Omkopplarna är överst, och lysdioden med pandan är under dem. Varje kolumn är ett steg i tiden. Omkopplarna står fortfarande på 0.",
+            "title": "En rad för varje signal"
         },
-        "logic-gates": {
-            "body": "Fliken Grindar innehåller Och, Eller, Not, Nand, Nor, Xor och andra grundläggande logiska grindar. Dra valfri grind från denna lista till arbetsytan för att lägga till den i din krets.",
-            "title": "Logiska grindar"
+        "title": "Vågformer"
+    },
+    "welcome": {
+        "chip": {
+            "body": "En klocka får det här chippet att räkna från 0 till 9. Dubbelklicka på chippet för att se vad det består av. Gå till nästa steg när du har tittat klart.",
+            "title": "En krets inuti en annan"
         },
-        "search-bar": {
-            "body": "Använd sökfältet för att snabbt hitta valfri komponent efter namn. Medan du skriver visas en filtrerad lista nedanför som visar matchande komponenter i alla kategorier.",
-            "title": "Sökfält"
+        "description": "En första titt på appen, med en krets som redan är igång.",
+        "first-wire": {
+            "body": "Dra från knappens stift till summerns röda stift. Tryck sedan på knappen för att höra den.",
+            "title": "Din första ledning"
         },
-        "title": "Rundtur i wiRedPandas gränssnitt",
-        "waveform-table": {
-            "body": "Vågformstabellen visar varje signal i din krets. Klocka-raden är ingången; LED-raden är den beräknade utgången. Varje kolumn är ett simuleringstidssteg — du kan se exakt hur utgången följer ingången.",
-            "title": "Läsa vågformstabellen"
+        "next-steps": {
+            "body": "Menyn Lär dig har en rundtur om vågformer och övningar som hjälper dig att bygga dina första kretsar. Menyn Exempel har spel, och till och med en liten dator.",
+            "title": "Vad händer nu?"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda innehåller en vågformsvisare som kallas BeWavedDolphin. Den visar hur varje signal i din krets förändras över tid — ingångar som rader högst upp, utgångar nedanför, med varje kolumn som representerar ett simuleringstidssteg. Klicka på den markerade verktygsfältsknappen för att öppna den.",
-            "title": "Vågformsvisare"
+        "parts": {
+            "body": "Grindar, ingångar, utgångar, minne och chip: varje flik har en grupp komponenter. Dra en till arbetsytan för att använda den. Skriv namnet i sökfältet för att hitta en komponent.",
+            "title": "Alla komponenter"
         },
+        "properties": {
+            "body": "Klockan är nu markerad, och den här panelen visar dess egenskaper. Sätt frekvensen till 5 Hz, så räknar displayen snabbare.",
+            "title": "Ändra en komponent"
+        },
+        "switches": {
+            "body": "Omkopplaren \"Sun\" (sol) är redan på. Klicka på \"Bamboo\" (bambu) också: AND-grinden väcker pandan bara när båda är på. Ljusa ledningar för en 1, och mörka en 0.",
+            "title": "Väck pandan"
+        },
+        "title": "Välkommen till wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda är en simulator för digitala logikkretsar. Du kan bygga kretsar genom att placera komponenter och koppla ihop dem. Den här rundturen visar dig gränssnittets huvuddelar.",
+            "body": "Här bygger du digitala kretsar och ser dem arbeta. Den här är redan igång, så du kan börja med att leka med den.",
             "title": "Välkommen till wiRedPanda!"
         }
     }

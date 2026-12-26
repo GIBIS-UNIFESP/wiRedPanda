@@ -13,6 +13,7 @@ class QFrame;
 #include "App/Tour/TourStep.h"
 
 class QLabel;
+class QMimeData;
 class QPushButton;
 class TourEngine;
 
@@ -21,9 +22,14 @@ class TourEngine;
 /// Dims the entire centralWidget area and punches a spotlight hole over the
 /// target widget.  A floating callout panel shows the step title, body text,
 /// and Prev/Next navigation buttons.
+///
+/// The hole also lets the mouse through, so a step can ask the user to try what it
+/// shows. The rest of the window can't be clicked, but a part dragged out of the hole can
+/// be dropped there.
 class TourOverlay : public QWidget
 {
     Q_OBJECT
+    friend class TestMainWindowGui;
     friend class TestTourEngine;
 
 public:
@@ -43,16 +49,34 @@ public slots:
     void onTourFinished();
     void onRetranslated();
 
+    /// Follows the target after something moved or resized it.
+    void refreshTarget();
+
 signals:
     void closeRequested();
 
 protected:
     void paintEvent(QPaintEvent *event) override;
     bool eventFilter(QObject *obj, QEvent *event) override;
+    void dragEnterEvent(QDragEnterEvent *event) override;
 
 private:
     void setupUi();
+    /// Gives the callout the height that its texts need at its fixed width.
+    void fitCallout();
     void repositionCallout();
+
+    /// Returns where the current target is, or an empty rectangle if it has none.
+    QRect resolveTarget() const;
+
+    /// Opens the hole for the mouse over the highlighted area.
+    void updateMask();
+
+    /// Paints the widgets below this overlay again, where it doesn't cover them anymore.
+    void repaintBelow(const QRegion &uncovered);
+
+    /// Lets a drag reach the widgets below until \a draggedData is deleted, which is when it ends.
+    void stepAsideFor(const QMimeData *draggedData);
 
     TourEngine     *m_engine          = nullptr;
     TargetResolver  m_resolver;

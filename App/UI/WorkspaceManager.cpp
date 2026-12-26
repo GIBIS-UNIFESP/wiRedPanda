@@ -322,6 +322,23 @@ void WorkspaceManager::loadPandaFile(const QString &fileName)
     m_host.showStatusMessage(tr("File loaded successfully."), 4000);
 }
 
+bool WorkspaceManager::openAgain(const QString &fileName)
+{
+    const QFileInfo newFileInfo(fileName);
+    for (int i = 0; i < m_tab->count(); ++i) {
+        const auto *workspace = qobject_cast<WorkSpace *>(m_tab->widget(i));
+        if (workspace && workspace->fileInfo() == newFileInfo) {
+            if (!closeTab(i)) {
+                return false;
+            }
+            break;
+        }
+    }
+
+    loadPandaFile(fileName);
+    return true;
+}
+
 void WorkspaceManager::openICInTab(const QString &blobName, int icElementId, const QByteArray &blob)
 {
     if (!m_currentTab) {
@@ -566,15 +583,9 @@ bool WorkspaceManager::hasModifiedFiles()
             continue; // LCOV_EXCL_LINE — see above.
         }
 
-        auto *undoStack = scene->undoStack();
-        if (!undoStack) { // LCOV_EXCL_LINE — unreachable: Scene::undoStack() returns &m_undoStack (a value member's address), never null.
-            continue; // LCOV_EXCL_LINE — see above.
-        }
-
         scene->commitInlineEdit(); // a text still being typed is a change too
 
-        // An un-clean undo stack means uncommitted edits since the last save.
-        if (!undoStack->isClean()) {
+        if (workspace->isModified()) {
             return true;
         }
 
@@ -652,12 +663,8 @@ void WorkspaceManager::setCurrentFile(const QFileInfo &fileInfo)
 
     // Append an asterisk to the tab title to indicate unsaved changes,
     // following the common editor convention.
-    auto *scene = senderWs->scene();
-    if (scene) {
-        auto *undoStack = scene->undoStack();
-        if (undoStack && !undoStack->isClean()) {
-            text += "*";
-        }
+    if (senderWs->isModified()) {
+        text += "*";
     }
 
     m_tab->setTabText(tabIndex, text);
@@ -693,8 +700,7 @@ bool WorkspaceManager::closeTab(const int tabIndex)
         auto *scene = m_currentTab->scene();
         if (scene) {
             scene->commitInlineEdit(); // a text still being typed is a change too
-            auto *undoStack = scene->undoStack();
-            needsSave = undoStack && !undoStack->isClean();
+            needsSave = m_currentTab->isModified();
         }
     }
 
@@ -710,7 +716,7 @@ bool WorkspaceManager::closeTab(const int tabIndex)
             // save() only reaches the in-memory file system. Hand the file to the browser and
             // keep the tab, because the browser doesn't tell us whether the user kept the file.
             saveFileAs();
-            if (m_currentTab->scene()->undoStack()->isClean()) {
+            if (!m_currentTab->isModified()) {
                 m_host.showStatusMessage(tr("Once your file is saved, close the tab again."), 8000);
             }
             return false;

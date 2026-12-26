@@ -275,47 +275,59 @@
             "instruction": "Koble den gjenværende Inngangsbryter-en til T-inngangen, Klokken til Clk-inngangen, og Q- og Q̅-utgangene til LED-ene"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Bygg kretsen din her. Dra komponenter fra paletten, og koble dem deretter sammen ved å klikke og dra fra en utgangsport (høyre side av en komponent) til en inngangsport (venstre side av en annen).",
-            "title": "Arbeidsflaten"
+    "waveforms": {
+        "circuit": {
+            "body": "To brytere har fire kombinasjoner, og du kunne prøvd dem for hånd. Bølgeformviseren prøver dem for deg og viser alle resultatene samlet.",
+            "title": "Alle kombinasjonene"
         },
-        "combinational-mode": {
-            "body": "Den uthevede knappen (Kombinatorisk) ble nettopp utløst automatisk — den fyller inngangsradene med alle mulige 0/1-kombinasjoner, og gir deg en fullstendig sannhetstabell med ett klikk.",
-            "title": "Kombinatorisk modus"
+        "combinational": {
+            "body": "Denne knappen fyller radene til bryterne med alle kombinasjonene. Den ble nettopp trykket for deg: LED-en er bare 1 i den siste kolonnen, der begge bryterne er 1.",
+            "title": "Sannhetstabellen"
         },
-        "component-palette": {
-            "body": "Dette panelet viser alle tilgjengelige komponenter — logiske porter, innganger, utganger, vippekretser og mer. Komponentene er organisert etter kategori ved hjelp av fanene øverst. Klikk på en fane for å bla gjennom kategorien.",
-            "title": "Komponentpalett"
+        "description": "Se signalene i en krets over tid, og få sannhetstabellen dens.",
+        "edit-cells": {
+            "body": "Dobbeltklikk på en celle for en bryter for å veksle den mellom 0 og 1. Raden til LED-en følger med.",
+            "title": "Prøv dine egne verdier"
         },
-        "description": "En guidet gjennomgang av hovedgrensesnittet — palett, arbeidsflate, verktøylinje og egenskapspanel.",
-        "editing-cells": {
-            "body": "Du kan også redigere bølgeformen for hånd. Dobbeltklikk på en hvilken som helst celle i Klokke-raden for å veksle den mellom 0 og 1 — LED-raden oppdateres umiddelbart for å gjenspeile den nye utgangen.",
-            "title": "Redigere celler manuelt"
+        "open-viewer": {
+            "body": "Denne knappen åpner den. Klikk på den, eller gå til neste trinn.",
+            "title": "Bølgeformviseren"
         },
-        "element-properties": {
-            "body": "Når du velger en komponent på arbeidsflaten, vises egenskapene her. Du kan angi etiketter, farger, utløsertyper og andre komponentspesifikke innstillinger. Prøv å velge en plassert komponent for å se alternativene.",
-            "title": "Elementegenskaper"
+        "rows": {
+            "body": "Bryterne er øverst, og LED-en med pandaen er under dem. Hver kolonne er ett steg i tid. Bryterne står fortsatt på 0.",
+            "title": "En rad for hvert signal"
         },
-        "logic-gates": {
-            "body": "Fanen Porter inneholder Og, Eller, Ikke, Ikke-og, Ikke-eller, Eksklusiv-eller, og andre grunnleggende logiske porter. Dra en hvilken som helst port fra denne listen til arbeidsflaten for å legge den til i kretsen din.",
-            "title": "Logiske porter"
+        "title": "Bølgeformer"
+    },
+    "welcome": {
+        "chip": {
+            "body": "En klokke får denne brikken til å telle fra 0 til 9. Dobbeltklikk på brikken for å se hva den består av. Gå til neste trinn når du er ferdig med å se.",
+            "title": "En krets inne i en annen"
         },
-        "search-bar": {
-            "body": "Bruk søkefeltet til å raskt finne en hvilken som helst komponent etter navn. Mens du skriver, vises en filtrert liste nedenfor som viser komponenter som matcher, på tvers av alle kategorier.",
-            "title": "Søkefelt"
+        "description": "En første titt på appen, med en krets som allerede kjører.",
+        "first-wire": {
+            "body": "Dra fra pinnen på knappen til den røde pinnen på summeren. Trykk deretter på knappen for å høre den.",
+            "title": "Din første ledning"
         },
-        "title": "Omvisning i wiRedPandas grensesnitt",
-        "waveform-table": {
-            "body": "Bølgeformtabellen viser hvert signal i kretsen din. Klokke-raden er inngangen; LED-raden er den beregnede utgangen. Hver kolonne er ett simuleringstidssteg — du kan se nøyaktig hvordan utgangen følger inngangen.",
-            "title": "Lese bølgeformtabellen"
+        "next-steps": {
+            "body": "Menyen Lær har en omvisning om bølgeformer og øvelser som hjelper deg med å bygge dine første kretser. Menyen Eksempler har spill, og til og med en liten datamaskin.",
+            "title": "Hva nå?"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda inkluderer en bølgeformviser kalt BeWavedDolphin. Den viser hvordan hvert signal i kretsen din endrer seg over tid — innganger som rader øverst, utganger under, der hver kolonne representerer ett simuleringstidssteg. Klikk på den uthevede verktøylinjeknappen for å åpne den.",
-            "title": "Bølgeformviser"
+        "parts": {
+            "body": "Porter, innganger, utganger, minne og brikker: Hver fane har en gruppe komponenter. Dra en til arbeidsflaten for å bruke den. Skriv navnet i søkefeltet for å finne en komponent.",
+            "title": "Alle komponentene"
         },
+        "properties": {
+            "body": "Klokken er nå valgt, og dette panelet viser egenskapene dens. Sett frekvensen til 5 Hz, så teller displayet raskere.",
+            "title": "Endre en komponent"
+        },
+        "switches": {
+            "body": "Bryteren «Sun» (sol) er allerede på. Klikk også på «Bamboo» (bambus): AND-porten vekker pandaen bare når begge er på. Lyse ledninger fører en 1, og mørke en 0.",
+            "title": "Vekk pandaen"
+        },
+        "title": "Velkommen til wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda er en simulator for digitale logiske kretser. Du kan bygge kretser ved å plassere komponenter og koble dem sammen. Denne omvisningen viser deg hoveddelene av grensesnittet.",
+            "body": "Her bygger du digitale kretser og ser dem virke. Denne kjører allerede, så du kan begynne med å leke med den.",
             "title": "Velkommen til wiRedPanda!"
         }
     }

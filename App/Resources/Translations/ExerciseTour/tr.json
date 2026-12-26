@@ -275,48 +275,60 @@
             "instruction": "Kalan Giriş Anahtarı'i T girişine, Saat'i Clk girişine ve Q ile Q̅ çıkışlarını LED'lere bağlayın"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Devrenizi burada oluşturun. Paletten bileşenleri sürükleyin, ardından bir çıkış portundan (bir bileşenin sağ tarafı) bir giriş portuna (başka birinin sol tarafı) tıklayıp sürükleyerek bunları bağlayın.",
-            "title": "Çalışma Alanı"
+    "waveforms": {
+        "circuit": {
+            "body": "İki anahtarın dört kombinasyonu vardır ve bunları elle deneyebilirsiniz. Dalga formu görüntüleyici onları sizin yerinize dener ve tüm sonuçları bir arada gösterir.",
+            "title": "Tüm kombinasyonlar"
         },
-        "combinational-mode": {
-            "body": "Vurgulanan düğme (Kombinasyonel) az önce otomatik olarak tetiklendi — bu, giriş satırlarını her olası 0/1 kombinasyonuyla doldurarak size tek tıklamayla eksiksiz bir doğruluk tablosu verir.",
-            "title": "Kombinasyonel Mod"
+        "combinational": {
+            "body": "Bu düğme anahtarların satırlarını tüm kombinasyonlarla doldurur. Az önce sizin için basıldı: LED yalnızca iki anahtarın da 1 olduğu son sütunda 1'dir.",
+            "title": "Doğruluk tablosu"
         },
-        "component-palette": {
-            "body": "Bu panel, mevcut tüm bileşenleri listeler — mantık kapıları, girişler, çıkışlar, flip-flop'lar ve daha fazlası. Bileşenler, üstteki sekmeler kullanılarak kategoriye göre düzenlenmiştir. Kategorisine göz atmak için bir sekmeye tıklayın.",
-            "title": "Bileşen Paleti"
+        "description": "Bir devrenin sinyallerini zaman içinde görün ve doğruluk tablosunu elde edin.",
+        "edit-cells": {
+            "body": "Bir anahtarın hücresini 0 ile 1 arasında değiştirmek için hücreye çift tıklayın. LED'in satırı buna uyar.",
+            "title": "Kendi değerlerinizi deneyin"
         },
-        "description": "Ana arayüzde rehberli bir tur — palet, çalışma alanı, araç çubuğu ve özellikler paneli.",
-        "editing-cells": {
-            "body": "Dalga formunu elle de düzenleyebilirsiniz. Saat satırındaki herhangi bir hücreye çift tıklayarak 0 ile 1 arasında değiştirin — LED satırı, yeni çıkışı yansıtarak anında güncellenir.",
-            "title": "Hücreleri Manuel Olarak Düzenleme"
+        "open-viewer": {
+            "body": "Bu düğme onu açar. Düğmeye tıklayın veya sonraki adıma geçin.",
+            "title": "Dalga formu görüntüleyici"
         },
-        "element-properties": {
-            "body": "Çalışma alanında bir bileşen seçtiğinizde, özellikleri burada görünür. Etiketler, renkler, tetikleme türleri ve diğer bileşene özgü ayarları belirleyebilirsiniz. Seçeneklerini görmek için yerleştirilmiş bir bileşeni seçmeyi deneyin.",
-            "title": "Öğe Özellikleri"
+        "rows": {
+            "body": "Anahtarlar üstte, pandalı LED ise onların altındadır. Her sütun zamanda bir adımdır. Anahtarlar hâlâ 0'da.",
+            "title": "Her sinyal için bir satır"
         },
-        "logic-gates": {
-            "body": "Kapılar sekmesi Ve, Veya, Değil, Nand, Nor, Xor ve diğer temel mantık kapılarını içerir. Devrenize eklemek için bu listeden herhangi bir kapıyı çalışma alanına sürükleyin.",
-            "title": "Mantık Kapıları"
+        "title": "Dalga formları"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Bir saat bu çipin 0'dan 9'a kadar saymasını sağlar. Neyden yapıldığını görmek için çipe çift tıklayın. Bakmayı bitirince sonraki adıma geçin.",
+            "title": "Başka bir devrenin içindeki devre"
         },
-        "search-bar": {
-            "body": "Herhangi bir bileşeni ada göre hızlıca bulmak için arama çubuğunu kullanın. Yazarken, tüm kategorilerdeki eşleşen bileşenleri gösteren filtrelenmiş bir liste altta görünür.",
-            "title": "Arama Çubuğu"
+        "description": "Zaten çalışan bir devreyle uygulamaya ilk bakış.",
+        "first-wire": {
+            "body": "Düğmenin pininden zilin kırmızı pinine sürükleyin. Sonra zili duymak için düğmeye basın.",
+            "title": "İlk teliniz"
         },
-        "title": "wiRedPanda Arayüz Turu",
-        "waveform-table": {
-            "body": "Dalga formu tablosu, devrenizdeki her sinyali gösterir. Saat satırı giriştir; LED satırı hesaplanan çıkıştır. Her sütun bir simülasyon zaman adımıdır — çıkışın girişi tam olarak nasıl takip ettiğini görebilirsiniz.",
-            "title": "Dalga Formu Tablosunu Okuma"
+        "next-steps": {
+            "body": "Öğren menüsünde dalga formları hakkında bir tur ve ilk devrelerinizi kurmanıza yardımcı olan alıştırmalar var. Örnekler menüsünde oyunlar ve hatta küçük bir bilgisayar var.",
+            "title": "Bundan sonra ne yapmalı"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda, BeWavedDolphin adlı bir dalga formu görüntüleyici içerir. Devrenizdeki her sinyalin zaman içinde nasıl değiştiğini gösterir — girişler üstte satırlar olarak, çıkışlar altta, her sütun bir simülasyon zaman adımını temsil eder. Açmak için araç çubuğundaki vurgulanan düğmeye tıklayın.",
-            "title": "Dalga Formu Görüntüleyici"
+        "parts": {
+            "body": "Kapılar, girişler, çıkışlar, bellek ve çipler: her sekmede bir bileşen grubu vardır. Kullanmak için birini çalışma alanına sürükleyin. Bir bileşeni adıyla bulmak için adını arama kutusuna yazın.",
+            "title": "Tüm bileşenler"
         },
+        "properties": {
+            "body": "Şimdi saat seçili ve bu panel onun özelliklerini gösteriyor. Frekansını 5 Hz yapın, gösterge daha hızlı saysın.",
+            "title": "Bir bileşeni değiştirin"
+        },
+        "switches": {
+            "body": "\"Sun\" (güneş) anahtarı zaten açık. \"Bamboo\" (bambu) anahtarına da tıklayın: AND kapısı pandayı yalnızca ikisi de açıkken uyandırır. Parlak teller 1, koyu teller 0 taşır.",
+            "title": "Pandayı uyandırın"
+        },
+        "title": "wiRedPanda'ya hoş geldiniz",
         "welcome": {
-            "body": "wiRedPanda dijital lojik devre simülatörüdür. Bileşenleri yerleştirerek ve birbirine bağlayarak devreler oluşturabilirsiniz. Bu tur size arayüzün ana bölümlerini gösterecektir.",
-            "title": "wiRedPanda'ya Hoş Geldiniz!"
+            "body": "Burada dijital devreler kurar ve çalışmalarını izlersiniz. Bu devre zaten çalışıyor, bu yüzden onunla oynayarak başlayabilirsiniz.",
+            "title": "wiRedPanda'ya hoş geldiniz!"
         }
     }
 }

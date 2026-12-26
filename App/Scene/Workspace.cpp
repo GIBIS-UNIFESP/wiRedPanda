@@ -340,6 +340,7 @@ WorkSpace::SaveOutcome WorkSpace::save(const QString &fileName)
     setCurrentFile(fileName_);
 
     // Mark the undo stack as clean so the title bar no longer shows unsaved-change indicator
+    m_isPractice = false;
     m_scene.undoStack()->setClean();
 
     // Clean up this workspace's own tracked autosave file now that it has a real save.
@@ -572,6 +573,23 @@ void WorkSpace::setLastId(int newLastId)
     m_lastId = newLastId;
 }
 
+bool WorkSpace::isModified()
+{
+    return !m_isPractice && !m_scene.undoStack()->isClean();
+}
+
+void WorkSpace::setPractice(const bool practice)
+{
+    if (m_isPractice == practice) {
+        return;
+    }
+
+    m_isPractice = practice;
+    if (!practice) {
+        m_scene.undoStack()->setClean();
+    }
+}
+
 void WorkSpace::autosave()
 {
     if (m_isInlineIC) {
@@ -589,10 +607,10 @@ void WorkSpace::autosave()
     auto *undoStack = m_scene.undoStack();
     qCDebug(zero) << "Undo stack element: " << undoStack->index() << " of " << undoStack->count();
 
-    // If the undo stack is clean the project has no unsaved changes, so there's
-    // nothing to protect; delete any leftover autosave file and bail out.
-    if (undoStack->isClean()) {
-        qCDebug(three) << "Undo stack is clean.";
+    // Without unsaved changes there's nothing to protect; delete any leftover autosave
+    // file and bail out.
+    if (!isModified()) {
+        qCDebug(three) << "There are no unsaved changes.";
         if (!m_autosaveFileName.isEmpty()) {
             autosaves.removeAll(m_autosaveFileName);
             Settings::setAutosaveFiles(autosaves);

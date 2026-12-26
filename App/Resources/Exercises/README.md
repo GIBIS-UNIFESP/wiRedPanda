@@ -97,10 +97,11 @@ can never be satisfied.
 
 `click` IDs are a **closed, hardcoded** set understood only by `MainWindow::clickTarget()`
 (`App/UI/MainWindow.cpp`) — not data-driven. Currently valid: `ioTab`, `gatesTab`,
-`combinational`, `memoryTab`, `actionPlay`, `actionWaveform`, `bwd:actionCombinational`,
-`setupElementEditorDemo`, `setupWaveformDemo`. Referencing an ID outside this list is silently a
-no-op. If your exercise needs to trigger something not in this list, add a case to
-`clickTarget()` first — there's no way to do it from JSON alone.
+`combinational`, `memoryTab`, `actionPlay`, `actionWaveform`, `bwd:actionCombinational`, and
+`select:<type>`, which selects only the first element of that type (`select:Clock`), or nothing
+(`select:none`). Referencing an ID outside this list is silently a no-op. If your exercise needs
+to trigger something not in this list, add a case to `clickTarget()` first — there's no way to do
+it from JSON alone.
 
 ### Where an exercise runs
 

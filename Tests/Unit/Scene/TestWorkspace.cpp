@@ -678,3 +678,45 @@ void TestWorkspaceUnit::testAutosaveThrowsWhenCommitFails()
     QVERIFY2(threw, "autosave() must throw when commit() fails");
 #endif
 }
+
+void TestWorkspaceUnit::testPracticeChangesAreNotUnsavedWork()
+{
+    Settings::setAutosaveFiles({});
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+
+    workspace.setPractice(true);
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    workspace.flushPendingAutosave();
+    QVERIFY(!scene->undoStack()->isClean());
+    QVERIFY(!workspace.isModified());
+    QVERIFY(Settings::autosaveFiles().isEmpty());
+
+    // What was done until now doesn't count later either, but new changes do
+    workspace.setPractice(false);
+    QVERIFY(!workspace.isModified());
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    workspace.flushPendingAutosave();
+    QVERIFY(workspace.isModified());
+    QCOMPARE(Settings::autosaveFiles().size(), 1);
+}
+
+void TestWorkspaceUnit::testSavingEndsThePractice()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+
+    workspace.setPractice(true);
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    QCOMPARE(workspace.save(dir.filePath("mine.panda")), WorkSpace::SaveOutcome::Saved);
+    QVERIFY(!workspace.isPractice());
+
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    QVERIFY(workspace.isModified());
+
+    // The end of the tour must not accept changes made after the save
+    workspace.setPractice(false);
+    QVERIFY(workspace.isModified());
+}

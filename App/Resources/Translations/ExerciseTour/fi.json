@@ -275,47 +275,59 @@
             "instruction": "Kytke jäljelle jäänyt Tulokytkentä T-tuloon, Kello Clk-tuloon, ja Q- ja Q̅-lähdöt LED:eihin"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Rakenna piirisi tänne. Vedä komponentteja paletista ja kytke ne sitten napsauttamalla ja vetämällä lähtöportista (komponentin oikea puoli) tuloporttiin (toisen komponentin vasen puoli).",
-            "title": "Työtaso"
+    "waveforms": {
+        "circuit": {
+            "body": "Kahdella kytkimellä on neljä yhdistelmää, ja voisit kokeilla niitä käsin. Aaltomuotokatselu kokeilee ne puolestasi ja näyttää kaikki tulokset yhdessä.",
+            "title": "Kaikki yhdistelmät"
         },
-        "combinational-mode": {
-            "body": "Korostettu painike (Kombinaatio) laukaistiin juuri automaattisesti — se täyttää tulorivit jokaisella mahdollisella 0/1-kombinaatiolla, antaen sinulle täydellisen totuustaulun yhdellä napsautuksella.",
-            "title": "Kombinaatiotila"
+        "combinational": {
+            "body": "Tämä painike täyttää kytkinten rivit kaikilla yhdistelmillä. Sitä painettiin juuri puolestasi: LED on arvossa 1 vain viimeisessä sarakkeessa, jossa molemmat kytkimet ovat arvossa 1.",
+            "title": "Totuustaulu"
         },
-        "component-palette": {
-            "body": "Tämä paneeli listaa kaikki saatavilla olevat komponentit — loogiset portit, tulot, lähdöt, kiikut ja muut. Komponentit on järjestetty kategorioittain yläreunan välilehtien avulla. Napsauta välilehteä selataksesi sen kategoriaa.",
-            "title": "Komponenttipaletti"
+        "description": "Katso piirin signaaleja ajan kuluessa ja selvitä sen totuustaulu.",
+        "edit-cells": {
+            "body": "Kaksoisnapsauta kytkimen solua, niin sen arvo vaihtuu nollan ja ykkösen välillä. LEDin rivi seuraa mukana.",
+            "title": "Kokeile omia arvojasi"
         },
-        "description": "Ohjattu kierros pääkäyttöliittymässä — paletti, työtaso, työkalupalkki ja ominaisuuspaneeli.",
-        "editing-cells": {
-            "body": "Voit myös muokata aaltomuotoa käsin. Kaksoisnapsauta mitä tahansa solua Kello-rivillä vaihtaaksesi sen 0:n ja 1:n välillä — LED-rivi päivittyy välittömästi näyttäen uuden lähdön.",
-            "title": "Solujen muokkaaminen manuaalisesti"
-        },
-        "element-properties": {
-            "body": "Kun valitset komponentin työtasolla, sen ominaisuudet näkyvät tässä. Voit asettaa nimikkeitä, värejä, laukaisutyyppejä ja muita komponenttikohtaisia asetuksia. Kokeile valita sijoitettu komponentti nähdäksesi sen vaihtoehdot.",
-            "title": "Elementin ominaisuudet"
-        },
-        "logic-gates": {
-            "body": "Portit-välilehti sisältää Ja-, Tai-, Ei-, Nand-, Nor-, Xor- ja muita perusloogisia portteja. Vedä mikä tahansa portti tästä listasta työtasolle lisätäksesi sen piiriisi.",
-            "title": "Loogiset portit"
-        },
-        "search-bar": {
-            "body": "Käytä hakupalkkia löytääksesi nopeasti minkä tahansa komponentin nimen perusteella. Kirjoittaessasi alle ilmestyy suodatettu lista, joka näyttää vastaavat komponentit kaikista kategorioista.",
-            "title": "Hakupalkki"
-        },
-        "title": "wiRedPanda-käyttöliittymän esittely",
-        "waveform-table": {
-            "body": "Aaltomuototaulukko näyttää jokaisen piirisi signaalin. Kello-rivi on tulo; LED-rivi on laskettu lähtö. Jokainen sarake on yksi simulaation aika-askel — voit nähdä tarkalleen, kuinka lähtö seuraa tuloa.",
-            "title": "Aaltomuototaulukon lukeminen"
-        },
-        "waveform-viewer": {
-            "body": "wiRedPanda sisältää aaltomuotokatselun nimeltä BeWavedDolphin. Se näyttää, kuinka jokainen piirisi signaali muuttuu ajan myötä — tulot riveinä ylhäällä, lähdöt alla, jokaisen sarakkeen edustaessa yhtä simulaation aika-askelta. Napsauta korostettua työkalupalkin painiketta avataksesi sen.",
+        "open-viewer": {
+            "body": "Tämä painike avaa sen. Napsauta sitä tai siirry seuraavaan vaiheeseen.",
             "title": "Aaltomuotokatselu"
         },
+        "rows": {
+            "body": "Kytkimet ovat ylimpänä, ja pandan LED on niiden alapuolella. Jokainen sarake on yksi askel ajassa. Kytkimet ovat vielä arvossa 0.",
+            "title": "Jokaiselle signaalille oma rivi"
+        },
+        "title": "Aaltomuodot"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Kello saa tämän sirun laskemaan nollasta yhdeksään. Kaksoisnapsauta sirua, niin näet, mistä se koostuu. Kun olet katsellut tarpeeksi, siirry seuraavaan vaiheeseen.",
+            "title": "Piiri toisen sisällä"
+        },
+        "description": "Ensisilmäys sovellukseen ja valmiiksi käynnissä olevaan piiriin.",
+        "first-wire": {
+            "body": "Vedä painikkeen nastasta summerin punaiseen nastaan. Paina sitten painiketta, niin kuulet summerin.",
+            "title": "Ensimmäinen johtosi"
+        },
+        "next-steps": {
+            "body": "Opi-valikossa on opastus aaltomuodoista ja harjoituksia, jotka auttavat rakentamaan ensimmäiset piirisi. Esimerkit-valikossa on pelejä ja jopa pieni tietokone.",
+            "title": "Mitä seuraavaksi?"
+        },
+        "parts": {
+            "body": "Portit, tulot, lähdöt, muisti ja sirut: jokaisella välilehdellä on oma ryhmänsä komponentteja. Ota komponentti käyttöön vetämällä se työtasolle. Voit etsiä komponenttia kirjoittamalla sen nimen hakukenttään.",
+            "title": "Kaikki komponentit"
+        },
+        "properties": {
+            "body": "Kello on nyt valittuna, ja tämä paneeli näyttää sen ominaisuudet. Aseta taajuudeksi 5 Hz, niin näyttö laskee nopeammin.",
+            "title": "Muuta komponenttia"
+        },
+        "switches": {
+            "body": "Kytkin \"Sun\" (aurinko) on jo päällä. Napsauta myös kytkintä \"Bamboo\" (bambu): AND-portti herättää pandan vain, kun molemmat ovat päällä. Kirkkaissa johdoissa kulkee 1 ja tummissa 0.",
+            "title": "Herätä panda"
+        },
+        "title": "Tervetuloa wiRedPandaan",
         "welcome": {
-            "body": "wiRedPanda on digitaalisten logiikkapiirien simulaattori. Voit rakentaa piirejä sijoittamalla komponentteja ja kytkemällä niitä yhteen. Tämä kierros näyttää käyttöliittymän tärkeimmät osat.",
+            "body": "Täällä rakennat digitaalipiirejä ja näet niiden toimivan. Tämä on jo käynnissä, joten voit aloittaa leikkimällä sillä.",
             "title": "Tervetuloa wiRedPandaan!"
         }
     }

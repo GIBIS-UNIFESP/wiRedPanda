@@ -275,47 +275,59 @@
             "instruction": "Verbinde den verbleibenden Eingangsschalter mit dem T-Eingang, den Takt mit dem Clk-Eingang und die Ausgänge Q und Q̅ mit den LEDs"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Baue deine Schaltung hier. Ziehe Komponenten aus der Palette und verbinde sie dann, indem du von einem Ausgangsport (rechte Seite einer Komponente) zu einem Eingangsport (linke Seite einer anderen) klickst und ziehst.",
-            "title": "Die Zeichenfläche"
+    "waveforms": {
+        "circuit": {
+            "body": "Zwei Schalter haben vier Kombinationen, die du von Hand ausprobieren könntest. Der Signalverlaufsbetrachter probiert sie für dich aus und zeigt alle Ergebnisse zusammen.",
+            "title": "Alle Kombinationen"
         },
-        "combinational-mode": {
-            "body": "Die hervorgehobene Schaltfläche (Kombinatorisch) wurde soeben automatisch ausgelöst — sie füllt die Eingangszeilen mit jeder möglichen 0/1-Kombination und liefert dir mit einem Klick eine vollständige Wahrheitstabelle.",
-            "title": "Kombinatorischer Modus"
+        "combinational": {
+            "body": "Diese Schaltfläche füllt die Zeilen der Schalter mit allen Kombinationen. Sie wurde gerade für dich angeklickt: Die LED ist nur in der letzten Spalte auf 1, wo beide Schalter auf 1 stehen.",
+            "title": "Die Wahrheitstabelle"
         },
-        "component-palette": {
-            "body": "Dieses Feld listet alle verfügbaren Komponenten auf — Logikgatter, Eingänge, Ausgänge, Flipflops und mehr. Die Komponenten sind über die Tabs oben nach Kategorie organisiert. Klicke auf einen Tab, um dessen Kategorie zu durchsuchen.",
-            "title": "Komponentenpalette"
+        "description": "Sieh dir die Signale einer Schaltung im Zeitverlauf an und erhalte ihre Wahrheitstabelle.",
+        "edit-cells": {
+            "body": "Doppelklicke auf eine Zelle eines Schalters, um sie zwischen 0 und 1 umzuschalten. Die Zeile der LED passt sich an.",
+            "title": "Probier eigene Werte aus"
         },
-        "description": "Ein geführter Rundgang durch die Hauptoberfläche — Palette, Zeichenfläche, Werkzeugleiste und Eigenschaftenfeld.",
-        "editing-cells": {
-            "body": "Du kannst den Signalverlauf auch von Hand bearbeiten. Doppelklicke auf eine beliebige Zelle in der Takt-Zeile, um sie zwischen 0 und 1 umzuschalten — die LED-Zeile aktualisiert sich sofort, um den neuen Ausgang widerzuspiegeln.",
-            "title": "Zellen manuell bearbeiten"
+        "open-viewer": {
+            "body": "Diese Schaltfläche öffnet ihn. Klicke darauf oder geh zum nächsten Schritt.",
+            "title": "Der Signalverlaufsbetrachter"
         },
-        "element-properties": {
-            "body": "Wenn du eine Komponente auf der Zeichenfläche auswählst, erscheinen hier ihre Eigenschaften. Du kannst Bezeichnungen, Farben, Auslösetypen und andere komponentenspezifische Einstellungen festlegen. Wähle eine platzierte Komponente aus, um ihre Optionen zu sehen.",
-            "title": "Elementeigenschaften"
+        "rows": {
+            "body": "Die Schalter stehen oben, und die LED mit dem Panda steht darunter. Jede Spalte ist ein Zeitschritt. Die Schalter stehen noch auf 0.",
+            "title": "Eine Zeile für jedes Signal"
         },
-        "logic-gates": {
-            "body": "Der Tab Gatter enthält UND, ODER, NICHT, NAND, NOR, XOR und weitere grundlegende Logikgatter. Ziehe ein beliebiges Gatter aus dieser Liste auf die Zeichenfläche, um es deiner Schaltung hinzuzufügen.",
-            "title": "Logikgatter"
+        "title": "Signalverläufe"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Ein Takt lässt diesen Chip von 0 bis 9 zählen. Doppelklicke auf den Chip, um zu sehen, woraus er besteht. Wenn du dich umgesehen hast, geh zum nächsten Schritt.",
+            "title": "Eine Schaltung in einer anderen"
         },
-        "search-bar": {
-            "body": "Verwende die Suchleiste, um schnell eine Komponente anhand ihres Namens zu finden. Während du tippst, erscheint darunter eine gefilterte Liste mit passenden Komponenten aus allen Kategorien.",
-            "title": "Suchleiste"
+        "description": "Ein erster Blick auf die App, mit einer Schaltung, die schon läuft.",
+        "first-wire": {
+            "body": "Zieh vom Pin der Taste zum roten Pin des Summers. Drück dann die Taste, um ihn zu hören.",
+            "title": "Deine erste Leitung"
         },
-        "title": "wiRedPanda-Oberflächentour",
-        "waveform-table": {
-            "body": "Die Signalverlaufstabelle zeigt jedes Signal deiner Schaltung. Die Takt-Zeile ist der Eingang, die LED-Zeile ist der berechnete Ausgang. Jede Spalte entspricht einem Simulationszeitschritt — so siehst du genau, wie der Ausgang dem Eingang folgt.",
-            "title": "Die Signalverlaufstabelle lesen"
+        "next-steps": {
+            "body": "Das Menü „Lernen“ enthält eine Tour über Signalverläufe und Übungen, die dir bei deinen ersten Schaltungen helfen. Das Menü „Beispiele“ enthält Spiele und sogar einen kleinen Computer.",
+            "title": "Wie es weitergeht"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda enthält einen Signalverlaufsbetrachter namens BeWavedDolphin. Er zeigt, wie sich jedes Signal deiner Schaltung im Zeitverlauf ändert — Eingänge als Zeilen oben, Ausgänge darunter, wobei jede Spalte einen Simulationszeitschritt darstellt. Klicke auf die hervorgehobene Schaltfläche in der Werkzeugleiste, um ihn zu öffnen.",
-            "title": "Signalverlaufsbetrachter"
+        "parts": {
+            "body": "Gatter, Eingänge, Ausgänge, Speicher und Chips: Jeder Tab enthält eine Gruppe von Bauteilen. Zieh eines auf die Zeichenfläche, um es zu verwenden. Um ein Bauteil nach Namen zu finden, gib ihn in das Suchfeld ein.",
+            "title": "Alle Bauteile"
         },
+        "properties": {
+            "body": "Der Takt ist jetzt ausgewählt, und dieser Bereich zeigt seine Eigenschaften. Stell seine Frequenz auf 5 Hz, dann zählt die Anzeige schneller.",
+            "title": "Ändere ein Bauteil"
+        },
+        "switches": {
+            "body": "Der Schalter „Sun“ (Sonne) ist schon an. Klicke auch auf „Bamboo“ (Bambus): Das AND-Gatter weckt den Panda nur, wenn beide an sind. Helle Leitungen führen eine 1, dunkle eine 0.",
+            "title": "Weck den Panda auf"
+        },
+        "title": "Willkommen bei wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda ist ein Simulator für digitale Logikschaltungen. Du kannst Schaltungen bauen, indem du Komponenten platzierst und miteinander verbindest. Diese Tour zeigt dir die wichtigsten Teile der Oberfläche.",
+            "body": "Hier baust du digitale Schaltungen und siehst ihnen bei der Arbeit zu. Diese läuft schon, du kannst also gleich mit ihr spielen.",
             "title": "Willkommen bei wiRedPanda!"
         }
     }

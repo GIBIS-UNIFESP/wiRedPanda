@@ -1,0 +1,57 @@
+{
+  "id": "welcome",
+  "title": "Welcome to wiRedPanda",
+  "description": "A first look at the app, with a circuit that is already running.",
+  "circuit": "welcome/welcome.panda",
+  "steps": [
+    {
+      "key": "welcome",
+      "title": "Welcome to wiRedPanda!",
+      "body": "Here you build digital circuits and watch them work. This one is already running, so you can start by playing with it.",
+      "target": ""
+    },
+    {
+      "key": "switches",
+      "title": "Wake the panda up",
+      "body": "The sun is already on. Click the Bamboo switch too: the And gate wakes the panda up only when both are on. Bright wires carry a 1, and dark ones a 0.",
+      "target": "frame:1. Click"
+    },
+    {
+      "key": "chip",
+      "title": "A circuit inside another",
+      "body": "A clock makes this chip count from 0 to 9. Double-click the chip to see what it is made of. When you are done looking, go to the next step.",
+      "target": "frame:2. Look inside"
+    },
+    {
+      "key": "properties",
+      "title": "Change a part",
+      "body": "The clock is now selected, and this panel shows its properties. Set its frequency to 5 Hz, and the display counts faster.",
+      "target": "elementEditor",
+      "click": [
+        "select:Clock"
+      ]
+    },
+    {
+      "key": "parts",
+      "title": "All the parts",
+      "body": "Gates, inputs, outputs, memory and chips: each tab has a group of parts. Drag one to the canvas to use it. To find a part by its name, type it in the search box.",
+      "target": "elementPalette",
+      "click": [
+        "select:none",
+        "gatesTab"
+      ]
+    },
+    {
+      "key": "first-wire",
+      "title": "Your first wire",
+      "body": "Drag from the pin of the button to the red pin of the buzzer. Then press the button to hear it.",
+      "target": "frame:3. Your turn"
+    },
+    {
+      "key": "next-steps",
+      "title": "What to do next",
+      "body": "The Learn menu has a tour about waveforms, and exercises that help you build your first circuits. The Examples menu has games, and even a small computer.",
+      "target": "learnMenu"
+    }
+  ]
+}

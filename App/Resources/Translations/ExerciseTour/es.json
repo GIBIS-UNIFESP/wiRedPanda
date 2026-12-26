@@ -275,48 +275,60 @@
             "instruction": "Conecta el Interruptor de Entrada restante a la entrada T, el Clock a la entrada Clk, y las salidas Q y Q̅ a los LED"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Construye tu circuito aquí. Arrastra componentes desde la paleta y luego conéctalos haciendo clic y arrastrando desde un puerto de salida (lado derecho de un componente) hasta un puerto de entrada (lado izquierdo de otro).",
-            "title": "El lienzo"
+    "waveforms": {
+        "circuit": {
+            "body": "Dos interruptores tienen cuatro combinaciones, y podrías probarlas a mano. El visor de formas de onda las prueba por ti y muestra todos los resultados juntos.",
+            "title": "Todas las combinaciones"
         },
-        "combinational-mode": {
-            "body": "El botón resaltado (Combinacional) se acaba de activar automáticamente: rellena las filas de entrada con todas las combinaciones posibles de 0/1, dándote una tabla de verdad completa con un solo clic.",
-            "title": "Modo combinacional"
+        "combinational": {
+            "body": "Este botón llena las filas de los interruptores con todas las combinaciones. Acabamos de pulsarlo por ti: el LED solo está en 1 en la última columna, donde los dos interruptores están en 1.",
+            "title": "La tabla de verdad"
         },
-        "component-palette": {
-            "body": "Este panel enumera todos los componentes disponibles: puertas lógicas, entradas, salidas, flip-flops y más. Los componentes están organizados por categoría mediante las pestañas de la parte superior. Haz clic en una pestaña para explorar su categoría.",
-            "title": "Paleta de componentes"
+        "description": "Mira las señales de un circuito a lo largo del tiempo y obtén su tabla de verdad.",
+        "edit-cells": {
+            "body": "Haz doble clic en una celda de un interruptor para cambiarla entre 0 y 1. La fila del LED la sigue.",
+            "title": "Prueba tus propios valores"
         },
-        "description": "Un recorrido guiado por la interfaz principal: paleta, lienzo, barra de herramientas y panel de propiedades.",
-        "editing-cells": {
-            "body": "También puedes editar la forma de onda manualmente. Haz doble clic en cualquier celda de la fila de Clock para alternarla entre 0 y 1; la fila de LED se actualiza al instante para reflejar la nueva salida.",
-            "title": "Edición manual de celdas"
+        "open-viewer": {
+            "body": "Este botón lo abre. Haz clic en él o ve al paso siguiente.",
+            "title": "El visor de formas de onda"
         },
-        "element-properties": {
-            "body": "Cuando seleccionas un componente en el lienzo, sus propiedades aparecen aquí. Puedes establecer etiquetas, colores, tipos de disparo y otros ajustes específicos del componente. Prueba a seleccionar un componente colocado para ver sus opciones.",
-            "title": "Propiedades del elemento"
+        "rows": {
+            "body": "Los interruptores están arriba, y el LED con el panda está debajo de ellos. Cada columna es un paso en el tiempo. Los interruptores siguen en 0.",
+            "title": "Una fila para cada señal"
         },
-        "logic-gates": {
-            "body": "La pestaña Puertas contiene Y, O, No, NAND, NOR, O-Exclusiva y otras puertas lógicas fundamentales. Arrastra cualquier puerta de esta lista al lienzo para agregarla a tu circuito.",
-            "title": "Puertas lógicas"
+        "title": "Formas de onda"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Un reloj hace que este chip cuente de 0 a 9. Haz doble clic en el chip para ver de qué está hecho. Cuando termines de mirar, ve al paso siguiente.",
+            "title": "Un circuito dentro de otro"
         },
-        "search-bar": {
-            "body": "Usa la barra de búsqueda para encontrar rápidamente cualquier componente por su nombre. Mientras escribes, aparece debajo una lista filtrada que muestra los componentes coincidentes de todas las categorías.",
-            "title": "Barra de búsqueda"
+        "description": "Un primer vistazo a la aplicación, con un circuito que ya está funcionando.",
+        "first-wire": {
+            "body": "Arrastra desde el pin del botón hasta el pin rojo del zumbador. Después, pulsa el botón para oírlo.",
+            "title": "Tu primer cable"
         },
-        "title": "Recorrido por la interfaz de wiRedPanda",
-        "waveform-table": {
-            "body": "La tabla de formas de onda muestra cada señal de tu circuito. La fila de Clock es la entrada; la fila de LED es la salida calculada. Cada columna es un paso de tiempo de simulación, así puedes ver exactamente cómo la salida sigue a la entrada.",
-            "title": "Cómo leer la tabla de formas de onda"
+        "next-steps": {
+            "body": "El menú Aprender tiene un recorrido sobre las formas de onda y ejercicios que te ayudan a construir tus primeros circuitos. El menú Ejemplos tiene juegos, e incluso un pequeño ordenador.",
+            "title": "Qué hacer ahora"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda incluye un visor de formas de onda llamado BeWavedDolphin. Muestra cómo cambia cada señal de tu circuito a lo largo del tiempo: las entradas como filas en la parte superior, las salidas debajo, y cada columna representa un paso de tiempo de simulación. Haz clic en el botón resaltado de la barra de herramientas para abrirlo.",
-            "title": "Visor de formas de onda"
+        "parts": {
+            "body": "Puertas, entradas, salidas, memoria y chips: cada pestaña tiene un grupo de componentes. Arrastra uno al lienzo para usarlo. Para encontrar un componente por su nombre, escríbelo en el cuadro de búsqueda.",
+            "title": "Todos los componentes"
         },
+        "properties": {
+            "body": "El reloj está ahora seleccionado, y este panel muestra sus propiedades. Pon su frecuencia en 5 Hz, y la pantalla contará más rápido.",
+            "title": "Cambia un componente"
+        },
+        "switches": {
+            "body": "El interruptor \"Sun\" (sol) ya está encendido. Haz clic también en \"Bamboo\" (bambú): la puerta AND solo despierta al panda cuando los dos están encendidos. Los cables claros llevan un 1, y los oscuros, un 0.",
+            "title": "Despierta al panda"
+        },
+        "title": "Te damos la bienvenida a wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda es un simulador de circuitos lógicos digitales. Puedes construir circuitos colocando componentes y conectándolos entre sí. Este recorrido te mostrará las partes principales de la interfaz.",
-            "title": "¡Bienvenido a wiRedPanda!"
+            "body": "Aquí construyes circuitos digitales y los ves funcionar. Este ya está en marcha, así que puedes empezar jugando con él.",
+            "title": "¡Te damos la bienvenida a wiRedPanda!"
         }
     }
 }

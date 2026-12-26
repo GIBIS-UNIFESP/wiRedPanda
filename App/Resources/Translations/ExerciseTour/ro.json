@@ -275,47 +275,59 @@
             "instruction": "Conectați Comutator de intrare-ul rămas la intrarea T, Ceasul la intrarea Clk, iar ieșirile Q și Q̅ la LED-uri"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Construiți-vă circuitul aici. Trageți componente din paletă, apoi conectați-le făcând clic și trăgând de la un port de ieșire (partea dreaptă a unei componente) la un port de intrare (partea stângă a alteia).",
-            "title": "Suprafața de lucru"
+    "waveforms": {
+        "circuit": {
+            "body": "Două comutatoare au patru combinații, pe care le-ai putea încerca manual. Vizualizatorul de forme de undă le încearcă pentru tine și arată toate rezultatele împreună.",
+            "title": "Toate combinațiile"
         },
-        "combinational-mode": {
-            "body": "Butonul evidențiat (Combinațional) a fost tocmai activat automat — acesta completează rândurile de intrare cu fiecare combinație posibilă de 0/1, oferindu-vă un tabel de adevăr complet dintr-un singur clic.",
-            "title": "Mod combinațional"
+        "combinational": {
+            "body": "Acest buton umple rândurile comutatoarelor cu toate combinațiile. Tocmai a fost apăsat pentru tine: LED-ul este la 1 doar în ultima coloană, unde ambele comutatoare sunt la 1.",
+            "title": "Tabelul de adevăr"
         },
-        "component-palette": {
-            "body": "Acest panou listează toate componentele disponibile — porți logice, intrări, ieșiri, bistabile și altele. Componentele sunt organizate pe categorii folosind filele din partea de sus. Faceți clic pe o filă pentru a-i răsfoi categoria.",
-            "title": "Paleta de componente"
+        "description": "Vezi semnalele unui circuit în timp și obține tabelul lui de adevăr.",
+        "edit-cells": {
+            "body": "Fă dublu clic pe o celulă a unui comutator ca să o schimbi între 0 și 1. Rândul LED-ului se actualizează.",
+            "title": "Încearcă propriile valori"
         },
-        "description": "Un ghid pas cu pas al interfeței principale — paletă, suprafață de lucru, bară de instrumente și panou de proprietăți.",
-        "editing-cells": {
-            "body": "De asemenea, puteți edita forma de undă manual. Faceți dublu clic pe orice celulă din rândul Ceas pentru a o comuta între 0 și 1 — rândul LED se actualizează instantaneu pentru a reflecta noua ieșire.",
-            "title": "Editarea manuală a celulelor"
+        "open-viewer": {
+            "body": "Acest buton îl deschide. Fă clic pe el sau treci la pasul următor.",
+            "title": "Vizualizatorul de forme de undă"
         },
-        "element-properties": {
-            "body": "Când selectați o componentă pe suprafața de lucru, proprietățile acesteia apar aici. Puteți seta etichete, culori, tipuri de declanșare și alte setări specifice componentei. Încercați să selectați o componentă plasată pentru a-i vedea opțiunile.",
-            "title": "Proprietățile elementului"
+        "rows": {
+            "body": "Comutatoarele sunt sus, iar LED-ul cu ursul panda este sub ele. Fiecare coloană este un pas în timp. Comutatoarele sunt încă la 0.",
+            "title": "Un rând pentru fiecare semnal"
         },
-        "logic-gates": {
-            "body": "Fila Porți conține Și, Sau, Nu, Nand, Nor, Xor și alte porți logice fundamentale. Trageți orice poartă din această listă pe suprafața de lucru pentru a o adăuga circuitului dvs.",
-            "title": "Porți logice"
+        "title": "Forme de undă"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Un ceas face acest cip să numere de la 0 la 9. Fă dublu clic pe cip ca să vezi din ce este făcut. Când ai terminat de privit, treci la pasul următor.",
+            "title": "Un circuit în alt circuit"
         },
-        "search-bar": {
-            "body": "Folosiți bara de căutare pentru a găsi rapid orice componentă după nume. Pe măsură ce tastați, apare mai jos o listă filtrată care afișează componentele corespunzătoare din toate categoriile.",
-            "title": "Bara de căutare"
+        "description": "O primă privire asupra aplicației, cu un circuit care funcționează deja.",
+        "first-wire": {
+            "body": "Trage de la pinul butonului până la pinul roșu al soneriei. Apoi apasă butonul ca să o auzi.",
+            "title": "Primul tău fir"
         },
-        "title": "Tur al interfeței wiRedPanda",
-        "waveform-table": {
-            "body": "Tabelul de forme de undă afișează fiecare semnal din circuitul dvs. Rândul Ceas este intrarea; rândul LED este ieșirea calculată. Fiecare coloană este un pas de timp al simulării — puteți vedea exact cum ieșirea urmează intrarea.",
-            "title": "Citirea tabelului de forme de undă"
+        "next-steps": {
+            "body": "Meniul Învață conține un tur despre formele de undă și exerciții care te ajută să construiești primele tale circuite. Meniul Exemple conține jocuri și chiar un mic calculator.",
+            "title": "Ce urmează"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda include un vizualizator de forme de undă numit BeWavedDolphin. Acesta arată cum se schimbă fiecare semnal din circuitul dvs. în timp — intrările ca rânduri în partea de sus, ieșirile dedesubt, fiecare coloană reprezentând un pas de timp al simulării. Faceți clic pe butonul evidențiat din bara de instrumente pentru a-l deschide.",
-            "title": "Vizualizator de forme de undă"
+        "parts": {
+            "body": "Porți, intrări, ieșiri, memorie și cipuri: fiecare filă conține un grup de componente. Trage una pe suprafața de lucru ca să o folosești. Ca să găsești o componentă după nume, scrie-l în caseta de căutare.",
+            "title": "Toate componentele"
         },
+        "properties": {
+            "body": "Ceasul este acum selectat, iar acest panou îi arată proprietățile. Setează-i frecvența la 5 Hz, iar afișajul va număra mai repede.",
+            "title": "Modifică o componentă"
+        },
+        "switches": {
+            "body": "Comutatorul „Sun” (soare) este deja pornit. Fă clic și pe „Bamboo” (bambus): poarta AND trezește ursul panda doar când ambele sunt pornite. Firele deschise la culoare poartă un 1, iar cele închise un 0.",
+            "title": "Trezește ursul panda"
+        },
+        "title": "Bun venit în wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda este un simulator de circuite logice digitale. Puteți construi circuite plasând componente și conectându-le între ele. Acest tur vă va arăta părțile principale ale interfeței.",
+            "body": "Aici construiești circuite digitale și le vezi funcționând. Acesta funcționează deja, așa că poți începe prin a te juca cu el.",
             "title": "Bun venit în wiRedPanda!"
         }
     }

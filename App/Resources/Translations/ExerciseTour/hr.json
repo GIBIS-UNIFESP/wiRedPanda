@@ -275,47 +275,59 @@
             "instruction": "Povežite preostali Ulazni prekač s ulazom T, Takt s ulazom Clk, a izlaze Q i Q̅ s LED-ovima"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Ovdje izradite svoj krug. Povucite komponente iz palete, a zatim ih povežite klikanjem i povlačenjem od izlaznog porta (desna strana komponente) do ulaznog porta (lijeva strana druge).",
-            "title": "Radna površina"
+    "waveforms": {
+        "circuit": {
+            "body": "Dva prekidača imaju četiri kombinacije i mogli biste ih isprobati ručno. Prikaz valnih oblika isprobava ih za vas i pokazuje sve rezultate zajedno.",
+            "title": "Sve kombinacije"
         },
-        "combinational-mode": {
-            "body": "Istaknuta tipka (Kombinacijski) upravo je automatski aktivirana — ona popunjava ulazne retke svakom mogućom kombinacijom 0/1, dajući vam potpunu tablicu istinitosti jednim klikom.",
-            "title": "Kombinacijski način rada"
+        "combinational": {
+            "body": "Ovaj gumb popunjava retke prekidača svim kombinacijama. Upravo je pritisnut za vas: LED je na 1 samo u zadnjem stupcu, gdje su oba prekidača na 1.",
+            "title": "Tablica istinitosti"
         },
-        "component-palette": {
-            "body": "Ovo okno navodi sve dostupne komponente — logičke sklopove, ulaze, izlaze, bistabile i drugo. Komponente su organizirane po kategorijama pomoću kartica na vrhu. Kliknite karticu da biste pregledali njezinu kategoriju.",
-            "title": "Paleta komponenti"
+        "description": "Pogledajte signale sklopa kroz vrijeme i dobijte njegovu tablicu istinitosti.",
+        "edit-cells": {
+            "body": "Dvaput kliknite na ćeliju prekidača da je promijenite između 0 i 1. Redak LED-a prati promjenu.",
+            "title": "Isprobajte vlastite vrijednosti"
         },
-        "description": "Vođeni obilazak glavnog sučelja — paleta, radna površina, alatna traka i okno svojstava.",
-        "editing-cells": {
-            "body": "Valni oblik možete uređivati i ručno. Dvokliknite bilo koju ćeliju u retku Takt da biste je prebacili između 0 i 1 — redak LED se odmah ažurira odražavajući novi izlaz.",
-            "title": "Ručno uređivanje ćelija"
-        },
-        "element-properties": {
-            "body": "Kada odaberete komponentu na radnoj površini, ovdje se prikazuju njezina svojstva. Možete postaviti oznake, boje, vrste okidanja i druge postavke specifične za komponentu. Pokušajte odabrati postavljenu komponentu da biste vidjeli njezine opcije.",
-            "title": "Svojstva elementa"
-        },
-        "logic-gates": {
-            "body": "Kartica Sklopovi sadrži I, Ili, Ne, Nand, Nor, Xor i druge temeljne logičke sklopove. Povucite bilo koji sklop s ovog popisa na radnu površinu da biste ga dodali svom krugu.",
-            "title": "Logički sklopovi"
-        },
-        "search-bar": {
-            "body": "Koristite traku za pretraživanje da biste brzo pronašli bilo koju komponentu po nazivu. Dok tipkate, ispod se pojavljuje filtrirani popis odgovarajućih komponenti iz svih kategorija.",
-            "title": "Traka za pretraživanje"
-        },
-        "title": "Obilazak sučelja wiRedPanda",
-        "waveform-table": {
-            "body": "Tablica valnih oblika prikazuje svaki signal u vašem krugu. Redak Takt je ulaz; redak LED je izračunati izlaz. Svaki stupac je jedan vremenski korak simulacije — možete točno vidjeti kako izlaz prati ulaz.",
-            "title": "Čitanje tablice valnih oblika"
-        },
-        "waveform-viewer": {
-            "body": "wiRedPanda uključuje prikaz valnih oblika pod nazivom BeWavedDolphin. Prikazuje kako se svaki signal u vašem krugu mijenja tijekom vremena — ulazi kao retci na vrhu, izlazi ispod, pri čemu svaki stupac predstavlja jedan vremenski korak simulacije. Kliknite istaknutu tipku na alatnoj traci da biste ga otvorili.",
+        "open-viewer": {
+            "body": "Ovaj ga gumb otvara. Kliknite ga ili prijeđite na sljedeći korak.",
             "title": "Prikaz valnih oblika"
         },
+        "rows": {
+            "body": "Prekidači su na vrhu, a LED s pandom je ispod njih. Svaki je stupac jedan korak u vremenu. Prekidači su još na 0.",
+            "title": "Jedan redak za svaki signal"
+        },
+        "title": "Valni oblici"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Zbog takta ovaj čip broji od 0 do 9. Dvaput kliknite na čip da vidite od čega se sastoji. Kad završite s gledanjem, prijeđite na sljedeći korak.",
+            "title": "Sklop unutar drugog"
+        },
+        "description": "Prvi pogled na aplikaciju, sa sklopom koji već radi.",
+        "first-wire": {
+            "body": "Povucite od pina tipke do crvenog pina zvončića. Zatim pritisnite tipku da ga čujete.",
+            "title": "Vaša prva žica"
+        },
+        "next-steps": {
+            "body": "Izbornik Učenje sadrži obilazak o valnim oblicima i vježbe koje vam pomažu izgraditi prve sklopove. Izbornik Primjeri sadrži igre, pa čak i malo računalo.",
+            "title": "Što dalje"
+        },
+        "parts": {
+            "body": "Vrata, ulazi, izlazi, memorija i čipovi: svaka kartica ima svoju skupinu komponenti. Povucite komponentu na radnu površinu da biste je koristili. Da biste je pronašli po nazivu, upišite ga u polje za pretraživanje.",
+            "title": "Sve komponente"
+        },
+        "properties": {
+            "body": "Takt je sada odabran, a ova ploča prikazuje njegova svojstva. Postavite frekvenciju na 5 Hz i zaslon će brojiti brže.",
+            "title": "Promijenite komponentu"
+        },
+        "switches": {
+            "body": "Prekidač „Sun” (sunce) već je uključen. Kliknite i na „Bamboo” (bambus): vrata AND bude pandu samo kad su oba uključena. Svijetle žice nose 1, a tamne 0.",
+            "title": "Probudite pandu"
+        },
+        "title": "Dobro došli u wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda je simulator digitalnih logičkih krugova. Krugove možete izrađivati postavljanjem komponenti i njihovim međusobnim povezivanjem. Ovaj obilazak pokazat će vam glavne dijelove sučelja.",
+            "body": "Ovdje gradite digitalne sklopove i gledate kako rade. Ovaj već radi, pa možete početi tako da se poigrate s njim.",
             "title": "Dobro došli u wiRedPanda!"
         }
     }

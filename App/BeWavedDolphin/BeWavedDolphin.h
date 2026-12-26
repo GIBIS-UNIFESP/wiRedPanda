@@ -147,6 +147,10 @@ public:
     /// Triggers the combinational input-pattern generator (for tour automation).
     void triggerCombinational();
 
+    /// Sets whether the user is only trying the window out, as in a tour. The changes made
+    /// meanwhile don't count as unsaved: see WorkSpace::setPractice().
+    void setPractice(bool practice);
+
 protected:
     // --- Qt event overrides ---
 
@@ -258,6 +262,7 @@ private:
     std::unique_ptr<WaveformSimulator> m_simDriver;   ///< Drives the column-by-column simulation sweep.
     std::unique_ptr<DolphinZoom> m_zoom;              ///< Owns the table's zoom state + view metrics.
     bool m_edited                  = false;           ///< True if the waveform has unsaved changes.
+    bool m_isPractice              = false;           ///< True if the changes are only for practice (see setPractice()).
     const bool m_askConnection;                       ///< If true, closing consults checkSave()'s save-changes prompt.
     int m_clockPeriod              = 0;               ///< Period used by "Set Clock Wave" (0 = auto).
     int m_inputPorts               = 0;               ///< Number of input ports in the circuit.

@@ -275,47 +275,59 @@
             "instruction": "Ühendage ülejäänud Sisendlüliti T-sisendiga, Kell Clk-sisendiga ning Q- ja Q̅-väljundid LED-idega"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Ehitage oma skeem siia. Lohistage komponente paletist, seejärel ühendage need klõpsates ja lohistades väljundpordist (komponendi parem pool) sisendporti (teise komponendi vasak pool).",
-            "title": "Tööala"
+    "waveforms": {
+        "circuit": {
+            "body": "Kahel lülitil on neli kombinatsiooni ja sa võiksid neid käsitsi proovida. Signaalikuju vaatur proovib need sinu eest läbi ja näitab kõiki tulemusi koos.",
+            "title": "Kõik kombinatsioonid"
         },
-        "combinational-mode": {
-            "body": "Esile tõstetud nupp (Kombinatoorne) käivitati just automaatselt — see täidab sisendread iga võimaliku 0/1-kombinatsiooniga, andes teile täieliku tõeväärtustabeli ühe klõpsuga.",
-            "title": "Kombinatoorne režiim"
+        "combinational": {
+            "body": "See nupp täidab lülitite read kõigi kombinatsioonidega. Seda vajutati just sinu eest: LED on väärtusega 1 ainult viimases veerus, kus mõlemad lülitid on väärtusega 1.",
+            "title": "Tõeväärtustabel"
         },
-        "component-palette": {
-            "body": "See paneel loetleb kõik saadaolevad komponendid — loogikaväravad, sisendid, väljundid, trigerid ja muu. Komponendid on rühmitatud kategooriate kaupa ülaosas olevate vahekaartide abil. Klõpsake vahekaardil selle kategooria sirvimiseks.",
-            "title": "Komponentide palett"
+        "description": "Vaata skeemi signaale ajas ja saa selle tõeväärtustabel.",
+        "edit-cells": {
+            "body": "Topeltklõpsa lüliti lahtril, et vahetada seda 0 ja 1 vahel. LEDi rida muutub kaasa.",
+            "title": "Proovi oma väärtusi"
         },
-        "description": "Juhitud tiir peamises kasutajaliideses — palett, tööala, tööriistariba ja omaduste paneel.",
-        "editing-cells": {
-            "body": "Signaalikuju saate muuta ka käsitsi. Topeltklõpsake mis tahes lahtrit Kell-real, et lülitada see 0 ja 1 vahel — LED-rida uueneb koheselt, kajastades uut väljundit.",
-            "title": "Lahtrite käsitsi muutmine"
-        },
-        "element-properties": {
-            "body": "Kui valite tööalal komponendi, kuvatakse selle omadused siin. Saate määrata sildid, värvid, käivitustüübid ja muud komponendipõhised seaded. Proovige valida paigutatud komponent, et näha selle valikuid.",
-            "title": "Elemendi omadused"
-        },
-        "logic-gates": {
-            "body": "Vahekaart Väravad sisaldab JA-, Or-, EI-, Nand-, EI-VÕI-, Xor- ja teisi põhilisi loogikaväravaid. Lohistage mis tahes värav sellest loendist tööalale, et lisada see oma skeemi.",
-            "title": "Loogikaväravad"
-        },
-        "search-bar": {
-            "body": "Kasutage otsinguriba, et kiiresti leida mis tahes komponent nime järgi. Tippimise ajal ilmub allpool filtreeritud loend, mis kuvab vastavaid komponente kõigist kategooriatest.",
-            "title": "Otsinguriba"
-        },
-        "title": "wiRedPanda kasutajaliidese tutvustus",
-        "waveform-table": {
-            "body": "Signaalikuju tabel näitab iga signaali teie skeemis. Kell-rida on sisend; LED-rida on arvutatud väljund. Iga veerg on üks simulatsiooni ajasamm — näete täpselt, kuidas väljund sisendit järgib.",
-            "title": "Signaalikuju tabeli lugemine"
-        },
-        "waveform-viewer": {
-            "body": "wiRedPanda sisaldab signaalikuju vaaturit nimega BeWavedDolphin. See näitab, kuidas iga signaal teie skeemis aja jooksul muutub — sisendid ridadena ülal, väljundid all, kusjuures iga veerg esindab ühte simulatsiooni ajasammu. Klõpsake esile tõstetud tööriistariba nuppu selle avamiseks.",
+        "open-viewer": {
+            "body": "See nupp avab selle. Klõpsa sellel või mine järgmise sammu juurde.",
             "title": "Signaalikuju vaatur"
         },
+        "rows": {
+            "body": "Lülitid on üleval ja pandaga LED on nende all. Iga veerg on üks samm ajas. Lülitid on veel väärtusega 0.",
+            "title": "Iga signaali jaoks üks rida"
+        },
+        "title": "Signaalikujud"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Kell paneb selle kiibi lugema 0-st 9-ni. Topeltklõpsa kiibil, et näha, millest see koosneb. Kui oled vaatamise lõpetanud, mine järgmise sammu juurde.",
+            "title": "Skeem teise skeemi sees"
+        },
+        "description": "Esimene pilk rakendusele koos skeemiga, mis juba töötab.",
+        "first-wire": {
+            "body": "Lohista nupu viigust summeri punase viiguni. Seejärel vajuta nuppu, et summerit kuulda.",
+            "title": "Sinu esimene juhe"
+        },
+        "next-steps": {
+            "body": "Menüüs Õpi on ekskursioon signaalikujude kohta ja harjutused, mis aitavad ehitada esimesi skeeme. Menüüs Näited on mänge ja isegi väike arvuti.",
+            "title": "Mida edasi teha"
+        },
+        "parts": {
+            "body": "Väravad, sisendid, väljundid, mälu ja kiibid: igal kaardil on oma rühm komponente. Kasutamiseks lohista komponent tööalale. Komponendi leidmiseks nime järgi kirjuta see otsinguväljale.",
+            "title": "Kõik komponendid"
+        },
+        "properties": {
+            "body": "Kell on nüüd valitud ja see paneel näitab selle omadusi. Määra sageduseks 5 Hz ja näidik loeb kiiremini.",
+            "title": "Muuda komponenti"
+        },
+        "switches": {
+            "body": "Lüliti „Sun“ (päike) on juba sees. Klõpsa ka lülitil „Bamboo“ (bambus): AND-värav äratab panda ainult siis, kui mõlemad on sees. Heledad juhtmed kannavad väärtust 1 ja tumedad väärtust 0.",
+            "title": "Ärata panda üles"
+        },
+        "title": "Tere tulemast wiRedPandasse",
         "welcome": {
-            "body": "wiRedPanda on digitaalsete loogikaskeemide simulaator. Saate ehitada skeeme, paigutades komponente ja neid omavahel ühendades. See tiir näitab teile liidese peamisi osi.",
+            "body": "Siin ehitad digitaalskeeme ja näed neid töötamas. See skeem juba töötab, nii et võid alustada sellega mängimisest.",
             "title": "Tere tulemast wiRedPandasse!"
         }
     }

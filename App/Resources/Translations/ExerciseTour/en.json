@@ -261,47 +261,59 @@
       "instruction": "Connect the remaining Input Switch to the T input, the Clock to the Clk input, and the Q and Q̅ outputs to the LEDs"
     }
   },
-  "ui-overview": {
-    "canvas": {
-      "body": "Build your circuit here. Drag components from the palette, then connect them by clicking and dragging from an output port (right side of a component) to an input port (left side of another).",
-      "title": "The Canvas"
+  "waveforms": {
+    "circuit": {
+      "body": "Two switches have four combinations, and you could try them by hand. The waveform viewer tries them for you, and shows all the results together.",
+      "title": "Every combination"
     },
-    "combinational-mode": {
-      "body": "The highlighted button (Combinational) was just triggered automatically — it fills the input rows with every possible 0/1 combination, giving you a complete truth table in one click.",
-      "title": "Combinational Mode"
+    "combinational": {
+      "body": "This button fills the rows of the switches with every combination. It was just pressed for you: the LED is at 1 only in the last column, where both switches are at 1.",
+      "title": "The truth table"
     },
-    "component-palette": {
-      "body": "This panel lists all available components — logic gates, inputs, outputs, flip-flops, and more. Components are organized by category using the tabs at the top. Click a tab to browse its category.",
-      "title": "Component Palette"
+    "description": "See the signals of a circuit over time, and get its truth table.",
+    "edit-cells": {
+      "body": "Double-click a cell of a switch to change it between 0 and 1. The row of the LED follows.",
+      "title": "Try your own values"
     },
-    "description": "A guided walkthrough of the main interface — palette, canvas, toolbar, and properties panel.",
-    "editing-cells": {
-      "body": "You can also edit the waveform by hand. Double-click any cell in the Clock row to flip it between 0 and 1 — the LED row updates instantly to reflect the new output.",
-      "title": "Editing Cells Manually"
+    "open-viewer": {
+      "body": "This button opens it. Click it, or go to the next step.",
+      "title": "The waveform viewer"
     },
-    "element-properties": {
-      "body": "When you select a component on the canvas, its properties appear here. You can set labels, colors, trigger types, and other component-specific settings. Try selecting a placed component to see its options.",
-      "title": "Element Properties"
+    "rows": {
+      "body": "The switches are at the top, and the LED with the panda is below them. Each column is one step in time. The switches are still at 0.",
+      "title": "One row for each signal"
     },
-    "logic-gates": {
-      "body": "The Gates tab contains AND, OR, NOT, NAND, NOR, XOR, and other fundamental logic gates. Drag any gate from this list onto the canvas to add it to your circuit.",
-      "title": "Logic Gates"
+    "title": "Waveforms"
+  },
+  "welcome": {
+    "chip": {
+      "body": "A clock makes this chip count from 0 to 9. Double-click the chip to see what it is made of. When you are done looking, go to the next step.",
+      "title": "A circuit inside another"
     },
-    "search-bar": {
-      "body": "Use the search bar to quickly find any component by name. As you type, a filtered list appears below showing matching components across all categories.",
-      "title": "Search Bar"
+    "description": "A first look at the app, with a circuit that is already running.",
+    "first-wire": {
+      "body": "Drag from the pin of the button to the red pin of the buzzer. Then press the button to hear it.",
+      "title": "Your first wire"
     },
-    "title": "wiRedPanda Interface Tour",
-    "waveform-table": {
-      "body": "The waveform table shows every signal in your circuit. The Clock row is the input; the LED row is the computed output. Each column is one simulation time step — you can see exactly how the output follows the input.",
-      "title": "Reading the Waveform Table"
+    "next-steps": {
+      "body": "The Learn menu has a tour about waveforms, and exercises that help you build your first circuits. The Examples menu has games, and even a small computer.",
+      "title": "What to do next"
     },
-    "waveform-viewer": {
-      "body": "wiRedPanda includes a waveform viewer called BeWavedDolphin. It shows how every signal in your circuit changes over time — inputs as rows at the top, outputs below, with each column representing one simulation time step. Click the highlighted toolbar button to open it.",
-      "title": "Waveform Viewer"
+    "parts": {
+      "body": "Gates, inputs, outputs, memory and chips: each tab has a group of parts. Drag one to the canvas to use it. To find a part by its name, type it in the search box.",
+      "title": "All the parts"
     },
+    "properties": {
+      "body": "The clock is now selected, and this panel shows its properties. Set its frequency to 5 Hz, and the display counts faster.",
+      "title": "Change a part"
+    },
+    "switches": {
+      "body": "The sun is already on. Click the Bamboo switch too: the And gate wakes the panda up only when both are on. Bright wires carry a 1, and dark ones a 0.",
+      "title": "Wake the panda up"
+    },
+    "title": "Welcome to wiRedPanda",
     "welcome": {
-      "body": "wiRedPanda is a digital logic circuit simulator. You can build circuits by placing components and wiring them together. This tour will show you the main parts of the interface.",
+      "body": "Here you build digital circuits and watch them work. This one is already running, so you can start by playing with it.",
       "title": "Welcome to wiRedPanda!"
     }
   }

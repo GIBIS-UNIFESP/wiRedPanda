@@ -7,6 +7,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QDesktopServices>
+#include <QDir>
 #include <QFile>
 #include <QKeySequence>
 #include <QLabel>
@@ -15,7 +16,9 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QMouseEvent>
+#include <QRegularExpression>
 #include <QScopeGuard>
+#include <QScreen>
 #include <QScrollBar>
 #include <QShortcut>
 #include <QSignalSpy>
@@ -38,6 +41,7 @@
 #include "App/Element/ElementLabel.h"
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/Clock.h"
+#include "App/Element/GraphicElements/Frame.h"
 #include "App/Element/GraphicElements/InputButton.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
@@ -4019,9 +4023,8 @@ void TestMainWindowGui::testActionsAreNoOpsWithNoCurrentTab()
     // ElementPalette::addElementRequested's no-tab guard: deletes the payload and returns.
     emit window->palette()->addElementRequested(new QMimeData());
 
-    // clickTarget()'s own no-tab guards for its two circuit-building demo targets.
-    window->clickTarget(QStringLiteral("setupElementEditorDemo"));
-    window->clickTarget(QStringLiteral("setupWaveformDemo"));
+    // clickTarget()'s own no-tab guard.
+    window->clickTarget(QStringLiteral("select:Clock"));
 
     QVERIFY(window->isVisible());
     QCOMPARE(window->currentTab(), nullptr);
@@ -4366,13 +4369,13 @@ void TestMainWindowGui::testClickTargetDrivesEachKnownId()
 
     window->clickTarget(QStringLiteral("bwd:actionCombinational")); // m_bwd is valid now.
 
-    const int elementsBefore = static_cast<int>(scene->elements().size());
-    window->clickTarget(QStringLiteral("setupElementEditorDemo"));
-    QCOMPARE(scene->elements().size(), elementsBefore + 1);
-
-    const int elementsBeforeWave = static_cast<int>(scene->elements().size());
-    window->clickTarget(QStringLiteral("setupWaveformDemo"));
-    QCOMPARE(scene->elements().size(), elementsBeforeWave + 4); // 2 clocks + And + Led
+    // Selects only the first element of the type, and nothing if there is none.
+    scene->addItem(new Led());
+    window->clickTarget(QStringLiteral("select:Led"));
+    QCOMPARE(scene->selectedElements().size(), 1);
+    QCOMPARE(scene->selectedElements().constFirst()->elementType(), ElementType::Led);
+    window->clickTarget(QStringLiteral("select:none"));
+    QVERIFY(scene->selectedElements().isEmpty());
 
     // Unknown id: must be a real no-op, not just non-crashing.
     const int elementsBeforeUnknown = static_cast<int>(scene->elements().size());
@@ -4419,6 +4422,14 @@ void TestMainWindowGui::testResolveTourTargetForEachKnownId()
     QVERIFY2(!window->resolveTourTarget(QStringLiteral("bwd:tableView")).isNull(), "bwd:tableView");
     QVERIFY2(!window->resolveTourTarget(QStringLiteral("bwd:toolbar")).isNull(), "bwd:toolbar");
     QVERIFY2(!window->resolveTourTarget(QStringLiteral("bwd:menuBar")).isNull(), "bwd:menuBar");
+
+    // A frame of the circuit, by its title.
+    auto *frame = new Frame();
+    frame->setLabel(QStringLiteral("Part 1"));
+    window->currentTab()->scene()->addItem(frame);
+    window->currentTab()->view()->showWholeCircuit();
+    QVERIFY(!window->resolveTourTarget(QStringLiteral("frame:Part 1")).isEmpty());
+    QCOMPARE(window->resolveTourTarget(QStringLiteral("frame:Part 2")), QRect());
 
     // Unknown "bwd:" sub-target and unknown plain id both fall through to the empty rect.
     QCOMPARE(window->resolveTourTarget(QStringLiteral("bwd:notreal")), QRect());
@@ -4620,6 +4631,297 @@ void TestMainWindowGui::testStartTourDrivesClickTargetsAndOverlayParenting()
     QCOMPARE(window->m_tourEngine->currentStep(), 1);
 }
 
+void TestMainWindowGui::startBuiltInTour(MainWindow *window, const QString &name)
+{
+    const QString previousDir = QDir::currentPath();
+    const auto restoreDir = qScopeGuard([&previousDir] { QDir::setCurrent(previousDir); });
+    QDir::setCurrent(TestUtils::examplesDir() + "..");
+    Settings::setTourProgress(name, 0);
+    window->startTour(":/Tours/" + name + ".json");
+    QCoreApplication::processEvents(); // The window may still be getting its final size
+    // The circuit's path is relative to that directory
+    QVERIFY(window->m_tourCircuit);
+}
+
+void TestMainWindowGui::testEveryStepOfTheToursHasItsTarget_data()
+{
+    QTest::addColumn<QString>("name");
+    const auto files = QDir(":/Tours").entryInfoList({"*.json"}, QDir::Files);
+    QVERIFY(files.size() >= 2);
+    for (const auto &file : files) {
+        QTest::newRow(qPrintable(file.completeBaseName())) << file.completeBaseName();
+    }
+}
+
+void TestMainWindowGui::testEveryStepOfTheToursHasItsTarget()
+{
+    QFETCH(QString, name);
+    std::unique_ptr<MainWindow> window(createMW());
+    startBuiltInTour(window.get(), name);
+    const auto *circuit = window->currentTab();
+
+    const int total = window->m_tourEngine->totalSteps();
+    for (int step = 0; step < total; ++step) {
+        QCOMPARE(window->m_tourEngine->currentStep(), step);
+        QCoreApplication::processEvents();
+        const TourOverlay *overlay = window->m_tourOverlay;
+        QVERIFY(overlay);
+
+        const TourStep &data = window->m_tourEngine->currentStepData();
+        QVERIFY2(!data.title.isEmpty() && !data.body.isEmpty(), qPrintable(data.title));
+        if (!data.target.isEmpty()) {
+            const QRect target = window->resolveTourTarget(data.target);
+            QVERIFY2(!target.isEmpty() && overlay->rect().intersects(target), qPrintable(data.target));
+        }
+        QCOMPARE(window->currentTab(), circuit);
+        window->m_tourEngine->advanceStep();
+    }
+
+    QVERIFY(!window->m_tourOverlay);
+    QVERIFY(Settings::completedTours().contains(name));
+    if (window->m_bwd) {
+        window->m_bwd->close(); // Doesn't ask about the values that the tour changed
+    }
+}
+
+void TestMainWindowGui::testTourLeavesNothingBehindOnTheScreen_data()
+{
+    testEveryStepOfTheToursHasItsTarget_data();
+}
+
+void TestMainWindowGui::testTourLeavesNothingBehindOnTheScreen()
+{
+    QFETCH(QString, name);
+    std::unique_ptr<MainWindow> window(createMW());
+    window->setWindowState(Qt::WindowNoState);
+    window->resize(1000, 760);
+    startBuiltInTour(window.get(), name);
+    window->currentTab()->simulation()->stop(); // Nothing else may change between the two pictures
+
+    const auto check = [&] {
+        QTest::qWait(50);
+        TourOverlay *overlay = window->m_tourOverlay;
+        QWidget *top = overlay->window();
+        if (auto *focused = top->focusWidget()) {
+            focused->clearFocus(); // A text cursor blinks
+        }
+        QTest::qWait(50);
+
+        // What was painted step by step, and the same painted at once
+        const QImage onScreen = top->screen()->grabWindow(top->winId()).toImage().convertToFormat(QImage::Format_RGB32);
+        const QImage expected = top->grab().toImage().convertToFormat(QImage::Format_RGB32);
+        QCOMPARE(onScreen.size(), expected.size());
+        QRect different;
+        for (int y = 0; y < expected.height(); ++y) {
+            for (int x = 0; x < expected.width(); ++x) {
+                const QRgb a = onScreen.pixel(x, y), b = expected.pixel(x, y);
+                // Smoothed edges may differ a little. The shadow of the tour differs much more.
+                if (qAbs(qRed(a) - qRed(b)) + qAbs(qGreen(a) - qGreen(b)) + qAbs(qBlue(a) - qBlue(b)) > 90) {
+                    different |= QRect(x, y, 1, 1);
+                }
+            }
+        }
+        QVERIFY2(different.isEmpty(), qPrintable(QString("%1: %2,%3 %4x%5").arg(window->m_tourEngine->currentStepData().title)
+                                                     .arg(different.x()).arg(different.y()).arg(different.width()).arg(different.height())));
+    };
+
+    const int total = window->m_tourEngine->totalSteps();
+    for (int step = 0; step < total; ++step) {
+        check();
+        if (QTest::currentTestFailed()) {
+            break;
+        }
+        if (step < total - 1) {
+            window->m_tourEngine->advanceStep();
+        }
+    }
+    if (window->m_bwd) {
+        window->m_bwd->close();
+    }
+}
+
+void TestMainWindowGui::testTourCircuitIsNotUnsavedWork()
+{
+    std::unique_ptr<MainWindow> window(createMW());
+    auto *tabs = findTabs(window.get());
+    auto *usersTab = window->currentTab();
+
+    startBuiltInTour(window.get(), "welcome");
+    QCOMPARE(tabs->count(), 2);
+    QVERIFY(window->currentTab() != usersTab);
+    QVERIFY(usersTab->scene()->elements().isEmpty());
+
+    auto *scene = window->currentTab()->scene();
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    QVERIFY(!window->hasModifiedFiles());
+    QVERIFY(!window->isWindowModified());
+    QCOMPARE(tabs->tabText(1), QStringLiteral("welcome.panda"));
+
+    // The same after the tour, but from there on it is a circuit like any other
+    emit window->m_tourOverlay->closeRequested();
+    QVERIFY(!window->m_tourEngine->isActive());
+    QVERIFY(!window->hasModifiedFiles());
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    QVERIFY(window->hasModifiedFiles());
+    QCOMPARE(tabs->tabText(1), QStringLiteral("welcome.panda*"));
+}
+
+void TestMainWindowGui::testTourOpensItsCircuitAgain()
+{
+    const QString previousDir = QDir::currentPath();
+    const auto restoreDir = qScopeGuard([&previousDir] { QDir::setCurrent(previousDir); });
+    QVERIFY(QDir::setCurrent(TestUtils::examplesDir() + ".."));
+
+    std::unique_ptr<MainWindow> window(createMW());
+    auto *tabs = findTabs(window.get());
+
+    startBuiltInTour(window.get(), "welcome");
+    const auto elements = window->currentTab()->scene()->elements().size();
+    auto *scene = window->currentTab()->scene();
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+
+    // What the user did in the previous tour isn't there anymore
+    startBuiltInTour(window.get(), "welcome");
+    QCOMPARE(tabs->count(), 2);
+    QCOMPARE(window->currentTab()->scene()->elements().size(), elements);
+
+    // Work done after the tour isn't thrown away without asking
+    emit window->m_tourOverlay->closeRequested();
+    scene = window->currentTab()->scene();
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    {
+        auto cancel = TestUtils::AutoDismisser::answerMessageBox(QMessageBox::Cancel);
+        window->startTour(":/Tours/welcome.json");
+        QCOMPARE(cancel.dismissCount(), 1);
+    }
+    QVERIFY(!window->m_tourEngine->isActive());
+    QVERIFY(!window->m_tourOverlay);
+    QCOMPARE(window->currentTab()->scene(), scene);
+    QCOMPARE(scene->elements().size(), elements + 1);
+}
+
+void TestMainWindowGui::testTourFollowsTheUserIntoAChip()
+{
+    std::unique_ptr<MainWindow> window(createMW());
+    startBuiltInTour(window.get(), "welcome");
+    const TourOverlay *overlay = window->m_tourOverlay; // The same one until the tour ends
+    QVERIFY(overlay);
+    auto *circuit = window->currentTab();
+    while (window->m_tourEngine->currentStepData().target != "frame:2. Look inside") {
+        QVERIFY(window->m_tourEngine->isActive());
+        window->m_tourEngine->advanceStep();
+    }
+    const QRect frame = window->resolveTourTarget("frame:2. Look inside");
+
+    window->loadPandaFile(TestUtils::examplesDir() + "welcome/counter.panda");
+    QCoreApplication::processEvents();
+    QVERIFY(window->currentTab() != circuit);
+    const QRect canvas = window->resolveTourTarget("canvasArea");
+    QCOMPARE(overlay->m_highlightRect, canvas);
+
+    // The next step is about the first circuit
+    window->m_tourEngine->advanceStep();
+    QCOMPARE(window->currentTab(), circuit);
+    window->m_tourEngine->goToPreviousStep();
+    QCOMPARE(overlay->m_highlightRect, frame);
+
+    // The spotlight stays on the frame when the user zooms, and the next step shows it whole
+    circuit->view()->zoomOut();
+    QVERIFY(overlay->m_highlightRect.width() < frame.width());
+    for (int k = 0; k < 6; ++k) {
+        circuit->view()->zoomIn();
+    }
+    window->m_tourEngine->advanceStep();
+    window->m_tourEngine->goToPreviousStep();
+    QCOMPARE(overlay->m_highlightRect.size(), frame.size());
+}
+
+void TestMainWindowGui::testTourEndsWithItsCircuitOrItsWindow()
+{
+    std::unique_ptr<MainWindow> window(createMW());
+    auto *tabs = findTabs(window.get());
+
+    startBuiltInTour(window.get(), "welcome");
+    auto *scene = window->currentTab()->scene();
+    scene->receiveCommand(new AddItemsCommand({new And()}, scene));
+    tabs->tabCloseRequested(tabs->currentIndex()); // Doesn't ask
+    QCOMPARE(tabs->count(), 1);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(!window->m_tourEngine->isActive());
+    QVERIFY(!window->m_tourOverlay);
+
+    startBuiltInTour(window.get(), "waveforms");
+    while (!window->m_bwd) {
+        QVERIFY(window->m_tourEngine->isActive());
+        window->m_tourEngine->advanceStep();
+    }
+    window->m_tourEngine->advanceStep(); // Its button changes the values
+    window->m_bwd->close();              // Doesn't ask either
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(!window->m_bwd);
+    QVERIFY(!window->m_tourEngine->isActive());
+    QVERIFY(!window->hasModifiedFiles());
+}
+
+void TestMainWindowGui::testTourGoesOnWhenTheUserOpensTheWaveforms()
+{
+    std::unique_ptr<MainWindow> window(createMW());
+    startBuiltInTour(window.get(), "waveforms");
+    while (window->m_tourEngine->currentStepData().target != "toolbar") {
+        QVERIFY(window->m_tourEngine->isActive());
+        window->m_tourEngine->advanceStep();
+    }
+    const int step = window->m_tourEngine->currentStep();
+
+    window->findChild<QAction *>("actionWaveform")->trigger();
+    QVERIFY(window->m_bwd);
+    QCOMPARE(window->m_tourEngine->currentStep(), step + 1);
+    QCOMPARE(window->m_tourOverlay->parentWidget(), static_cast<QWidget *>(window->m_bwd));
+
+    // Back to this window, which the other one would block
+    window->m_tourEngine->goToPreviousStep();
+    QVERIFY(!window->m_bwd);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(window->m_tourEngine->isActive());
+    QCOMPARE(window->m_tourOverlay->parentWidget(), static_cast<QWidget *>(window.get()));
+
+    // And forward again, with a new window
+    window->m_tourEngine->advanceStep();
+    QVERIFY(window->m_bwd);
+    QCOMPARE(window->m_tourOverlay->parentWidget(), static_cast<QWidget *>(window->m_bwd));
+}
+
+void TestMainWindowGui::testTourLetsAPartBeDroppedOnTheCanvas()
+{
+    std::unique_ptr<MainWindow> window(createMW());
+    startBuiltInTour(window.get(), "welcome");
+    while (window->m_tourEngine->currentStepData().target != "elementPalette") {
+        QVERIFY(window->m_tourEngine->isActive());
+        window->m_tourEngine->advanceStep();
+    }
+    TourOverlay *overlay = window->m_tourOverlay;
+    auto *search = window->findChild<QLineEdit *>("lineEditSearch");
+    QCOMPARE(window->childAt(search->mapTo(window.get(), search->rect().center())), search);
+
+    // The canvas isn't in the spotlight, so Qt gives the overlay what is dragged over it
+    auto *viewport = window->currentTab()->view()->viewport();
+    const QPoint canvasPos = viewport->mapTo(window.get(), viewport->rect().center());
+    QCOMPARE(window->childAt(canvasPos), overlay);
+
+    std::unique_ptr<QMimeData> data(ElementLabel(QPixmap(16, 16), ElementType::Or, "").mimeData());
+    const QPoint pos = overlay->mapFrom(window.get(), canvasPos);
+    QDragEnterEvent enter = makeDragEnterEvent(pos, Qt::CopyAction, data.get(), Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(overlay, &enter);
+    QVERIFY(!enter.isAccepted());
+    QVERIFY2(window->childAt(canvasPos) == overlay, "This drag has no source, as one from another program");
+
+    // Qt gives the drag to what childAt() finds, and the overlay is back when the drag ends
+    overlay->stepAsideFor(data.get());
+    QCOMPARE(window->childAt(canvasPos), viewport);
+    data.reset();
+    QCOMPARE(window->childAt(canvasPos), overlay);
+}
+
 void TestMainWindowGui::testExerciseStartsOnAnEmptyTab()
 {
     const QString id = QStringLiteral("basic-and-gate");
@@ -4627,14 +4929,15 @@ void TestMainWindowGui::testExerciseStartsOnAnEmptyTab()
     const auto restore = qScopeGuard([&] { Settings::setExerciseProgress(id, progress); });
     Settings::setExerciseProgress(id, 0);
 
-    // The welcome circuit has everything that this exercise asks for
+    // The circuit of the tour has everything that this exercise asks for
     std::unique_ptr<MainWindow> window(createMW());
     auto *tabs = findTabs(window.get());
-    window->loadPandaFile(TestUtils::examplesDir() + "welcome/welcome.panda");
+    startBuiltInTour(window.get(), "welcome");
     QCOMPARE(tabs->count(), 2);
     window->startExercise(":/Exercises/basic-and-gate.json");
     QCoreApplication::processEvents();
 
+    QVERIFY(!window->m_tourEngine->isActive());
     QCOMPARE(tabs->count(), 3);
     QVERIFY(window->currentTab()->scene()->elements().isEmpty());
     QVERIFY(window->m_exerciseEngine->isActive());
@@ -4696,6 +4999,56 @@ void TestMainWindowGui::testSavedWindowSizeIsKept()
     MainWindow window;
     QVERIFY(!window.isMaximized());
     QCOMPARE(window.size(), QSize(780, 640));
+}
+
+void TestMainWindowGui::testWelcomeTourStartsOnlyOnce()
+{
+    const bool shown = Settings::welcomeTourShown();
+    const QString previousDir = QDir::currentPath();
+    const auto restore = qScopeGuard([&] {
+        Settings::setWelcomeTourShown(shown);
+        QDir::setCurrent(previousDir);
+    });
+    QVERIFY(QDir::setCurrent(TestUtils::examplesDir() + ".."));
+    Settings::setTourProgress("welcome", 0);
+
+    Settings::setWelcomeTourShown(false);
+    {
+        std::unique_ptr<MainWindow> window(createMW());
+        window->startWelcomeTour();
+        QVERIFY(window->m_tourEngine->isActive());
+        QCOMPARE(window->m_tourEngine->tourId(), QStringLiteral("welcome"));
+        QCOMPARE(window->currentTab()->fileInfo().fileName(), QStringLiteral("welcome.panda"));
+    }
+    QVERIFY(Settings::welcomeTourShown());
+    {
+        std::unique_ptr<MainWindow> window(createMW());
+        window->startWelcomeTour();
+        QVERIFY(!window->m_tourEngine->isActive());
+        QCOMPARE(findTabs(window.get())->count(), 1);
+    }
+
+    // Without the examples there is no tour, and no error or half open tab either
+    Settings::setWelcomeTourShown(false);
+    QVERIFY(QDir::setCurrent(m_tempDir.path()));
+    std::unique_ptr<MainWindow> window(createMW());
+    QTest::ignoreMessage(QtWarningMsg, QRegularExpression("The welcome tour can't start"));
+    window->startWelcomeTour();
+    QVERIFY(!window->m_tourEngine->isActive());
+    QCOMPARE(findTabs(window.get())->count(), 1);
+}
+
+void TestMainWindowGui::testWelcomeTourWaitsForRecoveredWork()
+{
+    const bool shown = Settings::welcomeTourShown();
+    const auto restore = qScopeGuard([shown] { Settings::setWelcomeTourShown(shown); });
+    Settings::setWelcomeTourShown(false);
+
+    std::unique_ptr<MainWindow> window(createMW());
+    window->loadPandaFile(m_fixtureDir + "/test_circuit.panda");
+    window->startWelcomeTour();
+    QVERIFY(!window->m_tourEngine->isActive());
+    QVERIFY(!Settings::welcomeTourShown());
 }
 
 #include "TestMainWindowGui.moc"

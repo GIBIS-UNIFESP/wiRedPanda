@@ -24,13 +24,16 @@
 #include <QLocale>
 #include <QLoggingCategory>
 #include <QMap>
+#include <QMenuBar>
 #include <QMessageBox>
 #include <QPixmapCache>
 #include <QPushButton>
 #include <QScreen>
+#include <QScrollBar>
 #include <QShortcut>
 #include <QStyle>
 #include <QTabBar>
+#include <QToolBar>
 #include <QUrl>
 
 #ifdef Q_OS_MAC
@@ -51,7 +54,6 @@
 #include "App/Exercise/ExerciseEngine.h"
 #include "App/Exercise/ExerciseOverlay.h"
 #include "App/IO/RecentFiles.h"
-#include "App/Scene/Commands.h"
 #include "App/Scene/GraphicsView.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Workspace.h"
@@ -67,7 +69,22 @@
 #include "App/UI/UpdateController.h"
 #include "App/UI/WorkspaceManager.h"
 #include "App/Versions.h"
-#include "App/Wiring/Connection.h"
+
+namespace {
+
+/// Returns the area of the frame titled \a title, in the coordinates of the canvas's viewport.
+QRect frameArea(WorkSpace *workspace, const QString &title)
+{
+    const auto elements = workspace->scene()->elements();
+    for (const auto *element : elements) {
+        if (element->elementType() == ElementType::Frame && element->label() == title) {
+            return workspace->view()->mapFromScene(element->sceneBoundingRect()).boundingRect();
+        }
+    }
+    return {};
+}
+
+} // namespace
 
 #ifdef Q_OS_MAC
 void ensureSvgUsage() {
@@ -357,7 +374,7 @@ void MainWindow::setupToursMenu()
             tr("Open My Tours Folder"),
             tr("Could not create or access a folder for custom tours."),
             Settings::completedTours(),
-            [this](const QString &path) { startTour(path); });
+            [this](const QString &path) { Application::guardedSlot(this, [this, &path] { startTour(path); }); });
     });
 }
 
@@ -496,7 +513,14 @@ MainWindow::~MainWindow()
     // Same ordering concern, one level deeper: the waveform window is a child, so ~QWidget
     // deletes it and its destroyed() reaches the slot below with this object already torn
     // down to its QWidget base. Sever it here, while the derived object is still whole.
+    // The same goes for the tour's overlay and circuit.
     disconnect(m_bwdDestroyed);
+    disconnect(m_tourOverlayDestroyed);
+    disconnect(m_tourCircuitDestroyed);
+
+    // The overlay asks this window where its target is whenever the circuit's view scrolls,
+    // and the view also does that while its scene is destroyed.
+    delete m_tourOverlay.data();
 }
 
 void MainWindow::createNewTab()
@@ -534,12 +558,21 @@ void MainWindow::show()
 
     auto *updateController = new UpdateController(this);
     updateController->checkForUpdates();
+}
 
-    // First-ever launch: auto-start the built-in UI walkthrough. Gated on interactiveMode so
-    // it doesn't fire in the CLI/MCP-automation paths that also construct a MainWindow.
-    if (Application::interactiveMode && !Settings::welcomeTourShown()) {
-        Settings::setWelcomeTourShown(true);
-        startTour(QStringLiteral(":/Tours/ui-overview.json"));
+void MainWindow::startWelcomeTour()
+{
+    // Work recovered from an autosave is more important: the tour can wait for the next start
+    if (Settings::welcomeTourShown() || m_ui->tab->count() > 1) {
+        return;
+    }
+
+    Settings::setWelcomeTourShown(true);
+    try {
+        startTour(QStringLiteral(":/Tours/welcome.json"));
+    } catch (const std::exception &e) {
+        // The user didn't ask for it, so an installation without examples isn't an error to show
+        qWarning() << "The welcome tour can't start:" << e.what();
     }
 }
 
@@ -885,7 +918,7 @@ void MainWindow::updateWindowTitle()
     // modified, and drops it otherwise (a native dot on macOS).
     setWindowTitle(tr("%1[*] — wiRedPanda %2")
                        .arg(m_workspaceManager->currentTabName(), QStringLiteral(APP_VERSION)));
-    setWindowModified(!tab->scene()->undoStack()->isClean());
+    setWindowModified(tab->isModified());
 }
 
 void MainWindow::on_actionGates_triggered(const bool checked)
@@ -1032,10 +1065,6 @@ void MainWindow::retranslateUi()
         if (!scene) { // LCOV_EXCL_LINE — WorkSpace::scene() returns &m_scene (a value member's address), never null.
             continue; // LCOV_EXCL_LINE — see above.
         }
-        auto *undoStack = scene->undoStack();
-        if (!undoStack) { // LCOV_EXCL_LINE — Scene::undoStack() returns &m_undoStack (a value member's address), never null.
-            continue; // LCOV_EXCL_LINE — see above.
-        }
         QString text;
         if (workspace->isInlineIC()) {
             text = "[" + workspace->inlineBlobName() + "]";
@@ -1044,7 +1073,7 @@ void MainWindow::retranslateUi()
             text = fileInfo.exists() ? fileInfo.fileName() : tr("New Project");
         }
 
-        if (!undoStack->isClean()) {
+        if (workspace->isModified()) {
             text += "*";
         }
 
@@ -1146,6 +1175,7 @@ void MainWindow::on_actionWaveform_triggered()
         qCDebug(zero) << "BD fileName: " << currentTab()->dolphinFileName();
         auto *bwd = new BewavedDolphin(currentTab()->scene(), true, this, this);
         bwd->createWaveform(currentTab()->dolphinFileName());
+        bwd->setPractice(currentTab()->isPractice());
         m_bwd = bwd;
         m_bwdDestroyed = connect(bwd, &QObject::destroyed, this, [this] {
             if (m_exerciseOverlay && m_exerciseEngine && m_exerciseEngine->isActive()) {
@@ -1154,6 +1184,13 @@ void MainWindow::on_actionWaveform_triggered()
             }
         });
         bwd->show();
+
+        // The user opened it from the step that shows its button. This window is blocked now,
+        // with the tour's buttons in it, so the tour goes on to the step about the new window.
+        if (m_tourEngine->isActive() && !m_tourEngine->currentStepData().target.startsWith("bwd:")
+            && m_tourEngine->nextStepData().target.startsWith("bwd:")) {
+            m_tourEngine->advanceStep();
+        }
     });
 }
 
@@ -1404,6 +1441,7 @@ void MainWindow::startExercise(const QString &resourcePath)
         return;
     }
 
+    endTour(); // Its overlay would block the exercise
     currentTab()->setExerciseOverlay(nullptr);
 
     // Parts that are already there would count as the user's answer
@@ -1481,13 +1519,29 @@ void MainWindow::startTour(const QString &resourcePath)
     if (resourcePath.isEmpty()) {
         return;
     }
+
+    endTour();
+
     if (!m_tourEngine->loadFromResource(resourcePath)) {
         qWarning() << "TourEngine: failed to load" << resourcePath;
         return;
     }
 
-    delete m_tourOverlay;
+    if (const QString circuit = m_tourEngine->circuitPath(); !circuit.isEmpty()) {
+        if (!m_workspaceManager->openAgain(circuit)) {
+            return;
+        }
+        m_tourCircuit = currentTab();
+        m_tourCircuit->setPractice(true);
+        m_tourCircuitDestroyed = connect(m_tourCircuit, &QObject::destroyed, this, [this] {
+            m_tourCircuit = nullptr; // Its scene is already gone, so the end of the tour must not use it
+            endTour();
+        });
+    }
+
     m_tourOverlay = new TourOverlay(m_tourEngine, this);
+    // It can also be closed with the waveform window
+    m_tourOverlayDestroyed = connect(m_tourOverlay, &QObject::destroyed, this, &MainWindow::endTour);
     m_tourOverlay->setTargetResolver([this](const QString &id) {
         return resolveTourTarget(id);
     });
@@ -1501,6 +1555,7 @@ void MainWindow::startTour(const QString &resourcePath)
     // resolveTourTarget computes widget rects.
     connect(m_tourEngine, &TourEngine::stepChanged, this,
             [this](int, int, const TourStep &step) {
+        showTourCircuit(step);
         for (const QString &id : step.click) clickTarget(id);
 
         TourOverlay *overlay = m_tourOverlay;
@@ -1518,6 +1573,12 @@ void MainWindow::startTour(const QString &resourcePath)
             overlay->setParentWindow(this);
             overlay->show();
             overlay->raise();
+            // The user went back, and couldn't click anything here with the other window open
+            if (m_tourCircuit && m_bwd) {
+                BewavedDolphin *bwd = m_bwd;
+                m_bwd = nullptr;
+                bwd->close();
+            }
         }
     });
     connect(m_tourEngine, &TourEngine::stepChanged,
@@ -1528,13 +1589,17 @@ void MainWindow::startTour(const QString &resourcePath)
             m_tourOverlay, &TourOverlay::onTourFinished);
     connect(m_tourEngine, &TourEngine::retranslated,
             m_tourOverlay, &TourOverlay::onRetranslated);
-    connect(m_tourOverlay, &TourOverlay::closeRequested, this, [this] {
-        if (!m_tourOverlay) return;
-        TourOverlay *overlay = m_tourOverlay;
-        m_tourOverlay = nullptr;
-        m_tourEngine->stop();
-        overlay->deleteLater();
-    });
+    connect(m_tourOverlay, &TourOverlay::closeRequested, this, &MainWindow::endTour);
+
+    // The target moves when the user opens a chip, zooms or scrolls
+    connect(m_workspaceManager, &WorkspaceManager::currentTabChanged,
+            m_tourOverlay, &TourOverlay::refreshTarget, Qt::QueuedConnection);
+    if (m_tourCircuit) {
+        auto *view = m_tourCircuit->view();
+        connect(view, &GraphicsView::zoomChanged, m_tourOverlay, &TourOverlay::refreshTarget);
+        connect(view->horizontalScrollBar(), &QScrollBar::valueChanged, m_tourOverlay, &TourOverlay::refreshTarget);
+        connect(view->verticalScrollBar(), &QScrollBar::valueChanged, m_tourOverlay, &TourOverlay::refreshTarget);
+    }
 
     auto *esc = new QShortcut(QKeySequence(Qt::Key_Escape), m_tourOverlay);
     connect(esc, &QShortcut::activated, m_tourOverlay, &TourOverlay::closeRequested);
@@ -1543,6 +1608,44 @@ void MainWindow::startTour(const QString &resourcePath)
 
     m_tourOverlay->show();
     m_tourOverlay->raise();
+}
+
+void MainWindow::endTour()
+{
+    if (TourOverlay *overlay = m_tourOverlay) {
+        m_tourOverlay = nullptr;
+        disconnect(overlay, nullptr, this, nullptr);
+        disconnect(m_tourEngine, nullptr, overlay, nullptr);
+        overlay->hide();
+        overlay->deleteLater();
+    }
+
+    m_tourEngine->stop();
+
+    if (WorkSpace *circuit = m_tourCircuit) {
+        m_tourCircuit = nullptr;
+        disconnect(m_tourCircuitDestroyed);
+        circuit->setPractice(false);
+        if (m_bwd) {
+            m_bwd->setPractice(false);
+        }
+    }
+}
+
+void MainWindow::showTourCircuit(const TourStep &step)
+{
+    if (!m_tourCircuit || step.target.startsWith("bwd:")) {
+        return;
+    }
+
+    m_ui->tab->setCurrentWidget(m_tourCircuit);
+
+    if (step.target.startsWith("frame:")) {
+        auto *view = m_tourCircuit->view();
+        if (!view->viewport()->rect().contains(frameArea(m_tourCircuit, step.target.sliced(6)))) {
+            view->showWholeCircuit();
+        }
+    }
 }
 
 QRect MainWindow::resolveTourTarget(const QString &id) const
@@ -1557,8 +1660,32 @@ QRect MainWindow::resolveTourTarget(const QString &id) const
         return QRect(topLeft, w->size());
     };
 
-    if (id == "toolbar")        return mapWidget(m_ui->mainToolBar->widgetForAction(m_ui->actionWaveform));
-    if (id == "elementPalette") return mapWidget(m_ui->tabElements);
+    // The button of an action, or the one that shows the rest of the toolbar if there is no room for it
+    auto toolButton = [](QToolBar *bar, QAction *action) -> QWidget * {
+        auto *button = bar->widgetForAction(action);
+        auto *rest = bar->findChild<QWidget *>(QStringLiteral("qt_toolbar_ext_button"));
+        return button && button->isHidden() && rest ? rest : button;
+    };
+
+    if (id.startsWith("frame:") && currentTab()) {
+        auto *view = currentTab()->view();
+        if (m_tourCircuit && currentTab() != m_tourCircuit) {
+            return mapWidget(view); // The user opened a chip of the circuit
+        }
+        const QRect area = frameArea(currentTab(), id.sliced(6)) & view->viewport()->rect();
+        return area.isEmpty() ? QRect() : QRect(m_tourOverlay->mapFromGlobal(view->viewport()->mapToGlobal(area.topLeft())), area.size());
+    }
+
+    if (id == "learnMenu") {
+        const QRect area = m_ui->menuBar->actionGeometry(m_ui->menuLearn->menuAction());
+        if (area.isEmpty() || m_ui->menuBar->isNativeMenuBar()) { // As on macOS, where the menus aren't in the window
+            return {};
+        }
+        return QRect(m_tourOverlay->mapFromGlobal(m_ui->menuBar->mapToGlobal(area.topLeft())), area.size());
+    }
+
+    if (id == "toolbar")        return mapWidget(toolButton(m_ui->mainToolBar, m_ui->actionWaveform));
+    if (id == "elementPalette") return mapWidget(m_ui->lineEditSearch).united(mapWidget(m_ui->tabElements));
     if (id == "gatesTab") {
         QTabBar *bar = m_ui->tabElements->tabBar();
         const QRect tabRect = bar->tabRect(1);
@@ -1586,7 +1713,7 @@ QRect MainWindow::resolveTourTarget(const QString &id) const
         };
         const QString sub = id.sliced(4);
         if (sub == "tableView") return mapBwd(bwd->signalTableView());
-        if (sub == "toolbar")   return mapBwd(bwd->mainToolBar()->widgetForAction(bwd->actionCombinational()));
+        if (sub == "toolbar")   return mapBwd(toolButton(bwd->mainToolBar(), bwd->actionCombinational()));
         if (sub == "menuBar")   return mapBwd(bwd->menuBar());
         return {};
     }
@@ -1603,50 +1730,16 @@ void MainWindow::clickTarget(const QString &id)
     else if (id == "actionPlay")     m_ui->actionPlay->trigger();
     else if (id == "actionWaveform") m_ui->actionWaveform->trigger();
     else if (id == "bwd:actionCombinational" && m_bwd) m_bwd->triggerCombinational();
-    else if (id == "setupElementEditorDemo") {
-        if (!currentTab()) {
-            return;
-        }
+    else if (id.startsWith("select:") && currentTab()) {
         Scene *scene = currentTab()->scene();
         scene->clearSelection();
-        auto *sw = ElementFactory::buildElement(ElementType::InputSwitch);
-        sw->setPos(0, 0);
-        // AddItemsCommand registers the element with the scene's Simulation
-        // (setCircuitUpdateRequired() in redo()) and selects it for us.
-        scene->receiveCommand(new AddItemsCommand({sw}, scene));
-    }
-    else if (id == "setupWaveformDemo") {
-        if (!currentTab()) {
-            return;
+        const auto type = ElementFactory::textToType(id.sliced(7));
+        const auto elements = scene->elements();
+        for (auto *element : elements) {
+            if (element->elementType() == type) {
+                element->setSelected(true);
+                break;
+            }
         }
-        Scene *scene = currentTab()->scene();
-        scene->clearSelection();
-        auto *clock1 = ElementFactory::buildElement(ElementType::Clock);
-        auto *clock2 = ElementFactory::buildElement(ElementType::Clock);
-        auto *gate   = ElementFactory::buildElement(ElementType::And);
-        auto *led    = ElementFactory::buildElement(ElementType::Led);
-        clock1->setPos(-160, -60);
-        clock2->setPos(-160,  60);
-        gate->setPos(0, 0);
-        led->setPos(160, 0);
-
-        auto *conn1 = new Connection();
-        conn1->setStartPort(clock1->outputPort(0));
-        conn1->setEndPort(gate->inputPort(0));
-        auto *conn2 = new Connection();
-        conn2->setStartPort(clock2->outputPort(0));
-        conn2->setEndPort(gate->inputPort(1));
-        auto *conn3 = new Connection();
-        conn3->setStartPort(gate->outputPort(0));
-        conn3->setEndPort(led->inputPort(0));
-
-        // AddItemsCommand auto-discovers conn1..conn3 via port traversal (loadList())
-        // and registers all 7 items with the scene's Simulation, fixing the
-        // frozen-clock bug that raw scene->addItem() caused.
-        scene->receiveCommand(new AddItemsCommand({clock1, clock2, gate, led}, scene));
-
-        conn1->updatePath();
-        conn2->updatePath();
-        conn3->updatePath();
     }
 }

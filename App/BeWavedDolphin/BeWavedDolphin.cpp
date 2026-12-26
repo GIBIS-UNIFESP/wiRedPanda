@@ -381,9 +381,17 @@ void BewavedDolphin::triggerCombinational()
     on_actionCombinational_triggered();
 }
 
+void BewavedDolphin::setPractice(const bool practice)
+{
+    if (m_isPractice && !practice) {
+        m_edited = false;
+    }
+    m_isPractice = practice;
+}
+
 bool BewavedDolphin::checkSave()
 {
-    if (!m_edited) {
+    if (!m_edited || m_isPractice) {
         return true;
     }
 

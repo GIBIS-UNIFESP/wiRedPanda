@@ -437,7 +437,9 @@ int main(int argc, char *argv[])
         auto *window = new MainWindow();
         window->show();
 
-        if (!inputFile.isEmpty()) {
+        if (inputFile.isEmpty()) {
+            window->startWelcomeTour();
+        } else {
             window->loadPandaFile(inputFile);
         }
     } catch (const std::exception &e) {

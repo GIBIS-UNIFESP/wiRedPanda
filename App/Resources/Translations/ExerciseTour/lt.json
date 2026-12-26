@@ -275,47 +275,59 @@
             "instruction": "Sujunkite likusį Įėjimo jungiklis su T įėjimu, Laikrodį su Clk įėjimu, o Q ir Q̅ išvestis su šviesos diodais"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Kurkite savo grandinę čia. Tempkite komponentus iš paletės, tada sujunkite juos spustelėdami ir tempdami nuo išvesties prievado (komponento dešinė pusė) iki įvesties prievado (kito komponento kairė pusė).",
-            "title": "Darbalaukis"
+    "waveforms": {
+        "circuit": {
+            "body": "Du jungikliai turi keturias kombinacijas, ir jas galėtumėte išbandyti rankiniu būdu. Signalo formos peržiūros priemonė jas išbando už jus ir parodo visus rezultatus kartu.",
+            "title": "Visos kombinacijos"
         },
-        "combinational-mode": {
-            "body": "Paryškintas mygtukas (Kombinacinis) ką tik buvo automatiškai suaktyvintas — jis užpildo įvesties eilutes visais galimais 0/1 deriniais, suteikdamas jums pilną tiesos lentelę vienu spustelėjimu.",
-            "title": "Kombinacinė veiksena"
+        "combinational": {
+            "body": "Šis mygtukas užpildo jungiklių eilutes visomis kombinacijomis. Jis ką tik buvo paspaustas už jus: LED reikšmė yra 1 tik paskutiniame stulpelyje, kur abu jungikliai yra 1.",
+            "title": "Tiesos lentelė"
         },
-        "component-palette": {
-            "body": "Šiame skydelyje pateikiami visi galimi komponentai — loginiai elementai, įėjimai, išėjimai, trigeriai ir kiti. Komponentai suskirstyti pagal kategorijas naudojant skirtukus viršuje. Spustelėkite skirtuką, kad naršytumėte jo kategoriją.",
-            "title": "Komponentų paletė"
+        "description": "Stebėkite schemos signalus laikui bėgant ir gaukite jos tiesos lentelę.",
+        "edit-cells": {
+            "body": "Dukart spustelėkite jungiklio langelį, kad perjungtumėte jį tarp 0 ir 1. LED eilutė pasikeis kartu.",
+            "title": "Išbandykite savo reikšmes"
         },
-        "description": "Vedama pagrindinės sąsajos apžvalga — paletė, darbalaukis, įrankių juosta ir savybių skydelis.",
-        "editing-cells": {
-            "body": "Signalo formą taip pat galite redaguoti rankiniu būdu. Dukart spustelėkite bet kurį langelį Laikrodžio eilutėje, kad perjungtumėte jį tarp 0 ir 1 — LED eilutė akimirksniu atsinaujina, atspindėdama naują išvestį.",
-            "title": "Rankinis langelių redagavimas"
-        },
-        "element-properties": {
-            "body": "Kai pasirenkate komponentą darbalaukyje, čia rodomos jo savybės. Galite nustatyti žymes, spalvas, suveikimo tipus ir kitus komponentui būdingus nustatymus. Pabandykite pasirinkti padėtą komponentą, kad pamatytumėte jo parinktis.",
-            "title": "Elemento savybės"
-        },
-        "logic-gates": {
-            "body": "Skirtuke Elementai yra Ir, Arba, Ne, Ne-IR, Ne-ARBA, Xor ir kiti pagrindiniai loginiai elementai. Nutempkite bet kurį elementą iš šio sąrašo į darbalaukį, kad pridėtumėte jį prie savo grandinės.",
-            "title": "Loginiai elementai"
-        },
-        "search-bar": {
-            "body": "Naudokite paieškos juostą, kad greitai rastumėte bet kurį komponentą pagal pavadinimą. Rašant apačioje pasirodo filtruotas sąrašas, rodantis atitinkančius komponentus iš visų kategorijų.",
-            "title": "Paieškos juosta"
-        },
-        "title": "wiRedPanda sąsajos apžvalga",
-        "waveform-table": {
-            "body": "Signalo formos lentelė rodo kiekvieną jūsų grandinės signalą. Laikrodžio eilutė yra įvestis; LED eilutė yra apskaičiuota išvestis. Kiekvienas stulpelis yra vienas modeliavimo laiko žingsnis — galite tiksliai matyti, kaip išvestis seka įvestį.",
-            "title": "Signalo formos lentelės skaitymas"
-        },
-        "waveform-viewer": {
-            "body": "wiRedPanda turi signalo formos peržiūros priemonę, vadinamą BeWavedDolphin. Ji rodo, kaip kiekvienas jūsų grandinės signalas keičiasi laikui bėgant — įėjimai kaip eilutės viršuje, išėjimai apačioje, kiekvienam stulpeliui atstovaujant vieną modeliavimo laiko žingsnį. Spustelėkite paryškintą įrankių juostos mygtuką, kad ją atvertumėte.",
+        "open-viewer": {
+            "body": "Ją atidaro šis mygtukas. Spustelėkite jį arba pereikite prie kito žingsnio.",
             "title": "Signalo formos peržiūros priemonė"
         },
+        "rows": {
+            "body": "Jungikliai yra viršuje, o LED su panda yra po jais. Kiekvienas stulpelis yra vienas laiko žingsnis. Jungiklių reikšmė vis dar 0.",
+            "title": "Po eilutę kiekvienam signalui"
+        },
+        "title": "Signalų formos"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Laikrodis priverčia šį lustą skaičiuoti nuo 0 iki 9. Dukart spustelėkite lustą, kad pamatytumėte, iš ko jis sudarytas. Apžiūrėję pereikite prie kito žingsnio.",
+            "title": "Schema kitos schemos viduje"
+        },
+        "description": "Pirmoji pažintis su programa ir jau veikiančia schema.",
+        "first-wire": {
+            "body": "Vilkite nuo mygtuko kontakto iki raudono zumerio kontakto. Tada paspauskite mygtuką, kad jį išgirstumėte.",
+            "title": "Jūsų pirmasis laidas"
+        },
+        "next-steps": {
+            "body": "Meniu „Mokytis“ yra ekskursija apie signalų formas ir užduotys, padedančios sukurti pirmąsias schemas. Meniu „Pavyzdžiai“ yra žaidimų ir net mažas kompiuteris.",
+            "title": "Ką daryti toliau"
+        },
+        "parts": {
+            "body": "Loginiai elementai, įėjimai, išėjimai, atmintis ir lustai: kiekvienoje kortelėje yra komponentų grupė. Norėdami naudoti komponentą, nuvilkite jį į darbalaukį. Norėdami rasti komponentą pagal pavadinimą, įveskite jį paieškos lauke.",
+            "title": "Visi komponentai"
+        },
+        "properties": {
+            "body": "Dabar pasirinktas laikrodis, o šis skydelis rodo jo savybes. Nustatykite 5 Hz dažnį, ir ekranas skaičiuos greičiau.",
+            "title": "Pakeiskite komponentą"
+        },
+        "switches": {
+            "body": "Jungiklis „Sun“ (saulė) jau įjungtas. Spustelėkite ir „Bamboo“ (bambukas): AND elementas pažadina pandą tik tada, kai įjungti abu. Šviesūs laidai perduoda 1, o tamsūs – 0.",
+            "title": "Pažadinkite pandą"
+        },
+        "title": "Sveiki atvykę į wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda yra skaitmeninių loginių grandinių simuliatorius. Galite kurti grandines dėdami komponentus ir juos sujungdami. Ši apžvalga parodys jums pagrindines sąsajos dalis.",
+            "body": "Čia kuriate skaitmenines schemas ir stebite, kaip jos veikia. Ši jau veikia, todėl galite pradėti nuo žaidimo su ja.",
             "title": "Sveiki atvykę į wiRedPanda!"
         }
     }

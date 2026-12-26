@@ -275,47 +275,59 @@
             "instruction": "Forbind den resterende Inputafbryder til T-indgangen, Clock'en til Clk-indgangen, og Q- og Q̅-udgangene til LED'erne"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Byg dit kredsløb her. Træk komponenter fra paletten, og forbind dem derefter ved at klikke og trække fra en udgangsport (højre side af en komponent) til en indgangsport (venstre side af en anden).",
-            "title": "Lærredet"
+    "waveforms": {
+        "circuit": {
+            "body": "To kontakter har fire kombinationer, og du kunne prøve dem i hånden. Bølgeformsvisningen prøver dem for dig og viser alle resultaterne samlet.",
+            "title": "Alle kombinationer"
         },
-        "combinational-mode": {
-            "body": "Den fremhævede knap (Kombinatorisk) blev netop udløst automatisk — den udfylder inputrækkerne med alle mulige 0/1-kombinationer, hvilket giver dig en komplet sandhedstabel med ét klik.",
-            "title": "Kombinatorisk tilstand"
+        "combinational": {
+            "body": "Denne knap fylder kontakternes rækker med alle kombinationer. Der er lige blevet klikket på den for dig: LED'en er kun 1 i den sidste kolonne, hvor begge kontakter er 1.",
+            "title": "Sandhedstabellen"
         },
-        "component-palette": {
-            "body": "Dette panel viser alle tilgængelige komponenter — logiske gates, input, output, flip-flops med mere. Komponenterne er organiseret i kategorier via fanerne øverst. Klik på en fane for at gennemse dens kategori.",
-            "title": "Komponentpalet"
+        "description": "Se et kredsløbs signaler over tid, og få dets sandhedstabel.",
+        "edit-cells": {
+            "body": "Dobbeltklik på en celle for en kontakt for at skifte den mellem 0 og 1. LED'ens række følger med.",
+            "title": "Prøv dine egne værdier"
         },
-        "description": "En guidet gennemgang af hovedgrænsefladen — palet, lærred, værktøjslinje og egenskabspanel.",
-        "editing-cells": {
-            "body": "Du kan også redigere bølgeformen manuelt. Dobbeltklik på en vilkårlig celle i Clock-rækken for at skifte den mellem 0 og 1 — LED-rækken opdateres øjeblikkeligt for at afspejle det nye output.",
-            "title": "Manuel celleredigering"
+        "open-viewer": {
+            "body": "Denne knap åbner den. Klik på den, eller gå til næste trin.",
+            "title": "Bølgeformsvisningen"
         },
-        "element-properties": {
-            "body": "Når du vælger en komponent på lærredet, vises dens egenskaber her. Du kan angive mærkater, farver, udløsertyper og andre komponentspecifikke indstillinger. Prøv at vælge en placeret komponent for at se dens indstillinger.",
-            "title": "Elementegenskaber"
+        "rows": {
+            "body": "Kontakterne er øverst, og LED'en med pandaen er under dem. Hver kolonne er et trin i tiden. Kontakterne står stadig på 0.",
+            "title": "En række for hvert signal"
         },
-        "logic-gates": {
-            "body": "Fanen Gates indeholder Og, Eller, Ikke, NAND, NOR, XOR og andre grundlæggende logiske gates. Træk et vilkårligt gate fra denne liste ud på lærredet for at tilføje det til dit kredsløb.",
-            "title": "Logiske gates"
+        "title": "Bølgeformer"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Et ur får denne chip til at tælle fra 0 til 9. Dobbeltklik på chippen for at se, hvad den består af. Gå til næste trin, når du er færdig med at kigge.",
+            "title": "Et kredsløb inde i et andet"
         },
-        "search-bar": {
-            "body": "Brug søgefeltet til hurtigt at finde en komponent ved navn. Mens du skriver, vises en filtreret liste nedenfor med matchende komponenter på tværs af alle kategorier.",
-            "title": "Søgefelt"
+        "description": "Et første kig på appen med et kredsløb, der allerede kører.",
+        "first-wire": {
+            "body": "Træk fra knappens ben til summerens røde ben. Tryk derefter på knappen for at høre den.",
+            "title": "Din første ledning"
         },
-        "title": "Rundvisning i wiRedPandas grænseflade",
-        "waveform-table": {
-            "body": "Bølgeformstabellen viser alle signaler i dit kredsløb. Clock-rækken er input; LED-rækken er det beregnede output. Hver kolonne er ét simuleringstidstrin — du kan se præcis, hvordan outputtet følger inputtet.",
-            "title": "Sådan læses bølgeformstabellen"
+        "next-steps": {
+            "body": "Menuen Lær har en rundvisning om bølgeformer og øvelser, der hjælper dig med at bygge dine første kredsløb. Menuen Eksempler har spil og endda en lille computer.",
+            "title": "Hvad nu?"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda indeholder en bølgeformsvisning kaldet BeWavedDolphin. Den viser, hvordan alle signaler i dit kredsløb ændrer sig over tid — input som rækker øverst, output nedenunder, hvor hver kolonne repræsenterer ét simuleringstidstrin. Klik på den fremhævede knap på værktøjslinjen for at åbne den.",
-            "title": "Bølgeformsvisning"
+        "parts": {
+            "body": "Porte, indgange, udgange, hukommelse og chips: Hver fane har en gruppe komponenter. Træk en over på lærredet for at bruge den. Skriv navnet i søgefeltet for at finde en komponent.",
+            "title": "Alle komponenterne"
         },
+        "properties": {
+            "body": "Uret er nu valgt, og dette panel viser dets egenskaber. Sæt frekvensen til 5 Hz, så tæller displayet hurtigere.",
+            "title": "Ændr en komponent"
+        },
+        "switches": {
+            "body": "Kontakten \"Sun\" (sol) er allerede tændt. Klik også på \"Bamboo\" (bambus): AND-porten vækker kun pandaen, når begge er tændt. Lyse ledninger fører et 1, og mørke et 0.",
+            "title": "Væk pandaen"
+        },
+        "title": "Velkommen til wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda er en simulator til digitale logiske kredsløb. Du kan bygge kredsløb ved at placere komponenter og forbinde dem. Denne rundvisning viser dig hovedelementerne i grænsefladen.",
+            "body": "Her bygger du digitale kredsløb og ser dem virke. Dette kører allerede, så du kan begynde med at lege med det.",
             "title": "Velkommen til wiRedPanda!"
         }
     }

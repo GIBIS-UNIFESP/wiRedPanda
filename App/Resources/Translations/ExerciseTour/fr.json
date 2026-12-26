@@ -275,47 +275,59 @@
             "instruction": "Connecte l'Interrupteur d'entrée restant à l'entrée T, l'Horloge à l'entrée Clk, et les sorties Q et Q̅ aux LED"
         }
     },
-    "ui-overview": {
-        "canvas": {
-            "body": "Construis ton circuit ici. Fais glisser des composants depuis la palette, puis relie-les en cliquant et en faisant glisser depuis un port de sortie (côté droit d'un composant) vers un port d'entrée (côté gauche d'un autre).",
-            "title": "Le plan de travail"
+    "waveforms": {
+        "circuit": {
+            "body": "Deux interrupteurs ont quatre combinaisons, que vous pourriez essayer à la main. Le visualiseur de chronogrammes les essaie pour vous et affiche tous les résultats ensemble.",
+            "title": "Toutes les combinaisons"
         },
-        "combinational-mode": {
-            "body": "Le bouton mis en évidence (Combinatoire) vient d'être déclenché automatiquement — il remplit les lignes d'entrée avec toutes les combinaisons possibles de 0/1, te donnant une table de vérité complète en un clic.",
-            "title": "Mode combinatoire"
+        "combinational": {
+            "body": "Ce bouton remplit les lignes des interrupteurs avec toutes les combinaisons. Il vient d'être actionné pour vous : la DEL n'est à 1 que dans la dernière colonne, où les deux interrupteurs sont à 1.",
+            "title": "La table de vérité"
         },
-        "component-palette": {
-            "body": "Ce panneau répertorie tous les composants disponibles — portes logiques, entrées, sorties, bascules, et bien plus. Les composants sont organisés par catégorie via les onglets en haut. Clique sur un onglet pour parcourir sa catégorie.",
-            "title": "Palette de composants"
+        "description": "Voyez les signaux d'un circuit au fil du temps et obtenez sa table de vérité.",
+        "edit-cells": {
+            "body": "Double-cliquez sur une cellule d'un interrupteur pour la faire passer de 0 à 1 ou de 1 à 0. La ligne de la DEL suit.",
+            "title": "Essayez vos propres valeurs"
         },
-        "description": "Une visite guidée de l'interface principale — palette, plan de travail, barre d'outils et panneau de propriétés.",
-        "editing-cells": {
-            "body": "Tu peux aussi modifier le chronogramme à la main. Double-clique sur une cellule quelconque de la ligne Horloge pour la faire basculer entre 0 et 1 — la ligne DEL se met à jour instantanément pour refléter la nouvelle sortie.",
-            "title": "Modification manuelle des cellules"
+        "open-viewer": {
+            "body": "Ce bouton l'ouvre. Cliquez dessus ou passez à l'étape suivante.",
+            "title": "Le visualiseur de chronogrammes"
         },
-        "element-properties": {
-            "body": "Lorsque tu sélectionnes un composant sur le plan de travail, ses propriétés apparaissent ici. Tu peux définir des étiquettes, des couleurs, des types de déclenchement et d'autres réglages spécifiques au composant. Essaie de sélectionner un composant placé pour voir ses options.",
-            "title": "Propriétés de l'élément"
+        "rows": {
+            "body": "Les interrupteurs sont en haut, et la DEL avec le panda est en dessous. Chaque colonne est un pas de temps. Les interrupteurs sont encore à 0.",
+            "title": "Une ligne par signal"
         },
-        "logic-gates": {
-            "body": "L'onglet Portes contient ET, OU, NON, NAND, NOR, XOR et d'autres portes logiques fondamentales. Fais glisser n'importe quelle porte de cette liste sur le plan de travail pour l'ajouter à ton circuit.",
-            "title": "Portes logiques"
+        "title": "Chronogrammes"
+    },
+    "welcome": {
+        "chip": {
+            "body": "Une horloge fait compter cette puce de 0 à 9. Double-cliquez sur la puce pour voir de quoi elle est faite. Quand vous avez fini de regarder, passez à l'étape suivante.",
+            "title": "Un circuit dans un autre"
         },
-        "search-bar": {
-            "body": "Utilise la barre de recherche pour trouver rapidement un composant par son nom. Pendant que tu tapes, une liste filtrée apparaît en dessous, montrant les composants correspondants dans toutes les catégories.",
-            "title": "Barre de recherche"
+        "description": "Un premier aperçu de l'application, avec un circuit qui fonctionne déjà.",
+        "first-wire": {
+            "body": "Faites glisser la souris de la broche du bouton à la broche rouge du ronfleur. Appuyez ensuite sur le bouton pour l'entendre.",
+            "title": "Votre premier fil"
         },
-        "title": "Visite guidée de l'interface de wiRedPanda",
-        "waveform-table": {
-            "body": "La table des chronogrammes affiche chaque signal de ton circuit. La ligne Horloge est l'entrée ; la ligne DEL est la sortie calculée. Chaque colonne est un pas de temps de simulation — tu peux voir exactement comment la sortie suit l'entrée.",
-            "title": "Lire la table des chronogrammes"
+        "next-steps": {
+            "body": "Le menu Apprendre propose une visite sur les chronogrammes et des exercices qui vous aident à construire vos premiers circuits. Le menu Exemples contient des jeux, et même un petit ordinateur.",
+            "title": "Et maintenant ?"
         },
-        "waveform-viewer": {
-            "body": "wiRedPanda inclut un visualiseur de chronogrammes appelé BeWavedDolphin. Il montre comment chaque signal de ton circuit évolue dans le temps — les entrées sous forme de lignes en haut, les sorties en dessous, chaque colonne représentant un pas de temps de simulation. Clique sur le bouton mis en évidence dans la barre d'outils pour l'ouvrir.",
-            "title": "Visualiseur de chronogrammes"
+        "parts": {
+            "body": "Portes, entrées, sorties, mémoire et puces : chaque onglet contient un groupe de composants. Faites-en glisser un sur le plan de travail pour l'utiliser. Pour trouver un composant par son nom, tapez-le dans le champ de recherche.",
+            "title": "Tous les composants"
         },
+        "properties": {
+            "body": "L'horloge est maintenant sélectionnée, et ce panneau affiche ses propriétés. Réglez sa fréquence sur 5 Hz, et l'afficheur comptera plus vite.",
+            "title": "Modifiez un composant"
+        },
+        "switches": {
+            "body": "L'interrupteur « Sun » (soleil) est déjà allumé. Cliquez aussi sur « Bamboo » (bambou) : la porte AND ne réveille le panda que si les deux sont allumés. Les fils clairs portent un 1, et les fils sombres un 0.",
+            "title": "Réveillez le panda"
+        },
+        "title": "Bienvenue dans wiRedPanda",
         "welcome": {
-            "body": "wiRedPanda est un simulateur de circuits logiques numériques. Tu peux construire des circuits en plaçant des composants et en les reliant entre eux. Cette visite te montrera les principales parties de l'interface.",
+            "body": "Ici, vous construisez des circuits numériques et vous les regardez fonctionner. Celui-ci tourne déjà : vous pouvez commencer par jouer avec.",
             "title": "Bienvenue dans wiRedPanda !"
         }
     }

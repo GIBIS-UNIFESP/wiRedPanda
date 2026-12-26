@@ -59,6 +59,10 @@ public:
     void loadPandaFile(const QString &fileName);
     void openICInTab(const QString &blobName, int icElementId, const QByteArray &blob);
 
+    /// Opens \a fileName as it is on the disk. If it is already open, that tab is closed first,
+    /// asking about its unsaved changes. Returns \c false if the user keeps it.
+    bool openAgain(const QString &fileName);
+
     /// What became of a save() call. Errors are thrown instead.
     enum class SaveResult {
         Saved,

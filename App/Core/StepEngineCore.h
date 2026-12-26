@@ -201,6 +201,9 @@ public:
         return m_steps.at(m_currentStep);
     }
 
+    /// Returns the step after the current one, or an empty step if it is the last.
+    StepType nextStepData() const { return m_steps.value(m_currentStep + 1); }
+
     QString id() const { return m_id; }
     QString title() const { return m_title; }
     int currentStep() const { return m_currentStep; }

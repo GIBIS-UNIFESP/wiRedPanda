@@ -8,8 +8,8 @@
 
 /// One step in a guided interface tour.
 /// \a target is a string key resolved by MainWindow::resolveTourTarget() to
-/// the widget that should be spotlighted.  An empty or "none" target shows
-/// a centered callout with the whole window dimmed uniformly.
+/// the widget, or the frame of the circuit, that should be spotlighted.  An empty or
+/// "none" target shows a centered callout with the whole window dimmed uniformly.
 ///
 /// \a click lists widget/action IDs handled by MainWindow before the spotlight is painted.
 struct TourStep {

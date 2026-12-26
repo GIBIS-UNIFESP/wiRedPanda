@@ -93,6 +93,22 @@ public:
     /// Forces any pending debounced autosave to run synchronously.
     void flushPendingAutosave();
 
+    // --- Unsaved Changes ---
+
+    /// Returns \c true if the circuit has changes that would be lost by closing it.
+    bool isModified();
+
+    /// Returns \c true if the changes to the circuit are only for practice (see setPractice()).
+    bool isPractice() const { return m_isPractice; }
+
+    /**
+     * \brief Sets whether the user is only trying the circuit out, as in a tour.
+     * \details The changes made meanwhile aren't the user's work: they don't count as unsaved and
+     * aren't autosaved. That stays true for them after it is turned off, but later changes count
+     * as usual. Saving the circuit also turns it off, because then it is the user's.
+     */
+    void setPractice(bool practice);
+
     // --- Inline IC Tab ---
 
     /// Loads a blob for editing in an inline tab.
@@ -206,6 +222,7 @@ private:
     QString m_inlineBlobName;
     QString m_untitledTitle;
     bool m_isRecovered = false;
+    bool m_isPractice = false;
 
     // Exercise overlay — non-owning pointer
     ExerciseOverlay *m_exerciseOverlay = nullptr;

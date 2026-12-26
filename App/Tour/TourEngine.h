@@ -15,9 +15,14 @@ class TourEngine : public QObject
 public:
     explicit TourEngine(QObject *parent = nullptr);
 
-    /// Loads a tour from a Qt resource path (e.g. ":/Tours/ui-overview.json").
+    /// Loads a tour from a Qt resource path (e.g. ":/Tours/welcome.json").
     /// Returns false and leaves the engine inactive if the resource is missing or malformed.
     bool loadFromResource(const QString &resourcePath);
+
+    /// Returns the path of the circuit that the tour is about, or "" if it has none. It is looked
+    /// for next to the tour's own file, and then among the examples. The path is also returned if
+    /// the file doesn't exist, for whoever opens it to report that.
+    QString circuitPath() const { return m_circuitPath; }
 
     QString tourId()    const { return m_core.id(); }
     QString tourTitle() const { return m_core.title(); }
@@ -28,6 +33,9 @@ public:
 
     /// Returns the data for the current step.
     const TourStep &currentStepData() const;
+
+    /// Returns the data for the step after the current one, empty if it is the last.
+    TourStep nextStepData() const { return m_core.nextStepData(); }
 
     void start();
     void stop();
@@ -51,4 +59,5 @@ private:
     void markCompleted();
 
     StepEngineCore<TourStep> m_core;
+    QString m_circuitPath;
 };
