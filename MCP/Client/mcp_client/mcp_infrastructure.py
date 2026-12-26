@@ -355,7 +355,7 @@ class MCPInfrastructure:
             return create_error_response(f"Process communication failed: {e}", request_id)
 
         # Read response with timeout and debug message filtering
-        response_line = await self._read_json_response_with_timeout(timeout)
+        response_line = await self._read_json_response_with_timeout(request_id, timeout)
         if not response_line:
             # Check if process has exited
             if self.process.returncode is not None:
@@ -405,14 +405,18 @@ class MCPInfrastructure:
             return create_error_response(error_msg, request_id)
 
     @beartype
-    async def _read_json_response_with_timeout(self, timeout: float) -> str | None:
+    async def _read_json_response_with_timeout(self, request_id: int, timeout: float) -> str | None:
         """
-        Read a JSON response from stdout with timeout.
+        Read the JSON response to a request from stdout with timeout.
+
+        The server still answers a command that timed out here. That late response is
+        skipped, or each command after it would get the response to the one before.
 
         NOTE: With separate stderr pipe and background draining task, stdout should
         only contain JSON responses. No filtering of debug messages is needed.
 
         Args:
+            request_id: The id that the request was sent with
             timeout: Timeout in seconds
 
         Returns:
@@ -446,9 +450,13 @@ class MCPInfrastructure:
 
                 # Try to parse as JSON
                 try:
-                    json.loads(response_line)
-                    # Valid JSON response found
-                    return response_line
+                    response = json.loads(response_line)
+                    # The id is null when the server could not read the one of the request
+                    if response.get("id") in (request_id, None):
+                        return response_line
+                    if self.verbose:
+                        print(f"[WARN] Skipped the late response to request {response['id']}")
+                    continue
                 except json.JSONDecodeError:
                     # This shouldn't happen with separate stderr pipe
                     # But if it does, log and skip

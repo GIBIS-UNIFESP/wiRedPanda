@@ -7,7 +7,7 @@ Tests for fundamental MCP protocol functionality including:
 - Communication patterns
 - JSON validation
 - Error handling
-- Long responses
+- Long and late responses
 
 Tests for basic MCP protocol functionality
 """
@@ -37,6 +37,7 @@ class BasicProtocolTests(MCPTestBase):
             self.test_error_handling,
             self.test_invalid_json_handling,
             self.test_long_response,
+            self.test_late_response,
         ]
 
     # ==================== TEST METHODS ====================
@@ -209,3 +210,20 @@ class BasicProtocolTests(MCPTestBase):
             return False
         self.infrastructure.output.success("✅ Long response read in full")
         return True
+
+    @beartype
+    async def test_late_response(self) -> bool:
+        """After a command times out, the next ones get their own responses"""
+        print("\n=== Late Response Test ===")
+
+        resp = await self.infrastructure.send_command("list_elements", {}, timeout=0.0)
+        all_passed = await self.assert_failure(resp, "Command that does not wait for its response")
+
+        for command, key in (("get_tab_count", "tab_count"), ("list_connections", "connections")):
+            resp = await self.send_command(command, {})
+            if not await self.assert_success(resp, f"{command} after a late response"):
+                all_passed = False
+            elif key not in (resp.result or {}):
+                print(f"❌ Late response: {command} got the response to another command")
+                all_passed = False
+        return all_passed
