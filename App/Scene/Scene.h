@@ -166,6 +166,7 @@ public:
 
     /// Constructs a Scene and initialises the undo stack and simulation.
     explicit Scene(QObject *parent = nullptr);
+    ~Scene() override;
 
     // --- View / Display Management ---
 

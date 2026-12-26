@@ -517,6 +517,12 @@ Port *Scene::portAt(const QPointF pos) const
     return nearby;
 }
 
+Scene::~Scene()
+{
+    // The undo stack clears itself when destroyed, and nobody should look at the scene by then
+    m_undoStack.disconnect();
+}
+
 void Scene::receiveCommand(QUndoCommand *cmd)
 {
     sentryBreadcrumb("command", QStringLiteral("Command: %1").arg(cmd->text()));

@@ -11,6 +11,7 @@
 #include <QIcon>
 #include <QImageReader>
 #include <QMessageBox>
+#include <QScopedValueRollback>
 #include <QSize>
 #include <QToolButton>
 
@@ -222,6 +223,7 @@ void ElementEditor::updateElementAppearance()
         const int appearanceIndex = m_ui->buttonGroupAppearanceStates->checkedButton()->property("appearanceStateIndex").toInt();
 
         // Snapshot and apply via undo command
+        const QScopedValueRollback<bool> sending(m_isSendingCommand, true);
         const bool needsMacro = m_scene && m_elements.size() > 1;
         if (needsMacro) {
             m_scene->undoStack()->beginMacro(tr("Change appearance")); // LCOV_EXCL_LINE — the tile grid (widgetAppearanceStates) is only ever made visible for a single-element selection (see applyCapabilitiesToUi()'s `m_elements.size() == 1` guard), so entering this branch structurally guarantees m_elements.size() == 1, making needsMacro permanently false.
@@ -263,6 +265,7 @@ void ElementEditor::setScene(Scene *scene)
     // when the active tab changes (disconnectTab in MainWindow).
     if (m_scene) {
         disconnect(m_scene, &QGraphicsScene::selectionChanged,   this,    &ElementEditor::selectionChanged);
+        disconnect(m_scene->undoStack(), &QUndoStack::indexChanged, this, &ElementEditor::circuitChanged);
         disconnect(m_scene, &Scene::contextMenuPos,              this,    &ElementEditor::contextMenu);
         disconnect(m_scene, &Scene::truthTableElementChanged,    this,    &ElementEditor::truthTable);
         disconnect(this,    &ElementEditor::sendCommand,         m_scene, &Scene::receiveCommand);
@@ -272,6 +275,7 @@ void ElementEditor::setScene(Scene *scene)
 
     if (m_scene) {
         connect(m_scene, &QGraphicsScene::selectionChanged,   this,    &ElementEditor::selectionChanged);
+        connect(m_scene->undoStack(), &QUndoStack::indexChanged, this, &ElementEditor::circuitChanged);
         connect(m_scene, &Scene::contextMenuPos,              this,    &ElementEditor::contextMenu);
         connect(m_scene, &Scene::truthTableElementChanged,    this,    [this](GraphicElement *) { truthTable(); });
         connect(this,    &ElementEditor::sendCommand,         m_scene, &Scene::receiveCommand);
@@ -558,6 +562,16 @@ void ElementEditor::selectionChanged()
     setCurrentElements(m_scene->selectedElements());
 }
 
+void ElementEditor::circuitChanged()
+{
+    // After a change made elsewhere (undo, a shortcut, typing on the canvas), show the new values:
+    // apply() writes all of them back, so an old one would return with the next change made here.
+    // The panel's own changes are already shown, and refreshing would move the text cursor.
+    if (!m_isSendingCommand && m_scene) {
+        selectionChanged();
+    }
+}
+
 void ElementEditor::applyProperty(GraphicElement *elm, PropertyDescriptor::Type type)
 {
     switch (type) {
@@ -691,6 +705,8 @@ void ElementEditor::apply()
         }
     }
 
+    const QScopedValueRollback<bool> sending(m_isSendingCommand, true);
+
     // Snapshot current state into oldData before modifying anything.
     // UpdateCommand uses oldData for undo and captures the post-modification
     // state internally as newData when it is constructed.
@@ -756,6 +772,7 @@ void ElementEditor::blobNameEditingFinished()
     // Renaming is its own independent, immediately-applied action — pushed standalone rather
     // than folded into apply()'s UpdateCommand, so undo/redo never has to reconcile a generic
     // property snapshot against the IC registry's shared blob-name state.
+    const QScopedValueRollback<bool> sending(m_isSendingCommand, true);
     m_scene->receiveCommand(new RenameBlobCommand(oldBlobName, newBlobName, m_scene));
 }
 
@@ -767,6 +784,7 @@ void ElementEditor::inputIndexChanged(const int index)
     sentryBreadcrumb("ui", QStringLiteral("Input count: %1").arg(index));
 
     if (m_caps.canChangeInputSize && (m_ui->comboBoxInputSize->currentText() != m_manyIS)) {
+        const QScopedValueRollback<bool> sending(m_isSendingCommand, true);
         emit sendCommand(new ChangePortSizeCommand(m_elements, m_ui->comboBoxInputSize->currentData().toInt(), m_scene, true));
     }
 
@@ -782,6 +800,7 @@ void ElementEditor::outputIndexChanged(const int index)
     sentryBreadcrumb("ui", QStringLiteral("Output count: %1").arg(index));
 
     if (m_caps.canChangeOutputSize && (m_ui->comboBoxOutputSize->currentText() != m_manyOS)) {
+        const QScopedValueRollback<bool> sending(m_isSendingCommand, true);
         emit sendCommand(new ChangePortSizeCommand(m_elements, m_ui->comboBoxOutputSize->currentData().toInt(), m_scene, false));
     }
 

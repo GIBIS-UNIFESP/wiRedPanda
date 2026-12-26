@@ -123,6 +123,8 @@ private:
     void outputValueChanged(const QString &value);
     /// Slot: the scene selection changed; refreshes the editor state.
     void selectionChanged();
+    /// Slot: the circuit changed (including undo and redo); shows the new values.
+    void circuitChanged();
     /// Stores \a elements as the current editing target and refreshes the UI.
     void setCurrentElements(const QList<GraphicElement *> &elements);
     /// Slot: the user toggled a truth table cell at (\a row, \a column).
@@ -145,6 +147,7 @@ private:
     // Appearance state
     QString m_appearanceName;              ///< File path of the active custom appearance, if any.
     bool m_isDefaultAppearance  = true;    ///< True when the built-in default appearance is active.
+    bool m_isSendingCommand = false;       ///< True while the panel itself changes the circuit.
     bool m_isUpdatingAppearance = false;   ///< Guard flag to suppress recursive appearance-change signals.
 
     // Placeholder strings for multi-selection display

@@ -1220,3 +1220,40 @@ void TestElementEditor::testAudioBoxSetsAudioAndUpdatesLabel()
     QVERIFY(lineEdit);
     QCOMPARE(lineEdit->text(), QFileInfo(audioPath).fileName());
 }
+
+void TestElementEditor::testPanelFollowsUndo()
+{
+    WorkSpace workspace;
+    auto *scene = workspace.scene();
+    auto *led = new Led();
+    scene->addItem(led);
+
+    ElementEditor editor(&workspace);
+    editor.setScene(scene);
+    scene->clearSelection();
+    led->setSelected(true);
+
+    auto *line = editor.findChild<QLineEdit *>("lineEditElementLabel");
+    auto *color = editor.findChild<QComboBox *>("comboBoxColor");
+    QVERIFY(line);
+    QVERIFY(color);
+    line->setText("Lamp");
+    line->setText("Lamps");
+    line->setCursorPosition(0);
+    line->insert("Two ");
+    QCOMPARE(led->label(), QString("Two Lamps"));
+    QVERIFY2(line->cursorPosition() == 4, "Typing in the panel must not move its cursor");
+
+    for (int i = 0; i < 3; ++i) {
+        scene->undoStack()->undo();
+    }
+    QCOMPARE(line->text(), QString());
+    color->setCurrentIndex(color->findData("Green"));
+    QCOMPARE(led->color(), QString("Green"));
+    QVERIFY2(led->label().isEmpty(), "Changing the color must not bring back the undone label");
+
+    scene->undoStack()->undo();
+    QCOMPARE(color->currentData().toString(), led->color());
+    scene->undoStack()->redo();
+    QCOMPARE(color->currentData().toString(), QString("Green"));
+}
