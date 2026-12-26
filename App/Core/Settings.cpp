@@ -297,12 +297,28 @@ void Settings::setMinimapVisible(bool visible)
     setValue("minimap/visible", visible);
 }
 
-QRect Settings::minimapGeometry()
+MinimapPlacement Settings::minimapPlacement()
 {
-    return value("minimap/geometry").toRect();
+    MinimapPlacement placement;
+    // Not "minimap/corner": an early version of the minimap used it for something else
+    const int corner = value("minimap/nearestCorner").toInt();
+    if (value("minimap/nearestCorner").isValid() && corner >= Qt::TopLeftCorner && corner <= Qt::BottomRightCorner) {
+        placement.corner = static_cast<Qt::Corner>(corner);
+        const QPoint distance = value("minimap/cornerDistance").toPoint();
+        placement.distance = QPoint(qMax(0, distance.x()), qMax(0, distance.y()));
+        placement.size = value("minimap/ownSize").toSize();
+    }
+    return placement;
 }
 
-void Settings::setMinimapGeometry(const QRect &geometry)
+void Settings::setMinimapPlacement(const MinimapPlacement &placement)
 {
-    setValue("minimap/geometry", geometry);
+    setValue("minimap/nearestCorner", static_cast<int>(placement.corner));
+    setValue("minimap/cornerDistance", placement.distance);
+    setValue("minimap/ownSize", placement.size);
+}
+
+QRect Settings::oldMinimapGeometry()
+{
+    return value("minimap/nearestCorner").isValid() ? QRect() : value("minimap/geometry").toRect();
 }

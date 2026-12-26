@@ -92,14 +92,40 @@ void TestSettings::testTypedDolphinGeometry()
     QCOMPARE(Settings::dolphinGeometry(), geometry);
 }
 
-void TestSettings::testTypedMinimapGeometry()
+void TestSettings::testMinimapPlacement()
 {
-    // Unset: invalid, so callers know to fall back to a default position/size.
-    QVERIFY(!Settings::minimapGeometry().isValid());
+    // Never set: the default corner and the usual size
+    QCOMPARE(Settings::minimapPlacement(), MinimapPlacement());
 
+    const MinimapPlacement placement{Qt::TopLeftCorner, QPoint(30, 40), QSize(200, 150)};
+    Settings::setMinimapPlacement(placement);
+    QCOMPARE(Settings::minimapPlacement(), placement);
+
+    // Moved but never resized
+    const MinimapPlacement moved{Qt::TopRightCorner, QPoint(5, 0), QSize()};
+    Settings::setMinimapPlacement(moved);
+    QCOMPARE(Settings::minimapPlacement(), moved);
+    QVERIFY(!Settings::minimapPlacement().size.isValid());
+
+    // The user can edit the file
+    QSettings(Settings::fileName(), QSettings::IniFormat).setValue("minimap/nearestCorner", 7);
+    QCOMPARE(Settings::minimapPlacement(), MinimapPlacement());
+    Settings::setMinimapPlacement({Qt::TopLeftCorner, QPoint(-50, 5), QSize()});
+    QCOMPARE(Settings::minimapPlacement().distance, QPoint(0, 5));
+}
+
+void TestSettings::testOldMinimapGeometry()
+{
+    QVERIFY(!Settings::oldMinimapGeometry().isValid());
+
+    // What version 5.2.2 wrote
     const QRect geometry(30, 40, 200, 150);
-    Settings::setMinimapGeometry(geometry);
-    QCOMPARE(Settings::minimapGeometry(), geometry);
+    TestUtils::saveOldMinimapGeometry(geometry);
+    QCOMPARE(Settings::oldMinimapGeometry(), geometry);
+    QCOMPARE(Settings::minimapPlacement(), MinimapPlacement());
+
+    Settings::setMinimapPlacement({});
+    QVERIFY(!Settings::oldMinimapGeometry().isValid());
 }
 
 void TestSettings::testTypedFastMode()

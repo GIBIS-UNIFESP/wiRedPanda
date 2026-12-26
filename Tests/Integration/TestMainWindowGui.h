@@ -235,6 +235,8 @@ private slots:
     void testActionsAreNoOpsWithNoCurrentTab();
     void testAlignDistributeFlipZoomToFitActionsWithTab();
     void testOpenedFilesAreShownWhole();
+    void testTabsShareThePlaceOfTheMinimap();
+    void testOldPlaceOfTheMinimapIsUsedOnce();
     void testExerciseOverlayDetachesAndReattachesAcrossTabSwitch();
     void testExportWrapperMethodsDelegateToController();
     void testRetranslateUiHandlesInlineIcAndElementsAndEngines();

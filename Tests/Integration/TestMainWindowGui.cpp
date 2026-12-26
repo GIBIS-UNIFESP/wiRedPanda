@@ -4096,6 +4096,80 @@ void TestMainWindowGui::testAlignDistributeFlipZoomToFitActionsWithTab()
     QCOMPARE(Settings::minimapVisible(), !checkedBefore);
 }
 
+/// The minimap of the current tab, after the window has done its layout
+static QWidget *currentMinimap(MainWindow *window)
+{
+    QCoreApplication::processEvents();
+    return window->currentTab()->findChild<QWidget *>("minimap");
+}
+
+void TestMainWindowGui::testTabsShareThePlaceOfTheMinimap()
+{
+    Settings::setMinimapPlacement({});
+    const auto restore = qScopeGuard([] { Settings::setMinimapPlacement({}); });
+
+    std::unique_ptr<MainWindow> window(createMW());
+    window->resize(1300, 900);
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    auto *tabs = findTabs(window.get());
+    QCOMPARE(tabs->count(), 2);
+
+    // Both tabs have already shown theirs
+    const QRect first = currentMinimap(window.get())->geometry();
+    tabs->setCurrentIndex(0);
+    QCOMPARE(currentMinimap(window.get())->geometry(), first);
+
+    TestUtils::dragWidget(currentMinimap(window.get()), {100, 12}, {-2000, -2000});
+    const QRect moved = currentMinimap(window.get())->geometry();
+    QVERIFY(moved != first);
+    tabs->setCurrentIndex(1);
+    QCOMPARE(currentMinimap(window.get())->geometry(), moved);
+
+    TestUtils::dragWidget(currentMinimap(window.get()), {moved.width() - 2, moved.height() - 2}, {60, 40});
+    const QRect resized = currentMinimap(window.get())->geometry();
+    QCOMPARE(resized, moved.adjusted(0, 0, 60, 40));
+    tabs->setCurrentIndex(0);
+    QCOMPARE(currentMinimap(window.get())->geometry(), resized);
+
+    // The other tab gets the new size of the window only when it's shown
+    TestUtils::dragWidget(currentMinimap(window.get()), {100, 12}, {2000, 2000});
+    window->resize(1100, 700);
+    const QRect corner = currentMinimap(window.get())->geometry();
+    QCOMPARE(corner.size(), resized.size());
+    tabs->setCurrentIndex(1);
+    QCOMPARE(currentMinimap(window.get())->geometry(), corner);
+}
+
+void TestMainWindowGui::testOldPlaceOfTheMinimapIsUsedOnce()
+{
+    // Version 5.2.2 saved it, and the user had hidden the minimap
+    TestUtils::saveOldMinimapGeometry(QRect(40, 60, 300, 200));
+    Settings::setMinimapVisible(false);
+    const auto restore = qScopeGuard([] {
+        Settings::setMinimapPlacement({});
+        Settings::setMinimapVisible(true);
+    });
+
+    std::unique_ptr<MainWindow> window(createMW());
+    window->resize(1300, 900);
+    QTest::keyClick(window.get(), Qt::Key_N, Qt::ControlModifier);
+    QVERIFY(!currentMinimap(window.get())->isVisible());
+
+    window->findChild<QAction *>("actionShowMinimap")->trigger();
+    QVERIFY(TestUtils::waitFor([] { return !Settings::oldMinimapGeometry().isValid(); })); // It's converted when the user sees it
+    QCOMPARE(currentMinimap(window.get())->geometry(), QRect(40, 60, 300, 200));
+
+    // The first tab was made before that, and must not bring the old place back
+    TestUtils::dragWidget(currentMinimap(window.get()), {100, 12}, {2000, 2000});
+    const QRect moved = currentMinimap(window.get())->geometry();
+    const MinimapPlacement placement = Settings::minimapPlacement();
+    QCOMPARE(placement.corner, Qt::BottomRightCorner);
+    findTabs(window.get())->setCurrentIndex(0);
+    QCOMPARE(currentMinimap(window.get())->geometry(), moved);
+    currentMinimap(window.get())->grab(); // Paints it now
+    QCOMPARE(Settings::minimapPlacement(), placement);
+}
+
 void TestMainWindowGui::testExerciseOverlayDetachesAndReattachesAcrossTabSwitch()
 {
     std::unique_ptr<MainWindow> window(createMW());

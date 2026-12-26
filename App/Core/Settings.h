@@ -12,6 +12,7 @@
 #include <QSettings>
 #include <QStringList>
 
+#include "App/Core/MinimapPlacement.h"
 #include "App/Core/ThemeManager.h"
 
 /**
@@ -102,10 +103,11 @@ public:
     // Minimap preferences
     static bool minimapVisible();
     static void setMinimapVisible(bool visible);
-    /// Position/size of the minimap overview, relative to its parent WorkSpace. Invalid
-    /// (QRect().isValid() == false) if never set -- callers fall back to a default corner.
-    static QRect minimapGeometry();
-    static void setMinimapGeometry(const QRect &geometry);
+    static MinimapPlacement minimapPlacement();
+    static void setMinimapPlacement(const MinimapPlacement &placement);
+    /// Place and size of the minimap as versions up to 5.2.2 saved them, from the top left of the
+    /// tab. Not valid if there is none, or if a MinimapPlacement was saved since.
+    static QRect oldMinimapGeometry();
 
 private:
     static QVariant value(const QString &key);

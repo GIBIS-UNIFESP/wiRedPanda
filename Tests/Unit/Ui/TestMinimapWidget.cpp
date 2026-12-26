@@ -12,6 +12,7 @@
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/UI/MinimapWidget.h"
+#include "Tests/Common/TestUtils.h"
 
 void TestMinimapWidget::testComputeTransformWideSourceFillsWidget()
 {
@@ -181,79 +182,95 @@ void TestMinimapWidget::testResizeModeAtInteriorIsNone()
     QCOMPARE(minimap.resizeModeAt(QPoint(minimap.width() / 2, minimap.height() / 2)), MinimapWidget::ResizeMode::None);
 }
 
-void TestMinimapWidget::testApplyResizePreservesAspectRatio()
+void TestMinimapWidget::testResizeMovesOnlyTheDraggedSides_data()
 {
-    WorkSpace workspace;
-    // A 2:1 items bounding rect drives applyResize()'s locked aspect ratio.
-    auto *rectItem = new QGraphicsRectItem(QRectF(0, 0, 400, 200));
-    rectItem->setPen(Qt::NoPen);
-    workspace.scene()->addItem(rectItem);
+    QTest::addColumn<QPoint>("handle"); // -1 left or top, 0 middle, 1 right or bottom
+    QTest::addColumn<QPoint>("drag");
+    QTest::addColumn<QMargins>("expected"); // How far each side goes outwards
 
-    MinimapWidget minimap(workspace.scene(), workspace.view()); // starts at 220x160
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::Right;
-    minimap.m_lastGlobalPos = QPoint(0, 0);
-    minimap.applyResize(QPoint(40, 0)); // drag the right edge out by 40px
-
-    QCOMPARE(minimap.width(), 260);
-    QVERIFY2(qAbs(static_cast<double>(minimap.width()) / minimap.height() - 2.0) < 0.05,
-             "resize must preserve the scene's 2:1 aspect ratio");
+    // The minimap is 300x200 at (100, 100), in an area from 16 to 984
+    const struct { const char *name; QPoint handle; } handles[] = {
+        {"left", {-1, 0}}, {"right", {1, 0}}, {"top", {0, -1}}, {"bottom", {0, 1}},
+        {"top left", {-1, -1}}, {"top right", {1, -1}}, {"bottom left", {-1, 1}}, {"bottom right", {1, 1}},
+    };
+    const struct { const char *name; int way; QMargins most; } drags[] = {
+        {"one pixel", 1, {1, 1, 1, 1}},
+        {"outwards", 30, {30, 30, 30, 30}},
+        {"to the smallest size", -900, {-140, -80, -140, -80}},
+        {"past the canvas", 900, {84, 84, 585, 685}},
+    };
+    for (const auto &handle : handles) {
+        for (const auto &drag : drags) {
+            const QMargins expected(handle.handle.x() < 0 ? drag.most.left() : 0, handle.handle.y() < 0 ? drag.most.top() : 0,
+                                    handle.handle.x() > 0 ? drag.most.right() : 0, handle.handle.y() > 0 ? drag.most.bottom() : 0);
+            // At the middle of a side, the mouse also goes along the side: that must change nothing
+            const QPoint way(handle.handle.x() ? handle.handle.x() : 1, handle.handle.y() ? handle.handle.y() : 1);
+            QTest::addRow("%s, %s", handle.name, drag.name) << handle.handle << way * drag.way << expected;
+        }
+    }
 }
 
-void TestMinimapWidget::testApplyResizeClampsToMinimumSize()
+void TestMinimapWidget::testResizeMovesOnlyTheDraggedSides()
 {
+    QFETCH(const QPoint, handle);
+    QFETCH(const QPoint, drag);
+    QFETCH(const QMargins, expected);
+
+    // The circuit is wide: its shape must not change the one of the minimap
     WorkSpace workspace;
-    auto *rectItem = new QGraphicsRectItem(QRectF(0, 0, 400, 200));
+    auto *rectItem = new QGraphicsRectItem(QRectF(0, 0, 4000, 200));
     rectItem->setPen(Qt::NoPen);
     workspace.scene()->addItem(rectItem);
 
-    MinimapWidget minimap(workspace.scene(), workspace.view());
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::Right;
-    minimap.m_lastGlobalPos = QPoint(0, 0);
-    minimap.applyResize(QPoint(-1000, 0)); // drag drastically inward, past the minimum
+    QWidget parent;
+    MinimapWidget minimap(workspace.scene(), workspace.view(), &parent);
+    minimap.setCanvas(QRect(0, 0, 1001, 1001));
+    const QRect before(100, 100, 300, 200);
+    minimap.setGeometry(before);
 
-    QCOMPARE(minimap.width(), minimap.minimumWidth());
-    QCOMPARE(minimap.height(), minimap.minimumHeight());
+    const auto at = [](int side, int length) { return side < 0 ? 1 : side > 0 ? length - 2 : length / 2; };
+    TestUtils::dragWidget(&minimap, {at(handle.x(), minimap.width()), at(handle.y(), minimap.height())}, drag);
+    QCOMPARE(minimap.geometry(), before.marginsAdded(expected));
 }
 
-void TestMinimapWidget::testApplyResizeFromLeftKeepsRightEdgeFixed()
+void TestMinimapWidget::testDragPastALimitAndBack()
 {
     WorkSpace workspace;
-    auto *rectItem = new QGraphicsRectItem(QRectF(0, 0, 400, 200));
-    rectItem->setPen(Qt::NoPen);
-    workspace.scene()->addItem(rectItem);
+    QWidget parent;
+    MinimapWidget minimap(workspace.scene(), workspace.view(), &parent);
+    minimap.setCanvas(QRect(0, 0, 1000, 800));
+    const QRect before = minimap.geometry();
 
-    MinimapWidget minimap(workspace.scene(), workspace.view());
-    const QRect oldGeom = minimap.geometry();
-
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::Left;
-    minimap.m_lastGlobalPos = QPoint(0, 0);
-    minimap.applyResize(QPoint(-40, 0)); // drag the left edge outward by 40px
-
-    // Regression: applyResize() used to combine setSize() (which keeps the top-left corner
-    // fixed while recomputing bottom-right) with a subsequent setTop()/setLeft() anchored on
-    // that already-shifted rect -- doubling the resize delta and drifting the anchor (right)
-    // edge instead of holding it fixed.
-    QCOMPARE(minimap.geometry().right(), oldGeom.right());
-    QVERIFY2(minimap.width() > oldGeom.width(), "dragging the left edge outward must grow the widget");
+    // The handle stays under the mouse, so everything is as before when the mouse is back
+    const auto thereAndBack = [&minimap](const QPoint &from, const QPoint &there) {
+        const QPoint start = minimap.mapToGlobal(from);
+        TestUtils::sendMouse(&minimap, QEvent::MouseButtonPress, start);
+        for (const int step : {1, 2, 3, 4, 3, 2, 1, 0}) {
+            TestUtils::sendMouse(&minimap, QEvent::MouseMove, start + there * step / 4);
+        }
+        TestUtils::sendMouse(&minimap, QEvent::MouseButtonRelease, start);
+    };
+    thereAndBack({100, 12}, {400, 400});
+    QCOMPARE(minimap.geometry(), before);
+    thereAndBack({1, 1}, {400, 400});
+    QCOMPARE(minimap.geometry(), before);
+    thereAndBack({1, 1}, {-2000, -2000});
+    QCOMPARE(minimap.geometry(), before);
 }
 
-void TestMinimapWidget::testApplyResizeFromTopKeepsBottomEdgeFixed()
+void TestMinimapWidget::testClickOnAHandleChangesNothing()
 {
     WorkSpace workspace;
-    auto *rectItem = new QGraphicsRectItem(QRectF(0, 0, 400, 200));
-    rectItem->setPen(Qt::NoPen);
-    workspace.scene()->addItem(rectItem);
+    QWidget parent;
+    MinimapWidget minimap(workspace.scene(), workspace.view(), &parent);
+    minimap.setCanvas(QRect(0, 0, 1000, 800));
+    const QRect before = minimap.geometry();
 
-    MinimapWidget minimap(workspace.scene(), workspace.view());
-    const QRect oldGeom = minimap.geometry();
-
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::Top;
-    minimap.m_lastGlobalPos = QPoint(0, 0);
-    minimap.applyResize(QPoint(0, -40)); // drag the top edge outward by 40px
-
-    // Same regression as testApplyResizeFromLeftKeepsRightEdgeFixed(), on the vertical axis.
-    QCOMPARE(minimap.geometry().bottom(), oldGeom.bottom());
-    QVERIFY2(minimap.height() > oldGeom.height(), "dragging the top edge outward must grow the widget");
+    QSignalSpy spy(&minimap, &MinimapWidget::placementChanged);
+    TestUtils::dragWidget(&minimap, {1, 1}, {0, 0});
+    TestUtils::dragWidget(&minimap, {100, 12}, {0, 0});
+    QCOMPARE(minimap.geometry(), before);
+    QCOMPARE(spy.count(), 0);
 }
 
 void TestMinimapWidget::testMoveHandleRectCoversTopStrip()
@@ -273,27 +290,22 @@ void TestMinimapWidget::testIsMoveHandleDetectsTopStripOnly()
     QVERIFY(!minimap.isMoveHandle(QPoint(minimap.width() / 2, 50)));
 }
 
-void TestMinimapWidget::testMoveByClampsToParentBounds()
+void TestMinimapWidget::testMoveStaysInTheCanvas()
 {
     WorkSpace workspace;
-    QWidget parentWidget;
-    parentWidget.resize(300, 200);
+    QWidget parent;
+    MinimapWidget minimap(workspace.scene(), workspace.view(), &parent);
+    minimap.setCanvas(QRect(9, 9, 600, 500)); // The canvas doesn't start at the corner of the tab
 
-    MinimapWidget minimap(workspace.scene(), workspace.view(), &parentWidget);
-    minimap.move(50, 50);
+    TestUtils::dragWidget(&minimap, {100, 12}, {-50, -30});
+    QCOMPARE(minimap.geometry().bottomRight(), QPoint(608 - 16 - 50, 508 - 16 - 30));
 
-    // A huge move-right/down delta must clamp to the 12px margin, not push the widget
-    // (partially or fully) outside the parent.
-    minimap.moveBy(QPoint(10000, 10000));
+    TestUtils::dragWidget(&minimap, {100, 12}, {-9000, -9000});
+    QCOMPARE(minimap.geometry().topLeft(), QPoint(9 + 16, 9 + 16));
 
-    const int margin = 12;
-    QCOMPARE(minimap.x(), parentWidget.width() - minimap.width() - margin);
-    QCOMPARE(minimap.y(), parentWidget.height() - minimap.height() - margin);
-
-    // Same for the opposite direction.
-    minimap.moveBy(QPoint(-10000, -10000));
-    QCOMPARE(minimap.x(), margin);
-    QCOMPARE(minimap.y(), margin);
+    TestUtils::dragWidget(&minimap, {100, 12}, {9000, 9000});
+    QCOMPARE(minimap.geometry().bottomRight(), QPoint(608 - 16, 508 - 16));
+    QCOMPARE(minimap.size(), minimap.sizeHint());
 }
 
 void TestMinimapWidget::testHoverStateOverCornerSetsResizeCursorAndHighlight()
@@ -337,7 +349,7 @@ void TestMinimapWidget::testSizeHint()
 {
     WorkSpace workspace;
     MinimapWidget minimap(workspace.scene(), workspace.view());
-    QCOMPARE(minimap.sizeHint(), QSize(200, 150));
+    QCOMPARE(minimap.sizeHint(), minimap.size()); // The size that it starts with
 }
 
 namespace {
@@ -541,151 +553,18 @@ void TestMinimapWidget::testWheelEventSwallowsEvent()
     QVERIFY(event.isAccepted());
 }
 
-void TestMinimapWidget::testApplyResizeFallsBackToSquareAspectWithNoScene()
-{
-    MinimapWidget minimap(nullptr, nullptr);
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::Right;
-    minimap.m_lastGlobalPos = QPoint(0, 0);
-    const QRect oldGeom = minimap.geometry();
-
-    minimap.applyResize(QPoint(40, 0));
-
-    // No scene to derive an aspect ratio from -> falls back to 1:1, so a horizontal-only
-    // drag still updates the height to match the new (now-square) width.
-    QCOMPARE(minimap.width(), oldGeom.width() + 40);
-    QCOMPARE(minimap.height(), minimap.width());
-}
-
-void TestMinimapWidget::testApplyResizeDiagonalHorizontalDominant()
+void TestMinimapWidget::testMouseMoveWhileResizingInvalidatesCache()
 {
     WorkSpace workspace;
-    auto *rectItem = new QGraphicsRectItem(QRectF(0, 0, 400, 200)); // 2:1 aspect
-    rectItem->setPen(Qt::NoPen);
-    workspace.scene()->addItem(rectItem);
+    QWidget parent;
+    MinimapWidget minimap(workspace.scene(), workspace.view(), &parent);
+    minimap.setCanvas(QRect(0, 0, 1000, 800));
+    minimap.m_throttle.stop();
 
-    MinimapWidget minimap(workspace.scene(), workspace.view());
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::BottomRight;
-    minimap.m_lastGlobalPos = QPoint(0, 0);
-    const QRect oldGeom = minimap.geometry();
+    TestUtils::dragWidget(&minimap, {1, 1}, {-40, 0});
 
-    minimap.applyResize(QPoint(40, 5)); // horizontal delta dominates
-
-    QCOMPARE(minimap.width(), oldGeom.width() + 40);
-    QVERIFY2(qAbs(static_cast<double>(minimap.width()) / minimap.height() - 2.0) < 0.05,
-             "height must be derived from the locked 2:1 aspect ratio");
-}
-
-void TestMinimapWidget::testApplyResizeDiagonalVerticalDominant()
-{
-    WorkSpace workspace;
-    auto *rectItem = new QGraphicsRectItem(QRectF(0, 0, 400, 200)); // 2:1 aspect
-    rectItem->setPen(Qt::NoPen);
-    workspace.scene()->addItem(rectItem);
-
-    MinimapWidget minimap(workspace.scene(), workspace.view());
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::BottomRight;
-    minimap.m_lastGlobalPos = QPoint(0, 0);
-    const QRect oldGeom = minimap.geometry();
-
-    minimap.applyResize(QPoint(5, 40)); // vertical delta dominates
-
-    QCOMPARE(minimap.height(), oldGeom.height() + 40);
-    QVERIFY2(qAbs(static_cast<double>(minimap.width()) / minimap.height() - 2.0) < 0.05,
-             "width must be derived from the locked 2:1 aspect ratio");
-}
-
-void TestMinimapWidget::testApplyResizeAtWidthFloorRederivesHeightFromAspect()
-{
-    // Regression test for a real bug: applyResize() used to clamp width/height to their
-    // minimums independently (qMax) *before* checking whether a clamp had actually happened,
-    // so the "re-derive the other dimension from the locked aspect ratio" branches right below
-    // were dead code -- hitting the width floor silently fell back to the raw minimumHeight()
-    // instead of a height that still matches the locked aspect.
-    WorkSpace workspace;
-    // 1.3:1 aspect -- close to, but distinct from, the widget's own minimum-size ratio
-    // (160x120 = 1.333:1), so a wrong fallback-to-raw-minimum is numerically distinguishable
-    // from the correct aspect-derived value (123 vs 120).
-    auto *rectItem = new QGraphicsRectItem(QRectF(0, 0, 130, 100));
-    rectItem->setPen(Qt::NoPen);
-    workspace.scene()->addItem(rectItem);
-
-    MinimapWidget minimap(workspace.scene(), workspace.view());
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::Right;
-    minimap.m_lastGlobalPos = QPoint(0, 0);
-    minimap.applyResize(QPoint(-1000, 0)); // drag drastically inward, past the width floor
-
-    QCOMPARE(minimap.width(), minimap.minimumWidth());
-    QCOMPARE(minimap.height(), 123); // qRound(160 / 1.3), not the raw minimumHeight() of 120
-}
-
-void TestMinimapWidget::testApplyResizeAtHeightFloorRederivesWidthFromAspect()
-{
-    // Symmetric regression test to testApplyResizeAtWidthFloorRederivesHeightFromAspect(),
-    // for the height-floor branch.
-    WorkSpace workspace;
-    auto *rectItem = new QGraphicsRectItem(QRectF(0, 0, 400, 200)); // 2:1 aspect
-    rectItem->setPen(Qt::NoPen);
-    workspace.scene()->addItem(rectItem);
-
-    MinimapWidget minimap(workspace.scene(), workspace.view()); // starts at 220x160
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::Bottom;
-    minimap.m_lastGlobalPos = QPoint(0, 0);
-    minimap.applyResize(QPoint(0, -50)); // drag the bottom edge up past the height floor
-
-    QCOMPARE(minimap.height(), minimap.minimumHeight());
-    QCOMPARE(minimap.width(), 240); // qRound(120 * 2.0), not the raw (unclamped) 220
-}
-
-void TestMinimapWidget::testMoveByIsNoOpWithoutParent()
-{
-    WorkSpace workspace;
-    MinimapWidget minimap(workspace.scene(), workspace.view()); // no parent
-    const QPoint posBefore = minimap.pos();
-
-    minimap.moveBy(QPoint(50, 50));
-
-    QCOMPARE(minimap.pos(), posBefore);
-}
-
-void TestMinimapWidget::testMouseMoveWhileResizingAppliesResizeAndInvalidatesCache()
-{
-    WorkSpace workspace;
-    auto *rectItem = new QGraphicsRectItem(QRectF(0, 0, 400, 200));
-    rectItem->setPen(Qt::NoPen);
-    workspace.scene()->addItem(rectItem);
-
-    MinimapWidget minimap(workspace.scene(), workspace.view());
-    minimap.m_resizing = true;
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::Right;
-    minimap.m_lastGlobalPos = QPoint(0, 0);
-    minimap.m_cacheDirty = false;
-    QVERIFY(!minimap.m_throttle.isActive());
-
-    QMouseEvent event(QEvent::MouseMove, QPointF(40, 0), QPointF(40, 0), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
-    minimap.mouseMoveEvent(&event);
-
-    QCOMPARE(minimap.width(), 260);
+    QCOMPARE(minimap.size(), minimap.sizeHint() + QSize(40, 0));
     QVERIFY2(minimap.m_throttle.isActive(), "invalidateCache() must have started the throttle timer");
-    QVERIFY(event.isAccepted());
-}
-
-void TestMinimapWidget::testMouseMoveWhileMovingRepositionsWidget()
-{
-    WorkSpace workspace;
-    QWidget parentWidget;
-    parentWidget.resize(400, 300);
-    MinimapWidget minimap(workspace.scene(), workspace.view(), &parentWidget);
-    minimap.move(50, 50);
-
-    minimap.m_moving = true;
-    minimap.m_lastGlobalPos = QPoint(100, 100);
-
-    QMouseEvent event(QEvent::MouseMove, QPointF(30, 30), QPointF(130, 130), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
-    minimap.mouseMoveEvent(&event);
-
-    QCOMPARE(minimap.pos(), QPoint(80, 80)); // moved by the (130,130)-(100,100) delta
-    QCOMPARE(minimap.m_lastGlobalPos, QPoint(130, 130));
-    QVERIFY(event.isAccepted());
 }
 
 void TestMinimapWidget::testMouseMoveUpdatesHoverStateWhenNotDragging()
@@ -734,36 +613,31 @@ void TestMinimapWidget::testMouseMoveWhileDraggingRecentersView()
     QVERIFY(event.isAccepted());
 }
 
-void TestMinimapWidget::testMouseReleaseWhileResizingStopsAndEmitsGeometryChanged()
+void TestMinimapWidget::testMouseReleaseTellsTheNewPlacement()
 {
     WorkSpace workspace;
-    MinimapWidget minimap(workspace.scene(), workspace.view());
-    minimap.m_resizing = true;
-    minimap.m_resizeMode = MinimapWidget::ResizeMode::Right;
+    QWidget parent;
+    MinimapWidget minimap(workspace.scene(), workspace.view(), &parent);
+    minimap.setCanvas(QRect(0, 0, 1000, 800));
 
-    QSignalSpy spy(&minimap, &MinimapWidget::geometryChangeFinished);
-    QMouseEvent event(QEvent::MouseButtonRelease, QPointF(0, 0), QPointF(0, 0), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
-    minimap.mouseReleaseEvent(&event);
+    QList<MinimapPlacement> placements;
+    connect(&minimap, &MinimapWidget::placementChanged, this, [&placements](const MinimapPlacement &placement) { placements << placement; });
 
+    // Moved: it still has its usual size
+    TestUtils::dragWidget(&minimap, {100, 12}, {-20, -30});
+    QVERIFY(!minimap.m_moving);
+    QCOMPARE(placements, (QList{MinimapPlacement{Qt::BottomRightCorner, QPoint(20, 30), QSize()}}));
+    placements.clear();
+
+    TestUtils::dragWidget(&minimap, {1, 1}, {-80, -40});
     QVERIFY(!minimap.m_resizing);
     QCOMPARE(minimap.m_resizeMode, MinimapWidget::ResizeMode::None);
-    QCOMPARE(spy.count(), 1);
-    QVERIFY(event.isAccepted());
-}
+    QCOMPARE(placements, (QList{MinimapPlacement{Qt::BottomRightCorner, QPoint(20, 30), QSize(300, 200)}}));
+    placements.clear();
 
-void TestMinimapWidget::testMouseReleaseWhileMovingStopsAndEmitsGeometryChanged()
-{
-    WorkSpace workspace;
-    MinimapWidget minimap(workspace.scene(), workspace.view());
-    minimap.m_moving = true;
-
-    QSignalSpy spy(&minimap, &MinimapWidget::geometryChangeFinished);
-    QMouseEvent event(QEvent::MouseButtonRelease, QPointF(0, 0), QPointF(0, 0), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
-    minimap.mouseReleaseEvent(&event);
-
-    QVERIFY(!minimap.m_moving);
-    QCOMPARE(spy.count(), 1);
-    QVERIFY(event.isAccepted());
+    // Moved to another corner: it keeps the size
+    TestUtils::dragWidget(&minimap, {100, 12}, {-9000, -9000});
+    QCOMPARE(placements, (QList{MinimapPlacement{Qt::TopLeftCorner, QPoint(0, 0), QSize(300, 200)}}));
 }
 
 void TestMinimapWidget::testMouseReleaseWhileDraggingStopsDragging()
@@ -772,12 +646,12 @@ void TestMinimapWidget::testMouseReleaseWhileDraggingStopsDragging()
     MinimapWidget minimap(workspace.scene(), workspace.view());
     minimap.m_dragging = true;
 
-    QSignalSpy spy(&minimap, &MinimapWidget::geometryChangeFinished);
+    QSignalSpy spy(&minimap, &MinimapWidget::placementChanged);
     QMouseEvent event(QEvent::MouseButtonRelease, QPointF(0, 0), QPointF(0, 0), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
     minimap.mouseReleaseEvent(&event);
 
     QVERIFY(!minimap.m_dragging);
-    QCOMPARE(spy.count(), 0); // plain click-to-navigate doesn't emit geometryChangeFinished
+    QCOMPARE(spy.count(), 0); // plain click-to-navigate doesn't emit placementChanged
     QVERIFY(event.isAccepted());
 }
 

@@ -23,7 +23,8 @@ private slots:
     void testTypedSplitterGeometry();
     void testTypedSplitterState();
     void testTypedDolphinGeometry();
-    void testTypedMinimapGeometry();
+    void testMinimapPlacement();
+    void testOldMinimapGeometry();
     void testTypedFastMode();
     void testTypedLabelsUnderIcons();
     void testTypedUpdateChecksDisabled();

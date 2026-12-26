@@ -24,13 +24,13 @@ private slots:
     // Drag-to-resize / drag-to-move
     void testResizeModeAtEdgesAndCorners();
     void testResizeModeAtInteriorIsNone();
-    void testApplyResizePreservesAspectRatio();
-    void testApplyResizeClampsToMinimumSize();
-    void testApplyResizeFromLeftKeepsRightEdgeFixed();
-    void testApplyResizeFromTopKeepsBottomEdgeFixed();
+    void testResizeMovesOnlyTheDraggedSides_data();
+    void testResizeMovesOnlyTheDraggedSides();
+    void testDragPastALimitAndBack();
+    void testClickOnAHandleChangesNothing();
     void testMoveHandleRectCoversTopStrip();
     void testIsMoveHandleDetectsTopStripOnly();
-    void testMoveByClampsToParentBounds();
+    void testMoveStaysInTheCanvas();
 
     // Visual affordances: hover state driving the handle highlight/cursor.
     void testHoverStateOverCornerSetsResizeCursorAndHighlight();
@@ -54,28 +54,14 @@ private slots:
 
     void testWheelEventSwallowsEvent();
 
-    // applyResize()'s minimum-size clamp: regression coverage for the fix that makes it
-    // actually re-derive the other dimension from the locked aspect ratio (previously dead
-    // code -- the clamp ran unconditionally one line earlier, making the "did we just clamp"
-    // checks always false).
-    void testApplyResizeFallsBackToSquareAspectWithNoScene();
-    void testApplyResizeDiagonalHorizontalDominant();
-    void testApplyResizeDiagonalVerticalDominant();
-    void testApplyResizeAtWidthFloorRederivesHeightFromAspect();
-    void testApplyResizeAtHeightFloorRederivesWidthFromAspect();
-
-    void testMoveByIsNoOpWithoutParent();
-
     // Mouse move
-    void testMouseMoveWhileResizingAppliesResizeAndInvalidatesCache();
-    void testMouseMoveWhileMovingRepositionsWidget();
+    void testMouseMoveWhileResizingInvalidatesCache();
     void testMouseMoveUpdatesHoverStateWhenNotDragging();
     void testMouseMoveFallsBackToBaseClassWithoutSceneOrView();
     void testMouseMoveWhileDraggingRecentersView();
 
     // Mouse release
-    void testMouseReleaseWhileResizingStopsAndEmitsGeometryChanged();
-    void testMouseReleaseWhileMovingStopsAndEmitsGeometryChanged();
+    void testMouseReleaseTellsTheNewPlacement();
     void testMouseReleaseWhileDraggingStopsDragging();
     void testMouseReleaseFallsBackToBaseClassWhenIdle();
 };

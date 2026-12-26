@@ -151,8 +151,7 @@ MainWindow::MainWindow(const QString &fileName, QWidget *parent)
     createNewTab();
 
     // Restore minimap visibility preference and apply to current tab if any. Position/size
-    // are restored by WorkSpace itself (from Settings::minimapGeometry(), applied in its
-    // first resizeEvent()) -- no push needed from here.
+    // are restored by WorkSpace itself, see WorkSpace::showEvent().
     m_ui->actionShowMinimap->setChecked(Settings::minimapVisible());
     if (currentTab()) currentTab()->setMinimapVisible(Settings::minimapVisible());
 
@@ -834,9 +833,8 @@ void MainWindow::onCurrentTabChanged(WorkSpace *newTab)
     m_binder->bind(newTab);
     m_palette->updateICList(icListFile());
 
-    // Apply the minimap visibility preference to the newly activated tab. Position/size are
-    // per-tab (each WorkSpace restores its own from Settings::minimapGeometry() on first
-    // layout), so there's nothing to push here for those.
+    // Apply the minimap visibility preference to the newly activated tab. WorkSpace::showEvent()
+    // does the same for its position/size.
     newTab->setMinimapVisible(Settings::minimapVisible());
 
     // Hide management buttons for inline IC tabs (they use currentFile/currentDir which are empty)

@@ -9,6 +9,7 @@
 #include <QFileDevice>
 #include <QLayout>
 #include <QResizeEvent>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 
@@ -100,118 +101,125 @@ void TestWorkspaceUnit::testFullScreenHandling()
     QVERIFY(workspace.simulation() != nullptr);
 }
 
-void TestWorkspaceUnit::testMinimapDefaultPositionWithoutPersistedGeometry()
+/// Gaps between the minimap and the sides of the canvas
+static QMargins minimapGaps(const WorkSpace &workspace)
 {
-    Settings::setMinimapGeometry(QRect()); // ensure a clean slate regardless of test order
-
-    WorkSpace workspace;
-    workspace.resize(400, 300);
-    workspace.layout()->activate();
-    // resizeEvent() isn't reliably delivered to a never-shown top-level widget in a headless
-    // test run (layout activation still sizes m_view correctly via the layout engine, just
-    // not through the event path) -- call the geometry logic directly, same as the app's
-    // own resizeEvent() does.
-    workspace.applyMinimapGeometry();
-
-    const QRect viewGeom = workspace.m_view.geometry();
-    const int margin = 12;
-    const int minimapW = workspace.m_minimap->width();
-    const int minimapH = workspace.m_minimap->height();
-
-    // No persisted geometry: falls back to the widget's own default size, bottom-right.
-    QCOMPARE(workspace.m_minimap->pos(), QPoint(viewGeom.right() - minimapW - margin, viewGeom.bottom() - minimapH - margin));
+    QCoreApplication::processEvents();
+    const QRect canvas = workspace.findChild<GraphicsView *>()->geometry();
+    const QRect minimap = workspace.findChild<MinimapWidget *>()->geometry();
+    return {minimap.left() - canvas.left(), minimap.top() - canvas.top(), canvas.right() - minimap.right(), canvas.bottom() - minimap.bottom()};
 }
 
-void TestWorkspaceUnit::testMinimapRestoresPersistedGeometry()
+void TestWorkspaceUnit::testMinimapStaysAtItsCorner_data()
 {
-    const QRect persisted(30, 40, 200, 150);
-    Settings::setMinimapGeometry(persisted);
+    QTest::addColumn<QPoint>("handle");
+    QTest::addColumn<QPoint>("drag");
+    QTest::addColumn<QPoint>("gaps"); // The smallest horizontal and vertical gap
 
-    WorkSpace workspace;
-    workspace.resize(400, 300);
-    workspace.layout()->activate();
-    workspace.applyMinimapGeometry();
-
-    QCOMPARE(workspace.m_minimap->geometry(), persisted);
+    // From the bottom right corner, in a canvas of about 600x500
+    const QPoint strip(100, 12);
+    const QPoint topLeft(1, 1);
+    QTest::newRow("untouched") << strip << QPoint() << QPoint(16, 16);
+    QTest::newRow("clicked") << topLeft << QPoint() << QPoint(16, 16);
+    QTest::newRow("resized") << topLeft << QPoint(-60, -40) << QPoint(16, 16);
+    QTest::newRow("bottom left") << strip << QPoint(-900, 0) << QPoint(16, 16);
+    QTest::newRow("top right") << strip << QPoint(0, -900) << QPoint(16, 16);
+    QTest::newRow("top left") << strip << QPoint(-900, -900) << QPoint(16, 16);
+    QTest::newRow("near the bottom right") << strip << QPoint(-30, -50) << QPoint(46, 66);
 }
 
-void TestWorkspaceUnit::testMinimapReclampsOnSubsequentResize()
+void TestWorkspaceUnit::testMinimapStaysAtItsCorner()
 {
-    Settings::setMinimapGeometry(QRect(30, 40, 200, 150));
+    QFETCH(const QPoint, handle);
+    QFETCH(const QPoint, drag);
+    QFETCH(const QPoint, gaps);
+    Settings::setMinimapPlacement({});
+    const auto restore = qScopeGuard([] { Settings::setMinimapPlacement({}); });
 
     WorkSpace workspace;
-    workspace.resize(400, 300);
-    workspace.layout()->activate();
-    workspace.applyMinimapGeometry();
-    QCOMPARE(workspace.m_minimap->geometry(), QRect(30, 40, 200, 150));
+    workspace.resize(620, 520);
+    workspace.show();
+    QCoreApplication::processEvents();
+    TestUtils::dragWidget(workspace.m_minimap, handle, drag);
+    const QSize size = workspace.m_minimap->size();
+    const QMargins before = minimapGaps(workspace);
+    QCOMPARE(QPoint(qMin(before.left(), before.right()), qMin(before.top(), before.bottom())), gaps);
 
-    // Change the persisted value mid-session: a later resize must re-clamp the minimap's
-    // own current geometry, not re-read (and jump to) this new Settings value -- Settings
-    // is only ever written *from* a user-driven move/resize, never read again after the
-    // first layout.
-    Settings::setMinimapGeometry(QRect(0, 0, 50, 50));
-
-    // Shrunk drastically -- comfortably above the minimap's own 160x120 minimum (so this
-    // exercises re-clamping the position, not the Qt-enforced size floor), but well below
-    // where (30,40,200,150) still fits.
-    workspace.resize(200, 180);
-    workspace.layout()->activate();
-    workspace.applyMinimapGeometry();
-
-    const QRect viewGeom = workspace.m_view.geometry();
-    const int margin = 12;
-    const QRect result = workspace.m_minimap->geometry();
-
-    QVERIFY2(result != QRect(0, 0, 50, 50), "must not have jumped to the changed Settings value");
-    QVERIFY2(result.x() >= margin && result.x() + result.width() <= viewGeom.width() - margin,
-             "x must be re-clamped within the shrunk view");
-    QVERIFY2(result.y() >= margin && result.y() + result.height() <= viewGeom.height() - margin,
-             "y must be re-clamped within the shrunk view");
+    for (const QSize &tab : {QSize(1500, 1000), QSize(620, 520), QSize(900, 520)}) {
+        workspace.resize(tab);
+        const QMargins now = minimapGaps(workspace);
+        QCOMPARE(workspace.m_minimap->size(), size);
+        QCOMPARE(before.left() < before.right() ? now.left() : now.right(), gaps.x());
+        QCOMPARE(before.top() < before.bottom() ? now.top() : now.bottom(), gaps.y());
+    }
 }
 
-void TestWorkspaceUnit::testMinimapRestoreClampsOversizedGeometry()
+void TestWorkspaceUnit::testMinimapIsAtItsCornerInTheNextTab()
 {
-    // Persisted from a much larger window/monitor than the one being restored into.
-    Settings::setMinimapGeometry(QRect(10, 10, 900, 700));
+    Settings::setMinimapPlacement({});
+    const auto restore = qScopeGuard([] { Settings::setMinimapPlacement({}); });
 
-    WorkSpace workspace;
-    workspace.resize(300, 200);
-    workspace.layout()->activate();
-    workspace.applyMinimapGeometry();
+    WorkSpace first;
+    first.resize(620, 520);
+    first.show();
+    QCoreApplication::processEvents();
+    TestUtils::dragWidget(first.m_minimap, {1, 1}, {-60, -40});
+    TestUtils::dragWidget(first.m_minimap, {100, 12}, {0, -900});
+    const QSize size = first.m_minimap->size();
+    QCOMPARE(size, QSize(280, 200));
 
-    const QRect viewGeom = workspace.m_view.geometry();
-    const int margin = 12;
-    QVERIFY2(workspace.m_minimap->width() <= viewGeom.width() - 2 * margin,
-             "restored size must be clamped to fit the current view, not just repositioned");
-    QVERIFY2(workspace.m_minimap->height() <= viewGeom.height() - 2 * margin,
-             "restored size must be clamped to fit the current view, not just repositioned");
-    QVERIFY(workspace.m_minimap->x() >= margin);
-    QVERIFY(workspace.m_minimap->y() >= margin);
+    // The window can have another size at the next start
+    WorkSpace next;
+    next.resize(1500, 1000);
+    next.show();
+    const QMargins gaps = minimapGaps(next);
+    QCOMPARE(gaps.right(), 16);
+    QCOMPARE(gaps.top(), 16);
+    QCOMPARE(next.m_minimap->size(), size);
 }
 
-void TestWorkspaceUnit::testMinimapIgnoresPreShowResizeThenRestoresOnShow()
+void TestWorkspaceUnit::testMinimapFitsInASmallerCanvas()
 {
-    const QRect persisted(30, 40, 200, 150);
-    Settings::setMinimapGeometry(persisted);
+    // From a much larger window
+    const MinimapPlacement placement{Qt::BottomLeftCorner, QPoint(200, 100), QSize(900, 700)};
+    Settings::setMinimapPlacement(placement);
+    const auto restore = qScopeGuard([] { Settings::setMinimapPlacement({}); });
 
     WorkSpace workspace;
-    // Resize while still hidden, exactly like MainWindow does via restoreGeometry() before
-    // it's ever shown (which, for a window that was maximized at quit, applies the smaller
-    // pre-maximize "normal" size first). Whatever resizeEvent(s) this produces must not
-    // consume the one-time restore -- otherwise it locks in geometry clamped against a size
-    // the window never actually settles at.
-    workspace.resize(160, 120);
-    QVERIFY(!workspace.m_minimapPositioned);
+    workspace.resize(300, 240);
+    workspace.show();
+    QCOMPARE(minimapGaps(workspace), QMargins(16, 16, 16, 16));
 
-    // Resize to the real final size and show it. Since nothing resizes again after becoming
-    // visible (unlike a maximize, which would trigger a further visible resizeEvent), the
-    // showEvent() backstop timer is what performs the restore here.
+    // The user didn't choose that place: it is still the same in a large window
+    workspace.resize(1500, 1000);
+    const QMargins gaps = minimapGaps(workspace);
+    QCOMPARE(workspace.m_minimap->size(), placement.size);
+    QCOMPARE(QPoint(gaps.left(), gaps.bottom()), QPoint(216, 116));
+    QCOMPARE(Settings::minimapPlacement(), placement);
+}
+
+void TestWorkspaceUnit::testMinimapTakesTheOldGeometry()
+{
+    // Version 5.2.2 saved it from the top left. This one was at the left, in a tab of 1500x1000.
+    const QRect old(40, 700, 300, 200);
+    TestUtils::saveOldMinimapGeometry(old);
+    const auto restore = qScopeGuard([] { Settings::setMinimapPlacement({}); });
+
+    // A window that opens maximized gives its widgets a smaller size before the user sees them
+    WorkSpace workspace;
     workspace.resize(400, 300);
     workspace.show();
-    QTest::qWait(300);
+    QVERIFY(Settings::oldMinimapGeometry().isValid());
+    workspace.resize(1500, 1000);
+    QVERIFY(QTest::qWaitForWindowExposed(&workspace));
+    QVERIFY(TestUtils::waitFor([] { return !Settings::oldMinimapGeometry().isValid(); })); // It's converted when the user sees it
+    QCOMPARE(workspace.m_minimap->geometry(), old);
+    QCOMPARE(Settings::minimapPlacement().corner, Qt::BottomLeftCorner);
 
-    QVERIFY(workspace.m_minimapPositioned);
-    QCOMPARE(workspace.m_minimap->geometry(), persisted);
+    const QMargins before = minimapGaps(workspace);
+    workspace.resize(900, 700);
+    const QMargins after = minimapGaps(workspace);
+    QCOMPARE(QPoint(after.left(), after.bottom()), QPoint(before.left(), before.bottom()));
 }
 
 void TestWorkspaceUnit::testResizeRepositionsVisibleExerciseOverlay()
@@ -235,14 +243,6 @@ void TestWorkspaceUnit::testResizeRepositionsVisibleExerciseOverlay()
     const int expectedX = (workspace.width() - overlay->width()) / 2;
     const int expectedY = workspace.height() - overlay->height() - 12;
     QCOMPARE(overlay->pos(), QPoint(expectedX, expectedY));
-}
-
-void TestWorkspaceUnit::testOnMinimapGeometryChangeFinishedPersistsSettings()
-{
-    WorkSpace workspace;
-    const QRect geometry(11, 22, 333, 222);
-    workspace.onMinimapGeometryChangeFinished(geometry);
-    QCOMPARE(Settings::minimapGeometry(), geometry);
 }
 
 void TestWorkspaceUnit::testSaveWarnsAndNoOpsForNewerVersionFile()

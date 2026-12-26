@@ -60,12 +60,12 @@ WorkSpace::WorkSpace(QWidget *parent)
     layout()->addWidget(&m_view);
 
     // Minimap overview: small widget overlayed on the workspace so it remains
-    // static even when the view's zoom changes. Positioning is computed
-    // relative to the view geometry in resizeEvent().
+    // static even when the view's zoom changes. It places itself in the canvas,
+    // see resizeEvent() and showEvent().
     m_minimap = new MinimapWidget(&m_scene, &m_view, this);
     m_minimap->setObjectName("minimap");
     m_minimap->raise();
-    connect(m_minimap, &MinimapWidget::geometryChangeFinished, this, &WorkSpace::onMinimapGeometryChangeFinished);
+    connect(m_minimap, &MinimapWidget::placementChanged, this, &Settings::setMinimapPlacement);
 
     // Adjust the scene rect after every zoom so that all items remain reachable
     // via panning, even when zoomed in very close
@@ -129,16 +129,7 @@ void WorkSpace::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
 
-    // Guard with isVisible(): MainWindow restores its geometry (including queuing a maximized
-    // state) before this tab is ever created, so this widget's very first resize fires while
-    // it's still not genuinely on screen -- carrying the pre-maximize "normal" size, not the
-    // final one. Consuming applyMinimapGeometry()'s one-time restore against that stale size
-    // would lose the persisted position for the rest of the session (subsequent resizes only
-    // re-clamp, they don't re-read Settings). Skipping it here lets the real, later resize --
-    // once the window manager actually applies the maximized geometry -- do the restore
-    // instead. showEvent() below covers windows that never resize again after becoming visible.
-    if (m_minimap && isVisible())
-        applyMinimapGeometry();
+    m_minimap->setCanvas(m_view.geometry());
 
     if (m_exerciseOverlay && m_exerciseOverlay->isVisible())
         m_exerciseOverlay->repositionToParent();
@@ -148,72 +139,15 @@ void WorkSpace::showEvent(QShowEvent *event)
 {
     QWidget::showEvent(event);
 
-    // Backstop for windows that never resize again after becoming visible (e.g. a
-    // non-maximized launch, where restoreGeometry() already applied the final size before
-    // show()) -- resizeEvent() above would otherwise never get a chance to restore at all.
-    // Deferred briefly so a genuine maximize resize (handled above) wins the race when it's
-    // fast enough; applyMinimapGeometry() only restores once (m_minimapPositioned), so a
-    // redundant call here just re-clamps the already-correct geometry.
-    if (m_minimap)
-        QTimer::singleShot(100, this, [this] { applyMinimapGeometry(); });
+    // All tabs share the place of the minimap, and the user can have changed it in another one
+    m_minimap->setPlacement(Settings::minimapPlacement());
+    m_minimap->setOldGeometry(Settings::oldMinimapGeometry());
 }
 
 void WorkSpace::setMinimapVisible(bool visible)
 {
     if (!m_minimap) return;
     m_minimap->setVisible(visible);
-}
-
-void WorkSpace::applyMinimapGeometry()
-{
-    if (!m_minimap)
-        return;
-
-    const int margin = 12;
-    const QRect viewGeom = m_view.geometry();
-
-    if (!m_minimapPositioned) {
-        m_minimapPositioned = true;
-
-        const QRect restored = Settings::minimapGeometry();
-        if (restored.isValid()) {
-            // Clamp size before position: a geometry persisted from a larger window/monitor
-            // could otherwise still overflow, or push the position clamp negative.
-            const int maxWidth = qMax(m_minimap->minimumWidth(), viewGeom.width() - 2 * margin);
-            const int maxHeight = qMax(m_minimap->minimumHeight(), viewGeom.height() - 2 * margin);
-            const int width = qBound(m_minimap->minimumWidth(), restored.width(), maxWidth);
-            const int height = qBound(m_minimap->minimumHeight(), restored.height(), maxHeight);
-            const int x = qBound(margin, restored.x(), viewGeom.width() - width - margin);
-            const int y = qBound(margin, restored.y(), viewGeom.height() - height - margin);
-            m_minimap->setGeometry(x, y, width, height);
-            return;
-        }
-
-        // No persisted geometry (first launch, or never moved/resized): default to the
-        // widget's own default size, anchored bottom-right.
-        const int x = viewGeom.right() - m_minimap->width() - margin;
-        const int y = viewGeom.bottom() - m_minimap->height() - margin;
-        m_minimap->move(qMax(x, margin), qMax(y, margin));
-        return;
-    }
-
-    // Subsequent resizes: re-clamp the minimap's own current geometry into the new bounds.
-    // Deliberately does not re-read Settings -- that's only the persisted copy, refreshed on
-    // user-driven moves/resizes (onMinimapGeometryChangeFinished()); re-reading it here on
-    // every window resize would stomp legitimate in-session geometry with a stale value.
-    const QRect current = m_minimap->geometry();
-    const int maxWidth = qMax(m_minimap->minimumWidth(), viewGeom.width() - 2 * margin);
-    const int maxHeight = qMax(m_minimap->minimumHeight(), viewGeom.height() - 2 * margin);
-    const int width = qBound(m_minimap->minimumWidth(), current.width(), maxWidth);
-    const int height = qBound(m_minimap->minimumHeight(), current.height(), maxHeight);
-    const int x = qBound(margin, current.x(), viewGeom.width() - width - margin);
-    const int y = qBound(margin, current.y(), viewGeom.height() - height - margin);
-    m_minimap->setGeometry(x, y, width, height);
-}
-
-void WorkSpace::onMinimapGeometryChangeFinished(const QRect &geometry)
-{
-    Settings::setMinimapGeometry(geometry);
 }
 
 Scene *WorkSpace::scene()

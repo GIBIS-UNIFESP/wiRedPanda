@@ -26,7 +26,7 @@ MinimapWidget::MinimapWidget(Scene *scene, GraphicsView *view, QWidget *parent)
     // Resizable via drag handles on the edges/corners (see resizeModeAt()); the minimum
     // keeps the viewport-outline overlay and mascot content legible.
     setMinimumSize(160, 120);
-    resize(220, 160);
+    resize(MinimapWidget::sizeHint());
     setMouseTracking(true); // hover cursor feedback over resize/move handles without a button held
     setToolTip(tr("Mini-map: click or drag to navigate"));
     setAccessibleName(tr("Circuit minimap"));
@@ -60,13 +60,59 @@ MinimapWidget::MinimapWidget(Scene *scene, GraphicsView *view, QWidget *parent)
 
 QSize MinimapWidget::sizeHint() const
 {
-    return QSize(200, 150);
+    return QSize(220, 160);
+}
+
+QRect MinimapWidget::area() const
+{
+    constexpr int margin = 16; // Just clear of the scrollbars
+    return m_canvas.adjusted(margin, margin, -margin, -margin);
+}
+
+void MinimapWidget::setCanvas(const QRect &canvas)
+{
+    m_canvas = canvas;
+    applyPlacement();
+}
+
+void MinimapWidget::setPlacement(const MinimapPlacement &placement)
+{
+    m_placement = placement;
+    m_oldGeometry = QRect();
+    applyPlacement();
+}
+
+void MinimapWidget::setOldGeometry(const QRect &geometry)
+{
+    m_oldGeometry = geometry;
+    applyPlacement();
+}
+
+void MinimapWidget::applyPlacement()
+{
+    // A window can have other sizes before the one that the user sees, such as when it opens
+    // maximized, so this happens again for each of them until the first paint.
+    if (m_oldGeometry.isValid()) {
+        const QSize size = m_oldGeometry.size().boundedTo(area().size()).expandedTo(minimumSize());
+        m_placement.setPosition(area(), MinimapPlacement::movedInside(area(), QRect(m_oldGeometry.topLeft(), size)));
+        m_placement.size = m_oldGeometry.size() == sizeHint() ? QSize() : m_oldGeometry.size();
+    }
+
+    QSize size = m_placement.size;
+    if (!size.isValid()) {
+        size = sizeHint();
+    }
+    setGeometry(m_placement.geometry(area(), size.boundedTo(area().size()).expandedTo(minimumSize())));
 }
 
 void MinimapWidget::paintEvent(QPaintEvent * /*event*/)
 {
     if (!m_scene || !m_view) {
         return;
+    }
+    if (m_oldGeometry.isValid()) {
+        m_oldGeometry = QRect();
+        emit placementChanged(m_placement);
     }
     QPainter painter(this);
     painter.fillRect(rect(), palette().window().color());
@@ -129,17 +175,13 @@ void MinimapWidget::mousePressEvent(QMouseEvent *event)
         if (mode != ResizeMode::None) {
             m_resizing = true;
             m_resizeMode = mode;
-            m_lastGlobalPos = event->globalPosition().toPoint();
-            grabMouse();
-            event->accept();
+            startHandleDrag(event);
             return;
         }
 
         if (isMoveHandle(event->pos())) {
             m_moving = true;
-            m_lastGlobalPos = event->globalPosition().toPoint();
-            grabMouse();
-            event->accept();
+            startHandleDrag(event);
             return;
         }
     }
@@ -313,77 +355,47 @@ Qt::CursorShape MinimapWidget::cursorForResizeMode(ResizeMode mode) const
     }
 }
 
-void MinimapWidget::applyResize(const QPoint &globalPos)
+void MinimapWidget::startHandleDrag(QMouseEvent *event)
 {
-    const QPoint delta = globalPos - m_lastGlobalPos;
-    const QRect oldGeom = geometry();
-    QRect geom = oldGeom;
+    m_dragStart = event->globalPosition().toPoint();
+    m_dragGeometry = geometry();
+    grabMouse();
+    event->accept();
+}
 
-    // Keep the widget's own aspect ratio stable while resizing -- based on the scene's
-    // content, same fallback chain as computeTransform() (itemsBoundingRect, then
-    // sceneRect), so a resize while empty/degenerate still has a sane 1:1 ratio.
-    const auto sceneAspectRatio = [this]() -> double {
-        QRectF src = m_scene ? m_scene->cachedItemsBoundingRect() : QRectF();
-        if (!src.isValid() || src.isEmpty())
-            src = m_scene ? m_scene->sceneRect() : QRectF();
-        if (!src.isValid() || src.width() <= 0.0 || src.height() <= 0.0)
-            return 1.0;
-        return src.width() / src.height();
-    };
+void MinimapWidget::dragHandleTo(const QPoint &globalPos)
+{
+    // Always from the start of the drag, so the handle stays under the mouse after the mouse goes
+    // past a limit and comes back
+    const QPoint delta = globalPos - m_dragStart;
+    const QRect limits = area();
+    QRect geom = m_dragGeometry;
 
-    const double aspect = sceneAspectRatio();
-    int newWidth = geom.width();
-    int newHeight = geom.height();
+    if (m_moving) {
+        setGeometry(MinimapPlacement::movedInside(limits, geom.translated(delta)));
+        return;
+    }
 
     const bool top = m_resizeMode == ResizeMode::Top || m_resizeMode == ResizeMode::TopLeft || m_resizeMode == ResizeMode::TopRight;
     const bool bottom = m_resizeMode == ResizeMode::Bottom || m_resizeMode == ResizeMode::BottomLeft || m_resizeMode == ResizeMode::BottomRight;
     const bool left = m_resizeMode == ResizeMode::Left || m_resizeMode == ResizeMode::TopLeft || m_resizeMode == ResizeMode::BottomLeft;
     const bool right = m_resizeMode == ResizeMode::Right || m_resizeMode == ResizeMode::TopRight || m_resizeMode == ResizeMode::BottomRight;
 
-    if ((top && right) || (top && left) || (bottom && right) || (bottom && left)) {
-        // Diagonal handle: follow whichever axis the cursor is moving faster along, derive
-        // the other from the locked aspect ratio.
-        const bool horizontalDominant = qAbs(delta.x()) >= qAbs(delta.y());
-        if (horizontalDominant) {
-            newWidth = left ? geom.width() - delta.x() : geom.width() + delta.x();
-            newHeight = qRound(newWidth / aspect);
-        } else {
-            newHeight = top ? geom.height() - delta.y() : geom.height() + delta.y();
-            newWidth = qRound(newHeight * aspect);
-        }
-    } else if (top || bottom) {
-        newHeight = top ? geom.height() - delta.y() : geom.height() + delta.y();
-        newWidth = qRound(newHeight * aspect);
-    } else if (left || right) {
-        newWidth = left ? geom.width() - delta.x() : geom.width() + delta.x();
-        newHeight = qRound(newWidth / aspect);
+    // Only the sides that the user drags move, up to the end of the area or the smallest size
+    if (left) {
+        geom.setLeft(qMin(qMax(geom.left() + delta.x(), limits.left()), geom.right() - minimumWidth() + 1));
     }
-
-    // Clamping each dimension independently (qMax(minimum..(), new..)) would silently drop the
-    // locked aspect ratio right at the floor -- re-derive the other dimension from whichever
-    // one actually needed clamping instead, same as the drag-direction branches above.
-    if (newWidth < minimumWidth()) {
-        newWidth = minimumWidth();
-        newHeight = qMax(minimumHeight(), qRound(newWidth / aspect));
+    if (right) {
+        geom.setRight(qMax(qMin(geom.right() + delta.x(), limits.right()), geom.left() + minimumWidth() - 1));
     }
-    if (newHeight < minimumHeight()) {
-        newHeight = minimumHeight();
-        newWidth = qMax(minimumWidth(), qRound(newHeight * aspect));
+    if (top) {
+        geom.setTop(qMin(qMax(geom.top() + delta.y(), limits.top()), geom.bottom() - minimumHeight() + 1));
     }
-
-    // Build the new rect directly from its intended edges rather than setSize() + setTop()/
-    // setLeft(): setSize() keeps the top-left corner fixed and recomputes bottom-right, so a
-    // subsequent setTop()/setLeft() call anchors on that already-shifted bottom-right instead
-    // of the original oldGeom -- doubling the resize delta and drifting the anchor edge on
-    // every top/left drag.
-    const int newX = left ? oldGeom.right() - newWidth + 1 : oldGeom.left();
-    const int newY = top  ? oldGeom.bottom() - newHeight + 1 : oldGeom.top();
-    geom = QRect(newX, newY, newWidth, newHeight);
-
-    if (geom != oldGeom) {
-        setGeometry(geom);
+    if (bottom) {
+        geom.setBottom(qMax(qMin(geom.bottom() + delta.y(), limits.bottom()), geom.top() + minimumHeight() - 1));
     }
-    m_lastGlobalPos = globalPos;
+    setGeometry(geom);
+    invalidateCache();
 }
 
 QRect MinimapWidget::moveHandleRect() const
@@ -394,19 +406,6 @@ QRect MinimapWidget::moveHandleRect() const
 bool MinimapWidget::isMoveHandle(const QPoint &pos) const
 {
     return moveHandleRect().contains(pos);
-}
-
-void MinimapWidget::moveBy(const QPoint &delta)
-{
-    if (!parentWidget())
-        return;
-
-    const QPoint newPos = pos() + delta;
-    const QRect parentRect = parentWidget()->rect();
-    const int margin = 12;
-    const int x = qBound(margin, newPos.x(), parentRect.width() - width() - margin);
-    const int y = qBound(margin, newPos.y(), parentRect.height() - height() - margin);
-    move(x, y);
 }
 
 void MinimapWidget::drawMoveHandle(QPainter &painter) const
@@ -469,16 +468,8 @@ void MinimapWidget::drawResizeGrips(QPainter &painter) const
 
 void MinimapWidget::mouseMoveEvent(QMouseEvent *event)
 {
-    if (m_resizing) {
-        applyResize(event->globalPosition().toPoint());
-        invalidateCache();
-        event->accept();
-        return;
-    }
-
-    if (m_moving) {
-        moveBy(event->globalPosition().toPoint() - m_lastGlobalPos);
-        m_lastGlobalPos = event->globalPosition().toPoint();
+    if (m_resizing || m_moving) {
+        dragHandleTo(event->globalPosition().toPoint());
         event->accept();
         return;
     }
@@ -499,19 +490,22 @@ void MinimapWidget::mouseMoveEvent(QMouseEvent *event)
 
 void MinimapWidget::mouseReleaseEvent(QMouseEvent *event)
 {
-    if (m_resizing) {
+    if (m_resizing || m_moving) {
+        const bool resized = m_resizing;
         m_resizing = false;
+        m_moving = false;
         m_resizeMode = ResizeMode::None;
         releaseMouse();
         event->accept();
-        emit geometryChangeFinished(geometry());
-        return;
-    }
-    if (m_moving) {
-        m_moving = false;
-        releaseMouse();
-        event->accept();
-        emit geometryChangeFinished(geometry());
+
+        // A click on a handle is not a choice of a place, and a move is not a choice of a size
+        if (geometry() != m_dragGeometry) {
+            m_placement.setPosition(area(), geometry());
+            if (resized) {
+                m_placement.size = size();
+            }
+            emit placementChanged(m_placement);
+        }
         return;
     }
     if (m_dragging) {

@@ -17,14 +17,13 @@ private slots:
     void testModificationTracking();
     void testICEditing();
     void testFullScreenHandling();
-    void testMinimapDefaultPositionWithoutPersistedGeometry();
-    void testMinimapRestoresPersistedGeometry();
-    void testMinimapReclampsOnSubsequentResize();
-    void testMinimapRestoreClampsOversizedGeometry();
-    void testMinimapIgnoresPreShowResizeThenRestoresOnShow();
+    void testMinimapStaysAtItsCorner_data();
+    void testMinimapStaysAtItsCorner();
+    void testMinimapIsAtItsCornerInTheNextTab();
+    void testMinimapFitsInASmallerCanvas();
+    void testMinimapTakesTheOldGeometry();
 
     void testResizeRepositionsVisibleExerciseOverlay();
-    void testOnMinimapGeometryChangeFinishedPersistsSettings();
     void testSaveWarnsAndNoOpsForNewerVersionFile();
     void testSaveCopiesAssociatedDolphinFile();
     void testSaveRemovesStaleAutosaveFile();

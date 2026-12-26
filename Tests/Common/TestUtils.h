@@ -158,6 +158,15 @@ std::unique_ptr<WorkSpace> createWorkspace();
  */
 QString examplesDir();
 
+/// Sends a mouse event at \a global, a position on the screen. The left button is down until the release.
+void sendMouse(QWidget *widget, QEvent::Type type, const QPoint &global);
+
+/// Drags with the mouse from \a from, a point of \a widget, in several steps.
+void dragWidget(QWidget *widget, const QPoint &from, const QPoint &delta);
+
+/// Saves the minimap's geometry as version 5.2.2 did, and nothing that newer versions save.
+void saveOldMinimapGeometry(const QRect &geometry);
+
 /**
  * @brief Get the example circuits the Examples menu lists
  * @return Every circuit in the examples directory, and in each of its folders the one named after it

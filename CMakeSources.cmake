@@ -21,6 +21,7 @@ set(SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/ExerciseTourResources.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/InstallRelativePaths.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/ItemWithId.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/App/Core/MinimapPlacement.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/Settings.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/ThemeManager.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/UpdateChecker.cpp
@@ -168,6 +169,7 @@ set(HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/MimeTypes.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/Priorities.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/SentryHelpers.h
+    ${CMAKE_CURRENT_LIST_DIR}/App/Core/MinimapPlacement.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/Settings.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/SimulationHost.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Core/StatusOps.h

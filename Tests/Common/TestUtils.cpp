@@ -8,6 +8,7 @@
 #include <QAbstractButton>
 #include <QCoreApplication>
 #include <QGraphicsScene>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QRandomGenerator>
 #include <QSet>
@@ -812,4 +813,31 @@ Connection *CircuitBuilder::connect(GraphicElement *from, const QString &fromLab
     int fromPort = outputPortByLabel(from, fromLabel);
     int toPort = inputPortByLabel(to, toLabel);
     return connect(from, fromPort, to, toPort);
+}
+
+void TestUtils::sendMouse(QWidget *widget, QEvent::Type type, const QPoint &global)
+{
+    const Qt::MouseButton button = type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton;
+    const Qt::MouseButtons down = type == QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton;
+    QMouseEvent event(type, QPointF(widget->mapFromGlobal(global)), QPointF(global), button, down, Qt::NoModifier);
+    QCoreApplication::sendEvent(widget, &event);
+}
+
+void TestUtils::dragWidget(QWidget *widget, const QPoint &from, const QPoint &delta)
+{
+    const QPoint start = widget->mapToGlobal(from);
+    sendMouse(widget, QEvent::MouseButtonPress, start);
+    constexpr int steps = 4;
+    for (int step = 1; step <= steps; ++step) {
+        sendMouse(widget, QEvent::MouseMove, start + delta * step / steps);
+    }
+    sendMouse(widget, QEvent::MouseButtonRelease, start + delta);
+}
+
+void TestUtils::saveOldMinimapGeometry(const QRect &geometry)
+{
+    QSettings file(Settings::fileName(), QSettings::IniFormat);
+    file.remove("minimap");
+    file.setValue("minimap/geometry", geometry);
+    file.setValue("minimap/corner", 3); // Left there by an even older version
 }

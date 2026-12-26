@@ -171,6 +171,7 @@ wiRedPanda/
 │   ├── Core/                               #   Central infrastructure
 │   │   ├── Application.cpp/h               #     Custom QApplication
 │   │   ├── Enums.cpp/h                     #     Central enums (ElementType, Status, etc.)
+│   │   ├── MinimapPlacement.cpp/h          #     Place of the minimap, from a corner of the canvas
 │   │   ├── Settings.cpp/h                  #     Persistent settings management
 │   │   ├── ThemeManager.cpp/h              #     Theme system (light/dark/system)
 │   │   ├── Priorities.h                    #     Topological sorting and update priorities
