@@ -56,4 +56,5 @@ private slots:
     void testRockPaperScissors();
     void testReactionTimer();
     void testBambooCatch();
+    void testVendingMachine();
 };

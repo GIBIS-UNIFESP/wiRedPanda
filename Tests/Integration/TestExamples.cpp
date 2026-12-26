@@ -3130,3 +3130,260 @@ void TestExamples::testBambooCatch()
     pass(16);
     QCOMPARE(static_cast<int>(garden().count('B')), 1);
 }
+
+void TestExamples::testVendingMachine()
+{
+    Example example("vending-machine/vending-machine", 2); // The money goes around in a loop, so a change needs a second update
+    auto *clock = example.labeled("Clock");
+    auto *pace = example.labeled("Pace");
+
+    // The keys, from left to right. As a number, each coin counts for its value
+    const auto buttons = example.across(ElementType::InputButton);
+    const QList<int> keys{4, 2, 1, 8, 16, 32, 64};
+    constexpr int allCoins = 7;
+    constexpr int moneyBack = 8;
+    constexpr int snackA = 16;
+    constexpr int snackB = 32;
+    constexpr int snackC = 64;
+    QStringList triggers;
+    for (auto *button : buttons) {
+        triggers.append(button->trigger().toString());
+    }
+    QCOMPARE(triggers, (QStringList{"4", "2", "1", "R", "A", "B", "C"}));
+    const auto switches = example.across(ElementType::InputSwitch); // For each price its 4, its 2 and its 1
+    QCOMPARE(switches.size(), 9);
+
+    // The pictures, from top to bottom and from left to right
+    const auto pictures = example.all(ElementType::Led);
+    QCOMPARE(pictures.size(), 13);
+    auto *machine = pictures.at(0);
+    auto *display = pictures.at(1);
+    const auto tags = pictures.mid(2, 3);
+    const auto lamps = pictures.mid(5, 3);
+    auto *slot = pictures.at(8);
+    auto *coinTray = pictures.at(9);
+    const auto trays = pictures.mid(10, 3);
+
+    // The rules
+    QList<int> prices{3, 5, 6};
+    int held = 0; // The keys that are down
+    int money = 0;
+    bool giving = false; // Is it giving change?
+    int coinsOut = 0;    // What is in the tray
+    int snacksOut = 0;
+    int coinsBefore = 0; // What was down at the last turn
+    bool paceBefore = false;
+    int paidIn = 0;
+    int spent = 0;
+    int givenBack = 0;
+
+    const auto newCoins = [&] {
+        const bool open = !giving && (money < 8);
+        return open ? (held & allCoins & ~coinsBefore) : 0;
+    };
+    const auto canSell = [&] { return !giving && ((held & moneyBack) == 0) && (newCoins() == 0); };
+    const auto sold = [&] {
+        for (int i = 0; i < 3; ++i) {
+            if (canSell() && ((held & (snackA << i)) != 0) && (money >= prices.at(i))) {
+                return i; // With two keys, the first snack wins
+            }
+        }
+        return -1;
+    };
+    const auto expected = [&] {
+        Values result{money, int(giving), int(!giving && (money < 8)), (newCoins() > 0) ? 0 : coinsOut};
+        const int first = sold();
+        for (int i = 0; i < 3; ++i) {
+            const bool light = canSell() && (money >= prices.at(i)) && ((first < 0) || (i <= first));
+            result += Values{prices.at(i), int(light), (snacksOut >> i) & 1};
+        }
+        return result;
+    };
+    const auto seen = [&] {
+        const auto number = [](GraphicElement *picture, const QList<int> &worth) {
+            int sum = 0;
+            for (int port = 0; port < static_cast<int>(worth.size()); ++port) {
+                sum += worth.at(port) * Example::value(picture, port);
+            }
+            return sum;
+        };
+        Values result{number(display, {8, 4, 2, 1}), Example::value(machine), Example::value(slot), number(coinTray, {1, 2, 4, 8})};
+        for (int i = 0; i < 3; ++i) {
+            result += Values{number(tags.at(i), {1, 2, 4}), Example::value(lamps.at(i)), Example::value(trays.at(i))};
+        }
+        return result;
+    };
+    int broken = 0; // How many times the machine didn't agree with the rules
+    const auto compare = [&] {
+        if (seen() != expected()) {
+            ++broken;
+        }
+    };
+
+    // Presses these keys, and lets the others go
+    const auto hold = [&](const int number) {
+        for (int i = 0; i < static_cast<int>(keys.size()); ++i) {
+            if (((held ^ number) & keys.at(i)) != 0) {
+                example.set(buttons.at(i), (number & keys.at(i)) != 0);
+            }
+        }
+        held = number;
+        compare();
+    };
+    // A turn of the fast clock. When the slow one goes up, the machine may give a coin
+    const auto turn = [&](const bool paceNow = false) {
+        if (paceNow != paceBefore) {
+            example.set(pace, paceNow);
+        }
+        example.set(clock, true);
+        const int coins = newCoins();
+        const int snack = sold();
+        const int moneyBefore = money;
+        const bool wasGiving = giving;
+        if (coins > 0) {
+            money += coins;
+            paidIn += coins;
+            coinsOut = 0;
+            snacksOut = 0;
+        }
+        if (snack >= 0) {
+            money -= prices.at(snack);
+            spent += prices.at(snack);
+            snacksOut |= 1 << snack;
+        }
+        if (wasGiving && paceNow && !paceBefore && (money > 0)) {
+            const int coin = (money >= 4) ? 4 : ((money >= 2) ? 2 : 1);
+            money -= coin;
+            givenBack += coin;
+            coinsOut += coin;
+        }
+        giving = (moneyBefore > 0) && (wasGiving || ((held & moneyBack) != 0) || (snack >= 0));
+        coinsBefore = held & allCoins;
+        paceBefore = paceNow;
+        compare();
+        example.set(clock, false);
+        compare();
+    };
+    const auto press = [&](const int number) {
+        hold(number);
+        turn();
+        hold(0);
+        turn();
+    };
+    // Lets the machine give all the change, and returns the number of coins
+    const auto finish = [&] {
+        int coins = 0;
+        while (giving && (coins < 8)) {
+            const int before = givenBack;
+            turn(true);
+            turn(false);
+            coins += (givenBack > before) ? 1 : 0;
+        }
+        return coins;
+    };
+
+    // It opens with no money and empty trays. Without money, nothing happens
+    QCOMPARE(seen(), (Values{0, 0, 1, 0, 3, 0, 0, 5, 0, 0, 6, 0, 0}));
+    turn(true);
+    turn(false);
+    press(snackA | snackB | snackC);
+    press(moneyBack);
+    QCOMPARE(seen(), (Values{0, 0, 1, 0, 3, 0, 0, 5, 0, 0, 6, 0, 0}));
+
+    // Each snack, with its change
+    for (int i = 0; i < 3; ++i) {
+        press(allCoins); // Three coins at once are 7
+        QCOMPARE(money, 7);
+        press(snackA << i);
+        QCOMPARE(finish(), 1); // One coin is enough: 7 is 3 + 4, 5 + 2 and 6 + 1
+        QCOMPARE(coinsOut, 7 - prices.at(i));
+        QCOMPARE(seen(), expected());
+        QCOMPARE(broken, 0);
+    }
+
+    // One coin after the other. A snack that costs more gives nothing, and the exact price gives no change
+    press(2);
+    press(snackA);
+    QCOMPARE(money, 2);
+    press(1);
+    press(snackB | snackC);
+    QCOMPARE(money, 3);
+    press(snackA);
+    QCOMPARE(money, 0);
+    QCOMPARE(giving, false);
+    QCOMPARE(coinsOut, 0);
+    QCOMPARE(seen(), expected());
+
+    // With 8, the slot is closed. A coin that is held there doesn't count later either
+    press(4);
+    press(4);
+    press(4);
+    QCOMPARE(money, 8);
+    hold(1);
+    turn();
+    hold(1 | moneyBack);
+    turn();
+    hold(1);
+    QCOMPARE(finish(), 2);
+    turn();
+    hold(0);
+    turn();
+    QCOMPARE(money, 0);
+    QCOMPARE(coinsOut, 8);
+    QCOMPARE(seen(), expected());
+
+    // The most that fits is 14. While it gives change, no key does anything
+    press(allCoins);
+    press(allCoins);
+    QCOMPARE(money, 14);
+    press(snackA);
+    turn(true);
+    turn(false);
+    press(allCoins | moneyBack | snackA | snackB | snackC);
+    QCOMPARE(money, 7);
+    QCOMPARE(finish(), 3);
+    QCOMPARE(coinsOut, 11);
+    QCOMPARE(seen(), expected());
+
+    // Three snacks at once: only the first one is sold
+    press(allCoins);
+    press(snackA | snackB | snackC);
+    QCOMPARE(snacksOut, 1);
+    QCOMPARE(finish(), 1);
+    QCOMPARE(coinsOut, 4);
+
+    // A coin that is held for a long time is one coin. A coin and a snack at once: first the coin, and then the snack
+    hold(2);
+    for (int i = 0; i < 4; ++i) {
+        turn();
+    }
+    QCOMPARE(money, 2);
+    hold(2 | 4 | snackB);
+    turn();
+    QCOMPARE(money, 6);
+    turn();
+    QCOMPARE(money, 1);
+    QCOMPARE(snacksOut, 2);
+    hold(0);
+    QCOMPARE(finish(), 1);
+
+    // Every price, with 5 in the machine
+    for (int price = 0; price < 8; ++price) {
+        example.set(switches.mid(6, 3), price);
+        prices[2] = price;
+        compare();
+        press(4 | 1);
+        press(snackC);
+        QCOMPARE((snacksOut >> 2) & 1, int(price <= 5));
+        if (price > 5) {
+            press(moneyBack);
+        }
+        finish();
+        QCOMPARE(money, 0);
+        QCOMPARE(coinsOut, (price <= 5) ? 5 - price : 5);
+        QCOMPARE(seen(), expected());
+    }
+
+    QCOMPARE(broken, 0);
+    QCOMPARE(paidIn, spent + givenBack); // Money is never lost, and never appears
+}
