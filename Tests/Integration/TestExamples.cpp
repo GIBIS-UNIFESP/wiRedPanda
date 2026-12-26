@@ -12,6 +12,7 @@
 #include <QDir>
 #include <QHash>
 #include <QKeySequence>
+#include <QLatin1Char>
 #include <QList>
 #include <QMap>
 #include <QMetaMethod>
@@ -20,6 +21,7 @@
 #include <QSet>
 #include <QString>
 #include <QStringList>
+#include <QtAlgorithms>
 #include <QTest>
 
 #include "App/Element/GraphicElement.h"
@@ -4410,4 +4412,175 @@ void TestExamples::testDigitalClock()
     QCOMPARE(mood(), (Values{0, 1}));
     QCOMPARE(Example::value(buzzer), 0);
     QCOMPARE(shown(), QString("10:00:01"));
+}
+
+void TestExamples::testGoodNight()
+{
+    // Two updates for each change: a press turns a flip-flop at once, and the next one sees it later
+    Example example("good-night/good-night", 2);
+    auto *clock = example.all(ElementType::Clock).first();
+    auto *buzzer = example.all(ElementType::Buzzer).first();
+    auto windows = example.all(ElementType::InputButton); // From the top, 7 8 9, 4 5 6 and 1 2 3, and then New puzzle
+    QCOMPARE(static_cast<int>(windows.size()), 10);
+    auto *newPuzzle = windows.takeLast();
+    QCOMPARE(newPuzzle->trigger().toString(), QString("N"));
+    auto lights = example.all(ElementType::Led); // The house, the nine windows and the door
+    QCOMPARE(static_cast<int>(lights.size()), 11);
+    auto *door = lights.takeLast();
+    auto *house = lights.takeFirst();
+    const QString numbers = "789456123";
+    for (int i = 0; i < 9; ++i) { // Each button is over its picture
+        QCOMPARE(windows.at(i)->trigger().toString(), QString(numbers.at(i)));
+        QCOMPARE(windows.at(i)->pos(), lights.at(i)->pos() + QPointF(8, 0));
+    }
+
+    // Some windows are a number with 9 bits, and 7 is its lowest one
+    const auto bit = [&](const char number) { return 1 << static_cast<int>(numbers.indexOf(QLatin1Char(number))); };
+    const auto some = [&](const char *chosen) {
+        int result = 0;
+        for (; *chosen != '\0'; ++chosen) {
+            result |= bit(*chosen);
+        }
+        return result;
+    };
+    // The windows that a press changes: the window itself and the ones above, below, left and right of it
+    const auto changed = [](const int window) {
+        int result = 0;
+        for (int other = 0; other < 9; ++other) {
+            if (qAbs(window / 3 - other / 3) + qAbs(window % 3 - other % 3) <= 1) {
+                result |= 1 << other;
+            }
+        }
+        return result;
+    };
+    const auto changedBy = [&](const int presses) {
+        int result = 0;
+        for (int window = 0; window < 9; ++window) {
+            result ^= ((presses >> window) & 1) != 0 ? changed(window) : 0;
+        }
+        return result;
+    };
+    // The lit windows, or -1 if something is wrong: all the pictures show the night when all is dark, and only then
+    const auto lit = [&] {
+        int result = 0;
+        for (int window = 0; window < 9; ++window) {
+            const int value = Example::value(lights.at(window));
+            if (value < 0) {
+                return -1;
+            }
+            result |= value << window;
+        }
+        const int night = (result == 0) ? 1 : 0;
+        for (auto *light : std::as_const(lights)) {
+            if (light->inputSize() == 2 && Example::value(light, 1) != night) {
+                return -1;
+            }
+        }
+        return (Example::value(house) == night && Example::value(door) == night) ? result : -1;
+    };
+    const auto press = [&](const int presses) {
+        for (int window = 0; window < 9; ++window) {
+            if (((presses >> window) & 1) != 0) {
+                example.pulse(windows.at(window));
+            }
+        }
+    };
+
+    // It opens with a puzzle, the letter T, which the first turn of the clock doesn't change
+    QCOMPARE(lit(), some("78952"));
+    example.pulse(clock);
+    example.pulse(clock);
+    QCOMPARE(lit(), some("78952"));
+    QCOMPARE(Example::value(buzzer), 0);
+
+    // Three presses solve it, and there is a short sound
+    press(some("79"));
+    QCOMPARE(lit(), some("456") | some("82"));
+    QCOMPARE(Example::value(buzzer), 0);
+    press(some("5"));
+    QCOMPARE(lit(), 0);
+    QCOMPARE(Example::value(buzzer), 1);
+    example.pulse(clock);
+    QCOMPARE(Example::value(buzzer), 1);
+    example.pulse(clock);
+    QCOMPARE(Example::value(buzzer), 0);
+    QCOMPARE(lit(), 0);
+
+    // Each window changes the right ones, and only once, however long it is held
+    int expected = 0;
+    for (int window = 0; window < 9; ++window) {
+        example.set(windows.at(window), true);
+        expected ^= changed(window);
+        QCOMPARE(lit(), expected);
+        example.pulse(clock);
+        example.set(windows.at(window), false);
+        QCOMPARE(lit(), expected);
+    }
+    QCOMPARE(expected, some("79513")); // Each one once: the corners and the middle
+
+    // Two at exactly the same moment are like one after the other
+    dynamic_cast<GraphicElementInput &>(*windows.at(4)).setOn(true);
+    example.set(windows.at(5), true);
+    expected ^= changed(4) ^ changed(5);
+    QCOMPARE(lit(), expected);
+    example.set(windows.at(4), false);
+    example.set(windows.at(5), false);
+    QCOMPARE(lit(), expected);
+
+    // While New puzzle is held, the puzzle waits, and the windows do nothing
+    example.set(newPuzzle, true);
+    expected = lit();
+    QVERIFY(expected > 0);
+    example.pulse(clock);
+    example.pulse(clock);
+    example.pulse(windows.at(4));
+    QCOMPARE(lit(), expected);
+    example.set(newPuzzle, false);
+    QCOMPARE(lit(), expected);
+    example.pulse(windows.at(4));
+    QCOMPARE(lit(), expected ^ changed(4));
+
+    // Each pattern of lights has exactly one solution
+    QList<int> solution(512, -1);
+    for (int presses = 0; presses < 512; ++presses) {
+        const int pattern = changedBy(presses);
+        QCOMPARE(solution.at(pattern), -1);
+        solution[pattern] = presses;
+    }
+
+    // There are 63 puzzles, and each one needs from 3 to 6 presses
+    QSet<int> puzzles;
+    for (int i = 0; i < 63; ++i) {
+        example.pulse(newPuzzle);
+        const int pattern = lit();
+        QVERIFY(pattern > 0);
+        puzzles.insert(pattern);
+        const int presses = solution.at(pattern);
+        const auto count = static_cast<int>(qPopulationCount(static_cast<quint32>(presses)));
+        QVERIFY(count >= 3 && count <= 6);
+        if (i % 16 == 0) {
+            press(presses);
+            QCOMPARE(lit(), 0);
+        }
+    }
+    QCOMPARE(static_cast<int>(puzzles.size()), 63);
+
+    // The way of the sheet: for each light, press the window below it. If there is one at the bottom, begin again at the top
+    const auto goDown = [&] {
+        for (int window = 0; window < 6; ++window) {
+            if (((lit() >> window) & 1) != 0) {
+                example.pulse(windows.at(window + 3));
+            }
+        }
+    };
+    for (int i = 0; i < 4; ++i) {
+        example.pulse(newPuzzle);
+        example.pulse(clock);
+        goDown();
+        const int rest = lit();
+        QCOMPARE(rest & ~some("123"), 0);
+        press(((rest & bit('1')) != 0 ? some("78") : 0) ^ ((rest & bit('2')) != 0 ? some("789") : 0) ^ ((rest & bit('3')) != 0 ? some("89") : 0));
+        goDown();
+        QCOMPARE(lit(), 0);
+    }
 }
