@@ -36,437 +36,530 @@ bool aux_level5_barrel_shifter_4bit_0_result0 = LOW;
 bool aux_level5_barrel_shifter_4bit_0_result1_1 = LOW;
 bool aux_level5_barrel_shifter_4bit_0_result2_2 = LOW;
 bool aux_level5_barrel_shifter_4bit_0_result3_3 = LOW;
-// IC: LeftBy1
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_out0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_out1_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_out2_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_out3_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_6 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_7 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_8 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_9 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_10 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_11 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_node_12 = LOW;
-// IC: Mux0
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_3 = LOW;
-// End IC: Mux0
-// IC: Mux1
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_3 = LOW;
-// End IC: Mux1
-// IC: Mux2
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_3 = LOW;
-// End IC: Mux2
-// IC: Mux3
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_3 = LOW;
-// End IC: Mux3
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_3 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_4 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_5 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_7 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_8 = LOW;
-// End IC: LeftBy1
-// IC: LeftBy2
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_out0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_out1_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_out2_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_out3_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_6 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_7 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_8 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_9 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_10 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_11 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_node_12 = LOW;
-// IC: Mux0
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_3 = LOW;
-// End IC: Mux0
-// IC: Mux1
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_3 = LOW;
-// End IC: Mux1
-// IC: Mux2
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_3 = LOW;
-// End IC: Mux2
-// IC: Mux3
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_3 = LOW;
-// End IC: Mux3
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_3 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_4 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_5 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_7 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_8 = LOW;
-// End IC: LeftBy2
-// IC: RightBy1
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_out0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_out1_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_out2_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_out3_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_6 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_7 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_8 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_9 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_10 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_11 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_node_12 = LOW;
-// IC: Mux0
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_3 = LOW;
-// End IC: Mux0
-// IC: Mux1
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_3 = LOW;
-// End IC: Mux1
-// IC: Mux2
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_3 = LOW;
-// End IC: Mux2
-// IC: Mux3
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_3 = LOW;
-// End IC: Mux3
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_3 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_4 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_5 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_7 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_8 = LOW;
-// End IC: RightBy1
-// IC: RightBy2
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_out0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_out1_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_out2_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_out3_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_6 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_7 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_8 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_9 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_10 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_11 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_node_12 = LOW;
-// IC: Mux0
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_3 = LOW;
-// End IC: Mux0
-// IC: Mux1
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_3 = LOW;
-// End IC: Mux1
-// IC: Mux2
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_3 = LOW;
-// End IC: Mux2
-// IC: Mux3
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_3 = LOW;
-// End IC: Mux3
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_3 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_4 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_5 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_7 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_8 = LOW;
-// End IC: RightBy2
-// IC: Direction
-bool aux_level5_barrel_shifter_4bit_0_direction_4_out0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_out1_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_out2_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_out3_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_6 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_7 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_8 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_9 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_10 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_11 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_node_12 = LOW;
-// IC: Mux0
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_3 = LOW;
-// End IC: Mux0
-// IC: Mux1
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_3 = LOW;
-// End IC: Mux1
-// IC: Mux2
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_3 = LOW;
-// End IC: Mux2
-// IC: Mux3
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_out = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_0 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_1 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_2 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_mux_3 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_4 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_and_5 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_3 = LOW;
-// End IC: Mux3
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_0 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_1 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_2 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_3 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_4 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_5 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_6 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_7 = LOW;
-bool aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_8 = LOW;
-// End IC: Direction
+bool aux_level5_barrel_shifter_4bit_0_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_4 = LOW;
 bool aux_level5_barrel_shifter_4bit_0_node_5 = LOW;
 bool aux_level5_barrel_shifter_4bit_0_node_6 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_node_7 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_node_8 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_node_9 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_node_10 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_node_11 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_node_12 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_node_13 = LOW;
-bool aux_level5_barrel_shifter_4bit_0_node_14 = LOW;
+// IC: LEFT 1
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_out0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_out1_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_out2_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_out3_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_7 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_8 = LOW;
+// IC: BIT 0
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_3 = LOW;
+// End IC: BIT 0
+// IC: BIT 1
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_3 = LOW;
+// End IC: BIT 1
+// IC: BIT 2
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_3 = LOW;
+// End IC: BIT 2
+// IC: BIT 3
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_3 = LOW;
+// End IC: BIT 3
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_13 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_14 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_15 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_16 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_17 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_18 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_19 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_20 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_21 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_22 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_23 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_24 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_25 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_26 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_27 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_28 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_1_7_node_29 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_3 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_4 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_5 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_6 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_8 = LOW;
+// End IC: LEFT 1
+// IC: LEFT 2
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_out0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_out1_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_out2_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_out3_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_7 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_8 = LOW;
+// IC: BIT 0
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_3 = LOW;
+// End IC: BIT 0
+// IC: BIT 1
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_3 = LOW;
+// End IC: BIT 1
+// IC: BIT 2
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_3 = LOW;
+// End IC: BIT 2
+// IC: BIT 3
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_3 = LOW;
+// End IC: BIT 3
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_13 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_14 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_15 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_16 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_17 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_18 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_19 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_20 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_21 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_22 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_23 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_24 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_25 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_26 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_27 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_28 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_left_2_8_node_29 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_3 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_4 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_5 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_6 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_8 = LOW;
+// End IC: LEFT 2
+// IC: RIGHT 1
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_out0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_out1_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_out2_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_out3_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_7 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_8 = LOW;
+// IC: BIT 0
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_3 = LOW;
+// End IC: BIT 0
+// IC: BIT 1
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_3 = LOW;
+// End IC: BIT 1
+// IC: BIT 2
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_3 = LOW;
+// End IC: BIT 2
+// IC: BIT 3
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_3 = LOW;
+// End IC: BIT 3
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_13 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_14 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_15 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_16 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_17 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_18 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_19 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_20 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_21 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_22 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_23 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_24 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_25 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_26 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_27 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_28 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_1_11_node_29 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_3 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_4 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_5 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_6 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_8 = LOW;
+// End IC: RIGHT 1
+// IC: RIGHT 2
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_out0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_out1_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_out2_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_out3_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_7 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_8 = LOW;
+// IC: BIT 0
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_3 = LOW;
+// End IC: BIT 0
+// IC: BIT 1
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_3 = LOW;
+// End IC: BIT 1
+// IC: BIT 2
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_3 = LOW;
+// End IC: BIT 2
+// IC: BIT 3
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_3 = LOW;
+// End IC: BIT 3
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_13 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_14 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_15 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_16 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_17 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_18 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_19 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_20 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_21 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_22 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_23 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_24 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_25 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_26 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_27 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_28 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_right_2_12_node_29 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_3 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_4 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_5 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_6 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_8 = LOW;
+// End IC: RIGHT 2
 bool aux_level5_barrel_shifter_4bit_0_node_15 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_16 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_17 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_18 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_19 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_20 = LOW;
+// IC: WHICH WAY
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_out0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_out1_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_out2_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_out3_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_7 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_8 = LOW;
+// IC: BIT 0
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_3 = LOW;
+// End IC: BIT 0
+// IC: BIT 1
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_3 = LOW;
+// End IC: BIT 1
+// IC: BIT 2
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_3 = LOW;
+// End IC: BIT 2
+// IC: BIT 3
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_out = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_0 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_1 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_mux_2 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_3 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_4 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_and_5 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_6 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_3 = LOW;
+// End IC: BIT 3
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_13 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_14 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_15 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_16 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_17 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_18 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_19 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_20 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_21 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_22 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_23 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_24 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_25 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_26 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_27 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_28 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_which_way_21_node_29 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_0 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_1 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_2 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_3 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_4 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_5 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_6 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_7 = LOW;
+bool aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_8 = LOW;
+// End IC: WHICH WAY
+bool aux_level5_barrel_shifter_4bit_0_node_22 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_23 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_24 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_25 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_26 = LOW;
+bool aux_level5_barrel_shifter_4bit_0_node_27 = LOW;
 bool aux_ic_input_level5_barrel_shifter_4bit_0_0 = LOW;
 bool aux_ic_input_level5_barrel_shifter_4bit_0_1 = LOW;
 bool aux_ic_input_level5_barrel_shifter_4bit_0_2 = LOW;
@@ -500,601 +593,694 @@ void computeLogic() {
     aux_ic_input_level5_barrel_shifter_4bit_0_4 = input_switch5_val;
     aux_ic_input_level5_barrel_shifter_4bit_0_5 = input_switch6_val;
     aux_ic_input_level5_barrel_shifter_4bit_0_6 = input_switch7_val;
-    aux_level5_barrel_shifter_4bit_0_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_0;
-    aux_level5_barrel_shifter_4bit_0_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_1;
-    aux_level5_barrel_shifter_4bit_0_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_2;
-    aux_level5_barrel_shifter_4bit_0_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_3;
-    aux_level5_barrel_shifter_4bit_0_node_9 = aux_ic_input_level5_barrel_shifter_4bit_0_4;
-    aux_level5_barrel_shifter_4bit_0_node_10 = aux_ic_input_level5_barrel_shifter_4bit_0_5;
-    aux_level5_barrel_shifter_4bit_0_node_11 = aux_ic_input_level5_barrel_shifter_4bit_0_6;
-    // IC: LeftBy1
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_0 = aux_level5_barrel_shifter_4bit_0_node_5;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_1 = aux_level5_barrel_shifter_4bit_0_node_6;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_2 = aux_level5_barrel_shifter_4bit_0_node_7;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_3 = aux_level5_barrel_shifter_4bit_0_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_4 = LOW;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_5 = aux_level5_barrel_shifter_4bit_0_node_5;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_6 = aux_level5_barrel_shifter_4bit_0_node_6;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_7 = aux_level5_barrel_shifter_4bit_0_node_7;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_8 = aux_level5_barrel_shifter_4bit_0_node_9;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_0;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_1;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_2;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_3;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_4;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_5;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_6;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_7;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_8;
-    // IC: Mux0
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_0 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_0;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_1 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_4;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_2 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_0;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_1;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_2;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_3;
+    aux_level5_barrel_shifter_4bit_0_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_4;
+    aux_level5_barrel_shifter_4bit_0_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_5;
+    aux_level5_barrel_shifter_4bit_0_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_0;
+    aux_level5_barrel_shifter_4bit_0_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_1;
+    aux_level5_barrel_shifter_4bit_0_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_2;
+    aux_level5_barrel_shifter_4bit_0_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_3;
+    aux_level5_barrel_shifter_4bit_0_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_6;
+    aux_level5_barrel_shifter_4bit_0_node_15 = aux_level5_barrel_shifter_4bit_0_node_4;
+    aux_level5_barrel_shifter_4bit_0_node_16 = aux_level5_barrel_shifter_4bit_0_node_15;
+    aux_level5_barrel_shifter_4bit_0_node_18 = aux_level5_barrel_shifter_4bit_0_node_5;
+    aux_level5_barrel_shifter_4bit_0_node_17 = aux_level5_barrel_shifter_4bit_0_node_16;
+    aux_level5_barrel_shifter_4bit_0_node_19 = aux_level5_barrel_shifter_4bit_0_node_18;
+    // IC: LEFT 1
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_0 = aux_level5_barrel_shifter_4bit_0_node_0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_1 = aux_level5_barrel_shifter_4bit_0_node_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_2 = aux_level5_barrel_shifter_4bit_0_node_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_3 = aux_level5_barrel_shifter_4bit_0_node_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_4 = LOW;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_5 = aux_level5_barrel_shifter_4bit_0_node_0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_6 = aux_level5_barrel_shifter_4bit_0_node_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_7 = aux_level5_barrel_shifter_4bit_0_node_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_8 = aux_level5_barrel_shifter_4bit_0_node_17;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_8;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_4;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_5;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_6;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_7;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_0;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_1;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_2;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_3;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_21 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_8;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_22 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_21;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_23 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_22;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_13 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_4;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_15 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_5;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_17 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_6;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_19 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_7;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_24 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_23;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_14 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_13;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_16 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_15;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_18 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_17;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_20 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_19;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_25 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_24;
+    // IC: BIT 0
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_0 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_1 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_14;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_25;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_0;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_1;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_2;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_mux_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_mux_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_and_5 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_mux_3 && aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_4;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_6 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_and_5;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_out = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_node_6;
-    // End IC: Mux0
-    // IC: Mux1
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_0 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_1;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_1 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_5;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_2 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_0;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_1;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_2;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_3;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_6 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_4;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_and_5 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_mux_2 && aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_6;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_7 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_and_5;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_out = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_node_7;
+    // End IC: BIT 0
+    // IC: BIT 1
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_0 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_1 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_16;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_24;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_0;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_1;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_2;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_mux_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_mux_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_and_5 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_mux_3 && aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_4;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_6 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_and_5;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_out = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_node_6;
-    // End IC: Mux1
-    // IC: Mux2
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_0 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_2;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_1 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_6;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_2 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_0;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_1;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_2;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_3;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_6 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_4;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_and_5 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_mux_2 && aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_6;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_7 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_and_5;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_out = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_node_7;
+    // End IC: BIT 1
+    // IC: BIT 2
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_0 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_1 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_18;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_23;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_0;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_1;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_2;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_mux_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_mux_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_and_5 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_mux_3 && aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_4;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_6 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_and_5;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_out = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_node_6;
-    // End IC: Mux2
-    // IC: Mux3
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_0 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_3;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_1 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_7;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_2 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_0;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_1;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_2;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_3;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_6 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_4;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_and_5 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_mux_2 && aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_6;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_7 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_and_5;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_out = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_node_7;
+    // End IC: BIT 2
+    // IC: BIT 3
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_0 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_1 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_20;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_22;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_0;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_1;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_2;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_mux_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_mux_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_and_5 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_mux_3 && aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_4;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_6 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_and_5;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_out = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_node_6;
-    // End IC: Mux3
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_9 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux0_13_out;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_10 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux1_14_out;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_11 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux2_15_out;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_node_12 = aux_level5_barrel_shifter_4bit_0_leftby1_0_mux3_16_out;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_out0 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_9;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_out1_1 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_10;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_out2_2 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_11;
-    aux_level5_barrel_shifter_4bit_0_leftby1_0_out3_3 = aux_level5_barrel_shifter_4bit_0_leftby1_0_node_12;
-    // End IC: LeftBy1
-    // IC: RightBy1
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_0 = aux_level5_barrel_shifter_4bit_0_node_5;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_1 = aux_level5_barrel_shifter_4bit_0_node_6;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_2 = aux_level5_barrel_shifter_4bit_0_node_7;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_3 = aux_level5_barrel_shifter_4bit_0_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_4 = aux_level5_barrel_shifter_4bit_0_node_6;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_5 = aux_level5_barrel_shifter_4bit_0_node_7;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_6 = aux_level5_barrel_shifter_4bit_0_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_7 = LOW;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_8 = aux_level5_barrel_shifter_4bit_0_node_9;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_0;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_1;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_2;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_3;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_4;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_5;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_6;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_7;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_8;
-    // IC: Mux0
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_0 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_0;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_1 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_4;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_2 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_0;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_1;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_2;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_3;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_6 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_4;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_and_5 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_mux_2 && aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_6;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_7 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_and_5;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_out = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_node_7;
+    // End IC: BIT 3
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_26 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_0_9_out;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_27 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_1_10_out;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_28 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_2_11_out;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_node_29 = aux_level5_barrel_shifter_4bit_0_left_1_7_bit_3_12_out;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_out0 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_26;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_out1_1 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_27;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_out2_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_28;
+    aux_level5_barrel_shifter_4bit_0_left_1_7_out3_3 = aux_level5_barrel_shifter_4bit_0_left_1_7_node_29;
+    // End IC: LEFT 1
+    // IC: RIGHT 1
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_0 = aux_level5_barrel_shifter_4bit_0_node_0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_1 = aux_level5_barrel_shifter_4bit_0_node_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_2 = aux_level5_barrel_shifter_4bit_0_node_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_3 = aux_level5_barrel_shifter_4bit_0_node_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_4 = aux_level5_barrel_shifter_4bit_0_node_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_5 = aux_level5_barrel_shifter_4bit_0_node_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_6 = aux_level5_barrel_shifter_4bit_0_node_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_7 = LOW;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_8 = aux_level5_barrel_shifter_4bit_0_node_16;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_8;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_4;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_5;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_6;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_7;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_0;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_1;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_2;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_3;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_21 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_8;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_22 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_21;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_23 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_22;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_13 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_4;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_15 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_5;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_17 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_6;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_19 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_7;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_24 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_23;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_14 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_13;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_16 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_15;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_18 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_17;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_20 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_19;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_25 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_24;
+    // IC: BIT 0
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_0 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_1 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_14;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_25;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_0;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_1;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_2;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_mux_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_mux_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_and_5 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_mux_3 && aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_4;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_6 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_and_5;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_out = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_node_6;
-    // End IC: Mux0
-    // IC: Mux1
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_0 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_1;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_1 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_5;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_2 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_0;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_1;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_2;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_3;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_6 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_4;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_and_5 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_mux_2 && aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_6;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_7 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_and_5;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_out = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_node_7;
+    // End IC: BIT 0
+    // IC: BIT 1
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_0 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_1 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_16;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_24;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_0;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_1;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_2;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_mux_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_mux_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_and_5 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_mux_3 && aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_4;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_6 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_and_5;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_out = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_node_6;
-    // End IC: Mux1
-    // IC: Mux2
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_0 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_2;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_1 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_6;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_2 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_0;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_1;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_2;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_3;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_6 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_4;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_and_5 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_mux_2 && aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_6;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_7 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_and_5;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_out = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_node_7;
+    // End IC: BIT 1
+    // IC: BIT 2
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_0 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_1 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_18;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_23;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_0;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_1;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_2;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_mux_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_mux_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_and_5 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_mux_3 && aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_4;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_6 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_and_5;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_out = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_node_6;
-    // End IC: Mux2
-    // IC: Mux3
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_0 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_3;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_1 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_7;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_2 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_0;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_1;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_2;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_3;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_6 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_4;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_and_5 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_mux_2 && aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_6;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_7 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_and_5;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_out = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_node_7;
+    // End IC: BIT 2
+    // IC: BIT 3
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_0 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_1 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_20;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_22;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_0;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_1;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_2;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_mux_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_mux_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_and_5 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_mux_3 && aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_4;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_6 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_and_5;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_out = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_node_6;
-    // End IC: Mux3
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_9 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux0_13_out;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_10 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux1_14_out;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_11 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux2_15_out;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_node_12 = aux_level5_barrel_shifter_4bit_0_rightby1_2_mux3_16_out;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_out0 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_9;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_out1_1 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_10;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_out2_2 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_11;
-    aux_level5_barrel_shifter_4bit_0_rightby1_2_out3_3 = aux_level5_barrel_shifter_4bit_0_rightby1_2_node_12;
-    // End IC: RightBy1
-    // IC: LeftBy2
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_0 = aux_level5_barrel_shifter_4bit_0_leftby1_0_out0;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_1 = aux_level5_barrel_shifter_4bit_0_leftby1_0_out1_1;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_2 = aux_level5_barrel_shifter_4bit_0_leftby1_0_out2_2;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_3 = aux_level5_barrel_shifter_4bit_0_leftby1_0_out3_3;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_4 = LOW;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_5 = LOW;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_6 = aux_level5_barrel_shifter_4bit_0_leftby1_0_out0;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_7 = aux_level5_barrel_shifter_4bit_0_leftby1_0_out1_1;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_8 = aux_level5_barrel_shifter_4bit_0_node_10;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_0;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_1;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_2;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_3;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_4;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_5;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_6;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_7;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_8;
-    // IC: Mux0
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_0 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_0;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_1 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_4;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_2 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_0;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_1;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_2;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_3;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_6 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_4;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_and_5 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_mux_2 && aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_6;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_7 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_and_5;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_out = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_node_7;
+    // End IC: BIT 3
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_26 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_0_9_out;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_27 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_1_10_out;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_28 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_2_11_out;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_node_29 = aux_level5_barrel_shifter_4bit_0_right_1_11_bit_3_12_out;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_out0 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_26;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_out1_1 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_27;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_out2_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_28;
+    aux_level5_barrel_shifter_4bit_0_right_1_11_out3_3 = aux_level5_barrel_shifter_4bit_0_right_1_11_node_29;
+    // End IC: RIGHT 1
+    aux_level5_barrel_shifter_4bit_0_node_20 = aux_level5_barrel_shifter_4bit_0_node_19;
+    aux_level5_barrel_shifter_4bit_0_node_22 = aux_level5_barrel_shifter_4bit_0_node_6;
+    // IC: LEFT 2
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_0 = aux_level5_barrel_shifter_4bit_0_left_1_7_out0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_1 = aux_level5_barrel_shifter_4bit_0_left_1_7_out1_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_2 = aux_level5_barrel_shifter_4bit_0_left_1_7_out2_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_3 = aux_level5_barrel_shifter_4bit_0_left_1_7_out3_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_4 = LOW;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_5 = LOW;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_6 = aux_level5_barrel_shifter_4bit_0_left_1_7_out0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_7 = aux_level5_barrel_shifter_4bit_0_left_1_7_out1_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_8 = aux_level5_barrel_shifter_4bit_0_node_20;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_8;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_4;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_5;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_6;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_7;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_0;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_1;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_2;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_3;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_21 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_8;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_22 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_21;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_23 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_22;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_13 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_4;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_15 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_5;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_17 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_6;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_19 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_7;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_24 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_23;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_14 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_13;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_16 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_15;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_18 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_17;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_20 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_19;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_25 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_24;
+    // IC: BIT 0
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_0 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_1 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_14;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_25;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_0;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_1;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_2;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_mux_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_mux_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_and_5 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_mux_3 && aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_4;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_6 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_and_5;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_out = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_node_6;
-    // End IC: Mux0
-    // IC: Mux1
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_0 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_1;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_1 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_5;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_2 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_0;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_1;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_2;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_3;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_6 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_4;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_and_5 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_mux_2 && aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_6;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_7 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_and_5;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_out = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_node_7;
+    // End IC: BIT 0
+    // IC: BIT 1
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_0 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_1 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_16;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_24;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_0;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_1;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_2;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_mux_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_mux_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_and_5 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_mux_3 && aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_4;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_6 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_and_5;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_out = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_node_6;
-    // End IC: Mux1
-    // IC: Mux2
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_0 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_2;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_1 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_6;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_2 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_0;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_1;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_2;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_3;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_6 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_4;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_and_5 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_mux_2 && aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_6;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_7 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_and_5;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_out = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_node_7;
+    // End IC: BIT 1
+    // IC: BIT 2
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_0 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_1 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_18;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_23;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_0;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_1;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_2;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_mux_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_mux_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_and_5 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_mux_3 && aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_4;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_6 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_and_5;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_out = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_node_6;
-    // End IC: Mux2
-    // IC: Mux3
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_0 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_3;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_1 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_7;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_2 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_0;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_1;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_2;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_3;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_6 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_4;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_and_5 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_mux_2 && aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_6;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_7 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_and_5;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_out = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_node_7;
+    // End IC: BIT 2
+    // IC: BIT 3
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_0 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_1 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_20;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_22;
+    aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_0;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_1;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_2;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_mux_3 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_mux_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_mux_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_and_5 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_mux_3 && aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_4;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_6 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_and_5;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_out = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_node_6;
-    // End IC: Mux3
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_9 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux0_13_out;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_10 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux1_14_out;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_11 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux2_15_out;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_node_12 = aux_level5_barrel_shifter_4bit_0_leftby2_1_mux3_16_out;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_out0 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_9;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_out1_1 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_10;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_out2_2 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_11;
-    aux_level5_barrel_shifter_4bit_0_leftby2_1_out3_3 = aux_level5_barrel_shifter_4bit_0_leftby2_1_node_12;
-    // End IC: LeftBy2
-    // IC: RightBy2
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_0 = aux_level5_barrel_shifter_4bit_0_rightby1_2_out0;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_1 = aux_level5_barrel_shifter_4bit_0_rightby1_2_out1_1;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_2 = aux_level5_barrel_shifter_4bit_0_rightby1_2_out2_2;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_3 = aux_level5_barrel_shifter_4bit_0_rightby1_2_out3_3;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_4 = aux_level5_barrel_shifter_4bit_0_rightby1_2_out2_2;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_5 = aux_level5_barrel_shifter_4bit_0_rightby1_2_out3_3;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_6 = LOW;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_7 = LOW;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_8 = aux_level5_barrel_shifter_4bit_0_node_10;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_0;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_1;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_2;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_3;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_4;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_5;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_6;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_7;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_8;
-    // IC: Mux0
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_0 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_0;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_1 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_4;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_2 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_0;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_1;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_2;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_3;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_6 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_4;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_and_5 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_mux_2 && aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_6;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_7 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_and_5;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_out = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_node_7;
+    // End IC: BIT 3
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_26 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_0_9_out;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_27 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_1_10_out;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_28 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_2_11_out;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_node_29 = aux_level5_barrel_shifter_4bit_0_left_2_8_bit_3_12_out;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_out0 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_26;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_out1_1 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_27;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_out2_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_28;
+    aux_level5_barrel_shifter_4bit_0_left_2_8_out3_3 = aux_level5_barrel_shifter_4bit_0_left_2_8_node_29;
+    // End IC: LEFT 2
+    // IC: RIGHT 2
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_0 = aux_level5_barrel_shifter_4bit_0_right_1_11_out0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_1 = aux_level5_barrel_shifter_4bit_0_right_1_11_out1_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_2 = aux_level5_barrel_shifter_4bit_0_right_1_11_out2_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_3 = aux_level5_barrel_shifter_4bit_0_right_1_11_out3_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_4 = aux_level5_barrel_shifter_4bit_0_right_1_11_out2_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_5 = aux_level5_barrel_shifter_4bit_0_right_1_11_out3_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_6 = LOW;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_7 = LOW;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_8 = aux_level5_barrel_shifter_4bit_0_node_19;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_8;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_4;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_5;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_6;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_7;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_0;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_1;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_2;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_3;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_21 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_8;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_22 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_21;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_23 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_22;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_13 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_4;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_15 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_5;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_17 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_6;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_19 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_7;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_24 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_23;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_14 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_13;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_16 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_15;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_18 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_17;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_20 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_19;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_25 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_24;
+    // IC: BIT 0
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_0 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_1 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_14;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_25;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_0;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_1;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_2;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_mux_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_mux_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_and_5 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_mux_3 && aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_4;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_6 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_and_5;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_out = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_node_6;
-    // End IC: Mux0
-    // IC: Mux1
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_0 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_1;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_1 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_5;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_2 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_0;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_1;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_2;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_3;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_6 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_4;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_and_5 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_mux_2 && aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_6;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_7 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_and_5;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_out = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_node_7;
+    // End IC: BIT 0
+    // IC: BIT 1
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_0 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_1 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_16;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_24;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_0;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_1;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_2;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_mux_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_mux_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_and_5 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_mux_3 && aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_4;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_6 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_and_5;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_out = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_node_6;
-    // End IC: Mux1
-    // IC: Mux2
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_0 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_2;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_1 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_6;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_2 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_0;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_1;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_2;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_3;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_6 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_4;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_and_5 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_mux_2 && aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_6;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_7 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_and_5;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_out = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_node_7;
+    // End IC: BIT 1
+    // IC: BIT 2
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_0 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_1 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_18;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_23;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_0;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_1;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_2;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_mux_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_mux_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_and_5 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_mux_3 && aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_4;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_6 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_and_5;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_out = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_node_6;
-    // End IC: Mux2
-    // IC: Mux3
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_0 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_3;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_1 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_7;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_2 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_0;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_1;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_2;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_3;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_6 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_4;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_and_5 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_mux_2 && aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_6;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_7 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_and_5;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_out = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_node_7;
+    // End IC: BIT 2
+    // IC: BIT 3
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_0 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_1 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_20;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_22;
+    aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_0;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_1;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_2;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_mux_3 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_mux_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_mux_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_and_5 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_mux_3 && aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_4;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_6 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_and_5;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_out = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_node_6;
-    // End IC: Mux3
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_9 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux0_13_out;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_10 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux1_14_out;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_11 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux2_15_out;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_node_12 = aux_level5_barrel_shifter_4bit_0_rightby2_3_mux3_16_out;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_out0 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_9;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_out1_1 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_10;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_out2_2 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_11;
-    aux_level5_barrel_shifter_4bit_0_rightby2_3_out3_3 = aux_level5_barrel_shifter_4bit_0_rightby2_3_node_12;
-    // End IC: RightBy2
-    // IC: Direction
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_0 = aux_level5_barrel_shifter_4bit_0_leftby2_1_out0;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_1 = aux_level5_barrel_shifter_4bit_0_leftby2_1_out1_1;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_2 = aux_level5_barrel_shifter_4bit_0_leftby2_1_out2_2;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_3 = aux_level5_barrel_shifter_4bit_0_leftby2_1_out3_3;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_4 = aux_level5_barrel_shifter_4bit_0_rightby2_3_out0;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_5 = aux_level5_barrel_shifter_4bit_0_rightby2_3_out1_1;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_6 = aux_level5_barrel_shifter_4bit_0_rightby2_3_out2_2;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_7 = aux_level5_barrel_shifter_4bit_0_rightby2_3_out3_3;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_8 = aux_level5_barrel_shifter_4bit_0_node_11;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_0;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_1;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_2;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_3;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_4;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_5;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_6;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_7;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_8;
-    // IC: Mux0
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_0 = aux_level5_barrel_shifter_4bit_0_direction_4_node_0;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_1 = aux_level5_barrel_shifter_4bit_0_direction_4_node_4;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_2 = aux_level5_barrel_shifter_4bit_0_direction_4_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_0;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_1;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_2;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux0_13_3;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_6 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_4;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_and_5 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_mux_2 && aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_6;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_7 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_and_5;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_out = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_node_7;
+    // End IC: BIT 3
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_26 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_0_9_out;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_27 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_1_10_out;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_28 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_2_11_out;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_node_29 = aux_level5_barrel_shifter_4bit_0_right_2_12_bit_3_12_out;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_out0 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_26;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_out1_1 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_27;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_out2_2 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_28;
+    aux_level5_barrel_shifter_4bit_0_right_2_12_out3_3 = aux_level5_barrel_shifter_4bit_0_right_2_12_node_29;
+    // End IC: RIGHT 2
+    aux_level5_barrel_shifter_4bit_0_node_23 = aux_level5_barrel_shifter_4bit_0_node_22;
+    // IC: WHICH WAY
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_0 = aux_level5_barrel_shifter_4bit_0_left_2_8_out0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_1 = aux_level5_barrel_shifter_4bit_0_left_2_8_out1_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_2 = aux_level5_barrel_shifter_4bit_0_left_2_8_out2_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_3 = aux_level5_barrel_shifter_4bit_0_left_2_8_out3_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_4 = aux_level5_barrel_shifter_4bit_0_right_2_12_out0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_5 = aux_level5_barrel_shifter_4bit_0_right_2_12_out1_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_6 = aux_level5_barrel_shifter_4bit_0_right_2_12_out2_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_7 = aux_level5_barrel_shifter_4bit_0_right_2_12_out3_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_8 = aux_level5_barrel_shifter_4bit_0_node_23;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_8 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_8;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_4;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_5 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_5;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_6 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_6;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_7 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_7;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_0;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_1;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_2;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_3;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_21 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_8;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_22 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_21;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_23 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_22;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_13 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_4;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_15 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_5;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_17 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_6;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_19 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_7;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_24 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_23;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_14 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_13;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_16 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_15;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_18 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_17;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_20 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_19;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_25 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_24;
+    // IC: BIT 0
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_0 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_0;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_1 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_14;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_25;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_0;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_1;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_2;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_mux_3 = aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_mux_3 = aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_mux_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_mux_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_and_5 = aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_mux_3 && aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_4;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_6 = aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_and_5;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_out = aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_node_6;
-    // End IC: Mux0
-    // IC: Mux1
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_0 = aux_level5_barrel_shifter_4bit_0_direction_4_node_1;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_1 = aux_level5_barrel_shifter_4bit_0_direction_4_node_5;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_2 = aux_level5_barrel_shifter_4bit_0_direction_4_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_0;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_1;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_2;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux1_14_3;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_6 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_4;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_and_5 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_mux_2 && aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_6;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_7 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_and_5;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_out = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_node_7;
+    // End IC: BIT 0
+    // IC: BIT 1
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_0 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_1;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_1 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_16;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_24;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_0;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_1;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_2;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_mux_3 = aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_mux_3 = aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_mux_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_mux_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_and_5 = aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_mux_3 && aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_4;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_6 = aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_and_5;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_out = aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_node_6;
-    // End IC: Mux1
-    // IC: Mux2
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_0 = aux_level5_barrel_shifter_4bit_0_direction_4_node_2;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_1 = aux_level5_barrel_shifter_4bit_0_direction_4_node_6;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_2 = aux_level5_barrel_shifter_4bit_0_direction_4_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_0;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_1;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_2;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux2_15_3;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_6 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_4;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_and_5 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_mux_2 && aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_6;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_7 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_and_5;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_out = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_node_7;
+    // End IC: BIT 1
+    // IC: BIT 2
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_0 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_2;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_1 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_18;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_23;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_0;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_1;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_2;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_mux_3 = aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_mux_3 = aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_mux_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_mux_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_and_5 = aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_mux_3 && aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_4;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_6 = aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_and_5;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_out = aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_node_6;
-    // End IC: Mux2
-    // IC: Mux3
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_0 = aux_level5_barrel_shifter_4bit_0_direction_4_node_3;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_1 = aux_level5_barrel_shifter_4bit_0_direction_4_node_7;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_2 = aux_level5_barrel_shifter_4bit_0_direction_4_node_8;
-    aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_3 = HIGH;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_0;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_1;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_2 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_2;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_direction_4_mux3_16_3;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_6 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_4;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_and_5 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_mux_2 && aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_6;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_7 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_and_5;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_out = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_node_7;
+    // End IC: BIT 2
+    // IC: BIT 3
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_0 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_3;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_1 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_20;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_22;
+    aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_3 = HIGH;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_0 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_0;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_1 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_1;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_3 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_2;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_4 = aux_ic_input_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_3;
     //Multiplexer
-    if ((aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_2) == 0) {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_mux_3 = aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_0;
-    } else if ((aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_2) == 1) {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_mux_3 = aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_1;
+    if ((aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_3) == 0) {
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_mux_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_0;
+    } else if ((aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_3) == 1) {
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_mux_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_1;
     } else {
-        aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_mux_3 = LOW;
+        aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_and_5 = aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_mux_3 && aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_4;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_6 = aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_and_5;
-    aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_out = aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_node_6;
-    // End IC: Mux3
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_9 = aux_level5_barrel_shifter_4bit_0_direction_4_mux0_13_out;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_10 = aux_level5_barrel_shifter_4bit_0_direction_4_mux1_14_out;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_11 = aux_level5_barrel_shifter_4bit_0_direction_4_mux2_15_out;
-    aux_level5_barrel_shifter_4bit_0_direction_4_node_12 = aux_level5_barrel_shifter_4bit_0_direction_4_mux3_16_out;
-    aux_level5_barrel_shifter_4bit_0_direction_4_out0 = aux_level5_barrel_shifter_4bit_0_direction_4_node_9;
-    aux_level5_barrel_shifter_4bit_0_direction_4_out1_1 = aux_level5_barrel_shifter_4bit_0_direction_4_node_10;
-    aux_level5_barrel_shifter_4bit_0_direction_4_out2_2 = aux_level5_barrel_shifter_4bit_0_direction_4_node_11;
-    aux_level5_barrel_shifter_4bit_0_direction_4_out3_3 = aux_level5_barrel_shifter_4bit_0_direction_4_node_12;
-    // End IC: Direction
-    aux_level5_barrel_shifter_4bit_0_node_12 = aux_level5_barrel_shifter_4bit_0_direction_4_out0;
-    aux_level5_barrel_shifter_4bit_0_node_13 = aux_level5_barrel_shifter_4bit_0_direction_4_out1_1;
-    aux_level5_barrel_shifter_4bit_0_node_14 = aux_level5_barrel_shifter_4bit_0_direction_4_out2_2;
-    aux_level5_barrel_shifter_4bit_0_node_15 = aux_level5_barrel_shifter_4bit_0_direction_4_out3_3;
-    aux_level5_barrel_shifter_4bit_0_result0 = aux_level5_barrel_shifter_4bit_0_node_12;
-    aux_level5_barrel_shifter_4bit_0_result1_1 = aux_level5_barrel_shifter_4bit_0_node_13;
-    aux_level5_barrel_shifter_4bit_0_result2_2 = aux_level5_barrel_shifter_4bit_0_node_14;
-    aux_level5_barrel_shifter_4bit_0_result3_3 = aux_level5_barrel_shifter_4bit_0_node_15;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_6 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_4;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_and_5 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_mux_2 && aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_6;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_7 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_and_5;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_out = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_node_7;
+    // End IC: BIT 3
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_26 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_0_9_out;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_27 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_1_10_out;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_28 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_2_11_out;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_node_29 = aux_level5_barrel_shifter_4bit_0_which_way_21_bit_3_12_out;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_out0 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_26;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_out1_1 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_27;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_out2_2 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_28;
+    aux_level5_barrel_shifter_4bit_0_which_way_21_out3_3 = aux_level5_barrel_shifter_4bit_0_which_way_21_node_29;
+    // End IC: WHICH WAY
+    aux_level5_barrel_shifter_4bit_0_node_24 = aux_level5_barrel_shifter_4bit_0_which_way_21_out0;
+    aux_level5_barrel_shifter_4bit_0_node_25 = aux_level5_barrel_shifter_4bit_0_which_way_21_out1_1;
+    aux_level5_barrel_shifter_4bit_0_node_26 = aux_level5_barrel_shifter_4bit_0_which_way_21_out2_2;
+    aux_level5_barrel_shifter_4bit_0_node_27 = aux_level5_barrel_shifter_4bit_0_which_way_21_out3_3;
+    aux_level5_barrel_shifter_4bit_0_result0 = aux_level5_barrel_shifter_4bit_0_node_24;
+    aux_level5_barrel_shifter_4bit_0_result1_1 = aux_level5_barrel_shifter_4bit_0_node_25;
+    aux_level5_barrel_shifter_4bit_0_result2_2 = aux_level5_barrel_shifter_4bit_0_node_26;
+    aux_level5_barrel_shifter_4bit_0_result3_3 = aux_level5_barrel_shifter_4bit_0_node_27;
     // End IC: LEVEL5_BARREL_SHIFTER_4BIT
 }
 

@@ -3,80 +3,55 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 8-bit Instruction Decoder IC
+Decoder for 8-bit instructions
 
 Inputs:
-  Instruction[0..7]
-
+  - Instruction[0..7]
 Outputs:
-  Op[0..255] (one output per instruction; only the current one is 1)
-
-Circuit:
-  - Two level2_decoder_4to16 decode the low and the high 4 bits
-  - An AND gate per instruction combines an output of each. For example, 0x42 is
-    output 4 of the high decoder AND output 2 of the low one
-
-  That takes 256 gates of 2 inputs, instead of 256 gates of 8 inputs.
-
-Usage:
-    python create_level7_instruction_decoder_8bit.py
+  - Op[0..255]: only the output with the number of the instruction is 1
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, run
 
 
-class InstructionDecoder8BitBuilder(ICBuilderBase):
-    """Builder for 8-bit Instruction Decoder IC"""
+async def draw(d: Drawing) -> None:
+    """Draw two decoders, and a gate for each instruction."""
+    await d.title(
+        "Decoder for 8-bit instructions",
+        "Has one output for each of the 256 instructions, and turns on only the current one.",
+    )
 
-    async def create(self) -> bool:
-        """Create the 8-bit Instruction Decoder IC"""
-        await self.begin_build("8-bit Instruction Decoder")
-        if not await self.create_new_circuit():
-            return False
+    high = await d.chip("level2_decoder_4to16", 480, 2960, "HIGH 4 BITS")
+    low = await d.chip("level2_decoder_4to16", 480, 3360, "LOW 4 BITS")
+    pins = await d.switches(bus("Instruction", 8), 0, 3616, 80)
+    for bit in range(4):
+        await d.wire(pins[bit], low[f"Addr[{bit}]"], x=304 + (32 * bit))
+        await d.wire(pins[bit + 4], high[f"Addr[{bit}]"], x=144 + (32 * bit))
 
-        x = 50.0
-        row = await self.create_ic_row(
-            x, 0.0, [("level2_decoder_4to16", "DecoderLow"), ("level2_decoder_4to16", "DecoderHigh")]
-        )
-        if row is None:
-            return False
-        low_id, high_id = row.ids
-        inputs = await self.create_rows("InputSwitch", x, row.above, [bus("Instruction", 8)])
-        if inputs is None:
-            return False
-        for bit in range(4):
-            if not await self.connect_all(
-                (inputs[f"Instruction[{bit}]"], (low_id, f"Addr[{bit}]")),
-                (inputs[f"Instruction[{bit + 4}]"], (high_id, f"Addr[{bit}]")),
-            ):
-                return False
+    # Each output of HIGH goes along a row of 16 gates, and each output of LOW up a column.
+    columns = [1184 + (320 * column) for column in range(16)]
+    gates = []
+    for row in range(16):
+        y = 240 + (160 * row)
+        rail = await d.go(await d.go(high[f"Out[{row}]"], x=608 + (32 * row)), y=y - 56)
+        gates.append([await d.gate("And", x + 112, y) for x in columns])
+        for column, (x, gate) in enumerate(zip(columns, gates[row], strict=True)):
+            rail = await d.go(rail, x=x + 64)
+            await d.wire(rail, gate.ins[0], y=gate.ins[0].y)
+            await d.wire(gate.out, await d.led(f"Op[{(16 * row) + column}]", x + 224, y))
+        await d.text(f"0x{row:X}0 to 0x{row:X}F", columns[-1] + 336, y - 8)
+    for column, x in enumerate(columns):
+        await d.branch(low[f"Out[{column}]"], x, *(gates[row][column].ins[1] for row in range(16)))
 
-        # A grid of 16 per row, each gate with its output below it
-        for code in range(256):
-            gate_x = x + ((code % 16) * HORIZONTAL_GATE_SPACING)
-            gate_y = row.below + ((code // 16) * 2 * VERTICAL_STAGE_SPACING)
-            gate_id = await self.create_element("And", gate_x, gate_y, f"and{code}")
-            led_id = await self.create_element("Led", gate_x, gate_y + VERTICAL_STAGE_SPACING, f"Op[{code}]")
-            if gate_id is None or led_id is None:
-                return False
-            if not await self.connect_all(
-                ((high_id, f"Out[{code >> 4}]"), gate_id),
-                ((low_id, f"Out[{code & 15}]"), (gate_id, 1)),
-                (gate_id, led_id),
-            ):
-                return False
-
-        return await self.save_component("level7_instruction_decoder_8bit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await InstructionDecoder8BitBuilder(mcp).create()
+    await d.text(
+        "One decoder reads the high 4 bits, and turns on one row. The other one reads the low 4 bits, and turns on one "
+        "column. Only the gate where they meet gets two 1s.\n\n"
+        "For example, 0x42 is in the row of 4 and in the column of 2: that is output 4 x 16 + 2 = 66.",
+        0,
+        144,
+        width=480,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "8-bit Instruction Decoder IC")))
+    run("level7_instruction_decoder_8bit", draw)

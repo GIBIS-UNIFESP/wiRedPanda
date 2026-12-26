@@ -3,7 +3,7 @@
 // ==================================================================== //
 
 
-// Module for FF0 (generated from level1_d_flip_flop.panda)
+// Module for BIT 0 (generated from level1_d_flip_flop.panda)
 module level1_d_flip_flop (
     input d,
     input clock,
@@ -17,40 +17,76 @@ module level1_d_flip_flop (
 wire aux_not_1;
 wire aux_not_2;
 wire aux_not_3;
-wire aux_or_4;
-wire aux_or_5;
-wire aux_or_6;
+wire aux_not_4;
+wire aux_and_5;
+wire aux_and_6;
 wire aux_or_7;
-wire aux_not_8;
-wire aux_and_9;
-wire aux_and_10;
-reg aux_nor_11 = 1'b0;
-reg aux_nor_12 = 1'b0;
+wire aux_or_8;
+reg aux_nor_9 = 1'b0;
+reg aux_nor_10 = 1'b0;
+wire aux_node_11;
+wire aux_node_12;
 wire aux_and_13;
 wire aux_and_14;
-reg aux_nor_15 = 1'b0;
-reg aux_nor_16 = 1'b0;
+wire aux_or_15;
+wire aux_or_16;
+reg aux_nor_17 = 1'b0;
+reg aux_nor_18 = 1'b0;
+wire aux_node_19;
+wire aux_node_20;
+wire aux_node_21;
+wire aux_node_22;
+wire aux_node_23;
+wire aux_node_24;
+wire aux_node_25;
+wire aux_node_26;
+wire aux_node_27;
+wire aux_node_28;
+wire aux_node_29;
+wire aux_node_30;
+wire aux_node_31;
+wire aux_node_32;
+wire aux_node_33;
+wire aux_node_34;
 
 // Internal logic
-assign aux_not_1 = ~clock;
+assign aux_not_1 = ~aux_node_19;
 assign aux_not_2 = ~preset;
 assign aux_not_3 = ~clear;
-assign aux_or_4 = (aux_and_14 | aux_not_3);
-assign aux_or_5 = (aux_and_13 | aux_not_2);
-assign aux_or_6 = (aux_and_10 | aux_not_3);
-assign aux_or_7 = (aux_and_9 | aux_not_2);
-assign aux_not_8 = ~d;
-assign aux_and_9 = (d & aux_not_1);
-assign aux_and_10 = (aux_not_8 & aux_not_1);
-always @(*) aux_nor_11 = ~(aux_or_6 | aux_nor_12);
-always @(*) aux_nor_12 = ~(aux_or_7 | aux_nor_11);
-assign aux_and_13 = (aux_nor_11 & clock);
-assign aux_and_14 = (aux_nor_12 & clock);
-always @(*) aux_nor_15 = ~(aux_or_4 | aux_nor_16);
-always @(*) aux_nor_16 = ~(aux_or_5 | aux_nor_15);
+assign aux_not_4 = ~aux_node_12;
+assign aux_and_5 = (aux_node_11 & aux_node_21);
+assign aux_and_6 = (aux_node_22 & aux_not_4);
+assign aux_or_7 = (aux_and_5 | aux_node_28);
+assign aux_or_8 = (aux_and_6 | aux_node_32);
+always @(*) aux_nor_9 = ~(aux_or_7 | aux_nor_10);
+always @(*) aux_nor_10 = ~(aux_nor_9 | aux_or_8);
+assign aux_node_11 = d;
+assign aux_node_12 = aux_node_11;
+assign aux_and_13 = (aux_nor_9 & aux_node_26);
+assign aux_and_14 = (aux_nor_10 & aux_node_25);
+assign aux_or_15 = (aux_and_14 | aux_node_30);
+assign aux_or_16 = (aux_and_13 | aux_node_34);
+always @(*) aux_nor_17 = ~(aux_or_16 | aux_nor_18);
+always @(*) aux_nor_18 = ~(aux_nor_17 | aux_or_15);
+assign aux_node_19 = clock;
+assign aux_node_20 = aux_not_1;
+assign aux_node_21 = aux_node_20;
+assign aux_node_22 = aux_node_20;
+assign aux_node_23 = aux_node_19;
+assign aux_node_24 = aux_node_23;
+assign aux_node_25 = aux_node_24;
+assign aux_node_26 = aux_node_25;
+assign aux_node_27 = aux_not_2;
+assign aux_node_28 = aux_node_27;
+assign aux_node_29 = aux_node_27;
+assign aux_node_30 = aux_node_29;
+assign aux_node_31 = aux_not_3;
+assign aux_node_32 = aux_node_31;
+assign aux_node_33 = aux_node_31;
+assign aux_node_34 = aux_node_33;
 
-assign q = aux_nor_15;
-assign q_bar = aux_nor_16;
+assign q = aux_nor_17;
+assign q_bar = aux_nor_18;
 /* verilator lint_on UNOPTFLAT */
 endmodule
 
@@ -64,57 +100,93 @@ module level4_shift_register_sipo_ic (
     output q3
 );
 
-// IC instance: FF0 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_2_q;
-wire w_level1_d_flip_flop_inst_2_q_bar;
-// IC instance: FF1 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_3_q;
-wire w_level1_d_flip_flop_inst_3_q_bar;
-// IC instance: FF2 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_4_q;
-wire w_level1_d_flip_flop_inst_4_q_bar;
-// IC instance: FF3 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_5_q;
-wire w_level1_d_flip_flop_inst_5_q_bar;
+// IC instance: BIT 0 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_1_q;
+wire w_level1_d_flip_flop_inst_1_q_bar;
+wire aux_node_2;
+wire aux_node_3;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
+// IC instance: BIT 1 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_8_q;
+wire w_level1_d_flip_flop_inst_8_q_bar;
+wire aux_node_9;
+wire aux_node_10;
+wire aux_node_11;
+wire aux_node_12;
+// IC instance: BIT 2 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_13_q;
+wire w_level1_d_flip_flop_inst_13_q_bar;
+wire aux_node_14;
+wire aux_node_15;
+wire aux_node_16;
+wire aux_node_17;
+// IC instance: BIT 3 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_18_q;
+wire w_level1_d_flip_flop_inst_18_q_bar;
+wire aux_node_19;
+wire aux_node_20;
+wire aux_node_21;
+wire aux_node_22;
 
 // Internal logic
-level1_d_flip_flop level1_d_flip_flop_inst_2 (
-    .d(serialin),
-    .clock(clock),
+level1_d_flip_flop level1_d_flip_flop_inst_1 (
+    .d(aux_node_3),
+    .clock(aux_node_5),
     .preset(1'b1),
     .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_2_q),
-    .q_bar(w_level1_d_flip_flop_inst_2_q_bar)
+    .q(w_level1_d_flip_flop_inst_1_q),
+    .q_bar(w_level1_d_flip_flop_inst_1_q_bar)
 );
-level1_d_flip_flop level1_d_flip_flop_inst_3 (
-    .d(w_level1_d_flip_flop_inst_2_q),
-    .clock(clock),
+assign aux_node_2 = serialin;
+assign aux_node_3 = aux_node_2;
+assign aux_node_4 = clock;
+assign aux_node_5 = aux_node_4;
+assign aux_node_6 = w_level1_d_flip_flop_inst_1_q;
+assign aux_node_7 = aux_node_6;
+level1_d_flip_flop level1_d_flip_flop_inst_8 (
+    .d(aux_node_6),
+    .clock(aux_node_10),
     .preset(1'b1),
     .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_3_q),
-    .q_bar(w_level1_d_flip_flop_inst_3_q_bar)
+    .q(w_level1_d_flip_flop_inst_8_q),
+    .q_bar(w_level1_d_flip_flop_inst_8_q_bar)
 );
-level1_d_flip_flop level1_d_flip_flop_inst_4 (
-    .d(w_level1_d_flip_flop_inst_3_q),
-    .clock(clock),
+assign aux_node_9 = aux_node_4;
+assign aux_node_10 = aux_node_9;
+assign aux_node_11 = w_level1_d_flip_flop_inst_8_q;
+assign aux_node_12 = aux_node_11;
+level1_d_flip_flop level1_d_flip_flop_inst_13 (
+    .d(aux_node_11),
+    .clock(aux_node_15),
     .preset(1'b1),
     .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_4_q),
-    .q_bar(w_level1_d_flip_flop_inst_4_q_bar)
+    .q(w_level1_d_flip_flop_inst_13_q),
+    .q_bar(w_level1_d_flip_flop_inst_13_q_bar)
 );
-level1_d_flip_flop level1_d_flip_flop_inst_5 (
-    .d(w_level1_d_flip_flop_inst_4_q),
-    .clock(clock),
+assign aux_node_14 = aux_node_9;
+assign aux_node_15 = aux_node_14;
+assign aux_node_16 = w_level1_d_flip_flop_inst_13_q;
+assign aux_node_17 = aux_node_16;
+level1_d_flip_flop level1_d_flip_flop_inst_18 (
+    .d(aux_node_16),
+    .clock(aux_node_20),
     .preset(1'b1),
     .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_5_q),
-    .q_bar(w_level1_d_flip_flop_inst_5_q_bar)
+    .q(w_level1_d_flip_flop_inst_18_q),
+    .q_bar(w_level1_d_flip_flop_inst_18_q_bar)
 );
+assign aux_node_19 = aux_node_14;
+assign aux_node_20 = aux_node_19;
+assign aux_node_21 = w_level1_d_flip_flop_inst_18_q;
+assign aux_node_22 = aux_node_21;
 
-assign q0 = w_level1_d_flip_flop_inst_2_q;
-assign q1 = w_level1_d_flip_flop_inst_3_q;
-assign q2 = w_level1_d_flip_flop_inst_4_q;
-assign q3 = w_level1_d_flip_flop_inst_5_q;
+assign q0 = aux_node_7;
+assign q1 = aux_node_12;
+assign q2 = aux_node_17;
+assign q3 = aux_node_22;
 endmodule
 
 module level4_shift_register_sipo (

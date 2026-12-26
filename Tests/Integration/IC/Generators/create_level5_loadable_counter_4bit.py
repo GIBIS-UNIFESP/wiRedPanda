@@ -3,39 +3,38 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 4-bit Loadable Counter IC
+4-bit loadable counter
 
-Inputs: Clock, Load, Data[0-3] (load value)
-Outputs: Q[0-3] (4-bit count value)
+Inputs: Clock, Load (stores Data when Clock goes to 1), Data[0..3]
+Outputs: Q[0..3], which goes 0, 1, ... 15, 0
 
-Architecture (built from level1_d_flip_flop ICs):
-- 4 D flip-flops for counter state
-- Increment logic: Q + 1
-- Load/Count mux: D[i] = Mux(inc[i], Data[i], Load)
-  - Load=1: loads Data
-  - Load=0: increments counter (there is no hold)
-
-Increment Logic:
-- Bit 0: inc[0] = NOT(Q[0])
-- Bit 1: inc[1] = Q[1] XOR Q[0]
-- Bit 2: inc[2] = Q[2] XOR (Q[0] AND Q[1])
-- Bit 3: inc[3] = Q[3] XOR (Q[0] AND Q[1] AND Q[2])
-
-Usage:
-    python create_level5_loadable_counter_4bit.py
+While Load is 0 it counts all the time: there is no input to hold the value.
 """
 
-import asyncio
-import sys
-
-from ic_builder_base import run_ic_builder
-from ic_builder_helpers import CounterBuilder
+from ic_drawing import Drawing, bus, run
+from ic_shapes import loading_counter
 
 
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await CounterBuilder(mcp, mode="loadable", dff_name="level1_d_flip_flop").create()
+async def draw(d: Drawing) -> None:
+    """Draw the counter."""
+    await d.title("Loadable counter", "Counts from 0 to 15, and starts again. It can also start from another number.")
+
+    clock, load = await d.switches(["Clock", "Load"], 0, 1136)
+    data = await d.switches(bus("Data", 4), 0, 1328)
+    await loading_counter(
+        d, None, clock=clock, load=load, data=data, mux="level2_mux_2to1", flip_flop="level1_d_flip_flop"
+    )
+
+    await d.text(
+        "Every time that Clock goes to 1, the first bit changes. Each of the others changes when all the bits before "
+        "it are 1. The And gates find that out, on the way down from bit to bit, and the Xor gates change the "
+        "bits.\n\n"
+        "While Load is 1, the multiplexers give the flip-flops Data instead, and the counter goes on from there.",
+        0,
+        1712,
+        width=1104,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "4-bit Loadable Counter IC")))
+    run("level5_loadable_counter_4bit", draw)

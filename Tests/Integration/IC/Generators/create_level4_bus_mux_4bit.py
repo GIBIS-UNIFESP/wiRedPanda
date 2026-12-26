@@ -3,61 +3,37 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 4-bit Bus Multiplexer IC
+4-bit bus multiplexer
 
 Inputs: In0[0..3], In1[0..3], Sel
-Outputs: Out[0..3], which is In0 when Sel=0 and In1 when Sel=1
-
-Circuit: 4 level2_mux_2to1, one per bit
-
-Usage:
-    python create_level4_bus_mux_4bit.py
+Outputs: Out[0..3], which is In0 when Sel is 0, and In1 when it is 1
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, run
 
 
-class BusMux4BitBuilder(ICBuilderBase):
-    """Builder for 4-bit Bus Multiplexer IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the multiplexer."""
+    await d.title("4-bit bus multiplexer", "Gives one of two numbers: In0 when Sel is 0, and In1 when it is 1.")
 
-    async def create(self) -> bool:
-        """Create the 4-bit Bus Multiplexer IC"""
-        await self.begin_build("4-bit Bus Multiplexer")
-        if not await self.create_new_circuit():
-            return False
+    in0 = await d.switches(bus("In0", 4), 0, 176, 128)
+    in1 = await d.switches(bus("In1", 4), 0, 688)
+    select = await d.switch("Sel", 0, 1072)
+    picks = [await d.chip("level2_mux_2to1", 384, 200 + (128 * bit), f"BIT {bit}") for bit in range(4)]
+    for bit, pick in enumerate(picks):
+        await d.join(in0[bit], pick["Data[0]"])
+        await d.wire(in1[bit], pick["Data[1]"], x=128 + (48 * bit))
+    await d.branch(select.out, 320, *(pick["Sel[0]"] for pick in picks))
+    await d.leds([pick["Out"] for pick in picks], bus("Out", 4), 560)
 
-        x, y = 50.0, 100.0
-        mux_y = y + (3.5 * VERTICAL_STAGE_SPACING)
-        inputs = await self.create_rows("InputSwitch", x, y, [bus("In0", 4), bus("In1", 4), ["Sel"]])
-        outputs = await self.create_rows("Led", x, mux_y + (2 * VERTICAL_STAGE_SPACING), [bus("Out", 4)])
-        if inputs is None or outputs is None:
-            return False
-
-        for bit in range(4):
-            mux_id = await self.instantiate_ic(
-                "level2_mux_2to1", x + (bit * HORIZONTAL_GATE_SPACING), mux_y, f"Mux{bit}"
-            )
-            if mux_id is None:
-                return False
-            if not await self.connect_all(
-                (inputs[f"In0[{bit}]"], (mux_id, "Data[0]")),
-                (inputs[f"In1[{bit}]"], (mux_id, "Data[1]")),
-                (inputs["Sel"], (mux_id, "Sel[0]")),
-                ((mux_id, "Out"), outputs[f"Out[{bit}]"]),
-            ):
-                return False
-
-        return await self.save_component("level4_bus_mux_4bit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await BusMux4BitBuilder(mcp).create()
+    await d.frame("One for each bit", 352, 128, 176, 544)
+    await d.text(
+        "Sel goes to the four multiplexers, so all the bits come from the same number.",
+        384,
+        720,
+        width=304,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "4-bit Bus Multiplexer IC")))
+    run("level4_bus_mux_4bit", draw)

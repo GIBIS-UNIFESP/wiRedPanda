@@ -3,79 +3,59 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 8-bit Instruction Register IC
+8-bit instruction register
 
-Keeps the current instruction, and splits it into its fields.
+Remembers the instruction that the CPU is running, and splits it into its parts.
 
 Inputs:
-  Data[0..7] (word from the program memory)
-  Clock
-  Load (stores Data on the next clock edge)
-  Reset (clears the register at once, without a clock edge; active HIGH)
-
+  - Data[0..7]: the instruction from the program memory
+  - Clock
+  - Load: the register takes Data when Clock goes to 1
+  - Reset: puts the register at 0 at once
 Outputs:
-  Instruction[0..7]
-  OpCode[0..4] = Instruction[3..7]
-  RegisterAddr[0..2] = Instruction[0..2]
-
-Circuit: one level6_register_8bit
-
-Usage:
-    python create_level7_instruction_register_8bit.py
+  - Instruction[0..7]
+  - OpCode[0..4]: what to do, which is Instruction[3..7]
+  - RegisterAddr[0..2]: with which register, which is Instruction[0..2]
 """
 
-import asyncio
-import sys
-
-from element_spacing import VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, run
 
 
-class InstructionRegister8BitBuilder(ICBuilderBase):
-    """Builder for 8-bit Instruction Register IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the register and the parts of the instruction."""
+    await d.title(
+        "8-bit instruction register", "Remembers the instruction that is running, and splits it into its parts."
+    )
 
-    async def create(self) -> bool:
-        """Create the 8-bit Instruction Register IC"""
-        await self.begin_build("Instruction Register 8-bit")
-        if not await self.create_new_circuit():
-            return False
+    register = await d.chip("level6_register_8bit", 528, 880, "INSTRUCTION")
+    pins = await d.switches([*bus("Data", 8), "Clock", "Load", "Reset"], 0, 1120, 80)
+    for place, (pin, target) in enumerate(zip(pins, register.ins, strict=True)):
+        await d.wire(pin, target, x=112 + (32 * place))
 
-        x = 50.0
-        row = await self.create_ic_row(x, 0.0, [("level6_register_8bit", "Register")])
-        if row is None:
-            return False
-        register_id = row.ids[0]
-        inputs = await self.create_rows(
-            "InputSwitch", x, row.above - VERTICAL_STAGE_SPACING, [bus("Data", 8), ["Clock", "Load", "Reset"]]
-        )
-        outputs = await self.create_rows(
-            "Led", x, row.below, [bus("Instruction", 8), bus("OpCode", 5), bus("RegisterAddr", 3)]
-        )
-        if inputs is None or outputs is None:
-            return False
+    # Each bit goes up to the whole instruction, and down to the part that it belongs to.
+    parts = [
+        *((name, 1552 + (80 * bit), "White") for bit, name in enumerate(bus("RegisterAddr", 3))),
+        *((name, 1056 + (80 * bit), "Purple") for bit, name in enumerate(bus("OpCode", 5))),
+    ]
+    for bit, (name, y, color) in enumerate(parts):
+        value = await d.go(register[f"Q[{bit}]"], x=640 + (48 * bit))
+        led = await d.led(f"Instruction[{bit}]", 1136, 176 + (80 * bit))
+        await d.wire(value, led, y=led.y)
+        await d.wire(value, await d.led(name, 1136, y, color), y=y)
 
-        if not await self.connect_all(
-            (inputs["Clock"], (register_id, "Clock")),
-            (inputs["Load"], (register_id, "WriteEnable")),
-            (inputs["Reset"], (register_id, "Reset")),
-        ):
-            return False
-        fields = bus("RegisterAddr", 3) + bus("OpCode", 5)
-        for bit in range(8):
-            if not await self.connect_all(
-                (inputs[f"Data[{bit}]"], (register_id, f"Data[{bit}]")),
-                ((register_id, f"Q[{bit}]"), outputs[f"Instruction[{bit}]"]),
-                ((register_id, f"Q[{bit}]"), outputs[fields[bit]]),
-            ):
-                return False
-
-        return await self.save_component("level7_instruction_register_8bit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await InstructionRegister8BitBuilder(mcp).create()
+    await d.frame("Instruction", 1088, 112, 192, 704, "Green")
+    await d.frame("What to do", 1088, 992, 192, 464, "Purple")
+    await d.frame("Which register", 1088, 1488, 192, 304, "Orange")
+    await d.text(
+        "The register takes a new instruction when Clock goes to 1, but only while Load is 1. The CPU keeps it there "
+        "while it runs it.\n\n"
+        "An instruction is only a number. Its highest 5 bits say what to do, and its lowest 3 bits say with which of "
+        "the 8 registers.",
+        0,
+        144,
+        width=520,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "8-bit Instruction Register IC")))
+    run("level7_instruction_register_8bit", draw)

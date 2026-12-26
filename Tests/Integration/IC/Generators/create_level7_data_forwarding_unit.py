@@ -3,130 +3,88 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Data Forwarding Unit IC
+Data forwarding
 
-Resolves Read-After-Write (RAW) hazards for one source operand of a pipelined
-processor: when an older instruction still in the pipeline is going to write the
-register being read, its result is used instead of the register file's old value.
+Gives an instruction the newest value of a register, even while the instruction that made
+it has not stored it yet. A CPU that works on several instructions at the same time needs
+one of these for each value that an instruction reads.
 
 Inputs:
-  SourceReg[0..2] (register the instruction reads)
-  RegisterData[0..7] (value the register file has for it)
-  ExReg[0..2], ExRegWrite, ExData[0..7] (destination register, write enable and
-    result of the instruction one stage ahead)
-  MemReg[0..2], MemRegWrite, MemData[0..7] (the same, two stages ahead)
-
+  - SourceReg[0..2]: the register that the instruction reads
+  - RegisterData[0..7]: the value that this register has now
+  - ExReg[0..2], ExRegWrite, ExData[0..7]: the register that the instruction just before it
+    writes, whether it writes one, and the value
+  - MemReg[0..2], MemRegWrite, MemData[0..7]: the same for the instruction before that one
 Outputs:
-  ForwardedData[0..7] (up-to-date value of SourceReg)
+  - ForwardedData[0..7]: the newest value of SourceReg
 
-Architecture:
-  - 2 level3_comparator_4bit_equality ICs: SourceReg against ExReg and MemReg
-  - 2 AND gates: a match only counts if that instruction writes a register
-  - 8 level2_mux_4to1 ICs: Sel[1] = Ex match, Sel[0] = Mem match. When both
-    match, Ex wins, because it is the more recent write.
-
-A two-operand instruction needs one unit per operand. A load's data is not known
-until its memory stage, so a load directly followed by a reader of its register
-still needs a one-cycle stall, which is the job of the pipeline's control.
-
-Usage:
-    python create_level7_data_forwarding_unit.py
+A value that is read from the memory only comes a stage later. When the very next
+instruction needs it, the CPU still has to wait for one Clock.
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, run_ic_builder
+from ic_drawing import Drawing, bus, heading, run, table
 
 
-class DataForwardingUnitBuilder(ICBuilderBase):
-    """Builder for Data Forwarding Unit IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the comparators and the two multiplexers."""
+    await d.title("Data forwarding", "Gives the newest value of a register, even before it is stored there.")
 
-    async def create(self) -> bool:
-        """Create the Data Forwarding Unit IC"""
-        await self.begin_build("Data Forwarding Unit")
-        # Create new circuit
-        if not await self.create_new_circuit():
-            return False
+    names = [
+        *bus("SourceReg", 3),
+        *bus("RegisterData", 8),
+        *bus("ExReg", 3),
+        "ExRegWrite",
+        *bus("ExData", 8),
+        *bus("MemReg", 3),
+        "MemRegWrite",
+        *bus("MemData", 8),
+    ]
+    pins = dict(zip(names, await d.switches(names, 0, 1376, 80), strict=True))
 
-        x, y = 50.0, 100.0
-        column = 1.5 * HORIZONTAL_GATE_SPACING
-        rows = [
-            [f"SourceReg[{i}]" for i in range(3)],
-            [f"RegisterData[{i}]" for i in range(8)],
-            [f"ExReg[{i}]" for i in range(3)] + ["ExRegWrite"],
-            [f"ExData[{i}]" for i in range(8)],
-            [f"MemReg[{i}]" for i in range(3)] + ["MemRegWrite"],
-            [f"MemData[{i}]" for i in range(8)],
-        ]
-        inputs = {}
-        for row, labels in enumerate(rows):
-            for i, label in enumerate(labels):
-                input_id = await self.create_element(
-                    "InputSwitch", x + (i * column), y + (row * VERTICAL_STAGE_SPACING), label
-                )
-                if input_id is None:
-                    return False
-                inputs[label] = input_id
-        await self.log("  ✓ Created inputs")
+    # Do the older instructions write the register that this one reads?
+    same_ex = await d.chip("level3_comparator_4bit_equality", 576, 272, "EX")
+    same_mem = await d.chip("level3_comparator_4bit_equality", 576, 512, "MEM")
+    ex_match = await d.gate("And", 816, 280)
+    mem_match = await d.gate("And", 816, 520)
+    for bit in range(3):
+        await d.branch(pins[f"SourceReg[{bit}]"], 112 + (48 * bit), same_mem[f"A[{bit}]"], same_ex[f"A[{bit}]"])
+        await d.wire(pins[f"ExReg[{bit}]"], same_ex[f"B[{bit}]"], x=256 + (48 * bit))
+        await d.wire(pins[f"MemReg[{bit}]"], same_mem[f"B[{bit}]"], x=400 + (48 * bit))
+    await d.wire(same_ex["Equal"], ex_match.ins[0])
+    await d.wire(same_mem["Equal"], mem_match.ins[0])
+    await d.wire(pins["ExRegWrite"], ex_match.ins[1], x=688)
+    await d.wire(pins["MemRegWrite"], mem_match.ins[1], x=752)
 
-        # Hazard detection
-        detect_x = x + (8.5 * column)
-        gnd_id = await self.create_element("InputGnd", detect_x, y + (6 * VERTICAL_STAGE_SPACING), "GND")
-        if gnd_id is None:
-            return False
-        match_ids = {}
-        for stage, stage_y in (("Ex", y), ("Mem", y + (3 * VERTICAL_STAGE_SPACING))):
-            comparator_id = await self.instantiate_ic(
-                "level3_comparator_4bit_equality", detect_x, stage_y, f"{stage}Compare"
-            )
-            match_id = await self.create_element("And", detect_x + column, stage_y, f"{stage}Match")
-            if comparator_id is None or match_id is None:
-                return False
-            for i in range(3):
-                if not await self.connect_all(
-                    (inputs[f"SourceReg[{i}]"], (comparator_id, f"A[{i}]")),
-                    (inputs[f"{stage}Reg[{i}]"], (comparator_id, f"B[{i}]")),
-                ):
-                    return False
-            if not await self.connect_all(
-                (gnd_id, (comparator_id, "A[3]")),
-                (gnd_id, (comparator_id, "B[3]")),
-                ((comparator_id, "Equal"), match_id),
-                (inputs[f"{stage}RegWrite"], (match_id, 1)),
-            ):
-                return False
-            match_ids[stage] = match_id
-        await self.log("  ✓ Created hazard detection")
+    # The first multiplexer has the older value, and the second one the newer, which wins.
+    pick_mem = await d.chip("level4_bus_mux_8bit", 1648, 944, "REGISTER OR MEM")
+    pick_ex = await d.chip("level4_bus_mux_8bit", 2176, 1016, "THAT OR EX")
+    for bit in range(8):
+        await d.wire(pins[f"RegisterData[{bit}]"], pick_mem[f"In0[{bit}]"], x=1040 + (32 * bit))
+        await d.wire(pins[f"MemData[{bit}]"], pick_mem[f"In1[{bit}]"], x=1296 + (32 * bit))
+        await d.wire(pick_mem[f"Out[{bit}]"], pick_ex[f"In0[{bit}]"])
+        await d.wire(pins[f"ExData[{bit}]"], pick_ex[f"In1[{bit}]"], x=1808 + (32 * bit))
+        await d.join(pick_ex[f"Out[{bit}]"], await d.led(f"ForwardedData[{bit}]", 2480, 736 + (80 * bit)))
+    await d.route(mem_match.out, pick_mem["Sel"], 1008, 1168, 1568)
+    await d.route(ex_match.out, pick_ex["Sel"], 960, 1280, 2096)
 
-        # Data selection, one multiplexer per bit
-        select_x = detect_x + (2.5 * column)
-        for i in range(8):
-            row_y = y + (i * 2 * VERTICAL_STAGE_SPACING)
-            mux_id = await self.instantiate_ic("level2_mux_4to1", select_x, row_y, f"Mux{i}")
-            led_id = await self.create_element("Led", select_x + (2 * column), row_y, f"ForwardedData[{i}]")
-            if mux_id is None or led_id is None:
-                return False
-            if not await self.connect_all(
-                (inputs[f"RegisterData[{i}]"], (mux_id, "Data[0]")),
-                (inputs[f"MemData[{i}]"], (mux_id, "Data[1]")),
-                (inputs[f"ExData[{i}]"], (mux_id, "Data[2]")),
-                (inputs[f"ExData[{i}]"], (mux_id, "Data[3]")),
-                (match_ids["Mem"], (mux_id, "Sel[0]")),
-                (match_ids["Ex"], (mux_id, "Sel[1]")),
-                ((mux_id, "Out"), led_id),
-            ):
-                return False
-        await self.log("  ✓ Created data multiplexers and outputs")
-
-        return await self.save_component("level7_data_forwarding_unit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await DataForwardingUnitBuilder(mcp).create()
+    await d.frame("Do they write the same register?", 528, 144, 384, 528)
+    await d.notes(
+        2096,
+        1440,
+        heading("Which value is the newest"),
+        table(
+            "EX writes SourceReg | MEM writes SourceReg | ForwardedData",
+            "0 | 0 | RegisterData",
+            "0 | 1 | MemData",
+            "1 | 0 or 1 | ExData",
+        ),
+        "A fast CPU starts an instruction before the ones ahead of it are done. If one of them is going to write the "
+        "register that this instruction reads, the register still has an old value.",
+        "<b>EX</b> is the instruction just ahead, and <b>MEM</b> is the one ahead of that. When both write the "
+        "register, the value of EX is the newer one, so its multiplexer is the last.",
+        width=528,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Data Forwarding Unit IC")))
+    run("level7_data_forwarding_unit", draw)

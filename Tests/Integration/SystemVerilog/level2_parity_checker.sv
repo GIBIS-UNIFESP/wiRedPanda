@@ -25,6 +25,8 @@ wire aux_xor_5;
 wire aux_xor_6;
 wire aux_xor_7;
 wire aux_xor_8;
+wire aux_node_9;
+wire aux_node_10;
 
 // Internal logic
 assign aux_xor_1 = (data0 ^ data1);
@@ -34,7 +36,9 @@ assign aux_xor_4 = (data6 ^ data7);
 assign aux_xor_5 = (aux_xor_1 ^ aux_xor_2);
 assign aux_xor_6 = (aux_xor_3 ^ aux_xor_4);
 assign aux_xor_7 = (aux_xor_5 ^ aux_xor_6);
-assign aux_xor_8 = (aux_xor_7 ^ cascadein);
+assign aux_xor_8 = (aux_xor_7 ^ aux_node_10);
+assign aux_node_9 = cascadein;
+assign aux_node_10 = aux_node_9;
 
 assign parity = aux_xor_8;
 endmodule

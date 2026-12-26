@@ -3,115 +3,75 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 4-bit ALU IC, with the result of every operation
+4-bit ALU that gives the result of every operation
 
-Computes ADD, SUB, AND and OR at the same time, without choosing between them.
-level6_alu_8bit chains two of these and adds the selection.
+It computes four operations at the same time, without choosing between them.
+level6_alu_8bit uses two of these and adds the choice.
 
-Inputs:
-  A[0..3], B[0..3]
-  CarryIn (carry into the addition; 0 when unconnected)
-  SubCarryIn (carry into the subtraction; 1 when unconnected)
-
+Inputs: A[0..3], B[0..3], CarryIn (carry into the addition, 0 when unconnected),
+SubCarryIn (carry into the subtraction, 1 when unconnected)
 Outputs:
-  ResultAdd[0..3] = A + B + CarryIn
-  ResultSub[0..3] = A + NOT B + SubCarryIn, which is A - B when SubCarryIn is 1
-  ResultAnd[0..3] = A AND B
-  ResultOr[0..3] = A OR B
-  CarryOut (carry of the addition)
-  SubCarryOut (carry of the subtraction: 1 = no borrow, so A >= B unsigned)
-
-Circuit:
-  - Two level4_ripple_adder_4bit, one of them with B inverted by 4 NOT gates
-  - 4 AND gates and 4 OR gates
-
-Usage:
-    python create_level4_ripple_alu_4bit.py
+  - ResultAdd[0..3] = A + B + CarryIn
+  - ResultSub[0..3] = A + Not B + SubCarryIn, which is A - B when SubCarryIn is 1
+  - ResultAnd[0..3] = A And B
+  - ResultOr[0..3] = A Or B
+  - CarryOut (carry of the addition)
+  - SubCarryOut (carry of the subtraction: 1 means that A is not less than B)
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, run
 
 
-class ALU4bitBuilder(ICBuilderBase):
-    """Builder for 4-bit ALU IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the ALU."""
+    await d.title("4-bit ALU", "Adds, subtracts, and does And and Or of two numbers, all at the same time.")
 
-    async def create(self) -> bool:
-        """Create the 4-bit ALU IC"""
-        await self.begin_build("ALU 4-bit")
-        if not await self.create_new_circuit():
-            return False
+    a_bits = await d.switches(bus("A", 4), 0, 176)
+    b_bits = await d.switches(bus("B", 4), 0, 560)
+    carry_in = await d.switch("CarryIn", 0, 944)
+    sub_carry_in = await d.switch("SubCarryIn", 0, 1040, on=True)
 
-        x, y = 50.0, 100.0
-        inputs = await self.create_rows("InputSwitch", x, y, [bus("A", 4), bus("B", 4), ["CarryIn"]])
-        sub_carry_in_id = await self.create_high_input(x, y + (3 * VERTICAL_STAGE_SPACING), "SubCarryIn")
-        adders = await self.create_ic_row(
-            x + (5 * HORIZONTAL_GATE_SPACING),
-            y + (3 * VERTICAL_STAGE_SPACING),
-            [("level4_ripple_adder_4bit", "Adder"), ("level4_ripple_adder_4bit", "Subtractor")],
+    add = await d.chip("level4_ripple_adder_4bit", 800, 1040, "ADD")
+    subtract = await d.chip("level4_ripple_adder_4bit", 800, 1376, "SUBTRACT")
+    ands = [await d.gate("And", 800, 1632 + (80 * bit)) for bit in range(4)]
+    ors = [await d.gate("Or", 800, 2000 + (80 * bit)) for bit in range(4)]
+
+    # The rails go down side by side, with the ones of the highest switch at the right.
+    for bit in range(4):
+        await d.rows(
+            await d.go(a_bits[bit], x=720 - (48 * bit)),
+            add[f"A[{bit}]"],
+            subtract[f"A[{bit}]"],
+            ands[bit].ins[0],
+            ors[bit].ins[0],
         )
-        if inputs is None or sub_carry_in_id is None or adders is None:
-            return False
-        add_id, sub_id = adders.ids
-        gates_y = y + (4 * VERTICAL_STAGE_SPACING)
-        outputs = await self.create_rows(
-            "Led",
-            x,
-            max(adders.below, gates_y + (3.5 * VERTICAL_STAGE_SPACING)),
-            [
-                bus("ResultAdd", 4),
-                bus("ResultSub", 4),
-                bus("ResultAnd", 4),
-                bus("ResultOr", 4),
-                ["CarryOut", "SubCarryOut"],
-            ],
-        )
-        if outputs is None:
-            return False
+        not_b, b = await d.both_values(b_bits[bit], 464 - (80 * bit))
+        await d.rows(b, add[f"B[{bit}]"], ands[bit].ins[1], ors[bit].ins[1])
+        await d.rows(not_b, subtract[f"B[{bit}]"])
+    await d.wire(carry_in.out, add["CarryIn"], x=160)
+    await d.wire(sub_carry_in.out, subtract["CarryIn"], x=112)
 
-        if not await self.connect_all(
-            (inputs["CarryIn"], (add_id, "CarryIn")),
-            (sub_carry_in_id, (sub_id, "CarryIn")),
-            ((add_id, "CarryOut"), outputs["CarryOut"]),
-            ((sub_id, "CarryOut"), outputs["SubCarryOut"]),
-        ):
-            return False
-        for bit in range(4):
-            gate_x = x + (bit * HORIZONTAL_GATE_SPACING)
-            not_id = await self.create_element("Not", gate_x, gates_y, f"not{bit}")
-            and_id = await self.create_element("And", gate_x, gates_y + VERTICAL_STAGE_SPACING, f"and{bit}")
-            or_id = await self.create_element("Or", gate_x, gates_y + (2 * VERTICAL_STAGE_SPACING), f"or{bit}")
-            if not_id is None or and_id is None or or_id is None:
-                return False
-            a_id = inputs[f"A[{bit}]"]
-            b_id = inputs[f"B[{bit}]"]
-            if not await self.connect_all(
-                (a_id, (add_id, f"A[{bit}]")),
-                (b_id, (add_id, f"B[{bit}]")),
-                (a_id, (sub_id, f"A[{bit}]")),
-                (b_id, not_id),
-                (not_id, (sub_id, f"B[{bit}]")),
-                (a_id, and_id),
-                (b_id, (and_id, 1)),
-                (a_id, or_id),
-                (b_id, (or_id, 1)),
-                ((add_id, f"Sum[{bit}]"), outputs[f"ResultAdd[{bit}]"]),
-                ((sub_id, f"Sum[{bit}]"), outputs[f"ResultSub[{bit}]"]),
-                (and_id, outputs[f"ResultAnd[{bit}]"]),
-                (or_id, outputs[f"ResultOr[{bit}]"]),
-            ):
-                return False
+    for chip, name in ((add, "ResultAdd"), (subtract, "ResultSub")):
+        for bit, pin in enumerate(chip.bus("Sum", 4)):
+            await d.join(pin, await d.led(f"{name}[{bit}]", 1072, chip["Sum[3]"].y - (80 * (3 - bit))))
+    await d.leds([gate.out for gate in ands], bus("ResultAnd", 4), 1072, "Blue")
+    await d.leds([gate.out for gate in ors], bus("ResultOr", 4), 1072, "Purple")
+    await d.wire(add["CarryOut"], await d.led("CarryOut", 1072, 2352, "Red"), x=960)
+    await d.wire(subtract["CarryOut"], await d.led("SubCarryOut", 1072, 2448, "Red"), x=912)
 
-        return await self.save_component("level4_ripple_alu_4bit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await ALU4bitBuilder(mcp).create()
+    await d.frame("And", 768, 1584, 128, 336)
+    await d.frame("Or", 768, 1952, 128, 336)
+    await d.text(
+        "Each bit of A goes down in one wire, and each bit of B in two: its value, and its opposite, made by a "
+        "Not.\n\n"
+        "To subtract, the second adder adds A and the opposite of B, plus 1 that comes in as SubCarryIn. Its carry is "
+        "1 when A is not less than B, and 0 when it is.\n\n"
+        "CarryIn and SubCarryIn are for the carries of another ALU, with the lower bits of a longer number.",
+        832,
+        144,
+        width=400,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "ALU 4-bit IC")))
+    run("level4_ripple_alu_4bit", draw)

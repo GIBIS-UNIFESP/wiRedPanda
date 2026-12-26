@@ -3,72 +3,49 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Clock-Gated Decoder IC
+Clock-gated decoder
 
-Turns the clock into 8 separate clocks, of which only the addressed one runs.
-It clocks one register out of 8, for register files made of level6_register_8bit.
+Turns the clock into 8 clocks, of which only the one at Addr runs. It is for register
+files made of level6_register_8bit: it clocks one register out of 8.
 
 Inputs: Addr[0..2], WriteEnable, Clock
-Outputs: Out[0..7]
-
-Out[Addr] follows Clock while WriteEnable=1. The other outputs, and all of them
-while WriteEnable=0, stay at 0.
-
-Circuit:
-- level2_decoder_3to8 decodes Addr, with WriteEnable as its Enable
-- 8 AND gates combine its outputs with Clock
-
-Usage:
-    python create_level5_clock_gated_decoder.py
+Outputs: Out[0..7]. Out[Addr] is Clock while WriteEnable is 1. The other ones, and all of
+them while WriteEnable is 0, are 0
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, run
 
 
-class ClockGatedDecoderBuilder(ICBuilderBase):
-    """Builder for Clock-Gated Decoder IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the decoder."""
+    await d.title(
+        "Clock for one of 8", "Gives Clock to the output at Addr, while WriteEnable is 1. The other ones get 0."
+    )
 
-    async def create(self) -> bool:
-        """Create the Clock-Gated Decoder IC"""
-        await self.begin_build("Clock-Gated Decoder 3-to-8")
-        if not await self.create_new_circuit():
-            return False
+    decoder = await d.chip("level2_decoder_3to8", 256, 416, "WHICH ONE")
+    first, *others = await d.switches([*bus("Addr", 3), "WriteEnable", "Clock"], 0, 392, 104)
+    await d.join(first, decoder["Addr[0]"])
+    for x, pin, name in zip((112, 160, 208), others, ("Addr[1]", "Addr[2]", "Enable"), strict=False):
+        await d.wire(pin, decoder[name], x=x)
 
-        x, y = 50.0, 100.0
-        inputs = await self.create_column("InputSwitch", x, y, [*bus("Addr", 3), "WriteEnable", "Clock"])
-        decoder_id = await self.instantiate_ic(
-            "level2_decoder_3to8", x + (2 * HORIZONTAL_GATE_SPACING), y + (3 * VERTICAL_STAGE_SPACING), "Decoder"
-        )
-        gates = await self.create_column(
-            "And", x + (4 * HORIZONTAL_GATE_SPACING), y, [f"gated_clock{line}" for line in range(8)]
-        )
-        outputs = await self.create_column("Led", x + (6 * HORIZONTAL_GATE_SPACING), y, bus("Out", 8))
-        if inputs is None or decoder_id is None or gates is None or outputs is None:
-            return False
-        *address, write_enable_id, clock_id = inputs
+    gates = [await d.gate("And", 624, 176 + (80 * number)) for number in range(8)]
+    for number, gate in enumerate(gates):
+        source = decoder[f"Out[{number}]"]
+        # The one in the middle is in line with its gate
+        turn = None if number == 3 else 368 + (48 * (number if number < 3 else 7 - number))
+        await d.wire(source, gate.ins[0], x=turn)
+    await d.branch(others[-1], 576, *(gate.ins[1] for gate in gates))
+    await d.leds([gate.out for gate in gates], bus("Out", 8), 768)
 
-        if not await self.connect(write_enable_id, decoder_id, target_port_label="Enable"):
-            return False
-        for bit in range(3):
-            if not await self.connect(address[bit], decoder_id, target_port_label=f"Addr[{bit}]"):
-                return False
-        for line in range(8):
-            if not await self.connect_all(
-                ((decoder_id, f"Out[{line}]"), gates[line]), (clock_id, (gates[line], 1)), (gates[line], outputs[line])
-            ):
-                return False
-
-        return await self.save_component("level5_clock_gated_decoder")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await ClockGatedDecoderBuilder(mcp).create()
+    await d.frame("Clock gates", 600, 128, 136, 672)
+    await d.text(
+        "The decoder turns on the output at Addr, and its And gate lets Clock through. The other gates stay closed.\n\n"
+        "With one register at each output, only one of them gets the clock, and so takes a new value.",
+        0,
+        912,
+        width=832,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Clock-Gated Decoder IC")))
+    run("level5_clock_gated_decoder", draw)

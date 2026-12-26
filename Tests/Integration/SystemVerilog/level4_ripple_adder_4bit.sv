@@ -3,7 +3,7 @@
 // ==================================================================== //
 
 
-// Module for FA0 (generated from level2_full_adder_1bit.panda)
+// Module for BIT 0 (generated from level2_full_adder_1bit.panda)
 module level2_full_adder_1bit (
     input a,
     input b,
@@ -14,19 +14,43 @@ module level2_full_adder_1bit (
 
 wire aux_xor_1;
 wire aux_and_2;
-wire aux_xor_3;
-wire aux_and_4;
-wire aux_or_5;
+wire aux_node_3;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
+wire aux_xor_8;
+wire aux_and_9;
+wire aux_node_10;
+wire aux_node_11;
+wire aux_node_12;
+wire aux_node_13;
+wire aux_node_14;
+wire aux_or_15;
+wire aux_node_16;
+wire aux_node_17;
 
 // Internal logic
-assign aux_xor_1 = (a ^ b);
-assign aux_and_2 = (a & b);
-assign aux_xor_3 = (aux_xor_1 ^ carryin);
-assign aux_and_4 = (aux_xor_1 & carryin);
-assign aux_or_5 = (aux_and_2 | aux_and_4);
+assign aux_xor_1 = (aux_node_3 ^ aux_node_6);
+assign aux_and_2 = (aux_node_7 & aux_node_4);
+assign aux_node_3 = a;
+assign aux_node_4 = aux_node_3;
+assign aux_node_5 = b;
+assign aux_node_6 = aux_node_5;
+assign aux_node_7 = aux_node_5;
+assign aux_xor_8 = (aux_node_10 ^ aux_node_14);
+assign aux_and_9 = (aux_node_11 & aux_node_13);
+assign aux_node_10 = aux_xor_1;
+assign aux_node_11 = aux_node_10;
+assign aux_node_12 = carryin;
+assign aux_node_13 = aux_node_12;
+assign aux_node_14 = aux_node_13;
+assign aux_or_15 = (aux_node_17 | aux_and_2);
+assign aux_node_16 = aux_and_9;
+assign aux_node_17 = aux_node_16;
 
-assign sum = aux_xor_3;
-assign carryout = aux_or_5;
+assign sum = aux_xor_8;
+assign carryout = aux_or_15;
 endmodule
 
 // Module for LEVEL4_RIPPLE_ADDER_4BIT (generated from level4_ripple_adder_4bit.panda)
@@ -47,54 +71,106 @@ module level4_ripple_adder_4bit_ic (
     output carryout
 );
 
-// IC instance: FA0 (level2_full_adder_1bit)
+// IC instance: BIT 0 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_1_sum;
 wire w_level2_full_adder_1bit_inst_1_carryout;
-// IC instance: FA1 (level2_full_adder_1bit)
-wire w_level2_full_adder_1bit_inst_2_sum;
-wire w_level2_full_adder_1bit_inst_2_carryout;
-// IC instance: FA2 (level2_full_adder_1bit)
-wire w_level2_full_adder_1bit_inst_3_sum;
-wire w_level2_full_adder_1bit_inst_3_carryout;
-// IC instance: FA3 (level2_full_adder_1bit)
-wire w_level2_full_adder_1bit_inst_4_sum;
-wire w_level2_full_adder_1bit_inst_4_carryout;
+wire aux_node_2;
+wire aux_node_3;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
+// IC instance: BIT 1 (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_8_sum;
+wire w_level2_full_adder_1bit_inst_8_carryout;
+wire aux_node_9;
+wire aux_node_10;
+wire aux_node_11;
+wire aux_node_12;
+wire aux_node_13;
+wire aux_node_14;
+// IC instance: BIT 2 (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_15_sum;
+wire w_level2_full_adder_1bit_inst_15_carryout;
+wire aux_node_16;
+wire aux_node_17;
+wire aux_node_18;
+wire aux_node_19;
+wire aux_node_20;
+wire aux_node_21;
+// IC instance: BIT 3 (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_22_sum;
+wire w_level2_full_adder_1bit_inst_22_carryout;
+wire aux_node_23;
+wire aux_node_24;
+wire aux_node_25;
+wire aux_node_26;
+wire aux_node_27;
+wire aux_node_28;
+wire aux_node_29;
+wire aux_node_30;
 
 // Internal logic
 level2_full_adder_1bit level2_full_adder_1bit_inst_1 (
-    .a(a0),
-    .b(b0),
+    .a(aux_node_3),
+    .b(aux_node_5),
     .carryin(carryin),
     .sum(w_level2_full_adder_1bit_inst_1_sum),
     .carryout(w_level2_full_adder_1bit_inst_1_carryout)
 );
-level2_full_adder_1bit level2_full_adder_1bit_inst_2 (
-    .a(a1),
-    .b(b1),
+assign aux_node_2 = a0;
+assign aux_node_3 = aux_node_2;
+assign aux_node_4 = b0;
+assign aux_node_5 = aux_node_4;
+assign aux_node_6 = w_level2_full_adder_1bit_inst_1_sum;
+assign aux_node_7 = aux_node_6;
+level2_full_adder_1bit level2_full_adder_1bit_inst_8 (
+    .a(aux_node_10),
+    .b(aux_node_12),
     .carryin(w_level2_full_adder_1bit_inst_1_carryout),
-    .sum(w_level2_full_adder_1bit_inst_2_sum),
-    .carryout(w_level2_full_adder_1bit_inst_2_carryout)
+    .sum(w_level2_full_adder_1bit_inst_8_sum),
+    .carryout(w_level2_full_adder_1bit_inst_8_carryout)
 );
-level2_full_adder_1bit level2_full_adder_1bit_inst_3 (
-    .a(a2),
-    .b(b2),
-    .carryin(w_level2_full_adder_1bit_inst_2_carryout),
-    .sum(w_level2_full_adder_1bit_inst_3_sum),
-    .carryout(w_level2_full_adder_1bit_inst_3_carryout)
+assign aux_node_9 = a1;
+assign aux_node_10 = aux_node_9;
+assign aux_node_11 = b1;
+assign aux_node_12 = aux_node_11;
+assign aux_node_13 = w_level2_full_adder_1bit_inst_8_sum;
+assign aux_node_14 = aux_node_13;
+level2_full_adder_1bit level2_full_adder_1bit_inst_15 (
+    .a(aux_node_17),
+    .b(aux_node_19),
+    .carryin(w_level2_full_adder_1bit_inst_8_carryout),
+    .sum(w_level2_full_adder_1bit_inst_15_sum),
+    .carryout(w_level2_full_adder_1bit_inst_15_carryout)
 );
-level2_full_adder_1bit level2_full_adder_1bit_inst_4 (
-    .a(a3),
-    .b(b3),
-    .carryin(w_level2_full_adder_1bit_inst_3_carryout),
-    .sum(w_level2_full_adder_1bit_inst_4_sum),
-    .carryout(w_level2_full_adder_1bit_inst_4_carryout)
+assign aux_node_16 = a2;
+assign aux_node_17 = aux_node_16;
+assign aux_node_18 = b2;
+assign aux_node_19 = aux_node_18;
+assign aux_node_20 = w_level2_full_adder_1bit_inst_15_sum;
+assign aux_node_21 = aux_node_20;
+level2_full_adder_1bit level2_full_adder_1bit_inst_22 (
+    .a(aux_node_24),
+    .b(aux_node_26),
+    .carryin(w_level2_full_adder_1bit_inst_15_carryout),
+    .sum(w_level2_full_adder_1bit_inst_22_sum),
+    .carryout(w_level2_full_adder_1bit_inst_22_carryout)
 );
+assign aux_node_23 = a3;
+assign aux_node_24 = aux_node_23;
+assign aux_node_25 = b3;
+assign aux_node_26 = aux_node_25;
+assign aux_node_27 = w_level2_full_adder_1bit_inst_22_sum;
+assign aux_node_28 = aux_node_27;
+assign aux_node_29 = w_level2_full_adder_1bit_inst_22_carryout;
+assign aux_node_30 = aux_node_29;
 
-assign sum0 = w_level2_full_adder_1bit_inst_1_sum;
-assign sum1 = w_level2_full_adder_1bit_inst_2_sum;
-assign sum2 = w_level2_full_adder_1bit_inst_3_sum;
-assign sum3 = w_level2_full_adder_1bit_inst_4_sum;
-assign carryout = w_level2_full_adder_1bit_inst_4_carryout;
+assign sum0 = aux_node_7;
+assign sum1 = aux_node_14;
+assign sum2 = aux_node_21;
+assign sum3 = aux_node_28;
+assign carryout = aux_node_30;
 endmodule
 
 module level4_ripple_adder_4bit (

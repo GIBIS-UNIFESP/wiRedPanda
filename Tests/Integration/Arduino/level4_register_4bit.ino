@@ -43,91 +43,113 @@ bool aux_level4_register_4bit_0_node_3 = LOW;
 bool aux_level4_register_4bit_0_node_4 = LOW;
 bool aux_level4_register_4bit_0_node_5 = LOW;
 bool aux_level4_register_4bit_0_node_6 = LOW;
-// IC: WriteMux
-bool aux_level4_register_4bit_0_writemux_7_out0 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_out1_1 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_out2_2 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_out3_3 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_0 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_1 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_2 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_3 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_4 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_5 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_6 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_7 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_8 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_9 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_10 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_11 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_node_12 = LOW;
-// IC: Mux0
-bool aux_level4_register_4bit_0_writemux_7_mux0_13_out = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux0_13_node_0 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux0_13_node_1 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux0_13_node_2 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux0_13_mux_3 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux0_13_node_4 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux0_13_and_5 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux0_13_node_6 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_0 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_1 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_2 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_3 = LOW;
-// End IC: Mux0
-// IC: Mux1
-bool aux_level4_register_4bit_0_writemux_7_mux1_14_out = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux1_14_node_0 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux1_14_node_1 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux1_14_node_2 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux1_14_mux_3 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux1_14_node_4 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux1_14_and_5 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux1_14_node_6 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_0 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_1 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_2 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_3 = LOW;
-// End IC: Mux1
-// IC: Mux2
-bool aux_level4_register_4bit_0_writemux_7_mux2_15_out = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux2_15_node_0 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux2_15_node_1 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux2_15_node_2 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux2_15_mux_3 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux2_15_node_4 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux2_15_and_5 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux2_15_node_6 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_0 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_1 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_2 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_3 = LOW;
-// End IC: Mux2
-// IC: Mux3
-bool aux_level4_register_4bit_0_writemux_7_mux3_16_out = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux3_16_node_0 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux3_16_node_1 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux3_16_node_2 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux3_16_mux_3 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux3_16_node_4 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux3_16_and_5 = LOW;
-bool aux_level4_register_4bit_0_writemux_7_mux3_16_node_6 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_0 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_1 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_2 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_3 = LOW;
-// End IC: Mux3
-bool aux_ic_input_level4_register_4bit_0_writemux_7_0 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_1 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_2 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_3 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_4 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_5 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_6 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_7 = LOW;
-bool aux_ic_input_level4_register_4bit_0_writemux_7_8 = LOW;
-// End IC: WriteMux
-bool aux_level4_register_4bit_0_not_8 = LOW;
+// IC: Q OR DATA
+bool aux_level4_register_4bit_0_q_or_data_7_out0 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_out1_1 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_out2_2 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_out3_3 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_0 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_1 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_2 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_3 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_4 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_5 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_6 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_7 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_8 = LOW;
+// IC: BIT 0
+bool aux_level4_register_4bit_0_q_or_data_7_bit_0_9_out = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_0 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_1 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_0_9_mux_2 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_3 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_4 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_0_9_and_5 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_6 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_7 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_0 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_1 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_2 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_3 = LOW;
+// End IC: BIT 0
+// IC: BIT 1
+bool aux_level4_register_4bit_0_q_or_data_7_bit_1_10_out = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_0 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_1 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_1_10_mux_2 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_3 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_4 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_1_10_and_5 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_6 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_7 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_0 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_1 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_2 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_3 = LOW;
+// End IC: BIT 1
+// IC: BIT 2
+bool aux_level4_register_4bit_0_q_or_data_7_bit_2_11_out = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_0 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_1 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_2_11_mux_2 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_3 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_4 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_2_11_and_5 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_6 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_7 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_0 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_1 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_2 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_3 = LOW;
+// End IC: BIT 2
+// IC: BIT 3
+bool aux_level4_register_4bit_0_q_or_data_7_bit_3_12_out = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_0 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_1 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_3_12_mux_2 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_3 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_4 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_3_12_and_5 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_6 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_7 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_0 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_1 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_2 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_3 = LOW;
+// End IC: BIT 3
+bool aux_level4_register_4bit_0_q_or_data_7_node_13 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_14 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_15 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_16 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_17 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_18 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_19 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_20 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_21 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_22 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_23 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_24 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_25 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_26 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_27 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_28 = LOW;
+bool aux_level4_register_4bit_0_q_or_data_7_node_29 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_0 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_1 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_2 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_3 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_4 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_5 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_6 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_7 = LOW;
+bool aux_ic_input_level4_register_4bit_0_q_or_data_7_8 = LOW;
+// End IC: Q OR DATA
+bool aux_level4_register_4bit_0_d_flip_flop_8_0_q = LOW;
+bool aux_level4_register_4bit_0_d_flip_flop_8_0_q_next = LOW;
+bool aux_level4_register_4bit_0_d_flip_flop_8_1_q = HIGH;
+bool aux_level4_register_4bit_0_d_flip_flop_8_1_q_next = HIGH;
+bool aux_level4_register_4bit_0_d_flip_flop_8_0_q_inclk = HIGH;
+bool aux_level4_register_4bit_0_d_flip_flop_8_0_q_last = LOW;
 bool aux_level4_register_4bit_0_d_flip_flop_9_0_q = LOW;
 bool aux_level4_register_4bit_0_d_flip_flop_9_0_q_next = LOW;
 bool aux_level4_register_4bit_0_d_flip_flop_9_1_q = HIGH;
@@ -146,16 +168,57 @@ bool aux_level4_register_4bit_0_d_flip_flop_11_1_q = HIGH;
 bool aux_level4_register_4bit_0_d_flip_flop_11_1_q_next = HIGH;
 bool aux_level4_register_4bit_0_d_flip_flop_11_0_q_inclk = HIGH;
 bool aux_level4_register_4bit_0_d_flip_flop_11_0_q_last = LOW;
-bool aux_level4_register_4bit_0_d_flip_flop_12_0_q = LOW;
-bool aux_level4_register_4bit_0_d_flip_flop_12_0_q_next = LOW;
-bool aux_level4_register_4bit_0_d_flip_flop_12_1_q = HIGH;
-bool aux_level4_register_4bit_0_d_flip_flop_12_1_q_next = HIGH;
-bool aux_level4_register_4bit_0_d_flip_flop_12_0_q_inclk = HIGH;
-bool aux_level4_register_4bit_0_d_flip_flop_12_0_q_last = LOW;
+bool aux_level4_register_4bit_0_node_12 = LOW;
+bool aux_level4_register_4bit_0_node_13 = LOW;
 bool aux_level4_register_4bit_0_node_14 = LOW;
 bool aux_level4_register_4bit_0_node_15 = LOW;
 bool aux_level4_register_4bit_0_node_16 = LOW;
 bool aux_level4_register_4bit_0_node_17 = LOW;
+bool aux_level4_register_4bit_0_node_18 = LOW;
+bool aux_level4_register_4bit_0_node_19 = LOW;
+bool aux_level4_register_4bit_0_node_20 = LOW;
+bool aux_level4_register_4bit_0_node_21 = LOW;
+bool aux_level4_register_4bit_0_node_22 = LOW;
+bool aux_level4_register_4bit_0_node_23 = LOW;
+bool aux_level4_register_4bit_0_node_24 = LOW;
+bool aux_level4_register_4bit_0_node_25 = LOW;
+bool aux_level4_register_4bit_0_node_26 = LOW;
+bool aux_level4_register_4bit_0_node_27 = LOW;
+bool aux_level4_register_4bit_0_node_28 = LOW;
+bool aux_level4_register_4bit_0_node_29 = LOW;
+bool aux_level4_register_4bit_0_node_30 = LOW;
+bool aux_level4_register_4bit_0_node_31 = LOW;
+bool aux_level4_register_4bit_0_node_32 = LOW;
+bool aux_level4_register_4bit_0_node_33 = LOW;
+bool aux_level4_register_4bit_0_node_34 = LOW;
+bool aux_level4_register_4bit_0_node_35 = LOW;
+bool aux_level4_register_4bit_0_node_36 = LOW;
+bool aux_level4_register_4bit_0_node_37 = LOW;
+bool aux_level4_register_4bit_0_node_38 = LOW;
+bool aux_level4_register_4bit_0_node_39 = LOW;
+bool aux_level4_register_4bit_0_node_40 = LOW;
+bool aux_level4_register_4bit_0_node_41 = LOW;
+bool aux_level4_register_4bit_0_node_42 = LOW;
+bool aux_level4_register_4bit_0_node_43 = LOW;
+bool aux_level4_register_4bit_0_node_44 = LOW;
+bool aux_level4_register_4bit_0_node_45 = LOW;
+bool aux_level4_register_4bit_0_node_46 = LOW;
+bool aux_level4_register_4bit_0_node_47 = LOW;
+bool aux_level4_register_4bit_0_node_48 = LOW;
+bool aux_level4_register_4bit_0_node_49 = LOW;
+bool aux_level4_register_4bit_0_node_50 = LOW;
+bool aux_level4_register_4bit_0_node_51 = LOW;
+bool aux_level4_register_4bit_0_node_52 = LOW;
+bool aux_level4_register_4bit_0_not_53 = LOW;
+bool aux_level4_register_4bit_0_node_54 = LOW;
+bool aux_level4_register_4bit_0_node_55 = LOW;
+bool aux_level4_register_4bit_0_node_56 = LOW;
+bool aux_level4_register_4bit_0_node_57 = LOW;
+bool aux_level4_register_4bit_0_node_58 = LOW;
+bool aux_level4_register_4bit_0_node_59 = LOW;
+bool aux_level4_register_4bit_0_node_60 = LOW;
+bool aux_level4_register_4bit_0_node_61 = LOW;
+bool aux_level4_register_4bit_0_node_62 = LOW;
 bool aux_ic_input_level4_register_4bit_0_0 = LOW;
 bool aux_ic_input_level4_register_4bit_0_1 = LOW;
 bool aux_ic_input_level4_register_4bit_0_2 = LOW;
@@ -191,141 +254,202 @@ void computeLogic() {
     aux_ic_input_level4_register_4bit_0_4 = input_switch5_val;
     aux_ic_input_level4_register_4bit_0_5 = input_switch6_val;
     aux_ic_input_level4_register_4bit_0_6 = input_switch7_val;
+    aux_level4_register_4bit_0_node_6 = aux_ic_input_level4_register_4bit_0_6;
     aux_level4_register_4bit_0_node_0 = aux_ic_input_level4_register_4bit_0_0;
     aux_level4_register_4bit_0_node_1 = aux_ic_input_level4_register_4bit_0_1;
     aux_level4_register_4bit_0_node_2 = aux_ic_input_level4_register_4bit_0_2;
     aux_level4_register_4bit_0_node_3 = aux_ic_input_level4_register_4bit_0_3;
-    aux_level4_register_4bit_0_node_5 = aux_ic_input_level4_register_4bit_0_5;
-    aux_level4_register_4bit_0_node_6 = aux_ic_input_level4_register_4bit_0_6;
     aux_level4_register_4bit_0_node_4 = aux_ic_input_level4_register_4bit_0_4;
-    // IC: WriteMux
-    aux_ic_input_level4_register_4bit_0_writemux_7_0 = aux_level4_register_4bit_0_d_flip_flop_9_0_q;
-    aux_ic_input_level4_register_4bit_0_writemux_7_1 = aux_level4_register_4bit_0_d_flip_flop_10_0_q;
-    aux_ic_input_level4_register_4bit_0_writemux_7_2 = aux_level4_register_4bit_0_d_flip_flop_11_0_q;
-    aux_ic_input_level4_register_4bit_0_writemux_7_3 = aux_level4_register_4bit_0_d_flip_flop_12_0_q;
-    aux_ic_input_level4_register_4bit_0_writemux_7_4 = aux_level4_register_4bit_0_node_0;
-    aux_ic_input_level4_register_4bit_0_writemux_7_5 = aux_level4_register_4bit_0_node_1;
-    aux_ic_input_level4_register_4bit_0_writemux_7_6 = aux_level4_register_4bit_0_node_2;
-    aux_ic_input_level4_register_4bit_0_writemux_7_7 = aux_level4_register_4bit_0_node_3;
-    aux_ic_input_level4_register_4bit_0_writemux_7_8 = aux_level4_register_4bit_0_node_5;
-    aux_level4_register_4bit_0_writemux_7_node_0 = aux_ic_input_level4_register_4bit_0_writemux_7_0;
-    aux_level4_register_4bit_0_writemux_7_node_1 = aux_ic_input_level4_register_4bit_0_writemux_7_1;
-    aux_level4_register_4bit_0_writemux_7_node_2 = aux_ic_input_level4_register_4bit_0_writemux_7_2;
-    aux_level4_register_4bit_0_writemux_7_node_3 = aux_ic_input_level4_register_4bit_0_writemux_7_3;
-    aux_level4_register_4bit_0_writemux_7_node_4 = aux_ic_input_level4_register_4bit_0_writemux_7_4;
-    aux_level4_register_4bit_0_writemux_7_node_5 = aux_ic_input_level4_register_4bit_0_writemux_7_5;
-    aux_level4_register_4bit_0_writemux_7_node_6 = aux_ic_input_level4_register_4bit_0_writemux_7_6;
-    aux_level4_register_4bit_0_writemux_7_node_7 = aux_ic_input_level4_register_4bit_0_writemux_7_7;
-    aux_level4_register_4bit_0_writemux_7_node_8 = aux_ic_input_level4_register_4bit_0_writemux_7_8;
-    // IC: Mux0
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_0 = aux_level4_register_4bit_0_writemux_7_node_0;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_1 = aux_level4_register_4bit_0_writemux_7_node_4;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_2 = aux_level4_register_4bit_0_writemux_7_node_8;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_3 = HIGH;
-    aux_level4_register_4bit_0_writemux_7_mux0_13_node_0 = aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_0;
-    aux_level4_register_4bit_0_writemux_7_mux0_13_node_1 = aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_1;
-    aux_level4_register_4bit_0_writemux_7_mux0_13_node_2 = aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_2;
-    aux_level4_register_4bit_0_writemux_7_mux0_13_node_4 = aux_ic_input_level4_register_4bit_0_writemux_7_mux0_13_3;
+    aux_level4_register_4bit_0_node_5 = aux_ic_input_level4_register_4bit_0_5;
+    aux_level4_register_4bit_0_not_53 = !aux_level4_register_4bit_0_node_6;
+    aux_level4_register_4bit_0_node_54 = aux_level4_register_4bit_0_not_53;
+    aux_level4_register_4bit_0_node_12 = aux_level4_register_4bit_0_node_5;
+    aux_level4_register_4bit_0_node_14 = aux_level4_register_4bit_0_node_0;
+    aux_level4_register_4bit_0_node_21 = aux_level4_register_4bit_0_node_1;
+    aux_level4_register_4bit_0_node_30 = aux_level4_register_4bit_0_node_2;
+    aux_level4_register_4bit_0_node_39 = aux_level4_register_4bit_0_node_3;
+    aux_level4_register_4bit_0_node_48 = aux_level4_register_4bit_0_node_4;
+    aux_level4_register_4bit_0_node_55 = aux_level4_register_4bit_0_node_54;
+    aux_level4_register_4bit_0_node_13 = aux_level4_register_4bit_0_node_12;
+    aux_level4_register_4bit_0_node_15 = aux_level4_register_4bit_0_node_14;
+    aux_level4_register_4bit_0_node_22 = aux_level4_register_4bit_0_node_21;
+    aux_level4_register_4bit_0_node_31 = aux_level4_register_4bit_0_node_30;
+    aux_level4_register_4bit_0_node_40 = aux_level4_register_4bit_0_node_39;
+    aux_level4_register_4bit_0_node_49 = aux_level4_register_4bit_0_node_48;
+    aux_level4_register_4bit_0_node_57 = aux_level4_register_4bit_0_node_55;
+    // IC: Q OR DATA
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_0 = aux_level4_register_4bit_0_node_20;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_1 = aux_level4_register_4bit_0_node_29;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_2 = aux_level4_register_4bit_0_node_38;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_3 = aux_level4_register_4bit_0_node_47;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_4 = aux_level4_register_4bit_0_node_15;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_5 = aux_level4_register_4bit_0_node_22;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_6 = aux_level4_register_4bit_0_node_31;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_7 = aux_level4_register_4bit_0_node_40;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_8 = aux_level4_register_4bit_0_node_13;
+    aux_level4_register_4bit_0_q_or_data_7_node_8 = aux_ic_input_level4_register_4bit_0_q_or_data_7_8;
+    aux_level4_register_4bit_0_q_or_data_7_node_4 = aux_ic_input_level4_register_4bit_0_q_or_data_7_4;
+    aux_level4_register_4bit_0_q_or_data_7_node_5 = aux_ic_input_level4_register_4bit_0_q_or_data_7_5;
+    aux_level4_register_4bit_0_q_or_data_7_node_6 = aux_ic_input_level4_register_4bit_0_q_or_data_7_6;
+    aux_level4_register_4bit_0_q_or_data_7_node_7 = aux_ic_input_level4_register_4bit_0_q_or_data_7_7;
+    aux_level4_register_4bit_0_q_or_data_7_node_0 = aux_ic_input_level4_register_4bit_0_q_or_data_7_0;
+    aux_level4_register_4bit_0_q_or_data_7_node_1 = aux_ic_input_level4_register_4bit_0_q_or_data_7_1;
+    aux_level4_register_4bit_0_q_or_data_7_node_2 = aux_ic_input_level4_register_4bit_0_q_or_data_7_2;
+    aux_level4_register_4bit_0_q_or_data_7_node_3 = aux_ic_input_level4_register_4bit_0_q_or_data_7_3;
+    aux_level4_register_4bit_0_q_or_data_7_node_21 = aux_level4_register_4bit_0_q_or_data_7_node_8;
+    aux_level4_register_4bit_0_q_or_data_7_node_22 = aux_level4_register_4bit_0_q_or_data_7_node_21;
+    aux_level4_register_4bit_0_q_or_data_7_node_23 = aux_level4_register_4bit_0_q_or_data_7_node_22;
+    aux_level4_register_4bit_0_q_or_data_7_node_13 = aux_level4_register_4bit_0_q_or_data_7_node_4;
+    aux_level4_register_4bit_0_q_or_data_7_node_15 = aux_level4_register_4bit_0_q_or_data_7_node_5;
+    aux_level4_register_4bit_0_q_or_data_7_node_17 = aux_level4_register_4bit_0_q_or_data_7_node_6;
+    aux_level4_register_4bit_0_q_or_data_7_node_19 = aux_level4_register_4bit_0_q_or_data_7_node_7;
+    aux_level4_register_4bit_0_q_or_data_7_node_24 = aux_level4_register_4bit_0_q_or_data_7_node_23;
+    aux_level4_register_4bit_0_q_or_data_7_node_14 = aux_level4_register_4bit_0_q_or_data_7_node_13;
+    aux_level4_register_4bit_0_q_or_data_7_node_16 = aux_level4_register_4bit_0_q_or_data_7_node_15;
+    aux_level4_register_4bit_0_q_or_data_7_node_18 = aux_level4_register_4bit_0_q_or_data_7_node_17;
+    aux_level4_register_4bit_0_q_or_data_7_node_20 = aux_level4_register_4bit_0_q_or_data_7_node_19;
+    aux_level4_register_4bit_0_q_or_data_7_node_25 = aux_level4_register_4bit_0_q_or_data_7_node_24;
+    // IC: BIT 0
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_0 = aux_level4_register_4bit_0_q_or_data_7_node_0;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_1 = aux_level4_register_4bit_0_q_or_data_7_node_14;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_2 = aux_level4_register_4bit_0_q_or_data_7_node_25;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_3 = HIGH;
+    aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_0 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_0;
+    aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_1 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_1;
+    aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_3 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_2;
+    aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_4 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_0_9_3;
     //Multiplexer
-    if ((aux_level4_register_4bit_0_writemux_7_mux0_13_node_2) == 0) {
-        aux_level4_register_4bit_0_writemux_7_mux0_13_mux_3 = aux_level4_register_4bit_0_writemux_7_mux0_13_node_0;
-    } else if ((aux_level4_register_4bit_0_writemux_7_mux0_13_node_2) == 1) {
-        aux_level4_register_4bit_0_writemux_7_mux0_13_mux_3 = aux_level4_register_4bit_0_writemux_7_mux0_13_node_1;
+    if ((aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_3) == 0) {
+        aux_level4_register_4bit_0_q_or_data_7_bit_0_9_mux_2 = aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_0;
+    } else if ((aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_3) == 1) {
+        aux_level4_register_4bit_0_q_or_data_7_bit_0_9_mux_2 = aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_1;
     } else {
-        aux_level4_register_4bit_0_writemux_7_mux0_13_mux_3 = LOW;
+        aux_level4_register_4bit_0_q_or_data_7_bit_0_9_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level4_register_4bit_0_writemux_7_mux0_13_and_5 = aux_level4_register_4bit_0_writemux_7_mux0_13_mux_3 && aux_level4_register_4bit_0_writemux_7_mux0_13_node_4;
-    aux_level4_register_4bit_0_writemux_7_mux0_13_node_6 = aux_level4_register_4bit_0_writemux_7_mux0_13_and_5;
-    aux_level4_register_4bit_0_writemux_7_mux0_13_out = aux_level4_register_4bit_0_writemux_7_mux0_13_node_6;
-    // End IC: Mux0
-    // IC: Mux1
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_0 = aux_level4_register_4bit_0_writemux_7_node_1;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_1 = aux_level4_register_4bit_0_writemux_7_node_5;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_2 = aux_level4_register_4bit_0_writemux_7_node_8;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_3 = HIGH;
-    aux_level4_register_4bit_0_writemux_7_mux1_14_node_0 = aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_0;
-    aux_level4_register_4bit_0_writemux_7_mux1_14_node_1 = aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_1;
-    aux_level4_register_4bit_0_writemux_7_mux1_14_node_2 = aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_2;
-    aux_level4_register_4bit_0_writemux_7_mux1_14_node_4 = aux_ic_input_level4_register_4bit_0_writemux_7_mux1_14_3;
+    aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_6 = aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_4;
+    aux_level4_register_4bit_0_q_or_data_7_bit_0_9_and_5 = aux_level4_register_4bit_0_q_or_data_7_bit_0_9_mux_2 && aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_6;
+    aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_7 = aux_level4_register_4bit_0_q_or_data_7_bit_0_9_and_5;
+    aux_level4_register_4bit_0_q_or_data_7_bit_0_9_out = aux_level4_register_4bit_0_q_or_data_7_bit_0_9_node_7;
+    // End IC: BIT 0
+    // IC: BIT 1
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_0 = aux_level4_register_4bit_0_q_or_data_7_node_1;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_1 = aux_level4_register_4bit_0_q_or_data_7_node_16;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_2 = aux_level4_register_4bit_0_q_or_data_7_node_24;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_3 = HIGH;
+    aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_0 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_0;
+    aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_1 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_1;
+    aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_3 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_2;
+    aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_4 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_1_10_3;
     //Multiplexer
-    if ((aux_level4_register_4bit_0_writemux_7_mux1_14_node_2) == 0) {
-        aux_level4_register_4bit_0_writemux_7_mux1_14_mux_3 = aux_level4_register_4bit_0_writemux_7_mux1_14_node_0;
-    } else if ((aux_level4_register_4bit_0_writemux_7_mux1_14_node_2) == 1) {
-        aux_level4_register_4bit_0_writemux_7_mux1_14_mux_3 = aux_level4_register_4bit_0_writemux_7_mux1_14_node_1;
+    if ((aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_3) == 0) {
+        aux_level4_register_4bit_0_q_or_data_7_bit_1_10_mux_2 = aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_0;
+    } else if ((aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_3) == 1) {
+        aux_level4_register_4bit_0_q_or_data_7_bit_1_10_mux_2 = aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_1;
     } else {
-        aux_level4_register_4bit_0_writemux_7_mux1_14_mux_3 = LOW;
+        aux_level4_register_4bit_0_q_or_data_7_bit_1_10_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level4_register_4bit_0_writemux_7_mux1_14_and_5 = aux_level4_register_4bit_0_writemux_7_mux1_14_mux_3 && aux_level4_register_4bit_0_writemux_7_mux1_14_node_4;
-    aux_level4_register_4bit_0_writemux_7_mux1_14_node_6 = aux_level4_register_4bit_0_writemux_7_mux1_14_and_5;
-    aux_level4_register_4bit_0_writemux_7_mux1_14_out = aux_level4_register_4bit_0_writemux_7_mux1_14_node_6;
-    // End IC: Mux1
-    // IC: Mux2
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_0 = aux_level4_register_4bit_0_writemux_7_node_2;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_1 = aux_level4_register_4bit_0_writemux_7_node_6;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_2 = aux_level4_register_4bit_0_writemux_7_node_8;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_3 = HIGH;
-    aux_level4_register_4bit_0_writemux_7_mux2_15_node_0 = aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_0;
-    aux_level4_register_4bit_0_writemux_7_mux2_15_node_1 = aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_1;
-    aux_level4_register_4bit_0_writemux_7_mux2_15_node_2 = aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_2;
-    aux_level4_register_4bit_0_writemux_7_mux2_15_node_4 = aux_ic_input_level4_register_4bit_0_writemux_7_mux2_15_3;
+    aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_6 = aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_4;
+    aux_level4_register_4bit_0_q_or_data_7_bit_1_10_and_5 = aux_level4_register_4bit_0_q_or_data_7_bit_1_10_mux_2 && aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_6;
+    aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_7 = aux_level4_register_4bit_0_q_or_data_7_bit_1_10_and_5;
+    aux_level4_register_4bit_0_q_or_data_7_bit_1_10_out = aux_level4_register_4bit_0_q_or_data_7_bit_1_10_node_7;
+    // End IC: BIT 1
+    // IC: BIT 2
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_0 = aux_level4_register_4bit_0_q_or_data_7_node_2;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_1 = aux_level4_register_4bit_0_q_or_data_7_node_18;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_2 = aux_level4_register_4bit_0_q_or_data_7_node_23;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_3 = HIGH;
+    aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_0 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_0;
+    aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_1 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_1;
+    aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_3 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_2;
+    aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_4 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_2_11_3;
     //Multiplexer
-    if ((aux_level4_register_4bit_0_writemux_7_mux2_15_node_2) == 0) {
-        aux_level4_register_4bit_0_writemux_7_mux2_15_mux_3 = aux_level4_register_4bit_0_writemux_7_mux2_15_node_0;
-    } else if ((aux_level4_register_4bit_0_writemux_7_mux2_15_node_2) == 1) {
-        aux_level4_register_4bit_0_writemux_7_mux2_15_mux_3 = aux_level4_register_4bit_0_writemux_7_mux2_15_node_1;
+    if ((aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_3) == 0) {
+        aux_level4_register_4bit_0_q_or_data_7_bit_2_11_mux_2 = aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_0;
+    } else if ((aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_3) == 1) {
+        aux_level4_register_4bit_0_q_or_data_7_bit_2_11_mux_2 = aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_1;
     } else {
-        aux_level4_register_4bit_0_writemux_7_mux2_15_mux_3 = LOW;
+        aux_level4_register_4bit_0_q_or_data_7_bit_2_11_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level4_register_4bit_0_writemux_7_mux2_15_and_5 = aux_level4_register_4bit_0_writemux_7_mux2_15_mux_3 && aux_level4_register_4bit_0_writemux_7_mux2_15_node_4;
-    aux_level4_register_4bit_0_writemux_7_mux2_15_node_6 = aux_level4_register_4bit_0_writemux_7_mux2_15_and_5;
-    aux_level4_register_4bit_0_writemux_7_mux2_15_out = aux_level4_register_4bit_0_writemux_7_mux2_15_node_6;
-    // End IC: Mux2
-    // IC: Mux3
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_0 = aux_level4_register_4bit_0_writemux_7_node_3;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_1 = aux_level4_register_4bit_0_writemux_7_node_7;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_2 = aux_level4_register_4bit_0_writemux_7_node_8;
-    aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_3 = HIGH;
-    aux_level4_register_4bit_0_writemux_7_mux3_16_node_0 = aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_0;
-    aux_level4_register_4bit_0_writemux_7_mux3_16_node_1 = aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_1;
-    aux_level4_register_4bit_0_writemux_7_mux3_16_node_2 = aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_2;
-    aux_level4_register_4bit_0_writemux_7_mux3_16_node_4 = aux_ic_input_level4_register_4bit_0_writemux_7_mux3_16_3;
+    aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_6 = aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_4;
+    aux_level4_register_4bit_0_q_or_data_7_bit_2_11_and_5 = aux_level4_register_4bit_0_q_or_data_7_bit_2_11_mux_2 && aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_6;
+    aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_7 = aux_level4_register_4bit_0_q_or_data_7_bit_2_11_and_5;
+    aux_level4_register_4bit_0_q_or_data_7_bit_2_11_out = aux_level4_register_4bit_0_q_or_data_7_bit_2_11_node_7;
+    // End IC: BIT 2
+    // IC: BIT 3
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_0 = aux_level4_register_4bit_0_q_or_data_7_node_3;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_1 = aux_level4_register_4bit_0_q_or_data_7_node_20;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_2 = aux_level4_register_4bit_0_q_or_data_7_node_22;
+    aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_3 = HIGH;
+    aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_0 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_0;
+    aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_1 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_1;
+    aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_3 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_2;
+    aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_4 = aux_ic_input_level4_register_4bit_0_q_or_data_7_bit_3_12_3;
     //Multiplexer
-    if ((aux_level4_register_4bit_0_writemux_7_mux3_16_node_2) == 0) {
-        aux_level4_register_4bit_0_writemux_7_mux3_16_mux_3 = aux_level4_register_4bit_0_writemux_7_mux3_16_node_0;
-    } else if ((aux_level4_register_4bit_0_writemux_7_mux3_16_node_2) == 1) {
-        aux_level4_register_4bit_0_writemux_7_mux3_16_mux_3 = aux_level4_register_4bit_0_writemux_7_mux3_16_node_1;
+    if ((aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_3) == 0) {
+        aux_level4_register_4bit_0_q_or_data_7_bit_3_12_mux_2 = aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_0;
+    } else if ((aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_3) == 1) {
+        aux_level4_register_4bit_0_q_or_data_7_bit_3_12_mux_2 = aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_1;
     } else {
-        aux_level4_register_4bit_0_writemux_7_mux3_16_mux_3 = LOW;
+        aux_level4_register_4bit_0_q_or_data_7_bit_3_12_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level4_register_4bit_0_writemux_7_mux3_16_and_5 = aux_level4_register_4bit_0_writemux_7_mux3_16_mux_3 && aux_level4_register_4bit_0_writemux_7_mux3_16_node_4;
-    aux_level4_register_4bit_0_writemux_7_mux3_16_node_6 = aux_level4_register_4bit_0_writemux_7_mux3_16_and_5;
-    aux_level4_register_4bit_0_writemux_7_mux3_16_out = aux_level4_register_4bit_0_writemux_7_mux3_16_node_6;
-    // End IC: Mux3
-    aux_level4_register_4bit_0_writemux_7_node_9 = aux_level4_register_4bit_0_writemux_7_mux0_13_out;
-    aux_level4_register_4bit_0_writemux_7_node_10 = aux_level4_register_4bit_0_writemux_7_mux1_14_out;
-    aux_level4_register_4bit_0_writemux_7_node_11 = aux_level4_register_4bit_0_writemux_7_mux2_15_out;
-    aux_level4_register_4bit_0_writemux_7_node_12 = aux_level4_register_4bit_0_writemux_7_mux3_16_out;
-    aux_level4_register_4bit_0_writemux_7_out0 = aux_level4_register_4bit_0_writemux_7_node_9;
-    aux_level4_register_4bit_0_writemux_7_out1_1 = aux_level4_register_4bit_0_writemux_7_node_10;
-    aux_level4_register_4bit_0_writemux_7_out2_2 = aux_level4_register_4bit_0_writemux_7_node_11;
-    aux_level4_register_4bit_0_writemux_7_out3_3 = aux_level4_register_4bit_0_writemux_7_node_12;
-    // End IC: WriteMux
-    aux_level4_register_4bit_0_not_8 = !aux_level4_register_4bit_0_node_6;
+    aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_6 = aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_4;
+    aux_level4_register_4bit_0_q_or_data_7_bit_3_12_and_5 = aux_level4_register_4bit_0_q_or_data_7_bit_3_12_mux_2 && aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_6;
+    aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_7 = aux_level4_register_4bit_0_q_or_data_7_bit_3_12_and_5;
+    aux_level4_register_4bit_0_q_or_data_7_bit_3_12_out = aux_level4_register_4bit_0_q_or_data_7_bit_3_12_node_7;
+    // End IC: BIT 3
+    aux_level4_register_4bit_0_q_or_data_7_node_26 = aux_level4_register_4bit_0_q_or_data_7_bit_0_9_out;
+    aux_level4_register_4bit_0_q_or_data_7_node_27 = aux_level4_register_4bit_0_q_or_data_7_bit_1_10_out;
+    aux_level4_register_4bit_0_q_or_data_7_node_28 = aux_level4_register_4bit_0_q_or_data_7_bit_2_11_out;
+    aux_level4_register_4bit_0_q_or_data_7_node_29 = aux_level4_register_4bit_0_q_or_data_7_bit_3_12_out;
+    aux_level4_register_4bit_0_q_or_data_7_out0 = aux_level4_register_4bit_0_q_or_data_7_node_26;
+    aux_level4_register_4bit_0_q_or_data_7_out1_1 = aux_level4_register_4bit_0_q_or_data_7_node_27;
+    aux_level4_register_4bit_0_q_or_data_7_out2_2 = aux_level4_register_4bit_0_q_or_data_7_node_28;
+    aux_level4_register_4bit_0_q_or_data_7_out3_3 = aux_level4_register_4bit_0_q_or_data_7_node_29;
+    // End IC: Q OR DATA
+    aux_level4_register_4bit_0_node_50 = aux_level4_register_4bit_0_node_49;
+    aux_level4_register_4bit_0_node_59 = aux_level4_register_4bit_0_node_57;
+    aux_level4_register_4bit_0_node_23 = aux_level4_register_4bit_0_q_or_data_7_out1_1;
+    aux_level4_register_4bit_0_node_32 = aux_level4_register_4bit_0_q_or_data_7_out2_2;
+    aux_level4_register_4bit_0_node_41 = aux_level4_register_4bit_0_q_or_data_7_out3_3;
+    aux_level4_register_4bit_0_node_51 = aux_level4_register_4bit_0_node_50;
+    aux_level4_register_4bit_0_node_61 = aux_level4_register_4bit_0_node_59;
+    aux_level4_register_4bit_0_node_24 = aux_level4_register_4bit_0_node_23;
+    aux_level4_register_4bit_0_node_33 = aux_level4_register_4bit_0_node_32;
+    aux_level4_register_4bit_0_node_42 = aux_level4_register_4bit_0_node_41;
+    aux_level4_register_4bit_0_node_52 = aux_level4_register_4bit_0_node_51;
+    aux_level4_register_4bit_0_node_56 = aux_level4_register_4bit_0_node_55;
+    aux_level4_register_4bit_0_node_58 = aux_level4_register_4bit_0_node_57;
+    aux_level4_register_4bit_0_node_60 = aux_level4_register_4bit_0_node_59;
+    aux_level4_register_4bit_0_node_62 = aux_level4_register_4bit_0_node_61;
+    //D FlipFlop
+    if (g_sample) {
+    aux_level4_register_4bit_0_d_flip_flop_8_0_q_next = aux_level4_register_4bit_0_d_flip_flop_8_0_q;
+    aux_level4_register_4bit_0_d_flip_flop_8_1_q_next = aux_level4_register_4bit_0_d_flip_flop_8_1_q;
+    if (aux_level4_register_4bit_0_node_52 && !aux_level4_register_4bit_0_d_flip_flop_8_0_q_inclk) { 
+        aux_level4_register_4bit_0_d_flip_flop_8_0_q_next = aux_level4_register_4bit_0_d_flip_flop_8_0_q_last;
+        aux_level4_register_4bit_0_d_flip_flop_8_1_q_next = !aux_level4_register_4bit_0_d_flip_flop_8_0_q_last;
+    }
+    if (!HIGH || !aux_level4_register_4bit_0_node_62) { 
+        aux_level4_register_4bit_0_d_flip_flop_8_0_q_next = !HIGH; //Preset
+        aux_level4_register_4bit_0_d_flip_flop_8_1_q_next = !aux_level4_register_4bit_0_node_62; //Clear
+    }
+    }
+    //End of D FlipFlop
     //D FlipFlop
     if (g_sample) {
     aux_level4_register_4bit_0_d_flip_flop_9_0_q_next = aux_level4_register_4bit_0_d_flip_flop_9_0_q;
     aux_level4_register_4bit_0_d_flip_flop_9_1_q_next = aux_level4_register_4bit_0_d_flip_flop_9_1_q;
-    if (aux_level4_register_4bit_0_node_4 && !aux_level4_register_4bit_0_d_flip_flop_9_0_q_inclk) { 
+    if (aux_level4_register_4bit_0_node_51 && !aux_level4_register_4bit_0_d_flip_flop_9_0_q_inclk) { 
         aux_level4_register_4bit_0_d_flip_flop_9_0_q_next = aux_level4_register_4bit_0_d_flip_flop_9_0_q_last;
         aux_level4_register_4bit_0_d_flip_flop_9_1_q_next = !aux_level4_register_4bit_0_d_flip_flop_9_0_q_last;
     }
-    if (!HIGH || !aux_level4_register_4bit_0_not_8) { 
+    if (!HIGH || !aux_level4_register_4bit_0_node_60) { 
         aux_level4_register_4bit_0_d_flip_flop_9_0_q_next = !HIGH; //Preset
-        aux_level4_register_4bit_0_d_flip_flop_9_1_q_next = !aux_level4_register_4bit_0_not_8; //Clear
+        aux_level4_register_4bit_0_d_flip_flop_9_1_q_next = !aux_level4_register_4bit_0_node_60; //Clear
     }
     }
     //End of D FlipFlop
@@ -333,13 +457,13 @@ void computeLogic() {
     if (g_sample) {
     aux_level4_register_4bit_0_d_flip_flop_10_0_q_next = aux_level4_register_4bit_0_d_flip_flop_10_0_q;
     aux_level4_register_4bit_0_d_flip_flop_10_1_q_next = aux_level4_register_4bit_0_d_flip_flop_10_1_q;
-    if (aux_level4_register_4bit_0_node_4 && !aux_level4_register_4bit_0_d_flip_flop_10_0_q_inclk) { 
+    if (aux_level4_register_4bit_0_node_50 && !aux_level4_register_4bit_0_d_flip_flop_10_0_q_inclk) { 
         aux_level4_register_4bit_0_d_flip_flop_10_0_q_next = aux_level4_register_4bit_0_d_flip_flop_10_0_q_last;
         aux_level4_register_4bit_0_d_flip_flop_10_1_q_next = !aux_level4_register_4bit_0_d_flip_flop_10_0_q_last;
     }
-    if (!HIGH || !aux_level4_register_4bit_0_not_8) { 
+    if (!HIGH || !aux_level4_register_4bit_0_node_58) { 
         aux_level4_register_4bit_0_d_flip_flop_10_0_q_next = !HIGH; //Preset
-        aux_level4_register_4bit_0_d_flip_flop_10_1_q_next = !aux_level4_register_4bit_0_not_8; //Clear
+        aux_level4_register_4bit_0_d_flip_flop_10_1_q_next = !aux_level4_register_4bit_0_node_58; //Clear
     }
     }
     //End of D FlipFlop
@@ -347,60 +471,62 @@ void computeLogic() {
     if (g_sample) {
     aux_level4_register_4bit_0_d_flip_flop_11_0_q_next = aux_level4_register_4bit_0_d_flip_flop_11_0_q;
     aux_level4_register_4bit_0_d_flip_flop_11_1_q_next = aux_level4_register_4bit_0_d_flip_flop_11_1_q;
-    if (aux_level4_register_4bit_0_node_4 && !aux_level4_register_4bit_0_d_flip_flop_11_0_q_inclk) { 
+    if (aux_level4_register_4bit_0_node_49 && !aux_level4_register_4bit_0_d_flip_flop_11_0_q_inclk) { 
         aux_level4_register_4bit_0_d_flip_flop_11_0_q_next = aux_level4_register_4bit_0_d_flip_flop_11_0_q_last;
         aux_level4_register_4bit_0_d_flip_flop_11_1_q_next = !aux_level4_register_4bit_0_d_flip_flop_11_0_q_last;
     }
-    if (!HIGH || !aux_level4_register_4bit_0_not_8) { 
+    if (!HIGH || !aux_level4_register_4bit_0_node_56) { 
         aux_level4_register_4bit_0_d_flip_flop_11_0_q_next = !HIGH; //Preset
-        aux_level4_register_4bit_0_d_flip_flop_11_1_q_next = !aux_level4_register_4bit_0_not_8; //Clear
+        aux_level4_register_4bit_0_d_flip_flop_11_1_q_next = !aux_level4_register_4bit_0_node_56; //Clear
     }
     }
     //End of D FlipFlop
-    //D FlipFlop
-    if (g_sample) {
-    aux_level4_register_4bit_0_d_flip_flop_12_0_q_next = aux_level4_register_4bit_0_d_flip_flop_12_0_q;
-    aux_level4_register_4bit_0_d_flip_flop_12_1_q_next = aux_level4_register_4bit_0_d_flip_flop_12_1_q;
-    if (aux_level4_register_4bit_0_node_4 && !aux_level4_register_4bit_0_d_flip_flop_12_0_q_inclk) { 
-        aux_level4_register_4bit_0_d_flip_flop_12_0_q_next = aux_level4_register_4bit_0_d_flip_flop_12_0_q_last;
-        aux_level4_register_4bit_0_d_flip_flop_12_1_q_next = !aux_level4_register_4bit_0_d_flip_flop_12_0_q_last;
-    }
-    if (!HIGH || !aux_level4_register_4bit_0_not_8) { 
-        aux_level4_register_4bit_0_d_flip_flop_12_0_q_next = !HIGH; //Preset
-        aux_level4_register_4bit_0_d_flip_flop_12_1_q_next = !aux_level4_register_4bit_0_not_8; //Clear
-    }
-    }
-    //End of D FlipFlop
-    aux_level4_register_4bit_0_node_14 = aux_level4_register_4bit_0_d_flip_flop_9_0_q;
-    aux_level4_register_4bit_0_node_15 = aux_level4_register_4bit_0_d_flip_flop_10_0_q;
-    aux_level4_register_4bit_0_node_16 = aux_level4_register_4bit_0_d_flip_flop_11_0_q;
-    aux_level4_register_4bit_0_node_17 = aux_level4_register_4bit_0_d_flip_flop_12_0_q;
-    aux_level4_register_4bit_0_q0 = aux_level4_register_4bit_0_node_14;
-    aux_level4_register_4bit_0_q1_1 = aux_level4_register_4bit_0_node_15;
-    aux_level4_register_4bit_0_q2_2 = aux_level4_register_4bit_0_node_16;
-    aux_level4_register_4bit_0_q3_3 = aux_level4_register_4bit_0_node_17;
+    aux_level4_register_4bit_0_node_16 = aux_level4_register_4bit_0_d_flip_flop_8_0_q;
+    aux_level4_register_4bit_0_node_25 = aux_level4_register_4bit_0_d_flip_flop_9_0_q;
+    aux_level4_register_4bit_0_node_34 = aux_level4_register_4bit_0_d_flip_flop_10_0_q;
+    aux_level4_register_4bit_0_node_43 = aux_level4_register_4bit_0_d_flip_flop_11_0_q;
+    aux_level4_register_4bit_0_node_18 = aux_level4_register_4bit_0_node_16;
+    aux_level4_register_4bit_0_node_27 = aux_level4_register_4bit_0_node_25;
+    aux_level4_register_4bit_0_node_36 = aux_level4_register_4bit_0_node_34;
+    aux_level4_register_4bit_0_node_45 = aux_level4_register_4bit_0_node_43;
+    aux_level4_register_4bit_0_node_19 = aux_level4_register_4bit_0_node_18;
+    aux_level4_register_4bit_0_node_28 = aux_level4_register_4bit_0_node_27;
+    aux_level4_register_4bit_0_node_37 = aux_level4_register_4bit_0_node_36;
+    aux_level4_register_4bit_0_node_46 = aux_level4_register_4bit_0_node_45;
+    aux_level4_register_4bit_0_node_17 = aux_level4_register_4bit_0_node_16;
+    aux_level4_register_4bit_0_node_20 = aux_level4_register_4bit_0_node_19;
+    aux_level4_register_4bit_0_node_26 = aux_level4_register_4bit_0_node_25;
+    aux_level4_register_4bit_0_node_29 = aux_level4_register_4bit_0_node_28;
+    aux_level4_register_4bit_0_node_35 = aux_level4_register_4bit_0_node_34;
+    aux_level4_register_4bit_0_node_38 = aux_level4_register_4bit_0_node_37;
+    aux_level4_register_4bit_0_node_44 = aux_level4_register_4bit_0_node_43;
+    aux_level4_register_4bit_0_node_47 = aux_level4_register_4bit_0_node_46;
+    aux_level4_register_4bit_0_q0 = aux_level4_register_4bit_0_node_17;
+    aux_level4_register_4bit_0_q1_1 = aux_level4_register_4bit_0_node_26;
+    aux_level4_register_4bit_0_q2_2 = aux_level4_register_4bit_0_node_35;
+    aux_level4_register_4bit_0_q3_3 = aux_level4_register_4bit_0_node_44;
     // End IC: LEVEL4_REGISTER_4BIT
 }
 
 void commitFlipFlops() {
     // Clocks and data at the end of this tick, for the next one to compare with. //
-    aux_level4_register_4bit_0_d_flip_flop_9_0_q_inclk = aux_level4_register_4bit_0_node_4;
-    aux_level4_register_4bit_0_d_flip_flop_9_0_q_last = aux_level4_register_4bit_0_writemux_7_out0;
-    aux_level4_register_4bit_0_d_flip_flop_10_0_q_inclk = aux_level4_register_4bit_0_node_4;
-    aux_level4_register_4bit_0_d_flip_flop_10_0_q_last = aux_level4_register_4bit_0_writemux_7_out1_1;
-    aux_level4_register_4bit_0_d_flip_flop_11_0_q_inclk = aux_level4_register_4bit_0_node_4;
-    aux_level4_register_4bit_0_d_flip_flop_11_0_q_last = aux_level4_register_4bit_0_writemux_7_out2_2;
-    aux_level4_register_4bit_0_d_flip_flop_12_0_q_inclk = aux_level4_register_4bit_0_node_4;
-    aux_level4_register_4bit_0_d_flip_flop_12_0_q_last = aux_level4_register_4bit_0_writemux_7_out3_3;
+    aux_level4_register_4bit_0_d_flip_flop_8_0_q_inclk = aux_level4_register_4bit_0_node_52;
+    aux_level4_register_4bit_0_d_flip_flop_8_0_q_last = aux_level4_register_4bit_0_q_or_data_7_out0;
+    aux_level4_register_4bit_0_d_flip_flop_9_0_q_inclk = aux_level4_register_4bit_0_node_51;
+    aux_level4_register_4bit_0_d_flip_flop_9_0_q_last = aux_level4_register_4bit_0_node_24;
+    aux_level4_register_4bit_0_d_flip_flop_10_0_q_inclk = aux_level4_register_4bit_0_node_50;
+    aux_level4_register_4bit_0_d_flip_flop_10_0_q_last = aux_level4_register_4bit_0_node_33;
+    aux_level4_register_4bit_0_d_flip_flop_11_0_q_inclk = aux_level4_register_4bit_0_node_49;
+    aux_level4_register_4bit_0_d_flip_flop_11_0_q_last = aux_level4_register_4bit_0_node_42;
     // All outputs at once. //
+    aux_level4_register_4bit_0_d_flip_flop_8_0_q = aux_level4_register_4bit_0_d_flip_flop_8_0_q_next;
+    aux_level4_register_4bit_0_d_flip_flop_8_1_q = aux_level4_register_4bit_0_d_flip_flop_8_1_q_next;
     aux_level4_register_4bit_0_d_flip_flop_9_0_q = aux_level4_register_4bit_0_d_flip_flop_9_0_q_next;
     aux_level4_register_4bit_0_d_flip_flop_9_1_q = aux_level4_register_4bit_0_d_flip_flop_9_1_q_next;
     aux_level4_register_4bit_0_d_flip_flop_10_0_q = aux_level4_register_4bit_0_d_flip_flop_10_0_q_next;
     aux_level4_register_4bit_0_d_flip_flop_10_1_q = aux_level4_register_4bit_0_d_flip_flop_10_1_q_next;
     aux_level4_register_4bit_0_d_flip_flop_11_0_q = aux_level4_register_4bit_0_d_flip_flop_11_0_q_next;
     aux_level4_register_4bit_0_d_flip_flop_11_1_q = aux_level4_register_4bit_0_d_flip_flop_11_1_q_next;
-    aux_level4_register_4bit_0_d_flip_flop_12_0_q = aux_level4_register_4bit_0_d_flip_flop_12_0_q_next;
-    aux_level4_register_4bit_0_d_flip_flop_12_1_q = aux_level4_register_4bit_0_d_flip_flop_12_1_q_next;
 }
 
 void loop() {

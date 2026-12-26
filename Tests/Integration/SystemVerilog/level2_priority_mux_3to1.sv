@@ -15,6 +15,7 @@ module level2_priority_mux_3to1_ic (
 
 reg aux_mux_1 = 1'b0;
 reg aux_mux_2 = 1'b0;
+wire aux_node_3;
 
 // Internal logic
     //Multiplexer
@@ -32,11 +33,12 @@ reg aux_mux_2 = 1'b0;
     begin
         case({sel0})
             1'd0: aux_mux_2 = aux_mux_1;
-            1'd1: aux_mux_2 = data0;
+            1'd1: aux_mux_2 = aux_node_3;
             default: aux_mux_2 = 1'b0;
         endcase
     end
     //End of Multiplexer
+assign aux_node_3 = data0;
 
 assign out = aux_mux_2;
 endmodule

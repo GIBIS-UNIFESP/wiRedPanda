@@ -28,6 +28,11 @@ bool aux_level2_half_adder_0_xor_2 = LOW;
 bool aux_level2_half_adder_0_and_3 = LOW;
 bool aux_level2_half_adder_0_node_4 = LOW;
 bool aux_level2_half_adder_0_node_5 = LOW;
+bool aux_level2_half_adder_0_node_6 = LOW;
+bool aux_level2_half_adder_0_node_7 = LOW;
+bool aux_level2_half_adder_0_node_8 = LOW;
+bool aux_level2_half_adder_0_node_9 = LOW;
+bool aux_level2_half_adder_0_node_10 = LOW;
 bool aux_ic_input_level2_half_adder_0_0 = LOW;
 bool aux_ic_input_level2_half_adder_0_1 = LOW;
 // End IC: LEVEL2_HALF_ADDER
@@ -46,12 +51,17 @@ void computeLogic() {
     aux_ic_input_level2_half_adder_0_1 = input_switch2_val;
     aux_level2_half_adder_0_node_0 = aux_ic_input_level2_half_adder_0_0;
     aux_level2_half_adder_0_node_1 = aux_ic_input_level2_half_adder_0_1;
-    aux_level2_half_adder_0_xor_2 = aux_level2_half_adder_0_node_0 ^ aux_level2_half_adder_0_node_1;
-    aux_level2_half_adder_0_and_3 = aux_level2_half_adder_0_node_0 && aux_level2_half_adder_0_node_1;
-    aux_level2_half_adder_0_node_4 = aux_level2_half_adder_0_xor_2;
-    aux_level2_half_adder_0_node_5 = aux_level2_half_adder_0_and_3;
-    aux_level2_half_adder_0_sum = aux_level2_half_adder_0_node_4;
-    aux_level2_half_adder_0_carry_1 = aux_level2_half_adder_0_node_5;
+    aux_level2_half_adder_0_node_4 = aux_level2_half_adder_0_node_0;
+    aux_level2_half_adder_0_node_6 = aux_level2_half_adder_0_node_1;
+    aux_level2_half_adder_0_node_5 = aux_level2_half_adder_0_node_4;
+    aux_level2_half_adder_0_node_7 = aux_level2_half_adder_0_node_6;
+    aux_level2_half_adder_0_node_8 = aux_level2_half_adder_0_node_6;
+    aux_level2_half_adder_0_xor_2 = aux_level2_half_adder_0_node_4 ^ aux_level2_half_adder_0_node_7;
+    aux_level2_half_adder_0_and_3 = aux_level2_half_adder_0_node_8 && aux_level2_half_adder_0_node_5;
+    aux_level2_half_adder_0_node_9 = aux_level2_half_adder_0_xor_2;
+    aux_level2_half_adder_0_node_10 = aux_level2_half_adder_0_and_3;
+    aux_level2_half_adder_0_sum = aux_level2_half_adder_0_node_9;
+    aux_level2_half_adder_0_carry_1 = aux_level2_half_adder_0_node_10;
     // End IC: LEVEL2_HALF_ADDER
 }
 

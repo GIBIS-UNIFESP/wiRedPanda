@@ -3,171 +3,55 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create D Latch IC
+D latch
 
-Inputs: D (Data), Enable
+Inputs: D, Enable
 Outputs: Q, Q_bar
 
-Circuit:
-- Input data D is inverted with NOT gate to get D_bar
-- When Enable=1: Pass D and D_bar to SR latch (S=D, R=D_bar)
-- When Enable=0: Both S and R become 0 (hold state)
-- Implementation uses: 1 NOT gate, 2 AND gates, 2 NOR gates (latch)
-
-D Latch behavior:
-- When Enable=1: Q follows D input
-- When Enable=0: Q holds last value (latch holds state)
-
-Usage:
-    python create_level1_d_latch.py
+An SR latch made of two Nor gates, behind two And gates that only let D and its
+opposite in while Enable is 1.
 """
 
-import asyncio
-import sys
-
-from element_spacing import (
-    HORIZONTAL_GATE_SPACING,
-    VERTICAL_STAGE_SPACING,
-)
-from ic_builder_base import ICBuilderBase, run_ic_builder
+from ic_drawing import Drawing, run
 
 
-class DLatchBuilder(ICBuilderBase):
-    """Builder for D Latch IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the latch."""
+    await d.title(
+        "D latch", "Remembers one bit. While Enable is 1, Q follows D. When it goes to 0, Q keeps its last value."
+    )
 
-    async def create(self) -> bool:
-        """Create the D Latch IC"""
-        await self.begin_build("D Latch")
+    data = await d.switch("D", 0, 176)
+    enable = await d.switch("Enable", 0, 288)
 
-        # Create new circuit
-        if not await self.create_new_circuit():
-            return False
+    # D being 0 resets Q, and D being 1 resets Q_bar.
+    not_d = await d.gate("Not", 176, 176)
+    reset = await d.gate("And", 336, 184)
+    set_ = await d.gate("And", 336, 392)
+    node = await d.go(data.out, x=128)
+    await d.rows(node, not_d.ins[0], set_.ins[1])
+    await d.join(not_d.out, reset.ins[0])
+    await d.branch(enable.out, 288, reset.ins[1], set_.ins[0])
 
-        # Position calculation with proper spacing
-        # 5 horizontal stages: Input -> NOT -> AND -> NOR -> LED
-        input_x = 50.0
-        not_x = input_x + HORIZONTAL_GATE_SPACING
-        and_x = not_x + HORIZONTAL_GATE_SPACING
-        nor_x = and_x + HORIZONTAL_GATE_SPACING
-        output_x = nor_x + HORIZONTAL_GATE_SPACING
+    q = await d.gate("Nor", 528, 192)
+    q_bar = await d.gate("Nor", 528, 384)
+    await d.join(reset.out, q.ins[0])
+    await d.join(set_.out, q_bar.ins[1])
+    await d.join(q_bar.out, q.ins[1])
+    await d.join(q.out, q_bar.ins[0])
+    await d.leds([q.out], ["Q"], 704)
+    await d.leds([q_bar.out], ["Q_bar"], 704, "Red")
 
-        top_y = 100.0
-        bottom_y = top_y + VERTICAL_STAGE_SPACING
-
-        # Create input switches for D and Enable
-        input_d_id = await self.create_element("InputSwitch", input_x, top_y, "D")
-        if input_d_id is None:
-            return False
-        await self.log(f"  ✓ Created input D (id={input_d_id})")
-
-        input_en_id = await self.create_element("InputSwitch", input_x, bottom_y, "Enable")
-        if input_en_id is None:
-            return False
-        await self.log(f"  ✓ Created input Enable (id={input_en_id})")
-
-        # Create NOT gate to invert D
-        not_id = await self.create_element("Not", not_x, top_y, "not_d")
-        if not_id is None:
-            return False
-        await self.log(f"  ✓ Created NOT gate (id={not_id})")
-
-        # Create AND gates to gate D and D_bar with Enable
-        # AND1: D AND Enable -> S
-        and1_id = await self.create_element("And", and_x, top_y, "and_s")
-        if and1_id is None:
-            return False
-        await self.log(f"  ✓ Created AND1 gate (id={and1_id})")
-
-        # AND2: D_bar AND Enable -> R
-        and2_id = await self.create_element("And", and_x, bottom_y, "and_r")
-        if and2_id is None:
-            return False
-        await self.log(f"  ✓ Created AND2 gate (id={and2_id})")
-
-        # Create cross-coupled NOR gates (SR latch)
-        # NOR1: (R, Q_bar_out) -> Q
-        nor1_id = await self.create_element("Nor", nor_x, top_y, "nor_q")
-        if nor1_id is None:
-            return False
-        await self.log(f"  ✓ Created NOR1 gate (id={nor1_id})")
-
-        # NOR2: (S, Q_out) -> Q_bar
-        nor2_id = await self.create_element("Nor", nor_x, bottom_y, "nor_qbar")
-        if nor2_id is None:
-            return False
-        await self.log(f"  ✓ Created NOR2 gate (id={nor2_id})")
-
-        # Create output LEDs
-        q_id = await self.create_element("Led", output_x, top_y, "Q")
-        if q_id is None:
-            return False
-        await self.log(f"  ✓ Created Q output (id={q_id})")
-
-        qbar_id = await self.create_element("Led", output_x, bottom_y, "Q_bar")
-        if qbar_id is None:
-            return False
-        await self.log(f"  ✓ Created Q_bar output (id={qbar_id})")
-
-        # ========== Connect control logic ==========
-
-        # Connect D to NOT gate
-        if not await self.connect(input_d_id, not_id):
-            return False
-
-        # Connect D to AND1 port 0
-        if not await self.connect(input_d_id, and1_id):
-            return False
-
-        # Connect Enable to AND1 port 1
-        if not await self.connect(input_en_id, and1_id, target_port=1):
-            return False
-
-        # Connect NOT output to AND2 port 0
-        if not await self.connect(not_id, and2_id):
-            return False
-
-        # Connect Enable to AND2 port 1
-        if not await self.connect(input_en_id, and2_id, target_port=1):
-            return False
-
-        # ========== Connect SR latch ==========
-        # Standard NOR-based SR latch:
-        #   Q = NOR(R, Q_bar)  -> R (AND2) goes to NOR1
-        #   Q_bar = NOR(S, Q)  -> S (AND1) goes to NOR2
-
-        # Connect AND2 output to NOR1 port 0 (R input to Q-producing NOR)
-        if not await self.connect(and2_id, nor1_id):
-            return False
-
-        # Connect NOR2 output to NOR1 port 1 (Q_bar feedback)
-        if not await self.connect(nor2_id, nor1_id, target_port=1):
-            return False
-
-        # Connect AND1 output to NOR2 port 0 (S input to Q_bar-producing NOR)
-        if not await self.connect(and1_id, nor2_id):
-            return False
-
-        # Connect NOR1 output to NOR2 port 1 (feedback)
-        if not await self.connect(nor1_id, nor2_id, target_port=1):
-            return False
-
-        # ========== Connect outputs ==========
-
-        # Connect NOR1 output to Q LED
-        if not await self.connect(nor1_id, q_id):
-            return False
-
-        # Connect NOR2 output to Q_bar LED
-        if not await self.connect(nor2_id, qbar_id):
-            return False
-
-        return await self.save_component("level1_d_latch")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await DLatchBuilder(mcp).create()
+    await d.frame("Lets D in while Enable is 1", 160, 128, 272, 320)
+    await d.frame("Memory", 480, 128, 176, 320, "Green")
+    await d.text(
+        "When D is 1, the lower And puts Q_bar at 0, and that puts Q at 1. When D is 0, the upper And puts Q at 0.\n\n"
+        "While Enable is 0 both And gates give 0, and the two Nor gates keep each other as they are.",
+        0,
+        480,
+        width=768,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "D Latch IC")))
+    run("level1_d_latch", draw)

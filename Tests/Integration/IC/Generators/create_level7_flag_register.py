@@ -3,77 +3,52 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Flag Register IC
+Flag register
 
-Keeps the flags of the last operation that was told to update them.
+Remembers what the last operation of the ALU said about its result.
 
 Inputs:
-  ZeroIn (the result is 0)
-  SignIn (the result is negative)
-  CarryIn (the operation carried out of the highest bit)
-  OverflowIn (the result does not fit in a signed number)
-  Load (stores the four flags on the next clock edge)
-  Reset (clears the four flags at once; active HIGH)
-  Clock
-
+  - ZeroIn: the result is 0
+  - SignIn: the result is negative
+  - CarryIn: the result has a carry out of its highest bit
+  - OverflowIn: the result doesn't fit in a signed number
+  - Load: the flags take these values when Clock goes to 1
+  - Reset: puts all the flags at 0 at once
+  - Clock
 Outputs:
-  Zero, Sign, Carry, Overflow
-
-Circuit: one level3_register_1bit per flag, sharing Load, Reset and Clock
-
-Usage:
-    python create_level7_flag_register.py
+  - Zero, Sign, Carry, Overflow
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, run_ic_builder
+from ic_drawing import Drawing, run
 
 FLAGS = ["Zero", "Sign", "Carry", "Overflow"]
 
 
-class FlagRegisterBuilder(ICBuilderBase):
-    """Builder for Flag Register IC"""
+async def draw(d: Drawing) -> None:
+    """Draw a 1-bit register for each flag."""
+    await d.title("Flag register", "Remembers what the last operation said about its result.")
 
-    async def create(self) -> bool:
-        """Create the Flag Register IC"""
-        await self.begin_build("Flag Register")
-        if not await self.create_new_circuit():
-            return False
+    rows = [240 + (160 * row) for row in range(4)]
+    flags = await d.switches([f"{flag}In" for flag in FLAGS], 0, rows[-1] + 144)
+    load, reset, clock = await d.switches(["Load", "Reset", "Clock"], 0, flags[-1].y + 96)
+    chips = [await d.chip("level3_register_1bit", 528, y, flag.upper()) for flag, y in zip(FLAGS, rows, strict=True)]
+    for row, (pin, chip) in enumerate(zip(flags, chips, strict=True)):
+        # The first flag goes the farthest up, so that the wires don't cross.
+        await d.wire(pin, chip["Data"], x=112 + (48 * row))
+    for x, pin, name in ((336, clock, "Clock"), (384, load, "WriteEnable"), (432, reset, "Reset")):
+        await d.branch(pin, x, *(chip[name] for chip in chips))
+    await d.leds([chip["Q"] for chip in chips], FLAGS, 736)
 
-        x, y = 50.0, 100.0
-        register_y = y + (2.5 * VERTICAL_STAGE_SPACING)
-        inputs = await self.create_rows(
-            "InputSwitch", x, y, [[f"{flag}In" for flag in FLAGS], ["Load", "Reset", "Clock"]]
-        )
-        outputs = await self.create_rows("Led", x, register_y + (2 * VERTICAL_STAGE_SPACING), [FLAGS])
-        if inputs is None or outputs is None:
-            return False
-
-        for column, flag in enumerate(FLAGS):
-            register_id = await self.instantiate_ic(
-                "level3_register_1bit", x + (column * HORIZONTAL_GATE_SPACING), register_y, f"{flag}Reg"
-            )
-            if register_id is None:
-                return False
-            if not await self.connect_all(
-                (inputs[f"{flag}In"], (register_id, "Data")),
-                (inputs["Load"], (register_id, "WriteEnable")),
-                (inputs["Reset"], (register_id, "Reset")),
-                (inputs["Clock"], (register_id, "Clock")),
-                ((register_id, "Q"), outputs[flag]),
-            ):
-                return False
-
-        return await self.save_component("level7_flag_register")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await FlagRegisterBuilder(mcp).create()
+    await d.frame("Memory", 496, 128, 128, rows[-1] + 16, "Green")
+    await d.text(
+        "Each chip remembers one flag. They take the new flags when Clock goes to 1, but only while Load is 1.\n\n"
+        "A program uses them later to decide: for example, to jump when a subtraction gave 0, because then both "
+        "numbers were the same.",
+        480,
+        flags[1].y,
+        width=400,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Flag Register IC")))
+    run("level7_flag_register", draw)

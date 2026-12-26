@@ -3,7 +3,7 @@
 // ==================================================================== //
 
 
-// Module for FA0 (generated from level2_full_adder_1bit.panda)
+// Module for BIT 0 (generated from level2_full_adder_1bit.panda)
 module level2_full_adder_1bit (
     input a,
     input b,
@@ -14,64 +14,46 @@ module level2_full_adder_1bit (
 
 wire aux_xor_1;
 wire aux_and_2;
-wire aux_xor_3;
-wire aux_and_4;
-wire aux_or_5;
+wire aux_node_3;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
+wire aux_xor_8;
+wire aux_and_9;
+wire aux_node_10;
+wire aux_node_11;
+wire aux_node_12;
+wire aux_node_13;
+wire aux_node_14;
+wire aux_or_15;
+wire aux_node_16;
+wire aux_node_17;
 
 // Internal logic
-assign aux_xor_1 = (a ^ b);
-assign aux_and_2 = (a & b);
-assign aux_xor_3 = (aux_xor_1 ^ carryin);
-assign aux_and_4 = (aux_xor_1 & carryin);
-assign aux_or_5 = (aux_and_2 | aux_and_4);
+assign aux_xor_1 = (aux_node_3 ^ aux_node_6);
+assign aux_and_2 = (aux_node_7 & aux_node_4);
+assign aux_node_3 = a;
+assign aux_node_4 = aux_node_3;
+assign aux_node_5 = b;
+assign aux_node_6 = aux_node_5;
+assign aux_node_7 = aux_node_5;
+assign aux_xor_8 = (aux_node_10 ^ aux_node_14);
+assign aux_and_9 = (aux_node_11 & aux_node_13);
+assign aux_node_10 = aux_xor_1;
+assign aux_node_11 = aux_node_10;
+assign aux_node_12 = carryin;
+assign aux_node_13 = aux_node_12;
+assign aux_node_14 = aux_node_13;
+assign aux_or_15 = (aux_node_17 | aux_and_2);
+assign aux_node_16 = aux_and_9;
+assign aux_node_17 = aux_node_16;
 
-assign sum = aux_xor_3;
-assign carryout = aux_or_5;
+assign sum = aux_xor_8;
+assign carryout = aux_or_15;
 endmodule
 
-// Module for OpMux0 (generated from level2_mux_8to1.panda)
-module level2_mux_8to1 (
-    input data0,
-    input data1,
-    input data2,
-    input data3,
-    input data4,
-    input data5,
-    input data6,
-    input data7,
-    input sel0,
-    input sel1,
-    input sel2,
-    input enable,
-    output out
-);
-
-reg aux_mux_1 = 1'b0;
-wire aux_and_2;
-
-// Internal logic
-    //Multiplexer
-    always @(*)
-    begin
-        case({sel2, sel1, sel0})
-            3'd0: aux_mux_1 = data0;
-            3'd1: aux_mux_1 = data1;
-            3'd2: aux_mux_1 = data2;
-            3'd3: aux_mux_1 = data3;
-            3'd4: aux_mux_1 = data4;
-            3'd5: aux_mux_1 = data5;
-            3'd6: aux_mux_1 = data6;
-            3'd7: aux_mux_1 = data7;
-            default: aux_mux_1 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-assign aux_and_2 = (aux_mux_1 & enable);
-
-assign out = aux_and_2;
-endmodule
-
-// Module for Adder (generated from level4_ripple_adder_4bit.panda)
+// Module for ADD (generated from level4_ripple_adder_4bit.panda)
 module level4_ripple_adder_4bit (
     input a0,
     input a1,
@@ -89,57 +71,109 @@ module level4_ripple_adder_4bit (
     output carryout
 );
 
-// IC instance: FA0 (level2_full_adder_1bit)
+// IC instance: BIT 0 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_1_sum;
 wire w_level2_full_adder_1bit_inst_1_carryout;
-// IC instance: FA1 (level2_full_adder_1bit)
-wire w_level2_full_adder_1bit_inst_2_sum;
-wire w_level2_full_adder_1bit_inst_2_carryout;
-// IC instance: FA2 (level2_full_adder_1bit)
-wire w_level2_full_adder_1bit_inst_3_sum;
-wire w_level2_full_adder_1bit_inst_3_carryout;
-// IC instance: FA3 (level2_full_adder_1bit)
-wire w_level2_full_adder_1bit_inst_4_sum;
-wire w_level2_full_adder_1bit_inst_4_carryout;
+wire aux_node_2;
+wire aux_node_3;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
+// IC instance: BIT 1 (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_8_sum;
+wire w_level2_full_adder_1bit_inst_8_carryout;
+wire aux_node_9;
+wire aux_node_10;
+wire aux_node_11;
+wire aux_node_12;
+wire aux_node_13;
+wire aux_node_14;
+// IC instance: BIT 2 (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_15_sum;
+wire w_level2_full_adder_1bit_inst_15_carryout;
+wire aux_node_16;
+wire aux_node_17;
+wire aux_node_18;
+wire aux_node_19;
+wire aux_node_20;
+wire aux_node_21;
+// IC instance: BIT 3 (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_22_sum;
+wire w_level2_full_adder_1bit_inst_22_carryout;
+wire aux_node_23;
+wire aux_node_24;
+wire aux_node_25;
+wire aux_node_26;
+wire aux_node_27;
+wire aux_node_28;
+wire aux_node_29;
+wire aux_node_30;
 
 // Internal logic
 level2_full_adder_1bit level2_full_adder_1bit_inst_1 (
-    .a(a0),
-    .b(b0),
+    .a(aux_node_3),
+    .b(aux_node_5),
     .carryin(carryin),
     .sum(w_level2_full_adder_1bit_inst_1_sum),
     .carryout(w_level2_full_adder_1bit_inst_1_carryout)
 );
-level2_full_adder_1bit level2_full_adder_1bit_inst_2 (
-    .a(a1),
-    .b(b1),
+assign aux_node_2 = a0;
+assign aux_node_3 = aux_node_2;
+assign aux_node_4 = b0;
+assign aux_node_5 = aux_node_4;
+assign aux_node_6 = w_level2_full_adder_1bit_inst_1_sum;
+assign aux_node_7 = aux_node_6;
+level2_full_adder_1bit level2_full_adder_1bit_inst_8 (
+    .a(aux_node_10),
+    .b(aux_node_12),
     .carryin(w_level2_full_adder_1bit_inst_1_carryout),
-    .sum(w_level2_full_adder_1bit_inst_2_sum),
-    .carryout(w_level2_full_adder_1bit_inst_2_carryout)
+    .sum(w_level2_full_adder_1bit_inst_8_sum),
+    .carryout(w_level2_full_adder_1bit_inst_8_carryout)
 );
-level2_full_adder_1bit level2_full_adder_1bit_inst_3 (
-    .a(a2),
-    .b(b2),
-    .carryin(w_level2_full_adder_1bit_inst_2_carryout),
-    .sum(w_level2_full_adder_1bit_inst_3_sum),
-    .carryout(w_level2_full_adder_1bit_inst_3_carryout)
+assign aux_node_9 = a1;
+assign aux_node_10 = aux_node_9;
+assign aux_node_11 = b1;
+assign aux_node_12 = aux_node_11;
+assign aux_node_13 = w_level2_full_adder_1bit_inst_8_sum;
+assign aux_node_14 = aux_node_13;
+level2_full_adder_1bit level2_full_adder_1bit_inst_15 (
+    .a(aux_node_17),
+    .b(aux_node_19),
+    .carryin(w_level2_full_adder_1bit_inst_8_carryout),
+    .sum(w_level2_full_adder_1bit_inst_15_sum),
+    .carryout(w_level2_full_adder_1bit_inst_15_carryout)
 );
-level2_full_adder_1bit level2_full_adder_1bit_inst_4 (
-    .a(a3),
-    .b(b3),
-    .carryin(w_level2_full_adder_1bit_inst_3_carryout),
-    .sum(w_level2_full_adder_1bit_inst_4_sum),
-    .carryout(w_level2_full_adder_1bit_inst_4_carryout)
+assign aux_node_16 = a2;
+assign aux_node_17 = aux_node_16;
+assign aux_node_18 = b2;
+assign aux_node_19 = aux_node_18;
+assign aux_node_20 = w_level2_full_adder_1bit_inst_15_sum;
+assign aux_node_21 = aux_node_20;
+level2_full_adder_1bit level2_full_adder_1bit_inst_22 (
+    .a(aux_node_24),
+    .b(aux_node_26),
+    .carryin(w_level2_full_adder_1bit_inst_15_carryout),
+    .sum(w_level2_full_adder_1bit_inst_22_sum),
+    .carryout(w_level2_full_adder_1bit_inst_22_carryout)
 );
+assign aux_node_23 = a3;
+assign aux_node_24 = aux_node_23;
+assign aux_node_25 = b3;
+assign aux_node_26 = aux_node_25;
+assign aux_node_27 = w_level2_full_adder_1bit_inst_22_sum;
+assign aux_node_28 = aux_node_27;
+assign aux_node_29 = w_level2_full_adder_1bit_inst_22_carryout;
+assign aux_node_30 = aux_node_29;
 
-assign sum0 = w_level2_full_adder_1bit_inst_1_sum;
-assign sum1 = w_level2_full_adder_1bit_inst_2_sum;
-assign sum2 = w_level2_full_adder_1bit_inst_3_sum;
-assign sum3 = w_level2_full_adder_1bit_inst_4_sum;
-assign carryout = w_level2_full_adder_1bit_inst_4_carryout;
+assign sum0 = aux_node_7;
+assign sum1 = aux_node_14;
+assign sum2 = aux_node_21;
+assign sum3 = aux_node_28;
+assign carryout = aux_node_30;
 endmodule
 
-// Module for ALU_Low (generated from level4_ripple_alu_4bit.panda)
+// Module for LOW (generated from level4_ripple_alu_4bit.panda)
 module level4_ripple_alu_4bit (
     input a0,
     input a1,
@@ -171,42 +205,90 @@ module level4_ripple_alu_4bit (
     output subcarryout
 );
 
-// IC instance: Adder (level4_ripple_adder_4bit)
+// IC instance: ADD (level4_ripple_adder_4bit)
 wire w_level4_ripple_adder_4bit_inst_1_sum0;
 wire w_level4_ripple_adder_4bit_inst_1_sum1;
 wire w_level4_ripple_adder_4bit_inst_1_sum2;
 wire w_level4_ripple_adder_4bit_inst_1_sum3;
 wire w_level4_ripple_adder_4bit_inst_1_carryout;
-// IC instance: Subtractor (level4_ripple_adder_4bit)
+// IC instance: SUBTRACT (level4_ripple_adder_4bit)
 wire w_level4_ripple_adder_4bit_inst_2_sum0;
 wire w_level4_ripple_adder_4bit_inst_2_sum1;
 wire w_level4_ripple_adder_4bit_inst_2_sum2;
 wire w_level4_ripple_adder_4bit_inst_2_sum3;
 wire w_level4_ripple_adder_4bit_inst_2_carryout;
-wire aux_not_3;
+wire aux_and_3;
 wire aux_and_4;
-wire aux_or_5;
-wire aux_not_6;
-wire aux_and_7;
+wire aux_and_5;
+wire aux_and_6;
+wire aux_or_7;
 wire aux_or_8;
-wire aux_not_9;
-wire aux_and_10;
-wire aux_or_11;
-wire aux_not_12;
-wire aux_and_13;
-wire aux_or_14;
+wire aux_or_9;
+wire aux_or_10;
+wire aux_node_11;
+wire aux_node_12;
+wire aux_node_13;
+wire aux_node_14;
+wire aux_node_15;
+wire aux_node_16;
+wire aux_not_17;
+wire aux_node_18;
+wire aux_node_19;
+wire aux_node_20;
+wire aux_node_21;
+wire aux_node_22;
+wire aux_node_23;
+wire aux_node_24;
+wire aux_node_25;
+wire aux_node_26;
+wire aux_node_27;
+wire aux_not_28;
+wire aux_node_29;
+wire aux_node_30;
+wire aux_node_31;
+wire aux_node_32;
+wire aux_node_33;
+wire aux_node_34;
+wire aux_node_35;
+wire aux_node_36;
+wire aux_node_37;
+wire aux_node_38;
+wire aux_not_39;
+wire aux_node_40;
+wire aux_node_41;
+wire aux_node_42;
+wire aux_node_43;
+wire aux_node_44;
+wire aux_node_45;
+wire aux_node_46;
+wire aux_node_47;
+wire aux_node_48;
+wire aux_node_49;
+wire aux_not_50;
+wire aux_node_51;
+wire aux_node_52;
+wire aux_node_53;
+wire aux_node_54;
+wire aux_node_55;
+wire aux_node_56;
+wire aux_node_57;
+wire aux_node_58;
+wire aux_node_59;
+wire aux_node_60;
+wire aux_node_61;
+wire aux_node_62;
 
 // Internal logic
 level4_ripple_adder_4bit level4_ripple_adder_4bit_inst_1 (
-    .a0(a0),
-    .a1(a1),
-    .a2(a2),
-    .a3(a3),
-    .b0(b0),
-    .b1(b1),
-    .b2(b2),
-    .b3(b3),
-    .carryin(carryin),
+    .a0(aux_node_12),
+    .a1(aux_node_23),
+    .a2(aux_node_34),
+    .a3(aux_node_45),
+    .b0(aux_node_18),
+    .b1(aux_node_29),
+    .b2(aux_node_40),
+    .b3(aux_node_51),
+    .carryin(aux_node_56),
     .sum0(w_level4_ripple_adder_4bit_inst_1_sum0),
     .sum1(w_level4_ripple_adder_4bit_inst_1_sum1),
     .sum2(w_level4_ripple_adder_4bit_inst_1_sum2),
@@ -214,33 +296,81 @@ level4_ripple_adder_4bit level4_ripple_adder_4bit_inst_1 (
     .carryout(w_level4_ripple_adder_4bit_inst_1_carryout)
 );
 level4_ripple_adder_4bit level4_ripple_adder_4bit_inst_2 (
-    .a0(a0),
-    .a1(a1),
-    .a2(a2),
-    .a3(a3),
-    .b0(aux_not_3),
-    .b1(aux_not_6),
-    .b2(aux_not_9),
-    .b3(aux_not_12),
-    .carryin(subcarryin),
+    .a0(aux_node_13),
+    .a1(aux_node_24),
+    .a2(aux_node_35),
+    .a3(aux_node_46),
+    .b0(aux_node_21),
+    .b1(aux_node_32),
+    .b2(aux_node_43),
+    .b3(aux_node_54),
+    .carryin(aux_node_58),
     .sum0(w_level4_ripple_adder_4bit_inst_2_sum0),
     .sum1(w_level4_ripple_adder_4bit_inst_2_sum1),
     .sum2(w_level4_ripple_adder_4bit_inst_2_sum2),
     .sum3(w_level4_ripple_adder_4bit_inst_2_sum3),
     .carryout(w_level4_ripple_adder_4bit_inst_2_carryout)
 );
-assign aux_not_3 = ~b0;
-assign aux_and_4 = (a0 & b0);
-assign aux_or_5 = (a0 | b0);
-assign aux_not_6 = ~b1;
-assign aux_and_7 = (a1 & b1);
-assign aux_or_8 = (a1 | b1);
-assign aux_not_9 = ~b2;
-assign aux_and_10 = (a2 & b2);
-assign aux_or_11 = (a2 | b2);
-assign aux_not_12 = ~b3;
-assign aux_and_13 = (a3 & b3);
-assign aux_or_14 = (a3 | b3);
+assign aux_and_3 = (aux_node_14 & aux_node_19);
+assign aux_and_4 = (aux_node_25 & aux_node_30);
+assign aux_and_5 = (aux_node_36 & aux_node_41);
+assign aux_and_6 = (aux_node_47 & aux_node_52);
+assign aux_or_7 = (aux_node_15 | aux_node_20);
+assign aux_or_8 = (aux_node_26 | aux_node_31);
+assign aux_or_9 = (aux_node_37 | aux_node_42);
+assign aux_or_10 = (aux_node_48 | aux_node_53);
+assign aux_node_11 = a0;
+assign aux_node_12 = aux_node_11;
+assign aux_node_13 = aux_node_12;
+assign aux_node_14 = aux_node_13;
+assign aux_node_15 = aux_node_14;
+assign aux_node_16 = b0;
+assign aux_not_17 = ~aux_node_16;
+assign aux_node_18 = aux_node_16;
+assign aux_node_19 = aux_node_18;
+assign aux_node_20 = aux_node_19;
+assign aux_node_21 = aux_not_17;
+assign aux_node_22 = a1;
+assign aux_node_23 = aux_node_22;
+assign aux_node_24 = aux_node_23;
+assign aux_node_25 = aux_node_24;
+assign aux_node_26 = aux_node_25;
+assign aux_node_27 = b1;
+assign aux_not_28 = ~aux_node_27;
+assign aux_node_29 = aux_node_27;
+assign aux_node_30 = aux_node_29;
+assign aux_node_31 = aux_node_30;
+assign aux_node_32 = aux_not_28;
+assign aux_node_33 = a2;
+assign aux_node_34 = aux_node_33;
+assign aux_node_35 = aux_node_34;
+assign aux_node_36 = aux_node_35;
+assign aux_node_37 = aux_node_36;
+assign aux_node_38 = b2;
+assign aux_not_39 = ~aux_node_38;
+assign aux_node_40 = aux_node_38;
+assign aux_node_41 = aux_node_40;
+assign aux_node_42 = aux_node_41;
+assign aux_node_43 = aux_not_39;
+assign aux_node_44 = a3;
+assign aux_node_45 = aux_node_44;
+assign aux_node_46 = aux_node_45;
+assign aux_node_47 = aux_node_46;
+assign aux_node_48 = aux_node_47;
+assign aux_node_49 = b3;
+assign aux_not_50 = ~aux_node_49;
+assign aux_node_51 = aux_node_49;
+assign aux_node_52 = aux_node_51;
+assign aux_node_53 = aux_node_52;
+assign aux_node_54 = aux_not_50;
+assign aux_node_55 = carryin;
+assign aux_node_56 = aux_node_55;
+assign aux_node_57 = subcarryin;
+assign aux_node_58 = aux_node_57;
+assign aux_node_59 = w_level4_ripple_adder_4bit_inst_1_carryout;
+assign aux_node_60 = aux_node_59;
+assign aux_node_61 = w_level4_ripple_adder_4bit_inst_2_carryout;
+assign aux_node_62 = aux_node_61;
 
 assign resultadd0 = w_level4_ripple_adder_4bit_inst_1_sum0;
 assign resultadd1 = w_level4_ripple_adder_4bit_inst_1_sum1;
@@ -250,16 +380,16 @@ assign resultsub0 = w_level4_ripple_adder_4bit_inst_2_sum0;
 assign resultsub1 = w_level4_ripple_adder_4bit_inst_2_sum1;
 assign resultsub2 = w_level4_ripple_adder_4bit_inst_2_sum2;
 assign resultsub3 = w_level4_ripple_adder_4bit_inst_2_sum3;
-assign resultand0 = aux_and_4;
-assign resultand1 = aux_and_7;
-assign resultand2 = aux_and_10;
-assign resultand3 = aux_and_13;
-assign resultor0 = aux_or_5;
+assign resultand0 = aux_and_3;
+assign resultand1 = aux_and_4;
+assign resultand2 = aux_and_5;
+assign resultand3 = aux_and_6;
+assign resultor0 = aux_or_7;
 assign resultor1 = aux_or_8;
-assign resultor2 = aux_or_11;
-assign resultor3 = aux_or_14;
-assign carryout = w_level4_ripple_adder_4bit_inst_1_carryout;
-assign subcarryout = w_level4_ripple_adder_4bit_inst_2_carryout;
+assign resultor2 = aux_or_9;
+assign resultor3 = aux_or_10;
+assign carryout = aux_node_60;
+assign subcarryout = aux_node_62;
 endmodule
 
 // Module for ALU (generated from level6_alu_8bit.panda)
@@ -301,7 +431,7 @@ module level6_alu_8bit (
     output subcarryout
 );
 
-// IC instance: ALU_Low (level4_ripple_alu_4bit)
+// IC instance: LOW (level4_ripple_alu_4bit)
 wire w_level4_ripple_alu_4bit_inst_1_resultadd0;
 wire w_level4_ripple_alu_4bit_inst_1_resultadd1;
 wire w_level4_ripple_alu_4bit_inst_1_resultadd2;
@@ -320,7 +450,7 @@ wire w_level4_ripple_alu_4bit_inst_1_resultor2;
 wire w_level4_ripple_alu_4bit_inst_1_resultor3;
 wire w_level4_ripple_alu_4bit_inst_1_carryout;
 wire w_level4_ripple_alu_4bit_inst_1_subcarryout;
-// IC instance: ALU_High (level4_ripple_alu_4bit)
+// IC instance: HIGH (level4_ripple_alu_4bit)
 wire w_level4_ripple_alu_4bit_inst_2_resultadd0;
 wire w_level4_ripple_alu_4bit_inst_2_resultadd1;
 wire w_level4_ripple_alu_4bit_inst_2_resultadd2;
@@ -339,52 +469,205 @@ wire w_level4_ripple_alu_4bit_inst_2_resultor2;
 wire w_level4_ripple_alu_4bit_inst_2_resultor3;
 wire w_level4_ripple_alu_4bit_inst_2_carryout;
 wire w_level4_ripple_alu_4bit_inst_2_subcarryout;
-// IC instance: OpMux0 (level2_mux_8to1)
-wire w_level2_mux_8to1_inst_3_out;
-// IC instance: OpMux1 (level2_mux_8to1)
-wire w_level2_mux_8to1_inst_4_out;
-// IC instance: OpMux2 (level2_mux_8to1)
-wire w_level2_mux_8to1_inst_5_out;
-// IC instance: OpMux3 (level2_mux_8to1)
-wire w_level2_mux_8to1_inst_6_out;
-// IC instance: OpMux4 (level2_mux_8to1)
-wire w_level2_mux_8to1_inst_7_out;
-// IC instance: OpMux5 (level2_mux_8to1)
-wire w_level2_mux_8to1_inst_8_out;
-// IC instance: OpMux6 (level2_mux_8to1)
-wire w_level2_mux_8to1_inst_9_out;
-// IC instance: OpMux7 (level2_mux_8to1)
-wire w_level2_mux_8to1_inst_10_out;
-wire aux_nor_11;
-wire aux_xor_12;
-wire aux_not_13;
-wire aux_xor_14;
-wire aux_not_15;
-wire aux_xor_16;
-wire aux_not_17;
-wire aux_xor_18;
-wire aux_not_19;
-wire aux_xor_20;
-wire aux_not_21;
-wire aux_xor_22;
-wire aux_not_23;
-wire aux_xor_24;
+wire aux_not_3;
+wire aux_xor_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
+wire aux_node_8;
+wire aux_node_9;
+wire aux_node_10;
+wire aux_node_11;
+wire aux_node_12;
+wire aux_node_13;
+wire aux_not_14;
+wire aux_xor_15;
+wire aux_node_16;
+wire aux_node_17;
+wire aux_node_18;
+wire aux_node_19;
+wire aux_node_20;
+wire aux_node_21;
+wire aux_node_22;
+wire aux_node_23;
+wire aux_node_24;
 wire aux_not_25;
 wire aux_xor_26;
-wire aux_not_27;
+wire aux_node_27;
+wire aux_node_28;
+wire aux_node_29;
+wire aux_node_30;
+wire aux_node_31;
+wire aux_node_32;
+wire aux_node_33;
+wire aux_node_34;
+wire aux_node_35;
+wire aux_not_36;
+wire aux_xor_37;
+wire aux_node_38;
+wire aux_node_39;
+wire aux_node_40;
+wire aux_node_41;
+wire aux_node_42;
+wire aux_node_43;
+wire aux_node_44;
+wire aux_node_45;
+wire aux_node_46;
+wire aux_not_47;
+wire aux_xor_48;
+wire aux_node_49;
+wire aux_node_50;
+wire aux_node_51;
+wire aux_node_52;
+wire aux_node_53;
+wire aux_node_54;
+wire aux_node_55;
+wire aux_node_56;
+wire aux_node_57;
+wire aux_not_58;
+wire aux_xor_59;
+wire aux_node_60;
+wire aux_node_61;
+wire aux_node_62;
+wire aux_node_63;
+wire aux_node_64;
+wire aux_node_65;
+wire aux_node_66;
+wire aux_node_67;
+wire aux_node_68;
+wire aux_not_69;
+wire aux_xor_70;
+wire aux_node_71;
+wire aux_node_72;
+wire aux_node_73;
+wire aux_node_74;
+wire aux_node_75;
+wire aux_node_76;
+wire aux_node_77;
+wire aux_node_78;
+wire aux_node_79;
+wire aux_not_80;
+wire aux_xor_81;
+wire aux_node_82;
+wire aux_node_83;
+wire aux_node_84;
+wire aux_node_85;
+wire aux_node_86;
+wire aux_node_87;
+wire aux_node_88;
+wire aux_node_89;
+wire aux_node_90;
+wire aux_node_91;
+wire aux_node_92;
+wire aux_node_93;
+wire aux_node_94;
+wire aux_node_95;
+wire aux_node_96;
+wire aux_node_97;
+wire aux_node_98;
+wire aux_node_99;
+wire aux_node_100;
+wire aux_node_101;
+wire aux_node_102;
+wire aux_node_103;
+wire aux_node_104;
+wire aux_node_105;
+wire aux_node_106;
+wire aux_node_107;
+wire aux_node_108;
+reg aux_mux_109 = 1'b0;
+reg aux_mux_110 = 1'b0;
+reg aux_mux_111 = 1'b0;
+reg aux_mux_112 = 1'b0;
+reg aux_mux_113 = 1'b0;
+reg aux_mux_114 = 1'b0;
+reg aux_mux_115 = 1'b0;
+reg aux_mux_116 = 1'b0;
+wire aux_node_117;
+wire aux_node_118;
+wire aux_node_119;
+wire aux_node_120;
+wire aux_node_121;
+wire aux_node_122;
+wire aux_node_123;
+wire aux_node_124;
+wire aux_node_125;
+wire aux_node_126;
+wire aux_node_127;
+wire aux_node_128;
+wire aux_node_129;
+wire aux_node_130;
+wire aux_node_131;
+wire aux_node_132;
+wire aux_node_133;
+wire aux_node_134;
+wire aux_node_135;
+wire aux_node_136;
+wire aux_node_137;
+wire aux_node_138;
+wire aux_node_139;
+wire aux_node_140;
+wire aux_node_141;
+wire aux_node_142;
+wire aux_node_143;
+wire aux_node_144;
+wire aux_node_145;
+wire aux_node_146;
+wire aux_node_147;
+wire aux_node_148;
+wire aux_node_149;
+wire aux_node_150;
+wire aux_node_151;
+wire aux_node_152;
+wire aux_node_153;
+wire aux_node_154;
+wire aux_node_155;
+wire aux_node_156;
+wire aux_node_157;
+wire aux_node_158;
+wire aux_node_159;
+wire aux_node_160;
+wire aux_node_161;
+wire aux_node_162;
+wire aux_node_163;
+wire aux_node_164;
+wire aux_node_165;
+wire aux_node_166;
+wire aux_node_167;
+wire aux_nor_168;
+wire aux_node_169;
+wire aux_node_170;
+wire aux_node_171;
+wire aux_node_172;
+wire aux_node_173;
+wire aux_node_174;
+wire aux_node_175;
+wire aux_node_176;
+wire aux_node_177;
+wire aux_node_178;
+wire aux_node_179;
+wire aux_node_180;
+wire aux_node_181;
+wire aux_node_182;
+wire aux_node_183;
+wire aux_node_184;
+wire aux_node_185;
+wire aux_node_186;
+wire aux_node_187;
+wire aux_node_188;
 
 // Internal logic
 level4_ripple_alu_4bit level4_ripple_alu_4bit_inst_1 (
-    .a0(a0),
-    .a1(a1),
-    .a2(a2),
-    .a3(a3),
-    .b0(b0),
-    .b1(b1),
-    .b2(b2),
-    .b3(b3),
-    .carryin(carryin),
-    .subcarryin(subcarryin),
+    .a0(aux_node_6),
+    .a1(aux_node_17),
+    .a2(aux_node_28),
+    .a3(aux_node_39),
+    .b0(aux_node_12),
+    .b1(aux_node_23),
+    .b2(aux_node_34),
+    .b3(aux_node_45),
+    .carryin(aux_node_92),
+    .subcarryin(aux_node_94),
     .resultadd0(w_level4_ripple_alu_4bit_inst_1_resultadd0),
     .resultadd1(w_level4_ripple_alu_4bit_inst_1_resultadd1),
     .resultadd2(w_level4_ripple_alu_4bit_inst_1_resultadd2),
@@ -405,16 +688,16 @@ level4_ripple_alu_4bit level4_ripple_alu_4bit_inst_1 (
     .subcarryout(w_level4_ripple_alu_4bit_inst_1_subcarryout)
 );
 level4_ripple_alu_4bit level4_ripple_alu_4bit_inst_2 (
-    .a0(a4),
-    .a1(a5),
-    .a2(a6),
-    .a3(a7),
-    .b0(b4),
-    .b1(b5),
-    .b2(b6),
-    .b3(b7),
-    .carryin(w_level4_ripple_alu_4bit_inst_1_carryout),
-    .subcarryin(w_level4_ripple_alu_4bit_inst_1_subcarryout),
+    .a0(aux_node_50),
+    .a1(aux_node_61),
+    .a2(aux_node_72),
+    .a3(aux_node_83),
+    .b0(aux_node_56),
+    .b1(aux_node_67),
+    .b2(aux_node_78),
+    .b3(aux_node_89),
+    .carryin(aux_node_108),
+    .subcarryin(aux_node_104),
     .resultadd0(w_level4_ripple_alu_4bit_inst_2_resultadd0),
     .resultadd1(w_level4_ripple_alu_4bit_inst_2_resultadd1),
     .resultadd2(w_level4_ripple_alu_4bit_inst_2_resultadd2),
@@ -434,156 +717,325 @@ level4_ripple_alu_4bit level4_ripple_alu_4bit_inst_2 (
     .carryout(w_level4_ripple_alu_4bit_inst_2_carryout),
     .subcarryout(w_level4_ripple_alu_4bit_inst_2_subcarryout)
 );
-level2_mux_8to1 level2_mux_8to1_inst_3 (
-    .data0(w_level4_ripple_alu_4bit_inst_1_resultadd0),
-    .data1(w_level4_ripple_alu_4bit_inst_1_resultsub0),
-    .data2(w_level4_ripple_alu_4bit_inst_1_resultand0),
-    .data3(w_level4_ripple_alu_4bit_inst_1_resultor0),
-    .data4(aux_xor_12),
-    .data5(aux_not_13),
-    .data6(shlin),
-    .data7(a1),
-    .sel0(aluop0),
-    .sel1(aluop1),
-    .sel2(aluop2),
-    .enable(1'b1),
-    .out(w_level2_mux_8to1_inst_3_out)
-);
-level2_mux_8to1 level2_mux_8to1_inst_4 (
-    .data0(w_level4_ripple_alu_4bit_inst_1_resultadd1),
-    .data1(w_level4_ripple_alu_4bit_inst_1_resultsub1),
-    .data2(w_level4_ripple_alu_4bit_inst_1_resultand1),
-    .data3(w_level4_ripple_alu_4bit_inst_1_resultor1),
-    .data4(aux_xor_14),
-    .data5(aux_not_15),
-    .data6(a0),
-    .data7(a2),
-    .sel0(aluop0),
-    .sel1(aluop1),
-    .sel2(aluop2),
-    .enable(1'b1),
-    .out(w_level2_mux_8to1_inst_4_out)
-);
-level2_mux_8to1 level2_mux_8to1_inst_5 (
-    .data0(w_level4_ripple_alu_4bit_inst_1_resultadd2),
-    .data1(w_level4_ripple_alu_4bit_inst_1_resultsub2),
-    .data2(w_level4_ripple_alu_4bit_inst_1_resultand2),
-    .data3(w_level4_ripple_alu_4bit_inst_1_resultor2),
-    .data4(aux_xor_16),
-    .data5(aux_not_17),
-    .data6(a1),
-    .data7(a3),
-    .sel0(aluop0),
-    .sel1(aluop1),
-    .sel2(aluop2),
-    .enable(1'b1),
-    .out(w_level2_mux_8to1_inst_5_out)
-);
-level2_mux_8to1 level2_mux_8to1_inst_6 (
-    .data0(w_level4_ripple_alu_4bit_inst_1_resultadd3),
-    .data1(w_level4_ripple_alu_4bit_inst_1_resultsub3),
-    .data2(w_level4_ripple_alu_4bit_inst_1_resultand3),
-    .data3(w_level4_ripple_alu_4bit_inst_1_resultor3),
-    .data4(aux_xor_18),
-    .data5(aux_not_19),
-    .data6(a2),
-    .data7(a4),
-    .sel0(aluop0),
-    .sel1(aluop1),
-    .sel2(aluop2),
-    .enable(1'b1),
-    .out(w_level2_mux_8to1_inst_6_out)
-);
-level2_mux_8to1 level2_mux_8to1_inst_7 (
-    .data0(w_level4_ripple_alu_4bit_inst_2_resultadd0),
-    .data1(w_level4_ripple_alu_4bit_inst_2_resultsub0),
-    .data2(w_level4_ripple_alu_4bit_inst_2_resultand0),
-    .data3(w_level4_ripple_alu_4bit_inst_2_resultor0),
-    .data4(aux_xor_20),
-    .data5(aux_not_21),
-    .data6(a3),
-    .data7(a5),
-    .sel0(aluop0),
-    .sel1(aluop1),
-    .sel2(aluop2),
-    .enable(1'b1),
-    .out(w_level2_mux_8to1_inst_7_out)
-);
-level2_mux_8to1 level2_mux_8to1_inst_8 (
-    .data0(w_level4_ripple_alu_4bit_inst_2_resultadd1),
-    .data1(w_level4_ripple_alu_4bit_inst_2_resultsub1),
-    .data2(w_level4_ripple_alu_4bit_inst_2_resultand1),
-    .data3(w_level4_ripple_alu_4bit_inst_2_resultor1),
-    .data4(aux_xor_22),
-    .data5(aux_not_23),
-    .data6(a4),
-    .data7(a6),
-    .sel0(aluop0),
-    .sel1(aluop1),
-    .sel2(aluop2),
-    .enable(1'b1),
-    .out(w_level2_mux_8to1_inst_8_out)
-);
-level2_mux_8to1 level2_mux_8to1_inst_9 (
-    .data0(w_level4_ripple_alu_4bit_inst_2_resultadd2),
-    .data1(w_level4_ripple_alu_4bit_inst_2_resultsub2),
-    .data2(w_level4_ripple_alu_4bit_inst_2_resultand2),
-    .data3(w_level4_ripple_alu_4bit_inst_2_resultor2),
-    .data4(aux_xor_24),
-    .data5(aux_not_25),
-    .data6(a5),
-    .data7(a7),
-    .sel0(aluop0),
-    .sel1(aluop1),
-    .sel2(aluop2),
-    .enable(1'b1),
-    .out(w_level2_mux_8to1_inst_9_out)
-);
-level2_mux_8to1 level2_mux_8to1_inst_10 (
-    .data0(w_level4_ripple_alu_4bit_inst_2_resultadd3),
-    .data1(w_level4_ripple_alu_4bit_inst_2_resultsub3),
-    .data2(w_level4_ripple_alu_4bit_inst_2_resultand3),
-    .data3(w_level4_ripple_alu_4bit_inst_2_resultor3),
-    .data4(aux_xor_26),
-    .data5(aux_not_27),
-    .data6(a6),
-    .data7(shrin),
-    .sel0(aluop0),
-    .sel1(aluop1),
-    .sel2(aluop2),
-    .enable(1'b1),
-    .out(w_level2_mux_8to1_inst_10_out)
-);
-assign aux_nor_11 = ~(w_level2_mux_8to1_inst_3_out | w_level2_mux_8to1_inst_4_out | w_level2_mux_8to1_inst_5_out | w_level2_mux_8to1_inst_6_out | w_level2_mux_8to1_inst_7_out | w_level2_mux_8to1_inst_8_out | w_level2_mux_8to1_inst_9_out | w_level2_mux_8to1_inst_10_out);
-assign aux_xor_12 = (a0 ^ b0);
-assign aux_not_13 = ~a0;
-assign aux_xor_14 = (a1 ^ b1);
-assign aux_not_15 = ~a1;
-assign aux_xor_16 = (a2 ^ b2);
-assign aux_not_17 = ~a2;
-assign aux_xor_18 = (a3 ^ b3);
-assign aux_not_19 = ~a3;
-assign aux_xor_20 = (a4 ^ b4);
-assign aux_not_21 = ~a4;
-assign aux_xor_22 = (a5 ^ b5);
-assign aux_not_23 = ~a5;
-assign aux_xor_24 = (a6 ^ b6);
-assign aux_not_25 = ~a6;
-assign aux_xor_26 = (a7 ^ b7);
-assign aux_not_27 = ~a7;
+assign aux_not_3 = ~aux_node_8;
+assign aux_xor_4 = (aux_node_7 ^ aux_node_13);
+assign aux_node_5 = a0;
+assign aux_node_6 = aux_node_5;
+assign aux_node_7 = aux_node_6;
+assign aux_node_8 = aux_node_7;
+assign aux_node_9 = aux_node_8;
+assign aux_node_10 = aux_node_9;
+assign aux_node_11 = b0;
+assign aux_node_12 = aux_node_11;
+assign aux_node_13 = aux_node_12;
+assign aux_not_14 = ~aux_node_19;
+assign aux_xor_15 = (aux_node_18 ^ aux_node_24);
+assign aux_node_16 = a1;
+assign aux_node_17 = aux_node_16;
+assign aux_node_18 = aux_node_17;
+assign aux_node_19 = aux_node_18;
+assign aux_node_20 = aux_node_19;
+assign aux_node_21 = aux_node_20;
+assign aux_node_22 = b1;
+assign aux_node_23 = aux_node_22;
+assign aux_node_24 = aux_node_23;
+assign aux_not_25 = ~aux_node_30;
+assign aux_xor_26 = (aux_node_29 ^ aux_node_35);
+assign aux_node_27 = a2;
+assign aux_node_28 = aux_node_27;
+assign aux_node_29 = aux_node_28;
+assign aux_node_30 = aux_node_29;
+assign aux_node_31 = aux_node_30;
+assign aux_node_32 = aux_node_31;
+assign aux_node_33 = b2;
+assign aux_node_34 = aux_node_33;
+assign aux_node_35 = aux_node_34;
+assign aux_not_36 = ~aux_node_41;
+assign aux_xor_37 = (aux_node_40 ^ aux_node_46);
+assign aux_node_38 = a3;
+assign aux_node_39 = aux_node_38;
+assign aux_node_40 = aux_node_39;
+assign aux_node_41 = aux_node_40;
+assign aux_node_42 = aux_node_41;
+assign aux_node_43 = aux_node_42;
+assign aux_node_44 = b3;
+assign aux_node_45 = aux_node_44;
+assign aux_node_46 = aux_node_45;
+assign aux_not_47 = ~aux_node_52;
+assign aux_xor_48 = (aux_node_51 ^ aux_node_57);
+assign aux_node_49 = a4;
+assign aux_node_50 = aux_node_49;
+assign aux_node_51 = aux_node_50;
+assign aux_node_52 = aux_node_51;
+assign aux_node_53 = aux_node_52;
+assign aux_node_54 = aux_node_53;
+assign aux_node_55 = b4;
+assign aux_node_56 = aux_node_55;
+assign aux_node_57 = aux_node_56;
+assign aux_not_58 = ~aux_node_63;
+assign aux_xor_59 = (aux_node_62 ^ aux_node_68);
+assign aux_node_60 = a5;
+assign aux_node_61 = aux_node_60;
+assign aux_node_62 = aux_node_61;
+assign aux_node_63 = aux_node_62;
+assign aux_node_64 = aux_node_63;
+assign aux_node_65 = aux_node_64;
+assign aux_node_66 = b5;
+assign aux_node_67 = aux_node_66;
+assign aux_node_68 = aux_node_67;
+assign aux_not_69 = ~aux_node_74;
+assign aux_xor_70 = (aux_node_73 ^ aux_node_79);
+assign aux_node_71 = a6;
+assign aux_node_72 = aux_node_71;
+assign aux_node_73 = aux_node_72;
+assign aux_node_74 = aux_node_73;
+assign aux_node_75 = aux_node_74;
+assign aux_node_76 = aux_node_75;
+assign aux_node_77 = b6;
+assign aux_node_78 = aux_node_77;
+assign aux_node_79 = aux_node_78;
+assign aux_not_80 = ~aux_node_85;
+assign aux_xor_81 = (aux_node_84 ^ aux_node_90);
+assign aux_node_82 = a7;
+assign aux_node_83 = aux_node_82;
+assign aux_node_84 = aux_node_83;
+assign aux_node_85 = aux_node_84;
+assign aux_node_86 = aux_node_85;
+assign aux_node_87 = aux_node_86;
+assign aux_node_88 = b7;
+assign aux_node_89 = aux_node_88;
+assign aux_node_90 = aux_node_89;
+assign aux_node_91 = carryin;
+assign aux_node_92 = aux_node_91;
+assign aux_node_93 = subcarryin;
+assign aux_node_94 = aux_node_93;
+assign aux_node_95 = shrin;
+assign aux_node_96 = aux_node_95;
+assign aux_node_97 = aux_node_96;
+assign aux_node_98 = shlin;
+assign aux_node_99 = aux_node_98;
+assign aux_node_100 = aux_node_99;
+assign aux_node_101 = w_level4_ripple_alu_4bit_inst_1_subcarryout;
+assign aux_node_102 = aux_node_101;
+assign aux_node_103 = aux_node_102;
+assign aux_node_104 = aux_node_103;
+assign aux_node_105 = w_level4_ripple_alu_4bit_inst_1_carryout;
+assign aux_node_106 = aux_node_105;
+assign aux_node_107 = aux_node_106;
+assign aux_node_108 = aux_node_107;
+    //Multiplexer
+    always @(*)
+    begin
+        case({aux_node_167, aux_node_150, aux_node_133})
+            3'd0: aux_mux_109 = w_level4_ripple_alu_4bit_inst_1_resultadd0;
+            3'd1: aux_mux_109 = w_level4_ripple_alu_4bit_inst_1_resultsub0;
+            3'd2: aux_mux_109 = w_level4_ripple_alu_4bit_inst_1_resultand0;
+            3'd3: aux_mux_109 = w_level4_ripple_alu_4bit_inst_1_resultor0;
+            3'd4: aux_mux_109 = aux_xor_4;
+            3'd5: aux_mux_109 = aux_not_3;
+            3'd6: aux_mux_109 = aux_node_100;
+            3'd7: aux_mux_109 = aux_node_21;
+            default: aux_mux_109 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+    //Multiplexer
+    always @(*)
+    begin
+        case({aux_node_165, aux_node_148, aux_node_131})
+            3'd0: aux_mux_110 = w_level4_ripple_alu_4bit_inst_1_resultadd1;
+            3'd1: aux_mux_110 = w_level4_ripple_alu_4bit_inst_1_resultsub1;
+            3'd2: aux_mux_110 = w_level4_ripple_alu_4bit_inst_1_resultand1;
+            3'd3: aux_mux_110 = w_level4_ripple_alu_4bit_inst_1_resultor1;
+            3'd4: aux_mux_110 = aux_xor_15;
+            3'd5: aux_mux_110 = aux_not_14;
+            3'd6: aux_mux_110 = aux_node_10;
+            3'd7: aux_mux_110 = aux_node_32;
+            default: aux_mux_110 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+    //Multiplexer
+    always @(*)
+    begin
+        case({aux_node_163, aux_node_146, aux_node_129})
+            3'd0: aux_mux_111 = w_level4_ripple_alu_4bit_inst_1_resultadd2;
+            3'd1: aux_mux_111 = w_level4_ripple_alu_4bit_inst_1_resultsub2;
+            3'd2: aux_mux_111 = w_level4_ripple_alu_4bit_inst_1_resultand2;
+            3'd3: aux_mux_111 = w_level4_ripple_alu_4bit_inst_1_resultor2;
+            3'd4: aux_mux_111 = aux_xor_26;
+            3'd5: aux_mux_111 = aux_not_25;
+            3'd6: aux_mux_111 = aux_node_21;
+            3'd7: aux_mux_111 = aux_node_43;
+            default: aux_mux_111 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+    //Multiplexer
+    always @(*)
+    begin
+        case({aux_node_161, aux_node_144, aux_node_127})
+            3'd0: aux_mux_112 = w_level4_ripple_alu_4bit_inst_1_resultadd3;
+            3'd1: aux_mux_112 = w_level4_ripple_alu_4bit_inst_1_resultsub3;
+            3'd2: aux_mux_112 = w_level4_ripple_alu_4bit_inst_1_resultand3;
+            3'd3: aux_mux_112 = w_level4_ripple_alu_4bit_inst_1_resultor3;
+            3'd4: aux_mux_112 = aux_xor_37;
+            3'd5: aux_mux_112 = aux_not_36;
+            3'd6: aux_mux_112 = aux_node_32;
+            3'd7: aux_mux_112 = aux_node_54;
+            default: aux_mux_112 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+    //Multiplexer
+    always @(*)
+    begin
+        case({aux_node_159, aux_node_142, aux_node_125})
+            3'd0: aux_mux_113 = w_level4_ripple_alu_4bit_inst_2_resultadd0;
+            3'd1: aux_mux_113 = w_level4_ripple_alu_4bit_inst_2_resultsub0;
+            3'd2: aux_mux_113 = w_level4_ripple_alu_4bit_inst_2_resultand0;
+            3'd3: aux_mux_113 = w_level4_ripple_alu_4bit_inst_2_resultor0;
+            3'd4: aux_mux_113 = aux_xor_48;
+            3'd5: aux_mux_113 = aux_not_47;
+            3'd6: aux_mux_113 = aux_node_43;
+            3'd7: aux_mux_113 = aux_node_65;
+            default: aux_mux_113 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+    //Multiplexer
+    always @(*)
+    begin
+        case({aux_node_157, aux_node_140, aux_node_123})
+            3'd0: aux_mux_114 = w_level4_ripple_alu_4bit_inst_2_resultadd1;
+            3'd1: aux_mux_114 = w_level4_ripple_alu_4bit_inst_2_resultsub1;
+            3'd2: aux_mux_114 = w_level4_ripple_alu_4bit_inst_2_resultand1;
+            3'd3: aux_mux_114 = w_level4_ripple_alu_4bit_inst_2_resultor1;
+            3'd4: aux_mux_114 = aux_xor_59;
+            3'd5: aux_mux_114 = aux_not_58;
+            3'd6: aux_mux_114 = aux_node_54;
+            3'd7: aux_mux_114 = aux_node_76;
+            default: aux_mux_114 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+    //Multiplexer
+    always @(*)
+    begin
+        case({aux_node_155, aux_node_138, aux_node_121})
+            3'd0: aux_mux_115 = w_level4_ripple_alu_4bit_inst_2_resultadd2;
+            3'd1: aux_mux_115 = w_level4_ripple_alu_4bit_inst_2_resultsub2;
+            3'd2: aux_mux_115 = w_level4_ripple_alu_4bit_inst_2_resultand2;
+            3'd3: aux_mux_115 = w_level4_ripple_alu_4bit_inst_2_resultor2;
+            3'd4: aux_mux_115 = aux_xor_70;
+            3'd5: aux_mux_115 = aux_not_69;
+            3'd6: aux_mux_115 = aux_node_65;
+            3'd7: aux_mux_115 = aux_node_87;
+            default: aux_mux_115 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+    //Multiplexer
+    always @(*)
+    begin
+        case({aux_node_153, aux_node_136, aux_node_119})
+            3'd0: aux_mux_116 = w_level4_ripple_alu_4bit_inst_2_resultadd3;
+            3'd1: aux_mux_116 = w_level4_ripple_alu_4bit_inst_2_resultsub3;
+            3'd2: aux_mux_116 = w_level4_ripple_alu_4bit_inst_2_resultand3;
+            3'd3: aux_mux_116 = w_level4_ripple_alu_4bit_inst_2_resultor3;
+            3'd4: aux_mux_116 = aux_xor_81;
+            3'd5: aux_mux_116 = aux_not_80;
+            3'd6: aux_mux_116 = aux_node_76;
+            3'd7: aux_mux_116 = aux_node_97;
+            default: aux_mux_116 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+assign aux_node_117 = aluop0;
+assign aux_node_118 = aux_node_117;
+assign aux_node_119 = aux_node_118;
+assign aux_node_120 = aux_node_118;
+assign aux_node_121 = aux_node_120;
+assign aux_node_122 = aux_node_120;
+assign aux_node_123 = aux_node_122;
+assign aux_node_124 = aux_node_122;
+assign aux_node_125 = aux_node_124;
+assign aux_node_126 = aux_node_124;
+assign aux_node_127 = aux_node_126;
+assign aux_node_128 = aux_node_126;
+assign aux_node_129 = aux_node_128;
+assign aux_node_130 = aux_node_128;
+assign aux_node_131 = aux_node_130;
+assign aux_node_132 = aux_node_130;
+assign aux_node_133 = aux_node_132;
+assign aux_node_134 = aluop1;
+assign aux_node_135 = aux_node_134;
+assign aux_node_136 = aux_node_135;
+assign aux_node_137 = aux_node_135;
+assign aux_node_138 = aux_node_137;
+assign aux_node_139 = aux_node_137;
+assign aux_node_140 = aux_node_139;
+assign aux_node_141 = aux_node_139;
+assign aux_node_142 = aux_node_141;
+assign aux_node_143 = aux_node_141;
+assign aux_node_144 = aux_node_143;
+assign aux_node_145 = aux_node_143;
+assign aux_node_146 = aux_node_145;
+assign aux_node_147 = aux_node_145;
+assign aux_node_148 = aux_node_147;
+assign aux_node_149 = aux_node_147;
+assign aux_node_150 = aux_node_149;
+assign aux_node_151 = aluop2;
+assign aux_node_152 = aux_node_151;
+assign aux_node_153 = aux_node_152;
+assign aux_node_154 = aux_node_152;
+assign aux_node_155 = aux_node_154;
+assign aux_node_156 = aux_node_154;
+assign aux_node_157 = aux_node_156;
+assign aux_node_158 = aux_node_156;
+assign aux_node_159 = aux_node_158;
+assign aux_node_160 = aux_node_158;
+assign aux_node_161 = aux_node_160;
+assign aux_node_162 = aux_node_160;
+assign aux_node_163 = aux_node_162;
+assign aux_node_164 = aux_node_162;
+assign aux_node_165 = aux_node_164;
+assign aux_node_166 = aux_node_164;
+assign aux_node_167 = aux_node_166;
+assign aux_nor_168 = ~(aux_node_171 | aux_node_173 | aux_node_175 | aux_node_177 | aux_node_179 | aux_node_181 | aux_node_183 | aux_node_185);
+assign aux_node_169 = aux_mux_116;
+assign aux_node_170 = aux_mux_109;
+assign aux_node_171 = aux_node_170;
+assign aux_node_172 = aux_mux_110;
+assign aux_node_173 = aux_node_172;
+assign aux_node_174 = aux_mux_111;
+assign aux_node_175 = aux_node_174;
+assign aux_node_176 = aux_mux_112;
+assign aux_node_177 = aux_node_176;
+assign aux_node_178 = aux_mux_113;
+assign aux_node_179 = aux_node_178;
+assign aux_node_180 = aux_mux_114;
+assign aux_node_181 = aux_node_180;
+assign aux_node_182 = aux_mux_115;
+assign aux_node_183 = aux_node_182;
+assign aux_node_184 = aux_node_169;
+assign aux_node_185 = aux_node_184;
+assign aux_node_186 = aux_node_169;
+assign aux_node_187 = w_level4_ripple_alu_4bit_inst_2_subcarryout;
+assign aux_node_188 = aux_node_187;
 
-assign result0 = w_level2_mux_8to1_inst_3_out;
-assign result1 = w_level2_mux_8to1_inst_4_out;
-assign result2 = w_level2_mux_8to1_inst_5_out;
-assign result3 = w_level2_mux_8to1_inst_6_out;
-assign result4 = w_level2_mux_8to1_inst_7_out;
-assign result5 = w_level2_mux_8to1_inst_8_out;
-assign result6 = w_level2_mux_8to1_inst_9_out;
-assign result7 = w_level2_mux_8to1_inst_10_out;
-assign zero = aux_nor_11;
-assign sign = w_level2_mux_8to1_inst_10_out;
+assign result0 = aux_node_170;
+assign result1 = aux_node_172;
+assign result2 = aux_node_174;
+assign result3 = aux_node_176;
+assign result4 = aux_node_178;
+assign result5 = aux_node_180;
+assign result6 = aux_node_182;
+assign result7 = aux_node_184;
+assign zero = aux_nor_168;
+assign sign = aux_node_186;
 assign carryout = w_level4_ripple_alu_4bit_inst_2_carryout;
-assign subcarryout = w_level4_ripple_alu_4bit_inst_2_subcarryout;
+assign subcarryout = aux_node_188;
 endmodule
 
 // Module for LEVEL7_EXECUTION_DATAPATH (generated from level7_execution_datapath.panda)
@@ -632,28 +1084,66 @@ wire w_level6_alu_8bit_inst_1_zero;
 wire w_level6_alu_8bit_inst_1_sign;
 wire w_level6_alu_8bit_inst_1_carryout;
 wire w_level6_alu_8bit_inst_1_subcarryout;
+wire aux_node_2;
+wire aux_node_3;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
+wire aux_node_8;
+wire aux_node_9;
+wire aux_node_10;
+wire aux_node_11;
+wire aux_node_12;
+wire aux_node_13;
+wire aux_node_14;
+wire aux_node_15;
+wire aux_node_16;
+wire aux_node_17;
+wire aux_node_18;
+wire aux_node_19;
+wire aux_node_20;
+wire aux_node_21;
+wire aux_node_22;
+wire aux_node_23;
+wire aux_node_24;
+wire aux_node_25;
+wire aux_node_26;
+wire aux_node_27;
+wire aux_node_28;
+wire aux_node_29;
+wire aux_node_30;
+wire aux_node_31;
+wire aux_node_32;
+wire aux_node_33;
+wire aux_node_34;
+wire aux_node_35;
+wire aux_node_36;
+wire aux_node_37;
+wire aux_node_38;
+wire aux_node_39;
 
 // Internal logic
 level6_alu_8bit level6_alu_8bit_inst_1 (
-    .a0(operanda0),
-    .a1(operanda1),
-    .a2(operanda2),
-    .a3(operanda3),
-    .a4(operanda4),
-    .a5(operanda5),
-    .a6(operanda6),
-    .a7(operanda7),
-    .b0(operandb0),
-    .b1(operandb1),
-    .b2(operandb2),
-    .b3(operandb3),
-    .b4(operandb4),
-    .b5(operandb5),
-    .b6(operandb6),
-    .b7(operandb7),
-    .aluop0(aluop0),
-    .aluop1(aluop1),
-    .aluop2(aluop2),
+    .a0(aux_node_3),
+    .a1(aux_node_5),
+    .a2(aux_node_7),
+    .a3(aux_node_9),
+    .a4(aux_node_11),
+    .a5(aux_node_13),
+    .a6(aux_node_15),
+    .a7(aux_node_17),
+    .b0(aux_node_19),
+    .b1(aux_node_21),
+    .b2(aux_node_23),
+    .b3(aux_node_25),
+    .b4(aux_node_27),
+    .b5(aux_node_29),
+    .b6(aux_node_31),
+    .b7(aux_node_33),
+    .aluop0(aux_node_35),
+    .aluop1(aux_node_37),
+    .aluop2(aux_node_39),
     .carryin(1'b0),
     .subcarryin(1'b1),
     .shrin(1'b0),
@@ -671,6 +1161,44 @@ level6_alu_8bit level6_alu_8bit_inst_1 (
     .carryout(w_level6_alu_8bit_inst_1_carryout),
     .subcarryout(w_level6_alu_8bit_inst_1_subcarryout)
 );
+assign aux_node_2 = operanda0;
+assign aux_node_3 = aux_node_2;
+assign aux_node_4 = operanda1;
+assign aux_node_5 = aux_node_4;
+assign aux_node_6 = operanda2;
+assign aux_node_7 = aux_node_6;
+assign aux_node_8 = operanda3;
+assign aux_node_9 = aux_node_8;
+assign aux_node_10 = operanda4;
+assign aux_node_11 = aux_node_10;
+assign aux_node_12 = operanda5;
+assign aux_node_13 = aux_node_12;
+assign aux_node_14 = operanda6;
+assign aux_node_15 = aux_node_14;
+assign aux_node_16 = operanda7;
+assign aux_node_17 = aux_node_16;
+assign aux_node_18 = operandb0;
+assign aux_node_19 = aux_node_18;
+assign aux_node_20 = operandb1;
+assign aux_node_21 = aux_node_20;
+assign aux_node_22 = operandb2;
+assign aux_node_23 = aux_node_22;
+assign aux_node_24 = operandb3;
+assign aux_node_25 = aux_node_24;
+assign aux_node_26 = operandb4;
+assign aux_node_27 = aux_node_26;
+assign aux_node_28 = operandb5;
+assign aux_node_29 = aux_node_28;
+assign aux_node_30 = operandb6;
+assign aux_node_31 = aux_node_30;
+assign aux_node_32 = operandb7;
+assign aux_node_33 = aux_node_32;
+assign aux_node_34 = aluop0;
+assign aux_node_35 = aux_node_34;
+assign aux_node_36 = aluop1;
+assign aux_node_37 = aux_node_36;
+assign aux_node_38 = aluop2;
+assign aux_node_39 = aux_node_38;
 
 assign result0 = w_level6_alu_8bit_inst_1_result0;
 assign result1 = w_level6_alu_8bit_inst_1_result1;

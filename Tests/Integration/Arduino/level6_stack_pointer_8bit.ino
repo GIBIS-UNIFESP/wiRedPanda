@@ -56,644 +56,904 @@ bool aux_level6_stack_pointer_8bit_0_sp4_4 = LOW;
 bool aux_level6_stack_pointer_8bit_0_sp5_5 = LOW;
 bool aux_level6_stack_pointer_8bit_0_sp6_6 = LOW;
 bool aux_level6_stack_pointer_8bit_0_sp7_7 = LOW;
-// IC: Adder
-bool aux_level6_stack_pointer_8bit_0_adder_0_sum0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_sum1_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_sum2_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_sum3_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_sum4_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_sum5_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_sum6_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_sum7_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_carryout_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_21 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_22 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_23 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_24 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_node_25 = LOW;
-// IC: FA0
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_sum = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_carryout_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_xor_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_and_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_xor_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_and_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa0_26_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa0_26_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa0_26_2 = LOW;
-// End IC: FA0
-// IC: FA1
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_sum = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_carryout_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_xor_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_and_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_xor_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_and_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa1_27_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa1_27_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa1_27_2 = LOW;
-// End IC: FA1
-// IC: FA2
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_sum = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_carryout_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_xor_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_and_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_xor_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_and_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa2_28_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa2_28_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa2_28_2 = LOW;
-// End IC: FA2
-// IC: FA3
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_sum = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_carryout_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_xor_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_and_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_xor_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_and_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa3_29_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa3_29_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa3_29_2 = LOW;
-// End IC: FA3
-// IC: FA4
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_sum = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_carryout_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_xor_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_and_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_xor_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_and_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa4_30_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa4_30_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa4_30_2 = LOW;
-// End IC: FA4
-// IC: FA5
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_sum = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_carryout_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_xor_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_and_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_xor_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_and_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa5_31_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa5_31_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa5_31_2 = LOW;
-// End IC: FA5
-// IC: FA6
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_sum = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_carryout_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_xor_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_and_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_xor_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_and_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa6_32_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa6_32_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa6_32_2 = LOW;
-// End IC: FA6
-// IC: FA7
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_sum = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_carryout_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_xor_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_and_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_xor_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_and_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa7_33_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa7_33_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa7_33_2 = LOW;
-// End IC: FA7
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_3 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_4 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_5 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_7 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_8 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_10 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_11 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_12 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_13 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_14 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_15 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_adder_0_16 = LOW;
-// End IC: Adder
-// IC: CountMux
-bool aux_level6_stack_pointer_8bit_0_countmux_1_out0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_out1_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_out2_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_out3_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_out4_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_out5_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_out6_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_out7_7 = LOW;
-// IC: MuxLow
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out1_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out2_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out3_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_12 = LOW;
-// IC: Mux0
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_3 = LOW;
-// End IC: Mux0
-// IC: Mux1
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_3 = LOW;
-// End IC: Mux1
-// IC: Mux2
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_3 = LOW;
-// End IC: Mux2
-// IC: Mux3
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_3 = LOW;
-// End IC: Mux3
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_3 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_4 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_5 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_7 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_8 = LOW;
-// End IC: MuxLow
-// IC: MuxHigh
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out1_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out2_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out3_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_12 = LOW;
-// IC: Mux0
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_3 = LOW;
-// End IC: Mux0
-// IC: Mux1
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_3 = LOW;
-// End IC: Mux1
-// IC: Mux2
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_3 = LOW;
-// End IC: Mux2
-// IC: Mux3
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_3 = LOW;
-// End IC: Mux3
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_3 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_4 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_5 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_7 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_8 = LOW;
-// End IC: MuxHigh
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_21 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_22 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_23 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_24 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_25 = LOW;
-bool aux_level6_stack_pointer_8bit_0_countmux_1_node_26 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_3 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_4 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_5 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_7 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_8 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_10 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_11 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_12 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_13 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_14 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_15 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_16 = LOW;
-// End IC: CountMux
-// IC: LoadMux
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_out0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_out1_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_out2_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_out3_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_out4_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_out5_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_out6_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_out7_7 = LOW;
-// IC: MuxLow
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out1_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out2_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out3_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_12 = LOW;
-// IC: Mux0
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_3 = LOW;
-// End IC: Mux0
-// IC: Mux1
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_3 = LOW;
-// End IC: Mux1
-// IC: Mux2
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_3 = LOW;
-// End IC: Mux2
-// IC: Mux3
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_3 = LOW;
-// End IC: Mux3
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_3 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_4 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_5 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_7 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_8 = LOW;
-// End IC: MuxLow
-// IC: MuxHigh
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out1_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out2_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out3_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_12 = LOW;
-// IC: Mux0
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_3 = LOW;
-// End IC: Mux0
-// IC: Mux1
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_3 = LOW;
-// End IC: Mux1
-// IC: Mux2
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_3 = LOW;
-// End IC: Mux2
-// IC: Mux3
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_out = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_mux_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_and_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_3 = LOW;
-// End IC: Mux3
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_3 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_4 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_5 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_7 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_8 = LOW;
-// End IC: MuxHigh
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_21 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_22 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_23 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_24 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_25 = LOW;
-bool aux_level6_stack_pointer_8bit_0_loadmux_2_node_26 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_3 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_4 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_5 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_6 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_7 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_8 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_9 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_10 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_11 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_12 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_13 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_14 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_15 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_16 = LOW;
-// End IC: LoadMux
-bool aux_level6_stack_pointer_8bit_0_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_node_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_node_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_node_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_node_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_node_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_node_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_node_10 = LOW;
+// IC: ADD 1 OR -1
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum1_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum2_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum3_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum4_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum5_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum6_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum7_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_carryout_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_16 = LOW;
+// IC: BIT 0
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_sum = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_carryout_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_xor_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_and_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_xor_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_and_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_or_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_21 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_2 = LOW;
+// End IC: BIT 0
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_21 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_22 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_23 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_24 = LOW;
+// IC: BIT 1
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_sum = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_carryout_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_xor_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_and_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_xor_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_and_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_or_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_21 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_2 = LOW;
+// End IC: BIT 1
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_26 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_27 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_28 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_29 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_30 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_31 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_32 = LOW;
+// IC: BIT 2
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_sum = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_carryout_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_xor_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_and_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_xor_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_and_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_or_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_21 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_2 = LOW;
+// End IC: BIT 2
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_34 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_35 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_36 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_37 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_38 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_39 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_40 = LOW;
+// IC: BIT 3
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_sum = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_carryout_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_xor_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_and_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_xor_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_and_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_or_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_21 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_2 = LOW;
+// End IC: BIT 3
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_42 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_43 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_44 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_45 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_46 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_47 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_48 = LOW;
+// IC: BIT 4
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_sum = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_carryout_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_xor_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_and_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_xor_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_and_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_or_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_21 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_2 = LOW;
+// End IC: BIT 4
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_50 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_51 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_52 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_53 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_54 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_55 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_56 = LOW;
+// IC: BIT 5
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_sum = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_carryout_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_xor_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_and_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_xor_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_and_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_or_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_21 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_2 = LOW;
+// End IC: BIT 5
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_58 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_59 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_60 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_61 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_62 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_63 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_64 = LOW;
+// IC: BIT 6
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_sum = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_carryout_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_xor_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_and_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_xor_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_and_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_or_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_21 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_2 = LOW;
+// End IC: BIT 6
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_66 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_67 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_68 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_69 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_70 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_71 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_72 = LOW;
+// IC: BIT 7
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_sum = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_carryout_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_xor_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_and_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_xor_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_and_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_or_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_21 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_2 = LOW;
+// End IC: BIT 7
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_74 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_75 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_76 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_77 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_78 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_79 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_80 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_81 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_82 = LOW;
+bool aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_83 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_3 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_4 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_5 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_6 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_8 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_9 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_10 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_11 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_12 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_13 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_14 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_15 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_16 = LOW;
+// End IC: ADD 1 OR -1
+// IC: COUNT
+bool aux_level6_stack_pointer_8bit_0_count_1_out0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_out1_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_out2_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_out3_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_out4_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_out5_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_out6_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_out7_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_16 = LOW;
+// IC: BITS 0 TO 3
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out1_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out2_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out3_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_8 = LOW;
+// IC: BIT 0
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_3 = LOW;
+// End IC: BIT 0
+// IC: BIT 1
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_3 = LOW;
+// End IC: BIT 1
+// IC: BIT 2
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_3 = LOW;
+// End IC: BIT 2
+// IC: BIT 3
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_3 = LOW;
+// End IC: BIT 3
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_21 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_22 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_23 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_24 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_25 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_26 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_27 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_28 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_29 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_3 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_4 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_5 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_6 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_8 = LOW;
+// End IC: BITS 0 TO 3
+// IC: BITS 4 TO 7
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out1_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out2_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out3_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_8 = LOW;
+// IC: BIT 0
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_3 = LOW;
+// End IC: BIT 0
+// IC: BIT 1
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_3 = LOW;
+// End IC: BIT 1
+// IC: BIT 2
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_3 = LOW;
+// End IC: BIT 2
+// IC: BIT 3
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_3 = LOW;
+// End IC: BIT 3
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_21 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_22 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_23 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_24 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_25 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_26 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_27 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_28 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_29 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_3 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_4 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_5 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_6 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_8 = LOW;
+// End IC: BITS 4 TO 7
+bool aux_level6_stack_pointer_8bit_0_count_1_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_21 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_22 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_23 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_24 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_25 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_26 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_27 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_28 = LOW;
+bool aux_level6_stack_pointer_8bit_0_count_1_node_29 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_3 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_4 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_5 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_6 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_8 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_9 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_10 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_11 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_12 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_13 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_14 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_15 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_count_1_16 = LOW;
+// End IC: COUNT
+// IC: LOAD
+bool aux_level6_stack_pointer_8bit_0_load_2_out0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_out1_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_out2_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_out3_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_out4_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_out5_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_out6_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_out7_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_8 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_9 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_10 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_11 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_12 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_16 = LOW;
+// IC: BITS 0 TO 3
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out1_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out2_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out3_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_8 = LOW;
+// IC: BIT 0
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_3 = LOW;
+// End IC: BIT 0
+// IC: BIT 1
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_3 = LOW;
+// End IC: BIT 1
+// IC: BIT 2
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_3 = LOW;
+// End IC: BIT 2
+// IC: BIT 3
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_3 = LOW;
+// End IC: BIT 3
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_21 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_22 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_23 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_24 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_25 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_26 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_27 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_28 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_29 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_3 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_4 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_5 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_6 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_8 = LOW;
+// End IC: BITS 0 TO 3
+// IC: BITS 4 TO 7
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out1_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out2_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out3_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_7 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_8 = LOW;
+// IC: BIT 0
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_3 = LOW;
+// End IC: BIT 0
+// IC: BIT 1
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_3 = LOW;
+// End IC: BIT 1
+// IC: BIT 2
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_3 = LOW;
+// End IC: BIT 2
+// IC: BIT 3
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_out = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_0 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_1 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_mux_2 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_3 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_4 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_and_5 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_6 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_3 = LOW;
+// End IC: BIT 3
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_13 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_14 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_15 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_16 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_17 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_18 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_21 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_22 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_23 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_24 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_25 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_26 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_27 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_28 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_29 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_3 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_4 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_5 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_6 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_8 = LOW;
+// End IC: BITS 4 TO 7
+bool aux_level6_stack_pointer_8bit_0_load_2_node_19 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_20 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_21 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_22 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_23 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_24 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_25 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_26 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_27 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_28 = LOW;
+bool aux_level6_stack_pointer_8bit_0_load_2_node_29 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_0 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_1 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_2 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_3 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_4 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_5 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_6 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_7 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_8 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_9 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_10 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_11 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_12 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_13 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_14 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_15 = LOW;
+bool aux_ic_input_level6_stack_pointer_8bit_0_load_2_16 = LOW;
+// End IC: LOAD
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_next = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_3_1_q = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_3_1_q_next = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_inclk = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_last = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_next = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_4_1_q = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_4_1_q_next = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_inclk = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_last = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_next = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_5_1_q = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_5_1_q_next = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_inclk = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_last = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_next = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_6_1_q = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_6_1_q_next = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_inclk = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_last = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_next = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_7_1_q = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_7_1_q_next = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_inclk = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_last = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_next = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_8_1_q = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_8_1_q_next = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_inclk = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_last = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_next = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_9_1_q = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_9_1_q_next = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_inclk = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_last = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_next = LOW;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_10_1_q = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_10_1_q_next = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_inclk = HIGH;
+bool aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_last = LOW;
 bool aux_level6_stack_pointer_8bit_0_node_11 = LOW;
 bool aux_level6_stack_pointer_8bit_0_node_12 = LOW;
 bool aux_level6_stack_pointer_8bit_0_node_13 = LOW;
@@ -707,248 +967,131 @@ bool aux_level6_stack_pointer_8bit_0_node_20 = LOW;
 bool aux_level6_stack_pointer_8bit_0_node_21 = LOW;
 bool aux_level6_stack_pointer_8bit_0_node_22 = LOW;
 bool aux_level6_stack_pointer_8bit_0_node_23 = LOW;
-bool aux_level6_stack_pointer_8bit_0_xor_24 = LOW;
-bool aux_level6_stack_pointer_8bit_0_not_25 = LOW;
-// IC: FF0
-bool aux_level6_stack_pointer_8bit_0_ff0_28_q = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_q_bar_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_not_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_not_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_not_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_or_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_or_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_or_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_not_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_and_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_and_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_nor_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_nor_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_and_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_and_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_nor_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_nor_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff0_28_node_21 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_3 = LOW;
-// End IC: FF0
-// IC: FF1
-bool aux_level6_stack_pointer_8bit_0_ff1_29_q = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_q_bar_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_not_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_not_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_not_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_or_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_or_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_or_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_not_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_and_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_and_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_nor_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_nor_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_and_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_and_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_nor_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_nor_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff1_29_node_21 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_3 = LOW;
-// End IC: FF1
-// IC: FF2
-bool aux_level6_stack_pointer_8bit_0_ff2_30_q = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_q_bar_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_not_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_not_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_not_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_or_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_or_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_or_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_not_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_and_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_and_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_nor_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_nor_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_and_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_and_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_nor_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_nor_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff2_30_node_21 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_3 = LOW;
-// End IC: FF2
-// IC: FF3
-bool aux_level6_stack_pointer_8bit_0_ff3_31_q = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_q_bar_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_not_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_not_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_not_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_or_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_or_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_or_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_not_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_and_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_and_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_nor_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_nor_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_and_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_and_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_nor_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_nor_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff3_31_node_21 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_3 = LOW;
-// End IC: FF3
-// IC: FF4
-bool aux_level6_stack_pointer_8bit_0_ff4_32_q = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_q_bar_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_not_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_not_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_not_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_or_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_or_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_or_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_not_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_and_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_and_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_nor_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_nor_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_and_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_and_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_nor_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_nor_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff4_32_node_21 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_3 = LOW;
-// End IC: FF4
-// IC: FF5
-bool aux_level6_stack_pointer_8bit_0_ff5_33_q = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_q_bar_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_not_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_not_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_not_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_or_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_or_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_or_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_not_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_and_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_and_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_nor_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_nor_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_and_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_and_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_nor_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_nor_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff5_33_node_21 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_3 = LOW;
-// End IC: FF5
-// IC: FF6
-bool aux_level6_stack_pointer_8bit_0_ff6_34_q = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_q_bar_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_not_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_not_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_not_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_or_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_or_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_or_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_not_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_and_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_and_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_nor_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_nor_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_and_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_and_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_nor_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_nor_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff6_34_node_21 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_3 = LOW;
-// End IC: FF6
-// IC: FF7
-bool aux_level6_stack_pointer_8bit_0_ff7_35_q = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_q_bar_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_node_0 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_node_1 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_node_2 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_node_3 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_not_4 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_not_5 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_not_6 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_or_7 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_or_8 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_or_9 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_or_10 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_not_11 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_and_12 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_and_13 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_nor_14 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_nor_15 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_and_16 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_and_17 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_nor_18 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_nor_19 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_node_20 = LOW;
-bool aux_level6_stack_pointer_8bit_0_ff7_35_node_21 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_0 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_1 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_2 = LOW;
-bool aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_3 = LOW;
-// End IC: FF7
+bool aux_level6_stack_pointer_8bit_0_node_24 = LOW;
+bool aux_level6_stack_pointer_8bit_0_xor_25 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_26 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_27 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_28 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_29 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_30 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_31 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_32 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_33 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_34 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_35 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_36 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_37 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_38 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_39 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_40 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_41 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_42 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_43 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_44 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_45 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_46 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_47 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_48 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_49 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_50 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_51 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_52 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_53 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_54 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_55 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_56 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_57 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_58 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_59 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_60 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_61 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_62 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_63 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_64 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_65 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_66 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_67 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_68 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_69 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_70 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_71 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_72 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_73 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_74 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_75 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_76 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_77 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_78 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_79 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_80 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_81 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_82 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_83 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_84 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_85 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_86 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_87 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_88 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_89 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_90 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_91 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_92 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_93 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_94 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_95 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_96 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_97 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_98 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_99 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_100 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_101 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_102 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_103 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_104 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_105 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_106 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_107 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_108 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_109 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_110 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_111 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_112 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_113 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_114 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_115 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_116 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_117 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_118 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_119 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_120 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_121 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_122 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_123 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_124 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_125 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_126 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_127 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_128 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_129 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_130 = LOW;
+bool aux_level6_stack_pointer_8bit_0_not_131 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_132 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_133 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_134 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_135 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_136 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_137 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_138 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_139 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_140 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_141 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_142 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_143 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_144 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_145 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_146 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_147 = LOW;
+bool aux_level6_stack_pointer_8bit_0_node_148 = LOW;
 bool aux_ic_input_level6_stack_pointer_8bit_0_0 = LOW;
 bool aux_ic_input_level6_stack_pointer_8bit_0_1 = LOW;
 bool aux_ic_input_level6_stack_pointer_8bit_0_2 = LOW;
@@ -963,6 +1106,8 @@ bool aux_ic_input_level6_stack_pointer_8bit_0_10 = LOW;
 bool aux_ic_input_level6_stack_pointer_8bit_0_11 = LOW;
 bool aux_ic_input_level6_stack_pointer_8bit_0_12 = LOW;
 // End IC: LEVEL6_STACK_POINTER_8BIT
+
+bool g_sample = true;
 
 void setup() {
     pinMode(input_switch1, INPUT);
@@ -1004,1036 +1149,1280 @@ void computeLogic() {
     aux_ic_input_level6_stack_pointer_8bit_0_10 = input_switch11_val;
     aux_ic_input_level6_stack_pointer_8bit_0_11 = input_switch12_val;
     aux_ic_input_level6_stack_pointer_8bit_0_12 = input_switch13_val;
-    aux_level6_stack_pointer_8bit_0_node_12 = aux_ic_input_level6_stack_pointer_8bit_0_9;
-    aux_level6_stack_pointer_8bit_0_node_13 = aux_ic_input_level6_stack_pointer_8bit_0_10;
-    aux_level6_stack_pointer_8bit_0_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_0;
-    aux_level6_stack_pointer_8bit_0_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_1;
-    aux_level6_stack_pointer_8bit_0_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_2;
-    aux_level6_stack_pointer_8bit_0_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_3;
-    aux_level6_stack_pointer_8bit_0_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_4;
-    aux_level6_stack_pointer_8bit_0_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_5;
-    aux_level6_stack_pointer_8bit_0_node_9 = aux_ic_input_level6_stack_pointer_8bit_0_6;
-    aux_level6_stack_pointer_8bit_0_node_10 = aux_ic_input_level6_stack_pointer_8bit_0_7;
-    aux_level6_stack_pointer_8bit_0_node_11 = aux_ic_input_level6_stack_pointer_8bit_0_8;
-    aux_level6_stack_pointer_8bit_0_node_14 = aux_ic_input_level6_stack_pointer_8bit_0_11;
-    aux_level6_stack_pointer_8bit_0_node_15 = aux_ic_input_level6_stack_pointer_8bit_0_12;
-    aux_level6_stack_pointer_8bit_0_xor_24 = aux_level6_stack_pointer_8bit_0_node_12 ^ aux_level6_stack_pointer_8bit_0_node_13;
-    // IC: Adder
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_0 = aux_level6_stack_pointer_8bit_0_ff0_28_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_1 = aux_level6_stack_pointer_8bit_0_ff1_29_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_2 = aux_level6_stack_pointer_8bit_0_ff2_30_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_3 = aux_level6_stack_pointer_8bit_0_ff3_31_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_4 = aux_level6_stack_pointer_8bit_0_ff4_32_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_5 = aux_level6_stack_pointer_8bit_0_ff5_33_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_6 = aux_level6_stack_pointer_8bit_0_ff6_34_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_7 = aux_level6_stack_pointer_8bit_0_ff7_35_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_8 = aux_level6_stack_pointer_8bit_0_xor_24;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_9 = aux_level6_stack_pointer_8bit_0_node_12;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_10 = aux_level6_stack_pointer_8bit_0_node_12;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_11 = aux_level6_stack_pointer_8bit_0_node_12;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_12 = aux_level6_stack_pointer_8bit_0_node_12;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_13 = aux_level6_stack_pointer_8bit_0_node_12;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_14 = aux_level6_stack_pointer_8bit_0_node_12;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_15 = aux_level6_stack_pointer_8bit_0_node_12;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_16 = LOW;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_0;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_8;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_16 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_16;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_9 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_9;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_10 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_10;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_3;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_11 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_11;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_4;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_12 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_12;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_5;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_13 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_13;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_6;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_14 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_14;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_7;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_15 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_15;
-    // IC: FA0
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa0_26_0 = aux_level6_stack_pointer_8bit_0_adder_0_node_0;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa0_26_1 = aux_level6_stack_pointer_8bit_0_adder_0_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa0_26_2 = aux_level6_stack_pointer_8bit_0_adder_0_node_16;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa0_26_0;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa0_26_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa0_26_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_xor_3 = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_0 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_and_4 = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_0 && aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_and_6 = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_xor_3 && aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_xor_5 = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_xor_3 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_or_7 = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_and_4 || aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_and_6;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_8 = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_xor_5;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_9 = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_or_7;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_sum = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_8;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_carryout_1 = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_node_9;
-    // End IC: FA0
-    // IC: FA1
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa1_27_0 = aux_level6_stack_pointer_8bit_0_adder_0_node_1;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa1_27_1 = aux_level6_stack_pointer_8bit_0_adder_0_node_9;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa1_27_2 = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_carryout_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa1_27_0;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa1_27_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa1_27_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_xor_3 = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_0 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_and_4 = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_0 && aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_and_6 = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_xor_3 && aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_xor_5 = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_xor_3 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_or_7 = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_and_4 || aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_and_6;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_8 = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_xor_5;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_9 = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_or_7;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_sum = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_8;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_carryout_1 = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_node_9;
-    // End IC: FA1
-    // IC: FA2
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa2_28_0 = aux_level6_stack_pointer_8bit_0_adder_0_node_2;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa2_28_1 = aux_level6_stack_pointer_8bit_0_adder_0_node_10;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa2_28_2 = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_carryout_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa2_28_0;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa2_28_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa2_28_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_xor_3 = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_0 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_and_4 = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_0 && aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_and_6 = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_xor_3 && aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_xor_5 = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_xor_3 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_or_7 = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_and_4 || aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_and_6;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_8 = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_xor_5;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_9 = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_or_7;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_sum = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_8;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_carryout_1 = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_node_9;
-    // End IC: FA2
-    // IC: FA3
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa3_29_0 = aux_level6_stack_pointer_8bit_0_adder_0_node_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa3_29_1 = aux_level6_stack_pointer_8bit_0_adder_0_node_11;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa3_29_2 = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_carryout_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa3_29_0;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa3_29_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa3_29_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_xor_3 = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_0 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_and_4 = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_0 && aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_and_6 = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_xor_3 && aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_xor_5 = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_xor_3 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_or_7 = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_and_4 || aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_and_6;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_8 = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_xor_5;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_9 = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_or_7;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_sum = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_8;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_carryout_1 = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_node_9;
-    // End IC: FA3
-    // IC: FA4
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa4_30_0 = aux_level6_stack_pointer_8bit_0_adder_0_node_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa4_30_1 = aux_level6_stack_pointer_8bit_0_adder_0_node_12;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa4_30_2 = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_carryout_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa4_30_0;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa4_30_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa4_30_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_xor_3 = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_0 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_and_4 = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_0 && aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_and_6 = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_xor_3 && aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_xor_5 = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_xor_3 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_or_7 = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_and_4 || aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_and_6;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_8 = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_xor_5;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_9 = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_or_7;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_sum = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_8;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_carryout_1 = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_node_9;
-    // End IC: FA4
-    // IC: FA5
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa5_31_0 = aux_level6_stack_pointer_8bit_0_adder_0_node_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa5_31_1 = aux_level6_stack_pointer_8bit_0_adder_0_node_13;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa5_31_2 = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_carryout_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa5_31_0;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa5_31_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa5_31_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_xor_3 = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_0 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_and_4 = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_0 && aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_and_6 = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_xor_3 && aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_xor_5 = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_xor_3 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_or_7 = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_and_4 || aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_and_6;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_8 = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_xor_5;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_9 = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_or_7;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_sum = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_8;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_carryout_1 = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_node_9;
-    // End IC: FA5
-    // IC: FA6
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa6_32_0 = aux_level6_stack_pointer_8bit_0_adder_0_node_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa6_32_1 = aux_level6_stack_pointer_8bit_0_adder_0_node_14;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa6_32_2 = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_carryout_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa6_32_0;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa6_32_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa6_32_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_xor_3 = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_0 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_and_4 = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_0 && aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_and_6 = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_xor_3 && aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_xor_5 = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_xor_3 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_or_7 = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_and_4 || aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_and_6;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_8 = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_xor_5;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_9 = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_or_7;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_sum = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_8;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_carryout_1 = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_node_9;
-    // End IC: FA6
-    // IC: FA7
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa7_33_0 = aux_level6_stack_pointer_8bit_0_adder_0_node_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa7_33_1 = aux_level6_stack_pointer_8bit_0_adder_0_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa7_33_2 = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_carryout_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa7_33_0;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa7_33_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_adder_0_fa7_33_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_xor_3 = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_0 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_and_4 = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_0 && aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_and_6 = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_xor_3 && aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_xor_5 = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_xor_3 ^ aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_2;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_or_7 = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_and_4 || aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_and_6;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_8 = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_xor_5;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_9 = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_or_7;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_sum = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_8;
-    aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_carryout_1 = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_node_9;
-    // End IC: FA7
-    aux_level6_stack_pointer_8bit_0_adder_0_node_17 = aux_level6_stack_pointer_8bit_0_adder_0_fa0_26_sum;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_18 = aux_level6_stack_pointer_8bit_0_adder_0_fa1_27_sum;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_19 = aux_level6_stack_pointer_8bit_0_adder_0_fa2_28_sum;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_20 = aux_level6_stack_pointer_8bit_0_adder_0_fa3_29_sum;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_21 = aux_level6_stack_pointer_8bit_0_adder_0_fa4_30_sum;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_22 = aux_level6_stack_pointer_8bit_0_adder_0_fa5_31_sum;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_23 = aux_level6_stack_pointer_8bit_0_adder_0_fa6_32_sum;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_24 = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_sum;
-    aux_level6_stack_pointer_8bit_0_adder_0_node_25 = aux_level6_stack_pointer_8bit_0_adder_0_fa7_33_carryout_1;
-    aux_level6_stack_pointer_8bit_0_adder_0_sum0 = aux_level6_stack_pointer_8bit_0_adder_0_node_17;
-    aux_level6_stack_pointer_8bit_0_adder_0_sum1_1 = aux_level6_stack_pointer_8bit_0_adder_0_node_18;
-    aux_level6_stack_pointer_8bit_0_adder_0_sum2_2 = aux_level6_stack_pointer_8bit_0_adder_0_node_19;
-    aux_level6_stack_pointer_8bit_0_adder_0_sum3_3 = aux_level6_stack_pointer_8bit_0_adder_0_node_20;
-    aux_level6_stack_pointer_8bit_0_adder_0_sum4_4 = aux_level6_stack_pointer_8bit_0_adder_0_node_21;
-    aux_level6_stack_pointer_8bit_0_adder_0_sum5_5 = aux_level6_stack_pointer_8bit_0_adder_0_node_22;
-    aux_level6_stack_pointer_8bit_0_adder_0_sum6_6 = aux_level6_stack_pointer_8bit_0_adder_0_node_23;
-    aux_level6_stack_pointer_8bit_0_adder_0_sum7_7 = aux_level6_stack_pointer_8bit_0_adder_0_node_24;
-    aux_level6_stack_pointer_8bit_0_adder_0_carryout_8 = aux_level6_stack_pointer_8bit_0_adder_0_node_25;
-    // End IC: Adder
-    // IC: CountMux
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_0 = aux_level6_stack_pointer_8bit_0_ff0_28_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_1 = aux_level6_stack_pointer_8bit_0_ff1_29_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_2 = aux_level6_stack_pointer_8bit_0_ff2_30_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_3 = aux_level6_stack_pointer_8bit_0_ff3_31_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_4 = aux_level6_stack_pointer_8bit_0_ff4_32_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_5 = aux_level6_stack_pointer_8bit_0_ff5_33_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_6 = aux_level6_stack_pointer_8bit_0_ff6_34_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_7 = aux_level6_stack_pointer_8bit_0_ff7_35_q;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_8 = aux_level6_stack_pointer_8bit_0_adder_0_sum0;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_9 = aux_level6_stack_pointer_8bit_0_adder_0_sum1_1;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_10 = aux_level6_stack_pointer_8bit_0_adder_0_sum2_2;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_11 = aux_level6_stack_pointer_8bit_0_adder_0_sum3_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_12 = aux_level6_stack_pointer_8bit_0_adder_0_sum4_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_13 = aux_level6_stack_pointer_8bit_0_adder_0_sum5_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_14 = aux_level6_stack_pointer_8bit_0_adder_0_sum6_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_15 = aux_level6_stack_pointer_8bit_0_adder_0_sum7_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_16 = aux_level6_stack_pointer_8bit_0_xor_24;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_3;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_6;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_9 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_7;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_10 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_8;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_11 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_9;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_12 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_10;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_13 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_11;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_14 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_12;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_15 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_13;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_16 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_14;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_17 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_15;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_18 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_16;
-    // IC: MuxLow
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_0 = aux_level6_stack_pointer_8bit_0_countmux_1_node_2;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_1 = aux_level6_stack_pointer_8bit_0_countmux_1_node_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_2 = aux_level6_stack_pointer_8bit_0_countmux_1_node_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_3 = aux_level6_stack_pointer_8bit_0_countmux_1_node_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_4 = aux_level6_stack_pointer_8bit_0_countmux_1_node_10;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_5 = aux_level6_stack_pointer_8bit_0_countmux_1_node_11;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_6 = aux_level6_stack_pointer_8bit_0_countmux_1_node_12;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_7 = aux_level6_stack_pointer_8bit_0_countmux_1_node_13;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_8 = aux_level6_stack_pointer_8bit_0_countmux_1_node_18;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_3;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_6;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_7;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_8;
-    // IC: Mux0
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_0 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_0;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_1 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_2 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_3;
+    aux_level6_stack_pointer_8bit_0_node_22 = aux_ic_input_level6_stack_pointer_8bit_0_11;
+    aux_level6_stack_pointer_8bit_0_node_21 = aux_ic_input_level6_stack_pointer_8bit_0_10;
+    aux_level6_stack_pointer_8bit_0_node_20 = aux_ic_input_level6_stack_pointer_8bit_0_9;
+    aux_level6_stack_pointer_8bit_0_node_23 = aux_ic_input_level6_stack_pointer_8bit_0_12;
+    aux_level6_stack_pointer_8bit_0_node_11 = aux_ic_input_level6_stack_pointer_8bit_0_0;
+    aux_level6_stack_pointer_8bit_0_node_12 = aux_ic_input_level6_stack_pointer_8bit_0_1;
+    aux_level6_stack_pointer_8bit_0_node_13 = aux_ic_input_level6_stack_pointer_8bit_0_2;
+    aux_level6_stack_pointer_8bit_0_node_14 = aux_ic_input_level6_stack_pointer_8bit_0_3;
+    aux_level6_stack_pointer_8bit_0_node_15 = aux_ic_input_level6_stack_pointer_8bit_0_4;
+    aux_level6_stack_pointer_8bit_0_node_16 = aux_ic_input_level6_stack_pointer_8bit_0_5;
+    aux_level6_stack_pointer_8bit_0_node_17 = aux_ic_input_level6_stack_pointer_8bit_0_6;
+    aux_level6_stack_pointer_8bit_0_node_18 = aux_ic_input_level6_stack_pointer_8bit_0_7;
+    aux_level6_stack_pointer_8bit_0_node_19 = aux_ic_input_level6_stack_pointer_8bit_0_8;
+    aux_level6_stack_pointer_8bit_0_not_131 = !aux_level6_stack_pointer_8bit_0_node_22;
+    aux_level6_stack_pointer_8bit_0_node_26 = aux_level6_stack_pointer_8bit_0_node_21;
+    aux_level6_stack_pointer_8bit_0_node_132 = aux_level6_stack_pointer_8bit_0_not_131;
+    aux_level6_stack_pointer_8bit_0_node_24 = aux_level6_stack_pointer_8bit_0_node_20;
+    aux_level6_stack_pointer_8bit_0_node_27 = aux_level6_stack_pointer_8bit_0_node_26;
+    aux_level6_stack_pointer_8bit_0_node_122 = aux_level6_stack_pointer_8bit_0_node_23;
+    aux_level6_stack_pointer_8bit_0_node_133 = aux_level6_stack_pointer_8bit_0_node_132;
+    aux_level6_stack_pointer_8bit_0_xor_25 = aux_level6_stack_pointer_8bit_0_node_24 ^ aux_level6_stack_pointer_8bit_0_node_27;
+    aux_level6_stack_pointer_8bit_0_node_123 = aux_level6_stack_pointer_8bit_0_node_122;
+    aux_level6_stack_pointer_8bit_0_node_135 = aux_level6_stack_pointer_8bit_0_node_133;
+    aux_level6_stack_pointer_8bit_0_node_28 = aux_level6_stack_pointer_8bit_0_node_24;
+    aux_level6_stack_pointer_8bit_0_node_30 = aux_level6_stack_pointer_8bit_0_xor_25;
+    aux_level6_stack_pointer_8bit_0_node_124 = aux_level6_stack_pointer_8bit_0_node_123;
+    aux_level6_stack_pointer_8bit_0_node_137 = aux_level6_stack_pointer_8bit_0_node_135;
+    aux_level6_stack_pointer_8bit_0_node_29 = aux_level6_stack_pointer_8bit_0_node_28;
+    aux_level6_stack_pointer_8bit_0_node_31 = aux_level6_stack_pointer_8bit_0_node_30;
+    aux_level6_stack_pointer_8bit_0_node_32 = aux_level6_stack_pointer_8bit_0_node_30;
+    aux_level6_stack_pointer_8bit_0_node_125 = aux_level6_stack_pointer_8bit_0_node_124;
+    aux_level6_stack_pointer_8bit_0_node_139 = aux_level6_stack_pointer_8bit_0_node_137;
+    // IC: ADD 1 OR -1
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_0 = aux_level6_stack_pointer_8bit_0_node_44;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_1 = aux_level6_stack_pointer_8bit_0_node_55;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_2 = aux_level6_stack_pointer_8bit_0_node_66;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_3 = aux_level6_stack_pointer_8bit_0_node_77;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_4 = aux_level6_stack_pointer_8bit_0_node_88;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_5 = aux_level6_stack_pointer_8bit_0_node_99;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_6 = aux_level6_stack_pointer_8bit_0_node_110;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_7 = aux_level6_stack_pointer_8bit_0_node_121;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_8 = aux_level6_stack_pointer_8bit_0_node_31;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_9 = aux_level6_stack_pointer_8bit_0_node_29;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_10 = aux_level6_stack_pointer_8bit_0_node_29;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_11 = aux_level6_stack_pointer_8bit_0_node_29;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_12 = aux_level6_stack_pointer_8bit_0_node_29;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_13 = aux_level6_stack_pointer_8bit_0_node_29;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_14 = aux_level6_stack_pointer_8bit_0_node_29;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_15 = aux_level6_stack_pointer_8bit_0_node_29;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_16 = LOW;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_8;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_9 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_9;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_10 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_10;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_16 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_16;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_3;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_11 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_11;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_4;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_12 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_12;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_5;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_13 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_13;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_6;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_14 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_14;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_15 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_18 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_20 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_8;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_19 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_18;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_21 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_20;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_26 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_28 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_9;
+    // IC: BIT 0
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_0 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_19;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_21;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_2 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_16;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_7 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_5 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_8 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_xor_3 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_5 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_8;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_12 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_xor_3;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_14 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_13 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_12;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_15 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_14;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_and_11 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_13 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_6 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_5;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_9 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_18 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_and_11;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_and_4 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_9 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_6;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_16 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_19 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_18;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_xor_10 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_12 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_16;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_or_17 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_19 || aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_and_4;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_20 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_xor_10;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_21 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_or_17;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_sum = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_20;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_carryout_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_node_21;
+    // End IC: BIT 0
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_27 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_26;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_29 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_28;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_34 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_36 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_10;
+    // IC: BIT 1
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_0 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_27;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_29;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_2 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_carryout_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_7 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_5 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_8 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_xor_3 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_5 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_8;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_12 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_xor_3;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_14 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_13 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_12;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_15 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_14;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_and_11 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_13 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_6 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_5;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_9 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_18 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_and_11;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_and_4 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_9 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_6;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_16 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_19 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_18;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_xor_10 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_12 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_16;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_or_17 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_19 || aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_and_4;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_20 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_xor_10;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_21 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_or_17;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_sum = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_20;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_carryout_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_node_21;
+    // End IC: BIT 1
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_35 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_34;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_37 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_36;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_42 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_3;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_44 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_11;
+    // IC: BIT 2
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_0 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_35;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_37;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_2 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_carryout_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_7 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_5 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_8 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_xor_3 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_5 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_8;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_12 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_xor_3;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_14 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_13 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_12;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_15 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_14;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_and_11 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_13 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_6 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_5;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_9 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_18 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_and_11;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_and_4 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_9 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_6;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_16 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_19 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_18;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_xor_10 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_12 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_16;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_or_17 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_19 || aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_and_4;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_20 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_xor_10;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_21 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_or_17;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_sum = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_20;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_carryout_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_node_21;
+    // End IC: BIT 2
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_43 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_42;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_45 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_44;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_50 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_4;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_52 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_12;
+    // IC: BIT 3
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_0 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_43;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_45;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_2 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_carryout_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_7 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_5 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_8 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_xor_3 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_5 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_8;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_12 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_xor_3;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_14 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_13 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_12;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_15 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_14;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_and_11 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_13 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_6 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_5;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_9 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_18 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_and_11;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_and_4 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_9 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_6;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_16 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_19 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_18;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_xor_10 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_12 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_16;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_or_17 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_19 || aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_and_4;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_20 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_xor_10;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_21 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_or_17;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_sum = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_20;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_carryout_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_node_21;
+    // End IC: BIT 3
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_51 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_50;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_53 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_52;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_58 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_5;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_60 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_13;
+    // IC: BIT 4
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_0 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_51;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_53;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_2 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_carryout_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_7 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_5 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_8 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_xor_3 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_5 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_8;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_12 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_xor_3;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_14 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_13 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_12;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_15 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_14;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_and_11 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_13 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_6 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_5;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_9 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_18 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_and_11;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_and_4 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_9 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_6;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_16 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_19 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_18;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_xor_10 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_12 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_16;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_or_17 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_19 || aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_and_4;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_20 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_xor_10;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_21 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_or_17;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_sum = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_20;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_carryout_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_node_21;
+    // End IC: BIT 4
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_59 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_58;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_61 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_60;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_66 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_6;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_68 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_14;
+    // IC: BIT 5
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_0 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_59;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_61;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_2 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_carryout_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_7 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_5 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_8 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_xor_3 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_5 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_8;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_12 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_xor_3;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_14 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_13 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_12;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_15 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_14;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_and_11 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_13 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_6 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_5;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_9 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_18 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_and_11;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_and_4 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_9 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_6;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_16 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_19 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_18;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_xor_10 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_12 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_16;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_or_17 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_19 || aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_and_4;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_20 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_xor_10;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_21 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_or_17;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_sum = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_20;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_carryout_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_node_21;
+    // End IC: BIT 5
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_67 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_66;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_69 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_68;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_74 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_76 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_15;
+    // IC: BIT 6
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_0 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_67;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_69;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_2 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_carryout_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_7 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_5 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_8 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_xor_3 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_5 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_8;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_12 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_xor_3;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_14 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_13 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_12;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_15 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_14;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_and_11 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_13 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_6 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_5;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_9 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_18 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_and_11;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_and_4 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_9 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_6;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_16 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_19 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_18;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_xor_10 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_12 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_16;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_or_17 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_19 || aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_and_4;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_20 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_xor_10;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_21 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_or_17;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_sum = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_20;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_carryout_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_node_21;
+    // End IC: BIT 6
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_75 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_74;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_77 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_76;
+    // IC: BIT 7
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_0 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_75;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_77;
+    aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_2 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_carryout_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_7 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_5 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_0;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_8 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_xor_3 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_5 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_8;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_12 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_xor_3;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_14 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_2;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_13 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_12;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_15 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_14;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_and_11 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_13 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_6 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_5;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_9 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_7;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_18 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_and_11;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_and_4 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_9 && aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_6;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_16 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_15;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_19 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_18;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_xor_10 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_12 ^ aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_16;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_or_17 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_19 || aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_and_4;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_20 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_xor_10;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_21 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_or_17;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_sum = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_20;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_carryout_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_node_21;
+    // End IC: BIT 7
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_23 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_0_17_sum;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_31 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_1_25_sum;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_39 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_2_33_sum;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_47 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_3_41_sum;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_55 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_4_49_sum;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_63 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_5_57_sum;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_71 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_6_65_sum;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_79 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_sum;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_82 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_bit_7_73_carryout_1;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_24 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_23;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_32 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_31;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_40 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_39;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_48 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_47;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_56 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_55;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_64 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_63;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_72 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_71;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_80 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_79;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_83 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_82;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_22 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_24;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_30 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_32;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_38 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_40;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_46 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_48;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_54 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_56;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_62 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_64;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_70 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_72;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_78 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_80;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_81 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_83;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum0 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_22;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum1_1 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_30;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum2_2 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_38;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum3_3 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_46;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum4_4 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_54;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum5_5 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_62;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum6_6 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_70;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum7_7 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_78;
+    aux_level6_stack_pointer_8bit_0_add_1_or__1_0_carryout_8 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_node_81;
+    // End IC: ADD 1 OR -1
+    aux_level6_stack_pointer_8bit_0_node_33 = aux_level6_stack_pointer_8bit_0_node_32;
+    aux_level6_stack_pointer_8bit_0_node_34 = aux_level6_stack_pointer_8bit_0_node_19;
+    aux_level6_stack_pointer_8bit_0_node_36 = aux_level6_stack_pointer_8bit_0_node_11;
+    aux_level6_stack_pointer_8bit_0_node_45 = aux_level6_stack_pointer_8bit_0_node_12;
+    aux_level6_stack_pointer_8bit_0_node_56 = aux_level6_stack_pointer_8bit_0_node_13;
+    aux_level6_stack_pointer_8bit_0_node_67 = aux_level6_stack_pointer_8bit_0_node_14;
+    aux_level6_stack_pointer_8bit_0_node_78 = aux_level6_stack_pointer_8bit_0_node_15;
+    aux_level6_stack_pointer_8bit_0_node_89 = aux_level6_stack_pointer_8bit_0_node_16;
+    aux_level6_stack_pointer_8bit_0_node_100 = aux_level6_stack_pointer_8bit_0_node_17;
+    aux_level6_stack_pointer_8bit_0_node_111 = aux_level6_stack_pointer_8bit_0_node_18;
+    aux_level6_stack_pointer_8bit_0_node_126 = aux_level6_stack_pointer_8bit_0_node_125;
+    aux_level6_stack_pointer_8bit_0_node_141 = aux_level6_stack_pointer_8bit_0_node_139;
+    // IC: COUNT
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_0 = aux_level6_stack_pointer_8bit_0_node_42;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_1 = aux_level6_stack_pointer_8bit_0_node_53;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_2 = aux_level6_stack_pointer_8bit_0_node_64;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_3 = aux_level6_stack_pointer_8bit_0_node_75;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_4 = aux_level6_stack_pointer_8bit_0_node_86;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_5 = aux_level6_stack_pointer_8bit_0_node_97;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_6 = aux_level6_stack_pointer_8bit_0_node_108;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_7 = aux_level6_stack_pointer_8bit_0_node_119;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_8 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum0;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_9 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum1_1;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_10 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum2_2;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_11 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum3_3;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_12 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum4_4;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_13 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum5_5;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_14 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum6_6;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_15 = aux_level6_stack_pointer_8bit_0_add_1_or__1_0_sum7_7;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_16 = aux_level6_stack_pointer_8bit_0_node_33;
+    aux_level6_stack_pointer_8bit_0_count_1_node_16 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_16;
+    aux_level6_stack_pointer_8bit_0_count_1_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_0;
+    aux_level6_stack_pointer_8bit_0_count_1_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_1;
+    aux_level6_stack_pointer_8bit_0_count_1_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_2;
+    aux_level6_stack_pointer_8bit_0_count_1_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_3;
+    aux_level6_stack_pointer_8bit_0_count_1_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_4;
+    aux_level6_stack_pointer_8bit_0_count_1_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_5;
+    aux_level6_stack_pointer_8bit_0_count_1_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_6;
+    aux_level6_stack_pointer_8bit_0_count_1_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_7;
+    aux_level6_stack_pointer_8bit_0_count_1_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_8;
+    aux_level6_stack_pointer_8bit_0_count_1_node_9 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_9;
+    aux_level6_stack_pointer_8bit_0_count_1_node_10 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_10;
+    aux_level6_stack_pointer_8bit_0_count_1_node_11 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_11;
+    aux_level6_stack_pointer_8bit_0_count_1_node_12 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_12;
+    aux_level6_stack_pointer_8bit_0_count_1_node_13 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_13;
+    aux_level6_stack_pointer_8bit_0_count_1_node_14 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_14;
+    aux_level6_stack_pointer_8bit_0_count_1_node_15 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_15;
+    aux_level6_stack_pointer_8bit_0_count_1_node_27 = aux_level6_stack_pointer_8bit_0_count_1_node_16;
+    aux_level6_stack_pointer_8bit_0_count_1_node_28 = aux_level6_stack_pointer_8bit_0_count_1_node_27;
+    aux_level6_stack_pointer_8bit_0_count_1_node_29 = aux_level6_stack_pointer_8bit_0_count_1_node_28;
+    // IC: BITS 0 TO 3
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_0 = aux_level6_stack_pointer_8bit_0_count_1_node_0;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_1 = aux_level6_stack_pointer_8bit_0_count_1_node_1;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_2 = aux_level6_stack_pointer_8bit_0_count_1_node_2;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_3 = aux_level6_stack_pointer_8bit_0_count_1_node_3;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_4 = aux_level6_stack_pointer_8bit_0_count_1_node_8;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_5 = aux_level6_stack_pointer_8bit_0_count_1_node_9;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_6 = aux_level6_stack_pointer_8bit_0_count_1_node_10;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_7 = aux_level6_stack_pointer_8bit_0_count_1_node_11;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_8 = aux_level6_stack_pointer_8bit_0_count_1_node_29;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_8;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_7;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_0;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_1;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_2;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_3;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_21 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_8;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_22 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_21;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_23 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_22;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_13 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_15 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_17 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_19 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_7;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_24 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_23;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_14 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_13;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_16 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_15;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_18 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_17;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_20 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_19;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_25 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_24;
+    // IC: BIT 0
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_0 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_0;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_1 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_14;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_25;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_0;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_1;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_2;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_and_5 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_mux_3 && aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_6 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_and_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_out = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_node_6;
-    // End IC: Mux0
-    // IC: Mux1
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_0 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_1;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_1 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_2 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_3;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_6 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_and_5 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_mux_2 && aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_7 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_and_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_out = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_node_7;
+    // End IC: BIT 0
+    // IC: BIT 1
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_0 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_1;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_1 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_16;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_24;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_0;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_1;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_2;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_and_5 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_mux_3 && aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_6 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_and_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_out = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_node_6;
-    // End IC: Mux1
-    // IC: Mux2
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_0 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_2;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_1 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_2 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_3;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_6 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_and_5 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_mux_2 && aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_7 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_and_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_out = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_node_7;
+    // End IC: BIT 1
+    // IC: BIT 2
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_0 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_2;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_1 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_18;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_23;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_0;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_1;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_2;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_and_5 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_mux_3 && aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_6 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_and_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_out = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_node_6;
-    // End IC: Mux2
-    // IC: Mux3
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_0 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_1 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_2 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_3;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_6 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_and_5 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_mux_2 && aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_7 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_and_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_out = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_node_7;
+    // End IC: BIT 2
+    // IC: BIT 3
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_0 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_3;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_1 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_20;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_22;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_0;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_1;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_2;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_and_5 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_mux_3 && aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_6 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_and_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_out = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_node_6;
-    // End IC: Mux3
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_9 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux0_13_out;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_10 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux1_14_out;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_11 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux2_15_out;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_12 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_mux3_16_out;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out0 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_9;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out1_1 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_10;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out2_2 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_11;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out3_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_node_12;
-    // End IC: MuxLow
-    // IC: MuxHigh
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_0 = aux_level6_stack_pointer_8bit_0_countmux_1_node_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_1 = aux_level6_stack_pointer_8bit_0_countmux_1_node_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_2 = aux_level6_stack_pointer_8bit_0_countmux_1_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_3 = aux_level6_stack_pointer_8bit_0_countmux_1_node_9;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_4 = aux_level6_stack_pointer_8bit_0_countmux_1_node_14;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_5 = aux_level6_stack_pointer_8bit_0_countmux_1_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_6 = aux_level6_stack_pointer_8bit_0_countmux_1_node_16;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_7 = aux_level6_stack_pointer_8bit_0_countmux_1_node_17;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_8 = aux_level6_stack_pointer_8bit_0_countmux_1_node_18;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_3;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_6;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_7;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_8;
-    // IC: Mux0
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_0 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_0;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_1 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_2 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_3;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_6 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_and_5 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_mux_2 && aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_7 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_and_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_out = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_node_7;
+    // End IC: BIT 3
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_26 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_0_9_out;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_27 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_1_10_out;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_28 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_2_11_out;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_29 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_bit_3_12_out;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out0 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_26;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out1_1 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_27;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out2_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_28;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out3_3 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_node_29;
+    // End IC: BITS 0 TO 3
+    // IC: BITS 4 TO 7
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_0 = aux_level6_stack_pointer_8bit_0_count_1_node_4;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_1 = aux_level6_stack_pointer_8bit_0_count_1_node_5;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_2 = aux_level6_stack_pointer_8bit_0_count_1_node_6;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_3 = aux_level6_stack_pointer_8bit_0_count_1_node_7;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_4 = aux_level6_stack_pointer_8bit_0_count_1_node_12;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_5 = aux_level6_stack_pointer_8bit_0_count_1_node_13;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_6 = aux_level6_stack_pointer_8bit_0_count_1_node_14;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_7 = aux_level6_stack_pointer_8bit_0_count_1_node_15;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_8 = aux_level6_stack_pointer_8bit_0_count_1_node_28;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_8;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_7;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_0;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_1;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_2;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_3;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_21 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_8;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_22 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_21;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_23 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_22;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_13 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_15 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_17 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_19 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_7;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_24 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_23;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_14 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_13;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_16 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_15;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_18 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_17;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_20 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_19;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_25 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_24;
+    // IC: BIT 0
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_0 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_0;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_1 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_14;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_25;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_0;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_1;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_2;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_and_5 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_mux_3 && aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_6 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_and_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_out = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_node_6;
-    // End IC: Mux0
-    // IC: Mux1
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_0 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_1;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_1 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_2 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_3;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_6 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_and_5 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_mux_2 && aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_7 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_and_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_out = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_node_7;
+    // End IC: BIT 0
+    // IC: BIT 1
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_0 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_1;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_1 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_16;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_24;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_0;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_1;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_2;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_and_5 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_mux_3 && aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_6 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_and_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_out = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_node_6;
-    // End IC: Mux1
-    // IC: Mux2
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_0 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_2;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_1 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_2 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_3;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_6 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_and_5 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_mux_2 && aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_7 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_and_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_out = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_node_7;
+    // End IC: BIT 1
+    // IC: BIT 2
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_0 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_2;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_1 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_18;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_23;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_0;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_1;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_2;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_and_5 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_mux_3 && aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_6 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_and_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_out = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_node_6;
-    // End IC: Mux2
-    // IC: Mux3
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_0 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_1 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_2 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_3;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_6 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_and_5 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_mux_2 && aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_7 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_and_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_out = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_node_7;
+    // End IC: BIT 2
+    // IC: BIT 3
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_0 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_3;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_1 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_20;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_22;
+    aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_0;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_1;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_2;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_mux_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_mux_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_and_5 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_mux_3 && aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_4;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_6 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_and_5;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_out = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_node_6;
-    // End IC: Mux3
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_9 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux0_13_out;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_10 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux1_14_out;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_11 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux2_15_out;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_12 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_mux3_16_out;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out0 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_9;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out1_1 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_10;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out2_2 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_11;
-    aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out3_3 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_node_12;
-    // End IC: MuxHigh
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_19 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_20 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out1_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_21 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out2_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_22 = aux_level6_stack_pointer_8bit_0_countmux_1_muxlow_0_out3_3;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_23 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out0;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_24 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out1_1;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_25 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out2_2;
-    aux_level6_stack_pointer_8bit_0_countmux_1_node_26 = aux_level6_stack_pointer_8bit_0_countmux_1_muxhigh_1_out3_3;
-    aux_level6_stack_pointer_8bit_0_countmux_1_out0 = aux_level6_stack_pointer_8bit_0_countmux_1_node_19;
-    aux_level6_stack_pointer_8bit_0_countmux_1_out1_1 = aux_level6_stack_pointer_8bit_0_countmux_1_node_20;
-    aux_level6_stack_pointer_8bit_0_countmux_1_out2_2 = aux_level6_stack_pointer_8bit_0_countmux_1_node_21;
-    aux_level6_stack_pointer_8bit_0_countmux_1_out3_3 = aux_level6_stack_pointer_8bit_0_countmux_1_node_22;
-    aux_level6_stack_pointer_8bit_0_countmux_1_out4_4 = aux_level6_stack_pointer_8bit_0_countmux_1_node_23;
-    aux_level6_stack_pointer_8bit_0_countmux_1_out5_5 = aux_level6_stack_pointer_8bit_0_countmux_1_node_24;
-    aux_level6_stack_pointer_8bit_0_countmux_1_out6_6 = aux_level6_stack_pointer_8bit_0_countmux_1_node_25;
-    aux_level6_stack_pointer_8bit_0_countmux_1_out7_7 = aux_level6_stack_pointer_8bit_0_countmux_1_node_26;
-    // End IC: CountMux
-    // IC: LoadMux
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_0 = aux_level6_stack_pointer_8bit_0_countmux_1_out0;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_1 = aux_level6_stack_pointer_8bit_0_countmux_1_out1_1;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_2 = aux_level6_stack_pointer_8bit_0_countmux_1_out2_2;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_3 = aux_level6_stack_pointer_8bit_0_countmux_1_out3_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_4 = aux_level6_stack_pointer_8bit_0_countmux_1_out4_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_5 = aux_level6_stack_pointer_8bit_0_countmux_1_out5_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_6 = aux_level6_stack_pointer_8bit_0_countmux_1_out6_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_7 = aux_level6_stack_pointer_8bit_0_countmux_1_out7_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_8 = aux_level6_stack_pointer_8bit_0_node_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_9 = aux_level6_stack_pointer_8bit_0_node_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_10 = aux_level6_stack_pointer_8bit_0_node_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_11 = aux_level6_stack_pointer_8bit_0_node_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_12 = aux_level6_stack_pointer_8bit_0_node_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_13 = aux_level6_stack_pointer_8bit_0_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_14 = aux_level6_stack_pointer_8bit_0_node_9;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_15 = aux_level6_stack_pointer_8bit_0_node_10;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_16 = aux_level6_stack_pointer_8bit_0_node_11;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_3;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_6;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_9 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_7;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_10 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_8;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_11 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_9;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_12 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_10;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_13 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_11;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_14 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_12;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_15 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_13;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_16 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_14;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_17 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_15;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_18 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_16;
-    // IC: MuxLow
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_2;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_4 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_10;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_11;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_12;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_7 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_13;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_8 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_18;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_3;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_6;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_7;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_8;
-    // IC: Mux0
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_0;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_3;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_6 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_4;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_and_5 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_mux_2 && aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_6;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_7 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_and_5;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_out = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_node_7;
+    // End IC: BIT 3
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_26 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_0_9_out;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_27 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_1_10_out;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_28 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_2_11_out;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_29 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_bit_3_12_out;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out0 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_26;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out1_1 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_27;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out2_2 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_28;
+    aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out3_3 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_node_29;
+    // End IC: BITS 4 TO 7
+    aux_level6_stack_pointer_8bit_0_count_1_node_19 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out0;
+    aux_level6_stack_pointer_8bit_0_count_1_node_20 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out1_1;
+    aux_level6_stack_pointer_8bit_0_count_1_node_21 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out2_2;
+    aux_level6_stack_pointer_8bit_0_count_1_node_22 = aux_level6_stack_pointer_8bit_0_count_1_bits_0_to_3_17_out3_3;
+    aux_level6_stack_pointer_8bit_0_count_1_node_23 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out0;
+    aux_level6_stack_pointer_8bit_0_count_1_node_24 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out1_1;
+    aux_level6_stack_pointer_8bit_0_count_1_node_25 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out2_2;
+    aux_level6_stack_pointer_8bit_0_count_1_node_26 = aux_level6_stack_pointer_8bit_0_count_1_bits_4_to_7_18_out3_3;
+    aux_level6_stack_pointer_8bit_0_count_1_out0 = aux_level6_stack_pointer_8bit_0_count_1_node_19;
+    aux_level6_stack_pointer_8bit_0_count_1_out1_1 = aux_level6_stack_pointer_8bit_0_count_1_node_20;
+    aux_level6_stack_pointer_8bit_0_count_1_out2_2 = aux_level6_stack_pointer_8bit_0_count_1_node_21;
+    aux_level6_stack_pointer_8bit_0_count_1_out3_3 = aux_level6_stack_pointer_8bit_0_count_1_node_22;
+    aux_level6_stack_pointer_8bit_0_count_1_out4_4 = aux_level6_stack_pointer_8bit_0_count_1_node_23;
+    aux_level6_stack_pointer_8bit_0_count_1_out5_5 = aux_level6_stack_pointer_8bit_0_count_1_node_24;
+    aux_level6_stack_pointer_8bit_0_count_1_out6_6 = aux_level6_stack_pointer_8bit_0_count_1_node_25;
+    aux_level6_stack_pointer_8bit_0_count_1_out7_7 = aux_level6_stack_pointer_8bit_0_count_1_node_26;
+    // End IC: COUNT
+    aux_level6_stack_pointer_8bit_0_node_35 = aux_level6_stack_pointer_8bit_0_node_34;
+    aux_level6_stack_pointer_8bit_0_node_37 = aux_level6_stack_pointer_8bit_0_node_36;
+    aux_level6_stack_pointer_8bit_0_node_46 = aux_level6_stack_pointer_8bit_0_node_45;
+    aux_level6_stack_pointer_8bit_0_node_57 = aux_level6_stack_pointer_8bit_0_node_56;
+    aux_level6_stack_pointer_8bit_0_node_68 = aux_level6_stack_pointer_8bit_0_node_67;
+    aux_level6_stack_pointer_8bit_0_node_79 = aux_level6_stack_pointer_8bit_0_node_78;
+    aux_level6_stack_pointer_8bit_0_node_90 = aux_level6_stack_pointer_8bit_0_node_89;
+    aux_level6_stack_pointer_8bit_0_node_101 = aux_level6_stack_pointer_8bit_0_node_100;
+    aux_level6_stack_pointer_8bit_0_node_112 = aux_level6_stack_pointer_8bit_0_node_111;
+    aux_level6_stack_pointer_8bit_0_node_127 = aux_level6_stack_pointer_8bit_0_node_126;
+    aux_level6_stack_pointer_8bit_0_node_143 = aux_level6_stack_pointer_8bit_0_node_141;
+    // IC: LOAD
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_0 = aux_level6_stack_pointer_8bit_0_count_1_out0;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_1 = aux_level6_stack_pointer_8bit_0_count_1_out1_1;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_2 = aux_level6_stack_pointer_8bit_0_count_1_out2_2;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_3 = aux_level6_stack_pointer_8bit_0_count_1_out3_3;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_4 = aux_level6_stack_pointer_8bit_0_count_1_out4_4;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_5 = aux_level6_stack_pointer_8bit_0_count_1_out5_5;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_6 = aux_level6_stack_pointer_8bit_0_count_1_out6_6;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_7 = aux_level6_stack_pointer_8bit_0_count_1_out7_7;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_8 = aux_level6_stack_pointer_8bit_0_node_37;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_9 = aux_level6_stack_pointer_8bit_0_node_46;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_10 = aux_level6_stack_pointer_8bit_0_node_57;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_11 = aux_level6_stack_pointer_8bit_0_node_68;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_12 = aux_level6_stack_pointer_8bit_0_node_79;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_13 = aux_level6_stack_pointer_8bit_0_node_90;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_14 = aux_level6_stack_pointer_8bit_0_node_101;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_15 = aux_level6_stack_pointer_8bit_0_node_112;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_16 = aux_level6_stack_pointer_8bit_0_node_35;
+    aux_level6_stack_pointer_8bit_0_load_2_node_16 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_16;
+    aux_level6_stack_pointer_8bit_0_load_2_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_0;
+    aux_level6_stack_pointer_8bit_0_load_2_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_1;
+    aux_level6_stack_pointer_8bit_0_load_2_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_2;
+    aux_level6_stack_pointer_8bit_0_load_2_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_3;
+    aux_level6_stack_pointer_8bit_0_load_2_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_4;
+    aux_level6_stack_pointer_8bit_0_load_2_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_5;
+    aux_level6_stack_pointer_8bit_0_load_2_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_6;
+    aux_level6_stack_pointer_8bit_0_load_2_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_7;
+    aux_level6_stack_pointer_8bit_0_load_2_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_8;
+    aux_level6_stack_pointer_8bit_0_load_2_node_9 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_9;
+    aux_level6_stack_pointer_8bit_0_load_2_node_10 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_10;
+    aux_level6_stack_pointer_8bit_0_load_2_node_11 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_11;
+    aux_level6_stack_pointer_8bit_0_load_2_node_12 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_12;
+    aux_level6_stack_pointer_8bit_0_load_2_node_13 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_13;
+    aux_level6_stack_pointer_8bit_0_load_2_node_14 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_14;
+    aux_level6_stack_pointer_8bit_0_load_2_node_15 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_15;
+    aux_level6_stack_pointer_8bit_0_load_2_node_27 = aux_level6_stack_pointer_8bit_0_load_2_node_16;
+    aux_level6_stack_pointer_8bit_0_load_2_node_28 = aux_level6_stack_pointer_8bit_0_load_2_node_27;
+    aux_level6_stack_pointer_8bit_0_load_2_node_29 = aux_level6_stack_pointer_8bit_0_load_2_node_28;
+    // IC: BITS 0 TO 3
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_0 = aux_level6_stack_pointer_8bit_0_load_2_node_0;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_1 = aux_level6_stack_pointer_8bit_0_load_2_node_1;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_2 = aux_level6_stack_pointer_8bit_0_load_2_node_2;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_3 = aux_level6_stack_pointer_8bit_0_load_2_node_3;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_4 = aux_level6_stack_pointer_8bit_0_load_2_node_8;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_5 = aux_level6_stack_pointer_8bit_0_load_2_node_9;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_6 = aux_level6_stack_pointer_8bit_0_load_2_node_10;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_7 = aux_level6_stack_pointer_8bit_0_load_2_node_11;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_8 = aux_level6_stack_pointer_8bit_0_load_2_node_29;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_8;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_7;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_0;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_1;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_2;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_3;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_21 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_8;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_22 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_21;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_23 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_22;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_13 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_15 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_17 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_19 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_7;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_24 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_23;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_14 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_13;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_16 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_15;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_18 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_17;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_20 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_19;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_25 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_24;
+    // IC: BIT 0
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_0 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_0;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_1 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_14;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_25;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_0;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_1;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_2;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_and_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_mux_3 && aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_and_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_out = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_node_6;
-    // End IC: Mux0
-    // IC: Mux1
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_1;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_3;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_6 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_and_5 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_mux_2 && aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_7 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_and_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_out = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_node_7;
+    // End IC: BIT 0
+    // IC: BIT 1
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_0 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_1;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_1 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_16;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_24;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_0;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_1;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_2;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_and_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_mux_3 && aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_and_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_out = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_node_6;
-    // End IC: Mux1
-    // IC: Mux2
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_2;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_3;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_6 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_and_5 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_mux_2 && aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_7 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_and_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_out = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_node_7;
+    // End IC: BIT 1
+    // IC: BIT 2
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_0 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_2;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_1 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_18;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_23;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_0;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_1;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_2;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_and_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_mux_3 && aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_and_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_out = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_node_6;
-    // End IC: Mux2
-    // IC: Mux3
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_3;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_6 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_and_5 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_mux_2 && aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_7 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_and_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_out = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_node_7;
+    // End IC: BIT 2
+    // IC: BIT 3
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_0 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_3;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_1 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_20;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_22;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_0;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_1;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_2;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_and_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_mux_3 && aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_and_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_out = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_node_6;
-    // End IC: Mux3
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_9 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux0_13_out;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_10 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux1_14_out;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_11 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux2_15_out;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_12 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_mux3_16_out;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out0 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_9;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out1_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_10;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out2_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_11;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out3_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_node_12;
-    // End IC: MuxLow
-    // IC: MuxHigh
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_9;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_4 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_14;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_16;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_7 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_17;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_8 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_18;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_3;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_6;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_7;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_8;
-    // IC: Mux0
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_0;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_3;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_6 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_and_5 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_mux_2 && aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_7 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_and_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_out = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_node_7;
+    // End IC: BIT 3
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_26 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_0_9_out;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_27 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_1_10_out;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_28 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_2_11_out;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_29 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_bit_3_12_out;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out0 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_26;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out1_1 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_27;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out2_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_28;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out3_3 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_node_29;
+    // End IC: BITS 0 TO 3
+    // IC: BITS 4 TO 7
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_0 = aux_level6_stack_pointer_8bit_0_load_2_node_4;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_1 = aux_level6_stack_pointer_8bit_0_load_2_node_5;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_2 = aux_level6_stack_pointer_8bit_0_load_2_node_6;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_3 = aux_level6_stack_pointer_8bit_0_load_2_node_7;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_4 = aux_level6_stack_pointer_8bit_0_load_2_node_12;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_5 = aux_level6_stack_pointer_8bit_0_load_2_node_13;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_6 = aux_level6_stack_pointer_8bit_0_load_2_node_14;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_7 = aux_level6_stack_pointer_8bit_0_load_2_node_15;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_8 = aux_level6_stack_pointer_8bit_0_load_2_node_28;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_8 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_8;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_5 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_6 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_7 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_7;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_0;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_1;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_2;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_3;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_21 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_8;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_22 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_21;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_23 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_22;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_13 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_15 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_17 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_19 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_7;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_24 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_23;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_14 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_13;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_16 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_15;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_18 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_17;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_20 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_19;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_25 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_24;
+    // IC: BIT 0
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_0 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_0;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_1 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_14;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_25;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_0;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_1;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_2;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_and_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_mux_3 && aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_and_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_out = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_node_6;
-    // End IC: Mux0
-    // IC: Mux1
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_1;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_3;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_6 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_and_5 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_mux_2 && aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_7 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_and_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_out = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_node_7;
+    // End IC: BIT 0
+    // IC: BIT 1
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_0 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_1;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_1 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_16;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_24;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_0;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_1;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_2;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_and_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_mux_3 && aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_and_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_out = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_node_6;
-    // End IC: Mux1
-    // IC: Mux2
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_2;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_3;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_6 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_and_5 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_mux_2 && aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_7 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_and_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_out = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_node_7;
+    // End IC: BIT 1
+    // IC: BIT 2
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_0 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_2;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_1 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_18;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_23;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_0;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_1;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_2;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_and_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_mux_3 && aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_and_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_out = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_node_6;
-    // End IC: Mux2
-    // IC: Mux3
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_8;
-    aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_3;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_6 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_and_5 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_mux_2 && aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_7 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_and_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_out = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_node_7;
+    // End IC: BIT 2
+    // IC: BIT 3
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_0 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_3;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_1 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_20;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_22;
+    aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_3 = HIGH;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_0;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_1;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_2;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_4 = aux_ic_input_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_3;
     //Multiplexer
-    if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_2) == 0) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_0;
-    } else if ((aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_2) == 1) {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_mux_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_1;
+    if ((aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_3) == 0) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_0;
+    } else if ((aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_3) == 1) {
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_mux_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_1;
     } else {
-        aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_mux_3 = LOW;
+        aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_and_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_mux_3 && aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_4;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_and_5;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_out = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_node_6;
-    // End IC: Mux3
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_9 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux0_13_out;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_10 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux1_14_out;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_11 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux2_15_out;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_12 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_mux3_16_out;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out0 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_9;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out1_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_10;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out2_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_11;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out3_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_node_12;
-    // End IC: MuxHigh
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_19 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_20 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out1_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_21 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out2_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_22 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxlow_0_out3_3;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_23 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out0;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_24 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out1_1;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_25 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out2_2;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_node_26 = aux_level6_stack_pointer_8bit_0_loadmux_2_muxhigh_1_out3_3;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_out0 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_19;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_out1_1 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_20;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_out2_2 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_21;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_out3_3 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_22;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_out4_4 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_23;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_out5_5 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_24;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_out6_6 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_25;
-    aux_level6_stack_pointer_8bit_0_loadmux_2_out7_7 = aux_level6_stack_pointer_8bit_0_loadmux_2_node_26;
-    // End IC: LoadMux
-    aux_level6_stack_pointer_8bit_0_not_25 = !aux_level6_stack_pointer_8bit_0_node_14;
-    aux_level6_stack_pointer_8bit_0_node_16 = aux_level6_stack_pointer_8bit_0_ff0_28_q;
-    aux_level6_stack_pointer_8bit_0_node_17 = aux_level6_stack_pointer_8bit_0_ff1_29_q;
-    aux_level6_stack_pointer_8bit_0_node_18 = aux_level6_stack_pointer_8bit_0_ff2_30_q;
-    aux_level6_stack_pointer_8bit_0_node_19 = aux_level6_stack_pointer_8bit_0_ff3_31_q;
-    aux_level6_stack_pointer_8bit_0_node_20 = aux_level6_stack_pointer_8bit_0_ff4_32_q;
-    aux_level6_stack_pointer_8bit_0_node_21 = aux_level6_stack_pointer_8bit_0_ff5_33_q;
-    aux_level6_stack_pointer_8bit_0_node_22 = aux_level6_stack_pointer_8bit_0_ff6_34_q;
-    aux_level6_stack_pointer_8bit_0_node_23 = aux_level6_stack_pointer_8bit_0_ff7_35_q;
-    // IC: FF0
-    aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_out0;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_1 = aux_level6_stack_pointer_8bit_0_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_2 = aux_level6_stack_pointer_8bit_0_not_25;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_ff0_28_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_0;
-    aux_level6_stack_pointer_8bit_0_ff0_28_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_2;
-    aux_level6_stack_pointer_8bit_0_ff0_28_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_1;
-    aux_level6_stack_pointer_8bit_0_ff0_28_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_ff0_28_3;
-    aux_level6_stack_pointer_8bit_0_ff0_28_not_4 = !aux_level6_stack_pointer_8bit_0_ff0_28_node_1;
-    aux_level6_stack_pointer_8bit_0_ff0_28_not_5 = !aux_level6_stack_pointer_8bit_0_ff0_28_node_2;
-    aux_level6_stack_pointer_8bit_0_ff0_28_and_12 = aux_level6_stack_pointer_8bit_0_ff0_28_node_0 && aux_level6_stack_pointer_8bit_0_ff0_28_not_4;
-    aux_level6_stack_pointer_8bit_0_ff0_28_or_10 = aux_level6_stack_pointer_8bit_0_ff0_28_and_12 || aux_level6_stack_pointer_8bit_0_ff0_28_not_5;
-    aux_level6_stack_pointer_8bit_0_ff0_28_nor_15 = !(aux_level6_stack_pointer_8bit_0_ff0_28_or_10 || aux_level6_stack_pointer_8bit_0_ff0_28_nor_14);
-    aux_level6_stack_pointer_8bit_0_ff0_28_not_6 = !aux_level6_stack_pointer_8bit_0_ff0_28_node_3;
-    aux_level6_stack_pointer_8bit_0_ff0_28_not_11 = !aux_level6_stack_pointer_8bit_0_ff0_28_node_0;
-    aux_level6_stack_pointer_8bit_0_ff0_28_and_17 = aux_level6_stack_pointer_8bit_0_ff0_28_nor_15 && aux_level6_stack_pointer_8bit_0_ff0_28_node_1;
-    aux_level6_stack_pointer_8bit_0_ff0_28_or_7 = aux_level6_stack_pointer_8bit_0_ff0_28_and_17 || aux_level6_stack_pointer_8bit_0_ff0_28_not_6;
-    aux_level6_stack_pointer_8bit_0_ff0_28_and_13 = aux_level6_stack_pointer_8bit_0_ff0_28_not_11 && aux_level6_stack_pointer_8bit_0_ff0_28_not_4;
-    aux_level6_stack_pointer_8bit_0_ff0_28_and_16 = aux_level6_stack_pointer_8bit_0_ff0_28_nor_14 && aux_level6_stack_pointer_8bit_0_ff0_28_node_1;
-    aux_level6_stack_pointer_8bit_0_ff0_28_or_8 = aux_level6_stack_pointer_8bit_0_ff0_28_and_16 || aux_level6_stack_pointer_8bit_0_ff0_28_not_5;
-    aux_level6_stack_pointer_8bit_0_ff0_28_or_9 = aux_level6_stack_pointer_8bit_0_ff0_28_and_13 || aux_level6_stack_pointer_8bit_0_ff0_28_not_6;
-    aux_level6_stack_pointer_8bit_0_ff0_28_nor_18 = !(aux_level6_stack_pointer_8bit_0_ff0_28_or_7 || aux_level6_stack_pointer_8bit_0_ff0_28_nor_19);
-    aux_level6_stack_pointer_8bit_0_ff0_28_nor_14 = !(aux_level6_stack_pointer_8bit_0_ff0_28_or_9 || aux_level6_stack_pointer_8bit_0_ff0_28_nor_15);
-    aux_level6_stack_pointer_8bit_0_ff0_28_nor_19 = !(aux_level6_stack_pointer_8bit_0_ff0_28_or_8 || aux_level6_stack_pointer_8bit_0_ff0_28_nor_18);
-    aux_level6_stack_pointer_8bit_0_ff0_28_node_20 = aux_level6_stack_pointer_8bit_0_ff0_28_nor_18;
-    aux_level6_stack_pointer_8bit_0_ff0_28_node_21 = aux_level6_stack_pointer_8bit_0_ff0_28_nor_19;
-    aux_level6_stack_pointer_8bit_0_ff0_28_q = aux_level6_stack_pointer_8bit_0_ff0_28_node_20;
-    aux_level6_stack_pointer_8bit_0_ff0_28_q_bar_1 = aux_level6_stack_pointer_8bit_0_ff0_28_node_21;
-    // End IC: FF0
-    // IC: FF1
-    aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_out1_1;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_1 = aux_level6_stack_pointer_8bit_0_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_2 = aux_level6_stack_pointer_8bit_0_not_25;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_ff1_29_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_0;
-    aux_level6_stack_pointer_8bit_0_ff1_29_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_2;
-    aux_level6_stack_pointer_8bit_0_ff1_29_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_1;
-    aux_level6_stack_pointer_8bit_0_ff1_29_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_ff1_29_3;
-    aux_level6_stack_pointer_8bit_0_ff1_29_not_4 = !aux_level6_stack_pointer_8bit_0_ff1_29_node_1;
-    aux_level6_stack_pointer_8bit_0_ff1_29_not_5 = !aux_level6_stack_pointer_8bit_0_ff1_29_node_2;
-    aux_level6_stack_pointer_8bit_0_ff1_29_and_12 = aux_level6_stack_pointer_8bit_0_ff1_29_node_0 && aux_level6_stack_pointer_8bit_0_ff1_29_not_4;
-    aux_level6_stack_pointer_8bit_0_ff1_29_or_10 = aux_level6_stack_pointer_8bit_0_ff1_29_and_12 || aux_level6_stack_pointer_8bit_0_ff1_29_not_5;
-    aux_level6_stack_pointer_8bit_0_ff1_29_nor_15 = !(aux_level6_stack_pointer_8bit_0_ff1_29_or_10 || aux_level6_stack_pointer_8bit_0_ff1_29_nor_14);
-    aux_level6_stack_pointer_8bit_0_ff1_29_not_6 = !aux_level6_stack_pointer_8bit_0_ff1_29_node_3;
-    aux_level6_stack_pointer_8bit_0_ff1_29_not_11 = !aux_level6_stack_pointer_8bit_0_ff1_29_node_0;
-    aux_level6_stack_pointer_8bit_0_ff1_29_and_17 = aux_level6_stack_pointer_8bit_0_ff1_29_nor_15 && aux_level6_stack_pointer_8bit_0_ff1_29_node_1;
-    aux_level6_stack_pointer_8bit_0_ff1_29_or_7 = aux_level6_stack_pointer_8bit_0_ff1_29_and_17 || aux_level6_stack_pointer_8bit_0_ff1_29_not_6;
-    aux_level6_stack_pointer_8bit_0_ff1_29_and_13 = aux_level6_stack_pointer_8bit_0_ff1_29_not_11 && aux_level6_stack_pointer_8bit_0_ff1_29_not_4;
-    aux_level6_stack_pointer_8bit_0_ff1_29_and_16 = aux_level6_stack_pointer_8bit_0_ff1_29_nor_14 && aux_level6_stack_pointer_8bit_0_ff1_29_node_1;
-    aux_level6_stack_pointer_8bit_0_ff1_29_or_8 = aux_level6_stack_pointer_8bit_0_ff1_29_and_16 || aux_level6_stack_pointer_8bit_0_ff1_29_not_5;
-    aux_level6_stack_pointer_8bit_0_ff1_29_or_9 = aux_level6_stack_pointer_8bit_0_ff1_29_and_13 || aux_level6_stack_pointer_8bit_0_ff1_29_not_6;
-    aux_level6_stack_pointer_8bit_0_ff1_29_nor_18 = !(aux_level6_stack_pointer_8bit_0_ff1_29_or_7 || aux_level6_stack_pointer_8bit_0_ff1_29_nor_19);
-    aux_level6_stack_pointer_8bit_0_ff1_29_nor_14 = !(aux_level6_stack_pointer_8bit_0_ff1_29_or_9 || aux_level6_stack_pointer_8bit_0_ff1_29_nor_15);
-    aux_level6_stack_pointer_8bit_0_ff1_29_nor_19 = !(aux_level6_stack_pointer_8bit_0_ff1_29_or_8 || aux_level6_stack_pointer_8bit_0_ff1_29_nor_18);
-    aux_level6_stack_pointer_8bit_0_ff1_29_node_20 = aux_level6_stack_pointer_8bit_0_ff1_29_nor_18;
-    aux_level6_stack_pointer_8bit_0_ff1_29_node_21 = aux_level6_stack_pointer_8bit_0_ff1_29_nor_19;
-    aux_level6_stack_pointer_8bit_0_ff1_29_q = aux_level6_stack_pointer_8bit_0_ff1_29_node_20;
-    aux_level6_stack_pointer_8bit_0_ff1_29_q_bar_1 = aux_level6_stack_pointer_8bit_0_ff1_29_node_21;
-    // End IC: FF1
-    // IC: FF2
-    aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_out2_2;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_1 = aux_level6_stack_pointer_8bit_0_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_2 = aux_level6_stack_pointer_8bit_0_not_25;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_ff2_30_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_0;
-    aux_level6_stack_pointer_8bit_0_ff2_30_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_2;
-    aux_level6_stack_pointer_8bit_0_ff2_30_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_1;
-    aux_level6_stack_pointer_8bit_0_ff2_30_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_ff2_30_3;
-    aux_level6_stack_pointer_8bit_0_ff2_30_not_4 = !aux_level6_stack_pointer_8bit_0_ff2_30_node_1;
-    aux_level6_stack_pointer_8bit_0_ff2_30_not_5 = !aux_level6_stack_pointer_8bit_0_ff2_30_node_2;
-    aux_level6_stack_pointer_8bit_0_ff2_30_and_12 = aux_level6_stack_pointer_8bit_0_ff2_30_node_0 && aux_level6_stack_pointer_8bit_0_ff2_30_not_4;
-    aux_level6_stack_pointer_8bit_0_ff2_30_or_10 = aux_level6_stack_pointer_8bit_0_ff2_30_and_12 || aux_level6_stack_pointer_8bit_0_ff2_30_not_5;
-    aux_level6_stack_pointer_8bit_0_ff2_30_nor_15 = !(aux_level6_stack_pointer_8bit_0_ff2_30_or_10 || aux_level6_stack_pointer_8bit_0_ff2_30_nor_14);
-    aux_level6_stack_pointer_8bit_0_ff2_30_not_6 = !aux_level6_stack_pointer_8bit_0_ff2_30_node_3;
-    aux_level6_stack_pointer_8bit_0_ff2_30_not_11 = !aux_level6_stack_pointer_8bit_0_ff2_30_node_0;
-    aux_level6_stack_pointer_8bit_0_ff2_30_and_17 = aux_level6_stack_pointer_8bit_0_ff2_30_nor_15 && aux_level6_stack_pointer_8bit_0_ff2_30_node_1;
-    aux_level6_stack_pointer_8bit_0_ff2_30_or_7 = aux_level6_stack_pointer_8bit_0_ff2_30_and_17 || aux_level6_stack_pointer_8bit_0_ff2_30_not_6;
-    aux_level6_stack_pointer_8bit_0_ff2_30_and_13 = aux_level6_stack_pointer_8bit_0_ff2_30_not_11 && aux_level6_stack_pointer_8bit_0_ff2_30_not_4;
-    aux_level6_stack_pointer_8bit_0_ff2_30_and_16 = aux_level6_stack_pointer_8bit_0_ff2_30_nor_14 && aux_level6_stack_pointer_8bit_0_ff2_30_node_1;
-    aux_level6_stack_pointer_8bit_0_ff2_30_or_8 = aux_level6_stack_pointer_8bit_0_ff2_30_and_16 || aux_level6_stack_pointer_8bit_0_ff2_30_not_5;
-    aux_level6_stack_pointer_8bit_0_ff2_30_or_9 = aux_level6_stack_pointer_8bit_0_ff2_30_and_13 || aux_level6_stack_pointer_8bit_0_ff2_30_not_6;
-    aux_level6_stack_pointer_8bit_0_ff2_30_nor_18 = !(aux_level6_stack_pointer_8bit_0_ff2_30_or_7 || aux_level6_stack_pointer_8bit_0_ff2_30_nor_19);
-    aux_level6_stack_pointer_8bit_0_ff2_30_nor_14 = !(aux_level6_stack_pointer_8bit_0_ff2_30_or_9 || aux_level6_stack_pointer_8bit_0_ff2_30_nor_15);
-    aux_level6_stack_pointer_8bit_0_ff2_30_nor_19 = !(aux_level6_stack_pointer_8bit_0_ff2_30_or_8 || aux_level6_stack_pointer_8bit_0_ff2_30_nor_18);
-    aux_level6_stack_pointer_8bit_0_ff2_30_node_20 = aux_level6_stack_pointer_8bit_0_ff2_30_nor_18;
-    aux_level6_stack_pointer_8bit_0_ff2_30_node_21 = aux_level6_stack_pointer_8bit_0_ff2_30_nor_19;
-    aux_level6_stack_pointer_8bit_0_ff2_30_q = aux_level6_stack_pointer_8bit_0_ff2_30_node_20;
-    aux_level6_stack_pointer_8bit_0_ff2_30_q_bar_1 = aux_level6_stack_pointer_8bit_0_ff2_30_node_21;
-    // End IC: FF2
-    // IC: FF3
-    aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_out3_3;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_1 = aux_level6_stack_pointer_8bit_0_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_2 = aux_level6_stack_pointer_8bit_0_not_25;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_ff3_31_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_0;
-    aux_level6_stack_pointer_8bit_0_ff3_31_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_2;
-    aux_level6_stack_pointer_8bit_0_ff3_31_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_1;
-    aux_level6_stack_pointer_8bit_0_ff3_31_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_ff3_31_3;
-    aux_level6_stack_pointer_8bit_0_ff3_31_not_4 = !aux_level6_stack_pointer_8bit_0_ff3_31_node_1;
-    aux_level6_stack_pointer_8bit_0_ff3_31_not_5 = !aux_level6_stack_pointer_8bit_0_ff3_31_node_2;
-    aux_level6_stack_pointer_8bit_0_ff3_31_and_12 = aux_level6_stack_pointer_8bit_0_ff3_31_node_0 && aux_level6_stack_pointer_8bit_0_ff3_31_not_4;
-    aux_level6_stack_pointer_8bit_0_ff3_31_or_10 = aux_level6_stack_pointer_8bit_0_ff3_31_and_12 || aux_level6_stack_pointer_8bit_0_ff3_31_not_5;
-    aux_level6_stack_pointer_8bit_0_ff3_31_nor_15 = !(aux_level6_stack_pointer_8bit_0_ff3_31_or_10 || aux_level6_stack_pointer_8bit_0_ff3_31_nor_14);
-    aux_level6_stack_pointer_8bit_0_ff3_31_not_6 = !aux_level6_stack_pointer_8bit_0_ff3_31_node_3;
-    aux_level6_stack_pointer_8bit_0_ff3_31_not_11 = !aux_level6_stack_pointer_8bit_0_ff3_31_node_0;
-    aux_level6_stack_pointer_8bit_0_ff3_31_and_17 = aux_level6_stack_pointer_8bit_0_ff3_31_nor_15 && aux_level6_stack_pointer_8bit_0_ff3_31_node_1;
-    aux_level6_stack_pointer_8bit_0_ff3_31_or_7 = aux_level6_stack_pointer_8bit_0_ff3_31_and_17 || aux_level6_stack_pointer_8bit_0_ff3_31_not_6;
-    aux_level6_stack_pointer_8bit_0_ff3_31_and_13 = aux_level6_stack_pointer_8bit_0_ff3_31_not_11 && aux_level6_stack_pointer_8bit_0_ff3_31_not_4;
-    aux_level6_stack_pointer_8bit_0_ff3_31_and_16 = aux_level6_stack_pointer_8bit_0_ff3_31_nor_14 && aux_level6_stack_pointer_8bit_0_ff3_31_node_1;
-    aux_level6_stack_pointer_8bit_0_ff3_31_or_8 = aux_level6_stack_pointer_8bit_0_ff3_31_and_16 || aux_level6_stack_pointer_8bit_0_ff3_31_not_5;
-    aux_level6_stack_pointer_8bit_0_ff3_31_or_9 = aux_level6_stack_pointer_8bit_0_ff3_31_and_13 || aux_level6_stack_pointer_8bit_0_ff3_31_not_6;
-    aux_level6_stack_pointer_8bit_0_ff3_31_nor_18 = !(aux_level6_stack_pointer_8bit_0_ff3_31_or_7 || aux_level6_stack_pointer_8bit_0_ff3_31_nor_19);
-    aux_level6_stack_pointer_8bit_0_ff3_31_nor_14 = !(aux_level6_stack_pointer_8bit_0_ff3_31_or_9 || aux_level6_stack_pointer_8bit_0_ff3_31_nor_15);
-    aux_level6_stack_pointer_8bit_0_ff3_31_nor_19 = !(aux_level6_stack_pointer_8bit_0_ff3_31_or_8 || aux_level6_stack_pointer_8bit_0_ff3_31_nor_18);
-    aux_level6_stack_pointer_8bit_0_ff3_31_node_20 = aux_level6_stack_pointer_8bit_0_ff3_31_nor_18;
-    aux_level6_stack_pointer_8bit_0_ff3_31_node_21 = aux_level6_stack_pointer_8bit_0_ff3_31_nor_19;
-    aux_level6_stack_pointer_8bit_0_ff3_31_q = aux_level6_stack_pointer_8bit_0_ff3_31_node_20;
-    aux_level6_stack_pointer_8bit_0_ff3_31_q_bar_1 = aux_level6_stack_pointer_8bit_0_ff3_31_node_21;
-    // End IC: FF3
-    // IC: FF4
-    aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_out4_4;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_1 = aux_level6_stack_pointer_8bit_0_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_2 = aux_level6_stack_pointer_8bit_0_not_25;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_ff4_32_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_0;
-    aux_level6_stack_pointer_8bit_0_ff4_32_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_2;
-    aux_level6_stack_pointer_8bit_0_ff4_32_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_1;
-    aux_level6_stack_pointer_8bit_0_ff4_32_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_ff4_32_3;
-    aux_level6_stack_pointer_8bit_0_ff4_32_not_4 = !aux_level6_stack_pointer_8bit_0_ff4_32_node_1;
-    aux_level6_stack_pointer_8bit_0_ff4_32_not_5 = !aux_level6_stack_pointer_8bit_0_ff4_32_node_2;
-    aux_level6_stack_pointer_8bit_0_ff4_32_and_12 = aux_level6_stack_pointer_8bit_0_ff4_32_node_0 && aux_level6_stack_pointer_8bit_0_ff4_32_not_4;
-    aux_level6_stack_pointer_8bit_0_ff4_32_or_10 = aux_level6_stack_pointer_8bit_0_ff4_32_and_12 || aux_level6_stack_pointer_8bit_0_ff4_32_not_5;
-    aux_level6_stack_pointer_8bit_0_ff4_32_nor_15 = !(aux_level6_stack_pointer_8bit_0_ff4_32_or_10 || aux_level6_stack_pointer_8bit_0_ff4_32_nor_14);
-    aux_level6_stack_pointer_8bit_0_ff4_32_not_6 = !aux_level6_stack_pointer_8bit_0_ff4_32_node_3;
-    aux_level6_stack_pointer_8bit_0_ff4_32_not_11 = !aux_level6_stack_pointer_8bit_0_ff4_32_node_0;
-    aux_level6_stack_pointer_8bit_0_ff4_32_and_17 = aux_level6_stack_pointer_8bit_0_ff4_32_nor_15 && aux_level6_stack_pointer_8bit_0_ff4_32_node_1;
-    aux_level6_stack_pointer_8bit_0_ff4_32_or_7 = aux_level6_stack_pointer_8bit_0_ff4_32_and_17 || aux_level6_stack_pointer_8bit_0_ff4_32_not_6;
-    aux_level6_stack_pointer_8bit_0_ff4_32_and_13 = aux_level6_stack_pointer_8bit_0_ff4_32_not_11 && aux_level6_stack_pointer_8bit_0_ff4_32_not_4;
-    aux_level6_stack_pointer_8bit_0_ff4_32_and_16 = aux_level6_stack_pointer_8bit_0_ff4_32_nor_14 && aux_level6_stack_pointer_8bit_0_ff4_32_node_1;
-    aux_level6_stack_pointer_8bit_0_ff4_32_or_8 = aux_level6_stack_pointer_8bit_0_ff4_32_and_16 || aux_level6_stack_pointer_8bit_0_ff4_32_not_5;
-    aux_level6_stack_pointer_8bit_0_ff4_32_or_9 = aux_level6_stack_pointer_8bit_0_ff4_32_and_13 || aux_level6_stack_pointer_8bit_0_ff4_32_not_6;
-    aux_level6_stack_pointer_8bit_0_ff4_32_nor_18 = !(aux_level6_stack_pointer_8bit_0_ff4_32_or_7 || aux_level6_stack_pointer_8bit_0_ff4_32_nor_19);
-    aux_level6_stack_pointer_8bit_0_ff4_32_nor_14 = !(aux_level6_stack_pointer_8bit_0_ff4_32_or_9 || aux_level6_stack_pointer_8bit_0_ff4_32_nor_15);
-    aux_level6_stack_pointer_8bit_0_ff4_32_nor_19 = !(aux_level6_stack_pointer_8bit_0_ff4_32_or_8 || aux_level6_stack_pointer_8bit_0_ff4_32_nor_18);
-    aux_level6_stack_pointer_8bit_0_ff4_32_node_20 = aux_level6_stack_pointer_8bit_0_ff4_32_nor_18;
-    aux_level6_stack_pointer_8bit_0_ff4_32_node_21 = aux_level6_stack_pointer_8bit_0_ff4_32_nor_19;
-    aux_level6_stack_pointer_8bit_0_ff4_32_q = aux_level6_stack_pointer_8bit_0_ff4_32_node_20;
-    aux_level6_stack_pointer_8bit_0_ff4_32_q_bar_1 = aux_level6_stack_pointer_8bit_0_ff4_32_node_21;
-    // End IC: FF4
-    // IC: FF5
-    aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_out5_5;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_1 = aux_level6_stack_pointer_8bit_0_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_2 = aux_level6_stack_pointer_8bit_0_not_25;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_ff5_33_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_0;
-    aux_level6_stack_pointer_8bit_0_ff5_33_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_2;
-    aux_level6_stack_pointer_8bit_0_ff5_33_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_1;
-    aux_level6_stack_pointer_8bit_0_ff5_33_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_ff5_33_3;
-    aux_level6_stack_pointer_8bit_0_ff5_33_not_4 = !aux_level6_stack_pointer_8bit_0_ff5_33_node_1;
-    aux_level6_stack_pointer_8bit_0_ff5_33_not_5 = !aux_level6_stack_pointer_8bit_0_ff5_33_node_2;
-    aux_level6_stack_pointer_8bit_0_ff5_33_and_12 = aux_level6_stack_pointer_8bit_0_ff5_33_node_0 && aux_level6_stack_pointer_8bit_0_ff5_33_not_4;
-    aux_level6_stack_pointer_8bit_0_ff5_33_or_10 = aux_level6_stack_pointer_8bit_0_ff5_33_and_12 || aux_level6_stack_pointer_8bit_0_ff5_33_not_5;
-    aux_level6_stack_pointer_8bit_0_ff5_33_nor_15 = !(aux_level6_stack_pointer_8bit_0_ff5_33_or_10 || aux_level6_stack_pointer_8bit_0_ff5_33_nor_14);
-    aux_level6_stack_pointer_8bit_0_ff5_33_not_6 = !aux_level6_stack_pointer_8bit_0_ff5_33_node_3;
-    aux_level6_stack_pointer_8bit_0_ff5_33_not_11 = !aux_level6_stack_pointer_8bit_0_ff5_33_node_0;
-    aux_level6_stack_pointer_8bit_0_ff5_33_and_17 = aux_level6_stack_pointer_8bit_0_ff5_33_nor_15 && aux_level6_stack_pointer_8bit_0_ff5_33_node_1;
-    aux_level6_stack_pointer_8bit_0_ff5_33_or_7 = aux_level6_stack_pointer_8bit_0_ff5_33_and_17 || aux_level6_stack_pointer_8bit_0_ff5_33_not_6;
-    aux_level6_stack_pointer_8bit_0_ff5_33_and_13 = aux_level6_stack_pointer_8bit_0_ff5_33_not_11 && aux_level6_stack_pointer_8bit_0_ff5_33_not_4;
-    aux_level6_stack_pointer_8bit_0_ff5_33_and_16 = aux_level6_stack_pointer_8bit_0_ff5_33_nor_14 && aux_level6_stack_pointer_8bit_0_ff5_33_node_1;
-    aux_level6_stack_pointer_8bit_0_ff5_33_or_8 = aux_level6_stack_pointer_8bit_0_ff5_33_and_16 || aux_level6_stack_pointer_8bit_0_ff5_33_not_5;
-    aux_level6_stack_pointer_8bit_0_ff5_33_or_9 = aux_level6_stack_pointer_8bit_0_ff5_33_and_13 || aux_level6_stack_pointer_8bit_0_ff5_33_not_6;
-    aux_level6_stack_pointer_8bit_0_ff5_33_nor_18 = !(aux_level6_stack_pointer_8bit_0_ff5_33_or_7 || aux_level6_stack_pointer_8bit_0_ff5_33_nor_19);
-    aux_level6_stack_pointer_8bit_0_ff5_33_nor_14 = !(aux_level6_stack_pointer_8bit_0_ff5_33_or_9 || aux_level6_stack_pointer_8bit_0_ff5_33_nor_15);
-    aux_level6_stack_pointer_8bit_0_ff5_33_nor_19 = !(aux_level6_stack_pointer_8bit_0_ff5_33_or_8 || aux_level6_stack_pointer_8bit_0_ff5_33_nor_18);
-    aux_level6_stack_pointer_8bit_0_ff5_33_node_20 = aux_level6_stack_pointer_8bit_0_ff5_33_nor_18;
-    aux_level6_stack_pointer_8bit_0_ff5_33_node_21 = aux_level6_stack_pointer_8bit_0_ff5_33_nor_19;
-    aux_level6_stack_pointer_8bit_0_ff5_33_q = aux_level6_stack_pointer_8bit_0_ff5_33_node_20;
-    aux_level6_stack_pointer_8bit_0_ff5_33_q_bar_1 = aux_level6_stack_pointer_8bit_0_ff5_33_node_21;
-    // End IC: FF5
-    // IC: FF6
-    aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_out6_6;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_1 = aux_level6_stack_pointer_8bit_0_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_2 = aux_level6_stack_pointer_8bit_0_not_25;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_ff6_34_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_0;
-    aux_level6_stack_pointer_8bit_0_ff6_34_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_2;
-    aux_level6_stack_pointer_8bit_0_ff6_34_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_1;
-    aux_level6_stack_pointer_8bit_0_ff6_34_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_ff6_34_3;
-    aux_level6_stack_pointer_8bit_0_ff6_34_not_4 = !aux_level6_stack_pointer_8bit_0_ff6_34_node_1;
-    aux_level6_stack_pointer_8bit_0_ff6_34_not_5 = !aux_level6_stack_pointer_8bit_0_ff6_34_node_2;
-    aux_level6_stack_pointer_8bit_0_ff6_34_and_12 = aux_level6_stack_pointer_8bit_0_ff6_34_node_0 && aux_level6_stack_pointer_8bit_0_ff6_34_not_4;
-    aux_level6_stack_pointer_8bit_0_ff6_34_or_10 = aux_level6_stack_pointer_8bit_0_ff6_34_and_12 || aux_level6_stack_pointer_8bit_0_ff6_34_not_5;
-    aux_level6_stack_pointer_8bit_0_ff6_34_nor_15 = !(aux_level6_stack_pointer_8bit_0_ff6_34_or_10 || aux_level6_stack_pointer_8bit_0_ff6_34_nor_14);
-    aux_level6_stack_pointer_8bit_0_ff6_34_not_6 = !aux_level6_stack_pointer_8bit_0_ff6_34_node_3;
-    aux_level6_stack_pointer_8bit_0_ff6_34_not_11 = !aux_level6_stack_pointer_8bit_0_ff6_34_node_0;
-    aux_level6_stack_pointer_8bit_0_ff6_34_and_17 = aux_level6_stack_pointer_8bit_0_ff6_34_nor_15 && aux_level6_stack_pointer_8bit_0_ff6_34_node_1;
-    aux_level6_stack_pointer_8bit_0_ff6_34_or_7 = aux_level6_stack_pointer_8bit_0_ff6_34_and_17 || aux_level6_stack_pointer_8bit_0_ff6_34_not_6;
-    aux_level6_stack_pointer_8bit_0_ff6_34_and_13 = aux_level6_stack_pointer_8bit_0_ff6_34_not_11 && aux_level6_stack_pointer_8bit_0_ff6_34_not_4;
-    aux_level6_stack_pointer_8bit_0_ff6_34_and_16 = aux_level6_stack_pointer_8bit_0_ff6_34_nor_14 && aux_level6_stack_pointer_8bit_0_ff6_34_node_1;
-    aux_level6_stack_pointer_8bit_0_ff6_34_or_8 = aux_level6_stack_pointer_8bit_0_ff6_34_and_16 || aux_level6_stack_pointer_8bit_0_ff6_34_not_5;
-    aux_level6_stack_pointer_8bit_0_ff6_34_or_9 = aux_level6_stack_pointer_8bit_0_ff6_34_and_13 || aux_level6_stack_pointer_8bit_0_ff6_34_not_6;
-    aux_level6_stack_pointer_8bit_0_ff6_34_nor_18 = !(aux_level6_stack_pointer_8bit_0_ff6_34_or_7 || aux_level6_stack_pointer_8bit_0_ff6_34_nor_19);
-    aux_level6_stack_pointer_8bit_0_ff6_34_nor_14 = !(aux_level6_stack_pointer_8bit_0_ff6_34_or_9 || aux_level6_stack_pointer_8bit_0_ff6_34_nor_15);
-    aux_level6_stack_pointer_8bit_0_ff6_34_nor_19 = !(aux_level6_stack_pointer_8bit_0_ff6_34_or_8 || aux_level6_stack_pointer_8bit_0_ff6_34_nor_18);
-    aux_level6_stack_pointer_8bit_0_ff6_34_node_20 = aux_level6_stack_pointer_8bit_0_ff6_34_nor_18;
-    aux_level6_stack_pointer_8bit_0_ff6_34_node_21 = aux_level6_stack_pointer_8bit_0_ff6_34_nor_19;
-    aux_level6_stack_pointer_8bit_0_ff6_34_q = aux_level6_stack_pointer_8bit_0_ff6_34_node_20;
-    aux_level6_stack_pointer_8bit_0_ff6_34_q_bar_1 = aux_level6_stack_pointer_8bit_0_ff6_34_node_21;
-    // End IC: FF6
-    // IC: FF7
-    aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_0 = aux_level6_stack_pointer_8bit_0_loadmux_2_out7_7;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_1 = aux_level6_stack_pointer_8bit_0_node_15;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_2 = aux_level6_stack_pointer_8bit_0_not_25;
-    aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_3 = HIGH;
-    aux_level6_stack_pointer_8bit_0_ff7_35_node_0 = aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_0;
-    aux_level6_stack_pointer_8bit_0_ff7_35_node_2 = aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_2;
-    aux_level6_stack_pointer_8bit_0_ff7_35_node_1 = aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_1;
-    aux_level6_stack_pointer_8bit_0_ff7_35_node_3 = aux_ic_input_level6_stack_pointer_8bit_0_ff7_35_3;
-    aux_level6_stack_pointer_8bit_0_ff7_35_not_4 = !aux_level6_stack_pointer_8bit_0_ff7_35_node_1;
-    aux_level6_stack_pointer_8bit_0_ff7_35_not_5 = !aux_level6_stack_pointer_8bit_0_ff7_35_node_2;
-    aux_level6_stack_pointer_8bit_0_ff7_35_and_12 = aux_level6_stack_pointer_8bit_0_ff7_35_node_0 && aux_level6_stack_pointer_8bit_0_ff7_35_not_4;
-    aux_level6_stack_pointer_8bit_0_ff7_35_or_10 = aux_level6_stack_pointer_8bit_0_ff7_35_and_12 || aux_level6_stack_pointer_8bit_0_ff7_35_not_5;
-    aux_level6_stack_pointer_8bit_0_ff7_35_nor_15 = !(aux_level6_stack_pointer_8bit_0_ff7_35_or_10 || aux_level6_stack_pointer_8bit_0_ff7_35_nor_14);
-    aux_level6_stack_pointer_8bit_0_ff7_35_not_6 = !aux_level6_stack_pointer_8bit_0_ff7_35_node_3;
-    aux_level6_stack_pointer_8bit_0_ff7_35_not_11 = !aux_level6_stack_pointer_8bit_0_ff7_35_node_0;
-    aux_level6_stack_pointer_8bit_0_ff7_35_and_17 = aux_level6_stack_pointer_8bit_0_ff7_35_nor_15 && aux_level6_stack_pointer_8bit_0_ff7_35_node_1;
-    aux_level6_stack_pointer_8bit_0_ff7_35_or_7 = aux_level6_stack_pointer_8bit_0_ff7_35_and_17 || aux_level6_stack_pointer_8bit_0_ff7_35_not_6;
-    aux_level6_stack_pointer_8bit_0_ff7_35_and_13 = aux_level6_stack_pointer_8bit_0_ff7_35_not_11 && aux_level6_stack_pointer_8bit_0_ff7_35_not_4;
-    aux_level6_stack_pointer_8bit_0_ff7_35_and_16 = aux_level6_stack_pointer_8bit_0_ff7_35_nor_14 && aux_level6_stack_pointer_8bit_0_ff7_35_node_1;
-    aux_level6_stack_pointer_8bit_0_ff7_35_or_8 = aux_level6_stack_pointer_8bit_0_ff7_35_and_16 || aux_level6_stack_pointer_8bit_0_ff7_35_not_5;
-    aux_level6_stack_pointer_8bit_0_ff7_35_or_9 = aux_level6_stack_pointer_8bit_0_ff7_35_and_13 || aux_level6_stack_pointer_8bit_0_ff7_35_not_6;
-    aux_level6_stack_pointer_8bit_0_ff7_35_nor_18 = !(aux_level6_stack_pointer_8bit_0_ff7_35_or_7 || aux_level6_stack_pointer_8bit_0_ff7_35_nor_19);
-    aux_level6_stack_pointer_8bit_0_ff7_35_nor_14 = !(aux_level6_stack_pointer_8bit_0_ff7_35_or_9 || aux_level6_stack_pointer_8bit_0_ff7_35_nor_15);
-    aux_level6_stack_pointer_8bit_0_ff7_35_nor_19 = !(aux_level6_stack_pointer_8bit_0_ff7_35_or_8 || aux_level6_stack_pointer_8bit_0_ff7_35_nor_18);
-    aux_level6_stack_pointer_8bit_0_ff7_35_node_20 = aux_level6_stack_pointer_8bit_0_ff7_35_nor_18;
-    aux_level6_stack_pointer_8bit_0_ff7_35_node_21 = aux_level6_stack_pointer_8bit_0_ff7_35_nor_19;
-    aux_level6_stack_pointer_8bit_0_ff7_35_q = aux_level6_stack_pointer_8bit_0_ff7_35_node_20;
-    aux_level6_stack_pointer_8bit_0_ff7_35_q_bar_1 = aux_level6_stack_pointer_8bit_0_ff7_35_node_21;
-    // End IC: FF7
-    aux_level6_stack_pointer_8bit_0_sp0 = aux_level6_stack_pointer_8bit_0_node_16;
-    aux_level6_stack_pointer_8bit_0_sp1_1 = aux_level6_stack_pointer_8bit_0_node_17;
-    aux_level6_stack_pointer_8bit_0_sp2_2 = aux_level6_stack_pointer_8bit_0_node_18;
-    aux_level6_stack_pointer_8bit_0_sp3_3 = aux_level6_stack_pointer_8bit_0_node_19;
-    aux_level6_stack_pointer_8bit_0_sp4_4 = aux_level6_stack_pointer_8bit_0_node_20;
-    aux_level6_stack_pointer_8bit_0_sp5_5 = aux_level6_stack_pointer_8bit_0_node_21;
-    aux_level6_stack_pointer_8bit_0_sp6_6 = aux_level6_stack_pointer_8bit_0_node_22;
-    aux_level6_stack_pointer_8bit_0_sp7_7 = aux_level6_stack_pointer_8bit_0_node_23;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_6 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_4;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_and_5 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_mux_2 && aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_6;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_7 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_and_5;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_out = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_node_7;
+    // End IC: BIT 3
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_26 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_0_9_out;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_27 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_1_10_out;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_28 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_2_11_out;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_29 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_bit_3_12_out;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out0 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_26;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out1_1 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_27;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out2_2 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_28;
+    aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out3_3 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_node_29;
+    // End IC: BITS 4 TO 7
+    aux_level6_stack_pointer_8bit_0_load_2_node_19 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out0;
+    aux_level6_stack_pointer_8bit_0_load_2_node_20 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out1_1;
+    aux_level6_stack_pointer_8bit_0_load_2_node_21 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out2_2;
+    aux_level6_stack_pointer_8bit_0_load_2_node_22 = aux_level6_stack_pointer_8bit_0_load_2_bits_0_to_3_17_out3_3;
+    aux_level6_stack_pointer_8bit_0_load_2_node_23 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out0;
+    aux_level6_stack_pointer_8bit_0_load_2_node_24 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out1_1;
+    aux_level6_stack_pointer_8bit_0_load_2_node_25 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out2_2;
+    aux_level6_stack_pointer_8bit_0_load_2_node_26 = aux_level6_stack_pointer_8bit_0_load_2_bits_4_to_7_18_out3_3;
+    aux_level6_stack_pointer_8bit_0_load_2_out0 = aux_level6_stack_pointer_8bit_0_load_2_node_19;
+    aux_level6_stack_pointer_8bit_0_load_2_out1_1 = aux_level6_stack_pointer_8bit_0_load_2_node_20;
+    aux_level6_stack_pointer_8bit_0_load_2_out2_2 = aux_level6_stack_pointer_8bit_0_load_2_node_21;
+    aux_level6_stack_pointer_8bit_0_load_2_out3_3 = aux_level6_stack_pointer_8bit_0_load_2_node_22;
+    aux_level6_stack_pointer_8bit_0_load_2_out4_4 = aux_level6_stack_pointer_8bit_0_load_2_node_23;
+    aux_level6_stack_pointer_8bit_0_load_2_out5_5 = aux_level6_stack_pointer_8bit_0_load_2_node_24;
+    aux_level6_stack_pointer_8bit_0_load_2_out6_6 = aux_level6_stack_pointer_8bit_0_load_2_node_25;
+    aux_level6_stack_pointer_8bit_0_load_2_out7_7 = aux_level6_stack_pointer_8bit_0_load_2_node_26;
+    // End IC: LOAD
+    aux_level6_stack_pointer_8bit_0_node_128 = aux_level6_stack_pointer_8bit_0_node_127;
+    aux_level6_stack_pointer_8bit_0_node_145 = aux_level6_stack_pointer_8bit_0_node_143;
+    aux_level6_stack_pointer_8bit_0_node_47 = aux_level6_stack_pointer_8bit_0_load_2_out1_1;
+    aux_level6_stack_pointer_8bit_0_node_58 = aux_level6_stack_pointer_8bit_0_load_2_out2_2;
+    aux_level6_stack_pointer_8bit_0_node_69 = aux_level6_stack_pointer_8bit_0_load_2_out3_3;
+    aux_level6_stack_pointer_8bit_0_node_80 = aux_level6_stack_pointer_8bit_0_load_2_out4_4;
+    aux_level6_stack_pointer_8bit_0_node_91 = aux_level6_stack_pointer_8bit_0_load_2_out5_5;
+    aux_level6_stack_pointer_8bit_0_node_102 = aux_level6_stack_pointer_8bit_0_load_2_out6_6;
+    aux_level6_stack_pointer_8bit_0_node_113 = aux_level6_stack_pointer_8bit_0_load_2_out7_7;
+    aux_level6_stack_pointer_8bit_0_node_129 = aux_level6_stack_pointer_8bit_0_node_128;
+    aux_level6_stack_pointer_8bit_0_node_147 = aux_level6_stack_pointer_8bit_0_node_145;
+    aux_level6_stack_pointer_8bit_0_node_48 = aux_level6_stack_pointer_8bit_0_node_47;
+    aux_level6_stack_pointer_8bit_0_node_59 = aux_level6_stack_pointer_8bit_0_node_58;
+    aux_level6_stack_pointer_8bit_0_node_70 = aux_level6_stack_pointer_8bit_0_node_69;
+    aux_level6_stack_pointer_8bit_0_node_81 = aux_level6_stack_pointer_8bit_0_node_80;
+    aux_level6_stack_pointer_8bit_0_node_92 = aux_level6_stack_pointer_8bit_0_node_91;
+    aux_level6_stack_pointer_8bit_0_node_103 = aux_level6_stack_pointer_8bit_0_node_102;
+    aux_level6_stack_pointer_8bit_0_node_114 = aux_level6_stack_pointer_8bit_0_node_113;
+    aux_level6_stack_pointer_8bit_0_node_130 = aux_level6_stack_pointer_8bit_0_node_129;
+    aux_level6_stack_pointer_8bit_0_node_134 = aux_level6_stack_pointer_8bit_0_node_133;
+    aux_level6_stack_pointer_8bit_0_node_136 = aux_level6_stack_pointer_8bit_0_node_135;
+    aux_level6_stack_pointer_8bit_0_node_138 = aux_level6_stack_pointer_8bit_0_node_137;
+    aux_level6_stack_pointer_8bit_0_node_140 = aux_level6_stack_pointer_8bit_0_node_139;
+    aux_level6_stack_pointer_8bit_0_node_142 = aux_level6_stack_pointer_8bit_0_node_141;
+    aux_level6_stack_pointer_8bit_0_node_144 = aux_level6_stack_pointer_8bit_0_node_143;
+    aux_level6_stack_pointer_8bit_0_node_146 = aux_level6_stack_pointer_8bit_0_node_145;
+    aux_level6_stack_pointer_8bit_0_node_148 = aux_level6_stack_pointer_8bit_0_node_147;
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_3_1_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_3_1_q;
+    if (aux_level6_stack_pointer_8bit_0_node_130 && !aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_inclk) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_last;
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_3_1_q_next = !aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_last;
+    }
+    if (!aux_level6_stack_pointer_8bit_0_node_148 || !HIGH) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_next = !aux_level6_stack_pointer_8bit_0_node_148; //Preset
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_3_1_q_next = !HIGH; //Clear
+    }
+    }
+    //End of D FlipFlop
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_4_1_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_4_1_q;
+    if (aux_level6_stack_pointer_8bit_0_node_129 && !aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_inclk) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_last;
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_4_1_q_next = !aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_last;
+    }
+    if (!aux_level6_stack_pointer_8bit_0_node_146 || !HIGH) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_next = !aux_level6_stack_pointer_8bit_0_node_146; //Preset
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_4_1_q_next = !HIGH; //Clear
+    }
+    }
+    //End of D FlipFlop
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_5_1_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_5_1_q;
+    if (aux_level6_stack_pointer_8bit_0_node_128 && !aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_inclk) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_last;
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_5_1_q_next = !aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_last;
+    }
+    if (!aux_level6_stack_pointer_8bit_0_node_144 || !HIGH) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_next = !aux_level6_stack_pointer_8bit_0_node_144; //Preset
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_5_1_q_next = !HIGH; //Clear
+    }
+    }
+    //End of D FlipFlop
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_6_1_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_6_1_q;
+    if (aux_level6_stack_pointer_8bit_0_node_127 && !aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_inclk) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_last;
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_6_1_q_next = !aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_last;
+    }
+    if (!aux_level6_stack_pointer_8bit_0_node_142 || !HIGH) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_next = !aux_level6_stack_pointer_8bit_0_node_142; //Preset
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_6_1_q_next = !HIGH; //Clear
+    }
+    }
+    //End of D FlipFlop
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_7_1_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_7_1_q;
+    if (aux_level6_stack_pointer_8bit_0_node_126 && !aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_inclk) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_last;
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_7_1_q_next = !aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_last;
+    }
+    if (!aux_level6_stack_pointer_8bit_0_node_140 || !HIGH) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_next = !aux_level6_stack_pointer_8bit_0_node_140; //Preset
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_7_1_q_next = !HIGH; //Clear
+    }
+    }
+    //End of D FlipFlop
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_8_1_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_8_1_q;
+    if (aux_level6_stack_pointer_8bit_0_node_125 && !aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_inclk) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_last;
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_8_1_q_next = !aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_last;
+    }
+    if (!aux_level6_stack_pointer_8bit_0_node_138 || !HIGH) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_next = !aux_level6_stack_pointer_8bit_0_node_138; //Preset
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_8_1_q_next = !HIGH; //Clear
+    }
+    }
+    //End of D FlipFlop
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_9_1_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_9_1_q;
+    if (aux_level6_stack_pointer_8bit_0_node_124 && !aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_inclk) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_last;
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_9_1_q_next = !aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_last;
+    }
+    if (!aux_level6_stack_pointer_8bit_0_node_136 || !HIGH) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_next = !aux_level6_stack_pointer_8bit_0_node_136; //Preset
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_9_1_q_next = !HIGH; //Clear
+    }
+    }
+    //End of D FlipFlop
+    //D FlipFlop
+    if (g_sample) {
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_10_1_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_10_1_q;
+    if (aux_level6_stack_pointer_8bit_0_node_123 && !aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_inclk) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_next = aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_last;
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_10_1_q_next = !aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_last;
+    }
+    if (!aux_level6_stack_pointer_8bit_0_node_134 || !HIGH) { 
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_next = !aux_level6_stack_pointer_8bit_0_node_134; //Preset
+        aux_level6_stack_pointer_8bit_0_d_flip_flop_10_1_q_next = !HIGH; //Clear
+    }
+    }
+    //End of D FlipFlop
+    aux_level6_stack_pointer_8bit_0_node_38 = aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q;
+    aux_level6_stack_pointer_8bit_0_node_49 = aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q;
+    aux_level6_stack_pointer_8bit_0_node_60 = aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q;
+    aux_level6_stack_pointer_8bit_0_node_71 = aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q;
+    aux_level6_stack_pointer_8bit_0_node_82 = aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q;
+    aux_level6_stack_pointer_8bit_0_node_93 = aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q;
+    aux_level6_stack_pointer_8bit_0_node_104 = aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q;
+    aux_level6_stack_pointer_8bit_0_node_115 = aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q;
+    aux_level6_stack_pointer_8bit_0_node_40 = aux_level6_stack_pointer_8bit_0_node_38;
+    aux_level6_stack_pointer_8bit_0_node_51 = aux_level6_stack_pointer_8bit_0_node_49;
+    aux_level6_stack_pointer_8bit_0_node_62 = aux_level6_stack_pointer_8bit_0_node_60;
+    aux_level6_stack_pointer_8bit_0_node_73 = aux_level6_stack_pointer_8bit_0_node_71;
+    aux_level6_stack_pointer_8bit_0_node_84 = aux_level6_stack_pointer_8bit_0_node_82;
+    aux_level6_stack_pointer_8bit_0_node_95 = aux_level6_stack_pointer_8bit_0_node_93;
+    aux_level6_stack_pointer_8bit_0_node_106 = aux_level6_stack_pointer_8bit_0_node_104;
+    aux_level6_stack_pointer_8bit_0_node_117 = aux_level6_stack_pointer_8bit_0_node_115;
+    aux_level6_stack_pointer_8bit_0_node_41 = aux_level6_stack_pointer_8bit_0_node_40;
+    aux_level6_stack_pointer_8bit_0_node_52 = aux_level6_stack_pointer_8bit_0_node_51;
+    aux_level6_stack_pointer_8bit_0_node_63 = aux_level6_stack_pointer_8bit_0_node_62;
+    aux_level6_stack_pointer_8bit_0_node_74 = aux_level6_stack_pointer_8bit_0_node_73;
+    aux_level6_stack_pointer_8bit_0_node_85 = aux_level6_stack_pointer_8bit_0_node_84;
+    aux_level6_stack_pointer_8bit_0_node_96 = aux_level6_stack_pointer_8bit_0_node_95;
+    aux_level6_stack_pointer_8bit_0_node_107 = aux_level6_stack_pointer_8bit_0_node_106;
+    aux_level6_stack_pointer_8bit_0_node_118 = aux_level6_stack_pointer_8bit_0_node_117;
+    aux_level6_stack_pointer_8bit_0_node_43 = aux_level6_stack_pointer_8bit_0_node_41;
+    aux_level6_stack_pointer_8bit_0_node_54 = aux_level6_stack_pointer_8bit_0_node_52;
+    aux_level6_stack_pointer_8bit_0_node_65 = aux_level6_stack_pointer_8bit_0_node_63;
+    aux_level6_stack_pointer_8bit_0_node_76 = aux_level6_stack_pointer_8bit_0_node_74;
+    aux_level6_stack_pointer_8bit_0_node_87 = aux_level6_stack_pointer_8bit_0_node_85;
+    aux_level6_stack_pointer_8bit_0_node_98 = aux_level6_stack_pointer_8bit_0_node_96;
+    aux_level6_stack_pointer_8bit_0_node_109 = aux_level6_stack_pointer_8bit_0_node_107;
+    aux_level6_stack_pointer_8bit_0_node_120 = aux_level6_stack_pointer_8bit_0_node_118;
+    aux_level6_stack_pointer_8bit_0_node_39 = aux_level6_stack_pointer_8bit_0_node_38;
+    aux_level6_stack_pointer_8bit_0_node_42 = aux_level6_stack_pointer_8bit_0_node_41;
+    aux_level6_stack_pointer_8bit_0_node_44 = aux_level6_stack_pointer_8bit_0_node_43;
+    aux_level6_stack_pointer_8bit_0_node_50 = aux_level6_stack_pointer_8bit_0_node_49;
+    aux_level6_stack_pointer_8bit_0_node_53 = aux_level6_stack_pointer_8bit_0_node_52;
+    aux_level6_stack_pointer_8bit_0_node_55 = aux_level6_stack_pointer_8bit_0_node_54;
+    aux_level6_stack_pointer_8bit_0_node_61 = aux_level6_stack_pointer_8bit_0_node_60;
+    aux_level6_stack_pointer_8bit_0_node_64 = aux_level6_stack_pointer_8bit_0_node_63;
+    aux_level6_stack_pointer_8bit_0_node_66 = aux_level6_stack_pointer_8bit_0_node_65;
+    aux_level6_stack_pointer_8bit_0_node_72 = aux_level6_stack_pointer_8bit_0_node_71;
+    aux_level6_stack_pointer_8bit_0_node_75 = aux_level6_stack_pointer_8bit_0_node_74;
+    aux_level6_stack_pointer_8bit_0_node_77 = aux_level6_stack_pointer_8bit_0_node_76;
+    aux_level6_stack_pointer_8bit_0_node_83 = aux_level6_stack_pointer_8bit_0_node_82;
+    aux_level6_stack_pointer_8bit_0_node_86 = aux_level6_stack_pointer_8bit_0_node_85;
+    aux_level6_stack_pointer_8bit_0_node_88 = aux_level6_stack_pointer_8bit_0_node_87;
+    aux_level6_stack_pointer_8bit_0_node_94 = aux_level6_stack_pointer_8bit_0_node_93;
+    aux_level6_stack_pointer_8bit_0_node_97 = aux_level6_stack_pointer_8bit_0_node_96;
+    aux_level6_stack_pointer_8bit_0_node_99 = aux_level6_stack_pointer_8bit_0_node_98;
+    aux_level6_stack_pointer_8bit_0_node_105 = aux_level6_stack_pointer_8bit_0_node_104;
+    aux_level6_stack_pointer_8bit_0_node_108 = aux_level6_stack_pointer_8bit_0_node_107;
+    aux_level6_stack_pointer_8bit_0_node_110 = aux_level6_stack_pointer_8bit_0_node_109;
+    aux_level6_stack_pointer_8bit_0_node_116 = aux_level6_stack_pointer_8bit_0_node_115;
+    aux_level6_stack_pointer_8bit_0_node_119 = aux_level6_stack_pointer_8bit_0_node_118;
+    aux_level6_stack_pointer_8bit_0_node_121 = aux_level6_stack_pointer_8bit_0_node_120;
+    aux_level6_stack_pointer_8bit_0_sp0 = aux_level6_stack_pointer_8bit_0_node_39;
+    aux_level6_stack_pointer_8bit_0_sp1_1 = aux_level6_stack_pointer_8bit_0_node_50;
+    aux_level6_stack_pointer_8bit_0_sp2_2 = aux_level6_stack_pointer_8bit_0_node_61;
+    aux_level6_stack_pointer_8bit_0_sp3_3 = aux_level6_stack_pointer_8bit_0_node_72;
+    aux_level6_stack_pointer_8bit_0_sp4_4 = aux_level6_stack_pointer_8bit_0_node_83;
+    aux_level6_stack_pointer_8bit_0_sp5_5 = aux_level6_stack_pointer_8bit_0_node_94;
+    aux_level6_stack_pointer_8bit_0_sp6_6 = aux_level6_stack_pointer_8bit_0_node_105;
+    aux_level6_stack_pointer_8bit_0_sp7_7 = aux_level6_stack_pointer_8bit_0_node_116;
     // End IC: LEVEL6_STACK_POINTER_8BIT
+}
+
+void commitFlipFlops() {
+    // Clocks and data at the end of this tick, for the next one to compare with. //
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_inclk = aux_level6_stack_pointer_8bit_0_node_130;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_last = aux_level6_stack_pointer_8bit_0_load_2_out0;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_inclk = aux_level6_stack_pointer_8bit_0_node_129;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_last = aux_level6_stack_pointer_8bit_0_node_48;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_inclk = aux_level6_stack_pointer_8bit_0_node_128;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_last = aux_level6_stack_pointer_8bit_0_node_59;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_inclk = aux_level6_stack_pointer_8bit_0_node_127;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_last = aux_level6_stack_pointer_8bit_0_node_70;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_inclk = aux_level6_stack_pointer_8bit_0_node_126;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_last = aux_level6_stack_pointer_8bit_0_node_81;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_inclk = aux_level6_stack_pointer_8bit_0_node_125;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_last = aux_level6_stack_pointer_8bit_0_node_92;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_inclk = aux_level6_stack_pointer_8bit_0_node_124;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_last = aux_level6_stack_pointer_8bit_0_node_103;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_inclk = aux_level6_stack_pointer_8bit_0_node_123;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_last = aux_level6_stack_pointer_8bit_0_node_114;
+    // All outputs at once. //
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_3_0_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_3_1_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_3_1_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_4_0_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_4_1_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_4_1_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_5_0_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_5_1_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_5_1_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_6_0_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_6_1_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_6_1_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_7_0_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_7_1_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_7_1_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_8_0_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_8_1_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_8_1_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_9_0_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_9_1_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_9_1_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_10_0_q_next;
+    aux_level6_stack_pointer_8bit_0_d_flip_flop_10_1_q = aux_level6_stack_pointer_8bit_0_d_flip_flop_10_1_q_next;
 }
 
 void loop() {
@@ -2054,7 +2443,11 @@ void loop() {
 
     // Updating clocks. //
 
-    computeLogic();
+    g_sample = true;
+    for (int s = 0; s < 10; s++) { computeLogic(); }
+    commitFlipFlops();
+    g_sample = false;
+    for (int s = 0; s < 10; s++) { computeLogic(); }
 
     // Writing output data. //
     digitalWrite(led1_1, aux_level6_stack_pointer_8bit_0_sp0);

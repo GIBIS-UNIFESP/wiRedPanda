@@ -3,75 +3,48 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Instruction Memory Interface IC
+Program memory
 
-The program memory of the CPUs: 64 words of 8 bits.
+The memory where the CPUs have their program: 64 words of 8 bits.
 
 Inputs:
-  Address[0..7] (the memory holds 64 words, so bits 6 and 7 are not decoded and
-                 addresses wrap modulo 64)
-  DataIn[0..7] (word to store)
-  WriteEnable (stores DataIn at Address on the next clock edge)
-  Clock (only used to write)
-
+  - Address[0..7]: the memory has only 64 words, so bits 6 and 7 do nothing: after word 63
+    comes word 0 again
+  - DataIn[0..7]
+  - WriteEnable: the word at Address takes DataIn when Clock goes to 1
+  - Clock: only for storing
 Outputs:
-  Instruction[0..7] (the word at Address, at any time)
+  - Instruction[0..7]: the word at Address, at any time
 
-Circuit: one level6_ram_64x8. Its Reset is tied low, so that resetting the CPU
-doesn't erase the program.
-
-Usage:
-    python create_level7_instruction_memory_interface.py
+There is no Reset, because a CPU that starts again needs its program.
 """
 
-import asyncio
-import sys
-
-from element_spacing import VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, run
 
 
-class InstructionMemoryInterfaceBuilder(ICBuilderBase):
-    """Builder for Instruction Memory Interface IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the memory with its inputs and outputs."""
+    await d.title("Program memory", "Has the 64 instructions of the program, and gives the one at Address.")
 
-    async def create(self) -> bool:
-        """Create the Instruction Memory Interface IC"""
-        await self.begin_build("Instruction Memory Interface")
-        if not await self.create_new_circuit():
-            return False
+    memory = await d.chip("level6_ram_64x8", 688, 456, "PROGRAM")
+    names = [*bus("Address", 8), *bus("DataIn", 8), "WriteEnable", "Clock"]
+    pins = dict(zip(names, await d.switches(names, 0, 768, 80), strict=True))
+    # The memory has no place for the other two bits of the address.
+    used = [*bus("Address", 6), *bus("DataIn", 8), "WriteEnable", "Clock"]
+    for place, name in enumerate(used):
+        await d.wire(pins[name], memory[name], x=112 + (32 * place))
+    for bit in range(8):
+        await d.join(memory[f"DataOut[{bit}]"], await d.led(f"Instruction[{bit}]", 1056, 176 + (80 * bit)))
 
-        x = 50.0
-        row = await self.create_ic_row(x, 0.0, [("level6_ram_64x8", "InstructionMemory")])
-        if row is None:
-            return False
-        ram_id = row.ids[0]
-        inputs = await self.create_rows(
-            "InputSwitch",
-            x,
-            row.above - (2 * VERTICAL_STAGE_SPACING),
-            [bus("Address", 8), bus("DataIn", 8), ["WriteEnable", "Clock"]],
-        )
-        outputs = await self.create_rows("Led", x, row.below, [bus("Instruction", 8)])
-        gnd_id = await self.create_element("InputGnd", row.right, 0.0, "Gnd")
-        if inputs is None or outputs is None or gnd_id is None:
-            return False
-
-        if not await self.connect(gnd_id, ram_id, target_port_label="Reset"):
-            return False
-        for name in [*bus("Address", 6), *bus("DataIn", 8), "WriteEnable", "Clock"]:
-            if not await self.connect(inputs[name], ram_id, target_port_label=name):
-                return False
-        for bit in range(8):
-            if not await self.connect(ram_id, outputs[f"Instruction[{bit}]"], source_port_label=f"DataOut[{bit}]"):
-                return False
-
-        return await self.save_component("level7_instruction_memory_interface")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await InstructionMemoryInterfaceBuilder(mcp).create()
+    await d.text(
+        "To store a program, give the address and the value of each word, and turn Clock on while WriteEnable is 1. "
+        "Then the CPU reads the words one after the other, and doesn't need Clock for that.\n\n"
+        "The memory has 64 words, so it uses only 6 bits of the address. Bits 6 and 7 do nothing.",
+        688,
+        880,
+        width=448,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Instruction Memory Interface IC")))
+    run("level7_instruction_memory_interface", draw)

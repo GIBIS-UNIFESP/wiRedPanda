@@ -13,10 +13,20 @@ module level2_half_adder_ic (
 
 wire aux_xor_1;
 wire aux_and_2;
+wire aux_node_3;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
 
 // Internal logic
-assign aux_xor_1 = (a ^ b);
-assign aux_and_2 = (a & b);
+assign aux_xor_1 = (aux_node_3 ^ aux_node_6);
+assign aux_and_2 = (aux_node_7 & aux_node_4);
+assign aux_node_3 = a;
+assign aux_node_4 = aux_node_3;
+assign aux_node_5 = b;
+assign aux_node_6 = aux_node_5;
+assign aux_node_7 = aux_node_5;
 
 assign sum = aux_xor_1;
 assign carry = aux_and_2;

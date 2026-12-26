@@ -3,36 +3,43 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 4-bit Barrel Rotator IC
+4-bit barrel rotator
 
-Implements bidirectional circular rotation using 2-stage mux cascade.
-Architecture:
-  - LEFT path:  2-stage cascade (rotate by 1, rotate by 2) with wrap-around
-  - RIGHT path: 2-stage cascade (rotate by 1, rotate by 2) with wrap-around
-  - Direction selector: final mux layer selects between LEFT and RIGHT paths
+Inputs: Data[0..3], RotateAmount[0..1], Direction (0 is to the left, 1 is to the right)
+Outputs: Result[0..3]
 
-Left rotation:  output[i] = input[(i-rotate+4) % 4]
-Right rotation: output[i] = input[(i+rotate) % 4]
-
-Inputs: Data[0-3], RotateAmount[0-1], Direction (7 inputs)
-        Direction: 0=left, 1=right
-Outputs: Result[0-3] (4 outputs)
-
-Usage:
-    python create_level5_barrel_rotator.py
+To the left, Result[i] is Data[i - RotateAmount]. The bits that leave at one end come back at
+the other one.
 """
 
-import asyncio
-import sys
-
-from ic_builder_base import run_ic_builder
-from ic_builder_helpers import BarrelShiftBuilder
+from ic_drawing import Drawing, heading, run, table
+from ic_shapes import barrel_shifter
 
 
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await BarrelShiftBuilder(mcp, is_rotator=True, bus_mux_name="level4_bus_mux_4bit").create()
+async def draw(d: Drawing) -> None:
+    """Draw the rotator."""
+    await d.title(
+        "Barrel rotator", "Moves four bits by up to 3 places. The ones that leave at one end come back at the other."
+    )
+    await barrel_shifter(d, "RotateAmount", "level4_bus_mux_4bit", around=True)
+    await d.notes(
+        0,
+        1152,
+        heading("When Data is 0011"),
+        table(
+            "RotateAmount | Left | Right", "0 | 0011 | 0011", "1 | 0110 | 1001", "2 | 1100 | 1100", "3 | 1001 | 0110"
+        ),
+    )
+    await d.text(
+        "In each direction, the first multiplexer moves the bits by 1 place or not, and the second one by 2 places or "
+        "not. Together they move them by 0, 1, 2 or 3 places: RotateAmount in binary.\n\n"
+        "The bits that leave at one end go around to the other one.\n\n"
+        "The last multiplexer picks one of the two results. To the left is towards bit 3.",
+        336,
+        1152,
+        width=880,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Barrel Rotator IC")))
+    run("level5_barrel_rotator", draw)

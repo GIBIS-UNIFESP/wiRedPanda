@@ -3,159 +3,122 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 8-bit Multi-Cycle CPU IC
+8-bit CPU that takes four Clocks for each instruction
 
-A complete 8-bit CPU that takes four clock cycles per instruction. It runs the same
-programs as the single-cycle CPU.
+It runs the same programs as level9_single_cycle_cpu_8bit, in smaller steps.
 
 Inputs:
-  Clock
-  Reset (sets PC and the cycle to 0, and clears the instruction register and the
-         data memory at once; active HIGH. The program and the registers are kept)
-  ProgAddr[0..7], ProgData[0..7]
-  ProgWrite (stores ProgData at ProgAddr of the program memory on the next clock
-             edge)
-  RegProgAddr[0..2], RegProgData[0..7]
-  RegProgWrite (stores RegProgData in register RegProgAddr on the next clock edge)
-
-  The CPU stands still while Reset, ProgWrite or RegProgWrite is on: PC, the
-  cycle, the registers and the data memory only change as those inputs say. So a
-  program can be loaded or changed at any time, and Reset starts it from address 0.
-
+  - Clock
+  - Reset: puts PC, the step, the instruction register and all the words of the data memory
+    at 0 at once. The program and the registers stay
+  - ProgAddr[0..7], ProgData[0..7]
+  - ProgWrite: word ProgAddr of the program takes ProgData when Clock goes to 1
+  - RegProgAddr[0..2], RegProgData[0..7]
+  - RegProgWrite: register RegProgAddr takes RegProgData when Clock goes to 1
 Outputs:
-  PC[0..7] (address of the next instruction to fetch: it goes up at the end of the
-            fetch cycle)
-  Instruction[0..7] (the instruction being executed, from the end of its fetch
-                     cycle)
-  Result[0..7] (result of the ALU, or the word that a Load reads)
-  Zero, Sign (flags of the ALU, for every instruction)
-  CycleCounter[0..1] (0 fetch, 1 decode, 2 execute, 3 memory)
+  - PC[0..7]: the address of the next instruction to fetch
+  - Instruction[0..7]: the instruction that is running
+  - Result[0..7]: what the ALU gives, or the word that a Load reads
+  - Zero, Sign: what the ALU says about its result, for all the instructions
+  - CycleCounter[0..1]: the step
 
-Cycles:
-  0 (fetch): the word at PC is stored in the instruction register, and PC goes up
-  1 (decode) and 2 (execute): the decode stage and the ALU work out their outputs.
-     Here they are ready at once. In a real CPU these cycles give the gates time
-  3 (memory): the instruction takes effect, a register or a memory write
+While Reset, ProgWrite or RegProgWrite is 1, the CPU waits: nothing changes but what those
+inputs say. So a program can be stored at any time, and Reset starts it from address 0.
 
-Instructions: OpCode in bits 3 to 7, and a register or an address (N) in bits 0 to 2
-  00ooo or 01ooo: R0 = R0 op RN, where ooo is
-    000 ADD, 001 SUB, 010 AND, 011 OR, 100 XOR, 101 NOT, 110 SHL, 111 SHR
-  10xxx: Load, R0 = Memory[N]
-  11xxx: Store, Memory[N] = R0
+The steps:
+  - 0, fetch: when it ends, the instruction register takes the word at PC, and PC goes on
+  - 1, decode, and 2, execute: DECODE and the ALU work. Here they are ready at once, but the
+    gates of a real CPU need this time
+  - 3, memory: when it ends, the instruction writes its result
 
-  The program memory holds 64 words: a program has up to 64 instructions and
-  starts over after address 63, because there are no jumps. N has 3 bits, so Load
-  and Store reach the first 8 words of the data memory.
+The instructions have the operation in bits 3 to 7, and N in bits 0 to 2:
+  - 00ooo and 01ooo: R0 = R0 operation RN, where ooo is 0 ADD, 1 SUB, 2 AND, 3 OR, 4 XOR,
+    5 NOT, 6 SHL or 7 SHR
+  - 10xxx: Load, R0 = word N of the data memory
+  - 11xxx: Store, word N of the data memory = R0
 
-Circuit (AccumulatorCpuBuilder, shared with the single-cycle CPU):
-  - The four stages: fetch, decode, execute and memory
-  - level6_register_file_8x8, and level4_bus_mux_8bit to write it from the memory
-    stage or from RegProgData
-  - 2 D flip-flops count the cycles. The clock goes to every flip-flop directly:
-    the cycle only enables the writes, because a gated clock would have glitches
-
-Usage:
-    python create_level9_multi_cycle_cpu_8bit.py
+There are no jumps. The program memory has 64 words, so after instruction 63 comes
+instruction 0. N has 3 bits, so Load and Store use only the first 8 words.
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING
-from ic_builder_base import bus, run_ic_builder
-from ic_builder_helpers import AccumulatorCpuBuilder
-
-ICS = [
-    ("level8_fetch_stage", "Fetch"),
-    ("level8_decode_stage", "Decode"),
-    ("level8_execute_stage", "Execute"),
-    ("level8_memory_stage", "Memory"),
-    ("level6_register_file_8x8", "Registers"),
-    ("level4_bus_mux_8bit", "WriteDataMux"),
-]
+from ic_drawing import Drawing, heading, points, run, steps, table
+from ic_shapes import SMALL_CPU_TABLE, SMALL_CPU_Y, small_cpu
 
 
-class CPU8BitMultiCycleBuilder(AccumulatorCpuBuilder):
-    """Builder for 8-bit Multi-Cycle CPU IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the CPU, and the counter of the steps."""
+    await d.title("8-bit CPU, four Clocks for each instruction", "Runs the program that is in its memory.")
+    cpu = await small_cpu(
+        d,
+        "Instruction",
+        fetch="level8_fetch_stage",
+        decode="level8_decode_stage",
+        execute="level8_execute_stage",
+        memory="level8_memory_stage",
+        registers="level6_register_file_8x8",
+        pick="level4_bus_mux_8bit",
+    )
 
-    async def _create_cycle_counter(self) -> "tuple[int, int] | None":
-        """Create the cycle counter. Returns the gates that are on in cycles 0 and 3."""
-        parts = [
-            ("Not", "not_reset"),
-            ("InputVcc", "Vcc"),
-            ("And", "carry"),
-            ("Xor", "next0"),
-            ("Xor", "next1"),
-            ("DFlipFlop", "cycle0"),
-            ("DFlipFlop", "cycle1"),
-            ("And", "is_fetch"),
-            ("And", "is_memory"),
-        ]
-        ids = await self.create_elements(
-            [
-                (elem_type, self.CONTROL_X + ((column + 1.5) * HORIZONTAL_GATE_SPACING), self.control_y, label)
-                for column, (elem_type, label) in enumerate(parts)
-            ]
-        )
-        if ids is None:
-            return None
-        not_reset_id, vcc_id, carry_id, next0_id, next1_id, ff0_id, ff1_id, fetch_id, memory_id = ids
-        if await self.resize_input(fetch_id, 3) is None or await self.resize_input(memory_id, 3) is None:
-            return None
+    # The counter has the step, and the decoder turns on the output with its number.
+    y = SMALL_CPU_Y + 848
+    running = await d.gate("Nor", 3792, y + 312, 3)
+    counter = await d.chip("level4_binary_counter_4bit", 4064, y, "STEP")
+    step = await d.chip("level2_decoder_2to4", 4336, y - 8, "WHICH STEP")
+    await d.wire(cpu.wires["Clock"], counter["Clock"], x=3904)
+    reset = await d.go(cpu.wires["Reset"], x=3664)
+    await d.wire(reset, running.ins[0], y=running.ins[0].y)
+    await d.wire(reset, counter["Reset"], x=4000)
+    await d.wire(cpu.wires["ProgWrite"], running.ins[1], x=3696)
+    await d.wire(cpu.wires["RegProgWrite"], running.ins[2], x=3728)
+    count = await d.branch(running.out, 3952, counter["CountEnable"])
+    await d.wire(count, step["Enable"], x=4288)
+    for bit in range(2):
+        value = await d.go(counter[f"Q[{bit}]"], x=4240 - (48 * bit))
+        await d.join(value, step[f"Addr[{bit}]"])
+        led = await d.led(f"CycleCounter[{bit}]", 4624, y + 152 + (80 * bit), "White")
+        await d.wire(value, led, y=led.y)
 
-        if not await self.connect_all(
-            (self.inputs["Reset"], not_reset_id),
-            # The counter counts while the CPU runs, and holds while it stands still
-            ((ff0_id, "Q"), next0_id),
-            (self.run_id, (next0_id, 1)),
-            ((ff0_id, "Q"), carry_id),
-            (self.run_id, (carry_id, 1)),
-            ((ff1_id, "Q"), next1_id),
-            (carry_id, (next1_id, 1)),
-            ((ff0_id, "~Q"), fetch_id),
-            ((ff1_id, "~Q"), (fetch_id, 1)),
-            (self.run_id, (fetch_id, 2)),
-            ((ff0_id, "Q"), memory_id),
-            ((ff1_id, "Q"), (memory_id, 1)),
-            (self.run_id, (memory_id, 2)),
-        ):
-            return None
-        for bit, (ff_id, next_id) in enumerate([(ff0_id, next0_id), (ff1_id, next1_id)]):
-            if not await self.connect_all(
-                (next_id, (ff_id, "Data")),
-                (self.inputs["Clock"], (ff_id, "Clock")),
-                (vcc_id, (ff_id, "~Preset")),
-                (not_reset_id, (ff_id, "~Clear")),
-                ((ff_id, "Q"), self.outputs[f"CycleCounter[{bit}]"]),
-            ):
-                return None
-        return fetch_id, memory_id
+    # The first step takes the next instruction, and the last one writes its result.
+    rail = await d.go(await d.go(step["Out[3]"], x=4512), y=SMALL_CPU_Y + 496)
+    for x, target in ((3888, cpu.write_memory), (2288, cpu.write_register)):
+        rail = await d.go(rail, x=x)
+        await d.wire(rail, target, y=target.y)
+    rail = await d.go(await d.go(step["Out[0]"], x=4464), y=SMALL_CPU_Y + 544)
+    for x, target in ((256, cpu.keep_instruction), (208, cpu.next_instruction)):
+        rail = await d.go(rail, x=x)
+        await d.wire(rail, target, y=target.y)
 
-    async def create(self) -> bool:
-        """Create the 8-bit Multi-Cycle CPU IC"""
-        await self.begin_build("8-bit Multi-Cycle CPU")
-        if not await self.create_new_circuit():
-            return False
-
-        row = await self.create_parts(extra_outputs=[bus("CycleCounter", 2)])
-        if row is None:
-            return False
-        cycles = await self._create_cycle_counter()
-        if cycles is None:
-            return False
-        is_fetch, is_memory = cycles
-
-        # The instruction register keeps the instruction after PC has gone up.
-        if not await self.connect_datapath(row, instruction="Instruction", fetch=is_fetch, execute=is_memory):
-            return False
-
-        return await self.save_component("level9_multi_cycle_cpu_8bit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await CPU8BitMultiCycleBuilder(mcp, ICS).create()
+    await d.notes(
+        0,
+        144,
+        heading("How it works"),
+        points(
+            "<b>FETCH</b> gives the instruction.",
+            "<b>DECODE</b> says what it needs.",
+            "<b>REGISTERS</b> gives two values: register 0, and register N of the instruction.",
+            "<b>EXECUTE</b> does the operation with them.",
+            "<b>MEMORY</b> lets the result go by, or gives a word of the memory instead. That goes back to register 0.",
+        ),
+        "The counter goes through the four steps of an instruction:",
+        table(
+            "Step | What happens",
+            "0 | FETCH remembers the word at PC, and PC goes on to the next one",
+            "1 and 2 | DECODE and EXECUTE have the time to work",
+            "3 | The result is written",
+        ),
+        "The Nor gate is 1 only while Reset, ProgWrite and RegProgWrite are 0. Otherwise the CPU waits in the same "
+        "step.",
+        heading("To run a program"),
+        steps(
+            "Store its words with ProgAddr, ProgData and ProgWrite.",
+            "Store the first values of the registers with RegProgAddr, RegProgData and RegProgWrite.",
+            "Turn Reset on and off, and let Clock run.",
+        ),
+        heading("The instructions"),
+        SMALL_CPU_TABLE,
+        width=880,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "8-bit Multi-Cycle CPU IC")))
+    run("level9_multi_cycle_cpu_8bit", draw)

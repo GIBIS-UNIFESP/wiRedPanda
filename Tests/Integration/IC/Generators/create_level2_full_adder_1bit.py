@@ -3,78 +3,67 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Full Adder IC
-
-Adds three bits.
+Full adder
 
 Inputs: A, B, CarryIn
 Outputs: Sum, CarryOut
 
-Circuit: two half adders in a row, and an OR gate for their carries
-- sum1 = A XOR B, carry1 = A AND B
-- Sum = sum1 XOR CarryIn, carry2 = sum1 AND CarryIn
-- CarryOut = carry1 OR carry2
-
-Usage:
-    python create_level2_full_adder_1bit.py
+Two half adders in a row, and an Or gate for their carries.
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, run_ic_builder
+from ic_drawing import Drawing, heading, run, table
 
 
-class FullAdderBuilder(ICBuilderBase):
-    """Builder for Full Adder IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the adder."""
+    await d.title("Full adder", "Adds three bits: one digit of A and of B, and the carry of the digit before.")
 
-    async def create(self) -> bool:
-        """Create the Full Adder IC"""
-        await self.begin_build("Full Adder")
-        if not await self.create_new_circuit():
-            return False
+    a = await d.switch("A", 0, 176)
+    b = await d.switch("B", 0, 256)
+    carry_in = await d.switch("CarryIn", 0, 456)
 
-        x, y = 50.0, 100.0
-        inputs = await self.create_column("InputSwitch", x, y, ["A", "B", "CarryIn"])
-        gates = await self.create_elements(
-            [
-                ("Xor", x + HORIZONTAL_GATE_SPACING, y, "sum1"),
-                ("And", x + HORIZONTAL_GATE_SPACING, y + VERTICAL_STAGE_SPACING, "carry1"),
-                ("Xor", x + (2 * HORIZONTAL_GATE_SPACING), y, "sum2"),
-                ("And", x + (2 * HORIZONTAL_GATE_SPACING), y + VERTICAL_STAGE_SPACING, "carry2"),
-                ("Or", x + (3 * HORIZONTAL_GATE_SPACING), y + VERTICAL_STAGE_SPACING, "any_carry"),
-            ]
-        )
-        outputs = await self.create_column("Led", x + (4 * HORIZONTAL_GATE_SPACING), y, ["Sum", "CarryOut"])
-        if inputs is None or gates is None or outputs is None:
-            return False
-        sum1_id, carry1_id, sum2_id, carry2_id, or_id = gates
-        a_id, b_id, carry_in_id = inputs
+    sum1 = await d.gate("Xor", 272, 184)
+    carry1 = await d.gate("And", 272, 360)
+    await d.branch(a.out, 128, sum1.ins[0], carry1.ins[1])
+    await d.branch(b.out, 176, sum1.ins[1], carry1.ins[0])
 
-        if not await self.connect_all(
-            (a_id, sum1_id),
-            (b_id, (sum1_id, 1)),
-            (a_id, carry1_id),
-            (b_id, (carry1_id, 1)),
-            (sum1_id, sum2_id),
-            (carry_in_id, (sum2_id, 1)),
-            (sum1_id, carry2_id),
-            (carry_in_id, (carry2_id, 1)),
-            (carry1_id, or_id),
-            (carry2_id, (or_id, 1)),
-            (sum2_id, outputs[0]),
-            (or_id, outputs[1]),
-        ):
-            return False
+    sum2 = await d.gate("Xor", 560, 192)
+    carry2 = await d.gate("And", 560, 288)
+    await d.branch(sum1.out, 448, sum2.ins[0], carry2.ins[0])
+    await d.branch(carry_in.out, 496, sum2.ins[1], carry2.ins[1])
 
-        return await self.save_component("level2_full_adder_1bit")
+    any_carry = await d.gate("Or", 768, 352)
+    await d.wire(carry2.out, any_carry.ins[0], x=704)
+    await d.join(carry1.out, any_carry.ins[1])
+    await d.leds([sum2.out, any_carry.out], ["Sum", "CarryOut"], 928)
 
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await FullAdderBuilder(mcp).create()
+    await d.frame("A + B", 224, 128, 160, 288)
+    await d.frame("Adds CarryIn", 528, 128, 144, 208)
+    await d.notes(
+        1056,
+        112,
+        heading("Truth table"),
+        table(
+            "A | B | CarryIn | CarryOut | Sum",
+            "0 | 0 | 0 | 0 | 0",
+            "0 | 0 | 1 | 0 | 1",
+            "0 | 1 | 0 | 0 | 1",
+            "0 | 1 | 1 | 1 | 0",
+            "1 | 0 | 0 | 0 | 1",
+            "1 | 0 | 1 | 1 | 0",
+            "1 | 1 | 0 | 1 | 0",
+            "1 | 1 | 1 | 1 | 1",
+        ),
+    )
+    await d.text(
+        "Each frame is a half adder: an Xor for the sum, and an And for the carry. The first one adds A and B, and the "
+        "second one adds CarryIn to the result.\n\n"
+        "At most one of the two gives a carry, so an Or is enough to put them together.",
+        0,
+        544,
+        width=976,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Full Adder IC")))
+    run("level2_full_adder_1bit", draw)

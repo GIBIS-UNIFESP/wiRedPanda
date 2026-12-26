@@ -34,12 +34,13 @@ bool aux_level2_mux_4to1_0_node_0 = LOW;
 bool aux_level2_mux_4to1_0_node_1 = LOW;
 bool aux_level2_mux_4to1_0_node_2 = LOW;
 bool aux_level2_mux_4to1_0_node_3 = LOW;
-bool aux_level2_mux_4to1_0_node_4 = LOW;
+bool aux_level2_mux_4to1_0_mux_4 = LOW;
 bool aux_level2_mux_4to1_0_node_5 = LOW;
-bool aux_level2_mux_4to1_0_mux_6 = LOW;
+bool aux_level2_mux_4to1_0_node_6 = LOW;
 bool aux_level2_mux_4to1_0_node_7 = LOW;
 bool aux_level2_mux_4to1_0_and_8 = LOW;
 bool aux_level2_mux_4to1_0_node_9 = LOW;
+bool aux_level2_mux_4to1_0_node_10 = LOW;
 bool aux_ic_input_level2_mux_4to1_0_0 = LOW;
 bool aux_ic_input_level2_mux_4to1_0_1 = LOW;
 bool aux_ic_input_level2_mux_4to1_0_2 = LOW;
@@ -74,25 +75,26 @@ void computeLogic() {
     aux_level2_mux_4to1_0_node_1 = aux_ic_input_level2_mux_4to1_0_1;
     aux_level2_mux_4to1_0_node_2 = aux_ic_input_level2_mux_4to1_0_2;
     aux_level2_mux_4to1_0_node_3 = aux_ic_input_level2_mux_4to1_0_3;
-    aux_level2_mux_4to1_0_node_4 = aux_ic_input_level2_mux_4to1_0_4;
-    aux_level2_mux_4to1_0_node_5 = aux_ic_input_level2_mux_4to1_0_5;
+    aux_level2_mux_4to1_0_node_5 = aux_ic_input_level2_mux_4to1_0_4;
+    aux_level2_mux_4to1_0_node_6 = aux_ic_input_level2_mux_4to1_0_5;
     aux_level2_mux_4to1_0_node_7 = aux_ic_input_level2_mux_4to1_0_6;
     //Multiplexer
-    if ((aux_level2_mux_4to1_0_node_4 + (aux_level2_mux_4to1_0_node_5 << 1)) == 0) {
-        aux_level2_mux_4to1_0_mux_6 = aux_level2_mux_4to1_0_node_0;
-    } else if ((aux_level2_mux_4to1_0_node_4 + (aux_level2_mux_4to1_0_node_5 << 1)) == 1) {
-        aux_level2_mux_4to1_0_mux_6 = aux_level2_mux_4to1_0_node_1;
-    } else if ((aux_level2_mux_4to1_0_node_4 + (aux_level2_mux_4to1_0_node_5 << 1)) == 2) {
-        aux_level2_mux_4to1_0_mux_6 = aux_level2_mux_4to1_0_node_2;
-    } else if ((aux_level2_mux_4to1_0_node_4 + (aux_level2_mux_4to1_0_node_5 << 1)) == 3) {
-        aux_level2_mux_4to1_0_mux_6 = aux_level2_mux_4to1_0_node_3;
+    if ((aux_level2_mux_4to1_0_node_5 + (aux_level2_mux_4to1_0_node_6 << 1)) == 0) {
+        aux_level2_mux_4to1_0_mux_4 = aux_level2_mux_4to1_0_node_0;
+    } else if ((aux_level2_mux_4to1_0_node_5 + (aux_level2_mux_4to1_0_node_6 << 1)) == 1) {
+        aux_level2_mux_4to1_0_mux_4 = aux_level2_mux_4to1_0_node_1;
+    } else if ((aux_level2_mux_4to1_0_node_5 + (aux_level2_mux_4to1_0_node_6 << 1)) == 2) {
+        aux_level2_mux_4to1_0_mux_4 = aux_level2_mux_4to1_0_node_2;
+    } else if ((aux_level2_mux_4to1_0_node_5 + (aux_level2_mux_4to1_0_node_6 << 1)) == 3) {
+        aux_level2_mux_4to1_0_mux_4 = aux_level2_mux_4to1_0_node_3;
     } else {
-        aux_level2_mux_4to1_0_mux_6 = LOW;
+        aux_level2_mux_4to1_0_mux_4 = LOW;
     }
     //End of Multiplexer
-    aux_level2_mux_4to1_0_and_8 = aux_level2_mux_4to1_0_mux_6 && aux_level2_mux_4to1_0_node_7;
-    aux_level2_mux_4to1_0_node_9 = aux_level2_mux_4to1_0_and_8;
-    aux_level2_mux_4to1_0_out = aux_level2_mux_4to1_0_node_9;
+    aux_level2_mux_4to1_0_node_9 = aux_level2_mux_4to1_0_node_7;
+    aux_level2_mux_4to1_0_and_8 = aux_level2_mux_4to1_0_mux_4 && aux_level2_mux_4to1_0_node_9;
+    aux_level2_mux_4to1_0_node_10 = aux_level2_mux_4to1_0_and_8;
+    aux_level2_mux_4to1_0_out = aux_level2_mux_4to1_0_node_10;
     // End IC: LEVEL2_MUX_4TO1
 }
 

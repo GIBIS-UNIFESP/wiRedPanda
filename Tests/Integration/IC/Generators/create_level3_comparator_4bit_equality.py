@@ -3,118 +3,38 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 4-bit Equality Comparator IC
+4-bit equality comparator
 
-Inputs: A[0-3], B[0-3] (two 4-bit values)
-Outputs: Equal (1 if A==B, 0 otherwise)
-
-Circuit:
-- 4 XNOR gates (equality check per bit)
-- One 4-input AND gate (all bits equal)
-
-Usage:
-    python create_level3_comparator_4bit_equality.py
+Inputs: A[0..3], B[0..3]
+Output: Equal (1 if A and B are the same number)
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, run_ic_builder
+from ic_drawing import Drawing, bus, run
 
 
-class Comparator4BitEqualityBuilder(ICBuilderBase):
-    """Builder for 4-bit Equality Comparator IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the comparator."""
+    await d.title("Equality comparator", "Equal is 1 when A and B are the same number.")
 
-    async def create(self) -> bool:
-        """Create the 4-bit Equality Comparator IC"""
-        await self.begin_build("Comparator 4-bit Equality")
+    a_bits = await d.switches(bus("A", 4), 0, 176)
+    b_bits = await d.switches(bus("B", 4), 0, 560)
+    equal = await d.gate("And", 560, 328, 4)
+    for bit in range(4):
+        same = await d.gate("Xnor", 368, 184 + (96 * bit))
+        await d.join(a_bits[bit], same.ins[0])
+        await d.wire(b_bits[bit], same.ins[1], x=128 + (48 * bit))
+        await d.join(same.out, equal.ins[bit])
+    await d.leds([equal.out], ["Equal"], 720)
 
-        # Create new circuit
-        if not await self.create_new_circuit():
-            return False
-
-        # Create input switches for A bits
-        a_inputs = []
-        input_x = 50.0
-        for i in range(4):
-            a_id = await self.create_element("InputSwitch", input_x, 100.0 + i * VERTICAL_STAGE_SPACING, f"A[{i}]")
-            if a_id is None:
-                return False
-            a_inputs.append(a_id)
-            await self.log(f"  ✓ Created A[{i}] (id={a_id})")
-
-        # Create input switches for B bits
-        b_inputs = []
-        for i in range(4):
-            b_id = await self.create_element(
-                "InputSwitch", input_x, 100.0 + (4 + i) * VERTICAL_STAGE_SPACING, f"B[{i}]"
-            )
-            if b_id is None:
-                return False
-            b_inputs.append(b_id)
-            await self.log(f"  ✓ Created B[{i}] (id={b_id})")
-
-        # Create XNOR gates for bit-wise equality
-        xnor_gates = []
-        xnor_x = input_x + HORIZONTAL_GATE_SPACING
-        for i in range(4):
-            xnor_id = await self.create_element(
-                "Xnor", xnor_x + i * HORIZONTAL_GATE_SPACING, 100.0 + i * VERTICAL_STAGE_SPACING, f"xnor[{i}]"
-            )
-            if xnor_id is None:
-                return False
-            xnor_gates.append(xnor_id)
-
-            # Connect A[i] and B[i] to XNOR
-            if not await self.connect(a_inputs[i], xnor_id):
-                return False
-
-            if not await self.connect(b_inputs[i], xnor_id, target_port=1):
-                return False
-
-        await self.log("  ✓ Created 4 XNOR gates")
-
-        # One AND gate with 4 inputs combines the bits
-        and_x = xnor_x + HORIZONTAL_GATE_SPACING * 4
-        final_and_x = and_x + HORIZONTAL_GATE_SPACING
-        and_gate_final = await self.create_element("And", final_and_x, 100.0 + VERTICAL_STAGE_SPACING, "andGateEqual")
-        if and_gate_final is None:
-            return False
-
-        # Set AND gate to 4-input size
-        if await self.resize_input(and_gate_final, 4) is None:
-            return False
-
-        # Connect all 4 XNOR gates directly to the 4-input AND
-        for i in range(4):
-            if not await self.connect(xnor_gates[i], and_gate_final, target_port=i):
-                return False
-
-        await self.log("  ✓ Created 4-input AND gate for equality")
-
-        # Create output LED
-        # "andGateEqual" is a long label; at the standard 1x gap its text
-        # reaches into the output LED's label on the same row, so widen this
-        # last column step.
-        output_x = final_and_x + (1.5 * HORIZONTAL_GATE_SPACING)
-        output_led = await self.create_element("Led", output_x, 100.0 + VERTICAL_STAGE_SPACING, "Equal")
-        if output_led is None:
-            return False
-
-        # Connect final AND to output
-        if not await self.connect(and_gate_final, output_led):
-            return False
-
-        await self.log("  ✓ Created output LED")
-
-        return await self.save_component("level3_comparator_4bit_equality")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await Comparator4BitEqualityBuilder(mcp).create()
+    await d.frame("Same bit", 320, 128, 176, 400)
+    await d.text(
+        "An Xnor is 1 when its two inputs are the same. There is one for each bit, and the And is 1 only if all of "
+        "them are.",
+        336,
+        592,
+        width=448,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Comparator 4-bit Equality IC")))
+    run("level3_comparator_4bit_equality", draw)

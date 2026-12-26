@@ -3,67 +3,36 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Wireless Passthrough IC
+Wire without a wire
 
-A wire made of a wireless node pair, used by TestSimulation::testWirelessInsideIC
-to check that wireless links work inside an IC.
+Two wireless nodes in an IC. TestSimulation::testWirelessInsideIC uses it to check that
+they find each other there too.
 
-Inputs: In
-Outputs: Out (= In)
-
-Circuit:
-- In -> transmitting node "W" ... receiving node "W" -> Out
-
-Usage:
-    python create_wireless_passthrough.py
+Inputs:
+  - In
+Outputs:
+  - Out: the same as In
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING
-from ic_builder_base import ICBuilderBase, run_ic_builder
-
-WIRELESS_TX = 1
-WIRELESS_RX = 2
+from ic_drawing import Drawing, run
 
 
-class WirelessPassthroughBuilder(ICBuilderBase):
-    """Builder for the Wireless Passthrough IC"""
+async def draw(d: Drawing) -> None:
+    """Draw a wireless node that sends, and one that receives."""
+    await d.title("Wire without a wire", "Out is always the same as In.")
 
-    async def _create_node(self, x: float, y: float, mode: int) -> "int | None":
-        """Create a node on channel "W" in the given wireless mode."""
-        node_id = await self.create_element("Node", x, y, "W")
-        if node_id is None:
-            return None
-        result = await self.request(
-            "set_element_properties", "set wireless mode", element_id=node_id, wireless_mode=mode
-        )
-        return None if result is None else node_id
+    await d.wire((await d.switch("In", 0, 176)).out, await d.sender("W", 160, 176))
+    await d.wire(await d.receiver("W", 352, 176), await d.led("Out", 480, 176))
 
-    async def create(self) -> bool:
-        """Create the Wireless Passthrough IC"""
-        await self.begin_build("Wireless Passthrough")
-        if not await self.create_new_circuit():
-            return False
-
-        x, y = 50.0, 100.0
-        in_id = await self.create_element("InputSwitch", x, y, "In")
-        tx_id = await self._create_node(x + HORIZONTAL_GATE_SPACING, y, WIRELESS_TX)
-        rx_id = await self._create_node(x + (2 * HORIZONTAL_GATE_SPACING), y, WIRELESS_RX)
-        out_id = await self.create_element("Led", x + (3 * HORIZONTAL_GATE_SPACING), y, "Out")
-        if in_id is None or tx_id is None or rx_id is None or out_id is None:
-            return False
-        if not await self.connect_all((in_id, tx_id), (rx_id, out_id)):
-            return False
-
-        return await self.save_component("wireless_passthrough")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await WirelessPassthroughBuilder(mcp).create()
+    await d.arrow(224, 176, 320, 176, "No wire")
+    await d.text(
+        "The two nodes have the same name, W. The first one sends what it gets to all the nodes with its name that "
+        "receive.",
+        0,
+        288,
+        width=528,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Wireless Passthrough IC")))
+    run("wireless_passthrough", draw)

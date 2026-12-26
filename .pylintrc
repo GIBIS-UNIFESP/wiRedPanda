@@ -69,8 +69,7 @@ disable =
 
 [SIMILARITIES]
 # Minimum number of identical lines for pylint to flag duplicate-code.
-# The ~10-line `if __name__ == "__main__":` boilerplate in each IC generator
-# is unavoidably repeated; 12 keeps that suppressed while still catching
-# real duplication (the builder classes in ic_builder_helpers.py cover all
-# previously-duplicated wiring logic).
+# The IC generators that draw circuits with the same pins have some lines in
+# common, such as the list of the pins. What is really the same drawing is a
+# function in ic_shapes.py.
 min-similarity-lines=60

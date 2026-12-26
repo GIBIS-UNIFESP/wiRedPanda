@@ -17,6 +17,7 @@ module level2_mux_4to1_ic (
 
 reg aux_mux_1 = 1'b0;
 wire aux_and_2;
+wire aux_node_3;
 
 // Internal logic
     //Multiplexer
@@ -31,7 +32,8 @@ wire aux_and_2;
         endcase
     end
     //End of Multiplexer
-assign aux_and_2 = (aux_mux_1 & enable);
+assign aux_and_2 = (aux_mux_1 & aux_node_3);
+assign aux_node_3 = enable;
 
 assign out = aux_and_2;
 endmodule

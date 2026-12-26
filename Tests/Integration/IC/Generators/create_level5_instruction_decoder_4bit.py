@@ -3,60 +3,33 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 4-bit Instruction Decoder IC
+4-bit instruction decoder
 
-Inputs:
-  Instruction[0..3]
-
-Outputs:
-  Op[0..15] (one output per instruction; only the current one is 1)
-
-Circuit: one level2_decoder_4to16, always enabled
-
-Usage:
-    python create_level5_instruction_decoder_4bit.py
+Inputs: Instruction[0..3]
+Outputs: Op[0..15], one for each instruction. Only the one of the current instruction is 1
 """
 
-import asyncio
-import sys
-
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, run
 
 
-class InstructionDecoder4BitBuilder(ICBuilderBase):
-    """Builder for 4-bit Instruction Decoder IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the decoder."""
+    await d.title("Instruction decoder", "Turns on the output of the current instruction, out of 16.")
 
-    async def create(self) -> bool:
-        """Create the 4-bit Instruction Decoder IC"""
-        await self.begin_build("4-bit Instruction Decoder")
-        if not await self.create_new_circuit():
-            return False
+    decoder = await d.chip("level2_decoder_4to16", 320, 776, "WHICH ONE")
+    for bit, pin in enumerate(await d.switches(bus("Instruction", 4), 0, 632)):
+        await d.join(pin, decoder[f"Addr[{bit}]"])
+    for number in range(16):
+        await d.join(decoder[f"Out[{number}]"], await d.led(f"Op[{number}]", 640, 176 + (80 * number)))
 
-        x = 50.0
-        row = await self.create_ic_row(x, 0.0, [("level2_decoder_4to16", "Decoder")])
-        if row is None:
-            return False
-        decoder_id = row.ids[0]
-        op = bus("Op", 16)
-        inputs = await self.create_rows("InputSwitch", x, row.above, [bus("Instruction", 4)])
-        outputs = await self.create_rows("Led", x, row.below, [op[:8], op[8:]])
-        if inputs is None or outputs is None:
-            return False
-
-        for bit in range(4):
-            if not await self.connect(inputs[f"Instruction[{bit}]"], decoder_id, target_port_label=f"Addr[{bit}]"):
-                return False
-        for code in range(16):
-            if not await self.connect(decoder_id, outputs[f"Op[{code}]"], source_port_label=f"Out[{code}]"):
-                return False
-
-        return await self.save_component("level5_instruction_decoder_4bit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await InstructionDecoder4BitBuilder(mcp).create()
+    await d.text(
+        "Instruction is a number from 0 to 15, and each output is for one of them. The rest of a processor uses the "
+        "outputs to know what to do.",
+        0,
+        1072,
+        width=400,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "4-bit Instruction Decoder IC")))
+    run("level5_instruction_decoder_4bit", draw)

@@ -3,154 +3,120 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 8-bit ALU IC (Arithmetic Logic Unit)
+8-bit ALU
 
 Inputs:
-  A[0..7], B[0..7] (operands)
-  ALUOp[0..2] (operation)
-  CarryIn (carry into the addition; 0 when unconnected)
-  SubCarryIn (carry into the subtraction, which is A + NOT B + SubCarryIn; 1 when
-              unconnected, which gives A - B)
-  ShrIn (bit that SHR shifts into Result[7]; 0 when unconnected)
-  ShlIn (bit that SHL shifts into Result[0]; 0 when unconnected)
-
-  The last four, with CarryOut and SubCarryOut, chain two of these ICs into a
-  16-bit ALU.
-
-Operations:
-  000 (0): ADD - A + B
-  001 (1): SUB - A - B
-  010 (2): AND - A AND B
-  011 (3): OR  - A OR B
-  100 (4): XOR - A XOR B
-  101 (5): NOT - NOT A (B ignored)
-  110 (6): SHL - A shifted left by one bit
-  111 (7): SHR - A shifted right by one bit
-
+  - A[0..7], B[0..7]
+  - ALUOp[0..2]: which operation Result is
+      0 ADD: A + B + CarryIn
+      1 SUB: A + Not B + SubCarryIn, which is A - B when SubCarryIn is 1
+      2 AND, 3 OR, 4 XOR: of A and B, bit by bit
+      5 NOT: Not A
+      6 SHL: A moved one place up, with ShlIn in bit 0
+      7 SHR: A moved one place down, with ShrIn in bit 7
+  - CarryIn, SubCarryIn, ShrIn, ShlIn: 1 for SubCarryIn, and 0 for the others, when they
+    are unconnected. With CarryOut and SubCarryOut, they join two of these to make a 16-bit ALU
 Outputs:
-  Result[0..7]
-  Zero (1 when Result is 0, for every operation)
-  Sign (Result[7])
-  CarryOut (carry of A + B; only meaningful for ADD)
-  SubCarryOut (carry of the subtraction: 1 = no borrow, so A >= B unsigned; only
-               meaningful for SUB)
-
-Circuit:
-  - Two level4_ripple_alu_4bit compute ADD, SUB, AND and OR
-  - 8 XOR and 8 NOT gates compute XOR and NOT
-  - The shifts are only wires from the neighboring bits of A
-  - One level2_mux_8to1 per bit picks the operation
-  - An 8-input NOR of Result gives Zero
-
-Usage:
-    python create_level6_alu_8bit.py
+  - Result[0..7]
+  - Zero: 1 while Result is 0
+  - Sign: bit 7 of Result, which is 1 for negative numbers
+  - CarryOut: the carry of A + B
+  - SubCarryOut: the carry of the subtraction. 1 means that A is not less than B
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, heading, run, table
 
 
-class ALU8BitBuilder(ICBuilderBase):
-    """Builder for 8-bit ALU IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the ALU."""
+    await d.title(
+        "8-bit ALU", "Does 8 operations with A and B at the same time, and ALUOp chooses which one Result gives."
+    )
 
-    async def create(self) -> bool:
-        """Create the 8-bit ALU IC"""
-        await self.begin_build("ALU 8-bit")
-        if not await self.create_new_circuit():
-            return False
+    names = [*bus("A", 8), *bus("B", 8), *bus("ALUOp", 3), "CarryIn", "SubCarryIn", "ShrIn", "ShlIn"]
+    pins = {
+        name: (await d.switch(name, 0, 3376 + (80 * row), on=name == "SubCarryIn")).out
+        for row, name in enumerate(names)
+    }
+    parts_x = 880
 
-        # ---- Inputs ----
-        x, y = 50.0, 100.0
-        inputs = await self.create_rows("InputSwitch", x, y, [bus("A", 8), bus("B", 8), bus("ALUOp", 3)])
-        chain_y = y + (3 * VERTICAL_STAGE_SPACING)
-        carry_in_id = await self.create_element("InputSwitch", x, chain_y, "CarryIn")
-        sub_carry_in_id = await self.create_high_input(x + HORIZONTAL_GATE_SPACING, chain_y, "SubCarryIn")
-        shr_in_id = await self.create_element("InputSwitch", x + (2 * HORIZONTAL_GATE_SPACING), chain_y, "ShrIn")
-        shl_in_id = await self.create_element("InputSwitch", x + (3 * HORIZONTAL_GATE_SPACING), chain_y, "ShlIn")
-        if inputs is None or carry_in_id is None or sub_carry_in_id is None or shr_in_id is None or shl_in_id is None:
-            return False
+    # A goes past the ALUs and the gates, up to where it moves to the next bits.
+    low = await d.chip("level4_ripple_alu_4bit", parts_x, 3040, "LOW")
+    high = await d.chip("level4_ripple_alu_4bit", parts_x, 2640, "HIGH")
+    moved, nots, xors = [], [], []
+    for bit in range(8):
+        alu = high if bit > 3 else low
+        nots.append(await d.gate("Not", parts_x, 752 + (96 * bit)))
+        xors.append(await d.gate("Xor", parts_x, 1584 + (96 * bit)))
+        node = await d.go(pins[f"A[{bit}]"], x=112 + (32 * bit))
+        for target in (alu[f"A[{bit % 4}]"], xors[bit].ins[0], nots[bit].ins[0]):
+            node = await d.go(node, y=target.y)
+            await d.join(node, target)
+        moved.append(await d.go(await d.go(node, y=200 + (48 * bit)), x=parts_x + 64))
+        await d.branch(pins[f"B[{bit}]"], 368 + (32 * bit), alu[f"B[{bit % 4}]"], xors[bit].ins[1])
+    await d.wire(pins["CarryIn"], low["CarryIn"], x=624)
+    await d.wire(pins["SubCarryIn"], low["SubCarryIn"], x=656)
+    in_7 = await d.go(await d.go(await d.go(pins["ShrIn"], x=688), y=584), x=parts_x + 64)
+    in_0 = await d.go(await d.go(await d.go(pins["ShlIn"], x=720), y=632), x=parts_x + 64)
 
-        # ---- ADD, SUB, AND, OR: two 4-bit ALUs with their carries chained ----
-        alu_x = x + (10 * HORIZONTAL_GATE_SPACING)
-        alus = await self.create_ic_row(
-            alu_x, chain_y, [("level4_ripple_alu_4bit", "ALU_Low"), ("level4_ripple_alu_4bit", "ALU_High")]
-        )
-        if alus is None:
-            return False
-        low_id, high_id = alus.ids
-        if not await self.connect_all(
-            (carry_in_id, (low_id, "CarryIn")),
-            (sub_carry_in_id, (low_id, "SubCarryIn")),
-            ((low_id, "CarryOut"), (high_id, "CarryIn")),
-            ((low_id, "SubCarryOut"), (high_id, "SubCarryIn")),
-        ):
-            return False
+    # The carries of the lower bits go under their ALU, and up to the other one.
+    await d.route(low["SubCarryOut"], high["SubCarryIn"], parts_x + 112, 3248, parts_x - 48)
+    await d.route(low["CarryOut"], high["CarryIn"], parts_x + 160, 3280, parts_x - 96)
 
-        # ---- One column per bit: XOR, NOT, operation multiplexer and result ----
-        xor_y = chain_y + VERTICAL_STAGE_SPACING
-        not_y = xor_y + VERTICAL_STAGE_SPACING
-        muxes = await self.create_ic_row(
-            x, not_y + (3 * VERTICAL_STAGE_SPACING), [("level2_mux_8to1", f"OpMux{bit}") for bit in range(8)]
-        )
-        if muxes is None:
-            return False
-        outputs = await self.create_rows(
-            "Led", x, muxes.below, [bus("Result", 8), ["Zero", "Sign", "CarryOut", "SubCarryOut"]]
-        )
-        zero_id = await self.create_element("Nor", x + (8 * HORIZONTAL_GATE_SPACING), muxes.below, "is_zero")
-        if outputs is None or zero_id is None or await self.resize_input(zero_id, 8) is None:
-            return False
+    # For each bit, a multiplexer chooses the operation.
+    muxes = [await d.mux(1760, 288 + (288 * bit), 8) for bit in range(8)]
+    for bit, mux in enumerate(muxes):
+        alu = high if bit > 3 else low
+        for number, name in enumerate(("ResultAdd", "ResultSub", "ResultAnd", "ResultOr")):
+            await d.join(alu[f"{name}[{bit % 4}]"], mux[f"In{number}"])
+        await d.join(xors[bit].out, mux["In4"])
+        await d.join(nots[bit].out, mux["In5"])
+        await d.join(moved[bit - 1] if bit > 0 else in_0, mux["In6"])
+        await d.join(moved[bit + 1] if bit < 7 else in_7, mux["In7"])
+    for select in range(3):
+        rail = await d.go(pins[f"ALUOp[{select}]"], x=1888 + (48 * select))
+        for mux in reversed(muxes):
+            rail = await d.go(rail, y=mux.out.y + 168 - (32 * select))
+            await d.wire(rail, mux[f"S{select}"], x=mux[f"S{select}"].x)
 
-        for bit in range(8):
-            mux_id = muxes.ids[bit]
-            alu_id = low_id if bit < 4 else high_id
-            a_id = inputs[f"A[{bit}]"]
-            b_id = inputs[f"B[{bit}]"]
-            xor_id = await self.create_element("Xor", x + (bit * HORIZONTAL_GATE_SPACING), xor_y, f"xor{bit}")
-            not_id = await self.create_element("Not", x + (bit * HORIZONTAL_GATE_SPACING), not_y, f"not{bit}")
-            if xor_id is None or not_id is None:
-                return False
-            if not await self.connect_all(
-                (a_id, (alu_id, f"A[{bit % 4}]")),
-                (b_id, (alu_id, f"B[{bit % 4}]")),
-                (a_id, xor_id),
-                (b_id, (xor_id, 1)),
-                (a_id, not_id),
-                ((alu_id, f"ResultAdd[{bit % 4}]"), (mux_id, "Data[0]")),
-                ((alu_id, f"ResultSub[{bit % 4}]"), (mux_id, "Data[1]")),
-                ((alu_id, f"ResultAnd[{bit % 4}]"), (mux_id, "Data[2]")),
-                ((alu_id, f"ResultOr[{bit % 4}]"), (mux_id, "Data[3]")),
-                (xor_id, (mux_id, "Data[4]")),
-                (not_id, (mux_id, "Data[5]")),
-                (shl_in_id if bit == 0 else inputs[f"A[{bit - 1}]"], (mux_id, "Data[6]")),
-                (shr_in_id if bit == 7 else inputs[f"A[{bit + 1}]"], (mux_id, "Data[7]")),
-                (inputs["ALUOp[0]"], (mux_id, "Sel[0]")),
-                (inputs["ALUOp[1]"], (mux_id, "Sel[1]")),
-                (inputs["ALUOp[2]"], (mux_id, "Sel[2]")),
-                ((mux_id, "Out"), outputs[f"Result[{bit}]"]),
-                ((mux_id, "Out"), (zero_id, bit)),
-            ):
-                return False
+    # Result, and what it says about the number.
+    zero = await d.gate("Nor", 2512, 2528, 8)
+    sign = await d.go(muxes[7].out, x=2048)
+    for bit, mux in enumerate(muxes):
+        node = await d.go(sign if bit == 7 else mux.out, x=2096 + (48 * (7 - bit)))
+        await d.join(node, await d.led(f"Result[{bit}]", 2704, node.y))
+        await d.wire(node, zero.ins[bit], y=zero.ins[bit].y)
+    await d.wire(zero.out, await d.led("Zero", 2704, 2528, "Blue"))
+    await d.wire(sign, await d.led("Sign", 2704, 2640, "Blue"), y=2640)
+    await d.wire(high["CarryOut"], await d.led("CarryOut", 2704, high["CarryOut"].y, "Red"))
+    await d.wire(high["SubCarryOut"], await d.led("SubCarryOut", 2704, high["CarryOut"].y + 96, "Red"), x=2624)
 
-        # ---- Flags ----
-        if not await self.connect_all(
-            (zero_id, outputs["Zero"]),
-            ((muxes.ids[7], "Out"), outputs["Sign"]),
-            ((high_id, "CarryOut"), outputs["CarryOut"]),
-            ((high_id, "SubCarryOut"), outputs["SubCarryOut"]),
-        ):
-            return False
-
-        return await self.save_component("level6_alu_8bit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await ALU8BitBuilder(mcp).create()
+    await d.frame("Move", parts_x - 32, 136, 128, 528, "Orange")
+    await d.frame("Not", parts_x - 32, 696, 128, 784)
+    await d.frame("Xor", parts_x - 32, 1528, 128, 784)
+    await d.notes(
+        1104,
+        3408,
+        heading("The operations"),
+        table(
+            "ALUOp | Name | Result",
+            "0 | ADD | A + B + CarryIn",
+            "1 | SUB | A - B, while SubCarryIn is 1",
+            "2 | AND | 1 in the bits where A and B are 1",
+            "3 | OR | 1 in the bits where A or B is 1",
+            "4 | XOR | 1 in the bits where A and B are different",
+            "5 | NOT | The opposite of each bit of A",
+            "6 | SHL | A times 2: each bit moves one place up, and ShlIn goes to bit 0",
+            "7 | SHR | A divided by 2: each bit moves one place down, and ShrIn goes to bit 7",
+        ),
+        "<b>LOW</b> and <b>HIGH</b> do the first four operations with 4 bits each, and the carry of LOW goes on to "
+        "HIGH. The gates and the wires do the others. The multiplexer of each bit gets all the results, and gives the "
+        "one that ALUOp chooses.",
+        "<b>Zero</b> is 1 while all the bits of Result are 0. <b>Sign</b> is bit 7 of Result: it is 1 for negative "
+        "numbers.",
+        width=752,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "8-bit ALU IC")))
+    run("level6_alu_8bit", draw)

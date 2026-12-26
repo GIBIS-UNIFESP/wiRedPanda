@@ -3,35 +3,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 8-to-1 Multiplexer IC
+8-to-1 multiplexer
 
-Inputs:
-  - Data[0..7]
-  - Sel[0..2]: number of the data input that goes to the output
-  - Enable: 0 forces the output to 0. It is 1 when unconnected
-
-Output:
-  - Out
-
-Circuit (MuxNto1Builder, shared with the 2-to-1 and 4-to-1 ones):
-  - A Mux element with 8 data inputs and 3 select inputs
-  - An AND gate combines its output with Enable
-
-Usage:
-    python create_level2_mux_8to1.py
+Inputs: Data[0..7], Sel[0..2] (number of the data input that goes to the output),
+Enable (0 forces the output to 0; it is 1 when unconnected)
+Output: Out
 """
 
-import asyncio
-import sys
-
-from ic_builder_base import run_ic_builder
-from ic_builder_helpers import MuxNto1Builder
+from ic_drawing import Drawing, run
+from ic_shapes import multiplexer
 
 
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await MuxNto1Builder(mcp, data_inputs=8).create()
+async def draw(d: Drawing) -> None:
+    """Draw the multiplexer."""
+    await multiplexer(d, data=8)
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "8-to-1 Multiplexer IC")))
+    run("level2_mux_8to1", draw)

@@ -3,7 +3,7 @@
 // ==================================================================== //
 
 
-// Module for Reg0 (generated from level3_register_1bit.panda)
+// Module for BIT 0 (generated from level3_register_1bit.panda)
 module level3_register_1bit (
     input data,
     input clock,
@@ -14,40 +14,60 @@ module level3_register_1bit (
 );
 
 reg aux_mux_1 = 1'b0;
-wire aux_not_2;
-reg aux_d_flip_flop_4_0_q = 1'b0;
-reg aux_d_flip_flop_4_1_q = 1'b1;
+reg aux_d_flip_flop_2_0_q = 1'b0;
+reg aux_d_flip_flop_2_1_q = 1'b1;
+wire aux_not_3;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
+wire aux_node_8;
+wire aux_node_9;
+wire aux_node_10;
+wire aux_node_11;
+wire aux_node_12;
+wire aux_node_13;
 
 // Internal logic
     //Multiplexer
     always @(*)
     begin
-        case({writeenable})
-            1'd0: aux_mux_1 = aux_d_flip_flop_4_0_q;
+        case({aux_node_4})
+            1'd0: aux_mux_1 = aux_node_11;
             1'd1: aux_mux_1 = data;
             default: aux_mux_1 = 1'b0;
         endcase
     end
     //End of Multiplexer
-assign aux_not_2 = ~reset;
     //D FlipFlop
-    always @(posedge clock or negedge aux_not_2)
+    always @(posedge aux_node_6 or negedge aux_node_7)
     begin
-        if (~aux_not_2)
+        if (~aux_node_7)
         begin
-            aux_d_flip_flop_4_0_q <= 1'b0;
-            aux_d_flip_flop_4_1_q <= 1'b1;
+            aux_d_flip_flop_2_0_q <= 1'b0;
+            aux_d_flip_flop_2_1_q <= 1'b1;
         end
         else
         begin
-            aux_d_flip_flop_4_0_q <= aux_mux_1;
-            aux_d_flip_flop_4_1_q <= ~aux_mux_1;
+            aux_d_flip_flop_2_0_q <= aux_mux_1;
+            aux_d_flip_flop_2_1_q <= ~aux_mux_1;
         end
     end
     //End of D FlipFlop
+assign aux_not_3 = ~reset;
+assign aux_node_4 = writeenable;
+assign aux_node_5 = clock;
+assign aux_node_6 = aux_node_5;
+assign aux_node_7 = aux_not_3;
+assign aux_node_8 = aux_d_flip_flop_2_0_q;
+assign aux_node_9 = aux_node_8;
+assign aux_node_10 = aux_node_9;
+assign aux_node_11 = aux_node_10;
+assign aux_node_12 = aux_d_flip_flop_2_1_q;
+assign aux_node_13 = aux_node_12;
 
-assign q = aux_d_flip_flop_4_0_q;
-assign q_bar = aux_d_flip_flop_4_1_q;
+assign q = aux_node_8;
+assign q_bar = aux_node_13;
 endmodule
 
 // Module for LEVEL6_REGISTER_8BIT (generated from level6_register_8bit.panda)
@@ -73,96 +93,182 @@ module level6_register_8bit_ic (
     output q7
 );
 
-// IC instance: Reg0 (level3_register_1bit)
+// IC instance: BIT 0 (level3_register_1bit)
 wire w_level3_register_1bit_inst_1_q;
 wire w_level3_register_1bit_inst_1_q_bar;
-// IC instance: Reg1 (level3_register_1bit)
+// IC instance: BIT 1 (level3_register_1bit)
 wire w_level3_register_1bit_inst_2_q;
 wire w_level3_register_1bit_inst_2_q_bar;
-// IC instance: Reg2 (level3_register_1bit)
+// IC instance: BIT 2 (level3_register_1bit)
 wire w_level3_register_1bit_inst_3_q;
 wire w_level3_register_1bit_inst_3_q_bar;
-// IC instance: Reg3 (level3_register_1bit)
+// IC instance: BIT 3 (level3_register_1bit)
 wire w_level3_register_1bit_inst_4_q;
 wire w_level3_register_1bit_inst_4_q_bar;
-// IC instance: Reg4 (level3_register_1bit)
+// IC instance: BIT 4 (level3_register_1bit)
 wire w_level3_register_1bit_inst_5_q;
 wire w_level3_register_1bit_inst_5_q_bar;
-// IC instance: Reg5 (level3_register_1bit)
+// IC instance: BIT 5 (level3_register_1bit)
 wire w_level3_register_1bit_inst_6_q;
 wire w_level3_register_1bit_inst_6_q_bar;
-// IC instance: Reg6 (level3_register_1bit)
+// IC instance: BIT 6 (level3_register_1bit)
 wire w_level3_register_1bit_inst_7_q;
 wire w_level3_register_1bit_inst_7_q_bar;
-// IC instance: Reg7 (level3_register_1bit)
+// IC instance: BIT 7 (level3_register_1bit)
 wire w_level3_register_1bit_inst_8_q;
 wire w_level3_register_1bit_inst_8_q_bar;
+wire aux_node_9;
+wire aux_node_10;
+wire aux_node_11;
+wire aux_node_12;
+wire aux_node_13;
+wire aux_node_14;
+wire aux_node_15;
+wire aux_node_16;
+wire aux_node_17;
+wire aux_node_18;
+wire aux_node_19;
+wire aux_node_20;
+wire aux_node_21;
+wire aux_node_22;
+wire aux_node_23;
+wire aux_node_24;
+wire aux_node_25;
+wire aux_node_26;
+wire aux_node_27;
+wire aux_node_28;
+wire aux_node_29;
+wire aux_node_30;
+wire aux_node_31;
+wire aux_node_32;
+wire aux_node_33;
+wire aux_node_34;
+wire aux_node_35;
+wire aux_node_36;
+wire aux_node_37;
+wire aux_node_38;
+wire aux_node_39;
+wire aux_node_40;
+wire aux_node_41;
+wire aux_node_42;
+wire aux_node_43;
+wire aux_node_44;
+wire aux_node_45;
+wire aux_node_46;
+wire aux_node_47;
+wire aux_node_48;
+wire aux_node_49;
+wire aux_node_50;
+wire aux_node_51;
 
 // Internal logic
 level3_register_1bit level3_register_1bit_inst_1 (
-    .data(data0),
-    .clock(clock),
-    .writeenable(writeenable),
-    .reset(reset),
+    .data(aux_node_10),
+    .clock(aux_node_33),
+    .writeenable(aux_node_42),
+    .reset(aux_node_51),
     .q(w_level3_register_1bit_inst_1_q),
     .q_bar(w_level3_register_1bit_inst_1_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_2 (
-    .data(data1),
-    .clock(clock),
-    .writeenable(writeenable),
-    .reset(reset),
+    .data(aux_node_12),
+    .clock(aux_node_32),
+    .writeenable(aux_node_41),
+    .reset(aux_node_50),
     .q(w_level3_register_1bit_inst_2_q),
     .q_bar(w_level3_register_1bit_inst_2_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_3 (
-    .data(data2),
-    .clock(clock),
-    .writeenable(writeenable),
-    .reset(reset),
+    .data(aux_node_14),
+    .clock(aux_node_31),
+    .writeenable(aux_node_40),
+    .reset(aux_node_49),
     .q(w_level3_register_1bit_inst_3_q),
     .q_bar(w_level3_register_1bit_inst_3_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_4 (
-    .data(data3),
-    .clock(clock),
-    .writeenable(writeenable),
-    .reset(reset),
+    .data(aux_node_16),
+    .clock(aux_node_30),
+    .writeenable(aux_node_39),
+    .reset(aux_node_48),
     .q(w_level3_register_1bit_inst_4_q),
     .q_bar(w_level3_register_1bit_inst_4_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_5 (
-    .data(data4),
-    .clock(clock),
-    .writeenable(writeenable),
-    .reset(reset),
+    .data(aux_node_18),
+    .clock(aux_node_29),
+    .writeenable(aux_node_38),
+    .reset(aux_node_47),
     .q(w_level3_register_1bit_inst_5_q),
     .q_bar(w_level3_register_1bit_inst_5_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_6 (
-    .data(data5),
-    .clock(clock),
-    .writeenable(writeenable),
-    .reset(reset),
+    .data(aux_node_20),
+    .clock(aux_node_28),
+    .writeenable(aux_node_37),
+    .reset(aux_node_46),
     .q(w_level3_register_1bit_inst_6_q),
     .q_bar(w_level3_register_1bit_inst_6_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_7 (
-    .data(data6),
-    .clock(clock),
-    .writeenable(writeenable),
-    .reset(reset),
+    .data(aux_node_22),
+    .clock(aux_node_27),
+    .writeenable(aux_node_36),
+    .reset(aux_node_45),
     .q(w_level3_register_1bit_inst_7_q),
     .q_bar(w_level3_register_1bit_inst_7_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_8 (
-    .data(data7),
-    .clock(clock),
-    .writeenable(writeenable),
-    .reset(reset),
+    .data(aux_node_24),
+    .clock(aux_node_26),
+    .writeenable(aux_node_35),
+    .reset(aux_node_44),
     .q(w_level3_register_1bit_inst_8_q),
     .q_bar(w_level3_register_1bit_inst_8_q_bar)
 );
+assign aux_node_9 = data0;
+assign aux_node_10 = aux_node_9;
+assign aux_node_11 = data1;
+assign aux_node_12 = aux_node_11;
+assign aux_node_13 = data2;
+assign aux_node_14 = aux_node_13;
+assign aux_node_15 = data3;
+assign aux_node_16 = aux_node_15;
+assign aux_node_17 = data4;
+assign aux_node_18 = aux_node_17;
+assign aux_node_19 = data5;
+assign aux_node_20 = aux_node_19;
+assign aux_node_21 = data6;
+assign aux_node_22 = aux_node_21;
+assign aux_node_23 = data7;
+assign aux_node_24 = aux_node_23;
+assign aux_node_25 = clock;
+assign aux_node_26 = aux_node_25;
+assign aux_node_27 = aux_node_26;
+assign aux_node_28 = aux_node_27;
+assign aux_node_29 = aux_node_28;
+assign aux_node_30 = aux_node_29;
+assign aux_node_31 = aux_node_30;
+assign aux_node_32 = aux_node_31;
+assign aux_node_33 = aux_node_32;
+assign aux_node_34 = writeenable;
+assign aux_node_35 = aux_node_34;
+assign aux_node_36 = aux_node_35;
+assign aux_node_37 = aux_node_36;
+assign aux_node_38 = aux_node_37;
+assign aux_node_39 = aux_node_38;
+assign aux_node_40 = aux_node_39;
+assign aux_node_41 = aux_node_40;
+assign aux_node_42 = aux_node_41;
+assign aux_node_43 = reset;
+assign aux_node_44 = aux_node_43;
+assign aux_node_45 = aux_node_44;
+assign aux_node_46 = aux_node_45;
+assign aux_node_47 = aux_node_46;
+assign aux_node_48 = aux_node_47;
+assign aux_node_49 = aux_node_48;
+assign aux_node_50 = aux_node_49;
+assign aux_node_51 = aux_node_50;
 
 assign q0 = w_level3_register_1bit_inst_1_q;
 assign q1 = w_level3_register_1bit_inst_2_q;

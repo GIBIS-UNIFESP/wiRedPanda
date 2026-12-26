@@ -26,11 +26,12 @@ bool input_switch4_val = LOW;
 bool aux_level2_mux_2to1_0_out = LOW;
 bool aux_level2_mux_2to1_0_node_0 = LOW;
 bool aux_level2_mux_2to1_0_node_1 = LOW;
-bool aux_level2_mux_2to1_0_node_2 = LOW;
-bool aux_level2_mux_2to1_0_mux_3 = LOW;
+bool aux_level2_mux_2to1_0_mux_2 = LOW;
+bool aux_level2_mux_2to1_0_node_3 = LOW;
 bool aux_level2_mux_2to1_0_node_4 = LOW;
 bool aux_level2_mux_2to1_0_and_5 = LOW;
 bool aux_level2_mux_2to1_0_node_6 = LOW;
+bool aux_level2_mux_2to1_0_node_7 = LOW;
 bool aux_ic_input_level2_mux_2to1_0_0 = LOW;
 bool aux_ic_input_level2_mux_2to1_0_1 = LOW;
 bool aux_ic_input_level2_mux_2to1_0_2 = LOW;
@@ -54,20 +55,21 @@ void computeLogic() {
     aux_ic_input_level2_mux_2to1_0_3 = input_switch4_val;
     aux_level2_mux_2to1_0_node_0 = aux_ic_input_level2_mux_2to1_0_0;
     aux_level2_mux_2to1_0_node_1 = aux_ic_input_level2_mux_2to1_0_1;
-    aux_level2_mux_2to1_0_node_2 = aux_ic_input_level2_mux_2to1_0_2;
+    aux_level2_mux_2to1_0_node_3 = aux_ic_input_level2_mux_2to1_0_2;
     aux_level2_mux_2to1_0_node_4 = aux_ic_input_level2_mux_2to1_0_3;
     //Multiplexer
-    if ((aux_level2_mux_2to1_0_node_2) == 0) {
-        aux_level2_mux_2to1_0_mux_3 = aux_level2_mux_2to1_0_node_0;
-    } else if ((aux_level2_mux_2to1_0_node_2) == 1) {
-        aux_level2_mux_2to1_0_mux_3 = aux_level2_mux_2to1_0_node_1;
+    if ((aux_level2_mux_2to1_0_node_3) == 0) {
+        aux_level2_mux_2to1_0_mux_2 = aux_level2_mux_2to1_0_node_0;
+    } else if ((aux_level2_mux_2to1_0_node_3) == 1) {
+        aux_level2_mux_2to1_0_mux_2 = aux_level2_mux_2to1_0_node_1;
     } else {
-        aux_level2_mux_2to1_0_mux_3 = LOW;
+        aux_level2_mux_2to1_0_mux_2 = LOW;
     }
     //End of Multiplexer
-    aux_level2_mux_2to1_0_and_5 = aux_level2_mux_2to1_0_mux_3 && aux_level2_mux_2to1_0_node_4;
-    aux_level2_mux_2to1_0_node_6 = aux_level2_mux_2to1_0_and_5;
-    aux_level2_mux_2to1_0_out = aux_level2_mux_2to1_0_node_6;
+    aux_level2_mux_2to1_0_node_6 = aux_level2_mux_2to1_0_node_4;
+    aux_level2_mux_2to1_0_and_5 = aux_level2_mux_2to1_0_mux_2 && aux_level2_mux_2to1_0_node_6;
+    aux_level2_mux_2to1_0_node_7 = aux_level2_mux_2to1_0_and_5;
+    aux_level2_mux_2to1_0_out = aux_level2_mux_2to1_0_node_7;
     // End IC: LEVEL2_MUX_2TO1
 }
 

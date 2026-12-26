@@ -3,126 +3,100 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Fetch Stage IC
+Fetch stage of an 8-bit CPU
 
-The fetch stage of the 8-bit CPUs: the program counter, the program memory and the
-instruction register.
+The program counter, the program memory and the instruction register.
 
 Inputs:
-  Clock
-  Reset (clears PC and the instruction register at once; active HIGH. The program
-         is kept)
-  PCLoadValue[0..7]
-  PCLoad (jump: PC becomes PCLoadValue on the next clock edge)
-  PCInc (PC becomes PC + 1 on the next clock edge)
-  InstrLoad (stores RawInstr in the instruction register on the next clock edge)
-  ProgAddr[0..7], ProgData[0..7]
-  ProgWrite (stores ProgData at ProgAddr on the next clock edge)
-
+  - Clock
+  - Reset: puts PC and the instruction register at 0 at once. The program stays
+  - PCLoadValue[0..7]
+  - PCLoad: PC becomes PCLoadValue when Clock goes to 1, which is a jump
+  - PCInc: PC becomes PC + 1 when Clock goes to 1
+  - InstrLoad: the instruction register takes RawInstr when Clock goes to 1
+  - ProgAddr[0..7], ProgData[0..7]
+  - ProgWrite: the word at ProgAddr takes ProgData when Clock goes to 1
 Outputs:
-  PC[0..7]
-  RawInstr[0..7] (the word at PC, straight from the memory. While ProgWrite is on,
-                  the word at ProgAddr)
-  Instruction[0..7] (the word in the instruction register)
-  OpCode[0..4] = Instruction[3..7]
-  RegisterAddr[0..2] = Instruction[0..2]
+  - PC[0..7]
+  - RawInstr[0..7]: the word at PC, at any time. While ProgWrite is 1, the word at ProgAddr
+  - Instruction[0..7]: the instruction register
+  - OpCode[0..4]: what to do, which is Instruction[3..7]
+  - RegisterAddr[0..2]: with which register, which is Instruction[0..2]
 
-A CPU that executes a word in the cycle that fetches it uses RawInstr, and one
-that takes more cycles uses the instruction register.
-
-Circuit:
-  - level7_cpu_program_counter_8bit
-  - level4_bus_mux_8bit addresses the memory with PC or, while ProgWrite is on,
-    with ProgAddr
-  - level7_instruction_memory_interface holds 64 words, so PC wraps to the first
-    one after 64 instructions
-  - level7_instruction_register_8bit
-
-Usage:
-    python create_level8_fetch_stage.py
+A CPU that does everything in one Clock uses RawInstr, and one that takes more uses the
+instruction register. The memory has 64 words, so after instruction 63 comes instruction 0.
 """
 
-import asyncio
-import sys
-
-from element_spacing import VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, heading, run
 
 
-class FetchStageBuilder(ICBuilderBase):
-    """Builder for Fetch Stage IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the counter, the memory and the register, from left to right."""
+    await d.title("Fetch stage of an 8-bit CPU", "Gets the next instruction of the program.")
 
-    async def create(self) -> bool:
-        """Create the Fetch Stage IC"""
-        await self.begin_build("Fetch Stage")
-        if not await self.create_new_circuit():
-            return False
+    # The height of each chip is such that the wires from the one before it are straight.
+    counter = await d.chip("level7_cpu_program_counter_8bit", 560, 1880, "PROGRAM COUNTER")
+    pick = await d.chip("level4_bus_mux_8bit", 1328, 1952, "PC OR PROGADDR")
+    memory = await d.chip("level7_instruction_memory_interface", 1840, 2032, "PROGRAM")
+    register = await d.chip("level7_instruction_register_8bit", 2416, 2056, "INSTRUCTION")
+    names = [
+        "Clock",
+        "Reset",
+        *bus("PCLoadValue", 8),
+        "PCLoad",
+        "PCInc",
+        "InstrLoad",
+        *bus("ProgAddr", 8),
+        *bus("ProgData", 8),
+        "ProgWrite",
+    ]
+    pins = dict(zip(names, await d.switches(names, 0, 2368, 80, running=True), strict=True))
 
-        x = 50.0
-        row = await self.create_ic_row(
-            x,
-            0.0,
-            [
-                ("level7_cpu_program_counter_8bit", "ProgramCounter"),
-                ("level4_bus_mux_8bit", "AddressMux"),
-                ("level7_instruction_memory_interface", "ProgramMemory"),
-                ("level7_instruction_register_8bit", "InstructionRegister"),
-            ],
-        )
-        if row is None:
-            return False
-        pc_id, mux_id, memory_id, register_id = row.ids
-        input_rows = [
-            bus("PCLoadValue", 8),
-            ["PCLoad", "PCInc", "InstrLoad"],
-            bus("ProgAddr", 8),
-            bus("ProgData", 8),
-            ["ProgWrite"],
-        ]
-        inputs = await self.create_clocked_inputs(x, row.above - (len(input_rows) * VERTICAL_STAGE_SPACING), input_rows)
-        register_outputs = [*bus("Instruction", 8), *bus("OpCode", 5), *bus("RegisterAddr", 3)]
-        outputs = await self.create_rows(
-            "Led",
-            x,
-            row.below,
-            [bus("PC", 8), bus("RawInstr", 8), bus("Instruction", 8), bus("OpCode", 5), bus("RegisterAddr", 3)],
-        )
-        if inputs is None or outputs is None:
-            return False
+    leds_x = 2960
+    for bit in range(8):
+        await d.wire(pins[f"PCLoadValue[{bit}]"], counter[f"LoadValue[{bit}]"], x=112 + (32 * bit))
+        address = await d.go(counter[f"PC[{bit}]"], x=704 + (32 * bit))
+        await d.join(address, pick[f"In0[{bit}]"])
+        led = await d.led(f"PC[{bit}]", leds_x, 176 + (80 * bit), "Blue")
+        await d.wire(address, led, y=led.y)
 
-        if not await self.connect_all(
-            *((inputs["Clock"], (ic_id, "Clock")) for ic_id in (pc_id, memory_id, register_id)),
-            *((inputs["Reset"], (ic_id, "Reset")) for ic_id in (pc_id, register_id)),
-            (inputs["PCLoad"], (pc_id, "Load")),
-            (inputs["PCInc"], (pc_id, "Inc")),
-            (inputs["InstrLoad"], (register_id, "Load")),
-            (inputs["ProgWrite"], (mux_id, "Sel")),
-            (inputs["ProgWrite"], (memory_id, "WriteEnable")),
-        ):
-            return False
-        for bit in range(8):
-            if not await self.connect_all(
-                (inputs[f"PCLoadValue[{bit}]"], (pc_id, f"LoadValue[{bit}]")),
-                ((pc_id, f"PC[{bit}]"), outputs[f"PC[{bit}]"]),
-                ((pc_id, f"PC[{bit}]"), (mux_id, f"In0[{bit}]")),
-                (inputs[f"ProgAddr[{bit}]"], (mux_id, f"In1[{bit}]")),
-                ((mux_id, f"Out[{bit}]"), (memory_id, f"Address[{bit}]")),
-                (inputs[f"ProgData[{bit}]"], (memory_id, f"DataIn[{bit}]")),
-                ((memory_id, f"Instruction[{bit}]"), outputs[f"RawInstr[{bit}]"]),
-                ((memory_id, f"Instruction[{bit}]"), (register_id, f"Data[{bit}]")),
-            ):
-                return False
-        for name in register_outputs:
-            if not await self.connect(register_id, outputs[name], source_port_label=name):
-                return False
+        await d.wire(pins[f"ProgAddr[{bit}]"], pick[f"In1[{bit}]"], x=992 + (32 * bit))
+        await d.wire(pick[f"Out[{bit}]"], memory[f"Address[{bit}]"])
+        await d.wire(pins[f"ProgData[{bit}]"], memory[f"DataIn[{bit}]"], x=1456 + (32 * bit))
 
-        return await self.save_component("level8_fetch_stage")
+        word = await d.go(memory[f"Instruction[{bit}]"], x=1984 + (32 * bit))
+        await d.join(word, register[f"Data[{bit}]"])
+        led = await d.led(f"RawInstr[{bit}]", leds_x, 816 + (80 * bit), "Red")
+        await d.wire(word, led, y=led.y)
+    parts = [*bus("Instruction", 8), *bus("OpCode", 5), *bus("RegisterAddr", 3)]
+    for row, name in enumerate(parts):
+        color = "Green" if row < 8 else "Purple" if row < 13 else "White"
+        await d.join(register[name], await d.led(name, leds_x, 1456 + (80 * row), color))
 
+    await d.wire(pins["PCLoad"], counter["Load"], x=368)
+    await d.wire(pins["PCInc"], counter["Inc"], x=400)
+    reset = await d.branch(pins["Reset"], 448, counter["Reset"])
+    clock = await d.branch(pins["Clock"], 496, counter["Clock"])
+    write = await d.branch(pins["ProgWrite"], 1264, pick["Sel"])
+    await d.wire(write, memory["WriteEnable"], x=1712)
+    clock = await d.branch(clock, 1760, memory["Clock"])
+    await d.wire(clock, register["Clock"], x=2272)
+    await d.wire(pins["InstrLoad"], register["Load"], x=2320)
+    await d.wire(reset, register["Reset"], x=2368)
 
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await FetchStageBuilder(mcp).create()
+    await d.notes(
+        0,
+        144,
+        heading("To run a program"),
+        "The counter has the address of the instruction, the memory gives the word at that address, and the register "
+        "remembers it while the CPU runs it. Meanwhile, the counter can go on to the next one.",
+        "Reset starts the program again from address 0. It doesn't erase the program.",
+        heading("To store a program"),
+        "While ProgWrite is 1, the memory uses ProgAddr instead of the counter, and stores ProgData there when Clock "
+        "goes to 1.",
+        width=640,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Fetch Stage IC")))
+    run("level8_fetch_stage", draw)

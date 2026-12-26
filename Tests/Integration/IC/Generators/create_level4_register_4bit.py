@@ -3,83 +3,56 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 4-bit Register IC
+4-bit register
 
-Inputs: Data[0..3], Clock, WriteEnable, Reset (asynchronous, active HIGH)
+Inputs: Data[0..3], Clock, WriteEnable, Reset (acts when it is 1, without waiting for Clock)
 Outputs: Q[0..3]
-
-Behavior:
-- Reset=1: Q is 0, without a clock edge and whatever the other inputs are
-- WriteEnable=1: Data is stored on the rising clock edge
-- WriteEnable=0: Q holds its value
-
-Circuit:
-- 4 D flip-flops store the value
-- level4_bus_mux_4bit feeds them Data (WriteEnable=1) or their own Q (WriteEnable=0)
-- Reset clears the flip-flops through a NOT gate
-
-Usage:
-    python create_level4_register_4bit.py
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, run
 
 
-class Register4BitBuilder(ICBuilderBase):
-    """Builder for 4-bit Register IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the register."""
+    await d.title(
+        "4-bit register", "Remembers a number. When Clock goes to 1, it takes Data, but only if WriteEnable is 1."
+    )
 
-    async def create(self) -> bool:
-        """Create the 4-bit Register IC"""
-        await self.begin_build("4-bit Register")
-        if not await self.create_new_circuit():
-            return False
+    data = await d.switches(bus("Data", 4), 0, 464)
+    clock, write_enable, reset = await d.switches(["Clock", "WriteEnable", "Reset"], 0, 848)
 
-        x, y = 50.0, 100.0
-        data = await self.create_column("InputSwitch", x, y, bus("Data", 4))
-        controls = await self.create_column(
-            "InputSwitch", x, y + (4 * VERTICAL_STAGE_SPACING), ["Clock", "WriteEnable", "Reset"]
-        )
-        logic_x = x + (1.5 * HORIZONTAL_GATE_SPACING)
-        mux_id = await self.instantiate_ic(
-            "level4_bus_mux_4bit", logic_x, y + (1.5 * VERTICAL_STAGE_SPACING), "WriteMux"
-        )
-        not_reset_id = await self.create_element("Not", logic_x, y + (6 * VERTICAL_STAGE_SPACING), "not_reset")
-        ff_x = logic_x + (2 * HORIZONTAL_GATE_SPACING)
-        ffs = await self.create_column("DFlipFlop", ff_x, y, [f"FF{bit}" for bit in range(4)])
-        # Keeps the flip-flops' active-low ~Preset inactive
-        vcc_id = await self.create_element("InputVcc", logic_x, y + (5 * VERTICAL_STAGE_SPACING), "Vcc")
-        outputs = await self.create_column("Led", ff_x + (1.5 * HORIZONTAL_GATE_SPACING), y, bus("Q", 4))
-        if mux_id is None or not_reset_id is None or vcc_id is None:
-            return False
-        if data is None or controls is None or ffs is None or outputs is None:
-            return False
-        clock_id, write_enable_id, reset_id = controls
+    pick = await d.chip("level4_bus_mux_4bit", 352, 368, "Q OR DATA")
+    memories = [await d.part("DFlipFlop", 720, 360 + (128 * bit)) for bit in range(4)]
+    await d.wire(write_enable, pick["Sel"], x=304)
+    for bit, memory in enumerate(memories):
+        await d.wire(data[bit], pick[f"In1[{bit}]"], x=112 + (48 * bit))
+        if bit == 0:
+            await d.join(pick["Out[0]"], memory["Data"])
+        else:
+            await d.wire(pick[f"Out[{bit}]"], memory["Data"], x=608 - (48 * bit))
+        # Each bit goes back over the others to the multiplexer.
+        node = await d.go(memory["Q"], x=848 + (48 * bit))
+        await d.join(node, await d.led(f"Q[{bit}]", 1056, node.y))
+        await d.route(await d.go(node, y=240 - (32 * bit)), pick[f"In0[{bit}]"], 304 - (48 * bit))
 
-        if not await self.connect_all((write_enable_id, (mux_id, "Sel")), (reset_id, not_reset_id)):
-            return False
-        for bit in range(4):
-            if not await self.connect_all(
-                ((ffs[bit], "Q"), (mux_id, f"In0[{bit}]")),
-                (data[bit], (mux_id, f"In1[{bit}]")),
-                ((mux_id, f"Out[{bit}]"), (ffs[bit], "Data")),
-                (clock_id, (ffs[bit], "Clock")),
-                (vcc_id, (ffs[bit], "~Preset")),
-                (not_reset_id, (ffs[bit], "~Clear")),
-                ((ffs[bit], "Q"), outputs[bit]),
-            ):
-                return False
+    await d.branch(clock, 656, *(memory["Clock"] for memory in memories))
+    not_reset = await d.gate("Not", 112, reset.y)
+    await d.join(reset, not_reset.ins[0])
+    node = await d.go(not_reset.out, x=608)
+    for memory in reversed(memories):
+        node = await d.go(node, y=memory["~Clear"].y + 32)
+        await d.join(await d.go(node, x=memory["~Clear"].x), memory["~Clear"])
 
-        return await self.save_component("level4_register_4bit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await Register4BitBuilder(mcp).create()
+    await d.frame("Memory", 688, 304, 128, 544, "Green")
+    await d.text(
+        "The flip-flops take a new value every time that Clock goes to 1. While WriteEnable is 0, the multiplexer "
+        "gives them back their own value, so they stay the same.\n\n"
+        "Reset clears all of them at once, without waiting for Clock.",
+        0,
+        1136,
+        width=1056,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "4-bit Register IC")))
+    run("level4_register_4bit", draw)

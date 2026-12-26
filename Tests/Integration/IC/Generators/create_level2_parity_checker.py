@@ -3,38 +3,55 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Parity Checker IC (8-bit)
+8-bit parity checker
 
-Tells whether the number of 1-bits in a word is odd, as it has to be in a word that
-carries an odd-parity bit.
+Inputs: Data[0..7] (a word with its parity bit), CascadeIn (Xored into the result, 0
+when unconnected; to check a wider word, the Parity of another checker goes here)
+Output: Parity (1 if the number of ones is odd, as it has to be in a word that
+carries an odd-parity bit, and 0 if there is an error)
 
-Inputs:
-  - Data[0..7]: the word, with its parity bit
-  - CascadeIn: cascade input, XORed into the result. It is 0 when
-    unconnected. To check a wider word, the Parity of another checker goes here
-
-Outputs:
-  - Parity: 1 = odd (valid), 0 = error
-
-Circuit (ParityBuilder, shared with the parity generator):
-  - A tree of 7 XOR gates combines the data bits two by two
-  - Another XOR gate adds CascadeIn
-
-Usage:
-    python create_level2_parity_checker.py
+A tree of 7 Xor gates combines the bits two by two, and another one adds CascadeIn.
 """
 
-import asyncio
-import sys
-
-from ic_builder_base import run_ic_builder
-from ic_builder_helpers import ParityBuilder
+from ic_drawing import Drawing, bus, run
 
 
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await ParityBuilder(mcp, is_checker=True).create()
+async def draw(d: Drawing) -> None:
+    """Draw the checker."""
+    await d.title(
+        "Parity checker", "Parity is 1 when an odd number of data bits are 1. If it is 0, a bit was changed on the way."
+    )
+
+    data = await d.switches(bus("Data", 8), 0, 176, 80)
+    cascade_in = await d.switch("CascadeIn", 0, 848)
+
+    pairs = [await d.gate("Xor", 192, 216 + (160 * pair)) for pair in range(4)]
+    for bit, source in enumerate(data):
+        await d.join(source, pairs[bit // 2].ins[bit % 2])
+    fours = [await d.gate("Xor", 352, 296), await d.gate("Xor", 352, 616)]
+    for number, pair in enumerate(pairs):
+        await d.join(pair.out, fours[number // 2].ins[number % 2])
+    eight = await d.gate("Xor", 512, 456)
+    for number, four in enumerate(fours):
+        await d.join(four.out, eight.ins[number])
+
+    parity = await d.gate("Xor", 688, 464)
+    await d.join(eight.out, parity.ins[0])
+    await d.wire(cascade_in.out, parity.ins[1], x=640)
+    await d.leds([parity.out], ["Parity"], 848)
+
+    await d.frame("Two by two", 160, 144, 448, 624)
+    await d.text(
+        "An Xor is 1 when only one of its inputs is. A tree of them tells if the number of ones in all the inputs is "
+        "odd.\n\n"
+        "The sender adds a bit to each word, to make its number of ones odd. If a wire changes one of the bits, the "
+        "number of ones is even here, and Parity is 0.\n\n"
+        "For a longer word, connect the Parity of one checker to the CascadeIn of the next.",
+        0,
+        944,
+        width=880,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Parity Checker IC")))
+    run("level2_parity_checker", draw)

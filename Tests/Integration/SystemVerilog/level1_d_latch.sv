@@ -15,18 +15,28 @@ module level1_d_latch_ic (
 wire aux_not_1;
 wire aux_and_2;
 wire aux_and_3;
-reg aux_nor_4 = 1'b0;
-reg aux_nor_5 = 1'b0;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
+wire aux_node_8;
+reg aux_nor_9 = 1'b0;
+reg aux_nor_10 = 1'b0;
 
 // Internal logic
-assign aux_not_1 = ~d;
-assign aux_and_2 = (d & enable);
-assign aux_and_3 = (aux_not_1 & enable);
-always @(*) aux_nor_4 = ~(aux_and_3 | aux_nor_5);
-always @(*) aux_nor_5 = ~(aux_and_2 | aux_nor_4);
+assign aux_not_1 = ~aux_node_4;
+assign aux_and_2 = (aux_not_1 & aux_node_7);
+assign aux_and_3 = (aux_node_8 & aux_node_5);
+assign aux_node_4 = d;
+assign aux_node_5 = aux_node_4;
+assign aux_node_6 = enable;
+assign aux_node_7 = aux_node_6;
+assign aux_node_8 = aux_node_6;
+always @(*) aux_nor_9 = ~(aux_and_2 | aux_nor_10);
+always @(*) aux_nor_10 = ~(aux_nor_9 | aux_and_3);
 
-assign q = aux_nor_4;
-assign q_bar = aux_nor_5;
+assign q = aux_nor_9;
+assign q_bar = aux_nor_10;
 /* verilator lint_on UNOPTFLAT */
 endmodule
 

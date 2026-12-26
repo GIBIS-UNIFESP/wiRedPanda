@@ -28,6 +28,10 @@ bool aux_level1_sr_latch_0_nor_2 = LOW;
 bool aux_level1_sr_latch_0_nor_3 = LOW;
 bool aux_level1_sr_latch_0_node_4 = LOW;
 bool aux_level1_sr_latch_0_node_5 = LOW;
+bool aux_level1_sr_latch_0_node_6 = LOW;
+bool aux_level1_sr_latch_0_node_7 = LOW;
+bool aux_level1_sr_latch_0_node_8 = LOW;
+bool aux_level1_sr_latch_0_node_9 = LOW;
 bool aux_ic_input_level1_sr_latch_0_0 = LOW;
 bool aux_ic_input_level1_sr_latch_0_1 = LOW;
 // End IC: LEVEL1_SR_LATCH
@@ -46,12 +50,16 @@ void computeLogic() {
     aux_ic_input_level1_sr_latch_0_1 = input_switch2_val;
     aux_level1_sr_latch_0_node_0 = aux_ic_input_level1_sr_latch_0_0;
     aux_level1_sr_latch_0_node_1 = aux_ic_input_level1_sr_latch_0_1;
-    aux_level1_sr_latch_0_nor_3 = !(aux_level1_sr_latch_0_node_0 || aux_level1_sr_latch_0_nor_2);
-    aux_level1_sr_latch_0_nor_2 = !(aux_level1_sr_latch_0_node_1 || aux_level1_sr_latch_0_nor_3);
-    aux_level1_sr_latch_0_node_4 = aux_level1_sr_latch_0_nor_2;
-    aux_level1_sr_latch_0_node_5 = aux_level1_sr_latch_0_nor_3;
-    aux_level1_sr_latch_0_q = aux_level1_sr_latch_0_node_4;
-    aux_level1_sr_latch_0_q_bar_1 = aux_level1_sr_latch_0_node_5;
+    aux_level1_sr_latch_0_node_4 = aux_level1_sr_latch_0_node_0;
+    aux_level1_sr_latch_0_node_5 = aux_level1_sr_latch_0_node_4;
+    aux_level1_sr_latch_0_node_6 = aux_level1_sr_latch_0_node_1;
+    aux_level1_sr_latch_0_nor_3 = !(aux_level1_sr_latch_0_nor_2 || aux_level1_sr_latch_0_node_5);
+    aux_level1_sr_latch_0_node_7 = aux_level1_sr_latch_0_node_6;
+    aux_level1_sr_latch_0_nor_2 = !(aux_level1_sr_latch_0_node_7 || aux_level1_sr_latch_0_nor_3);
+    aux_level1_sr_latch_0_node_8 = aux_level1_sr_latch_0_nor_2;
+    aux_level1_sr_latch_0_node_9 = aux_level1_sr_latch_0_nor_3;
+    aux_level1_sr_latch_0_q = aux_level1_sr_latch_0_node_8;
+    aux_level1_sr_latch_0_q_bar_1 = aux_level1_sr_latch_0_node_9;
     // End IC: LEVEL1_SR_LATCH
 }
 

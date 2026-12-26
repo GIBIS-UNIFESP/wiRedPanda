@@ -3,32 +3,20 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 8-bit Ripple-Carry Adder IC
+8-bit adder
 
 Inputs: A[0..7], B[0..7], CarryIn
 Outputs: Sum[0..7], CarryOut
-
-Circuit (RippleAdderBuilder, shared with the 4-bit one): 8 level2_full_adder_1bit
-in a chain. Each one adds a bit of A and B and the carry of the bit below it.
-
-Usage:
-    python create_level6_ripple_adder_8bit.py
 """
 
-import asyncio
-import sys
-
-from ic_builder_base import run_ic_builder
-from ic_builder_helpers import RippleAdderBuilder
+from ic_drawing import Drawing, run
+from ic_shapes import ripple_adder
 
 
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    builder = RippleAdderBuilder(
-        mcp, name="level6_ripple_adder_8bit", full_adder_name="level2_full_adder_1bit", width=8
-    )
-    return await builder.create()
+async def draw(d: Drawing) -> None:
+    """Draw the adder."""
+    await ripple_adder(d, width=8, full_adder="level2_full_adder_1bit")
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "8-bit Adder IC")))
+    run("level6_ripple_adder_8bit", draw)

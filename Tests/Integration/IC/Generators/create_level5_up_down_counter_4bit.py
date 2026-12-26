@@ -3,98 +3,50 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 4-bit Up/Down Counter IC
+4-bit up and down counter
 
-Inputs: Clock, Direction (0=Count Down, 1=Count Up), Enable (0=Hold), Reset (active HIGH, asynchronous)
-Outputs: Q[0-3] (4-bit count value)
-
-Architecture (built from level1_d_flip_flop ICs):
-- A bit toggles when every lower bit is about to wrap: all 1 when counting up,
-  all 0 when counting down. XNOR with Direction covers both cases.
-
-  toggle[0]   = Enable
-  toggle[i+1] = toggle[i] AND (Q[i] XNOR Direction)
-  D[i]        = Q[i] XOR toggle[i]
-
-Usage:
-    python create_level5_up_down_counter_4bit.py
+Inputs: Clock, Direction (1 counts up, 0 counts down), Enable (0 holds the value), Reset
+(clears the counter at once when it is 1, without waiting for Clock)
+Outputs: Q[0..3]
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, run_ic_builder
+from ic_drawing import Drawing, Pin, bus, run
+from ic_shapes import counter
 
 
-class UpDownCounter4BitBuilder(ICBuilderBase):
-    """Builder for 4-bit Up/Down Counter IC (built from D flip-flop ICs)"""
+async def draw(d: Drawing) -> None:
+    """Draw the counter."""
+    await d.title("Up and down counter", "Counts up while Direction is 1, and down while it is 0.")
 
-    async def create(self) -> bool:
-        """Create the 4-bit Up/Down Counter IC"""
-        await self.begin_build("4-bit Up/Down Counter")
-        if not await self.create_new_circuit():
-            return False
+    clock, direction, enable, reset = await d.switches(["Clock", "Direction", "Enable", "Reset"], 0, 1136)
+    not_reset = await d.gate("Not", 112, reset.y)
+    await d.join(reset, not_reset.ins[0])
 
-        x, y = 50.0, 100.0
-        column = 1.5 * HORIZONTAL_GATE_SPACING
+    async def pick(_bit: int, next_value: Pin) -> Pin:
+        return next_value
 
-        inputs = await self.create_column("InputSwitch", x, y, ["Clock", "Direction", "Enable", "Reset"])
-        wrap_ids = await self.create_column("Xnor", x + column, y, ["wraps0", "wraps1", "wraps2"])
-        toggle_ids = await self.create_column(
-            "And", x + (2 * column), y + VERTICAL_STAGE_SPACING, ["toggle1", "toggle2", "toggle3"]
-        )
-        next_ids = await self.create_column("Xor", x + (3 * column), y, [f"next{i}" for i in range(4)])
-        not_reset_id = await self.create_element(
-            "Not", x + (3 * column), y + (4.5 * VERTICAL_STAGE_SPACING), "NOT_Reset"
-        )
-        vcc_id = await self.create_element("InputVcc", x + (4 * column), y + (4.5 * VERTICAL_STAGE_SPACING), "Vcc")
-        led_ids = await self.create_column("Led", x + (5 * column), y, [f"Q[{i}]" for i in range(4)])
-        if inputs is None or not_reset_id is None or vcc_id is None or led_ids is None:
-            return False
-        if wrap_ids is None or toggle_ids is None or next_ids is None:
-            return False
-        clock_id, direction_id, enable_id, reset_id = inputs
+    values = await counter(
+        d,
+        160,
+        await d.go(await d.go(enable, x=112), y=248),
+        pick,
+        flip_flop="level1_d_flip_flop",
+        clock=clock,
+        clear=not_reset.out,
+        direction=direction,
+    )
+    await d.leds(values, bus("Q", 4), values[0].x + 48)
 
-        ff_ids = []
-        for i in range(4):
-            ff_id = await self.instantiate_ic(
-                "level1_d_flip_flop", x + (4 * column), y + (i * VERTICAL_STAGE_SPACING), f"FF{i}"
-            )
-            if ff_id is None:
-                return False
-            ff_ids.append(ff_id)
-
-        if not await self.connect_all((reset_id, not_reset_id)):
-            return False
-        toggles = [enable_id, *toggle_ids]
-        for i in range(3):
-            if not await self.connect_all(
-                ((ff_ids[i], "Q"), wrap_ids[i]),
-                (direction_id, (wrap_ids[i], 1)),
-                (toggles[i], toggle_ids[i]),
-                (wrap_ids[i], (toggle_ids[i], 1)),
-            ):
-                return False
-        for i in range(4):
-            if not await self.connect_all(
-                ((ff_ids[i], "Q"), next_ids[i]),
-                (toggles[i], (next_ids[i], 1)),
-                (next_ids[i], (ff_ids[i], "D")),
-                (clock_id, (ff_ids[i], "Clock")),
-                (vcc_id, (ff_ids[i], "Preset")),
-                (not_reset_id, (ff_ids[i], "Clear")),
-                ((ff_ids[i], "Q"), led_ids[i]),
-            ):
-                return False
-
-        return await self.save_component("level5_up_down_counter_4bit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await UpDownCounter4BitBuilder(mcp).create()
+    await d.text(
+        "To add 1, change the bits from the first one up to the first 0: 0111 becomes 1000. To subtract 1, change them "
+        "up to the first 1: 1000 becomes 0111. So a bit changes when all the bits before it are the same as Direction, "
+        "and the Xnor gates compare them.\n\n"
+        "While Enable is 0, no bit changes. Reset clears all of them at once, without waiting for Clock.",
+        0,
+        1520,
+        width=960,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "4-bit Up/Down Counter IC")))
+    run("level5_up_down_counter_4bit", draw)

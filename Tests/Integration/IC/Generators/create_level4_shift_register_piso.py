@@ -3,83 +3,55 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Parallel-In Serial-Out (PISO) Shift Register IC
+Shift register with parallel input and serial output
 
 Inputs: Clock, Load, Data[0..3]
-Outputs: SerialOut
+Output: SerialOut
 
-On the rising clock edge:
-- Load=1: the four bits of Data are stored
-- Load=0: the bits move one place towards SerialOut, and a 0 comes in at the other
-  end. Data[0] comes out first, and Data[3] last
-
-Circuit:
-- 4 level1_d_flip_flop in a chain: FF3 -> FF2 -> FF1 -> FF0 -> SerialOut
-- level4_bus_mux_4bit gives them the bit of the flip-flop before (Load=0) or
-  Data (Load=1)
-
-Usage:
-    python create_level4_shift_register_piso.py
+When Clock goes to 1:
+  - If Load is 1, the four bits of Data are stored
+  - If Load is 0, the bits move one place towards SerialOut, and a 0 comes in at the
+    other end. Data[0] comes out first, and Data[3] last
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, run
 
 
-class ShiftRegisterPISOBuilder(ICBuilderBase):
-    """Builder for Parallel-In Serial-Out Shift Register IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the register."""
+    await d.title(
+        "Parallel to serial", "Takes four bits at once, and gives them one by one: Data[0] first, and Data[3] last."
+    )
 
-    async def create(self) -> bool:
-        """Create the PISO Shift Register IC"""
-        await self.begin_build("PISO Shift Register")
-        if not await self.create_new_circuit():
-            return False
+    clock = await d.switch("Clock", 0, 176)
+    load = await d.switch("Load", 0, 528)
+    data = await d.switches(bus("Data", 4), 0, 624)
+    zero = await d.part("InputGnd", 0, 400)
 
-        x, y = 50.0, 50.0
-        column = 2 * HORIZONTAL_GATE_SPACING
-        inputs = await self.create_column("InputSwitch", x, y, ["Clock", "Load", *bus("Data", 4)])
-        mux_id = await self.instantiate_ic("level4_bus_mux_4bit", x + column, y + VERTICAL_STAGE_SPACING, "LoadMux")
-        gnd_id = await self.create_element("InputGnd", x + column, y + (5 * VERTICAL_STAGE_SPACING), "Gnd")
-        # Keeps the flip-flops' active-low Preset and Clear inactive
-        vcc_id = await self.create_element("InputVcc", x + (2 * column), y + (5 * VERTICAL_STAGE_SPACING), "Vcc")
-        serial_out_id = await self.create_element("Led", x + (3 * column), y, "SerialOut")
-        if inputs is None or mux_id is None or gnd_id is None or vcc_id is None or serial_out_id is None:
-            return False
-        clock_id, load_id, *data = inputs
+    pick = await d.chip("level4_bus_mux_4bit", 352, 416, "SHIFT OR LOAD")
+    memories = [await d.chip("level1_d_flip_flop", 720, 496 + (128 * bit), f"BIT {bit}") for bit in range(4)]
+    await d.wire(load.out, pick["Sel"], x=304)
+    await d.join(zero.out, pick["In0[3]"])
+    await d.branch(clock.out, 464, *(memory["Clock"] for memory in memories))
+    for bit, memory in enumerate(memories):
+        await d.wire(data[bit], pick[f"In1[{bit}]"], x=112 + (48 * bit))
+        await d.wire(pick[f"Out[{bit}]"], memory["D"], x=656 - (48 * bit))
+        # Each bit goes back over the others, to the input of the one before it.
+        if bit > 0:
+            node = await d.go(await d.go(memory["Q"], x=800 + (48 * bit)), y=320 - (32 * bit))
+            await d.route(node, pick[f"In0[{bit - 1}]"], 352 - (48 * bit))
+    await d.leds([memories[0]["Q"]], ["SerialOut"], 1024)
 
-        ffs = []
-        for bit in range(4):
-            ff_id = await self.instantiate_ic(
-                "level1_d_flip_flop", x + (2 * column), y + (bit * VERTICAL_STAGE_SPACING), f"FF{bit}"
-            )
-            if ff_id is None:
-                return False
-            ffs.append(ff_id)
-
-        shifted = [*((ff_id, "Q") for ff_id in ffs[1:]), gnd_id]
-        for bit in range(4):
-            if not await self.connect_all(
-                (shifted[bit], (mux_id, f"In0[{bit}]")),
-                (data[bit], (mux_id, f"In1[{bit}]")),
-                ((mux_id, f"Out[{bit}]"), (ffs[bit], "D")),
-                (clock_id, (ffs[bit], "Clock")),
-                (vcc_id, (ffs[bit], "Preset")),
-                (vcc_id, (ffs[bit], "Clear")),
-            ):
-                return False
-        if not await self.connect_all((load_id, (mux_id, "Sel")), ((ffs[0], "Q"), serial_out_id)):
-            return False
-
-        return await self.save_component("level4_shift_register_piso")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await ShiftRegisterPISOBuilder(mcp).create()
+    await d.frame("Memory", 688, 432, 128, 544, "Green")
+    await d.text(
+        "While Load is 1, the multiplexer gives Data to the flip-flops. While it is 0, it gives each one the value of "
+        "the next one, and a 0 to the last one. So every time that Clock goes to 1, all the bits move one place "
+        "towards bit 0, which is the one that comes out.",
+        0,
+        1024,
+        width=1072,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "PISO Shift Register IC")))
+    run("level4_shift_register_piso", draw)

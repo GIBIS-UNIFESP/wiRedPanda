@@ -3,43 +3,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create RAM 4x1 IC (4 words of 1 bit)
+Memory with 4 words of 1 bit
 
-Inputs:
-  - Address[0..1]
-  - DataIn
-  - WriteEnable (stores DataIn at Address on the next clock edge)
-  - Clock
-  - Reset (clears every word at once, without a clock edge; active HIGH)
-
-Outputs:
-  - DataOut (the word at Address, at any time)
-
-Circuit (OneBitRamBuilder, shared with the 8x1 one):
-  - level2_decoder_2to4 finds the addressed word. Its Enable is WriteEnable, so no
-    word is written when that is 0
-  - Each word is a D flip-flop, with a multiplexer that gives it DataIn or its own
-    value
-  - level2_mux_4to1 picks the word to read
-
-Usage:
-    python create_level4_ram_4x1.py
+Inputs: Address[0..1], DataIn, WriteEnable (stores DataIn at Address when Clock goes to
+1), Clock, Reset (clears every word at once when it is 1, without waiting for Clock)
+Output: DataOut (the word at Address, at any time)
 """
 
-import asyncio
-import sys
-
-from ic_builder_base import run_ic_builder
-from ic_builder_helpers import OneBitRamBuilder
+from ic_drawing import Drawing, run
+from ic_shapes import one_bit_ram
 
 
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    builder = OneBitRamBuilder(
-        mcp, name="level4_ram_4x1", address_bits=2, decoder_name="level2_decoder_2to4", mux_name="level2_mux_4to1"
-    )
-    return await builder.create()
+async def draw(d: Drawing) -> None:
+    """Draw the memory."""
+    await one_bit_ram(d, bits=2, decoder_name="level2_decoder_2to4", multiplexer_name="level2_mux_4to1")
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "RAM 4x1 IC")))
+    run("level4_ram_4x1", draw)

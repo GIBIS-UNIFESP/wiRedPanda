@@ -3,95 +3,92 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 8-bit Single-Cycle CPU IC
-
-A complete 8-bit CPU that executes one instruction per clock cycle.
+8-bit CPU that runs one instruction in each Clock
 
 Inputs:
-  Clock
-  Reset (sets PC to 0 and clears the data memory at once; active HIGH. The program
-         and the registers are kept)
-  ProgAddr[0..7], ProgData[0..7]
-  ProgWrite (stores ProgData at ProgAddr of the program memory on the next clock
-             edge)
-  RegProgAddr[0..2], RegProgData[0..7]
-  RegProgWrite (stores RegProgData in register RegProgAddr on the next clock edge)
-
-  The CPU stands still while Reset, ProgWrite or RegProgWrite is on: PC, the
-  registers and the data memory only change as those inputs say. So a program can
-  be loaded or changed at any time, and Reset starts it from address 0.
-
+  - Clock
+  - Reset: puts PC and all the words of the data memory at 0 at once. The program and the
+    registers stay
+  - ProgAddr[0..7], ProgData[0..7]
+  - ProgWrite: word ProgAddr of the program takes ProgData when Clock goes to 1
+  - RegProgAddr[0..2], RegProgData[0..7]
+  - RegProgWrite: register RegProgAddr takes RegProgData when Clock goes to 1
 Outputs:
-  PC[0..7] (address of the instruction being executed)
-  Instruction[0..7] (the instruction being executed)
-  Result[0..7] (result of the ALU, or the word that a Load reads)
-  Zero, Sign (flags of the ALU, for every instruction)
+  - PC[0..7]: the address of the instruction that is running
+  - Instruction[0..7]: that instruction
+  - Result[0..7]: what the ALU gives, or the word that a Load reads
+  - Zero, Sign: what the ALU says about its result, for all the instructions
 
-  All outputs describe the same instruction, the one at PC. It takes effect
-  (register or memory write, PC + 1) on the next rising clock edge. While ProgWrite
-  is on, they describe the word at ProgAddr instead, and it does not take effect.
+While Reset, ProgWrite or RegProgWrite is 1, the CPU waits: nothing changes but what those
+inputs say. So a program can be stored at any time, and Reset starts it from address 0.
 
-Instructions: OpCode in bits 3 to 7, and a register or an address (N) in bits 0 to 2
-  00ooo or 01ooo: R0 = R0 op RN, where ooo is
-    000 ADD, 001 SUB, 010 AND, 011 OR, 100 XOR, 101 NOT, 110 SHL, 111 SHR
-  10xxx: Load, R0 = Memory[N]
-  11xxx: Store, Memory[N] = R0
+All the outputs are about the same instruction, the one at PC. It writes its result, and PC
+goes on to the next one, when Clock goes to 1. While ProgWrite is 1, the outputs are about
+the word at ProgAddr, which doesn't run.
 
-  The program memory holds 64 words: a program has up to 64 instructions and
-  starts over after address 63, because there are no jumps. N has 3 bits, so Load
-  and Store reach the first 8 words of the data memory.
+The instructions have the operation in bits 3 to 7, and N in bits 0 to 2:
+  - 00ooo and 01ooo: R0 = R0 operation RN, where ooo is 0 ADD, 1 SUB, 2 AND, 3 OR, 4 XOR,
+    5 NOT, 6 SHL or 7 SHR
+  - 10xxx: Load, R0 = word N of the data memory
+  - 11xxx: Store, word N of the data memory = R0
 
-Circuit (AccumulatorCpuBuilder, shared with the multi-cycle CPU):
-  - The four stages: fetch, decode, execute and memory
-  - level6_register_file_8x8, and level4_bus_mux_8bit to write it from the memory
-    stage or from RegProgData
-  - The word at PC goes straight from the program memory to the decode stage. The
-    instruction register of the fetch stage, which is one cycle behind, is not used
-
-Usage:
-    python create_level9_single_cycle_cpu_8bit.py
+There are no jumps. The program memory has 64 words, so after instruction 63 comes
+instruction 0. N has 3 bits, so Load and Store use only the first 8 words.
 """
 
-import asyncio
-import sys
-
-from ic_builder_base import run_ic_builder
-from ic_builder_helpers import AccumulatorCpuBuilder
-
-ICS = [
-    ("level8_fetch_stage", "Fetch"),
-    ("level8_decode_stage", "Decode"),
-    ("level8_execute_stage", "Execute"),
-    ("level8_memory_stage", "Memory"),
-    ("level6_register_file_8x8", "Registers"),
-    ("level4_bus_mux_8bit", "WriteDataMux"),
-]
+from ic_drawing import Drawing, heading, run, steps
+from ic_shapes import SMALL_CPU_TABLE, SMALL_CPU_Y, small_cpu
 
 
-class CPU8BitSingleCycleBuilder(AccumulatorCpuBuilder):
-    """Builder for 8-bit Single-Cycle CPU IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the CPU, and the gate that lets it run."""
+    await d.title("8-bit CPU, one Clock for each instruction", "Runs the program that is in its memory.")
+    cpu = await small_cpu(
+        d,
+        "RawInstr",
+        fetch="level8_fetch_stage",
+        decode="level8_decode_stage",
+        execute="level8_execute_stage",
+        memory="level8_memory_stage",
+        registers="level6_register_file_8x8",
+        pick="level4_bus_mux_8bit",
+    )
 
-    async def create(self) -> bool:
-        """Create the 8-bit Single-Cycle CPU IC"""
-        await self.begin_build("8-bit Single-Cycle CPU")
-        if not await self.create_new_circuit():
-            return False
+    running = await d.gate("Nor", 3792, SMALL_CPU_Y + 1064, 3)
+    for place, (name, pin) in enumerate(zip(("Reset", "ProgWrite", "RegProgWrite"), running.ins, strict=True)):
+        await d.wire(cpu.wires[name], pin, x=3664 + (32 * place))
+    rail = await d.go(await d.go(running.out, x=4144), y=SMALL_CPU_Y + 496)
+    for x, target in ((3888, cpu.write_memory), (2288, cpu.write_register), (208, cpu.next_instruction)):
+        rail = await d.go(rail, x=x)
+        await d.wire(rail, target, y=target.y)
 
-        row = await self.create_parts(extra_outputs=[])
-        if row is None:
-            return False
-
-        # An instruction is fetched and executed in the same cycle.
-        if not await self.connect_datapath(row, instruction="RawInstr", fetch=self.run_id, execute=self.run_id):
-            return False
-
-        return await self.save_component("level9_single_cycle_cpu_8bit")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await CPU8BitSingleCycleBuilder(mcp, ICS).create()
+    await d.notes(
+        0,
+        144,
+        heading("How it works"),
+        steps(
+            "<b>FETCH</b> gives the instruction at PC.",
+            "<b>DECODE</b> says what it needs.",
+            "<b>REGISTERS</b> gives two values: register 0, and register N of the instruction.",
+            "<b>EXECUTE</b> does the operation with them.",
+            "<b>MEMORY</b> lets the result go by, or gives a word of the memory instead.",
+            "The result goes back to register 0.",
+        ),
+        "All of that happens while Clock is still. When Clock goes to 1, the result is written, and PC goes on to the "
+        "next instruction.",
+        "The Nor gate is 1 only while Reset, ProgWrite and RegProgWrite are 0. Otherwise the CPU waits: PC doesn't go "
+        "on, and the instruction writes nothing.",
+        heading("To run a program"),
+        steps(
+            "Store its words with ProgAddr, ProgData and ProgWrite.",
+            "Store the first values of the registers with RegProgAddr, RegProgData and RegProgWrite.",
+            "Turn Reset on and off, and let Clock run.",
+        ),
+        heading("The instructions"),
+        SMALL_CPU_TABLE,
+        width=880,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "8-bit Single-Cycle CPU IC")))
+    run("level9_single_cycle_cpu_8bit", draw)

@@ -3,67 +3,50 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 3-way Priority Multiplexer IC (1-bit)
+3-way priority multiplexer
 
 Inputs: Data[0..2], Sel[0..1]
-Output: Out
+Output: Out = Data[0] if Sel[0] is 1, else Data[1] if Sel[1] is 1, else Data[2]
 
-Sel[0] has priority over Sel[1]:
-  Out = Sel[0] ? Data[0] : (Sel[1] ? Data[1] : Data[2])
-
-Circuit:
-- Stage 1, a 2-to-1 multiplexer: Data[1] or Data[2], chosen by Sel[1]
-- Stage 2, a 2-to-1 multiplexer: Data[0] or stage 1, chosen by Sel[0]
-
-Usage:
-    python create_level2_priority_mux_3to1.py
+The first multiplexer picks Data[1] or Data[2], and the second one Data[0] or that.
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, bus, run_ic_builder
+from ic_drawing import Drawing, bus, heading, run, table
 
 
-class PriorityMux3to1Builder(ICBuilderBase):
-    """Builder for 3-way Priority Multiplexer IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the multiplexer."""
+    await d.title("Priority multiplexer", "Each bit of Sel asks for its data input. If both do, Sel[0] wins.")
 
-    async def create(self) -> bool:
-        """Create the 3-way Priority Multiplexer IC"""
-        await self.begin_build("Priority Mux 3-to-1")
-        if not await self.create_new_circuit():
-            return False
+    data = await d.switches(bus("Data", 3), 0, 176)
+    first = await d.mux(240, 320)
+    await d.join(data[1], first["In1"])
+    await d.join(data[2], first["In0"])
 
-        x, y = 50.0, 100.0
-        data = await self.create_column("InputSwitch", x, y, bus("Data", 3))
-        sel = await self.create_column("InputSwitch", x, y + (3 * VERTICAL_STAGE_SPACING), bus("Sel", 2))
-        stage1_id = await self.create_element(
-            "Mux", x + (1.5 * HORIZONTAL_GATE_SPACING), y + VERTICAL_STAGE_SPACING, "stage1"
-        )
-        stage2_id = await self.create_element("Mux", x + (3 * HORIZONTAL_GATE_SPACING), y, "stage2")
-        out_id = await self.create_element("Led", x + (4.5 * HORIZONTAL_GATE_SPACING), y, "Out")
-        if data is None or sel is None or stage1_id is None or stage2_id is None or out_id is None:
-            return False
+    second = await d.mux(464, 248)
+    await d.join(await d.go(data[0], x=304), second["In1"])
+    await d.join(first.out, second["In0"])
 
-        if not await self.connect_all(
-            (data[2], (stage1_id, "In0")),
-            (data[1], (stage1_id, "In1")),
-            (sel[1], (stage1_id, "S0")),
-            (stage1_id, (stage2_id, "In0")),
-            (data[0], (stage2_id, "In1")),
-            (sel[0], (stage2_id, "S0")),
-            (stage2_id, out_id),
-        ):
-            return False
+    select0 = await d.switch("Sel[0]", 464, 432, angle=270)
+    select1 = await d.switch("Sel[1]", 240, 528, angle=270)
+    await d.join(select0.out, second["S0"])
+    await d.join(select1.out, first["S0"])
+    await d.leds([second.out], ["Out"], 640)
 
-        return await self.save_component("level2_priority_mux_3to1")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await PriorityMux3to1Builder(mcp).create()
+    await d.notes(
+        784,
+        144,
+        heading("What it gives"),
+        table("Sel[0] | Sel[1] | Out", "0 | 0 | Data[2]", "0 | 1 | Data[1]", "1 | 0 | Data[0]", "1 | 1 | Data[0]"),
+    )
+    await d.text(
+        "The first multiplexer picks Data[1] or Data[2]. The second one picks Data[0], or what the first one gives.\n\n"
+        "Data[2] is for when nobody asks for anything.",
+        0,
+        624,
+        width=784,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Priority Mux 3-to-1 IC")))
+    run("level2_priority_mux_3to1", draw)

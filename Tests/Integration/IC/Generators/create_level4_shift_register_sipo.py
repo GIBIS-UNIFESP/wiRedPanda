@@ -3,68 +3,46 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Serial-In Parallel-Out (SIPO) Shift Register IC
+Shift register with serial input and parallel output
 
 Inputs: Clock, SerialIn
 Outputs: Q[0..3]
 
-On the rising clock edge, SerialIn is stored in Q[0], and the other bits move from
-Q[0] towards Q[3]. After four clocks, Q[3] is the bit that came in first.
-
-Circuit: 4 level1_d_flip_flop in a chain, SerialIn -> FF0 -> FF1 -> FF2 -> FF3
-
-Usage:
-    python create_level4_shift_register_sipo.py
+When Clock goes to 1, SerialIn is stored in Q[0], and the other bits move from Q[0]
+towards Q[3]. After four clocks, Q[3] is the bit that came in first.
 """
 
-import asyncio
-import sys
-
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import ICBuilderBase, run_ic_builder
+from ic_drawing import Drawing, run
 
 
-class ShiftRegisterSIPOBuilder(ICBuilderBase):
-    """Builder for Serial-In Parallel-Out Shift Register IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the register."""
+    await d.title("Serial to parallel", "Takes bits one by one, and gives the last four at once.")
 
-    async def create(self) -> bool:
-        """Create the SIPO Shift Register IC"""
-        await self.begin_build("SIPO Shift Register")
-        if not await self.create_new_circuit():
-            return False
+    clock = d.rail((await d.switch("Clock", 0, 544)).out)
+    before = (await d.switch("SerialIn", 0, 640)).out
+    for bit in range(4):
+        x = 224 + (272 * bit)
+        # Each flip-flop is 16 lower than the one before it, so that the wire between them is straight.
+        memory = await d.chip("level1_d_flip_flop", x, 368 + (16 * bit), f"BIT {bit}")
+        if bit == 0:
+            await d.wire(before, memory["D"], x=128)
+        else:
+            await d.join(before, memory["D"])
+        await clock.tap(x - 48, memory["Clock"])
+        before = await d.go(memory["Q"], x=x + 128)
+        await d.wire(before, await d.led(f"Q[{bit}]", x + 176, 216), y=216)
 
-        x, y = 50.0, 100.0
-        inputs = await self.create_column("InputSwitch", x, y, ["Clock", "SerialIn"])
-        # Keeps the flip-flops' active-low Preset and Clear inactive
-        vcc_id = await self.create_element("InputVcc", x, y + (2 * VERTICAL_STAGE_SPACING), "Vcc")
-        if inputs is None or vcc_id is None:
-            return False
-        clock_id, serial_in_id = inputs
-
-        before: int | tuple[int, str] = serial_in_id
-        for bit in range(4):
-            column_x = x + ((bit + 1.5) * HORIZONTAL_GATE_SPACING)
-            ff_id = await self.instantiate_ic("level1_d_flip_flop", column_x, y, f"FF{bit}")
-            led_id = await self.create_element("Led", column_x, y + (2 * VERTICAL_STAGE_SPACING), f"Q[{bit}]")
-            if ff_id is None or led_id is None:
-                return False
-            if not await self.connect_all(
-                (before, (ff_id, "D")),
-                (clock_id, (ff_id, "Clock")),
-                (vcc_id, (ff_id, "Preset")),
-                (vcc_id, (ff_id, "Clear")),
-                ((ff_id, "Q"), led_id),
-            ):
-                return False
-            before = (ff_id, "Q")
-
-        return await self.save_component("level4_shift_register_sipo")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await ShiftRegisterSIPOBuilder(mcp).create()
+    await d.frame("Memory", 192, 304, 928, 208, "Green")
+    await d.arrow(400, 160, 1264, 160, "The bits move this way")
+    await d.text(
+        "Every time that Clock goes to 1, each flip-flop takes the value of the one before it, and the first one takes "
+        "SerialIn. After four times, Q[3] is the bit that came in first.",
+        0,
+        736,
+        width=1056,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "SIPO Shift Register IC")))
+    run("level4_shift_register_sipo", draw)

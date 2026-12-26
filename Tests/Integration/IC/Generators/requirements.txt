@@ -10,6 +10,6 @@
 #
 
 # Runtime type checking and validation
-beartype>=0.15.0         # Runtime type checking used in ic_builder_base.py
+beartype>=0.15.0         # Runtime type checking (via mcp_infrastructure)
 pydantic>=2.4.0          # Data validation (via mcp_infrastructure)
 jsonschema>=4.17.0       # JSON Schema validation (via mcp_infrastructure)

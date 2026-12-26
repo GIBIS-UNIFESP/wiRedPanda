@@ -3,125 +3,50 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create SR Latch IC
+SR latch
 
-Inputs: S (Set), R (Reset)
-Outputs: Q, Q_bar (complement)
+Inputs: S, R
+Outputs: Q, Q_bar
 
-Circuit:
-- 2 cross-coupled NOR gates
-- SR Latch truth table:
-  - S=1, R=0 -> Q=1, Q_bar=0 (Set)
-  - S=0, R=1 -> Q=0, Q_bar=1 (Reset)
-  - S=0, R=0 -> Q=previous, Q_bar=previous (Hold)
-  - S=1, R=1 -> Invalid (both outputs go low)
-
-Usage:
-    python create_level1_sr_latch.py
+Two Nor gates, each with the output of the other one as an input. S and R at the
+same time is not a valid use: both outputs are 0 then.
 """
 
-import asyncio
-import sys
-
-from element_spacing import (
-    HORIZONTAL_GATE_SPACING,
-    VERTICAL_STAGE_SPACING,
-)
-from ic_builder_base import ICBuilderBase, run_ic_builder
+from ic_drawing import Drawing, heading, run, table
 
 
-class SRLatchBuilder(ICBuilderBase):
-    """Builder for SR Latch IC"""
+async def draw(d: Drawing) -> None:
+    """Draw the latch."""
+    await d.title("SR latch", "Remembers one bit. S sets Q to 1, and R resets it to 0.")
 
-    async def create(self) -> bool:
-        """Create the SR Latch IC"""
-        await self.begin_build("SR Latch")
+    # S comes first in the pins, so its wire crosses the one of R to get to the gate of Q_bar.
+    s = await d.switch("S", 0, 176)
+    r = await d.switch("R", 0, 336)
+    q = await d.gate("Nor", 272, 200)
+    q_bar = await d.gate("Nor", 272, 344)
+    await d.wire(s.out, q_bar.ins[1], x=208)
+    await d.wire(r.out, q.ins[0], x=128)
+    await d.join(q_bar.out, q.ins[1])
+    await d.join(q.out, q_bar.ins[0])
+    await d.leds([q.out], ["Q"], 448)
+    await d.leds([q_bar.out], ["Q_bar"], 448, "Red")
+    await d.frame("Memory", 224, 128, 176, 288, "Green")
 
-        # Create new circuit
-        if not await self.create_new_circuit():
-            return False
-
-        # Position calculation with proper spacing
-        input_x = 50.0
-        gate_x = input_x + HORIZONTAL_GATE_SPACING
-        output_x = gate_x + HORIZONTAL_GATE_SPACING
-
-        top_y = 100.0
-        bottom_y = top_y + VERTICAL_STAGE_SPACING
-
-        # Create input switches for S and R
-        input_s_id = await self.create_element("InputSwitch", input_x, top_y, "S")
-        if input_s_id is None:
-            return False
-        await self.log(f"  ✓ Created input S (id={input_s_id})")
-
-        input_r_id = await self.create_element("InputSwitch", input_x, bottom_y, "R")
-        if input_r_id is None:
-            return False
-        await self.log(f"  ✓ Created input R (id={input_r_id})")
-
-        # Create cross-coupled NOR gates (feedback loops)
-        # NOR1: (R, Q_bar_out) -> Q
-        nor1_id = await self.create_element("Nor", gate_x, top_y, "nor_q")
-        if nor1_id is None:
-            return False
-        await self.log(f"  ✓ Created NOR1 gate (id={nor1_id})")
-
-        # NOR2: (S, Q_out) -> Q_bar
-        nor2_id = await self.create_element("Nor", gate_x, bottom_y, "nor_qbar")
-        if nor2_id is None:
-            return False
-        await self.log(f"  ✓ Created NOR2 gate (id={nor2_id})")
-
-        # Create output LEDs
-        q_id = await self.create_element("Led", output_x, top_y, "Q")
-        if q_id is None:
-            return False
-        await self.log(f"  ✓ Created Q output (id={q_id})")
-
-        qbar_id = await self.create_element("Led", output_x, bottom_y, "Q_bar")
-        if qbar_id is None:
-            return False
-        await self.log(f"  ✓ Created Q_bar output (id={qbar_id})")
-
-        # ========== Connect cross-coupled latch ==========
-        # Standard NOR-based SR latch:
-        #   Q = NOR(R, Q_bar)  -> R goes to NOR1
-        #   Q_bar = NOR(S, Q)  -> S goes to NOR2
-
-        # Connect R to NOR1 port 0 (R input to Q-producing NOR)
-        if not await self.connect(input_r_id, nor1_id):
-            return False
-
-        # Connect NOR2 output to NOR1 port 1 (Q_bar feedback)
-        if not await self.connect(nor2_id, nor1_id, target_port=1):
-            return False
-
-        # Connect S to NOR2 port 0 (S input to Q_bar-producing NOR)
-        if not await self.connect(input_s_id, nor2_id):
-            return False
-
-        # Connect NOR1 output to NOR2 port 1 (Q feedback)
-        if not await self.connect(nor1_id, nor2_id, target_port=1):
-            return False
-
-        # ========== Connect outputs to LEDs ==========
-
-        # Connect NOR1 output to Q LED
-        if not await self.connect(nor1_id, q_id):
-            return False
-
-        # Connect NOR2 output to Q_bar LED
-        if not await self.connect(nor2_id, qbar_id):
-            return False
-
-        return await self.save_component("level1_sr_latch")
-
-
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await SRLatchBuilder(mcp).create()
+    await d.notes(
+        592,
+        128,
+        heading("What it does"),
+        table("S | R | Q", "0 | 0 | stays the same", "0 | 1 | goes to 0", "1 | 0 | goes to 1", "1 | 1 | not valid"),
+    )
+    await d.text(
+        "The output of each gate goes back into the other one. While S and R are 0, the two gates keep each other "
+        "as they are, and that is the memory.\n\n"
+        "With S and R both at 1, Q and Q_bar are both 0, so they are no longer opposites.",
+        0,
+        448,
+        width=784,
+    )
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "SR Latch IC")))
+    run("level1_sr_latch", draw)

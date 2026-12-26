@@ -14,10 +14,18 @@ module level1_sr_latch_ic (
 /* verilator lint_off UNOPTFLAT */ // intentional latch feedback
 reg aux_nor_1 = 1'b0;
 reg aux_nor_2 = 1'b0;
+wire aux_node_3;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
 
 // Internal logic
-always @(*) aux_nor_1 = ~(r | aux_nor_2);
-always @(*) aux_nor_2 = ~(s | aux_nor_1);
+always @(*) aux_nor_1 = ~(aux_node_6 | aux_nor_2);
+always @(*) aux_nor_2 = ~(aux_nor_1 | aux_node_4);
+assign aux_node_3 = s;
+assign aux_node_4 = aux_node_3;
+assign aux_node_5 = r;
+assign aux_node_6 = aux_node_5;
 
 assign q = aux_nor_1;
 assign q_bar = aux_nor_2;

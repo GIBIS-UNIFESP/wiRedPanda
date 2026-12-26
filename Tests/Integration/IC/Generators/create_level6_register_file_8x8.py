@@ -3,45 +3,23 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create 8×8 Register File IC (Level 6)
+Register file with 8 registers of 8 bits. The same circuit as level5_register_file_8x8, with a
+name of its own: the processors, which are made of the ICs of level 6 and up, use this one
 
-The same circuit as level5_register_file_8x8, saved under a name of its own: the
-CPUs, which are made of the ICs of level 6 and up, use this one.
-
-Inputs:
-  - WriteAddr[0..2] (3-bit write address for 8 registers)
-  - ReadAddr1[0..2] (3-bit read address port 1)
-  - ReadAddr2[0..2] (3-bit read address port 2)
-  - DataIn[0..7] (8-bit write data)
-  - WriteEnable (write control signal)
-  - Clock (clock signal for synchronous write)
-
-Outputs:
-  - ReadData1[0..7] (8-bit read port 1 output)
-  - ReadData2[0..7] (8-bit read port 2 output)
-
-Usage:
-    python create_level6_register_file_8x8.py
+Inputs: WriteAddr[0..2], ReadAddr1[0..2], ReadAddr2[0..2], DataIn[0..7], WriteEnable
+(stores DataIn at WriteAddr when Clock goes to 1), Clock
+Outputs: ReadData1[0..7] and ReadData2[0..7] (the registers at ReadAddr1 and ReadAddr2, at
+any time)
 """
 
-import asyncio
-import sys
-
-from ic_builder_base import run_ic_builder
-from ic_builder_helpers import RegisterFileBuilder
+from ic_drawing import Drawing, run
+from ic_shapes import register_file_8x8
 
 
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    return await RegisterFileBuilder(
-        mcp,
-        num_registers=8,
-        data_width=8,
-        address_bits=3,
-        decoder_name="level2_decoder_3to8",
-        level=6,
-    ).create()
+async def draw(d: Drawing) -> None:
+    """Draw the register file."""
+    await register_file_8x8(d, register_file="level5_register_file_4x4", bus_multiplexer="level4_bus_mux_8bit")
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Register File 8×8 IC (Level 6)")))
+    run("level6_register_file_8x8", draw)

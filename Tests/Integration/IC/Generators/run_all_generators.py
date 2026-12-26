@@ -57,7 +57,7 @@ def extract_dependencies(script_path: Path) -> set[str]:
     """Extract IC component dependencies from a generator script.
 
     A generator names the components it uses as plain string literals, e.g.
-    ``instantiate_ic("level2_full_adder_1bit", ...)``. Those are looked for in the
+    ``d.chip("level2_full_adder_1bit", ...)``. Those are looked for in the
     parsed script, because comments and docstrings also mention components, but
     are not dependencies. The script's own component is excluded.
     """
@@ -183,8 +183,8 @@ def failure_reason(stdout: str, stderr: str) -> str:
     """Summarise why a generator failed.
 
     Generators report their own errors on stdout as lines starting with a cross
-    mark (ICBuilderBase.log_error), and uncaught exceptions go to stderr, so
-    both streams have to be looked at.
+    mark (run in ic_drawing.py), and uncaught exceptions go to stderr, so both
+    streams have to be looked at.
     """
     reported = [line.strip() for line in stdout.splitlines() if line.strip().startswith(("❌", "Error:"))]
     crashed = [line.strip() for line in stderr.splitlines() if line.strip()][-3:]
@@ -195,10 +195,10 @@ async def outdated_components(saved_dir: Path, generated_dir: Path) -> list[str]
     """Return the names of the components whose circuit is not the same in both folders.
 
     Files with the same bytes are the same circuit. The others are loaded to
-    compare their elements, positions and connections, because a new application
+    compare their elements, positions, texts and connections, because a new application
     version can write the same circuit differently.
     """
-    from ic_builder_base import MCPInfrastructure
+    from ic_drawing import MCPInfrastructure
 
     saved = {path.name: path for path in saved_dir.glob("*.panda")}
     generated = {path.name: path for path in generated_dir.glob("*.panda")}
@@ -222,7 +222,14 @@ async def outdated_components(saved_dir: Path, generated_dir: Path) -> list[str]
     async def circuit(path: Path) -> tuple[Counter, Counter]:
         await call("load_circuit", filename=str(path))
         elements = {
-            e["element_id"]: (e["type"], e["label"], e["input_size"], e["output_size"], round(e["x"]), round(e["y"]))
+            e["element_id"]: (
+                e["type"],
+                e.get("text_html", e["label"]),
+                e["input_size"],
+                e["output_size"],
+                round(e["x"]),
+                round(e["y"]),
+            )
             for e in (await call("list_elements"))["elements"]
         }
         connections = (await call("list_connections"))["connections"]

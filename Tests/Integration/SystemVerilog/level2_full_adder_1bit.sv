@@ -14,19 +14,43 @@ module level2_full_adder_1bit_ic (
 
 wire aux_xor_1;
 wire aux_and_2;
-wire aux_xor_3;
-wire aux_and_4;
-wire aux_or_5;
+wire aux_node_3;
+wire aux_node_4;
+wire aux_node_5;
+wire aux_node_6;
+wire aux_node_7;
+wire aux_xor_8;
+wire aux_and_9;
+wire aux_node_10;
+wire aux_node_11;
+wire aux_node_12;
+wire aux_node_13;
+wire aux_node_14;
+wire aux_or_15;
+wire aux_node_16;
+wire aux_node_17;
 
 // Internal logic
-assign aux_xor_1 = (a ^ b);
-assign aux_and_2 = (a & b);
-assign aux_xor_3 = (aux_xor_1 ^ carryin);
-assign aux_and_4 = (aux_xor_1 & carryin);
-assign aux_or_5 = (aux_and_2 | aux_and_4);
+assign aux_xor_1 = (aux_node_3 ^ aux_node_6);
+assign aux_and_2 = (aux_node_7 & aux_node_4);
+assign aux_node_3 = a;
+assign aux_node_4 = aux_node_3;
+assign aux_node_5 = b;
+assign aux_node_6 = aux_node_5;
+assign aux_node_7 = aux_node_5;
+assign aux_xor_8 = (aux_node_10 ^ aux_node_14);
+assign aux_and_9 = (aux_node_11 & aux_node_13);
+assign aux_node_10 = aux_xor_1;
+assign aux_node_11 = aux_node_10;
+assign aux_node_12 = carryin;
+assign aux_node_13 = aux_node_12;
+assign aux_node_14 = aux_node_13;
+assign aux_or_15 = (aux_node_17 | aux_and_2);
+assign aux_node_16 = aux_and_9;
+assign aux_node_17 = aux_node_16;
 
-assign sum = aux_xor_3;
-assign carryout = aux_or_5;
+assign sum = aux_xor_8;
+assign carryout = aux_or_15;
 endmodule
 
 module level2_full_adder_1bit (

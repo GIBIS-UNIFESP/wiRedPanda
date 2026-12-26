@@ -3,56 +3,39 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create Memory Stage IC
+Memory stage of an 8-bit CPU
 
-The memory stage of the 8-bit CPUs: a data memory of 64 words of 8 bits, and the
-choice of what goes back to the register file.
+A memory of 64 words of 8 bits, and the choice of what goes back to the registers.
 
 Inputs:
-  Clock
-  Reset (clears the memory at once, without a clock edge; active HIGH)
-  Address[0..7] (the memory holds 64 words, so bits 6 and 7 are not decoded and
-                 addresses wrap modulo 64)
-  DataIn[0..7] (word to store)
-  Result[0..7] (result of the ALU)
-  MemRead, MemWrite
-
+  - Clock
+  - Reset: puts 0 in all the words at once
+  - Address[0..7]: the memory has only 64 words, so bits 6 and 7 do nothing: after word 63
+    comes word 0 again
+  - DataIn[0..7]: the value to store
+  - Result[0..7]: the result of the ALU
+  - MemRead: DataOut is the word at Address, at any time, instead of Result
+  - MemWrite: the word at Address takes DataIn when Clock goes to 1
 Outputs:
-  DataOut[0..7]
-
-Operation:
-  MemRead=0, MemWrite=0: DataOut is Result
-  MemRead=1, MemWrite=0: Load, DataOut is the word at Address, at any time
-  MemRead=0, MemWrite=1: Store, DataIn is stored at Address on the next clock edge
-  MemRead=1, MemWrite=1: Store, and DataOut is the word at Address: the old one
-                         before the clock edge, and DataIn after it
-
-Circuit (MemoryStageBuilder, shared with the 16-bit one):
-  - level6_ram_64x8 is the memory
-  - level4_bus_mux_8bit picks Result or the word that is read
-
-Usage:
-    python create_level8_memory_stage.py
+  - DataOut[0..7]
 """
 
-import asyncio
-import sys
-
-from ic_builder_base import run_ic_builder
-from ic_builder_helpers import MemoryStageBuilder
+from ic_drawing import Drawing, run
+from ic_shapes import MEMORY_STAGE_TABLE, memory_stage
 
 
-async def build(mcp) -> bool:
-    """Entry point for the builder"""
-    builder = MemoryStageBuilder(
-        mcp,
-        name="level8_memory_stage",
-        ram_name="level6_ram_64x8",
-        bus_mux_name="level4_bus_mux_8bit",
-        lanes=1,
+async def draw(d: Drawing) -> None:
+    """Draw the memory and the multiplexer."""
+    await d.title("Memory stage of an 8-bit CPU", "Reads or stores a word, or only lets the result of the ALU go by.")
+    await memory_stage(d, "level6_ram_64x8", "level4_bus_mux_8bit", 1)
+    await d.notes(
+        0,
+        144,
+        MEMORY_STAGE_TABLE,
+        "The memory has 64 words, so it uses only 6 bits of the address. Bits 6 and 7 do nothing.",
+        width=704,
     )
-    return await builder.create()
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run_ic_builder(build, "Memory Stage IC")))
+    run("level8_memory_stage", draw)
