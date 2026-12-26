@@ -7,6 +7,7 @@ Tests for fundamental MCP protocol functionality including:
 - Communication patterns
 - JSON validation
 - Error handling
+- Long responses
 
 Tests for basic MCP protocol functionality
 """
@@ -35,6 +36,7 @@ class BasicProtocolTests(MCPTestBase):
             self.test_protocol_communication,
             self.test_error_handling,
             self.test_invalid_json_handling,
+            self.test_long_response,
         ]
 
     # ==================== TEST METHODS ====================
@@ -190,3 +192,20 @@ class BasicProtocolTests(MCPTestBase):
             self.infrastructure.output.success("✅ Invalid JSON handling test completed")
 
         return all_passed
+
+    @beartype
+    async def test_long_response(self) -> bool:
+        """A response longer than the 64 KiB that asyncio reads in one line by default"""
+        print("\n=== Long Response Test ===")
+
+        labels = [f"{i:03}" + "x" * 997 for i in range(100)]
+        for i, label in enumerate(labels):
+            if await self.create_element_checked("Led", 100 * i, 0, f"Create Led {i}", label=label) is None:
+                return False
+
+        elements = await self.list_elements_or_none("List 100 elements with long labels")
+        if elements is None or sorted(element["label"] for element in elements) != labels:
+            print("❌ Long response: the elements are not the ones that were created")
+            return False
+        self.infrastructure.output.success("✅ Long response read in full")
+        return True

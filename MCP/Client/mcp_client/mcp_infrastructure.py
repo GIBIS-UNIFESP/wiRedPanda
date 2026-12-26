@@ -34,6 +34,10 @@ if sys.platform == "win32" and hasattr(sys.stderr, "reconfigure"):
 # Global test process manager instance using shared ProcessManager
 _test_process_manager = ProcessManager()
 
+# A response is one line of JSON. asyncio refuses lines over 64 KiB unless told
+# otherwise, and list_elements needs more than that for a few hundred elements.
+MAX_RESPONSE_BYTES = 256 * 1024 * 1024
+
 
 class MCPInfrastructure:
     """Infrastructure methods: Setup, teardown, communication, process management"""
@@ -116,6 +120,7 @@ class MCPInfrastructure:
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,  # SEPARATE from stdout (not merged)
+                limit=MAX_RESPONSE_BYTES,
             )
 
             # Test if process started successfully by checking if it's still running
