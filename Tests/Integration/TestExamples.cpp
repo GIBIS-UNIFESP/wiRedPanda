@@ -3387,3 +3387,133 @@ void TestExamples::testVendingMachine()
     QCOMPARE(broken, 0);
     QCOMPARE(paidIn, spent + givenBack); // Money is never lost, and never appears
 }
+
+void TestExamples::testSortingMachine()
+{
+    Example example("sorting-machine/sorting-machine", 2);
+    const auto clocks = example.all(ElementType::Clock);
+    const auto buttons = example.all(ElementType::InputButton);
+    QCOMPARE(clocks.size(), 2);
+    QCOMPARE(buttons.size(), 1);
+    auto *sortClock = clocks.first();
+    auto *mixClock = clocks.last();
+    auto *mixButton = buttons.first();
+    QCOMPARE(sortClock->label(), QString("Sort clock"));
+    QCOMPARE(mixClock->label(), QString("Mix clock"));
+    QCOMPARE(mixButton->trigger().toString(), QString("M"));
+
+    QList<GraphicElement *> bars; // From left to right
+    GraphicElement *panda = nullptr;
+    GraphicElement *shelf = nullptr;
+    for (auto *led : example.across(ElementType::Led)) {
+        if (led->inputSize() == 3) {
+            bars.append(led);
+        } else if (led->inputSize() == 2) {
+            panda = led;
+        } else {
+            shelf = led;
+        }
+    }
+    QCOMPARE(bars.size(), 8);
+    QVERIFY(panda != nullptr);
+    QVERIFY(shelf != nullptr);
+
+    // The rules. At each turn the pairs 1-2, 3-4, 5-6 and 7-8 work, or else 2-3, 4-5 and 6-7. While the bars are mixed, a pair
+    // always changes places, except for 2-3, which does so only while the slow clock is 1
+    Values row{7, 6, 5, 4, 3, 2, 1, 0};
+    int firstOfPair = 0;
+    bool mixing = false;
+    bool slow = false;
+    bool fast = false;
+    const auto turn = [&] {
+        for (int i = firstOfPair; i < 7; i += 2) {
+            const bool always = mixing && (i != 1 || slow);
+            if (always || row.at(i) > row.at(i + 1)) {
+                row.swapItemsAt(i, i + 1);
+            }
+        }
+        firstOfPair = 1 - firstOfPair;
+    };
+    const auto inOrder = [&] { return std::is_sorted(row.cbegin(), row.cend()); };
+
+    // The bars, the arrows on the shelf, and the inputs of the panda: something is wrong, and the bars are mixed
+    const auto expected = [&] {
+        Values result = row;
+        result << firstOfPair << int(mixing || !inOrder()) << int(mixing);
+        return result;
+    };
+    const auto seen = [&] {
+        Values result;
+        for (auto *bar : std::as_const(bars)) {
+            result << 4 * Example::value(bar, 0) + 2 * Example::value(bar, 1) + Example::value(bar, 2);
+        }
+        result << Example::value(shelf) << Example::value(panda, 0) << Example::value(panda, 1);
+        return result;
+    };
+    int broken = 0; // How many times the lights didn't agree with the rules
+    const auto set = [&](GraphicElement *input, const bool value) {
+        const bool before = mixing ? fast : slow;
+        const bool mixingNow = input == mixButton ? value : mixing;
+        const bool slowNow = input == sortClock ? value : slow;
+        const bool fastNow = input == mixClock ? value : fast;
+        if (!before && (mixingNow ? fastNow : slowNow)) {
+            turn(); // The memory takes what was there before the change
+        }
+        mixing = mixingNow;
+        slow = slowNow;
+        fast = fastNow;
+        example.set(input, value);
+        if (seen() != expected()) {
+            ++broken;
+        }
+    };
+    const auto pulse = [&](GraphicElement *clock) {
+        set(clock, true);
+        set(clock, false);
+    };
+    constexpr int mostTurns = 8;
+
+    // It opens with the opposite order, which needs all the turns, and then it stays in order
+    QCOMPARE(seen(), (Values{7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 0}));
+    pulse(sortClock);
+    QCOMPARE(seen(), (Values{6, 7, 4, 5, 2, 3, 0, 1, 1, 1, 0}));
+    for (int i = 2; i < mostTurns; ++i) {
+        pulse(sortClock);
+    }
+    QCOMPARE(Example::value(panda), 1);
+    pulse(sortClock);
+    QCOMPARE(seen(), (Values{0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0}));
+    pulse(sortClock);
+    QCOMPARE(seen(), (Values{0, 1, 2, 3, 4, 5, 6, 7, 1, 0, 0}));
+    QCOMPARE(broken, 0);
+
+    // Mix for some turns, with the slow clock going up or down in the middle. The second time, Mix comes back after two turns
+    QList<Values> mixed;
+    for (const int turns : {7, 10, 12}) {
+        set(mixButton, true);
+        QCOMPARE(Example::value(panda, 1), 1);
+        for (int i = 0; i < turns; ++i) {
+            if (i == turns / 2) {
+                set(sortClock, !slow);
+            }
+            pulse(mixClock);
+        }
+        set(mixButton, false);
+        if (slow) {
+            set(sortClock, false);
+        }
+        QVERIFY(!inOrder());
+        QVERIFY(!mixed.contains(row));
+        mixed.append(row);
+        int used = 0;
+        while (!inOrder() && used < (turns == 10 ? 2 : mostTurns)) {
+            pulse(sortClock);
+            ++used;
+        }
+        if (turns != 10) {
+            QCOMPARE(seen().first(8), (Values{0, 1, 2, 3, 4, 5, 6, 7}));
+            QCOMPARE(Example::value(panda), 0);
+        }
+        QCOMPARE(broken, 0);
+    }
+}
