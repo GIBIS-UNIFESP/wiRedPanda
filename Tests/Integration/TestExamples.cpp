@@ -10,6 +10,7 @@
 #include <utility>
 
 #include <QDir>
+#include <QHash>
 #include <QKeySequence>
 #include <QList>
 #include <QMap>
@@ -4021,4 +4022,190 @@ void TestExamples::testStopwatch()
     QCOMPARE(Example::values(outputs), stopped);
     counter.set("¬Reset", false);
     QCOMPARE(Example::values(outputs), bits(0, 16));
+}
+
+void TestExamples::testMicrowave()
+{
+    // The chip for one digit: it takes the digit at its right, or counts down
+    {
+        Example digit("microwave/digit", 2);
+        auto *clock = digit.labeled("Clock");
+        auto *type = digit.labeled("Type");
+        auto *down = digit.labeled("Down");
+        auto *toFive = digit.labeled("To 5");
+        const QList<GraphicElement *> right{digit.labeled("R8"), digit.labeled("R4"), digit.labeled("R2"), digit.labeled("R1")};
+        const auto lights = digit.all(ElementType::Led); // Not 0, Borrow, and then the bits with the lowest one first
+        QCOMPARE(static_cast<int>(lights.size()), 6);
+        const auto shows = [&](const int number, const int borrow) {
+            return Example::values(lights) == Values{int(number > 0), borrow, number & 1, (number >> 1) & 1, (number >> 2) & 1, number >> 3};
+        };
+        QVERIFY(shows(0, 0));
+        digit.set("R not 0", true);
+        QCOMPARE(Example::value(lights.first()), 1); // Another digit is not 0
+        digit.set("R not 0", false);
+        for (const int top : {9, 5}) {
+            digit.set(toFive, top == 5);
+            for (int number = 0; number <= 9; ++number) {
+                digit.set(right, number);
+                digit.pulse(clock);
+                digit.set(type, true);
+                digit.pulse(clock);
+                digit.set(type, false);
+                QVERIFY(shows(number, 0));
+                digit.set(down, true);
+                QVERIFY(shows(number, int(number == 0)));
+                digit.pulse(clock);
+                digit.set(down, false);
+                QVERIFY(shows(number == 0 ? top : number - 1, 0));
+            }
+        }
+        digit.set(QChar(0x00AC) + QString("Clear"), false);
+        QVERIFY(shows(0, 0));
+    }
+
+    // Two updates for each change: a key turns on a flip-flop at once, and the next one sees it later
+    Example example("microwave/microwave", 2);
+    auto *clock = example.all(ElementType::Clock).first();
+    auto *buzzer = example.all(ElementType::Buzzer).first();
+    auto *door = example.labeled("Door");
+    QHash<QString, GraphicElement *> keys; // By their keys on the keyboard: the numbers, S for Start and C for Stop
+    for (auto *key : example.all(ElementType::InputButton)) {
+        keys.insert(key->trigger().toString(), key);
+    }
+    QCOMPARE(static_cast<int>(keys.size()), 12);
+    for (const QChar name : QString("1234567890SC")) {
+        QVERIFY(keys.contains(QString(name)));
+    }
+    GraphicElement *inside = nullptr;
+    GraphicElement *speaker = nullptr;
+    QList<GraphicElement *> digits;
+    for (auto *light : example.across(ElementType::Led)) {
+        if (light->inputSize() == 3) {
+            inside = light;
+        } else if (light->inputSize() == 4) {
+            digits.append(light);
+        } else {
+            speaker = light;
+        }
+    }
+    QVERIFY(inside && speaker);
+    QCOMPARE(static_cast<int>(digits.size()), 3);
+
+    const auto left = [&] { // Three digits, like 130
+        int number = 0;
+        for (auto *digit : std::as_const(digits)) {
+            int value = 0;
+            for (int port = 3; port >= 0; --port) {
+                value = 2 * value + Example::value(digit, port);
+            }
+            number = 10 * number + value;
+        }
+        return number;
+    };
+    const auto light = [&] { return Example::value(inside, 0); };
+    const auto plate = [&] { return Example::value(inside, 1) + 2 * Example::value(inside, 2); };
+    const auto beep = [&] { return Example::value(buzzer) == Example::value(speaker) ? Example::value(buzzer) : -1; };
+    const auto pass = [&](const int turns) {
+        for (int turn = 0; turn < turns; ++turn) {
+            example.pulse(clock);
+        }
+    };
+    const auto press = [&](const QString &names) { // One after the other
+        for (const QChar name : names) {
+            auto *key = keys.value(QString(name));
+            example.set(key, true);
+            pass(1);
+            example.set(key, false);
+            pass(1);
+        }
+    };
+
+    // It opens at 0, closed and dark, and Start does nothing
+    QCOMPARE(left(), 0);
+    QCOMPARE(light(), 0);
+    press("S");
+    QCOMPARE(light(), 0);
+    QCOMPARE(beep(), 0);
+
+    // Each press types one digit, however long or short it is, and two keys at once never make more than 9
+    press("1");
+    example.set(keys.value("3"), true);
+    pass(8);
+    example.set(keys.value("3"), false);
+    pass(1);
+    QCOMPARE(left(), 13);
+    example.pulse(keys.value("0"));
+    pass(2);
+    QCOMPARE(left(), 130);
+    press("C");
+    QCOMPARE(left(), 0);
+    example.set(keys.value("7"), true);
+    example.set(keys.value("8"), true);
+    pass(2);
+    example.set(keys.value("7"), false);
+    example.set(keys.value("8"), false);
+    pass(1);
+    QVERIFY(left() <= 9);
+    press("C");
+
+    // It heats, the plate turns, and a second is 32 turns of the clock. The numbers do nothing now
+    press("101S"); // Start is up again after the second turn
+    QCOMPARE(light(), 1);
+    press("5");
+    QCOMPARE(left(), 101);
+    pass(5);
+    QCOMPARE(plate(), 1);
+    pass(8);
+    QCOMPARE(plate(), 2);
+    pass(15);
+    QCOMPARE(left(), 101);
+    pass(1);
+    QCOMPARE(left(), 100);
+    pass(31);
+    QCOMPARE(left(), 100);
+    pass(1);
+    QCOMPARE(left(), 59);
+
+    // The open door stops it at once, and nothing turns it on. Then Start goes on
+    example.set(door, true);
+    QCOMPARE(light(), 1);
+    QCOMPARE(plate(), 0);
+    press("S");
+    pass(6);
+    QCOMPARE(left(), 59);
+    example.set(door, false);
+    QCOMPARE(light(), 0);
+    pass(2);
+    QCOMPARE(light(), 0);
+    press("S");
+    QCOMPARE(light(), 1);
+    pass(31);
+    QCOMPARE(left(), 58);
+
+    // Stop pauses, and a second Stop clears
+    press("C");
+    QCOMPARE(light(), 0);
+    pass(6);
+    QCOMPARE(left(), 58);
+    press("C");
+    QCOMPARE(left(), 0);
+
+    // 90 seconds are 90 seconds
+    press("90S");
+    pass(31);
+    QCOMPARE(left(), 89);
+    press("CC");
+
+    // At 0 the light turns off, and it beeps two times in one second
+    press("1S");
+    pass(30);
+    QCOMPARE(left(), 1);
+    pass(1);
+    QCOMPARE(left(), 0);
+    QCOMPARE(light(), 0);
+    for (int turn = 0; turn < 36; ++turn) {
+        QCOMPARE(beep(), int(turn < 32 && turn % 16 >= 8));
+        pass(1);
+    }
+    QCOMPARE(left(), 0);
 }

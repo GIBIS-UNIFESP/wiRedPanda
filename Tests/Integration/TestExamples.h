@@ -61,4 +61,5 @@ private slots:
     void testSafe();
     void testWashingMachine();
     void testStopwatch();
+    void testMicrowave();
 };
