@@ -16,7 +16,7 @@
 #include "App/Element/GraphicElements/Display14.h"
 #include "App/Element/GraphicElements/Display16.h"
 #include "App/Element/GraphicElements/Led.h"
-#include "App/Element/GraphicElements/Line.h"
+#include "App/Element/GraphicElements/Arrow.h"
 #include "App/Element/GraphicElements/Text.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Scene.h"
@@ -109,13 +109,13 @@ void TestGraphicElement::testTextElement()
     QVERIFY(!text->boundingRect().isNull());
 }
 
-void TestGraphicElement::testLineElement()
+void TestGraphicElement::testArrowElement()
 {
     WorkSpace workspace;
-    auto *line = new Line;
-    workspace.scene()->addItem(line);
-    QCOMPARE(line->elementType(), ElementType::Line);
-    QVERIFY(!line->boundingRect().isNull());
+    auto *arrow = new Arrow;
+    workspace.scene()->addItem(arrow);
+    QCOMPARE(arrow->elementType(), ElementType::Arrow);
+    QVERIFY(!arrow->boundingRect().isNull());
 }
 
 void TestGraphicElement::testDisplay14Paint()

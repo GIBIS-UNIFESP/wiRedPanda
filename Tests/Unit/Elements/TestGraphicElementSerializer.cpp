@@ -15,7 +15,7 @@
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
-#include "App/Element/GraphicElements/Line.h"
+#include "App/Element/GraphicElements/Arrow.h"
 #include "App/Element/GraphicElementSerializer.h"
 #include "App/Element/IC.h"
 #include "App/IO/SerializationContext.h"
@@ -135,15 +135,15 @@ void TestGraphicElementSerializer::testLoadNewFormatPropertiesStreamErrorThrows(
 
 void TestGraphicElementSerializer::testLoadNewFormatAppearanceIndexOutOfRangeThrows()
 {
-    // Line has exactly 1 appearance slot; declare 2 entries in the stream.
-    Line line;
+    // Arrow has exactly 1 appearance slot; declare 2 entries in the stream.
+    Arrow arrow;
 
     QByteArray data;
     QDataStream writeStream(&data, QIODevice::WriteOnly);
     writeStream << quint32(0);  // properties map: empty
     writeStream << quint32(0);  // input ports: none
     writeStream << quint32(0);  // output ports: none
-    writeStream << quint32(2);  // appearances: 2 entries, but Line only has 1 slot
+    writeStream << quint32(2);  // appearances: 2 entries, but Arrow only has 1 slot
     for (int i = 0; i < 2; ++i) {
         writeStream << quint32(0); // each appearance entry is itself an (empty) metadata map
     }
@@ -154,7 +154,7 @@ void TestGraphicElementSerializer::testLoadNewFormatAppearanceIndexOutOfRangeThr
     QDataStream readStream(data);
     bool threw = false;
     try {
-        GraphicElementSerializer::loadNewFormat(line, readStream, context);
+        GraphicElementSerializer::loadNewFormat(arrow, readStream, context);
     } catch (const Pandaception &) {
         threw = true;
     }
@@ -205,7 +205,7 @@ void TestGraphicElementSerializer::testLoadOutputPortsImplausibleCountThrows()
 
 void TestGraphicElementSerializer::testLoadPixmapAppearanceNamesImplausibleCountThrows()
 {
-    Line line;
+    Arrow arrow;
 
     QByteArray data;
     QDataStream writeStream(&data, QIODevice::WriteOnly);
@@ -217,7 +217,7 @@ void TestGraphicElementSerializer::testLoadPixmapAppearanceNamesImplausibleCount
     QDataStream readStream(data);
     bool threw = false;
     try {
-        GraphicElementSerializer::loadPixmapAppearanceNames(line, readStream, context);
+        GraphicElementSerializer::loadPixmapAppearanceNames(arrow, readStream, context);
     } catch (const Pandaception &) {
         threw = true;
     }
@@ -226,8 +226,8 @@ void TestGraphicElementSerializer::testLoadPixmapAppearanceNamesImplausibleCount
 
 void TestGraphicElementSerializer::testLoadPixmapAppearanceNamesIndexOutOfRangeThrows()
 {
-    // Line has exactly 1 appearance slot; declare 2 names in the stream.
-    Line line;
+    // Arrow has exactly 1 appearance slot; declare 2 names in the stream.
+    Arrow arrow;
 
     QByteArray data;
     QDataStream writeStream(&data, QIODevice::WriteOnly);
@@ -241,7 +241,7 @@ void TestGraphicElementSerializer::testLoadPixmapAppearanceNamesIndexOutOfRangeT
     QDataStream readStream(data);
     bool threw = false;
     try {
-        GraphicElementSerializer::loadPixmapAppearanceNames(line, readStream, context);
+        GraphicElementSerializer::loadPixmapAppearanceNames(arrow, readStream, context);
     } catch (const Pandaception &) {
         threw = true;
     }
@@ -250,7 +250,7 @@ void TestGraphicElementSerializer::testLoadPixmapAppearanceNamesIndexOutOfRangeT
 
 void TestGraphicElementSerializer::testLoadPixmapAppearanceNamesAppliesResolvedPath()
 {
-    Line line;
+    Arrow arrow;
 
     QTemporaryFile tempFile("XXXXXX.svg");
     QVERIFY(tempFile.open());
@@ -267,10 +267,10 @@ void TestGraphicElementSerializer::testLoadPixmapAppearanceNamesAppliesResolvedP
     SerializationContext context = {portMap, Versions::V_4_0_1, SerializationPurpose::PortableFile};
 
     QDataStream readStream(data);
-    GraphicElementSerializer::loadPixmapAppearanceNames(line, readStream, context);
+    GraphicElementSerializer::loadPixmapAppearanceNames(arrow, readStream, context);
 
     QCOMPARE(readStream.status(), QDataStream::Ok);
-    QCOMPARE(line.externalFiles(), QStringList{path});
+    QCOMPARE(arrow.externalFiles(), QStringList{path});
 }
 
 void TestGraphicElementSerializer::testLoadInputOutputPortRenamesExistingIcPorts()

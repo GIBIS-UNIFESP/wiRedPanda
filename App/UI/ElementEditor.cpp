@@ -24,6 +24,7 @@
 #include "App/Element/GraphicElements/AudioBox.h"
 #include "App/Element/GraphicElements/InputRotary.h"
 #include "App/Element/GraphicElements/Node.h"
+#include "App/Element/GraphicElements/Arrow.h"
 #include "App/Element/GraphicElements/Text.h"
 #include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
@@ -70,6 +71,8 @@ ElementEditor::ElementEditor(QWidget *parent)
     m_ui->comboBoxWirelessMode->installEventFilter(m_tabNavigator);
     m_ui->lineEditElementLabel->installEventFilter(m_tabNavigator);
     m_ui->checkBoxTextBackground->installEventFilter(m_tabNavigator);
+    m_ui->comboBoxArrowHeads->installEventFilter(m_tabNavigator);
+    m_ui->checkBoxArrowDashed->installEventFilter(m_tabNavigator);
     m_ui->lineEditTrigger->installEventFilter(m_tabNavigator);
     // The truth table editor is a floating dialog rather than embedded in the
     // panel so it doesn't push other properties off-screen for large tables.
@@ -94,6 +97,11 @@ ElementEditor::ElementEditor(QWidget *parent)
     connect(m_ui->sliderVolume,            qOverload<int>(&QSlider::valueChanged),           this, &ElementEditor::apply);
     connect(m_ui->comboBoxWirelessMode,   qOverload<int>(&QComboBox::currentIndexChanged),  this, &ElementEditor::apply);
     connect(m_ui->lineEditElementLabel,   &QLineEdit::textChanged,                          this, &ElementEditor::apply);
+    connect(m_ui->comboBoxArrowHeads,     qOverload<int>(&QComboBox::currentIndexChanged),  this, &ElementEditor::apply);
+    connect(m_ui->checkBoxArrowDashed,    &QCheckBox::clicked,                              this, [this] {
+        m_ui->checkBoxArrowDashed->setTristate(false); // the mixed state was only for showing it
+        apply();
+    });
     connect(m_ui->checkBoxTextBackground, &QCheckBox::clicked,                              this, [this] {
         m_ui->checkBoxTextBackground->setTristate(false); // the mixed state was only for showing it
         apply();
@@ -391,6 +399,18 @@ void ElementEditor::applyCapabilitiesToUi()
                                                     : text->hasBackground() ? Qt::Checked : Qt::Unchecked);
     }
 
+    /* Arrowheads and dashes */
+    setSection(c.hasArrowStyle, m_ui->labelArrowHeads, m_ui->comboBoxArrowHeads);
+    setSection(c.hasArrowStyle, m_ui->labelArrowDashed, m_ui->checkBoxArrowDashed);
+    if (const auto *arrow = qobject_cast<Arrow *>(firstElement); arrow && c.hasArrowStyle) {
+        if (prepareCombo(m_ui->comboBoxArrowHeads, true, c.hasSameArrowHeads, m_manyStyles)) {
+            m_ui->comboBoxArrowHeads->setCurrentIndex(static_cast<int>(arrow->heads()));
+        }
+        m_ui->checkBoxArrowDashed->setTristate(!c.hasSameArrowDashes);
+        m_ui->checkBoxArrowDashed->setCheckState(!c.hasSameArrowDashes ? Qt::PartiallyChecked
+                                                 : arrow->isDashed() ? Qt::Checked : Qt::Unchecked);
+    }
+
     /* Color */
     if (c.hasColors) {
         fillColorComboBox(firstElement->availableColors());
@@ -632,6 +652,16 @@ void ElementEditor::applyProperty(GraphicElement *elm, PropertyDescriptor::Type 
     case PropertyDescriptor::Type::TextBackground:
         if (auto *text = qobject_cast<Text *>(elm); text && m_ui->checkBoxTextBackground->checkState() != Qt::PartiallyChecked) {
             text->setBackground(m_ui->checkBoxTextBackground->isChecked());
+        }
+        break;
+    case PropertyDescriptor::Type::ArrowStyle:
+        if (auto *arrow = qobject_cast<Arrow *>(elm)) {
+            if (m_ui->comboBoxArrowHeads->currentData().isValid()) {
+                arrow->setHeads(static_cast<Arrow::Heads>(m_ui->comboBoxArrowHeads->currentIndex()));
+            }
+            if (m_ui->checkBoxArrowDashed->checkState() != Qt::PartiallyChecked) {
+                arrow->setDashed(m_ui->checkBoxArrowDashed->isChecked());
+            }
         }
         break;
     case PropertyDescriptor::Type::Color:

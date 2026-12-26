@@ -1282,6 +1282,7 @@ void Scene::dragMoveEvent(QGraphicsSceneDragDropEvent *event)
 void Scene::dropEvent(QGraphicsSceneDragDropEvent *event)
 {
     sentryBreadcrumb("ui", QStringLiteral("Drop event"));
+    m_interaction.cancelDrawingArrow();
 
     // A .panda file dragged from the file manager opens as a project (like File > Open).
     const QString pandaFile = droppedPandaFile(event->mimeData());
@@ -1411,7 +1412,7 @@ void Scene::keyReleaseEvent(QKeyEvent *event)
 
 bool Scene::eventFilter(QObject *watched, QEvent *event)
 {
-    if (auto *mouseEvent = dynamic_cast<QGraphicsSceneMouseEvent *>(event); mouseEvent
+    if (auto *mouseEvent = dynamic_cast<QGraphicsSceneMouseEvent *>(event); mouseEvent && !isDrawingArrow()
         && (mouseEvent->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier)) && !belongsToItem(mouseEvent->scenePos())) {
         // Qt's default QGraphicsScene selection behaviour treats Shift+click as
         // "extend selection to range" (like a list widget), which is meaningless for
@@ -1455,7 +1456,7 @@ bool Scene::belongsToItem(const QPointF scenePos) const
 
 void Scene::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
-    if (belongsToItem(event->scenePos())) {
+    if (!isDrawingArrow() && belongsToItem(event->scenePos())) {
         QGraphicsScene::mousePressEvent(event);
         return;
     }
@@ -1517,7 +1518,15 @@ void Scene::helpEvent(QGraphicsSceneHelpEvent *event)
     QGraphicsScene::helpEvent(event);
 }
 
+void Scene::cancelOrClearSelection()
+{
+    if (!m_interaction.cancelDrawingArrow()) {
+        clearSelection();
+    }
+}
+
 void Scene::addItem(QMimeData *mimeData, std::optional<QPointF> scenePos)
 {
+    m_interaction.cancelDrawingArrow();
     m_dropHandler.addFromMimeData(mimeData, scenePos);
 }

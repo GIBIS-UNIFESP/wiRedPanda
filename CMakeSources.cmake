@@ -53,7 +53,7 @@ set(SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/InputVCC.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/JKFlipFlop.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Led.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Line.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Arrow.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Mux.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Nand.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Node.cpp
@@ -204,7 +204,7 @@ set(HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/InputVCC.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/JKFlipFlop.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Led.h
-    ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Line.h
+    ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Arrow.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Mux.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Nand.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Node.h
@@ -465,6 +465,7 @@ set(TEST_WIREDPANDA_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestElementLabel.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestElementProperties.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestFeatures.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestArrow.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestFrame.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestGeometry.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestGraphicElement.cpp
@@ -695,6 +696,7 @@ set(TEST_WIREDPANDA_HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestElementLabel.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestElementProperties.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestFeatures.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestArrow.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestFrame.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestGeometry.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestGraphicElement.h

@@ -20,6 +20,7 @@
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
 #include "App/Scene/Commands.h"
+#include "App/Scene/GraphicsView.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 
@@ -141,6 +142,13 @@ void SceneDropHandler::addFromMimeData(QMimeData *mimeData, std::optional<QPoint
     Serialization::readPandaHeader(stream);
 
     const auto payload = readDragDropPayload(stream);
+
+    // An arrow goes from one point to another, so it is drawn instead of placed
+    if (const auto *view = m_scene->view(); payload.type == ElementType::Arrow && view && view->isVisible()) {
+        mimeData->deleteLater();
+        m_scene->startDrawingArrow();
+        return;
+    }
 
     std::unique_ptr<GraphicElement> element(ElementFactory::buildElement(payload.type));
     qCDebug(zero) << "Valid element.";

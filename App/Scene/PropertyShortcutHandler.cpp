@@ -7,6 +7,7 @@
 
 #include "App/Core/Enums.h"
 #include "App/Element/GraphicElement.h"
+#include "App/Element/GraphicElements/Arrow.h"
 #include "App/Element/GraphicElements/Text.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
@@ -97,6 +98,13 @@ void PropertyShortcutHandler::adjustMainProperty(int dir)
             applyWithUndo(element, [element, dir] { static_cast<Text *>(element)->enlarge(dir); });
             break;
 
+        case ElementType::Arrow:
+            applyWithUndo(element, [element, dir] {
+                auto *arrow = static_cast<Arrow *>(element);
+                arrow->setHeads(static_cast<Arrow::Heads>((static_cast<int>(arrow->heads()) + dir + 3) % 3));
+            });
+            break;
+
         // Not implemented for these types
         case ElementType::AudioBox:
         case ElementType::DFlipFlop:
@@ -110,7 +118,6 @@ void PropertyShortcutHandler::adjustMainProperty(int dir)
         case ElementType::InputVcc:
         case ElementType::JKFlipFlop:
         case ElementType::JKLatch:
-        case ElementType::Line:
         case ElementType::Mux:
         case ElementType::Node:
         case ElementType::Not:
@@ -159,6 +166,7 @@ void PropertyShortcutHandler::adjustSecondaryProperty(int dir)
                                                                   newSize, m_scene, false));
             break;
         }
+        case ElementType::Arrow:
         case ElementType::Frame:
         case ElementType::Led:
         case ElementType::Text:
@@ -184,7 +192,6 @@ void PropertyShortcutHandler::adjustSecondaryProperty(int dir)
         case ElementType::InputVcc:
         case ElementType::JKFlipFlop:
         case ElementType::JKLatch:
-        case ElementType::Line:
         case ElementType::Mux:
         case ElementType::Nand:
         case ElementType::Node:

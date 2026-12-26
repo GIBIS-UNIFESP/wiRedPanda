@@ -59,7 +59,7 @@ public:
         JKFlipFlop = 18,  ///< JK flip-flop — edge-triggered.
         JKLatch = 16,     ///< \deprecated JKLatch no longer exists; kept for backward compatibility.
         Led = 3,          ///< LED output indicator.
-        Line = 29,        ///< Decorative line (no logical function).
+        Arrow = 29,       ///< Arrow or plain line (no logical function). Was Line.
         Mux = 24,         ///< Multiplexer — selects one of N inputs to output.
         Nand = 7,         ///< NAND gate.
         Node = 23,        ///< Wire junction node (also used for wireless Tx/Rx).

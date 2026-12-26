@@ -34,15 +34,14 @@ void TestGeometry::testPixmapCenter()
 
 void TestGeometry::testBoundingRectNoPortsCalculation()
 {
-    // Line genuinely has zero ports (unlike And, which always has 2 inputs + 1 output).
     // GraphicElement::boundingRect() is portsBoundingRect().united(pixmap().rect()); with no
-    // ports, portsBoundingRect() is null, so the result must be exactly the pixmap rect.
-    auto line = std::unique_ptr<GraphicElement>(ElementFactory::buildElement(ElementType::Line));
-    QVERIFY(line != nullptr);
-    QVERIFY(line->inputs().isEmpty());
-    QVERIFY(line->outputs().isEmpty());
+    // ports, portsBoundingRect() is null, so the result must be exactly the pixmap rect. The
+    // elements without ports draw themselves, so this uses the base class with the type of one.
+    const GraphicElement element(ElementType::Arrow);
+    QVERIFY(element.inputs().isEmpty());
+    QVERIFY(element.outputs().isEmpty());
 
-    QCOMPARE(line->boundingRect(), QRectF(0, 0, 64, 64));
+    QCOMPARE(element.boundingRect(), QRectF(0, 0, 64, 64));
 }
 
 void TestGeometry::testBoundingRectWithPorts()

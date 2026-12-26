@@ -442,7 +442,7 @@ void MainWindow::setupConnections()
 
     // These edit actions always delegate to the current tab's scene, so they
     // never need to be rewired on tab switch.
-    connectSceneAction(m_ui->actionClearSelection, &Scene::clearSelection);
+    connectSceneAction(m_ui->actionClearSelection, &Scene::cancelOrClearSelection);
     connectSceneAction(m_ui->actionCopy,           &Scene::copyAction);
     connectSceneAction(m_ui->actionCut,            &Scene::cutAction);
     connectSceneAction(m_ui->actionDelete,         &Scene::deleteAction);

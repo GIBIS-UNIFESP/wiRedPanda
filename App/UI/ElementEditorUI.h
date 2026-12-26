@@ -79,6 +79,12 @@ public:
     QLabel *labelTextBackground = nullptr;
     QCheckBox *checkBoxTextBackground = nullptr;
 
+    // Arrowheads and dashes (Arrow only)
+    QLabel *labelArrowHeads = nullptr;
+    QComboBox *comboBoxArrowHeads = nullptr;
+    QLabel *labelArrowDashed = nullptr;
+    QCheckBox *checkBoxArrowDashed = nullptr;
+
     // Color selection
     QLabel *labelColor = nullptr;
     QComboBox *comboBoxColor = nullptr;

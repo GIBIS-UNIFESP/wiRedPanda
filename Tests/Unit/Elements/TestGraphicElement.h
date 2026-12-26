@@ -19,7 +19,7 @@ private slots:
     void testElementTooltip();
     void testElementDoubleClick();
     void testTextElement();
-    void testLineElement();
+    void testArrowElement();
     void testDisplay14Paint();
     void testDisplay16Paint();
 

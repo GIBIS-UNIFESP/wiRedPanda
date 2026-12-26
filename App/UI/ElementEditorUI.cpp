@@ -83,6 +83,25 @@ void ElementEditorUi::setupUi(QWidget *ElementEditor)
     checkBoxTextBackground->setObjectName("checkBoxTextBackground");
     gridLayoutIdentity->addWidget(checkBoxTextBackground, 3, 1, 1, 1);
 
+    labelArrowHeads = new QLabel(groupBoxIdentity);
+    labelArrowHeads->setObjectName("labelArrowHeads");
+    gridLayoutIdentity->addWidget(labelArrowHeads, 4, 0, 1, 1);
+
+    comboBoxArrowHeads = new QComboBox(groupBoxIdentity);
+    comboBoxArrowHeads->setObjectName("comboBoxArrowHeads");
+    for (const auto *heads : {"End", "Both", "None"}) {
+        comboBoxArrowHeads->addItem(QString(), QString::fromLatin1(heads));
+    }
+    gridLayoutIdentity->addWidget(comboBoxArrowHeads, 4, 1, 1, 1);
+
+    labelArrowDashed = new QLabel(groupBoxIdentity);
+    labelArrowDashed->setObjectName("labelArrowDashed");
+    gridLayoutIdentity->addWidget(labelArrowDashed, 5, 0, 1, 1);
+
+    checkBoxArrowDashed = new QCheckBox(groupBoxIdentity);
+    checkBoxArrowDashed->setObjectName("checkBoxArrowDashed");
+    gridLayoutIdentity->addWidget(checkBoxArrowDashed, 5, 1, 1, 1);
+
     // --- Ports: Inputs, Outputs, Value, Locked ---
 
     labelInputs = new QLabel(groupBoxPorts);
@@ -323,6 +342,11 @@ void ElementEditorUi::retranslateUi(QWidget *ElementEditor)
     labelLabels->setText(QCoreApplication::translate("ElementEditor", "Label:"));
     labelTrigger->setText(QCoreApplication::translate("ElementEditor", "Trigger:"));
     labelTextBackground->setText(QCoreApplication::translate("ElementEditor", "Background:"));
+    labelArrowHeads->setText(QCoreApplication::translate("ElementEditor", "Arrowheads:"));
+    comboBoxArrowHeads->setItemText(0, QCoreApplication::translate("ElementEditor", "At the end"));
+    comboBoxArrowHeads->setItemText(1, QCoreApplication::translate("ElementEditor", "At both ends"));
+    comboBoxArrowHeads->setItemText(2, QCoreApplication::translate("ElementEditor", "None"));
+    labelArrowDashed->setText(QCoreApplication::translate("ElementEditor", "Dashed:"));
     pushButtonTruthTable->setText(QCoreApplication::translate("ElementEditor", "Edit Truth Table"));
     labelAppearanceState->setText(QCoreApplication::translate("ElementEditor", "Appearance for:"));
     pushButtonChangeAppearance->setText(QCoreApplication::translate("ElementEditor", "Change appearance to ..."));

@@ -88,7 +88,7 @@ QString ElementFactory::description(const ElementType type)
     case ElementType::TFlipFlop:   return tr("T flip-flop: toggles on the active clock edge when T is HIGH.");
     case ElementType::Text:        return tr("Text: a free-text annotation on the canvas.");
     case ElementType::Frame:       return tr("Frame: a titled area that groups a part of the circuit.");
-    case ElementType::Line:        return tr("Line: a decorative annotation on the canvas.");
+    case ElementType::Arrow:       return tr("Arrow: an arrow or a line that points at something.");
     default:                       return {};
     }
 }

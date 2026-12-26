@@ -207,7 +207,7 @@ with WiredPandaBridge() as bridge:
 - **Memory Elements (6)**: `DFlipFlop`, `JKFlipFlop`, `TFlipFlop`,
   `SRFlipFlop`, `DLatch`, `SRLatch`
 - **Multiplexer Elements (2)**: `Mux`, `Demux`
-- **Structural Elements (5)**: `Node`, `Frame`, `Line`, `Text`, `IC`
+- **Structural Elements (5)**: `Node`, `Frame`, `Arrow`, `Text`, `IC`
 
 ## Python Bridge API
 

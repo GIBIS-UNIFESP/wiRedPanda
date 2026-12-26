@@ -6,6 +6,7 @@
 #include "App/Core/Enums.h"
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElementInput.h"
+#include "App/Element/GraphicElements/Arrow.h"
 #include "App/Element/GraphicElements/Text.h"
 
 SelectionCapabilities computeCapabilities(const QList<GraphicElement *> &elements)
@@ -21,7 +22,7 @@ SelectionCapabilities computeCapabilities(const QList<GraphicElement *> &element
 
     // Start all flags true; AND-reduce over the selection below.
     c.hasAudioBox = c.hasAudio = c.hasColors = c.hasDelay = c.hasElements = true;
-    c.hasFrequency = c.hasLabel = c.hasOnlyInputs = c.hasLatchedValue = c.hasWirelessMode = c.hasTrigger = c.hasTruthTable = c.hasVolume = c.hasTextStyle = true;
+    c.hasFrequency = c.hasLabel = c.hasOnlyInputs = c.hasLatchedValue = c.hasWirelessMode = c.hasTrigger = c.hasTruthTable = c.hasVolume = c.hasTextStyle = c.hasArrowStyle = true;
     c.canChangeAppearance = c.canMorph = true;
     c.isFileBacked = c.isEmbedded = (firstElement->elementType() == ElementType::IC);
     c.hasSameAudio = c.hasSameColors = c.hasSameDelay = c.hasSameFrequency = c.hasSameVolume = true;
@@ -29,7 +30,9 @@ SelectionCapabilities computeCapabilities(const QList<GraphicElement *> &element
     c.hasSameOutputValue = c.hasSameTrigger = c.hasSameType = true;
     c.sameCheckState = true;
     c.hasSameTextBackground = true;
+    c.hasSameArrowHeads = c.hasSameArrowDashes = true;
     const auto *firstText = qobject_cast<Text *>(firstElement);
+    const auto *firstArrow = qobject_cast<Arrow *>(firstElement);
     const QStringList firstColors = firstElement->availableColors();
     // Start at a very high "infinity" so std::min finds the real maximum.
     c.maximumInputs = c.maximumOutputs = c.maxCurrentOutputSize = 100000000;
@@ -58,9 +61,15 @@ SelectionCapabilities computeCapabilities(const QList<GraphicElement *> &element
         c.hasTrigger      &= elm->hasTrigger();
         c.hasTextStyle    &= elm->hasTextStyle();
         hasText           |= elm->hasTextStyle();
+        c.hasArrowStyle   &= elm->hasArrowStyle();
 
         if (const auto *text = qobject_cast<Text *>(elm); text && firstText) {
             c.hasSameTextBackground &= (text->hasBackground() == firstText->hasBackground());
+        }
+
+        if (const auto *arrow = qobject_cast<Arrow *>(elm); arrow && firstArrow) {
+            c.hasSameArrowHeads  &= (arrow->heads() == firstArrow->heads());
+            c.hasSameArrowDashes &= (arrow->isDashed() == firstArrow->isDashed());
         }
 
         c.hasSameLabel      &= (elm->label()    == firstElement->label());

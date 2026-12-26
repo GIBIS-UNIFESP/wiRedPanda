@@ -101,7 +101,7 @@ constexpr Enums::ElementType kElementTypes[] = {
     Enums::ElementType::TFlipFlop,
     Enums::ElementType::Text,
     Enums::ElementType::TruthTable,
-    Enums::ElementType::Line,
+    Enums::ElementType::Arrow,
     Enums::ElementType::Xnor,
     Enums::ElementType::Xor,
 };
@@ -169,11 +169,11 @@ PortIds writeElementMap(QDataStream &s, FuzzedDataProvider &fdp,
 
     const bool canHaveInput = (type != ET::InputButton && type != ET::InputSwitch
         && type != ET::InputGnd && type != ET::InputVcc && type != ET::Clock
-        && type != ET::Text && type != ET::Line && type != ET::Frame);
+        && type != ET::Text && type != ET::Arrow && type != ET::Frame);
     const bool canHaveOutput = (type != ET::Led && type != ET::Display7
         && type != ET::Display14 && type != ET::Display16
         && type != ET::Buzzer && type != ET::AudioBox
-        && type != ET::Text && type != ET::Line && type != ET::Frame);
+        && type != ET::Text && type != ET::Arrow && type != ET::Frame);
 
     // Write 0–2 ports per list.  Writing >1 port exercises the port-loop body
     // and addPort() for elements whose actual port count is less than serialized.
@@ -278,7 +278,7 @@ PortIds writeElementMap(QDataStream &s, FuzzedDataProvider &fdp,
         s << extra;
     }
     // Elements with no secondary map (And, Or, Not, flip-flops, Mux, Demux,
-    // InputGnd, InputVcc, Text, Line, Frame, Node pre-v4.4): nothing more to write.
+    // InputGnd, InputVcc, Text, Arrow, Frame, Node pre-v4.4): nothing more to write.
     return ids;
 }
 

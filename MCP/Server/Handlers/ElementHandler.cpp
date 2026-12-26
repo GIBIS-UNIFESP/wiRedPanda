@@ -12,6 +12,7 @@
 #include "App/Core/Enums.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElement.h"
+#include "App/Element/GraphicElements/Arrow.h"
 #include "App/Element/GraphicElements/Frame.h"
 #include "App/Element/GraphicElements/Text.h"
 #include "App/Element/GraphicElementInput.h"
@@ -214,6 +215,14 @@ QJsonObject ElementHandler::handleListElements(const QJsonObject &, const QJsonV
         if (element->hasColors()) {
             elementObj["color"] = element->color();
         }
+        if (const auto *arrow = qobject_cast<const Arrow *>(element)) {
+            elementObj["arrow_start_x"] = arrow->sceneStart().x();
+            elementObj["arrow_start_y"] = arrow->sceneStart().y();
+            elementObj["arrow_end_x"] = arrow->sceneEnd().x();
+            elementObj["arrow_end_y"] = arrow->sceneEnd().y();
+            elementObj["arrow_heads"] = QVariant::fromValue(arrow->heads()).toString();
+            elementObj["arrow_dashed"] = arrow->isDashed();
+        }
         if (const auto *frame = qobject_cast<const Frame *>(element)) {
             elementObj["frame_width"] = frame->size().width();
             elementObj["frame_height"] = frame->size().height();
@@ -406,6 +415,39 @@ QJsonObject ElementHandler::handleSetElementProperties(const QJsonObject &params
         newProperties["color"] = newColor;
 
         element->setColor(newColor);
+    }
+
+    if (auto *arrow = qobject_cast<Arrow *>(element)) {
+        const auto allHeads = QMetaEnum::fromType<Arrow::Heads>();
+        if (params.contains("arrow_heads")) {
+            bool known = false;
+            const int heads = allHeads.keyToValue(params.value("arrow_heads").toString().toLatin1().constData(), &known);
+            if (!known) {
+                return createErrorResponse("Parameter 'arrow_heads' must be End, Both or None", requestId, JsonRpcError::ValidationError);
+            }
+            oldProperties["arrow_heads"] = QVariant::fromValue(arrow->heads()).toString();
+            newProperties["arrow_heads"] = params.value("arrow_heads");
+            arrow->setHeads(static_cast<Arrow::Heads>(heads));
+        }
+        if (params.contains("arrow_dashed")) {
+            oldProperties["arrow_dashed"] = arrow->isDashed();
+            newProperties["arrow_dashed"] = params.value("arrow_dashed").toBool();
+            arrow->setDashed(params.value("arrow_dashed").toBool());
+        }
+        const QPointF start = arrow->sceneStart();
+        const QPointF end = arrow->sceneEnd();
+        const auto report = [arrow](QJsonObject &properties) {
+            properties["arrow_start_x"] = arrow->sceneStart().x();
+            properties["arrow_start_y"] = arrow->sceneStart().y();
+            properties["arrow_end_x"] = arrow->sceneEnd().x();
+            properties["arrow_end_y"] = arrow->sceneEnd().y();
+        };
+        if (params.contains("arrow_start_x") || params.contains("arrow_start_y") || params.contains("arrow_end_x") || params.contains("arrow_end_y")) {
+            report(oldProperties);
+            arrow->setSceneEnds({params.value("arrow_start_x").toDouble(start.x()), params.value("arrow_start_y").toDouble(start.y())},
+                                {params.value("arrow_end_x").toDouble(end.x()), params.value("arrow_end_y").toDouble(end.y())});
+            report(newProperties);
+        }
     }
 
     if (auto *frame = qobject_cast<Frame *>(element); frame && (params.contains("frame_width") || params.contains("frame_height"))) {

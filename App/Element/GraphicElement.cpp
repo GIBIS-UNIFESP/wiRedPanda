@@ -652,6 +652,7 @@ QList<PropertyDescriptor> GraphicElement::editableProperties() const
     if (canChangeAppearance())    props.append({PropertyDescriptor::Type::Appearance});
     if (hasWirelessMode())  props.append({PropertyDescriptor::Type::WirelessModeSelector});
     if (hasTextStyle())  props.append({PropertyDescriptor::Type::TextBackground});
+    if (hasArrowStyle()) props.append({PropertyDescriptor::Type::ArrowStyle});
     return props;
 } // LCOV_EXCL_LINE — recurring pattern 1: compiler-generated cleanup for the returned QList<PropertyDescriptor>, never reached after the return above.
 
@@ -729,7 +730,7 @@ void GraphicElement::setDelay(const double delay)
 
 void GraphicElement::updateLogic()
 {
-    // Default no-op — decorative elements (Line, Text) have no simulation behaviour.
+    // Default no-op — decorative elements (Arrow, Text) have no simulation behaviour.
 }
 
 void GraphicElement::resetSimState()

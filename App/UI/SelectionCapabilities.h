@@ -38,6 +38,7 @@ struct SelectionCapabilities {
     bool hasTruthTable       = false;
     bool hasVolume           = false;
     bool hasTextStyle        = false;
+    bool hasArrowStyle       = false;
 
     // --- Embedded IC flags ---
 
@@ -62,6 +63,8 @@ struct SelectionCapabilities {
     bool hasSameOutputSize   = false;
     bool hasSameOutputValue  = false;
     bool hasSameTextBackground = false;
+    bool hasSameArrowHeads   = false;
+    bool hasSameArrowDashes  = false;
     bool hasSameTrigger      = false;
     bool hasSameType         = false;
     bool hasSameVolume       = false;

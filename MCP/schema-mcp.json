@@ -41,7 +41,7 @@
         "IC",
         "TruthTable",
         "Frame",
-        "Line",
+        "Arrow",
         "Text"
       ]
     },
@@ -146,6 +146,27 @@
         "output_size": {
           "type": "integer",
           "minimum": 0
+        },
+        "arrow_start_x": {
+          "type": "number",
+          "description": "Where an arrow starts, in scene coordinates"
+        },
+        "arrow_start_y": {
+          "type": "number"
+        },
+        "arrow_end_x": {
+          "type": "number",
+          "description": "Where an arrow ends, in scene coordinates"
+        },
+        "arrow_end_y": {
+          "type": "number"
+        },
+        "arrow_heads": {
+          "type": "string",
+          "enum": ["End", "Both", "None"]
+        },
+        "arrow_dashed": {
+          "type": "boolean"
         },
         "frame_width": {
           "type": "number",
@@ -1723,6 +1744,27 @@
                 "label": {
                   "type": "string"
                 },
+                "arrow_start_x": {
+                  "type": "number",
+                  "description": "Where an arrow starts, in scene coordinates"
+                },
+                "arrow_start_y": {
+                  "type": "number"
+                },
+                "arrow_end_x": {
+                  "type": "number",
+                  "description": "Where an arrow ends, in scene coordinates"
+                },
+                "arrow_end_y": {
+                  "type": "number"
+                },
+                "arrow_heads": {
+                  "type": "string",
+                  "enum": ["End", "Both", "None"]
+                },
+                "arrow_dashed": {
+                  "type": "boolean"
+                },
                 "frame_width": {
                   "type": "number",
                   "description": "Width of a frame, in multiples of 16"
@@ -1940,6 +1982,27 @@
                 "label": {
                   "type": "string",
                   "description": "Element label"
+                },
+                "arrow_start_x": {
+                  "type": "number",
+                  "description": "Where an arrow starts, in scene coordinates"
+                },
+                "arrow_start_y": {
+                  "type": "number"
+                },
+                "arrow_end_x": {
+                  "type": "number",
+                  "description": "Where an arrow ends, in scene coordinates"
+                },
+                "arrow_end_y": {
+                  "type": "number"
+                },
+                "arrow_heads": {
+                  "type": "string",
+                  "enum": ["End", "Both", "None"]
+                },
+                "arrow_dashed": {
+                  "type": "boolean"
                 },
                 "frame_width": {
                   "type": "number",

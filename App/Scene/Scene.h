@@ -270,6 +270,15 @@ public:
 
     // --- Adding Items ---
 
+    /// Makes the next drag on the canvas draw an arrow; see SceneInteraction::startDrawingArrow().
+    void startDrawingArrow() { m_interaction.startDrawingArrow(); }
+
+    /// Returns \c true while the canvas waits for an arrow to be drawn, or it is being drawn.
+    [[nodiscard]] bool isDrawingArrow() const { return m_interaction.isDrawingArrow(); }
+
+    /// Stops drawing an arrow if that was going on, or else clears the selection (Esc).
+    void cancelOrClearSelection();
+
     /// Deserializes and adds items from \a mimeData to the scene. If \a scenePos is set,
     /// the new element is placed there (used by the palette's double-click / search add so
     /// it lands in view); otherwise it keeps its default position (drop path).

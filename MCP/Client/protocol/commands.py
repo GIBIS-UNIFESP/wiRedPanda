@@ -361,6 +361,12 @@ class SetElementPropertiesCommand(MCPCommand):
         element_id: Annotated[int, Field(gt=0)]
         label: str | None = Field(default=None)
         color: str | None = Field(default=None)
+        arrow_start_x: float | None = Field(default=None, description="Where an arrow starts, in scene coordinates")
+        arrow_start_y: float | None = None
+        arrow_end_x: float | None = Field(default=None, description="Where an arrow ends, in scene coordinates")
+        arrow_end_y: float | None = None
+        arrow_heads: Literal["End", "Both", "None"] | None = None
+        arrow_dashed: bool | None = None
         frame_width: float | None = Field(default=None, description="Width of a frame, in multiples of 16")
         frame_height: float | None = Field(default=None, description="Height of a frame, in multiples of 16")
         text_html: str | None = Field(

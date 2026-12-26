@@ -153,6 +153,7 @@
 #include "Tests/Unit/Elements/TestElementLabel.h"
 #include "Tests/Unit/Elements/TestElementProperties.h"
 #include "Tests/Unit/Elements/TestFeatures.h"
+#include "Tests/Unit/Elements/TestArrow.h"
 #include "Tests/Unit/Elements/TestFrame.h"
 #include "Tests/Unit/Elements/TestGeometry.h"
 #include "Tests/Unit/Elements/TestGraphicelementAdvanced.h"
@@ -393,6 +394,7 @@ int main(int argc, char **argv)
         {"TestElementTabNavigator", []() -> QObject * { return new TestElementTabNavigator; }},
         {"TestExportController", []() -> QObject * { return new TestExportController; }},
         {"TestFeatures", []() -> QObject * { return new TestFeatures; }},
+        {"TestArrow", []() -> QObject * { return new TestArrow; }},
         {"TestFrame", []() -> QObject * { return new TestFrame; }},
         {"TestGeometry", []() -> QObject * { return new TestGeometry; }},
         {"TestWirelessNode", []() -> QObject * { return new TestWirelessNode; }},

@@ -290,7 +290,7 @@ ELEMENT_TYPES_TO_TEST = [
     "IC",
     "TruthTable",
     "Frame",
-    "Line",
+    "Arrow",
     "Text",
     "Clock",
 ]

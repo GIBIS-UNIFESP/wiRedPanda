@@ -712,7 +712,7 @@ void ArduinoCodeGen::assignVariablesRec(const QVector<GraphicElement *> &element
         case ElementType::JKLatch:
         case ElementType::Led:
         case ElementType::Frame:
-        case ElementType::Line:
+        case ElementType::Arrow:
         case ElementType::Text:
         case ElementType::Unknown:
             throw PANDACEPTION("Element type not supported: %1", elm->objectName()); // LCOV_EXCL_LINE
@@ -1102,7 +1102,7 @@ void ArduinoCodeGen::assignLogicOperator(GraphicElement *elm)
     case ElementType::JKLatch:
     case ElementType::Led:
     case ElementType::Frame:
-    case ElementType::Line:
+    case ElementType::Arrow:
     case ElementType::Mux:
     case ElementType::SRFlipFlop:
     case ElementType::SRLatch:

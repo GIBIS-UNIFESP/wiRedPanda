@@ -226,7 +226,7 @@ void buildElemTypePatches()
         26, // Buzzer
         27, // Display14
         28, // Text
-        29, // Line
+        29, // Arrow
         30, // TruthTable
         31, // AudioBox
         32, // SRLatch

@@ -58,7 +58,7 @@ void ElementPalette::populate()
     populateMenu(m_ui->verticalSpacer_Gates,        {"And", "Or", "Not", "Nand", "Nor", "Xor", "Xnor", "Node"},                                                                                       m_ui->scrollAreaWidgetContents_Gates->layout());
     populateMenu(m_ui->verticalSpacer_Combinational,{"TruthTable", "Mux", "Demux"},                                                                                                                   m_ui->scrollAreaWidgetContents_Combinational->layout());
     populateMenu(m_ui->verticalSpacer_Memory,       {"DLatch", "SRLatch", "DFlipFlop", "JKFlipFlop", "TFlipFlop"},                                                                                    m_ui->scrollAreaWidgetContents_Memory->layout());
-    populateMenu(m_ui->verticalSpacer_Misc,         {"Text", "Frame", "Line"},                                                                                                                         m_ui->scrollAreaWidgetContents_Misc->layout());
+    populateMenu(m_ui->verticalSpacer_Misc,         {"Text", "Frame", "Arrow"},                                                                                                                         m_ui->scrollAreaWidgetContents_Misc->layout());
 }
 
 void ElementPalette::updateICList(const QFileInfo &currentFile)

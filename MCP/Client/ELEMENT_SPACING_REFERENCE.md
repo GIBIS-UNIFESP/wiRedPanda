@@ -251,7 +251,7 @@ The visual bounding box of an element expands to include:
 | **Rotating** | Yes |
 | **Bounding Box** | Dynamic: min 64×64, expands with ports |
 
-#### Text, Line
+#### Text, Arrow
 
 | Property | Value |
 | --- | --- |
@@ -466,7 +466,7 @@ for (int i = 0; i < numOutputs; i++) {
 | Mux | 3 | 11 | 1 | 1 |
 | Demux | 2 | 4 | 2 | 8 |
 | TruthTable | 1 | 8 | 1 | 16 |
-| Line/Text | 0 | 0 | 0 | 0 |
+| Arrow/Text | 0 | 0 | 0 | 0 |
 
 ---
 

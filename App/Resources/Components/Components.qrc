@@ -102,7 +102,7 @@
 
         <!-- Misc Components -->
         <file>Misc/frame.svg</file>
-        <file>Misc/line.svg</file>
+        <file>Misc/arrow.svg</file>
         <file>Misc/no_text.png</file>
         <file>Misc/text.png</file>
     </qresource>

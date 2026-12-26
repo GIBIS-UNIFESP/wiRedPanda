@@ -7,6 +7,7 @@
 #include <utility>
 
 #include <QBrush>
+#include <QCoreApplication>
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsView>
 #include <QPainterPath>
@@ -17,9 +18,11 @@
 #include "App/Core/SentryHelpers.h"
 #include "App/Core/ThemeManager.h"
 #include "App/Element/GraphicElement.h"
+#include "App/Element/GraphicElements/Arrow.h"
 #include "App/Element/GraphicElements/Frame.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/ConnectionManager.h"
+#include "App/Scene/GraphicsView.h"
 #include "App/Scene/Scene.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
@@ -28,6 +31,8 @@ SceneInteraction::SceneInteraction(Scene *scene)
     : m_scene(scene)
 {
 }
+
+SceneInteraction::~SceneInteraction() = default;
 
 void SceneInteraction::attachToScene()
 {
@@ -44,6 +49,45 @@ void SceneInteraction::applyTheme(const ThemeAttributes &theme)
 {
     m_selectionRect.setBrush(QBrush(theme.m_selectionBrush));
     m_selectionRect.setPen(QPen(theme.m_selectionPen, 1, Qt::SolidLine));
+}
+
+void SceneInteraction::startDrawingArrow()
+{
+    m_scene->connectionManager()->cancel();
+    m_scene->clearSelection();
+    m_drawingArrow = true;
+    if (auto *view = m_scene->view()) {
+        view->viewport()->setCursor(Qt::CrossCursor);
+    }
+    m_scene->showStatusMessage(QCoreApplication::translate("SceneInteraction", "Drag on the canvas to draw the arrow, or press Esc to cancel."));
+}
+
+bool SceneInteraction::cancelDrawingArrow()
+{
+    if (!m_drawingArrow) {
+        return false;
+    }
+    m_drawingArrow = false;
+    m_newArrow.reset(); // also leaves the scene
+    if (auto *view = m_scene->view()) {
+        view->viewport()->unsetCursor();
+    }
+    m_scene->showStatusMessage({});
+    return true;
+}
+
+void SceneInteraction::finishArrow()
+{
+    // Without a drag there is no length, and the arrow stays as the click made it
+    auto arrow = std::move(m_newArrow);
+    m_scene->QGraphicsScene::removeItem(arrow.get());
+    cancelDrawingArrow();
+
+    auto *added = arrow.release();
+    m_scene->receiveCommand(new AddItemsCommand({added}, m_scene));
+    m_scene->clearSelection();
+    added->setSelected(true);
+    m_scene->resizeScene();
 }
 
 void SceneInteraction::startSelectionRect()
@@ -129,6 +173,19 @@ void SceneInteraction::selectFrameAt(const QPointF &pos)
 bool SceneInteraction::mousePress(QGraphicsSceneMouseEvent *event)
 {
     m_mousePos = event->scenePos();
+
+    if (m_drawingArrow) {
+        if (event->button() == Qt::LeftButton) {
+            m_arrowStart = Arrow::snapped(m_mousePos);
+            m_newArrow = std::make_unique<Arrow>();
+            m_newArrow->setSceneEnds(m_arrowStart, m_arrowStart + QPointF(96, 0));
+            m_scene->QGraphicsScene::addItem(m_newArrow.get());
+        } else {
+            cancelDrawingArrow();
+        }
+        return true;
+    }
+
     m_scene->connectionManager()->updateHover(m_mousePos);
 
     auto *item = m_scene->itemAt(m_mousePos);
@@ -214,6 +271,14 @@ bool SceneInteraction::mousePress(QGraphicsSceneMouseEvent *event)
 bool SceneInteraction::mouseMove(QGraphicsSceneMouseEvent *event)
 {
     m_mousePos = event->scenePos();
+
+    if (m_drawingArrow) {
+        if (m_newArrow) {
+            m_newArrow->setSceneEnds(m_arrowStart, Arrow::snapped(m_mousePos));
+        }
+        return true;
+    }
+
     m_scene->connectionManager()->updateHover(m_mousePos);
 
     // Expand scene rect while dragging so elements can be moved beyond the current boundary,
@@ -248,6 +313,13 @@ bool SceneInteraction::mouseMove(QGraphicsSceneMouseEvent *event)
 
 bool SceneInteraction::mouseRelease(QGraphicsSceneMouseEvent *event)
 {
+    if (m_drawingArrow) {
+        if (m_newArrow && (event->button() == Qt::LeftButton)) {
+            finishArrow();
+        }
+        return true;
+    }
+
     if (m_draggingElement && (event->button() == Qt::LeftButton)) {
         bool moved = false;
 

@@ -343,6 +343,9 @@ public:
     /// Returns \c true if this element holds a block of text with a style and a background.
     virtual bool hasTextStyle() const { return false; }
 
+    /// Returns \c true if this element is a line with arrowheads and dashes to choose.
+    virtual bool hasArrowStyle() const { return false; }
+
     // --- Placement ---
 
     /// Returns the point of this element, in local coordinates, that goes under the cursor when

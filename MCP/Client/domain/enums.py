@@ -63,7 +63,7 @@ class ElementType(str, Enum):
     IC = "IC"
     TRUTH_TABLE = "TruthTable"
     FRAME = "Frame"
-    LINE = "Line"
+    ARROW = "Arrow"
     TEXT = "Text"
 
 

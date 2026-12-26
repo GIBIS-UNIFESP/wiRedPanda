@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <memory>
 #include <utility>
 
 #include <QElapsedTimer>
@@ -15,6 +16,7 @@
 #include <QPointer>
 #include <QPointF>
 
+class Arrow;
 class GraphicElement;
 class QGraphicsSceneMouseEvent;
 class Scene;
@@ -38,6 +40,7 @@ class SceneInteraction
 {
 public:
     explicit SceneInteraction(Scene *scene);
+    ~SceneInteraction();
 
     /// Adds the selection rectangle to the scene and starts the drag throttle timer.
     /// Called from the Scene constructor body to preserve the original init order.
@@ -56,6 +59,16 @@ public:
     /// themselves were moved by the base-class event.
     void moveFrameContents();
 
+    // --- Drawing an arrow ---
+
+    /// Makes the next drag on the canvas draw an arrow, from where it starts to where it ends.
+    void startDrawingArrow();
+
+    /// Goes back to the usual gestures. Returns \c false if no arrow was going to be drawn.
+    bool cancelDrawingArrow();
+
+    [[nodiscard]] bool isDrawingArrow() const { return m_drawingArrow; }
+
     /// Last known cursor position in scene coordinates.
     [[nodiscard]] QPointF lastMousePos() const { return m_mousePos; }
 
@@ -66,6 +79,9 @@ public:
     void applyTheme(const ThemeAttributes &theme);
 
 private:
+    /// Adds the arrow just drawn to the circuit, as one undoable step.
+    void finishArrow();
+
     /// Finds what has to follow the frames in the drag that \a pressed starts.
     void findFrameContents(GraphicElement *pressed);
 
@@ -98,6 +114,10 @@ private:
         QPointF framePos;
     };
     QList<FrameContent> m_frameContents;
+    /// The arrow being drawn. Only shown on the canvas: it joins the circuit in finishArrow().
+    std::unique_ptr<Arrow> m_newArrow;
+    QPointF m_arrowStart;
+    bool m_drawingArrow = false;
     bool m_draggingElement = false;
     bool m_markingSelectionBox = false;
 };
