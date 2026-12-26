@@ -5073,3 +5073,206 @@ void TestExamples::testSecretMessages()
         QCOMPARE(seen(), QString("%1 %2 %1 %3 %3 %4").arg(word, secret, QString::number(key), QString(key == 0 ? "yes" : "no")));
     }
 }
+
+void TestExamples::testPandaRun()
+{
+    // The chip that counts the points: it stays at 99, and the game is faster from 10 points and from 20
+    {
+        Example score("panda-run/score", 2);
+        const auto switches = score.all(ElementType::InputSwitch); // ¬Clear, Clock and Count
+        const auto lights = score.all(ElementType::Led); // Faster, Fast, and the two digits with their highest bits first
+        QCOMPARE(static_cast<int>(switches.size()), 3);
+        QCOMPARE(static_cast<int>(lights.size()), 10);
+        const auto digit = [&](const int first) {
+            int number = 0;
+            for (int bit = 0; bit < 4; ++bit) {
+                number = 2 * number + Example::value(lights.at(first + bit));
+            }
+            return number;
+        };
+        score.pulse(switches.at(1));
+        QCOMPARE(digit(6), 0);
+        score.set(switches.at(2), true);
+        for (int count = 0; count <= 102; ++count) {
+            const int points = std::min(count, 99);
+            QCOMPARE(10 * digit(2) + digit(6), points);
+            QCOMPARE(Example::value(lights.at(1)), int(points >= 10));
+            QCOMPARE(Example::value(lights.at(0)), int(points >= 20));
+            score.pulse(switches.at(1));
+        }
+        score.set(switches.at(0), false);
+        QCOMPARE(10 * digit(2) + digit(6), 0);
+    }
+
+    // The chip that makes the jump
+    {
+        Example jump("panda-run/jump", 2);
+        auto *key = jump.labeled("Key");
+        auto *step = jump.labeled("Step");
+        const auto lights = jump.all(ElementType::Led); // The height with its highest bit first, Air and High
+        QCOMPARE(static_cast<int>(lights.size()), 6);
+        const auto height = [&] {
+            int number = 0;
+            for (int bit = 0; bit < 4; ++bit) {
+                number = 2 * number + Example::value(lights.at(bit));
+            }
+            return number;
+        };
+        jump.pulse(step);
+        QCOMPARE(height(), 0);
+
+        // It goes up and down the same way, and a key that stays down is only one jump
+        jump.set(key, true);
+        for (int turn = 1; turn <= 36; ++turn) {
+            jump.pulse(step);
+            const int wanted = std::max(0, std::min(turn, 31 - turn));
+            QCOMPARE(height(), wanted);
+            QCOMPARE(Example::value(lights.at(4)), int(wanted > 0));
+            QCOMPARE(Example::value(lights.at(5)), int(wanted >= 4));
+        }
+        jump.set(key, false);
+
+        // A second press while the panda is in the air only counts in the last quarter of the jump
+        for (const int second : {23, 24}) {
+            jump.pulse(key);
+            for (int turn = 0; turn < second; ++turn) {
+                jump.pulse(step);
+            }
+            jump.pulse(key);
+            for (int turn = second; turn < 33; ++turn) {
+                jump.pulse(step);
+            }
+            QCOMPARE(height(), int(second == 24));
+        }
+    }
+
+    Example example("panda-run/panda-run", 2);
+    auto *key = example.labeled("Jump");
+    auto *start = example.labeled("Start");
+    auto *run = example.all(ElementType::SRLatch).first();
+    const auto clocks = example.all(ElementType::Clock); // The slow one first
+    const auto road = example.across(ElementType::DFlipFlop); // Each place of the road, the last one first
+    QCOMPARE(static_cast<int>(clocks.size()), 3);
+    QCOMPARE(static_cast<int>(road.size()), 9);
+    GraphicElement *jump = nullptr;
+    GraphicElement *steps = nullptr;
+    GraphicElement *score = nullptr;
+    for (auto *chip : example.all(ElementType::IC)) {
+        switch (chip->outputSize()) {
+        case 4:  steps = chip; break; // Move, and the number of the small step
+        case 6:  jump = chip; break;  // The height, Air and High
+        case 10: score = chip; break; // Faster, Fast, and the two digits
+        default: break;               // The dice
+        }
+    }
+    QVERIFY(jump && steps && score);
+    auto stumps = example.all(ElementType::Led); // The lights of the nine places are the lowest ones of the picture
+    QCOMPARE(static_cast<int>(stumps.size()), 16);
+    stumps = stumps.mid(7);
+
+    // The road as the player sees it, for example "...S....." with a stump in the fourth place. The panda is over the first two
+    const auto seen = [&] {
+        QString picture;
+        for (int place = 0; place < 9; ++place) {
+            const int stump = Example::value(stumps.at(place), 3);
+            picture.append(QChar((stump != Example::output(road.at(place), 0, 1)) ? '?' : (stump == 1) ? 'S' : '.'));
+        }
+        return picture;
+    };
+    const auto step = [&] { return Example::output(steps, 1, 3); };
+    const auto height = [&] { return Example::output(jump, 0, 4); };
+    const auto points = [&] { return 10 * Example::output(score, 2, 4) + Example::output(score, 6, 4); };
+    const auto runs = [&] { return Example::output(run, 0, 1); };
+    const auto pass = [&](const int turns) {
+        for (int turn = 0; turn < turns; ++turn) {
+            example.pulse(clocks.first());
+        }
+    };
+    const QString empty(9, '.');
+
+    // It opens ready to start. The key does nothing yet
+    pass(2);
+    example.pulse(key);
+    pass(2);
+    QCOMPARE(runs(), 0);
+    QCOMPARE(seen(), empty);
+    QCOMPARE(step(), 0);
+    QCOMPARE(height(), 0);
+    QCOMPARE(points(), 0);
+
+    // In a run each turn of the slow clock is a small step, and the other two clocks do nothing
+    example.pulse(start);
+    QCOMPARE(runs(), 1);
+    pass(3);
+    QCOMPARE(step(), 3);
+    example.pulse(clocks.at(1));
+    example.pulse(clocks.at(2));
+    QCOMPARE(step(), 3);
+    pass(4);
+
+    // A new stump comes in at the last place, soon and with eight free ones before it
+    pass(1);
+    for (int place = 0; place < 8 && seen() == empty; ++place) {
+        pass(8);
+    }
+    QCOMPARE(seen(), QString("........S"));
+    QCOMPARE(step(), 0);
+
+    // It moves one place at each eighth step, and the next one is always at least five places behind it
+    for (int place = 7; place >= 2; --place) {
+        pass(8);
+        QCOMPARE(static_cast<int>(seen().indexOf('S')), place);
+        const auto next = static_cast<int>(seen().indexOf('S', place + 1));
+        QVERIFY(next < 0 || next >= place + 5);
+    }
+
+    // The panda jumps over it, which is one point
+    QCOMPARE(points(), 0);
+    example.pulse(key);
+    for (int turn = 1; turn <= 24; ++turn) {
+        pass(1);
+        QCOMPARE(height(), std::min(turn, 31 - turn));
+        QCOMPARE(runs(), 1);
+        QCOMPARE(points(), int(turn == 24));
+    }
+    pass(8);
+    QCOMPARE(height(), 0);
+
+    // Without a jump the next one ends the run, at the moment when it touches the panda
+    for (int turn = 0; turn < 100 && runs() == 1; ++turn) {
+        QVERIFY(seen().at(0) == '.' && seen().at(1) == '.');
+        pass(1);
+    }
+    const QString end = seen();
+    QCOMPARE(runs(), 0);
+    QCOMPARE(static_cast<int>(end.indexOf('S')), 1);
+    QCOMPARE(step(), 0);
+
+    // Then nothing moves until Start, which begins with a free road
+    example.pulse(key);
+    pass(9);
+    QCOMPARE(seen(), end);
+    QCOMPARE(step(), 0);
+    QCOMPARE(height(), 0);
+    QCOMPARE(points(), 1);
+    example.set(start, true);
+    pass(2);
+    QCOMPARE(seen(), empty);
+    QCOMPARE(points(), 0);
+    QCOMPARE(step(), 0);
+    example.set(start, false);
+    pass(5);
+    QCOMPARE(runs(), 1);
+    QCOMPARE(step(), 5);
+
+    // Start also works in the middle of a jump
+    example.pulse(key);
+    pass(9);
+    QCOMPARE(height(), 9);
+    example.pulse(start);
+    QCOMPARE(height(), 0);
+    pass(1);
+    QCOMPARE(height(), 0);
+    QCOMPARE(step(), 1);
+    QCOMPARE(runs(), 1);
+}

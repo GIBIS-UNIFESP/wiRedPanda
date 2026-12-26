@@ -67,4 +67,5 @@ private slots:
     void testMessageSign();
     void testPandaRace();
     void testSecretMessages();
+    void testPandaRun();
 };
