@@ -52,4 +52,5 @@ private slots:
     void testWaterTank();
     void testRailwayCrossing();
     void testHouseAlarm();
+    void testMusicBox();
 };

@@ -21,6 +21,7 @@
 
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElementInput.h"
+#include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -2410,4 +2411,130 @@ void TestExamples::testHouseAlarm()
         QCOMPARE(seen(), expected());
     }
     QCOMPARE(offFrom, 0b11110);
+}
+
+void TestExamples::testMusicBox()
+{
+    Example example("music-box/music-box", 2); // Its flip-flops share one clock
+    auto *clock = example.all(ElementType::Clock).first();
+    auto *play = example.all(ElementType::InputSwitch).first();
+
+    // From the lowest note to the highest one, each buzzer has a tooth of the comb, which is an LED
+    const auto buzzers = example.across(ElementType::Buzzer);
+    const QList<double> frequencies{523, 587, 659, 698, 784, 880, 988}; // C5 to B5
+    QCOMPARE(buzzers.size(), frequencies.size());
+    for (int i = 0; i < buzzers.size(); ++i) {
+        QCOMPARE(buzzers.at(i)->frequency(), frequencies.at(i));
+    }
+    QList<GraphicElement *> teeth;
+    GraphicElement *drum = nullptr;
+    const auto leds = example.across(ElementType::Led);
+    for (auto *led : leds) {
+        if (led->inputSize() == 1) {
+            teeth.append(led);
+        } else {
+            drum = led;
+        }
+    }
+    QCOMPARE(teeth.size(), buzzers.size());
+    QVERIFY(drum != nullptr);
+
+    // The "Ode to Joy": each note, and how many turns of the clock it takes. A turn is half a beat
+    const QString score = "E2 E2 F2 G2  G2 F2 E2 D2  C2 C2 D2 E2  E3 D1 D4 "
+                          "E2 E2 F2 G2  G2 F2 E2 D2  C2 C2 D2 E2  D3 C1 C4";
+    constexpr int silence = -1;
+    constexpr int turns = 64;
+    Values tune; // What sounds in each half of a turn. A note ends half a turn before the next one
+    const auto notes = score.split(' ', Qt::SkipEmptyParts);
+    for (const auto &note : notes) {
+        const int number = static_cast<int>(QString("CDEFGAB").indexOf(note.front()));
+        tune.append(Values(2 * note.back().digitValue() - 1, number));
+        tune.append(silence);
+    }
+    QCOMPARE(tune.size(), 2 * turns);
+    for (int i = 2 * turns - 3; i < 2 * turns; ++i) {
+        tune[i] = silence; // The last turn is the row where it waits for Play, so the last note is shorter
+    }
+
+    int turn = 0; // It is 0 while Play is off
+    const auto expected = [&](const bool high) {
+        Values sounds(7, 0);
+        const int note = (turn == 0) ? silence : tune.at(2 * (turn - 1) + (high ? 0 : 1));
+        if (note != silence) {
+            sounds[note] = 1;
+        }
+        return sounds + sounds + Values{turn & 1, (turn >> 1) & 1};
+    };
+    const auto seen = [&] {
+        return Example::values(buzzers) + Example::values(teeth) + Values{Example::value(drum, 0), Example::value(drum, 1)};
+    };
+
+    // It opens silent, and waits for Play
+    for (int i = 0; i < 3; ++i) {
+        QCOMPARE(seen(), expected(false));
+        example.set(clock, true);
+        QCOMPARE(seen(), expected(true));
+        example.set(clock, false);
+    }
+
+    // It plays the tune again and again
+    example.set(play, true);
+    QCOMPARE(seen(), expected(false));
+    for (int i = 0; i < 2 * turns + 10; ++i) {
+        example.set(clock, true);
+        turn = turn % turns + 1;
+        QCOMPARE(seen(), expected(true));
+        example.set(clock, false);
+        QCOMPARE(seen(), expected(false));
+    }
+
+    // It is silent as soon as Play goes off, and then begins with the first note
+    const QList<int> stops{1, 2, 3, 4, 8, 16, 32, 63, 64};
+    for (const int stop : stops) {
+        for (const bool high : {true, false}) {
+            example.set(play, false);
+            example.set(play, true);
+            for (int i = 1; i < stop; ++i) {
+                example.pulse(clock);
+            }
+            example.set(clock, true);
+            example.set(clock, high);
+            turn = stop;
+            QCOMPARE(seen(), expected(high));
+            example.set(play, false);
+            turn = 0;
+            QCOMPARE(seen(), expected(high));
+            example.set(play, true);
+            QCOMPARE(seen(), expected(high));
+            example.set(clock, false);
+            example.set(clock, true);
+            turn = 1;
+            QCOMPARE(seen(), expected(true));
+            example.set(clock, false);
+            QCOMPARE(seen(), expected(false));
+        }
+    }
+
+    // Any number of a note can be written in the second row. S0, its first bit here, is 1 when the note goes on
+    auto *memory = dynamic_cast<TruthTable *>(example.all(ElementType::TruthTable).first());
+    QVERIFY(memory != nullptr);
+    const Values silent(7, 0);
+    example.set(play, false);
+    for (int code = 0; code < 16; ++code) {
+        for (int output = 0; output < 4; ++output) {
+            memory->key().setBit(256 * output + 1, (code >> (3 - output)) & 1);
+        }
+        Values sounds = silent;
+        if ((code & 7) != 0) {
+            sounds[(code & 7) - 1] = 1;
+        }
+        example.set(play, true);
+        example.set(clock, true);
+        QCOMPARE(Example::values(buzzers), sounds);
+        QCOMPARE(Example::values(teeth), sounds);
+        example.set(clock, false);
+        QCOMPARE(Example::values(buzzers), (code >= 8) ? sounds : silent);
+        example.set(play, false);
+        QCOMPARE(Example::values(buzzers), silent);
+    }
 }
