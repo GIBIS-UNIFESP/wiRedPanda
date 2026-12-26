@@ -40,6 +40,7 @@
         "Demux",
         "IC",
         "TruthTable",
+        "Frame",
         "Line",
         "Text"
       ]
@@ -145,6 +146,14 @@
         "output_size": {
           "type": "integer",
           "minimum": 0
+        },
+        "frame_width": {
+          "type": "number",
+          "description": "Width of a frame, in multiples of 16"
+        },
+        "frame_height": {
+          "type": "number",
+          "description": "Height of a frame, in multiples of 16"
         },
         "text_html": {
           "type": "string",
@@ -1714,6 +1723,14 @@
                 "label": {
                   "type": "string"
                 },
+                "frame_width": {
+                  "type": "number",
+                  "description": "Width of a frame, in multiples of 16"
+                },
+                "frame_height": {
+                  "type": "number",
+                  "description": "Height of a frame, in multiples of 16"
+                },
                 "text_html": {
                   "type": "string",
                   "description": "Text with its formatting, as HTML with only h1, h2, p, ul, ol, li, table, tr, th, td, br, b, i, u, sub, sup and span with a color as its class. Every tag has to be closed"
@@ -1923,6 +1940,14 @@
                 "label": {
                   "type": "string",
                   "description": "Element label"
+                },
+                "frame_width": {
+                  "type": "number",
+                  "description": "Width of a frame, in multiples of 16"
+                },
+                "frame_height": {
+                  "type": "number",
+                  "description": "Height of a frame, in multiples of 16"
                 },
                 "text_html": {
                   "type": "string",

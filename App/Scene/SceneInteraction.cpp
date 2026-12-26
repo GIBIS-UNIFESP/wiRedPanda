@@ -3,6 +3,7 @@
 
 #include "App/Scene/SceneInteraction.h"
 
+#include <algorithm>
 #include <utility>
 
 #include <QBrush>
@@ -10,10 +11,13 @@
 #include <QGraphicsView>
 #include <QPainterPath>
 #include <QPen>
+#include <QSet>
+#include <QSignalBlocker>
 
 #include "App/Core/SentryHelpers.h"
 #include "App/Core/ThemeManager.h"
 #include "App/Element/GraphicElement.h"
+#include "App/Element/GraphicElements/Frame.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/ConnectionManager.h"
 #include "App/Scene/Scene.h"
@@ -49,6 +53,77 @@ void SceneInteraction::startSelectionRect()
     m_selectionRect.setRect(QRectF(m_selectionStartPoint, m_selectionStartPoint));
     m_selectionRect.show();
     m_selectionRect.update();
+}
+
+void SceneInteraction::findFrameContents(GraphicElement *pressed)
+{
+    // Pressing an element that isn't selected moves only that one
+    const QList<GraphicElement *> moving = pressed->isSelected() ? m_scene->selectedElements() : QList<GraphicElement *>{pressed};
+    QSet<GraphicElement *> known(moving.cbegin(), moving.cend());
+
+    for (auto *element : moving) {
+        const auto *frame = qobject_cast<Frame *>(element);
+        if (!frame) {
+            continue;
+        }
+        const auto inside = frame->contents();
+        for (auto *item : inside) {
+            if (!known.contains(item)) {
+                known.insert(item);
+                m_frameContents.append({item, item->pos(), element, element->pos()});
+                m_dragSnapshot.append({item, item->pos()});
+            }
+        }
+    }
+}
+
+void SceneInteraction::moveFrameContents()
+{
+    if (!m_draggingElement) {
+        return;
+    }
+    for (const auto &content : std::as_const(m_frameContents)) {
+        if (content.element && content.frame) {
+            content.element->setPos(content.elementPos + content.frame->pos() - content.framePos);
+        }
+    }
+}
+
+void SceneInteraction::selectInRect(const QRectF &rect)
+{
+    const auto before = m_scene->selectedItems();
+    {
+        // Selecting a frame only to deselect it would make the property panel load it every time
+        const QSignalBlocker blocker(m_scene);
+        QPainterPath area;
+        area.addRect(rect);
+        m_scene->setSelectionArea(area);
+        const auto selected = m_scene->selectedElements();
+        for (auto *element : selected) {
+            if (const auto *frame = qobject_cast<Frame *>(element); frame && !rect.contains(frame->sceneRect())) {
+                element->setSelected(false);
+            }
+        }
+    }
+
+    const auto after = m_scene->selectedItems();
+    if (QSet<QGraphicsItem *>(before.cbegin(), before.cend()) != QSet<QGraphicsItem *>(after.cbegin(), after.cend())) {
+        emit m_scene->selectionChanged();
+    }
+}
+
+void SceneInteraction::selectFrameAt(const QPointF &pos)
+{
+    Frame *smallest = nullptr;
+    for (auto *element : m_scene->unsortedElements()) {
+        auto *frame = qobject_cast<Frame *>(element);
+        if (frame && frame->sceneRect().contains(pos) && (!smallest || frame->zValue() > smallest->zValue())) {
+            smallest = frame;
+        }
+    }
+    if (smallest) {
+        smallest->setSelected(true);
+    }
 }
 
 bool SceneInteraction::mousePress(QGraphicsSceneMouseEvent *event)
@@ -87,6 +162,12 @@ bool SceneInteraction::mousePress(QGraphicsSceneMouseEvent *event)
 
             for (auto *element : std::as_const(selectedElements_)) {
                 m_dragSnapshot.append({element, element->pos()});
+            }
+
+            // Alt moves a frame alone, to place it around something else
+            m_frameContents.clear();
+            if (m_draggingElement && !(event->modifiers() & (Qt::AltModifier | Qt::ControlModifier))) {
+                findFrameContents(static_cast<GraphicElement *>(item));
             }
         }
 
@@ -159,9 +240,7 @@ bool SceneInteraction::mouseMove(QGraphicsSceneMouseEvent *event)
     if (m_markingSelectionBox) {
         const QRectF rect = QRectF(m_selectionStartPoint, m_mousePos).normalized();
         m_selectionRect.setRect(rect);
-        QPainterPath selectionBox;
-        selectionBox.addRect(rect);
-        m_scene->setSelectionArea(selectionBox);
+        selectInRect(rect);
     }
 
     return false;
@@ -211,6 +290,15 @@ bool SceneInteraction::mouseRelease(QGraphicsSceneMouseEvent *event)
         sentryBreadcrumb("ui", moved ? QStringLiteral("Drag ended: moved") : QStringLiteral("Drag ended: no move"));
         m_draggingElement = false;
         m_dragSnapshot.clear();
+        m_frameContents.clear();
+    }
+
+    if (m_markingSelectionBox && (event->button() == Qt::LeftButton)) {
+        // A press and release at the same place is a click, not a selection box
+        constexpr qreal clickSize = 4.0;
+        if ((std::max)(m_selectionRect.rect().width(), m_selectionRect.rect().height()) < clickSize) {
+            selectFrameAt(m_selectionStartPoint);
+        }
     }
 
     m_selectionRect.hide();

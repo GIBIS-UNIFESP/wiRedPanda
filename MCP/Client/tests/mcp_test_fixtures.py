@@ -289,6 +289,7 @@ ELEMENT_TYPES_TO_TEST = [
     "Demux",
     "IC",
     "TruthTable",
+    "Frame",
     "Line",
     "Text",
     "Clock",

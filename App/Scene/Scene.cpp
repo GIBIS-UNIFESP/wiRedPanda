@@ -31,6 +31,7 @@
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElementInput.h"
 #include "App/Element/GraphicElements/AudioOutputElement.h"
+#include "App/Element/GraphicElements/Frame.h"
 #include "App/Element/GraphicElements/TruthTable.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
@@ -470,7 +471,8 @@ const QList<GraphicElement *> Scene::selectedElements() const
 QGraphicsItem *Scene::itemAt(const QPointF pos) const
 {
     // Topmost first, as Qt does when it chooses which item gets the mouse
-    auto items_ = items(pos, Qt::IntersectsItemShape, Qt::DescendingOrder);
+    const auto exactItems = items(pos, Qt::IntersectsItemShape, Qt::DescendingOrder);
+    auto items_ = exactItems;
     // Also check a small surrounding rectangle so port hit-testing works when
     // the cursor is near but not exactly on the port's bounding box
     items_.append(itemsAt(pos));
@@ -482,16 +484,37 @@ QGraphicsItem *Scene::itemAt(const QPointF pos) const
         }
     }
 
-    // Elements take priority over connections since they render above wires
+    // Elements take priority over connections since they render above wires. The inside of a
+    // selected frame is the exception: everything else there comes first.
+    const auto isFrame = [](const QGraphicsItem *item) {
+        const auto *element = qgraphicsitem_cast<const GraphicElement *>(item);
+        return element && (element->elementType() == ElementType::Frame);
+    };
+    QGraphicsItem *frameInside = nullptr;
+    for (auto *item : exactItems) {
+        if (item->type() != GraphicElement::Type) {
+            continue;
+        }
+        if (!isFrame(item) || static_cast<Frame *>(item)->isGrip(item->mapFromScene(pos))) {
+            return item;
+        }
+        if (!frameInside) {
+            frameInside = item;
+        }
+    }
+    if (frameInside) {
+        const auto wire = std::find_if(exactItems.cbegin(), exactItems.cend(), [](const auto *item) { return item->type() == Connection::Type; });
+        return (wire != exactItems.cend()) ? *wire : frameInside;
+    }
     for (auto *item : std::as_const(items_)) {
-        if (item->type() == GraphicElement::Type) {
+        if (item->type() == GraphicElement::Type && !isFrame(item)) {
             return item;
         }
     }
 
     // Return any remaining custom item (connections, etc.)
     for (auto *item : std::as_const(items_)) {
-        if (item->type() > QGraphicsItem::UserType) {
+        if (item->type() > QGraphicsItem::UserType && !isFrame(item)) {
             return item;
         }
     }
@@ -976,9 +999,24 @@ namespace {
 
 /// Snapshots each element's current position, applies \a newPositions (already computed by the
 /// caller), then pushes one MoveCommand for the whole batch -- the same pattern arrow-key
-/// nudging already uses (see Scene::keyPressEvent()).
-void moveElementsTo(Scene *scene, const QList<GraphicElement *> &elements, const QList<QPointF> &newPositions)
+/// nudging already uses (see Scene::keyPressEvent()). The contents of a frame move with it.
+void moveElementsTo(Scene *scene, QList<GraphicElement *> elements, QList<QPointF> newPositions)
 {
+    const auto moved = elements;
+    for (int i = 0; i < moved.size(); ++i) {
+        const auto *frame = qobject_cast<const Frame *>(moved.at(i));
+        if (!frame) {
+            continue;
+        }
+        const auto inside = frame->contents();
+        for (auto *elm : inside) {
+            if (!elements.contains(elm)) {
+                elements.append(elm);
+                newPositions.append(elm->pos() + newPositions.at(i) - frame->pos());
+            }
+        }
+    }
+
     QList<QPointF> oldPositions;
     oldPositions.reserve(elements.size());
     for (auto *elm : elements) {
@@ -1283,7 +1321,7 @@ bool Scene::nudgeSelection(QKeyEvent *event)
     default: return false;
     }
 
-    const QList<GraphicElement *> selected = selectedElements();
+    const QList<GraphicElement *> selected = Frame::withContents(selectedElements());
     if (selected.isEmpty()) {
         return false; // nothing selected — let the arrow key scroll the view
     }
@@ -1447,6 +1485,7 @@ void Scene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 
     if (!m_interaction.mouseMove(event)) {
         QGraphicsScene::mouseMoveEvent(event);
+        m_interaction.moveFrameContents();
     }
 }
 

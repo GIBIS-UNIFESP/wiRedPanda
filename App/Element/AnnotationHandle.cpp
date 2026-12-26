@@ -10,7 +10,7 @@
 
 namespace {
 
-constexpr qreal kRadius = 5.0;     ///< Size of the drawn circle.
+constexpr qreal kRadius = 5.0;     ///< Size of the drawn circle or square.
 constexpr qreal kGrabRadius = 9.0; ///< Size of the area that reacts to the mouse.
 
 } // namespace
@@ -37,7 +37,11 @@ void AnnotationHandle::paint(QPainter *painter, const QStyleOptionGraphicsItem *
     painter->setRenderHint(QPainter::Antialiasing);
     painter->setBrush(theme.m_sceneBgBrush);
     painter->setPen(QPen(theme.m_selectionPen, 2));
-    painter->drawEllipse(QPointF(), kRadius, kRadius);
+    if (m_square) {
+        painter->drawRoundedRect(QRectF(-kRadius, -kRadius, 2 * kRadius, 2 * kRadius), 2, 2);
+    } else {
+        painter->drawEllipse(QPointF(), kRadius, kRadius);
+    }
 }
 
 void AnnotationHandle::mousePressEvent(QGraphicsSceneMouseEvent *event)

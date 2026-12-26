@@ -45,6 +45,7 @@ set(SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Display16.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Display7.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/DLatch.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Frame.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/InputButton.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/InputGND.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/InputRotary.cpp
@@ -195,6 +196,7 @@ set(HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Display16.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Display7.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/DLatch.h
+    ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/Frame.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/InputButton.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/InputGND.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Element/GraphicElements/InputRotary.h
@@ -463,6 +465,7 @@ set(TEST_WIREDPANDA_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestElementLabel.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestElementProperties.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestFeatures.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestFrame.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestGeometry.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestGraphicElement.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestGraphicElementSerializer.cpp
@@ -692,6 +695,7 @@ set(TEST_WIREDPANDA_HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestElementLabel.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestElementProperties.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestFeatures.h
+    ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestFrame.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestGeometry.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestGraphicElement.h
     ${CMAKE_CURRENT_LIST_DIR}/Tests/Unit/Elements/TestGraphicElementSerializer.h

@@ -711,6 +711,7 @@ void ArduinoCodeGen::assignVariablesRec(const QVector<GraphicElement *> &element
         case ElementType::InputVcc:
         case ElementType::JKLatch:
         case ElementType::Led:
+        case ElementType::Frame:
         case ElementType::Line:
         case ElementType::Text:
         case ElementType::Unknown:
@@ -1100,6 +1101,7 @@ void ArduinoCodeGen::assignLogicOperator(GraphicElement *elm)
     case ElementType::JKFlipFlop:
     case ElementType::JKLatch:
     case ElementType::Led:
+    case ElementType::Frame:
     case ElementType::Line:
     case ElementType::Mux:
     case ElementType::SRFlipFlop:

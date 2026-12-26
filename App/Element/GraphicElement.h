@@ -209,7 +209,7 @@ public:
     /// Returns the label child item's bounding rect in scene coordinates -- used to position the
     /// inline rename editor over the visible label. Empty when the label has no text yet (a
     /// caller should fall back to the element's own sceneBoundingRect() in that case).
-    QRectF labelSceneBoundingRect() const;
+    virtual QRectF labelSceneBoundingRect() const;
 
     // --- Embedded IC ---
 
@@ -389,6 +389,25 @@ public:
 
     /// Sets the vertical mirror state and updates the item transform.
     void setFlippedY(bool flipped);
+
+    // --- Turning and Mirroring With a Selection ---
+
+    /// Center of the 64 px body that most elements have, in local coordinates.
+    static constexpr QPointF kBodyCenter{32, 32};
+
+    /// Returns the point that moves when a selection is turned or mirrored: the position, which is
+    /// the corner of a 64 px body. An element of another size returns where that corner would be
+    /// for a body with the same center.
+    virtual QPointF turningPoint() const { return pos(); }
+
+    /// Moves the element so that turningPoint() becomes \a point.
+    virtual void setTurningPoint(const QPointF &point) { setPos(point); }
+
+    /// Turns the element by \a angle degrees around its own center.
+    virtual void turn(int angle) { setRotation(rotation() + angle); }
+
+    /// Mirrors the element around its own center: left to right if \a axis is 0, top to bottom if 1.
+    virtual void mirror(int axis) { (axis == 0) ? setFlippedX(!isFlippedX()) : setFlippedY(!isFlippedY()); }
 
     // --- Geometric Properties ---
 

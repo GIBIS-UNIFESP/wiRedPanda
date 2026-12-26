@@ -857,6 +857,7 @@ void SystemVerilogCodeGen::declareAuxVariablesRec(const QVector<GraphicElement *
                 case ElementType::InputVcc:
                 case ElementType::JKLatch:
                 case ElementType::Led:
+                case ElementType::Frame:
                 case ElementType::Line:
                 case ElementType::Nand:
                 case ElementType::Node:
@@ -1384,6 +1385,7 @@ void SystemVerilogCodeGen::assignVariablesRec(const QVector<GraphicElement *> &e
             case ElementType::InputVcc:
             case ElementType::JKLatch:
             case ElementType::Led:
+            case ElementType::Frame:
             case ElementType::Line:
             case ElementType::Nand:
             case ElementType::Node:
@@ -1455,6 +1457,7 @@ QString SystemVerilogCodeGen::generateLogicExpressionImpl(GraphicElement *elm, Q
     case ElementType::JKFlipFlop:
     case ElementType::JKLatch:
     case ElementType::Led:
+    case ElementType::Frame:
     case ElementType::Line:
     case ElementType::Mux:
     case ElementType::SRFlipFlop:

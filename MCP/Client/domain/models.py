@@ -28,6 +28,8 @@ class ElementInfo(BaseModel):
     output_size: Annotated[int, Field(ge=0, le=64)] | None = None
     rotation: Annotated[float, Field(ge=-360, le=360)] | None = None
     color: str | None = None
+    frame_width: float | None = None
+    frame_height: float | None = None
     text_html: str | None = None
     text_style: str | None = None
     text_background: bool | None = None

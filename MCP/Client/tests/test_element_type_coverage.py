@@ -134,7 +134,7 @@ class ElementTypeCoverageTests(MCPTestBase):
         # IC is intentionally excluded: it requires a .panda file and must be created
         # via instantiate_ic, not create_element. See test_simulation_ic_operations.
         return await self._test_element_type_group(
-            ["Mux", "Demux", "TruthTable", "Line", "Text"],
+            ["Mux", "Demux", "TruthTable", "Frame", "Line", "Text"],
             "Complex element",
             "test_missing_complex_element_types",
         )

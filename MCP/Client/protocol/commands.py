@@ -361,6 +361,8 @@ class SetElementPropertiesCommand(MCPCommand):
         element_id: Annotated[int, Field(gt=0)]
         label: str | None = Field(default=None)
         color: str | None = Field(default=None)
+        frame_width: float | None = Field(default=None, description="Width of a frame, in multiples of 16")
+        frame_height: float | None = Field(default=None, description="Height of a frame, in multiples of 16")
         text_html: str | None = Field(
             default=None,
             description=(

@@ -38,7 +38,7 @@ QSet<T *> findFeedbackNodes(
     QStack<T *> sccStack;
     QSet<T *> onStack;
 
-    struct Frame {
+    struct Visit {
         T *node;
         int successorIdx;
     };
@@ -48,7 +48,7 @@ QSet<T *> findFeedbackNodes(
             continue;
         }
 
-        QStack<Frame> callStack;
+        QStack<Visit> callStack;
         nodeIndex[element] = indexCounter;
         lowlink[element] = indexCounter;
         ++indexCounter;
@@ -57,15 +57,15 @@ QSet<T *> findFeedbackNodes(
         callStack.push({element, 0});
 
         while (!callStack.isEmpty()) {
-            auto &frame = callStack.top();
-            T *node = frame.node;
+            auto &visit = callStack.top();
+            T *node = visit.node;
 
             const auto it = successors.constFind(node);
             const int succCount = (it != successors.constEnd()) ? static_cast<int>(it->size()) : 0;
 
-            if (frame.successorIdx < succCount) {
-                T *succ = (*it)[frame.successorIdx];
-                ++frame.successorIdx;
+            if (visit.successorIdx < succCount) {
+                T *succ = (*it)[visit.successorIdx];
+                ++visit.successorIdx;
 
                 if (!nodeIndex.contains(succ)) {
                     nodeIndex[succ] = indexCounter;

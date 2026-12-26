@@ -87,6 +87,7 @@ QString ElementFactory::description(const ElementType type)
     case ElementType::JKFlipFlop:  return tr("JK flip-flop: set, reset or toggle on the active clock edge.");
     case ElementType::TFlipFlop:   return tr("T flip-flop: toggles on the active clock edge when T is HIGH.");
     case ElementType::Text:        return tr("Text: a free-text annotation on the canvas.");
+    case ElementType::Frame:       return tr("Frame: a titled area that groups a part of the circuit.");
     case ElementType::Line:        return tr("Line: a decorative annotation on the canvas.");
     default:                       return {};
     }

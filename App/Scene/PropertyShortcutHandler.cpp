@@ -102,6 +102,7 @@ void PropertyShortcutHandler::adjustMainProperty(int dir)
         case ElementType::DFlipFlop:
         case ElementType::DLatch:
         case ElementType::Demux:
+        case ElementType::Frame:
         case ElementType::IC:
         case ElementType::InputButton:
         case ElementType::InputGnd:
@@ -158,6 +159,7 @@ void PropertyShortcutHandler::adjustSecondaryProperty(int dir)
                                                                   newSize, m_scene, false));
             break;
         }
+        case ElementType::Frame:
         case ElementType::Led:
         case ElementType::Text:
             if (element->hasColors())

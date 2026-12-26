@@ -38,7 +38,7 @@ public:
     Q_ENUM(WirelessMode)
 
     /// Numeric identifiers for every concrete element type.
-    enum class ElementType { // last element is 33
+    enum class ElementType { // last element is 34
         And = 5,          ///< AND gate.
         AudioBox = 31,    ///< Audio playback element.
         Buzzer = 26,      ///< Buzzer output element.
@@ -49,6 +49,7 @@ public:
         Display14 = 27,   ///< 14-segment alphanumeric display.
         Display16 = 33,   ///< 16-segment alphanumeric display.
         Display7 = 14,    ///< 7-segment numeric display.
+        Frame = 34,       ///< Titled area behind a part of the circuit (no logical function).
         IC = 22,          ///< Integrated circuit (sub-circuit loaded from a .panda file).
         InputButton = 1,  ///< Momentary push-button input (active while pressed).
         InputGnd = 13,    ///< Constant logic low (GND) source.

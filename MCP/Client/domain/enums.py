@@ -62,6 +62,7 @@ class ElementType(str, Enum):
     # Special Elements
     IC = "IC"
     TRUTH_TABLE = "TruthTable"
+    FRAME = "Frame"
     LINE = "Line"
     TEXT = "Text"
 

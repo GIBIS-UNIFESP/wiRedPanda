@@ -334,12 +334,11 @@ RotateCommand::RotateCommand(const QList<GraphicElement *> &items, const int ang
     , m_angle(angle)
 {
     setText(tr("Rotate %1 degrees").arg(m_angle));
-    m_positions.reserve(items.size());
+    m_turningPoints.reserve(items.size());
 
     for (auto *item : items) {
-        m_positions.append(item->pos());
         item->setPos(item->pos());
-
+        m_turningPoints.append(item->turningPoint());
     }
 }
 
@@ -349,8 +348,8 @@ void RotateCommand::undo()
 
     for (int i = 0; i < elements.size(); ++i) {
         auto *elm = elements.at(i);
-        elm->setRotation(elm->rotation() - m_angle);
-        elm->setPos(m_positions.at(i));
+        elm->turn(-m_angle);
+        elm->setTurningPoint(m_turningPoints.at(i));
         elm->update();
         elm->setSelected(true);
     }
@@ -366,8 +365,9 @@ void RotateCommand::redo()
     int sz = 0;
 
     for (auto *elm : elements) {
-        cx += elm->pos().x();
-        cy += elm->pos().y();
+        const QPointF point = elm->turningPoint();
+        cx += point.x();
+        cy += point.y();
         ++sz;
     }
 
@@ -384,8 +384,9 @@ void RotateCommand::redo()
     transform.translate(-cx, -cy);
 
     for (auto *elm : elements) {
-        elm->setPos(transform.map(elm->pos()));
-        elm->setRotation(elm->rotation() + m_angle);
+        const QPointF point = transform.map(elm->turningPoint());
+        elm->turn(m_angle);
+        elm->setTurningPoint(point);
     }
 
     m_scene->setAutosaveRequired();
@@ -909,17 +910,18 @@ FlipCommand::FlipCommand(const QList<GraphicElement *> &items, const int axis, S
 
     // Compute the bounding box of all selected elements so redo() can mirror
     // each position about the selection's own axis rather than the scene origin
-    double xmin = items.constFirst()->pos().rx();
-    double ymin = items.constFirst()->pos().ry();
+    double xmin = items.constFirst()->turningPoint().x();
+    double ymin = items.constFirst()->turningPoint().y();
     double xmax = xmin;
     double ymax = ymin;
 
     for (auto *item : items) {
         m_positions.append(item->pos());
-        xmin = (std::min)(xmin, item->pos().rx());
-        ymin = (std::min)(ymin, item->pos().ry());
-        xmax = (std::max)(xmax, item->pos().rx());
-        ymax = (std::max)(ymax, item->pos().ry());
+        const QPointF point = item->turningPoint();
+        xmin = (std::min)(xmin, point.x());
+        ymin = (std::min)(ymin, point.y());
+        xmax = (std::max)(xmax, point.x());
+        ymax = (std::max)(ymax, point.y());
     }
 
     m_minPos = QPointF(xmin, ymin);
@@ -937,7 +939,7 @@ void FlipCommand::undo()
 void FlipCommand::redo()
 {
     for (auto *elm : elements()) {
-        auto pos = elm->pos();
+        auto pos = elm->turningPoint();
 
         // axis == 0: mirror across the vertical axis (flip horizontally)
         // axis == 1: mirror across the horizontal axis (flip vertically)
@@ -945,14 +947,13 @@ void FlipCommand::redo()
         (m_axis == 0) ? pos.setX(m_minPos.rx() + (m_maxPos.rx() - pos.rx()))
                       : pos.setY(m_minPos.ry() + (m_maxPos.ry() - pos.ry()));
 
-        elm->setPos(pos);
+        elm->setTurningPoint(pos);
 
         // Toggle the element's mirror flag for the appropriate axis. Rotatable elements get a
         // true single-axis reflection of the whole item (scale(-1) about the pixmap centre);
         // non-rotatable input/output elements mirror only their ports, keeping the graphic
         // upright. Toggling is an involution, so undo == redo.
-        (m_axis == 0) ? elm->setFlippedX(!elm->isFlippedX())
-                      : elm->setFlippedY(!elm->isFlippedY());
+        elm->mirror(m_axis);
     }
 
     m_scene->setAutosaveRequired();

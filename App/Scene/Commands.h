@@ -149,7 +149,7 @@ private:
     /// Defines how many degrees will be rotated, in clockwise direction, in this command.
     int m_angle;
 
-    QList<QPointF> m_positions;
+    QList<QPointF> m_turningPoints; ///< From before the rotation; see GraphicElement::turningPoint().
 };
 
 /**

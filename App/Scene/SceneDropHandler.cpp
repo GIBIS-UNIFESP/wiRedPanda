@@ -15,6 +15,7 @@
 #include "App/Core/MimeTypes.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElement.h"
+#include "App/Element/GraphicElements/Frame.h"
 #include "App/Element/IC.h"
 #include "App/IO/Serialization.h"
 #include "App/IO/SerializationContext.h"
@@ -38,9 +39,9 @@ bool SceneDropHandler::isSupportedDropFormat(const QMimeData *mimeData)
 
 void SceneDropHandler::startTyping(GraphicElement *element)
 {
-    // A new text is useless until it says something. Queued, so that the drop or the double-click
+    // A new text is useless until it says something, and a frame needs a title. Queued, so that the drop or the double-click
     // that created it ends first and doesn't take the keyboard back.
-    if (element->hasTextStyle()) {
+    if (element->hasTextStyle() || element->elementType() == ElementType::Frame) {
         QMetaObject::invokeMethod(element, [scene = m_scene, element] { scene->startInlineEdit(element); }, Qt::QueuedConnection);
     }
 }
@@ -157,6 +158,14 @@ void SceneDropHandler::addFromMimeData(QMimeData *mimeData, std::optional<QPoint
         element->loadFromDrop(payload.icFileName, m_scene->contextDir());
     }
 
+    // A frame added while several elements are selected goes around them
+    QRectF selectedArea;
+    if (const auto selected = m_scene->selectedElements(); payload.type == ElementType::Frame && selected.size() > 1) {
+        for (const auto *elm : selected) {
+            selectedArea |= elm->sceneBoundingRect() | elm->mapRectToScene(elm->childrenBoundingRect());
+        }
+    }
+
     qCDebug(zero) << "Adding the element to the scene.";
     auto *raw = element.release();
     m_scene->receiveCommand(new AddItemsCommand({raw}, m_scene));
@@ -170,7 +179,9 @@ void SceneDropHandler::addFromMimeData(QMimeData *mimeData, std::optional<QPoint
     // Add-without-drag (double-click / search): drop it where the caller asked (the view
     // centre) so it lands in sight instead of at the scene origin. The grid snap in
     // GraphicElement::itemChange rounds the final position.
-    if (scenePos) {
+    if (!selectedArea.isEmpty()) {
+        static_cast<Frame *>(raw)->surround(selectedArea);
+    } else if (scenePos) {
         raw->setPos(*scenePos - raw->dropAnchor({}));
     }
     startTyping(raw);

@@ -31,6 +31,9 @@ public:
     std::function<void()> onRelease;                     ///< The drag ended.
     std::function<void()> onDoubleClick;                 ///< The handle was double-clicked.
 
+    /// Draws a square instead of a circle, for handles that resize an area.
+    void setSquare(const bool square) { m_square = square; }
+
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
@@ -42,4 +45,5 @@ protected:
 
 private:
     bool m_dragging = false;
+    bool m_square = false;
 };

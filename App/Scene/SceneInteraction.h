@@ -52,6 +52,10 @@ public:
     /// \returns \c true if the double-click was fully handled (caller skips the base call).
     bool mouseDoubleClick(QGraphicsSceneMouseEvent *event);
 
+    /// Moves what is inside the frames being dragged along with them. Called after the frames
+    /// themselves were moved by the base-class event.
+    void moveFrameContents();
+
     /// Last known cursor position in scene coordinates.
     [[nodiscard]] QPointF lastMousePos() const { return m_mousePos; }
 
@@ -62,6 +66,16 @@ public:
     void applyTheme(const ThemeAttributes &theme);
 
 private:
+    /// Finds what has to follow the frames in the drag that \a pressed starts.
+    void findFrameContents(GraphicElement *pressed);
+
+    /// Selects what the rubber band touches. A frame has to be entirely in it, or selecting a
+    /// part of the circuit inside one would also select the frame.
+    void selectInRect(const QRectF &rect);
+
+    /// Selects the frame around \a pos, if any: a click inside a frame is one on the frame.
+    void selectFrameAt(const QPointF &pos);
+
     /// Begins a rubber-band selection anchored at the current cursor position.
     void startSelectionRect();
 
@@ -75,6 +89,15 @@ private:
     /// Per-drag snapshot of (element, original position); QPointer auto-clears if an
     /// element is destroyed mid-drag (e.g. Delete shortcut while dragging).
     QList<std::pair<QPointer<GraphicElement>, QPointF>> m_dragSnapshot;
+
+    /// An element that follows a dragged frame, and the original position of both.
+    struct FrameContent {
+        QPointer<GraphicElement> element;
+        QPointF elementPos;
+        QPointer<GraphicElement> frame;
+        QPointF framePos;
+    };
+    QList<FrameContent> m_frameContents;
     bool m_draggingElement = false;
     bool m_markingSelectionBox = false;
 };

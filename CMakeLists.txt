@@ -831,6 +831,7 @@ add_test(NAME TestFileDialogProvider COMMAND test_wiredpanda TestFileDialogProvi
 add_test(NAME TestFileHandler COMMAND test_wiredpanda TestFileHandler WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestFileHandlerSecurity COMMAND test_wiredpanda TestFileHandlerSecurity WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestFiles COMMAND test_wiredpanda TestFiles WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestFrame COMMAND test_wiredpanda TestFrame WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestGeometry COMMAND test_wiredpanda TestGeometry WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestGraphicElementSerializer COMMAND test_wiredpanda TestGraphicElementSerializer WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestGraphicelementAdvanced COMMAND test_wiredpanda TestGraphicelementAdvanced WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1064,7 +1065,7 @@ endforeach()
 
 # Element and Component Unit Tests - Unit category
 foreach(TEST TestBewavedDolphinGui TestAudioBox TestBuzzer TestClock TestClocksAdvanced TestComponents TestDisplays
-        TestElementAppearance TestElementLabel TestElementProperties TestFeatures TestGeometry
+        TestElementAppearance TestElementLabel TestElementProperties TestFeatures TestFrame TestGeometry
         TestGraphicElementSerializer TestGraphicelementAdvanced TestIcons TestInputElements TestInputRotary TestLED
         TestLogicGates TestMultiplexing TestRichText TestSequentialLogic TestText TestTruthTable TestWaveform
         TestWirelessNode)
@@ -1088,7 +1089,7 @@ set_tests_properties(TestScene TestSceneUndoredo TestICInline TestDolphinClipboa
 
 # On Windows, a new window takes the keyboard from the others, also from those of tests that run at the same time.
 # This ends the typing of a label or a text, so the tests that open windows take turns.
-set_tests_properties(TestElementEditor TestExerciseEngine TestGraphicsView TestICUnit TestSceneUiBinder
+set_tests_properties(TestElementEditor TestExerciseEngine TestFrame TestGraphicsView TestICUnit TestSceneUiBinder
     TestTextToolBar TestTourEngine TestWorkspaceUnit PROPERTIES RESOURCE_LOCK active_window)
 set_tests_properties(TestText PROPERTIES RESOURCE_LOCK "clipboard;active_window")
 
@@ -1145,7 +1146,7 @@ set(ALL_TESTS
     TestArduino TestExamples TestFeedback TestFiles TestIC TestICInline
     TestSimulation TestSystemVerilogExport TestWorkspace TestWorkspaceFileops
     TestIcons TestWaveform TestAudioBox TestBuzzer TestClock TestClocksAdvanced
-    TestComponents TestDisplays TestElementAppearance TestElementLabel TestElementProperties TestFeatures
+    TestComponents TestDisplays TestElementAppearance TestElementLabel TestElementProperties TestFeatures TestFrame
     TestGeometry TestGraphicElementSerializer TestGraphicelementAdvanced TestInputElements TestInputRotary TestLED
     TestLogicGates TestMultiplexing TestRichText TestSequentialLogic TestText TestTruthTable TestWirelessNode
     TestElementFactory TestElementLogic TestElementLogicErrors TestNodeLogic TestStatusOps

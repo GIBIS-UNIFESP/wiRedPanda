@@ -453,7 +453,7 @@ QGraphicsObject
         ├── Led, Buzzer, Display  (output elements)
         ├── Mux, Demux            (multiplexing)
         ├── IC                    (sub-circuit / integrated circuit)
-        └── Node, Line, Text      (structural/annotation)
+        └── Node, Text, Frame, Line (structural/annotation)
 ```
 
 ### GraphicElement: The Base Class
@@ -600,6 +600,7 @@ The 31 concrete elements live in `App/Element/GraphicElements/`:
 |------------|------------------|---------------------------------------|
 | Clock      | `Clock.cpp`      | Clock generator with adjustable freq  |
 | Node       | `Node.cpp`       | Wire junction / wireless node (Tx/Rx) |
+| Frame      | `Frame.cpp`      | Titled area around part of a circuit  |
 | Line       | `Line.cpp`       | Decorative line (no logic function)   |
 | Text       | `Text.cpp`       | Text with headings, lists and tables  |
 | TruthTable | `TruthTable.cpp` | Element defined by a truth table      |

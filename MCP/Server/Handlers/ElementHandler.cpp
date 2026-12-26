@@ -12,6 +12,7 @@
 #include "App/Core/Enums.h"
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElement.h"
+#include "App/Element/GraphicElements/Frame.h"
 #include "App/Element/GraphicElements/Text.h"
 #include "App/Element/GraphicElementInput.h"
 #include "App/Element/GraphicElements/Node.h"
@@ -213,6 +214,10 @@ QJsonObject ElementHandler::handleListElements(const QJsonObject &, const QJsonV
         if (element->hasColors()) {
             elementObj["color"] = element->color();
         }
+        if (const auto *frame = qobject_cast<const Frame *>(element)) {
+            elementObj["frame_width"] = frame->size().width();
+            elementObj["frame_height"] = frame->size().height();
+        }
         if (const auto *text = qobject_cast<const Text *>(element)) {
             elementObj["text_style"] = QVariant::fromValue(text->style()).toString();
             elementObj["text_html"] = RichText::toHtml(text->content());
@@ -401,6 +406,15 @@ QJsonObject ElementHandler::handleSetElementProperties(const QJsonObject &params
         newProperties["color"] = newColor;
 
         element->setColor(newColor);
+    }
+
+    if (auto *frame = qobject_cast<Frame *>(element); frame && (params.contains("frame_width") || params.contains("frame_height"))) {
+        const QSizeF oldSize = frame->size();
+        oldProperties["frame_width"] = oldSize.width();
+        oldProperties["frame_height"] = oldSize.height();
+        frame->setSize({params.value("frame_width").toDouble(oldSize.width()), params.value("frame_height").toDouble(oldSize.height())});
+        newProperties["frame_width"] = frame->size().width();
+        newProperties["frame_height"] = frame->size().height();
     }
 
     if (auto *text = qobject_cast<Text *>(element)) {
