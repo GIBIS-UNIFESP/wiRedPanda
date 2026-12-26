@@ -239,7 +239,7 @@ wiRedPanda/
 │   ├── Fixtures/                           #   Test .panda files
 │   ├── Fuzz/                               #   libFuzzer harnesses (local/manual, not run in CI)
 │   └── Runners/                            #   Unified test entry point
-├── Examples/                               #   21 example .panda circuit files
+├── Examples/                               #   51 example circuits (one made of several files has its own folder)
 ├── MCP/                                    #   Model Context Protocol server (internal use)
 ├── Packaging/                              #   Distro packaging (AUR PKGBUILD, etc.)
 ├── Scripts/                                #   Build and utility scripts
@@ -542,7 +542,7 @@ The `ElementConstraints` are **validated at compile time** by the `constexpr val
 
 ### Element Catalog
 
-The 31 concrete elements live in `App/Element/GraphicElements/`:
+The 32 concrete elements live in `App/Element/GraphicElements/`:
 
 #### Logic Gates (combinational)
 
@@ -1131,7 +1131,7 @@ QString msg = tr("New translatable message");
 
 ## The Test System
 
-wiRedPanda has a comprehensive test suite with **192 test classes**.
+wiRedPanda has a comprehensive test suite with **223 test classes**.
 
 ### Test Organization
 

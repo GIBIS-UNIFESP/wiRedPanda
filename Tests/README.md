@@ -1,6 +1,6 @@
 # wiRedPanda Test Suite
 
-Comprehensive test suite for the wiRedPanda digital logic simulator with 192 tests organized hierarchically by test type and complexity level.
+Comprehensive test suite for the wiRedPanda digital logic simulator with 223 tests organized hierarchically by test type and complexity level.
 
 ## Overview
 
@@ -14,10 +14,10 @@ The test suite is organized into multiple categories to ensure correctness at di
 
 ## Test Statistics
 
-- **Total Tests**: 192 (`grep -c "^add_test(NAME" CMakeLists.txt`)
-- **IC Hierarchy Tests**: 72 (organized in 9 levels of increasing complexity)
+- **Total Tests**: 223 (`grep -c "^add_test(NAME" CMakeLists.txt`)
+- **IC Hierarchy Tests**: 73 (organized in 9 levels of increasing complexity)
 - **Remaining categories** (Integration, Unit, System, Resources, plus the newer Exercise/Tour/MCP/
-  Wiring unit-test groups) make up the other 120 tests — see the directory structure below for
+  Wiring unit-test groups) make up the other 150 tests — see the directory structure below for
   the current breakdown by area rather than a single stale count per category.
 - **Backward Compatibility**: fixtures spanning wiRedPanda versions 1.8 through 5.1.0
 
@@ -26,13 +26,13 @@ The test suite is organized into multiple categories to ensure correctness at di
 ```text
 Tests/
 ├── Integration/              # Full circuit and system integration tests
-│   ├── IC/Tests/             # Hierarchical IC test suite (72 tests)
+│   ├── IC/Tests/             # Hierarchical IC test suite (73 tests)
 │   │   ├── TestLevel1*.cpp   # Basic sequential elements (4 tests)
 │   │   ├── TestLevel2*.cpp   # Combinational circuits (13 tests)
 │   │   ├── TestLevel3*.cpp   # Mid-complexity circuits (5 tests)
 │   │   ├── TestLevel4*.cpp   # Complex circuits (13 tests)
 │   │   ├── TestLevel5*.cpp   # Advanced building blocks (11 tests)
-│   │   ├── TestLevel6*.cpp   # Multi-bit components (8 tests)
+│   │   ├── TestLevel6*.cpp   # Multi-bit components (9 tests)
 │   │   ├── TestLevel7*.cpp   # CPU subcomponents (8 tests)
 │   │   ├── TestLevel8*.cpp   # CPU pipeline stages (4 tests)
 │   │   ├── TestLevel9*.cpp   # Full CPU implementations & supporting components (6 tests)
