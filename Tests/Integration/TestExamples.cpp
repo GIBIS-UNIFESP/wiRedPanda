@@ -4,11 +4,13 @@
 #include "Tests/Integration/TestExamples.h"
 
 #include <algorithm>
+#include <initializer_list>
 #include <iterator>
 #include <stdexcept>
 #include <utility>
 
 #include <QDir>
+#include <QKeySequence>
 #include <QList>
 #include <QMap>
 #include <QMetaMethod>
@@ -2913,4 +2915,218 @@ void TestExamples::testReactionTimer()
     counter.set(counterStart, false);
     counter.set(counterStart, true);
     QCOMPARE(count(), 300 - 256);
+}
+
+void TestExamples::testBambooCatch()
+{
+    // The chip that counts the time of the game: 32 turns of the clock are a second
+    {
+        Example day("bamboo-catch/day", 2);
+        auto *clock = day.labeled("Clock");
+        auto *notStart = day.all(ElementType::InputSwitch).first(); // It is 0 while the player presses Start
+        const auto lights = day.all(ElementType::Led); // Run, and the place of the sun, with its lowest bit first
+        QCOMPARE(static_cast<int>(lights.size()), 5);
+        const auto sun = [&] {
+            int place = 0;
+            for (int bit = 0; bit < 4; ++bit) {
+                place += (Example::value(lights.at(bit + 1)) == 1) ? 1 << bit : 0;
+            }
+            return place;
+        };
+        day.pulse(clock);
+        QCOMPARE(Example::values(lights), (Values{0, 0, 0, 0, 0}));
+        day.set(notStart, false);
+        QCOMPARE(Example::value(lights.first()), 0);
+        day.set(notStart, true);
+        for (int turn = 0; turn < 32 * 32; ++turn) {
+            QCOMPARE(Example::value(lights.first()), 1);
+            QCOMPARE(sun(), turn / 64);
+            day.pulse(clock);
+        }
+        QCOMPARE(Example::values(lights), (Values{0, 0, 0, 0, 0}));
+        day.pulse(clock);
+        QCOMPARE(Example::value(lights.first()), 0);
+    }
+
+    // The chip that counts the time of one shoot
+    {
+        Example timer("bamboo-catch/timer", 2);
+        auto *clock = timer.labeled("Clock");
+        const auto lights = timer.all(ElementType::Led); // 1, 2, 4, Turn, Last and Out
+        QCOMPARE(static_cast<int>(lights.size()), 6);
+        for (const bool afternoon : {false, true}) {
+            timer.set("Fast", afternoon);
+            const int turns = afternoon ? 48 : 64;
+            for (int turn = 0; turn < turns; ++turn) {
+                const int step = turn % 8;
+                QCOMPARE(Example::values(lights), (Values{step & 1, (step >> 1) & 1, step >> 2, int(turn / 8 == 1), int(step == 7), int(turn >= 16)}));
+                timer.pulse(clock);
+            }
+        }
+        for (int turn = 0; turn < 20; ++turn) {
+            timer.pulse(clock);
+        }
+        QCOMPARE(Example::value(lights.last()), 1);
+        timer.set("Back", true);
+        timer.pulse(clock);
+        QCOMPARE(Example::values(lights), (Values{0, 0, 0, 0, 0, 0}));
+    }
+
+    // Two updates for each change: a key turns on a flip-flop at once, and the next one sees it later
+    Example example("bamboo-catch/bamboo-catch", 2);
+    auto *clock = example.all(ElementType::Clock).first();
+    auto *buzzer = example.all(ElementType::Buzzer).first();
+    auto keys = example.all(ElementType::InputButton); // The places from the top, 7 8 9, 4 5 6 and 1 2 3, and then Start
+    QCOMPARE(static_cast<int>(keys.size()), 10);
+    auto *start = keys.takeLast();
+    auto places = example.all(ElementType::Led); // The sky, the nine places and the two digits
+    QCOMPARE(static_cast<int>(places.size()), 12);
+    auto *ones = places.takeLast();
+    auto *tens = places.takeLast();
+    places.removeFirst();
+    const QString numbers = "789456123";
+    for (int i = 0; i < 9; ++i) { // Each button is over its place
+        QCOMPARE(keys.at(i)->trigger().toString(), QString(numbers.at(i)));
+        QCOMPARE(keys.at(i)->pos(), places.at(i)->pos());
+    }
+
+    // What the garden shows: a hole is a point, B is a shoot of bamboo, and P is the panda that eats one
+    const auto garden = [&] {
+        QString picture;
+        for (auto *place : std::as_const(places)) {
+            const int row = Example::value(place, 0);
+            const int column = Example::value(place, 1);
+            const int shoot = Example::value(place, 2);
+            const int panda = Example::value(place, 3);
+            if (row < 0 || column < 0 || shoot < 0 || panda < 0 || (shoot == 1 && panda == 1)) {
+                picture.append("?");
+            } else if (row == 0 || column == 0) {
+                picture.append(".");
+            } else {
+                picture.append(shoot == 1 ? "B" : panda == 1 ? "P" : ".");
+            }
+        }
+        return picture;
+    };
+    const auto only = [](const int place, const char picture) { return QString(9, '.').replace(place, 1, QChar(picture)); };
+    const QString empty(9, '.');
+    const auto score = [&] {
+        int number = 0;
+        for (auto *digit : {tens, ones}) {
+            int value = 0;
+            for (int port = 0; port < 4; ++port) {
+                value = 2 * value + Example::value(digit, port);
+            }
+            number = 10 * number + value;
+        }
+        return number;
+    };
+    const auto pass = [&](const int turns) {
+        for (int turn = 0; turn < turns; ++turn) {
+            example.pulse(clock);
+        }
+    };
+    const auto press = [&](const QList<GraphicElement *> &held, const int turns) {
+        for (auto *button : held) {
+            example.set(button, true);
+        }
+        pass(turns);
+        for (auto *button : held) {
+            example.set(button, false);
+        }
+    };
+    // Waits for the next shoot, and gives its place, or -1 if there isn't exactly one
+    const auto next = [&] {
+        for (int turn = 0; turn < 20 && !garden().contains('B'); ++turn) {
+            pass(1);
+        }
+        const auto place = static_cast<int>(garden().indexOf('B'));
+        return (place >= 0 && garden() == only(place, 'B')) ? place : -1;
+    };
+
+    // Without a game there are no shoots, and the keys do nothing
+    pass(20);
+    press({keys.at(0)}, 2);
+    pass(2);
+    QCOMPARE(garden(), empty);
+    QCOMPARE(score(), 0);
+
+    // The first shoot comes out after half a second, and stays for a second and a half
+    example.pulse(start);
+    pass(15);
+    QCOMPARE(garden(), empty);
+    pass(1);
+    int place = next();
+    QVERIFY(place >= 0);
+    pass(47);
+    QCOMPARE(garden(), only(place, 'B'));
+    pass(1);
+    QCOMPARE(garden(), empty);
+    QCOMPARE(score(), 0);
+
+    // Each shoot that is picked is one point, and the next one is in another place
+    for (int points = 1; points <= 11; ++points) {
+        const int last = place;
+        place = next();
+        QVERIFY(place >= 0);
+        QVERIFY(place != last);
+        press({keys.at(place)}, 1);
+        QCOMPARE(garden(), only(place, 'P'));
+        QCOMPARE(Example::value(buzzer), 1);
+        QCOMPARE(score(), points);
+    }
+    pass(8);
+    QCOMPARE(garden(), empty);
+    QCOMPARE(Example::value(buzzer), 0);
+
+    // A very short click counts too, and one key gives only one point, however long it is down
+    place = next();
+    QVERIFY(place >= 0);
+    press({keys.at(place)}, 0);
+    pass(1);
+    QCOMPARE(score(), 12);
+    place = next();
+    QVERIFY(place >= 0);
+    press({keys.at(place)}, 100);
+    QCOMPARE(score(), 13);
+
+    // A wrong key, or two keys at once, send the shoot back without a point
+    pass(2);
+    example.pulse(start);
+    QCOMPARE(score(), 0);
+    place = next();
+    QVERIFY(place >= 0);
+    press({keys.at((place + 1) % 9)}, 1);
+    QCOMPARE(garden(), empty);
+    pass(1);
+    place = next();
+    QVERIFY(place >= 0);
+    press({keys.at((place + 4) % 9), keys.at(place)}, 1);
+    QCOMPARE(garden(), empty);
+    QCOMPARE(score(), 0);
+
+    // All the keys down do nothing, since they were down before the shoot came out
+    pass(2);
+    for (auto *key : std::as_const(keys)) {
+        example.set(key, true);
+    }
+    pass(20);
+    QCOMPARE(static_cast<int>(garden().count('B')), 1);
+    QCOMPARE(score(), 0);
+    for (auto *key : std::as_const(keys)) {
+        example.set(key, false);
+    }
+
+    // Start begins again at any moment, also while the panda eats
+    pass(2); // The chip sees in two turns that all the keys are up
+    place = next();
+    QVERIFY(place >= 0);
+    press({keys.at(place)}, 1);
+    QCOMPARE(score(), 1);
+    example.pulse(start);
+    QCOMPARE(garden(), empty);
+    QCOMPARE(Example::value(buzzer), 0);
+    QCOMPARE(score(), 0);
+    pass(16);
+    QCOMPARE(static_cast<int>(garden().count('B')), 1);
 }
