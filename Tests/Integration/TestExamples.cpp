@@ -1056,3 +1056,142 @@ void TestExamples::testPandaSays()
         step();
     }
 }
+
+void TestExamples::testGameOfLife()
+{
+    Example example("game-of-life/game-of-life", 2); // Its flip-flops share one clock, and the clicks are the clocks of others
+    auto *run = example.labeled("Run");
+    auto *step = example.labeled("Step");
+    const auto clocks = example.all(ElementType::Clock);
+    QCOMPARE(clocks.size(), 2);
+    auto *fastClock = clocks.at(0);
+    auto *slowClock = clocks.at(1);
+
+    // The buttons without a name are the cells, row by row
+    QList<GraphicElement *> cells;
+    for (auto *button : example.all(ElementType::InputButton)) {
+        if (button->label().isEmpty()) {
+            cells.append(button);
+        }
+    }
+    QCOMPARE(cells.size(), 64);
+    // The first three lights and the last one are the sides of the board, and the others are the cells
+    const auto leds = example.all(ElementType::Led);
+    QCOMPARE(leds.size(), 68);
+    const auto lights = leds.mid(3, 64);
+    const QList<GraphicElement *> sides{leds.at(0), leds.at(1), leds.at(2), leds.at(67)};
+
+    // A board is one number for each row, its first column being the highest bit
+    const auto board = [&lights] {
+        Values rows;
+        for (int row = 0; row < 8; ++row) {
+            int number = 0;
+            for (int column = 0; column < 8; ++column) {
+                number = 2 * number + Example::value(lights.at(8 * row + column));
+            }
+            rows.append(number);
+        }
+        return rows;
+    };
+
+    // The rule of the game, on a board without edges
+    const auto after = [](const Values &rows) {
+        const auto alive = [&rows](const int r, const int c) { return (rows.at((r + 8) % 8) >> (7 - (c + 8) % 8)) & 1; };
+        Values result;
+        for (int row = 0; row < 8; ++row) {
+            int number = 0;
+            for (int column = 0; column < 8; ++column) {
+                int neighbours = -alive(row, column);
+                for (int i = -1; i <= 1; ++i) {
+                    for (int j = -1; j <= 1; ++j) {
+                        neighbours += alive(row + i, column + j);
+                    }
+                }
+                const bool lives = neighbours == 3 || (neighbours == 2 && alive(row, column) == 1);
+                number = 2 * number + (lives ? 1 : 0);
+            }
+            result.append(number);
+        }
+        return result;
+    };
+
+    // Clicks on some cells, all at the same time
+    const auto click = [&](const Values &rows) {
+        for (const bool on : {true, false}) {
+            for (int k = 0; k < 64; ++k) {
+                if ((rows.at(k / 8) >> (7 - k % 8)) & 1) {
+                    dynamic_cast<GraphicElementInput &>(*cells.at(k)).setOn(on);
+                }
+            }
+            example.set(step, false); // Step was off already: this only updates the circuit
+        }
+    };
+
+    // The board opens with the Flower, which waits for the first tick of the fast clock and comes back after 9 generations
+    const Values flower{0, 0, 0, 0b01111110, 0, 0, 0, 0};
+    const Values empty(8, 0);
+    QCOMPARE(board(), flower);
+    example.pulse(fastClock);
+    QCOMPARE(board(), flower);
+    Values expected = flower;
+    for (int generation = 0; generation < 9; ++generation) {
+        expected = after(expected);
+        example.set(slowClock, true);
+        QCOMPARE(board(), expected);
+        example.set(slowClock, false);
+        QCOMPARE(board(), expected);
+    }
+    QCOMPARE(board(), flower);
+
+    // Fast chooses the clock. With Run off, only Step makes a generation
+    QCOMPARE(Example::values(sides), (Values{1, 1, 1, 1}));
+    example.set("Fast", true);
+    example.pulse(slowClock);
+    QCOMPARE(board(), flower);
+    example.pulse(fastClock);
+    expected = after(flower);
+    QCOMPARE(board(), expected);
+    example.set(run, false);
+    QCOMPARE(Example::values(sides), (Values{0, 0, 0, 0}));
+    example.pulse(fastClock);
+    example.pulse(slowClock);
+    QCOMPARE(board(), expected);
+    example.pulse(step);
+    QCOMPARE(board(), after(expected));
+
+    // A click turns a cell on, and off again
+    example.pulse(example.labeled("Clear"));
+    QCOMPARE(board(), empty);
+    const Values some{0b10000001, 0b00100100, 0, 0b01011010, 0b11111111, 0, 0b00010000, 0b10000001};
+    click(some);
+    QCOMPARE(board(), some);
+    click(some);
+    QCOMPARE(board(), empty);
+
+    // A square stays as it is, and a line over the edge turns
+    click({0b10000011, 0, 0, 0b00011000, 0b00011000, 0, 0, 0});
+    example.pulse(step);
+    QCOMPARE(board(), (Values{0b00000001, 0b00000001, 0, 0b00011000, 0b00011000, 0, 0, 0b00000001}));
+    example.pulse(step);
+    QCOMPARE(board(), (Values{0b10000011, 0, 0, 0b00011000, 0b00011000, 0, 0, 0}));
+
+    // The Glider goes one cell down and one to the right in 4 generations, here over the corner
+    example.pulse(example.labeled("Glider"));
+    QCOMPARE(board(), (Values{0b01000000, 0b00100000, 0b11100000, 0, 0, 0, 0, 0}));
+    example.pulse(example.labeled("Clear"));
+    click({0b10000011, 0, 0, 0, 0, 0, 0b00000001, 0b10000000});
+    for (int generation = 0; generation < 4; ++generation) {
+        example.pulse(step);
+    }
+    QCOMPARE(board(), (Values{0b01000000, 0b11000001, 0, 0, 0, 0, 0, 0b10000000}));
+
+    // The Storm fills the board
+    example.pulse(example.labeled("Storm"));
+    expected = {0, 0, 0, 0, 0b00001100, 0b00000100, 0b00010000, 0b00101000};
+    QCOMPARE(board(), expected);
+    for (int generation = 0; generation < 5; ++generation) {
+        example.pulse(step);
+        expected = after(expected);
+        QCOMPARE(board(), expected);
+    }
+}
