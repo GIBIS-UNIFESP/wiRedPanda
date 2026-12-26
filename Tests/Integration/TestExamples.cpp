@@ -884,3 +884,175 @@ void TestExamples::testSmallCpu()
     write({0x17, 0x30, 0x16, 0x31, 0x11, 0x33, 0x22, 0x40, 0x32, 0x90, 0x21, 0x53, 0x31, 0x7F, 0x66});
     QCOMPARE(run(), (Values{7, 14, 21, 28, 35, 42}));
 }
+
+void TestExamples::testPandaSays()
+{
+    Example example("panda-says/panda-says", 1); // Its flip-flops share one clock
+    auto *clock = example.all(ElementType::Clock).first();
+    auto *game = example.labeled("GAME");
+    auto *start = example.all(ElementType::InputButton).last(); // It is below the four colours
+    auto buttons = example.across(ElementType::InputButton);
+    buttons.removeOne(start);
+    QCOMPARE(static_cast<int>(buttons.size()), 4);
+    // Each buzzer is on the same wire as its light
+    const QList<GraphicElement *> notes{example.labeled("C5"), example.labeled("E5"), example.labeled("G5"), example.labeled("C6")};
+    const QList<GraphicElement *> sadNotes{example.labeled("Sad 1"), example.labeled("Sad 2")};
+
+    constexpr int show = 0, over = 1, play = 8; // Outputs of GAME
+    const auto is = [&](const int stage) { return Example::output(game, stage, 1) == 1; };
+    const auto score = [&] { return 10 * example.digit(0) + example.digit(1); };
+    const auto light = [&] { return static_cast<int>(Example::values(notes).indexOf(1)); }; // Or -1 in the dark
+    const auto pass = [&](const int turns) {
+        for (int turn = 0; turn < turns; ++turn) {
+            example.pulse(clock);
+        }
+    };
+    const auto press = [&](const QList<GraphicElement *> &held, const int turns) {
+        for (auto *button : held) {
+            example.set(button, true);
+        }
+        pass(turns);
+        for (auto *button : held) {
+            example.set(button, false);
+        }
+        pass(2);
+    };
+    // The colours that the panda shows, until it is the turn of the player
+    const auto watch = [&] {
+        QList<int> colours;
+        int before = -1;
+        for (int turn = 0; turn < 1000 && !is(play); ++turn) {
+            const int now = is(show) ? light() : -1;
+            if (now >= 0 && before < 0) {
+                colours.append(now);
+            }
+            before = now;
+            pass(1);
+        }
+        return colours;
+    };
+
+    // Nothing happens before Start
+    pass(5);
+    press({buttons.at(0)}, 1);
+    QCOMPARE(Example::output(game, 0, 3), 0);
+    QVERIFY(!is(play));
+    QCOMPARE(score(), 0);
+
+    // The panda shows the same colours each time, and one more
+    press({start}, 1);
+    QList<int> sequence;
+    for (int points = 0; points < 3; ++points) {
+        const auto colours = watch();
+        QVERIFY(is(play));
+        QCOMPARE(static_cast<int>(colours.size()), points + 1);
+        QCOMPARE(colours.first(points), sequence);
+        sequence = colours;
+        for (const int colour : colours) {
+            QCOMPARE(score(), points);
+            press({buttons.at(colour)}, 1);
+            QCOMPARE(light(), colour); // The player sees and hears it too
+        }
+        QCOMPARE(score(), points + 1);
+        QVERIFY(!is(play));
+    }
+
+    // A button held down counts once
+    QCOMPARE(static_cast<int>(watch().size()), 4);
+    press({buttons.at(sequence.first())}, 40);
+    QVERIFY(is(play));
+    QCOMPARE(score(), 3);
+
+    // A wrong button ends the game, with two sad notes and the colour that was right
+    const int right = sequence.at(1);
+    press({buttons.at((right + 1) % 4)}, 1);
+    QVERIFY(is(over));
+    QCOMPARE(Example::values(sadNotes), (Values{1, 0}));
+    pass(8);
+    QCOMPARE(Example::values(sadNotes), (Values{0, 1}));
+    pass(8);
+    QCOMPARE(Example::values(sadNotes), (Values{0, 0}));
+    QCOMPARE(light(), right);
+    pass(16);
+    QCOMPARE(light(), -1);
+    press({buttons.at(right)}, 1);
+    QVERIFY(is(over));
+    QCOMPARE(score(), 3);
+
+    // The buttons don't count in the pause, nor while the panda shows the colours
+    press({start}, 1);
+    QCOMPARE(score(), 0);
+    press(buttons, 1);
+    QVERIFY(!is(over));
+    pass(30);
+    QVERIFY(is(show));
+    press(buttons, 1);
+    const auto shown = watch();
+    QVERIFY(is(play));
+    QCOMPARE(static_cast<int>(shown.size()), 1);
+
+    // Two buttons at the same moment are wrong, even if one of them is right
+    press({buttons.at(shown.first()), buttons.at((shown.first() + 1) % 4)}, 1);
+    QVERIFY(is(over));
+
+    // Start begins a new game at any moment
+    press({start}, 1);
+    const auto first = watch();
+    QCOMPARE(static_cast<int>(first.size()), 1);
+    press({buttons.at(first.first())}, 1);
+    QCOMPARE(score(), 1);
+    press({start}, 1);
+    QCOMPARE(score(), 0);
+    QCOMPARE(static_cast<int>(watch().size()), 1);
+    QVERIFY(is(play));
+
+    // At 20 the player wins, and the panda doesn't show the colours again
+    for (const bool twenty : {false, true}) {
+        Example stages("panda-says/stages", 1);
+        const auto turn = [&](const QString &event) {
+            stages.set(event, true);
+            stages.pulse(stages.labeled("Clock"));
+            stages.set(event, false);
+        };
+        stages.set("Score 20", twenty);
+        turn("Start");
+        QCOMPARE(Example::value(stages.labeled("Ready")), 1);
+        turn("Go");
+        QCOMPARE(Example::value(stages.labeled("Ready")), 0);
+        QCOMPARE(Example::value(stages.labeled("Show")), twenty ? 0 : 1);
+        QCOMPARE(Example::value(stages.labeled("Win")), twenty ? 1 : 0);
+    }
+
+    // The shift register goes through 127 numbers, and never gets to the one that it can't leave
+    Example dice("panda-says/random", 1);
+    const auto number = [&] {
+        int result = 0;
+        for (int place = 1; place <= 7; ++place) {
+            result = 2 * result + Example::value(dice.labeled(QString::number(place)));
+        }
+        return result;
+    };
+    const auto step = [&] { dice.pulse(dice.labeled("Clock")); };
+    QList<int> numbers;
+    dice.set("Step", true);
+    for (int turn = 0; turn < 127; ++turn) {
+        QVERIFY(!numbers.contains(number()));
+        numbers.append(number());
+        step();
+    }
+    QVERIFY(!numbers.contains(127));
+    QCOMPARE(number(), numbers.first());
+
+    // From the same number, the same ones follow: this is why the game needs no memory for the colours
+    constexpr int seed = 50;
+    for (int place = 1; place <= 7; ++place) {
+        dice.set("New " + QString::number(place), (numbers.at(seed) >> (7 - place)) & 1);
+    }
+    dice.set("Load", true);
+    step();
+    dice.set("Load", false);
+    for (int turn = 0; turn < 20; ++turn) {
+        QCOMPARE(number(), numbers.at(seed + turn));
+        step();
+    }
+}

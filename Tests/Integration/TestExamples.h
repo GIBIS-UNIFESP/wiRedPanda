@@ -43,4 +43,5 @@ private slots:
 
     void testFlappyPanda();
     void testSmallCpu();
+    void testPandaSays();
 };
