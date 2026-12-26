@@ -10,6 +10,7 @@
 
 #include "App/Element/GraphicElements/Node.h"
 #include "App/Scene/Scene.h"
+#include "App/Scene/WirelessLink.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
 
@@ -24,7 +25,7 @@ struct Channel {
 /// What a signal goes through on its way over wireless channels.
 struct WirelessPath {
     QSet<Connection *> wires;
-    QSet<Node *> nodes;
+    QSet<std::pair<Node *, Node *>> hops; ///< From a sender to a receiver.
 };
 
 /// Follows signals through the wireless channels of a scene.
@@ -52,7 +53,7 @@ public:
             if (!sender) {
                 continue;
             }
-            path.nodes << receiver << sender;
+            path.hops.insert({sender, receiver});
             for (auto *wire : sender->inputPort()->connections()) {
                 path.wires.insert(wire);
                 if (auto *port = wire->startPort()) {
@@ -78,12 +79,11 @@ public:
         while (!pending.isEmpty()) {
             auto *sender = pending.takeLast();
             const Channel reached = channel(sender);
-            if ((reached.sender != sender) || reached.receivers.isEmpty()) {
+            if (reached.sender != sender) {
                 continue;
             }
-            path.nodes.insert(sender);
             for (auto *receiver : reached.receivers) {
-                path.nodes.insert(receiver);
+                path.hops.insert({sender, receiver});
                 for (auto *wire : receiver->outputPort()->connections()) {
                     path.wires.insert(wire);
                     if (auto *port = wire->endPort()) {
@@ -165,7 +165,7 @@ void SelectionHighlighter::refresh()
         if (auto *wire = qgraphicsitem_cast<Connection *>(item)) {
             WirelessPath path;
             tracer.trace(wire, path);
-            highlighted.nodes.unite(path.nodes);
+            highlighted.hops.unite(path.hops);
             highlighted.wires.unite(path.wires);
             path.wires.insert(wire);
             for (const auto *piece : std::as_const(path.wires)) {
@@ -185,7 +185,13 @@ void SelectionHighlighter::refresh()
     }
     ports.remove(nullptr); // the loose end of a wire
 
+    QSet<Node *> nodes;
+    for (const auto &[sender, receiver] : std::as_const(highlighted.hops)) {
+        nodes << sender << receiver;
+    }
+
     // Turn off what is no longer reached
+    qDeleteAll(std::exchange(m_links, {}));
     for (const int id : std::exchange(m_wireIds, {})) {
         if (auto *wire = dynamic_cast<Connection *>(m_scene->itemById(id)); wire && !highlighted.wires.contains(wire)) {
             wire->setHighLight(false);
@@ -201,7 +207,7 @@ void SelectionHighlighter::refresh()
             port->setHighLight(ports.contains(port));
         }
         if (auto *node = qobject_cast<Node *>(element)) {
-            node->setHighLight(highlighted.nodes.contains(node));
+            node->setHighLight(nodes.contains(node));
         }
     }
 
@@ -209,7 +215,7 @@ void SelectionHighlighter::refresh()
         wire->setHighLight(true);
         m_wireIds.insert(wire->id());
     }
-    for (auto *node : std::as_const(highlighted.nodes)) {
+    for (auto *node : std::as_const(nodes)) {
         node->setHighLight(true);
         m_elementIds.insert(node->id());
     }
@@ -218,5 +224,10 @@ void SelectionHighlighter::refresh()
         if (const auto *element = port->graphicElement()) {
             m_elementIds.insert(element->id());
         }
+    }
+    for (const auto &[sender, receiver] : std::as_const(highlighted.hops)) {
+        auto *link = new WirelessLink(sender, receiver);
+        m_scene->addItem(link);
+        m_links.append(link);
     }
 }

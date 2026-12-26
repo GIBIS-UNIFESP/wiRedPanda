@@ -15,6 +15,7 @@
 #include "App/IO/Serialization.h"
 #include "App/Scene/Commands.h"
 #include "App/Scene/Scene.h"
+#include "App/Scene/WirelessLink.h"
 #include "App/Scene/Workspace.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
@@ -80,6 +81,33 @@ struct HighlightCircuit {
             }
         }
         return result;
+    }
+
+    /// The dashed lines that can be seen.
+    QList<QLineF> lines() const
+    {
+        QList<QLineF> result;
+        const auto items = scene->items();
+        for (auto *item : items) {
+            if (const auto *link = dynamic_cast<WirelessLink *>(item); link && !link->line().isNull()) {
+                result.append(link->line());
+            }
+        }
+        return result;
+    }
+
+    /// Returns \c true if a dashed line goes from the edge of \a sender to the edge of \a receiver.
+    bool isJoined(const Node *sender, const Node *receiver) const
+    {
+        const QLineF centers(sender->mapToScene(sender->pixmapCenter()), receiver->mapToScene(receiver->pixmapCenter()));
+        const auto lines_ = lines();
+        return std::any_of(lines_.cbegin(), lines_.cend(), [&centers](const QLineF &line) {
+            const auto isAtEdge = [](const QPointF &center, const QPointF &end) {
+                return qAbs(QLineF(center, end).length() - Node::haloRadius) < 0.01;
+            };
+            return isAtEdge(centers.p1(), line.p1()) && isAtEdge(centers.p2(), line.p2())
+                && (qAbs(line.length() + 2 * Node::haloRadius - centers.length()) < 0.01);
+        });
     }
 
     static bool isYellow(const Port *port) { return port->brush().color() == ThemeManager::attributes().m_portHoverPort; }
@@ -712,4 +740,80 @@ void TestSceneConnections::testHighlightTakesTheSenderTheSimulationUses()
     QCOMPARE(circuit.highlighted(), Items({heard, receiver, source}));
     circuit.select(ignored);
     QCOMPARE(circuit.highlighted(), Items({ignoredWire}));
+}
+
+void TestSceneConnections::testDashedLinesJoinHighlightedNodes()
+{
+    HighlightCircuit circuit;
+    auto *sw = circuit.add(ElementType::InputSwitch);
+    auto *sender = circuit.addNode(WirelessMode::Tx, "A");
+    auto *receiver1 = circuit.addNode(WirelessMode::Rx, "A");
+    auto *receiver2 = circuit.addNode(WirelessMode::Rx, "A");
+    auto *next = circuit.addNode(WirelessMode::Tx, "B");
+    auto *last = circuit.addNode(WirelessMode::Rx, "B");
+    auto *source = circuit.connect(sw, sender);
+    circuit.connect(receiver2, next);
+
+    // From the sender to every receiver, and on through the next channel
+    for (QGraphicsItem *item : QList<QGraphicsItem *>{source, sender, sw}) {
+        circuit.select(item);
+        QCOMPARE(circuit.lines().size(), 3);
+        QVERIFY(circuit.isJoined(sender, receiver1));
+        QVERIFY(circuit.isJoined(sender, receiver2));
+        QVERIFY(circuit.isJoined(next, last));
+    }
+
+    // From a receiver only to its own sender, and one line if both ends are selected
+    circuit.select(receiver1);
+    QCOMPARE(circuit.lines().size(), 1);
+    QVERIFY(circuit.isJoined(sender, receiver1));
+    circuit.select(last);
+    next->setSelected(true);
+    circuit.settle();
+    QCOMPARE(circuit.lines().size(), 2);
+    QVERIFY(circuit.isJoined(sender, receiver2));
+    QVERIFY(circuit.isJoined(next, last));
+
+    circuit.select(nullptr);
+    QCOMPARE(circuit.lines().size(), 0);
+}
+
+void TestSceneConnections::testDashedLinesFollowTheirNodes()
+{
+    HighlightCircuit circuit;
+    auto *sender = circuit.addNode(WirelessMode::Tx, "A");
+    auto *receiver = circuit.addNode(WirelessMode::Rx, "A");
+    circuit.select(sender);
+    QVERIFY(circuit.isJoined(sender, receiver));
+
+    // While a node is dragged or turned, before any command
+    receiver->setPos(320, 160);
+    QVERIFY(circuit.isJoined(sender, receiver));
+    sender->setPos(64, 400);
+    sender->setRotation(90);
+    QVERIFY(circuit.isJoined(sender, receiver));
+
+    // The mouse goes through the line
+    const QPointF middle = circuit.lines().constFirst().center();
+    QVERIFY(circuit.scene->items(middle).isEmpty());
+    QVERIFY(!circuit.scene->itemAt(middle));
+
+    // No line between nodes that touch, or if one of them is hidden
+    const QPointF away = receiver->pos();
+    receiver->setPos(sender->pos());
+    QCOMPARE(circuit.lines().size(), 0);
+    receiver->setPos(away);
+    QCOMPARE(circuit.lines().size(), 1);
+    receiver->setVisible(false);
+    QCOMPARE(circuit.lines().size(), 0);
+    receiver->setVisible(true);
+    QVERIFY(circuit.isJoined(sender, receiver));
+
+    // Nor to a deleted node
+    circuit.scene->receiveCommand(new DeleteItemsCommand({receiver}, circuit.scene));
+    circuit.settle();
+    QCOMPARE(circuit.lines().size(), 0);
+    circuit.scene->undoStack()->undo();
+    circuit.select(sender);
+    QCOMPARE(circuit.lines().size(), 1);
 }

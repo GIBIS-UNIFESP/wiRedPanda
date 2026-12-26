@@ -32,6 +32,9 @@ public:
 
     // --- Visual ---
 
+    /// Radius of the circle around a highlighted node.
+    static constexpr qreal haloRadius = 13.0;
+
     /// Recalculates port positions for the current port count.
     void updatePortsProperties() override;
 

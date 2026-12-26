@@ -94,6 +94,7 @@ set(SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SelectionHighlighter.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/VisibilityManager.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/TextToolBar.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/App/Scene/WirelessLink.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/Workspace.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Simulation/Simulation.cpp
     ${CMAKE_CURRENT_LIST_DIR}/App/Simulation/SimulationBlocker.cpp
@@ -255,6 +256,7 @@ set(HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/SelectionHighlighter.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/VisibilityManager.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/TextToolBar.h
+    ${CMAKE_CURRENT_LIST_DIR}/App/Scene/WirelessLink.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Scene/Workspace.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Simulation/Simulation.h
     ${CMAKE_CURRENT_LIST_DIR}/App/Simulation/SimulationBlocker.h

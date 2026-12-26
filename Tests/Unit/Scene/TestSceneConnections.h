@@ -34,7 +34,7 @@ private slots:
     void testWirelessRxPortIsNotRequired();
     void testWirelessNoneModeNodePortIsRequired();
 
-    // Highlight of what the selection is connected to (7 tests)
+    // Highlight of what the selection is connected to (9 tests)
     void testSelectedElementHighlightsItsWires();
     void testSelectedWireHighlightsItsPorts();
     void testSelectedSenderWireHighlightsEveryReceiver();
@@ -42,6 +42,8 @@ private slots:
     void testHighlightFollowsWirelessChainsAndLoops();
     void testHighlightFollowsEdits();
     void testHighlightTakesTheSenderTheSimulationUses();
+    void testDashedLinesJoinHighlightedNodes();
+    void testDashedLinesFollowTheirNodes();
 
 private:
     QTemporaryDir m_tempDir;

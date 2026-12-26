@@ -91,7 +91,7 @@ void Node::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWid
         painter->setRenderHint(QPainter::Antialiasing);
         painter->setPen(Qt::NoPen);
         painter->setBrush(ThemeManager::attributes().m_highlight);
-        painter->drawEllipse(QPointF(16, 16), 13, 13);
+        painter->drawEllipse(pixmapCenter(), haloRadius, haloRadius);
         painter->restore();
     }
 
