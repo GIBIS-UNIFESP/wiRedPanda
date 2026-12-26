@@ -16,6 +16,7 @@
 
 using TestUtils::readMultiBitOutput;
 using TestUtils::setMultiBitInput;
+using TestUtils::inputStatus;
 using TestUtils::clockCycle;
 using CPUTestUtils::loadBuildingBlockIC;
 
@@ -34,6 +35,8 @@ struct MultiCycleCpu8bitFixture {
     QVector<Led *> resultLeds;
     QVector<Led *> counterLeds;
     QVector<Led *> instrLeds;
+    Led *zeroLed = nullptr;
+    Led *signLed = nullptr;
     Simulation *sim = nullptr;
 
     bool build()
@@ -66,6 +69,8 @@ struct MultiCycleCpu8bitFixture {
         for (int i = 0; i < 2; i++) {
             auto *c = new Led(); builder.add(c); counterLeds.append(c);
         }
+        zeroLed = new Led(); builder.add(zeroLed);
+        signLed = new Led(); builder.add(signLed);
 
         builder.connect(clk, 0, ic, "Clock");
         builder.connect(reset, 0, ic, "Reset");
@@ -89,6 +94,8 @@ struct MultiCycleCpu8bitFixture {
         for (int i = 0; i < 2; i++) {
             builder.connect(ic, QString("CycleCounter[%1]").arg(i), counterLeds[i], 0);
         }
+        builder.connect(ic, "Zero", zeroLed, 0);
+        builder.connect(ic, "Sign", signLed, 0);
 
         sim = builder.initSimulation();
         sim->update();
@@ -108,8 +115,9 @@ struct MultiCycleCpu8bitFixture {
         sim->update();
     }
 
-    // Hold reset (freezes the cycle counter at phase 0, so the fetch stage's
-    // gated clock passes the full clock) while loading program/registers.
+    // Hold Reset while programming, so that the program starts from PC=0 and phase 0
+    // with an empty data memory. The CPU also pauses while a write input is 1 (see
+    // testProgrammingPausesCPU), but Reset keeps it still between two writes as well.
     void beginProgramming()
     {
         progWrite->setOn(false);
@@ -124,7 +132,7 @@ struct MultiCycleCpu8bitFixture {
         setMultiBitInput(progData, instrByte);
         progWrite->setOn(true);
         sim->update();
-        clockCycle(sim, clk);   // counter frozen at 00 -> fetch gated clock = clock
+        clockCycle(sim, clk);
         progWrite->setOn(false);
         sim->update();
     }
@@ -186,8 +194,8 @@ void TestLevel9MultiCycleCPU8Bit::testCPUStructure()
     // Clock + Reset + ProgAddr[8] + ProgData[8] + ProgWrite
     //       + RegProgAddr[3] + RegProgData[8] + RegProgWrite = 31 (matches single-cycle)
     QCOMPARE(f.ic->inputSize(), 31);
-    // PC[8] + Result[8] + Instruction[8] + CycleCounter[2] = 26
-    QCOMPARE(f.ic->outputSize(), 26);
+    // PC[8] + Instruction[8] + Result[8] + Zero + Sign + CycleCounter[2] = 28
+    QCOMPARE(f.ic->outputSize(), 28);
 }
 
 void TestLevel9MultiCycleCPU8Bit::testCycleCounter_data()
@@ -352,10 +360,12 @@ void TestLevel9MultiCycleCPU8Bit::testALUExecution()
 
     clockCycle(f.sim, f.clk);     // latch IR; ALU result is combinational
     QCOMPARE(f.readResult(), expectedResult);
+    QCOMPARE(inputStatus(f.zeroLed), expectedResult == 0);
+    QCOMPARE(inputStatus(f.signLed), expectedResult >= 0x80);
 }
 
 // Drive an ALU operand from a high register (R3/R5/R6/R7) so the high
-// register-address bit (Instruction[2] -> register file Read_Addr2[2]) is
+// register-address bit (Instruction[2] -> register file ReadAddr2[2]) is
 // exercised — the ISA test above only ever addresses R1.
 void TestLevel9MultiCycleCPU8Bit::testHighRegisterOperand()
 {
@@ -435,4 +445,89 @@ void TestLevel9MultiCycleCPU8Bit::testStoreLoad()
     f.stepInstruction();          // execute STORE
     f.stepInstruction();          // execute LOAD
     QCOMPARE(f.readResult(), 0xAB);
+}
+
+// Load must reach the accumulator, and the program is longer than one memory
+// row so the upper program counter bits are used too.
+void TestLevel9MultiCycleCPU8Bit::testLoadWritesAccumulator()
+{
+    auto &f = *s_level9MultiCycleCpu;
+
+    f.beginProgramming();
+    f.programRegister(0, 0x42);
+    f.programRegister(1, 0x05);
+    const int program[] = {
+        encodeStore(6),            // mem[6] = 0x42
+        encodeInstruction(XOR, 0), // R0 = 0
+        encodeLoad(6),             // R0 = 0x42
+        encodeInstruction(ADD, 1), // R0 = 0x47
+        encodeStore(7),            // mem[7] = 0x47
+        encodeInstruction(SUB, 1), // R0 = 0x42
+        encodeLoad(7),             // R0 = 0x47
+        encodeInstruction(NOT, 0), // R0 = 0xB8
+        encodeInstruction(SHL, 0), // R0 = 0x70
+        encodeLoad(6),             // R0 = 0x42
+        encodeInstruction(ADD, 1), // R0 = 0x47
+    };
+    const int expected[] = {-1, 0x00, 0x42, 0x47, -1, 0x42, 0x47, 0xB8, 0x70, 0x42, 0x47};
+    for (int addr = 0; addr < static_cast<int>(std::size(program)); ++addr) {
+        f.programInstruction(addr, program[addr]);
+    }
+    f.run();
+
+    for (int i = 0; i < static_cast<int>(std::size(program)); ++i) {
+        clockCycle(f.sim, f.clk);   // fetch: the instruction register now holds it
+        QCOMPARE(f.readInstr(), program[i]);
+        if (expected[i] >= 0) {
+            QCOMPARE(f.readResult(), expected[i]);
+        }
+        for (int phase = 1; phase < 4; ++phase) {
+            clockCycle(f.sim, f.clk);
+        }
+    }
+}
+
+// Without Reset, programming pauses the CPU instead of running: the clock edges
+// that write a register or an instruction must not run the instruction at PC.
+void TestLevel9MultiCycleCPU8Bit::testProgrammingPausesCPU()
+{
+    auto &f = *s_level9MultiCycleCpu;
+
+    f.beginProgramming();
+    f.programRegister(0, 0x10);
+    f.programRegister(1, 0x01);
+    f.programInstruction(0, encodeInstruction(ADD, 1));
+    f.programInstruction(1, encodeInstruction(ADD, 1));
+    f.programInstruction(2, encodeInstruction(SHL, 0));
+    f.run();
+    f.stepInstruction();
+    QCOMPARE(f.readPC(), 1);   // R0 = 0x11
+    QCOMPARE(f.readCounter(), 0);
+
+    // Replace the next instruction, and the register that it reads
+    f.programInstruction(1, encodeInstruction(OR, 2));
+    f.programRegister(2, 0x60);
+    f.sim->update();
+    QCOMPARE(f.readPC(), 1);
+    QCOMPARE(f.readCounter(), 0);
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readInstr(), encodeInstruction(OR, 2));
+    QCOMPARE(f.readResult(), 0x71);
+
+    // The same in the middle of an instruction: it neither advances nor writes R0
+    for (int phase = 1; phase < 4; ++phase) {
+        QCOMPARE(f.readCounter(), phase);
+        f.programRegister(5, 0x55);
+        f.programInstruction(9, 0x99);
+        QCOMPARE(f.readCounter(), phase);
+        QCOMPARE(f.readPC(), 2);
+        QCOMPARE(f.readResult(), 0x71);
+        clockCycle(f.sim, f.clk);
+    }
+
+    // It goes on from there
+    QCOMPARE(f.readCounter(), 0);
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readPC(), 3);
+    QCOMPARE(f.readResult(), 0xE2);
 }

@@ -5,28 +5,30 @@
 """
 Create Parity Generator IC (4-bit)
 
-Given 4 data bits, generates the parity bit (XOR of all inputs).
-Output is 1 when the number of 1-bits is odd (odd parity).
+Given 4 data bits, generates the odd-parity bit: the bit that makes the total
+number of 1-bits (data plus parity) odd. Feeding the data and this bit to
+level2_parity_checker gives 1.
 
 Inputs:
-  - Data[0] to Data[3]: 4 data input bits
-  - CascadeIn: 74180-style cascade input, XORed into the parity. Tie low for
-    standalone use; for a wider parity tree feed another block's Parity here.
+  - Data[0..3]
+  - CascadeIn: cascade input, XORed into the parity. It is 0 when unconnected.
+    For a wider word, the CascadeOut of another generator goes here
 
 Outputs:
-  - Parity: 1-bit parity output (XOR of all inputs and CascadeIn)
+  - Parity: odd-parity bit, NOT(XOR of all inputs and CascadeIn)
+  - CascadeOut: XOR of all inputs and CascadeIn, for chaining. Parity itself
+    can't be chained: each block would invert the running XOR again.
 
-Architecture:
-  - Binary tree of XOR gates (2 stages)
-  - Stage 1: 2 XOR gates (pairs)
-  - Stage 2: 1 XOR gate (final)
-  - Output LED
+Circuit (ParityBuilder, shared with the parity checker):
+  - A tree of 3 XOR gates combines the data bits two by two
+  - Another XOR gate adds CascadeIn, and a NOT gate gives the odd-parity bit
 
 Usage:
     python create_level2_parity_generator.py
 """
 
 import asyncio
+import sys
 
 from ic_builder_base import run_ic_builder
 from ic_builder_helpers import ParityBuilder
@@ -38,13 +40,4 @@ async def build(mcp) -> bool:
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "Parity Generator IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "Parity Generator IC")))

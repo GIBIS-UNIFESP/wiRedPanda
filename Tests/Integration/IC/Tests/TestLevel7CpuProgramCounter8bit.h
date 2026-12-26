@@ -17,6 +17,7 @@ private slots:
     void testProgramCounter8Bit();
     void testIncrement();
     void testHold();
+    void testLoadBeatsInc();
 
     // Structure Tests
     void testProgramCounter8BitStructure();

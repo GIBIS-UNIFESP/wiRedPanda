@@ -17,71 +17,87 @@ void TestCPUMemoryInterface::cleanup()
 {
 }
 
-// Helper: build a memory fixture, write data, read back, compare.
-// Used by both tests to avoid duplicating setup code.
-static void writeAndVerify(int address, int dataToWrite, bool doWrite, int expectedData)
-{
-    QVector<InputSwitch *> addr, dataIn;
-    InputSwitch *memRead, *memWrite, *memEnable, *clock;
+namespace {
+
+/// The memory circuit and its switches.
+struct Memory {
+    QVector<InputSwitch *> address, dataIn;
+    InputSwitch *memRead = new InputSwitch();
+    InputSwitch *memWrite = new InputSwitch();
+    InputSwitch *memEnable = new InputSwitch();
+    InputSwitch *clock = new InputSwitch();
     QVector<Led *> dataOut;
-    for (int i = 0; i < 8; i++) {
-        addr.append(new InputSwitch());
-        dataIn.append(new InputSwitch());
-        dataOut.append(new Led());
+    std::unique_ptr<WorkSpace> workspace;
+    Simulation *sim = nullptr;
+
+    Memory()
+    {
+        for (int i = 0; i < 8; i++) {
+            address.append(new InputSwitch());
+            dataIn.append(new InputSwitch());
+            dataOut.append(new Led());
+        }
+        workspace = buildMemoryInterface(address.data(), dataIn.data(), memRead, memWrite, memEnable, clock, dataOut.data());
+        sim = workspace->simulation();
     }
-    memRead = new InputSwitch();
-    memWrite = new InputSwitch();
-    memEnable = new InputSwitch();
-    clock = new InputSwitch();
-    std::unique_ptr<WorkSpace> workspace(buildMemoryInterface(addr.data(), dataIn.data(), memRead, memWrite, memEnable, clock, dataOut.data()));
-    auto *sim = workspace->simulation();
-    // Set address and data inputs
-    for (int i = 0; i < 8; i++) {
-        addr[i]->setOn((address >> i) & 1);
-        dataIn[i]->setOn((dataToWrite >> i) & 1);
+
+    void clockWord(int addr, int data, bool enable, bool write)
+    {
+        for (int i = 0; i < 8; i++) {
+            address[i]->setOn((addr >> i) & 1);
+            dataIn[i]->setOn((data >> i) & 1);
+        }
+        memEnable->setOn(enable);
+        memWrite->setOn(write);
+        sim->update();
+        clockCycle(sim, clock);
+        memWrite->setOn(false);
+        sim->update();
     }
-    sim->update();
-    // Write cycle
-    if (doWrite) {
-        memWrite->setOn(true);
+
+    int read(int addr, bool enable = true, bool readOn = true)
+    {
+        for (int i = 0; i < 8; i++) {
+            address[i]->setOn((addr >> i) & 1);
+        }
+        memEnable->setOn(enable);
+        memRead->setOn(readOn);
+        sim->update();
+        const int value = readMultiBitOutput(dataOut);
+        memRead->setOn(false);
+        sim->update();
+        return value;
     }
-    memEnable->setOn(true);
-    sim->update();
-    clockCycle(sim, clock);
-    memWrite->setOn(false);
-    memRead->setOn(true);
-    sim->update();
-    // Read memory output
-    QVector<GraphicElement *> dataOutVec;
-    for (int i = 0; i < 8; i++) {
-        dataOutVec.append(dataOut[i]);
-    }
-    int result = readMultiBitOutput(dataOutVec);
-    QCOMPARE(result, expectedData);
-}
+};
+
+} // namespace
 
 void TestCPUMemoryInterface::testMemoryWriteRead()
 {
-    // Each row writes to a unique address, so they are independent -- each
-    // can use its own fresh fixture via the shared writeAndVerify() helper.
-    struct Case { int address; int data; int expected; };
-    const Case cases[] = {
-        {0x10, 0x55, 0x55},
-        {0x00, 0xAA, 0xAA},
-        {0x3F, 0x00, 0x00},
-        {0x20, 0x42, 0x42},
-        {0x01, 0x11, 0x11},
-        {0x02, 0x22, 0x22},
-        {0x30, 0xCC, 0xCC},
-    };
-
-    for (const auto &c : cases) {
-        writeAndVerify(c.address, c.data, true, c.expected);
+    // Every word gets its own value first, so a wrong write or read address shows.
+    Memory memory;
+    const auto value = [](int addr) { return (addr * 37 + 11) & 0xFF; };
+    for (int addr = 0; addr < 64; ++addr) {
+        memory.clockWord(addr, value(addr), true, true);
+    }
+    for (int addr = 0; addr < 64; ++addr) {
+        QCOMPARE(memory.read(addr), value(addr));
     }
 }
 
 void TestCPUMemoryInterface::testMemoryNoWrite()
 {
-    // Reading without writing should return 0 (fresh memory)
-    writeAndVerify(0x10, 0x55, false, 0x00);
+    Memory memory;
+    QCOMPARE(memory.read(0x10), 0x00);
+    memory.clockWord(0x10, 0xA5, true, true);
+
+    // Neither memWrite nor memEnable alone writes
+    memory.clockWord(0x10, 0x5A, true, false);
+    QCOMPARE(memory.read(0x10), 0xA5);
+    memory.clockWord(0x10, 0x5A, false, true);
+    QCOMPARE(memory.read(0x10), 0xA5);
+
+    // Neither memRead nor memEnable alone reads
+    QCOMPARE(memory.read(0x10, true, false), 0x00);
+    QCOMPARE(memory.read(0x10, false, true), 0x00);
 }

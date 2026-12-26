@@ -73,7 +73,7 @@ struct FetchStageFixture {
         }
 
         for (int i = 0; i < 8; ++i) {
-            builder.connect(pcData[i], 0, ic, QString("PCData[%1]").arg(i));
+            builder.connect(pcData[i], 0, ic, QString("PCLoadValue[%1]").arg(i));
             builder.connect(progAddr[i], 0, ic, QString("ProgAddr[%1]").arg(i));
             builder.connect(progData[i], 0, ic, QString("ProgData[%1]").arg(i));
             builder.connect(ic, QString("PC[%1]").arg(i), pc[i], 0);
@@ -219,7 +219,7 @@ void TestLevel8FetchStage::testFetchStage()
     for (int i = 0; i < 8; i++) {
         InputSwitch *sw = new InputSwitch();
         builder.add(sw);
-        sw->setLabel(QString("PCData[%1]").arg(i));
+        sw->setLabel(QString("PCLoadValue[%1]").arg(i));
         sw->setPos(50 + i * 60, 100);
         pcdata_inputs.append(sw);
     }
@@ -277,7 +277,7 @@ void TestLevel8FetchStage::testFetchStage()
 
     // Connect PC data inputs
     for (int i = 0; i < 8; i++) {
-        builder.connect(pcdata_inputs[i], 0, fetch, QString("PCData[%1]").arg(i));
+        builder.connect(pcdata_inputs[i], 0, fetch, QString("PCLoadValue[%1]").arg(i));
     }
 
     // Connect control signals
@@ -394,8 +394,7 @@ void TestLevel8FetchStage::testReset()
 
 // With every control input low (PCLoad/PCInc/InstrLoad/ProgWrite = 0) a clock
 // edge must be a no-op: both the program counter and the latched instruction
-// hold. The level-7 PC/IR hold paths are tested individually (F74), but the
-// integrated stage was never checked for spurious clocking.
+// hold.
 void TestLevel8FetchStage::testHold()
 {
     auto &f = *s_level8FetchStage;
@@ -430,7 +429,7 @@ void TestLevel8FetchStage::testPCDataBitIsolation()
 
     auto &f = *s_level8FetchStage;
 
-    // A one-hot PCData must load to a one-hot PC at the same position.
+    // A one-hot PCLoadValue must load to a one-hot PC at the same position.
     f.setPC(1 << bitPosition);
     QCOMPARE(f.readPC(), 1 << bitPosition);
 }
@@ -480,15 +479,15 @@ void TestLevel8FetchStage::testFetchStageStructure()
     builder.add(out);
 
     // Verify IC port structure
-    // Inputs: 8 PCData + Clock + Reset + PCLoad + PCInc + InstrLoad + 8 ProgAddr + 8 ProgData + ProgWrite = 30
-    // Outputs: 8 PC + 8 Instruction + 5 OpCode + 3 RegisterAddr = 24 outputs
-    QCOMPARE(fetch->inputSize(), 30);   // 8 PCData + 5 control + 8 ProgAddr + 8 ProgData + 1 ProgWrite
-    QCOMPARE(fetch->outputSize(), 32);  // 8 PC + 8 Instruction + 5 OpCode + 3 RegisterAddr + 8 RawInstr
+    // Inputs: Clock + Reset + 8 PCLoadValue + PCLoad + PCInc + InstrLoad + 8 ProgAddr + 8 ProgData + ProgWrite = 30
+    // Outputs: 8 PC + 8 RawInstr + 8 Instruction + 5 OpCode + 3 RegisterAddr = 32
+    QCOMPARE(fetch->inputSize(), 30);
+    QCOMPARE(fetch->outputSize(), 32);
 
     // Verify port connections work (don't throw)
     try {
-        builder.connect(sw, 0, fetch, "PCData[0]");
-        builder.connect(sw, 0, fetch, "PCData[7]");
+        builder.connect(sw, 0, fetch, "PCLoadValue[0]");
+        builder.connect(sw, 0, fetch, "PCLoadValue[7]");
         builder.connect(sw, 0, fetch, "Clock");
         builder.connect(sw, 0, fetch, "Reset");
         builder.connect(sw, 0, fetch, "PCLoad");

@@ -40,4 +40,5 @@ private slots:
 
     // Both read ports exercised concurrently (port 2 was previously untested)
     void testDualReadPorts();
+    void testWriteEnableLowKeepsRegisters();
 };

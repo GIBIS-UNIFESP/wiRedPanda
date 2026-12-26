@@ -138,7 +138,7 @@ void TestLevel4RippleAdder4Bit::testAdder4BitWithCarryIn_data()
 
     QTest::newRow("0 + 0 + cin, no carry") << 0 << 0 << 1 << false;      // 0+0+1 = 1
     QTest::newRow("3 + 5 + cin, no carry") << 3 << 5 << 9 << false;      // 3+5+1 = 9
-    QTest::newRow("7 + 7 + cin, CARRY OUT") << 7 << 7 << 15 << false;    // 7+7+1 = 15, no overflow
+    QTest::newRow("7 + 7 + cin, no carry") << 7 << 7 << 15 << false;    // 7+7+1 = 15, no overflow
     QTest::newRow("15 + 0 + cin, CARRY OUT") << 15 << 0 << 0 << true;    // 15+0+1 = 16 -> overflow
     QTest::newRow("15 + 15 + cin, CARRY OUT") << 15 << 15 << 15 << true; // 15+15+1 = 31 & 0xF = 15, overflow
 }

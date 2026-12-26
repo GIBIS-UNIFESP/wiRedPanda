@@ -3,13 +3,13 @@
 // ==================================================================== //
 
 
-// Module for FA[0] (generated from level2_full_adder_1bit.panda)
+// Module for FA0 (generated from level2_full_adder_1bit.panda)
 module level2_full_adder_1bit (
     input a,
     input b,
-    input cin,
+    input carryin,
     output sum,
-    output cout
+    output carryout
 );
 
 wire aux_xor_1;
@@ -21,21 +21,29 @@ wire aux_or_5;
 // Internal logic
 assign aux_xor_1 = (a ^ b);
 assign aux_and_2 = (a & b);
-assign aux_xor_3 = (aux_xor_1 ^ cin);
-assign aux_and_4 = (aux_xor_1 & cin);
+assign aux_xor_3 = (aux_xor_1 ^ carryin);
+assign aux_and_4 = (aux_xor_1 & carryin);
 assign aux_or_5 = (aux_and_2 | aux_and_4);
 
 assign sum = aux_xor_3;
-assign cout = aux_or_5;
+assign carryout = aux_or_5;
 endmodule
 
-// Module for mux_and[0] (generated from level2_mux_2to1.panda)
-module level2_mux_2to1 (
+// Module for OpMux0 (generated from level2_mux_8to1.panda)
+module level2_mux_8to1 (
     input data0,
     input data1,
+    input data2,
+    input data3,
+    input data4,
+    input data5,
+    input data6,
+    input data7,
     input sel0,
+    input sel1,
+    input sel2,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -45,71 +53,22 @@ wire aux_and_2;
     //Multiplexer
     always @(*)
     begin
-        case({sel0})
-            1'd0: aux_mux_1 = data0;
-            1'd1: aux_mux_1 = data1;
+        case({sel2, sel1, sel0})
+            3'd0: aux_mux_1 = data0;
+            3'd1: aux_mux_1 = data1;
+            3'd2: aux_mux_1 = data2;
+            3'd3: aux_mux_1 = data3;
+            3'd4: aux_mux_1 = data4;
+            3'd5: aux_mux_1 = data5;
+            3'd6: aux_mux_1 = data6;
+            3'd7: aux_mux_1 = data7;
             default: aux_mux_1 = 1'b0;
         endcase
     end
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
-endmodule
-
-// Module for Selector5way[0] (generated from level3_alu_selector_5way.panda)
-module level3_alu_selector_5way (
-    input result0,
-    input result1,
-    input result2,
-    input result3,
-    input result4,
-    input op0,
-    input op1,
-    input op2,
-    output out
-);
-
-// IC instance: l1_mux1 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_1_p_output;
-// IC instance: l1_mux2 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_2_p_output;
-// IC instance: l2_mux1 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_3_p_output;
-// IC instance: l3_mux (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_4_p_output;
-
-// Internal logic
-level2_mux_2to1 level2_mux_2to1_inst_1 (
-    .data0(result0),
-    .data1(result1),
-    .sel0(op0),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_1_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_2 (
-    .data0(result2),
-    .data1(result3),
-    .sel0(op0),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_2_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_3 (
-    .data0(w_level2_mux_2to1_inst_1_p_output),
-    .data1(w_level2_mux_2to1_inst_2_p_output),
-    .sel0(op1),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_3_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_4 (
-    .data0(w_level2_mux_2to1_inst_3_p_output),
-    .data1(result4),
-    .sel0(op2),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_4_p_output)
-);
-
-assign out = w_level2_mux_2to1_inst_4_p_output;
+assign out = aux_and_2;
 endmodule
 
 // Module for Adder (generated from level4_ripple_adder_4bit.panda)
@@ -130,54 +89,54 @@ module level4_ripple_adder_4bit (
     output carryout
 );
 
-// IC instance: FA[0] (level2_full_adder_1bit)
+// IC instance: FA0 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_1_sum;
-wire w_level2_full_adder_1bit_inst_1_cout;
-// IC instance: FA[1] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_1_carryout;
+// IC instance: FA1 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_2_sum;
-wire w_level2_full_adder_1bit_inst_2_cout;
-// IC instance: FA[2] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_2_carryout;
+// IC instance: FA2 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_3_sum;
-wire w_level2_full_adder_1bit_inst_3_cout;
-// IC instance: FA[3] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_3_carryout;
+// IC instance: FA3 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_4_sum;
-wire w_level2_full_adder_1bit_inst_4_cout;
+wire w_level2_full_adder_1bit_inst_4_carryout;
 
 // Internal logic
 level2_full_adder_1bit level2_full_adder_1bit_inst_1 (
     .a(a0),
     .b(b0),
-    .cin(carryin),
+    .carryin(carryin),
     .sum(w_level2_full_adder_1bit_inst_1_sum),
-    .cout(w_level2_full_adder_1bit_inst_1_cout)
+    .carryout(w_level2_full_adder_1bit_inst_1_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_2 (
     .a(a1),
     .b(b1),
-    .cin(w_level2_full_adder_1bit_inst_1_cout),
+    .carryin(w_level2_full_adder_1bit_inst_1_carryout),
     .sum(w_level2_full_adder_1bit_inst_2_sum),
-    .cout(w_level2_full_adder_1bit_inst_2_cout)
+    .carryout(w_level2_full_adder_1bit_inst_2_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_3 (
     .a(a2),
     .b(b2),
-    .cin(w_level2_full_adder_1bit_inst_2_cout),
+    .carryin(w_level2_full_adder_1bit_inst_2_carryout),
     .sum(w_level2_full_adder_1bit_inst_3_sum),
-    .cout(w_level2_full_adder_1bit_inst_3_cout)
+    .carryout(w_level2_full_adder_1bit_inst_3_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_4 (
     .a(a3),
     .b(b3),
-    .cin(w_level2_full_adder_1bit_inst_3_cout),
+    .carryin(w_level2_full_adder_1bit_inst_3_carryout),
     .sum(w_level2_full_adder_1bit_inst_4_sum),
-    .cout(w_level2_full_adder_1bit_inst_4_cout)
+    .carryout(w_level2_full_adder_1bit_inst_4_carryout)
 );
 
 assign sum0 = w_level2_full_adder_1bit_inst_1_sum;
 assign sum1 = w_level2_full_adder_1bit_inst_2_sum;
 assign sum2 = w_level2_full_adder_1bit_inst_3_sum;
 assign sum3 = w_level2_full_adder_1bit_inst_4_sum;
-assign carryout = w_level2_full_adder_1bit_inst_4_cout;
+assign carryout = w_level2_full_adder_1bit_inst_4_carryout;
 endmodule
 
 // Module for ALU_Low (generated from level4_ripple_alu_4bit.panda)
@@ -192,61 +151,53 @@ module level4_ripple_alu_4bit (
     input b3,
     input carryin,
     input subcarryin,
-    output result_add0,
-    output result_add1,
-    output result_add2,
-    output result_add3,
-    output result_sub0,
-    output result_sub1,
-    output result_sub2,
-    output result_sub3,
-    output result_and0,
-    output result_and1,
-    output result_and2,
-    output result_and3,
-    output result_or0,
-    output result_or1,
-    output result_or2,
-    output result_or3,
+    output resultadd0,
+    output resultadd1,
+    output resultadd2,
+    output resultadd3,
+    output resultsub0,
+    output resultsub1,
+    output resultsub2,
+    output resultsub3,
+    output resultand0,
+    output resultand1,
+    output resultand2,
+    output resultand3,
+    output resultor0,
+    output resultor1,
+    output resultor2,
+    output resultor3,
     output carryout,
     output subcarryout
 );
 
 // IC instance: Adder (level4_ripple_adder_4bit)
-wire w_level4_ripple_adder_4bit_inst_3_sum0;
-wire w_level4_ripple_adder_4bit_inst_3_sum1;
-wire w_level4_ripple_adder_4bit_inst_3_sum2;
-wire w_level4_ripple_adder_4bit_inst_3_sum3;
-wire w_level4_ripple_adder_4bit_inst_3_carryout;
-// IC instance: Subtractor (Adder with ~B) (level4_ripple_adder_4bit)
-wire w_level4_ripple_adder_4bit_inst_4_sum0;
-wire w_level4_ripple_adder_4bit_inst_4_sum1;
-wire w_level4_ripple_adder_4bit_inst_4_sum2;
-wire w_level4_ripple_adder_4bit_inst_4_sum3;
-wire w_level4_ripple_adder_4bit_inst_4_carryout;
-wire aux_not_5;
+wire w_level4_ripple_adder_4bit_inst_1_sum0;
+wire w_level4_ripple_adder_4bit_inst_1_sum1;
+wire w_level4_ripple_adder_4bit_inst_1_sum2;
+wire w_level4_ripple_adder_4bit_inst_1_sum3;
+wire w_level4_ripple_adder_4bit_inst_1_carryout;
+// IC instance: Subtractor (level4_ripple_adder_4bit)
+wire w_level4_ripple_adder_4bit_inst_2_sum0;
+wire w_level4_ripple_adder_4bit_inst_2_sum1;
+wire w_level4_ripple_adder_4bit_inst_2_sum2;
+wire w_level4_ripple_adder_4bit_inst_2_sum3;
+wire w_level4_ripple_adder_4bit_inst_2_carryout;
+wire aux_not_3;
+wire aux_and_4;
+wire aux_or_5;
 wire aux_not_6;
-wire aux_not_7;
-wire aux_not_8;
-// IC instance: mux_and[0] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_9_p_output;
-// IC instance: mux_and[1] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_10_p_output;
-// IC instance: mux_and[2] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_11_p_output;
-// IC instance: mux_and[3] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_12_p_output;
-// IC instance: mux_or[0] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_13_p_output;
-// IC instance: mux_or[1] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_14_p_output;
-// IC instance: mux_or[2] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_15_p_output;
-// IC instance: mux_or[3] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_16_p_output;
+wire aux_and_7;
+wire aux_or_8;
+wire aux_not_9;
+wire aux_and_10;
+wire aux_or_11;
+wire aux_not_12;
+wire aux_and_13;
+wire aux_or_14;
 
 // Internal logic
-level4_ripple_adder_4bit level4_ripple_adder_4bit_inst_3 (
+level4_ripple_adder_4bit level4_ripple_adder_4bit_inst_1 (
     .a0(a0),
     .a1(a1),
     .a2(a2),
@@ -256,107 +207,59 @@ level4_ripple_adder_4bit level4_ripple_adder_4bit_inst_3 (
     .b2(b2),
     .b3(b3),
     .carryin(carryin),
-    .sum0(w_level4_ripple_adder_4bit_inst_3_sum0),
-    .sum1(w_level4_ripple_adder_4bit_inst_3_sum1),
-    .sum2(w_level4_ripple_adder_4bit_inst_3_sum2),
-    .sum3(w_level4_ripple_adder_4bit_inst_3_sum3),
-    .carryout(w_level4_ripple_adder_4bit_inst_3_carryout)
+    .sum0(w_level4_ripple_adder_4bit_inst_1_sum0),
+    .sum1(w_level4_ripple_adder_4bit_inst_1_sum1),
+    .sum2(w_level4_ripple_adder_4bit_inst_1_sum2),
+    .sum3(w_level4_ripple_adder_4bit_inst_1_sum3),
+    .carryout(w_level4_ripple_adder_4bit_inst_1_carryout)
 );
-level4_ripple_adder_4bit level4_ripple_adder_4bit_inst_4 (
+level4_ripple_adder_4bit level4_ripple_adder_4bit_inst_2 (
     .a0(a0),
     .a1(a1),
     .a2(a2),
     .a3(a3),
-    .b0(aux_not_5),
+    .b0(aux_not_3),
     .b1(aux_not_6),
-    .b2(aux_not_7),
-    .b3(aux_not_8),
+    .b2(aux_not_9),
+    .b3(aux_not_12),
     .carryin(subcarryin),
-    .sum0(w_level4_ripple_adder_4bit_inst_4_sum0),
-    .sum1(w_level4_ripple_adder_4bit_inst_4_sum1),
-    .sum2(w_level4_ripple_adder_4bit_inst_4_sum2),
-    .sum3(w_level4_ripple_adder_4bit_inst_4_sum3),
-    .carryout(w_level4_ripple_adder_4bit_inst_4_carryout)
+    .sum0(w_level4_ripple_adder_4bit_inst_2_sum0),
+    .sum1(w_level4_ripple_adder_4bit_inst_2_sum1),
+    .sum2(w_level4_ripple_adder_4bit_inst_2_sum2),
+    .sum3(w_level4_ripple_adder_4bit_inst_2_sum3),
+    .carryout(w_level4_ripple_adder_4bit_inst_2_carryout)
 );
-assign aux_not_5 = ~b0;
+assign aux_not_3 = ~b0;
+assign aux_and_4 = (a0 & b0);
+assign aux_or_5 = (a0 | b0);
 assign aux_not_6 = ~b1;
-assign aux_not_7 = ~b2;
-assign aux_not_8 = ~b3;
-level2_mux_2to1 level2_mux_2to1_inst_9 (
-    .data0(1'b0),
-    .data1(b0),
-    .sel0(a0),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_9_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_10 (
-    .data0(1'b0),
-    .data1(b1),
-    .sel0(a1),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_10_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_11 (
-    .data0(1'b0),
-    .data1(b2),
-    .sel0(a2),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_11_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_12 (
-    .data0(1'b0),
-    .data1(b3),
-    .sel0(a3),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_12_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_13 (
-    .data0(a0),
-    .data1(1'b1),
-    .sel0(b0),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_13_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_14 (
-    .data0(a1),
-    .data1(1'b1),
-    .sel0(b1),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_14_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_15 (
-    .data0(a2),
-    .data1(1'b1),
-    .sel0(b2),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_15_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_16 (
-    .data0(a3),
-    .data1(1'b1),
-    .sel0(b3),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_16_p_output)
-);
+assign aux_and_7 = (a1 & b1);
+assign aux_or_8 = (a1 | b1);
+assign aux_not_9 = ~b2;
+assign aux_and_10 = (a2 & b2);
+assign aux_or_11 = (a2 | b2);
+assign aux_not_12 = ~b3;
+assign aux_and_13 = (a3 & b3);
+assign aux_or_14 = (a3 | b3);
 
-assign result_add0 = w_level4_ripple_adder_4bit_inst_3_sum0;
-assign result_add1 = w_level4_ripple_adder_4bit_inst_3_sum1;
-assign result_add2 = w_level4_ripple_adder_4bit_inst_3_sum2;
-assign result_add3 = w_level4_ripple_adder_4bit_inst_3_sum3;
-assign result_sub0 = w_level4_ripple_adder_4bit_inst_4_sum0;
-assign result_sub1 = w_level4_ripple_adder_4bit_inst_4_sum1;
-assign result_sub2 = w_level4_ripple_adder_4bit_inst_4_sum2;
-assign result_sub3 = w_level4_ripple_adder_4bit_inst_4_sum3;
-assign result_and0 = w_level2_mux_2to1_inst_9_p_output;
-assign result_and1 = w_level2_mux_2to1_inst_10_p_output;
-assign result_and2 = w_level2_mux_2to1_inst_11_p_output;
-assign result_and3 = w_level2_mux_2to1_inst_12_p_output;
-assign result_or0 = w_level2_mux_2to1_inst_13_p_output;
-assign result_or1 = w_level2_mux_2to1_inst_14_p_output;
-assign result_or2 = w_level2_mux_2to1_inst_15_p_output;
-assign result_or3 = w_level2_mux_2to1_inst_16_p_output;
-assign carryout = w_level4_ripple_adder_4bit_inst_3_carryout;
-assign subcarryout = w_level4_ripple_adder_4bit_inst_4_carryout;
+assign resultadd0 = w_level4_ripple_adder_4bit_inst_1_sum0;
+assign resultadd1 = w_level4_ripple_adder_4bit_inst_1_sum1;
+assign resultadd2 = w_level4_ripple_adder_4bit_inst_1_sum2;
+assign resultadd3 = w_level4_ripple_adder_4bit_inst_1_sum3;
+assign resultsub0 = w_level4_ripple_adder_4bit_inst_2_sum0;
+assign resultsub1 = w_level4_ripple_adder_4bit_inst_2_sum1;
+assign resultsub2 = w_level4_ripple_adder_4bit_inst_2_sum2;
+assign resultsub3 = w_level4_ripple_adder_4bit_inst_2_sum3;
+assign resultand0 = aux_and_4;
+assign resultand1 = aux_and_7;
+assign resultand2 = aux_and_10;
+assign resultand3 = aux_and_13;
+assign resultor0 = aux_or_5;
+assign resultor1 = aux_or_8;
+assign resultor2 = aux_or_11;
+assign resultor3 = aux_or_14;
+assign carryout = w_level4_ripple_adder_4bit_inst_1_carryout;
+assign subcarryout = w_level4_ripple_adder_4bit_inst_2_carryout;
 endmodule
 
 // Module for LEVEL6_ALU_8BIT (generated from level6_alu_8bit.panda)
@@ -369,9 +272,6 @@ module level6_alu_8bit_ic (
     input a5,
     input a6,
     input a7,
-    input opcode0,
-    input opcode1,
-    input opcode2,
     input b0,
     input b1,
     input b2,
@@ -380,6 +280,9 @@ module level6_alu_8bit_ic (
     input b5,
     input b6,
     input b7,
+    input aluop0,
+    input aluop1,
+    input aluop2,
     input carryin,
     input subcarryin,
     input shrin,
@@ -393,122 +296,82 @@ module level6_alu_8bit_ic (
     output result6,
     output result7,
     output zero,
-    output negative,
-    output carry,
+    output sign,
+    output carryout,
     output subcarryout
 );
 
 // IC instance: ALU_Low (level4_ripple_alu_4bit)
-wire w_level4_ripple_alu_4bit_inst_1_result_add0;
-wire w_level4_ripple_alu_4bit_inst_1_result_add1;
-wire w_level4_ripple_alu_4bit_inst_1_result_add2;
-wire w_level4_ripple_alu_4bit_inst_1_result_add3;
-wire w_level4_ripple_alu_4bit_inst_1_result_sub0;
-wire w_level4_ripple_alu_4bit_inst_1_result_sub1;
-wire w_level4_ripple_alu_4bit_inst_1_result_sub2;
-wire w_level4_ripple_alu_4bit_inst_1_result_sub3;
-wire w_level4_ripple_alu_4bit_inst_1_result_and0;
-wire w_level4_ripple_alu_4bit_inst_1_result_and1;
-wire w_level4_ripple_alu_4bit_inst_1_result_and2;
-wire w_level4_ripple_alu_4bit_inst_1_result_and3;
-wire w_level4_ripple_alu_4bit_inst_1_result_or0;
-wire w_level4_ripple_alu_4bit_inst_1_result_or1;
-wire w_level4_ripple_alu_4bit_inst_1_result_or2;
-wire w_level4_ripple_alu_4bit_inst_1_result_or3;
+wire w_level4_ripple_alu_4bit_inst_1_resultadd0;
+wire w_level4_ripple_alu_4bit_inst_1_resultadd1;
+wire w_level4_ripple_alu_4bit_inst_1_resultadd2;
+wire w_level4_ripple_alu_4bit_inst_1_resultadd3;
+wire w_level4_ripple_alu_4bit_inst_1_resultsub0;
+wire w_level4_ripple_alu_4bit_inst_1_resultsub1;
+wire w_level4_ripple_alu_4bit_inst_1_resultsub2;
+wire w_level4_ripple_alu_4bit_inst_1_resultsub3;
+wire w_level4_ripple_alu_4bit_inst_1_resultand0;
+wire w_level4_ripple_alu_4bit_inst_1_resultand1;
+wire w_level4_ripple_alu_4bit_inst_1_resultand2;
+wire w_level4_ripple_alu_4bit_inst_1_resultand3;
+wire w_level4_ripple_alu_4bit_inst_1_resultor0;
+wire w_level4_ripple_alu_4bit_inst_1_resultor1;
+wire w_level4_ripple_alu_4bit_inst_1_resultor2;
+wire w_level4_ripple_alu_4bit_inst_1_resultor3;
 wire w_level4_ripple_alu_4bit_inst_1_carryout;
 wire w_level4_ripple_alu_4bit_inst_1_subcarryout;
 // IC instance: ALU_High (level4_ripple_alu_4bit)
-wire w_level4_ripple_alu_4bit_inst_2_result_add0;
-wire w_level4_ripple_alu_4bit_inst_2_result_add1;
-wire w_level4_ripple_alu_4bit_inst_2_result_add2;
-wire w_level4_ripple_alu_4bit_inst_2_result_add3;
-wire w_level4_ripple_alu_4bit_inst_2_result_sub0;
-wire w_level4_ripple_alu_4bit_inst_2_result_sub1;
-wire w_level4_ripple_alu_4bit_inst_2_result_sub2;
-wire w_level4_ripple_alu_4bit_inst_2_result_sub3;
-wire w_level4_ripple_alu_4bit_inst_2_result_and0;
-wire w_level4_ripple_alu_4bit_inst_2_result_and1;
-wire w_level4_ripple_alu_4bit_inst_2_result_and2;
-wire w_level4_ripple_alu_4bit_inst_2_result_and3;
-wire w_level4_ripple_alu_4bit_inst_2_result_or0;
-wire w_level4_ripple_alu_4bit_inst_2_result_or1;
-wire w_level4_ripple_alu_4bit_inst_2_result_or2;
-wire w_level4_ripple_alu_4bit_inst_2_result_or3;
+wire w_level4_ripple_alu_4bit_inst_2_resultadd0;
+wire w_level4_ripple_alu_4bit_inst_2_resultadd1;
+wire w_level4_ripple_alu_4bit_inst_2_resultadd2;
+wire w_level4_ripple_alu_4bit_inst_2_resultadd3;
+wire w_level4_ripple_alu_4bit_inst_2_resultsub0;
+wire w_level4_ripple_alu_4bit_inst_2_resultsub1;
+wire w_level4_ripple_alu_4bit_inst_2_resultsub2;
+wire w_level4_ripple_alu_4bit_inst_2_resultsub3;
+wire w_level4_ripple_alu_4bit_inst_2_resultand0;
+wire w_level4_ripple_alu_4bit_inst_2_resultand1;
+wire w_level4_ripple_alu_4bit_inst_2_resultand2;
+wire w_level4_ripple_alu_4bit_inst_2_resultand3;
+wire w_level4_ripple_alu_4bit_inst_2_resultor0;
+wire w_level4_ripple_alu_4bit_inst_2_resultor1;
+wire w_level4_ripple_alu_4bit_inst_2_resultor2;
+wire w_level4_ripple_alu_4bit_inst_2_resultor3;
 wire w_level4_ripple_alu_4bit_inst_2_carryout;
 wire w_level4_ripple_alu_4bit_inst_2_subcarryout;
-wire aux_xor_3;
-wire aux_xor_4;
-wire aux_xor_5;
-wire aux_xor_6;
-wire aux_xor_7;
-wire aux_xor_8;
-wire aux_xor_9;
-wire aux_xor_10;
-wire aux_not_11;
-wire aux_not_12;
+// IC instance: OpMux0 (level2_mux_8to1)
+wire w_level2_mux_8to1_inst_3_out;
+// IC instance: OpMux1 (level2_mux_8to1)
+wire w_level2_mux_8to1_inst_4_out;
+// IC instance: OpMux2 (level2_mux_8to1)
+wire w_level2_mux_8to1_inst_5_out;
+// IC instance: OpMux3 (level2_mux_8to1)
+wire w_level2_mux_8to1_inst_6_out;
+// IC instance: OpMux4 (level2_mux_8to1)
+wire w_level2_mux_8to1_inst_7_out;
+// IC instance: OpMux5 (level2_mux_8to1)
+wire w_level2_mux_8to1_inst_8_out;
+// IC instance: OpMux6 (level2_mux_8to1)
+wire w_level2_mux_8to1_inst_9_out;
+// IC instance: OpMux7 (level2_mux_8to1)
+wire w_level2_mux_8to1_inst_10_out;
+wire aux_nor_11;
+wire aux_xor_12;
 wire aux_not_13;
-wire aux_not_14;
+wire aux_xor_14;
 wire aux_not_15;
-wire aux_not_16;
+wire aux_xor_16;
 wire aux_not_17;
-wire aux_not_18;
-// IC instance: Selector5way[0] (level3_alu_selector_5way)
-wire w_level3_alu_selector_5way_inst_19_out;
-// IC instance: Selector5way[1] (level3_alu_selector_5way)
-wire w_level3_alu_selector_5way_inst_20_out;
-// IC instance: Selector5way[2] (level3_alu_selector_5way)
-wire w_level3_alu_selector_5way_inst_21_out;
-// IC instance: Selector5way[3] (level3_alu_selector_5way)
-wire w_level3_alu_selector_5way_inst_22_out;
-// IC instance: Selector5way[4] (level3_alu_selector_5way)
-wire w_level3_alu_selector_5way_inst_23_out;
-// IC instance: Selector5way[5] (level3_alu_selector_5way)
-wire w_level3_alu_selector_5way_inst_24_out;
-// IC instance: Selector5way[6] (level3_alu_selector_5way)
-wire w_level3_alu_selector_5way_inst_25_out;
-// IC instance: Selector5way[7] (level3_alu_selector_5way)
-wire w_level3_alu_selector_5way_inst_26_out;
+wire aux_xor_18;
+wire aux_not_19;
+wire aux_xor_20;
+wire aux_not_21;
+wire aux_xor_22;
+wire aux_not_23;
+wire aux_xor_24;
+wire aux_not_25;
+wire aux_xor_26;
 wire aux_not_27;
-wire aux_not_28;
-wire aux_and_29;
-wire aux_and_30;
-wire aux_and_31;
-wire aux_and_32;
-wire aux_and_33;
-wire aux_and_34;
-reg aux_mux_35 = 1'b0;
-reg aux_mux_36 = 1'b0;
-reg aux_mux_37 = 1'b0;
-wire aux_or_38;
-reg aux_mux_39 = 1'b0;
-reg aux_mux_40 = 1'b0;
-reg aux_mux_41 = 1'b0;
-wire aux_or_42;
-reg aux_mux_43 = 1'b0;
-reg aux_mux_44 = 1'b0;
-reg aux_mux_45 = 1'b0;
-wire aux_or_46;
-reg aux_mux_47 = 1'b0;
-reg aux_mux_48 = 1'b0;
-reg aux_mux_49 = 1'b0;
-wire aux_or_50;
-reg aux_mux_51 = 1'b0;
-reg aux_mux_52 = 1'b0;
-reg aux_mux_53 = 1'b0;
-wire aux_or_54;
-reg aux_mux_55 = 1'b0;
-reg aux_mux_56 = 1'b0;
-reg aux_mux_57 = 1'b0;
-wire aux_or_58;
-reg aux_mux_59 = 1'b0;
-reg aux_mux_60 = 1'b0;
-reg aux_mux_61 = 1'b0;
-wire aux_or_62;
-reg aux_mux_63 = 1'b0;
-reg aux_mux_64 = 1'b0;
-reg aux_mux_65 = 1'b0;
-wire aux_or_66;
-wire aux_nor_67;
 
 // Internal logic
 level4_ripple_alu_4bit level4_ripple_alu_4bit_inst_1 (
@@ -522,22 +385,22 @@ level4_ripple_alu_4bit level4_ripple_alu_4bit_inst_1 (
     .b3(b3),
     .carryin(carryin),
     .subcarryin(subcarryin),
-    .result_add0(w_level4_ripple_alu_4bit_inst_1_result_add0),
-    .result_add1(w_level4_ripple_alu_4bit_inst_1_result_add1),
-    .result_add2(w_level4_ripple_alu_4bit_inst_1_result_add2),
-    .result_add3(w_level4_ripple_alu_4bit_inst_1_result_add3),
-    .result_sub0(w_level4_ripple_alu_4bit_inst_1_result_sub0),
-    .result_sub1(w_level4_ripple_alu_4bit_inst_1_result_sub1),
-    .result_sub2(w_level4_ripple_alu_4bit_inst_1_result_sub2),
-    .result_sub3(w_level4_ripple_alu_4bit_inst_1_result_sub3),
-    .result_and0(w_level4_ripple_alu_4bit_inst_1_result_and0),
-    .result_and1(w_level4_ripple_alu_4bit_inst_1_result_and1),
-    .result_and2(w_level4_ripple_alu_4bit_inst_1_result_and2),
-    .result_and3(w_level4_ripple_alu_4bit_inst_1_result_and3),
-    .result_or0(w_level4_ripple_alu_4bit_inst_1_result_or0),
-    .result_or1(w_level4_ripple_alu_4bit_inst_1_result_or1),
-    .result_or2(w_level4_ripple_alu_4bit_inst_1_result_or2),
-    .result_or3(w_level4_ripple_alu_4bit_inst_1_result_or3),
+    .resultadd0(w_level4_ripple_alu_4bit_inst_1_resultadd0),
+    .resultadd1(w_level4_ripple_alu_4bit_inst_1_resultadd1),
+    .resultadd2(w_level4_ripple_alu_4bit_inst_1_resultadd2),
+    .resultadd3(w_level4_ripple_alu_4bit_inst_1_resultadd3),
+    .resultsub0(w_level4_ripple_alu_4bit_inst_1_resultsub0),
+    .resultsub1(w_level4_ripple_alu_4bit_inst_1_resultsub1),
+    .resultsub2(w_level4_ripple_alu_4bit_inst_1_resultsub2),
+    .resultsub3(w_level4_ripple_alu_4bit_inst_1_resultsub3),
+    .resultand0(w_level4_ripple_alu_4bit_inst_1_resultand0),
+    .resultand1(w_level4_ripple_alu_4bit_inst_1_resultand1),
+    .resultand2(w_level4_ripple_alu_4bit_inst_1_resultand2),
+    .resultand3(w_level4_ripple_alu_4bit_inst_1_resultand3),
+    .resultor0(w_level4_ripple_alu_4bit_inst_1_resultor0),
+    .resultor1(w_level4_ripple_alu_4bit_inst_1_resultor1),
+    .resultor2(w_level4_ripple_alu_4bit_inst_1_resultor2),
+    .resultor3(w_level4_ripple_alu_4bit_inst_1_resultor3),
     .carryout(w_level4_ripple_alu_4bit_inst_1_carryout),
     .subcarryout(w_level4_ripple_alu_4bit_inst_1_subcarryout)
 );
@@ -552,398 +415,174 @@ level4_ripple_alu_4bit level4_ripple_alu_4bit_inst_2 (
     .b3(b7),
     .carryin(w_level4_ripple_alu_4bit_inst_1_carryout),
     .subcarryin(w_level4_ripple_alu_4bit_inst_1_subcarryout),
-    .result_add0(w_level4_ripple_alu_4bit_inst_2_result_add0),
-    .result_add1(w_level4_ripple_alu_4bit_inst_2_result_add1),
-    .result_add2(w_level4_ripple_alu_4bit_inst_2_result_add2),
-    .result_add3(w_level4_ripple_alu_4bit_inst_2_result_add3),
-    .result_sub0(w_level4_ripple_alu_4bit_inst_2_result_sub0),
-    .result_sub1(w_level4_ripple_alu_4bit_inst_2_result_sub1),
-    .result_sub2(w_level4_ripple_alu_4bit_inst_2_result_sub2),
-    .result_sub3(w_level4_ripple_alu_4bit_inst_2_result_sub3),
-    .result_and0(w_level4_ripple_alu_4bit_inst_2_result_and0),
-    .result_and1(w_level4_ripple_alu_4bit_inst_2_result_and1),
-    .result_and2(w_level4_ripple_alu_4bit_inst_2_result_and2),
-    .result_and3(w_level4_ripple_alu_4bit_inst_2_result_and3),
-    .result_or0(w_level4_ripple_alu_4bit_inst_2_result_or0),
-    .result_or1(w_level4_ripple_alu_4bit_inst_2_result_or1),
-    .result_or2(w_level4_ripple_alu_4bit_inst_2_result_or2),
-    .result_or3(w_level4_ripple_alu_4bit_inst_2_result_or3),
+    .resultadd0(w_level4_ripple_alu_4bit_inst_2_resultadd0),
+    .resultadd1(w_level4_ripple_alu_4bit_inst_2_resultadd1),
+    .resultadd2(w_level4_ripple_alu_4bit_inst_2_resultadd2),
+    .resultadd3(w_level4_ripple_alu_4bit_inst_2_resultadd3),
+    .resultsub0(w_level4_ripple_alu_4bit_inst_2_resultsub0),
+    .resultsub1(w_level4_ripple_alu_4bit_inst_2_resultsub1),
+    .resultsub2(w_level4_ripple_alu_4bit_inst_2_resultsub2),
+    .resultsub3(w_level4_ripple_alu_4bit_inst_2_resultsub3),
+    .resultand0(w_level4_ripple_alu_4bit_inst_2_resultand0),
+    .resultand1(w_level4_ripple_alu_4bit_inst_2_resultand1),
+    .resultand2(w_level4_ripple_alu_4bit_inst_2_resultand2),
+    .resultand3(w_level4_ripple_alu_4bit_inst_2_resultand3),
+    .resultor0(w_level4_ripple_alu_4bit_inst_2_resultor0),
+    .resultor1(w_level4_ripple_alu_4bit_inst_2_resultor1),
+    .resultor2(w_level4_ripple_alu_4bit_inst_2_resultor2),
+    .resultor3(w_level4_ripple_alu_4bit_inst_2_resultor3),
     .carryout(w_level4_ripple_alu_4bit_inst_2_carryout),
     .subcarryout(w_level4_ripple_alu_4bit_inst_2_subcarryout)
 );
-assign aux_xor_3 = (a0 ^ b0);
-assign aux_xor_4 = (a1 ^ b1);
-assign aux_xor_5 = (a2 ^ b2);
-assign aux_xor_6 = (a3 ^ b3);
-assign aux_xor_7 = (a4 ^ b4);
-assign aux_xor_8 = (a5 ^ b5);
-assign aux_xor_9 = (a6 ^ b6);
-assign aux_xor_10 = (a7 ^ b7);
-assign aux_not_11 = ~a0;
-assign aux_not_12 = ~a1;
-assign aux_not_13 = ~a2;
-assign aux_not_14 = ~a3;
-assign aux_not_15 = ~a4;
-assign aux_not_16 = ~a5;
-assign aux_not_17 = ~a6;
-assign aux_not_18 = ~a7;
-level3_alu_selector_5way level3_alu_selector_5way_inst_19 (
-    .result0(w_level4_ripple_alu_4bit_inst_1_result_add0),
-    .result1(w_level4_ripple_alu_4bit_inst_1_result_sub0),
-    .result2(w_level4_ripple_alu_4bit_inst_1_result_and0),
-    .result3(w_level4_ripple_alu_4bit_inst_1_result_or0),
-    .result4(aux_xor_3),
-    .op0(opcode0),
-    .op1(opcode1),
-    .op2(opcode2),
-    .out(w_level3_alu_selector_5way_inst_19_out)
+level2_mux_8to1 level2_mux_8to1_inst_3 (
+    .data0(w_level4_ripple_alu_4bit_inst_1_resultadd0),
+    .data1(w_level4_ripple_alu_4bit_inst_1_resultsub0),
+    .data2(w_level4_ripple_alu_4bit_inst_1_resultand0),
+    .data3(w_level4_ripple_alu_4bit_inst_1_resultor0),
+    .data4(aux_xor_12),
+    .data5(aux_not_13),
+    .data6(shlin),
+    .data7(a1),
+    .sel0(aluop0),
+    .sel1(aluop1),
+    .sel2(aluop2),
+    .enable(1'b1),
+    .out(w_level2_mux_8to1_inst_3_out)
 );
-level3_alu_selector_5way level3_alu_selector_5way_inst_20 (
-    .result0(w_level4_ripple_alu_4bit_inst_1_result_add1),
-    .result1(w_level4_ripple_alu_4bit_inst_1_result_sub1),
-    .result2(w_level4_ripple_alu_4bit_inst_1_result_and1),
-    .result3(w_level4_ripple_alu_4bit_inst_1_result_or1),
-    .result4(aux_xor_4),
-    .op0(opcode0),
-    .op1(opcode1),
-    .op2(opcode2),
-    .out(w_level3_alu_selector_5way_inst_20_out)
+level2_mux_8to1 level2_mux_8to1_inst_4 (
+    .data0(w_level4_ripple_alu_4bit_inst_1_resultadd1),
+    .data1(w_level4_ripple_alu_4bit_inst_1_resultsub1),
+    .data2(w_level4_ripple_alu_4bit_inst_1_resultand1),
+    .data3(w_level4_ripple_alu_4bit_inst_1_resultor1),
+    .data4(aux_xor_14),
+    .data5(aux_not_15),
+    .data6(a0),
+    .data7(a2),
+    .sel0(aluop0),
+    .sel1(aluop1),
+    .sel2(aluop2),
+    .enable(1'b1),
+    .out(w_level2_mux_8to1_inst_4_out)
 );
-level3_alu_selector_5way level3_alu_selector_5way_inst_21 (
-    .result0(w_level4_ripple_alu_4bit_inst_1_result_add2),
-    .result1(w_level4_ripple_alu_4bit_inst_1_result_sub2),
-    .result2(w_level4_ripple_alu_4bit_inst_1_result_and2),
-    .result3(w_level4_ripple_alu_4bit_inst_1_result_or2),
-    .result4(aux_xor_5),
-    .op0(opcode0),
-    .op1(opcode1),
-    .op2(opcode2),
-    .out(w_level3_alu_selector_5way_inst_21_out)
+level2_mux_8to1 level2_mux_8to1_inst_5 (
+    .data0(w_level4_ripple_alu_4bit_inst_1_resultadd2),
+    .data1(w_level4_ripple_alu_4bit_inst_1_resultsub2),
+    .data2(w_level4_ripple_alu_4bit_inst_1_resultand2),
+    .data3(w_level4_ripple_alu_4bit_inst_1_resultor2),
+    .data4(aux_xor_16),
+    .data5(aux_not_17),
+    .data6(a1),
+    .data7(a3),
+    .sel0(aluop0),
+    .sel1(aluop1),
+    .sel2(aluop2),
+    .enable(1'b1),
+    .out(w_level2_mux_8to1_inst_5_out)
 );
-level3_alu_selector_5way level3_alu_selector_5way_inst_22 (
-    .result0(w_level4_ripple_alu_4bit_inst_1_result_add3),
-    .result1(w_level4_ripple_alu_4bit_inst_1_result_sub3),
-    .result2(w_level4_ripple_alu_4bit_inst_1_result_and3),
-    .result3(w_level4_ripple_alu_4bit_inst_1_result_or3),
-    .result4(aux_xor_6),
-    .op0(opcode0),
-    .op1(opcode1),
-    .op2(opcode2),
-    .out(w_level3_alu_selector_5way_inst_22_out)
+level2_mux_8to1 level2_mux_8to1_inst_6 (
+    .data0(w_level4_ripple_alu_4bit_inst_1_resultadd3),
+    .data1(w_level4_ripple_alu_4bit_inst_1_resultsub3),
+    .data2(w_level4_ripple_alu_4bit_inst_1_resultand3),
+    .data3(w_level4_ripple_alu_4bit_inst_1_resultor3),
+    .data4(aux_xor_18),
+    .data5(aux_not_19),
+    .data6(a2),
+    .data7(a4),
+    .sel0(aluop0),
+    .sel1(aluop1),
+    .sel2(aluop2),
+    .enable(1'b1),
+    .out(w_level2_mux_8to1_inst_6_out)
 );
-level3_alu_selector_5way level3_alu_selector_5way_inst_23 (
-    .result0(w_level4_ripple_alu_4bit_inst_2_result_add0),
-    .result1(w_level4_ripple_alu_4bit_inst_2_result_sub0),
-    .result2(w_level4_ripple_alu_4bit_inst_2_result_and0),
-    .result3(w_level4_ripple_alu_4bit_inst_2_result_or0),
-    .result4(aux_xor_7),
-    .op0(opcode0),
-    .op1(opcode1),
-    .op2(opcode2),
-    .out(w_level3_alu_selector_5way_inst_23_out)
+level2_mux_8to1 level2_mux_8to1_inst_7 (
+    .data0(w_level4_ripple_alu_4bit_inst_2_resultadd0),
+    .data1(w_level4_ripple_alu_4bit_inst_2_resultsub0),
+    .data2(w_level4_ripple_alu_4bit_inst_2_resultand0),
+    .data3(w_level4_ripple_alu_4bit_inst_2_resultor0),
+    .data4(aux_xor_20),
+    .data5(aux_not_21),
+    .data6(a3),
+    .data7(a5),
+    .sel0(aluop0),
+    .sel1(aluop1),
+    .sel2(aluop2),
+    .enable(1'b1),
+    .out(w_level2_mux_8to1_inst_7_out)
 );
-level3_alu_selector_5way level3_alu_selector_5way_inst_24 (
-    .result0(w_level4_ripple_alu_4bit_inst_2_result_add1),
-    .result1(w_level4_ripple_alu_4bit_inst_2_result_sub1),
-    .result2(w_level4_ripple_alu_4bit_inst_2_result_and1),
-    .result3(w_level4_ripple_alu_4bit_inst_2_result_or1),
-    .result4(aux_xor_8),
-    .op0(opcode0),
-    .op1(opcode1),
-    .op2(opcode2),
-    .out(w_level3_alu_selector_5way_inst_24_out)
+level2_mux_8to1 level2_mux_8to1_inst_8 (
+    .data0(w_level4_ripple_alu_4bit_inst_2_resultadd1),
+    .data1(w_level4_ripple_alu_4bit_inst_2_resultsub1),
+    .data2(w_level4_ripple_alu_4bit_inst_2_resultand1),
+    .data3(w_level4_ripple_alu_4bit_inst_2_resultor1),
+    .data4(aux_xor_22),
+    .data5(aux_not_23),
+    .data6(a4),
+    .data7(a6),
+    .sel0(aluop0),
+    .sel1(aluop1),
+    .sel2(aluop2),
+    .enable(1'b1),
+    .out(w_level2_mux_8to1_inst_8_out)
 );
-level3_alu_selector_5way level3_alu_selector_5way_inst_25 (
-    .result0(w_level4_ripple_alu_4bit_inst_2_result_add2),
-    .result1(w_level4_ripple_alu_4bit_inst_2_result_sub2),
-    .result2(w_level4_ripple_alu_4bit_inst_2_result_and2),
-    .result3(w_level4_ripple_alu_4bit_inst_2_result_or2),
-    .result4(aux_xor_9),
-    .op0(opcode0),
-    .op1(opcode1),
-    .op2(opcode2),
-    .out(w_level3_alu_selector_5way_inst_25_out)
+level2_mux_8to1 level2_mux_8to1_inst_9 (
+    .data0(w_level4_ripple_alu_4bit_inst_2_resultadd2),
+    .data1(w_level4_ripple_alu_4bit_inst_2_resultsub2),
+    .data2(w_level4_ripple_alu_4bit_inst_2_resultand2),
+    .data3(w_level4_ripple_alu_4bit_inst_2_resultor2),
+    .data4(aux_xor_24),
+    .data5(aux_not_25),
+    .data6(a5),
+    .data7(a7),
+    .sel0(aluop0),
+    .sel1(aluop1),
+    .sel2(aluop2),
+    .enable(1'b1),
+    .out(w_level2_mux_8to1_inst_9_out)
 );
-level3_alu_selector_5way level3_alu_selector_5way_inst_26 (
-    .result0(w_level4_ripple_alu_4bit_inst_2_result_add3),
-    .result1(w_level4_ripple_alu_4bit_inst_2_result_sub3),
-    .result2(w_level4_ripple_alu_4bit_inst_2_result_and3),
-    .result3(w_level4_ripple_alu_4bit_inst_2_result_or3),
-    .result4(aux_xor_10),
-    .op0(opcode0),
-    .op1(opcode1),
-    .op2(opcode2),
-    .out(w_level3_alu_selector_5way_inst_26_out)
+level2_mux_8to1 level2_mux_8to1_inst_10 (
+    .data0(w_level4_ripple_alu_4bit_inst_2_resultadd3),
+    .data1(w_level4_ripple_alu_4bit_inst_2_resultsub3),
+    .data2(w_level4_ripple_alu_4bit_inst_2_resultand3),
+    .data3(w_level4_ripple_alu_4bit_inst_2_resultor3),
+    .data4(aux_xor_26),
+    .data5(aux_not_27),
+    .data6(a6),
+    .data7(shrin),
+    .sel0(aluop0),
+    .sel1(aluop1),
+    .sel2(aluop2),
+    .enable(1'b1),
+    .out(w_level2_mux_8to1_inst_10_out)
 );
-assign aux_not_27 = ~opcode1;
-assign aux_not_28 = ~opcode0;
-assign aux_and_29 = (opcode2 & aux_not_27);
-assign aux_and_30 = (aux_and_29 & opcode0);
-assign aux_and_31 = (opcode2 & opcode1);
-assign aux_and_32 = (aux_and_31 & aux_not_28);
-assign aux_and_33 = (opcode2 & opcode1);
-assign aux_and_34 = (aux_and_33 & opcode0);
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_30})
-            1'd0: aux_mux_35 = w_level3_alu_selector_5way_inst_19_out;
-            1'd1: aux_mux_35 = aux_not_11;
-            default: aux_mux_35 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_32})
-            1'd0: aux_mux_36 = a1;
-            1'd1: aux_mux_36 = shlin;
-            default: aux_mux_36 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_38})
-            1'd0: aux_mux_37 = aux_mux_35;
-            1'd1: aux_mux_37 = aux_mux_36;
-            default: aux_mux_37 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-assign aux_or_38 = (aux_and_32 | aux_and_34);
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_30})
-            1'd0: aux_mux_39 = w_level3_alu_selector_5way_inst_20_out;
-            1'd1: aux_mux_39 = aux_not_12;
-            default: aux_mux_39 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_32})
-            1'd0: aux_mux_40 = a2;
-            1'd1: aux_mux_40 = a0;
-            default: aux_mux_40 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_42})
-            1'd0: aux_mux_41 = aux_mux_39;
-            1'd1: aux_mux_41 = aux_mux_40;
-            default: aux_mux_41 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-assign aux_or_42 = (aux_and_32 | aux_and_34);
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_30})
-            1'd0: aux_mux_43 = w_level3_alu_selector_5way_inst_21_out;
-            1'd1: aux_mux_43 = aux_not_13;
-            default: aux_mux_43 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_32})
-            1'd0: aux_mux_44 = a3;
-            1'd1: aux_mux_44 = a1;
-            default: aux_mux_44 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_46})
-            1'd0: aux_mux_45 = aux_mux_43;
-            1'd1: aux_mux_45 = aux_mux_44;
-            default: aux_mux_45 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-assign aux_or_46 = (aux_and_32 | aux_and_34);
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_30})
-            1'd0: aux_mux_47 = w_level3_alu_selector_5way_inst_22_out;
-            1'd1: aux_mux_47 = aux_not_14;
-            default: aux_mux_47 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_32})
-            1'd0: aux_mux_48 = a4;
-            1'd1: aux_mux_48 = a2;
-            default: aux_mux_48 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_50})
-            1'd0: aux_mux_49 = aux_mux_47;
-            1'd1: aux_mux_49 = aux_mux_48;
-            default: aux_mux_49 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-assign aux_or_50 = (aux_and_32 | aux_and_34);
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_30})
-            1'd0: aux_mux_51 = w_level3_alu_selector_5way_inst_23_out;
-            1'd1: aux_mux_51 = aux_not_15;
-            default: aux_mux_51 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_32})
-            1'd0: aux_mux_52 = a5;
-            1'd1: aux_mux_52 = a3;
-            default: aux_mux_52 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_54})
-            1'd0: aux_mux_53 = aux_mux_51;
-            1'd1: aux_mux_53 = aux_mux_52;
-            default: aux_mux_53 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-assign aux_or_54 = (aux_and_32 | aux_and_34);
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_30})
-            1'd0: aux_mux_55 = w_level3_alu_selector_5way_inst_24_out;
-            1'd1: aux_mux_55 = aux_not_16;
-            default: aux_mux_55 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_32})
-            1'd0: aux_mux_56 = a6;
-            1'd1: aux_mux_56 = a4;
-            default: aux_mux_56 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_58})
-            1'd0: aux_mux_57 = aux_mux_55;
-            1'd1: aux_mux_57 = aux_mux_56;
-            default: aux_mux_57 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-assign aux_or_58 = (aux_and_32 | aux_and_34);
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_30})
-            1'd0: aux_mux_59 = w_level3_alu_selector_5way_inst_25_out;
-            1'd1: aux_mux_59 = aux_not_17;
-            default: aux_mux_59 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_32})
-            1'd0: aux_mux_60 = a7;
-            1'd1: aux_mux_60 = a5;
-            default: aux_mux_60 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_62})
-            1'd0: aux_mux_61 = aux_mux_59;
-            1'd1: aux_mux_61 = aux_mux_60;
-            default: aux_mux_61 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-assign aux_or_62 = (aux_and_32 | aux_and_34);
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_30})
-            1'd0: aux_mux_63 = w_level3_alu_selector_5way_inst_26_out;
-            1'd1: aux_mux_63 = aux_not_18;
-            default: aux_mux_63 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_32})
-            1'd0: aux_mux_64 = shrin;
-            1'd1: aux_mux_64 = a6;
-            default: aux_mux_64 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_66})
-            1'd0: aux_mux_65 = aux_mux_63;
-            1'd1: aux_mux_65 = aux_mux_64;
-            default: aux_mux_65 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-assign aux_or_66 = (aux_and_32 | aux_and_34);
-assign aux_nor_67 = ~(aux_mux_37 | aux_mux_41 | aux_mux_45 | aux_mux_49 | aux_mux_53 | aux_mux_57 | aux_mux_61 | aux_mux_65);
+assign aux_nor_11 = ~(w_level2_mux_8to1_inst_3_out | w_level2_mux_8to1_inst_4_out | w_level2_mux_8to1_inst_5_out | w_level2_mux_8to1_inst_6_out | w_level2_mux_8to1_inst_7_out | w_level2_mux_8to1_inst_8_out | w_level2_mux_8to1_inst_9_out | w_level2_mux_8to1_inst_10_out);
+assign aux_xor_12 = (a0 ^ b0);
+assign aux_not_13 = ~a0;
+assign aux_xor_14 = (a1 ^ b1);
+assign aux_not_15 = ~a1;
+assign aux_xor_16 = (a2 ^ b2);
+assign aux_not_17 = ~a2;
+assign aux_xor_18 = (a3 ^ b3);
+assign aux_not_19 = ~a3;
+assign aux_xor_20 = (a4 ^ b4);
+assign aux_not_21 = ~a4;
+assign aux_xor_22 = (a5 ^ b5);
+assign aux_not_23 = ~a5;
+assign aux_xor_24 = (a6 ^ b6);
+assign aux_not_25 = ~a6;
+assign aux_xor_26 = (a7 ^ b7);
+assign aux_not_27 = ~a7;
 
-assign result0 = aux_mux_37;
-assign result1 = aux_mux_41;
-assign result2 = aux_mux_45;
-assign result3 = aux_mux_49;
-assign result4 = aux_mux_53;
-assign result5 = aux_mux_57;
-assign result6 = aux_mux_61;
-assign result7 = aux_mux_65;
-assign zero = aux_nor_67;
-assign negative = aux_mux_65;
-assign carry = w_level4_ripple_alu_4bit_inst_2_carryout;
+assign result0 = w_level2_mux_8to1_inst_3_out;
+assign result1 = w_level2_mux_8to1_inst_4_out;
+assign result2 = w_level2_mux_8to1_inst_5_out;
+assign result3 = w_level2_mux_8to1_inst_6_out;
+assign result4 = w_level2_mux_8to1_inst_7_out;
+assign result5 = w_level2_mux_8to1_inst_8_out;
+assign result6 = w_level2_mux_8to1_inst_9_out;
+assign result7 = w_level2_mux_8to1_inst_10_out;
+assign zero = aux_nor_11;
+assign sign = w_level2_mux_8to1_inst_10_out;
+assign carryout = w_level4_ripple_alu_4bit_inst_2_carryout;
 assign subcarryout = w_level4_ripple_alu_4bit_inst_2_subcarryout;
 endmodule
 
@@ -998,8 +637,8 @@ wire w_level6_alu_8bit_ic_inst_1_result5;
 wire w_level6_alu_8bit_ic_inst_1_result6;
 wire w_level6_alu_8bit_ic_inst_1_result7;
 wire w_level6_alu_8bit_ic_inst_1_zero;
-wire w_level6_alu_8bit_ic_inst_1_negative;
-wire w_level6_alu_8bit_ic_inst_1_carry;
+wire w_level6_alu_8bit_ic_inst_1_sign;
+wire w_level6_alu_8bit_ic_inst_1_carryout;
 wire w_level6_alu_8bit_ic_inst_1_subcarryout;
 
 
@@ -1013,17 +652,17 @@ level6_alu_8bit_ic level6_alu_8bit_ic_inst_1 (
     .a5(input_switch6),
     .a6(input_switch7),
     .a7(input_switch8),
-    .opcode0(input_switch9),
-    .opcode1(input_switch10),
-    .opcode2(input_switch11),
-    .b0(input_switch12),
-    .b1(input_switch13),
-    .b2(input_switch14),
-    .b3(input_switch15),
-    .b4(input_switch16),
-    .b5(input_switch17),
-    .b6(input_switch18),
-    .b7(input_switch19),
+    .b0(input_switch9),
+    .b1(input_switch10),
+    .b2(input_switch11),
+    .b3(input_switch12),
+    .b4(input_switch13),
+    .b5(input_switch14),
+    .b6(input_switch15),
+    .b7(input_switch16),
+    .aluop0(input_switch17),
+    .aluop1(input_switch18),
+    .aluop2(input_switch19),
     .carryin(input_switch20),
     .subcarryin(input_switch21),
     .shrin(input_switch22),
@@ -1037,8 +676,8 @@ level6_alu_8bit_ic level6_alu_8bit_ic_inst_1 (
     .result6(w_level6_alu_8bit_ic_inst_1_result6),
     .result7(w_level6_alu_8bit_ic_inst_1_result7),
     .zero(w_level6_alu_8bit_ic_inst_1_zero),
-    .negative(w_level6_alu_8bit_ic_inst_1_negative),
-    .carry(w_level6_alu_8bit_ic_inst_1_carry),
+    .sign(w_level6_alu_8bit_ic_inst_1_sign),
+    .carryout(w_level6_alu_8bit_ic_inst_1_carryout),
     .subcarryout(w_level6_alu_8bit_ic_inst_1_subcarryout)
 );
 
@@ -1052,7 +691,7 @@ assign led6_1 = w_level6_alu_8bit_ic_inst_1_result5;
 assign led7_1 = w_level6_alu_8bit_ic_inst_1_result6;
 assign led8_1 = w_level6_alu_8bit_ic_inst_1_result7;
 assign led9_1 = w_level6_alu_8bit_ic_inst_1_zero;
-assign led10_1 = w_level6_alu_8bit_ic_inst_1_negative;
-assign led11_1 = w_level6_alu_8bit_ic_inst_1_carry;
+assign led10_1 = w_level6_alu_8bit_ic_inst_1_sign;
+assign led11_1 = w_level6_alu_8bit_ic_inst_1_carryout;
 assign led12_1 = w_level6_alu_8bit_ic_inst_1_subcarryout;
 endmodule

@@ -95,7 +95,8 @@ void TestCPURegisterBank::testRegisterBank_data()
     QTest::addColumn<int>("expectedReadB");
     QTest::newRow("regbank_write_read_r0") << 0 << 0x42 << 0 << 0 << 0x42 << 0x42;
     QTest::newRow("regbank_write_read_r5") << 5 << 0x55 << 5 << 5 << 0x55 << 0x55;
-    QTest::newRow("regbank_dual_read") << 3 << 0x33 << 3 << 3 << 0x33 << 0x33;
+    QTest::newRow("regbank_dual_read_a") << 3 << 0x33 << 3 << 4 << 0x33 << 0x00;
+    QTest::newRow("regbank_dual_read_b") << 3 << 0x33 << 4 << 3 << 0x00 << 0x33;
     QTest::newRow("regbank_independence_1") << 1 << 0x11 << 2 << 2 << 0x00 << 0x00;
     QTest::newRow("regbank_independence_2") << 7 << 0x77 << 0 << 0 << 0x00 << 0x00;
     QTest::newRow("regbank_pattern") << 4 << 0xAA << 4 << 4 << 0xAA << 0xAA;

@@ -58,7 +58,7 @@ struct DecodeStageFixture {
         builder.connect(ic, "MemWrite", memwriteLed, 0);
         for (int i = 0; i < 32; i++) {
             auto *led = new Led(); builder.add(led); decodedLineLeds.append(led);
-            builder.connect(ic, QString("InstrDecodedLines[%1]").arg(i), decodedLineLeds[i], 0);
+            builder.connect(ic, QString("Op[%1]").arg(i), decodedLineLeds[i], 0);
         }
 
         sim = builder.initSimulation();
@@ -101,24 +101,15 @@ void TestLevel8DecodeStage::testDecodeStage_data()
     QTest::addColumn<bool>("expectedMemRead");
     QTest::addColumn<bool>("expectedMemWrite");
 
-    QTest::newRow("ADD (0x00)") << 0x00 << 0 << true << false << false;
-    QTest::newRow("SUB (0x01)") << 0x01 << 1 << true << false << false;
-    QTest::newRow("AND (0x02)") << 0x02 << 2 << true << false << false;
-    QTest::newRow("OR (0x03)") << 0x03 << 3 << true << false << false;
-    QTest::newRow("XOR (0x04)") << 0x04 << 4 << true << false << false;
-    QTest::newRow("NOT (0x05)") << 0x05 << 5 << true << false << false;
-    QTest::newRow("SHL (0x06)") << 0x06 << 6 << true << false << false;
-    QTest::newRow("SHR (0x07)") << 0x07 << 7 << true << false << false;
-    QTest::newRow("LOAD (0x10)") << 0x10 << 0 << false << true << false;
-    QTest::newRow("STORE (0x18)") << 0x18 << 0 << false << false << true;
-    QTest::newRow("LOAD-ALUOp5 (0x15)") << 0x15 << 5 << false << true << false;
-    QTest::newRow("STORE-ALUOp7 (0x1F)") << 0x1F << 7 << false << false << true;
-
-    // OpCode[4:3] = 01 quadrant (0x08-0x0F): OpCode[4]=0 so RegWrite=1 and no
-    // memory op (these decode as register-writing ALU ops). This quadrant was
-    // the one untested combination of the MemRead/MemWrite control space.
-    QTest::newRow("ALU-reg 0x0A (ALUOp2)") << 0x0A << 2 << true << false << false;
-    QTest::newRow("ALU-reg 0x0F (ALUOp7)") << 0x0F << 7 << true << false << false;
+    // All 32 opcodes. OpCode[4:3] is the class, OpCode[2:0] the ALU operation;
+    // everything except Store writes a register.
+    for (int opcode = 0; opcode < 32; ++opcode) {
+        const int opClass = opcode >> 3;
+        const bool load = (opClass == 0b10);
+        const bool store = (opClass == 0b11);
+        const char *name = load ? "Load" : (store ? "Store" : "ALU");
+        QTest::addRow("%s 0x%02X", name, opcode) << opcode << (opcode & 7) << !store << load << store;
+    }
 }
 
 void TestLevel8DecodeStage::testDecodeStage()
@@ -145,16 +136,14 @@ void TestLevel8DecodeStage::testDecodeStageStructure()
     auto &f = *s_level8DecodeStage;
 
     QVERIFY(f.ic != nullptr);
-    // OpCode[5] only (F33: the unused Clock element and dead Reset switch
-    // were removed — the stage is purely combinational)
+    // OpCode[5] only: the stage is purely combinational
     QCOMPARE(f.ic->inputSize(), 5);
-    // ALUOp[3] + RegWrite + MemRead + MemWrite + InstrDecodedLines[32]
-    // (the one-hot decode was documented from the start, built now)
+    // ALUOp[3] + RegWrite + MemRead + MemWrite + Op[32]
     QCOMPARE(f.ic->outputSize(), 38);
 }
 
-// Exactly one InstrDecodedLines line fires per opcode, and it is line
-// number == opcode (one-hot decode, hierarchical 4-to-16 + OpCode[4] gate)
+// Exactly one Op line fires per opcode, and it is line number == opcode
+// (one-hot decode)
 void TestLevel8DecodeStage::testInstrDecodedLinesOneHot()
 {
     auto &f = *s_level8DecodeStage;

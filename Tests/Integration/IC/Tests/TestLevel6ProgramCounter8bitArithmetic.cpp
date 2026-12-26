@@ -69,21 +69,21 @@ struct ProgramCounter8bitArithFixture {
 
             auto *p1 = new Led();
             builder.add(p1);
-            p1->setLabel(QString("pc_plus_1[%1]").arg(i));
+            p1->setLabel(QString("PCPlus1[%1]").arg(i));
             pcPlus1Outputs.append(p1);
         }
 
         for (int i = 0; i < 8; i++) {
-            builder.connect(dataInputs[i], 0, ic, QString("loadValue[%1]").arg(i));
+            builder.connect(dataInputs[i], 0, ic, QString("LoadValue[%1]").arg(i));
         }
         builder.connect(clock, 0, ic, "Clock");
         builder.connect(load, 0, ic, "Load");
         builder.connect(inc, 0, ic, "Inc");
-        builder.connect(reset, 0, ic, "reset");
+        builder.connect(reset, 0, ic, "Reset");
 
         for (int i = 0; i < 8; i++) {
-            builder.connect(ic, QString("pc[%1]").arg(i), pcOutputs[i], 0);
-            builder.connect(ic, QString("pc_plus_1[%1]").arg(i), pcPlus1Outputs[i], 0);
+            builder.connect(ic, QString("PC[%1]").arg(i), pcOutputs[i], 0);
+            builder.connect(ic, QString("PCPlus1[%1]").arg(i), pcPlus1Outputs[i], 0);
         }
 
         sim = builder.initSimulation();
@@ -126,7 +126,7 @@ void TestLevel6ProgramCounter8BitArithmetic::cleanup()
 void TestLevel6ProgramCounter8BitArithmetic::testProgramCounter8BitWithPCPlus1() {
     auto &f = *s_level6PC8bitArith;
 
-    // Test 1: Load 0x42 and verify pc_plus_1 = 0x43
+    // Test 1: Load 0x42 and verify PCPlus1 = 0x43
     setMultiBitInput(f.dataInputs, 0x42);
     f.load->setOn(true);
     f.reset->setOn(false);
@@ -137,7 +137,7 @@ void TestLevel6ProgramCounter8BitArithmetic::testProgramCounter8BitWithPCPlus1()
     QCOMPARE(f.readPC(), 0x42);
     QCOMPARE(f.readPCPlus1(), 0x43);
 
-    // Test 2: Increment to 0x43 and verify pc_plus_1 = 0x44
+    // Test 2: Increment to 0x43 and verify PCPlus1 = 0x44
     f.clock->setOn(false);
     f.load->setOn(false);
     f.inc->setOn(true);
@@ -148,7 +148,7 @@ void TestLevel6ProgramCounter8BitArithmetic::testProgramCounter8BitWithPCPlus1()
     QCOMPARE(f.readPC(), 0x43);
     QCOMPARE(f.readPCPlus1(), 0x44);
 
-    // Test 3: Load 0xFF and verify pc_plus_1 = 0x00 (wraparound)
+    // Test 3: Load 0xFF and verify PCPlus1 = 0x00 (wraparound)
     f.clock->setOn(false);
     setMultiBitInput(f.dataInputs, 0xFF);
     f.load->setOn(true);
@@ -189,4 +189,29 @@ void TestLevel6ProgramCounter8BitArithmetic::testReset() {
     f.sim->update();
     clockCycle(f.sim, f.clock);
     QCOMPARE(f.readPC(), 0x01);
+}
+
+// Load wins over Inc; with both off the value is held.
+void TestLevel6ProgramCounter8BitArithmetic::testLoadBeatsIncAndHold()
+{
+    auto &f = *s_level6PC8bitArith;
+
+    f.reset->setOn(false);
+    f.load->setOn(true);
+    f.inc->setOn(true);
+    setMultiBitInput(f.dataInputs, 0x3C);
+    f.sim->update();
+    clockCycle(f.sim, f.clock);
+    QCOMPARE(f.readPC(), 0x3C);
+    setMultiBitInput(f.dataInputs, 0xC3);
+    f.sim->update();
+    clockCycle(f.sim, f.clock);
+    QCOMPARE(f.readPC(), 0xC3);
+
+    f.load->setOn(false);
+    f.inc->setOn(false);
+    setMultiBitInput(f.dataInputs, 0x3C);
+    f.sim->update();
+    clockCycle(f.sim, f.clock);
+    QCOMPARE(f.readPC(), 0xC3);
 }

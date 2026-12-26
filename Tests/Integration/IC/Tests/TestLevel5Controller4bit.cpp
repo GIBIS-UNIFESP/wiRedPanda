@@ -35,13 +35,13 @@ struct Controller4bitFixture {
             auto *sw = new InputSwitch();
             builder.add(sw);
             opcodeInputs.append(sw);
-            builder.connect(sw, 0, ic, QString("opcode[%1]").arg(i));
+            builder.connect(sw, 0, ic, QString("OpCode[%1]").arg(i));
         }
         for (int i = 0; i < 4; ++i) {
             auto *led = new Led();
             builder.add(led);
             ctrlOutputs.append(led);
-            builder.connect(ic, QString("ctrl[%1]").arg(i), led, 0);
+            builder.connect(ic, QString("Ctrl[%1]").arg(i), led, 0);
         }
 
         sim = builder.initSimulation();
@@ -135,12 +135,12 @@ void TestLevel5Controller4Bit::testController4Bit()
 
     // Verify decoding logic:
     // ctrl[1:0] = opcode[1:0] (ALU operation selection)
-    // ctrl[2] = opcode[3] OR opcode[2] (register write enable)
+    // ctrl[2] = opcode[2] (register write enable)
     // ctrl[3] = opcode[3] (memory write enable)
 
     int expectedCtrl0 = (opcode >> 0) & 1;
     int expectedCtrl1 = (opcode >> 1) & 1;
-    int expectedCtrl2 = ((opcode >> 3) | (opcode >> 2)) & 1;  // OR gate output
+    int expectedCtrl2 = (opcode >> 2) & 1;
     int expectedCtrl3 = (opcode >> 3) & 1;
     int expectedAll = (expectedCtrl3 << 3) | (expectedCtrl2 << 2) | (expectedCtrl1 << 1) | expectedCtrl0;
 

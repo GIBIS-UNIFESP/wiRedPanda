@@ -17,12 +17,13 @@ Usage:
 """
 
 import asyncio
+import sys
 
 from element_spacing import (
     HORIZONTAL_GATE_SPACING,
     VERTICAL_STAGE_SPACING,
 )
-from ic_builder_base import IC_COMPONENTS_DIR, ICBuilderBase, run_ic_builder
+from ic_builder_base import ICBuilderBase, run_ic_builder
 
 
 class HalfAdderBuilder(ICBuilderBase):
@@ -102,32 +103,13 @@ class HalfAdderBuilder(ICBuilderBase):
         if not await self.connect(and_id, carry_id):
             return False
 
-        # Save circuit as IC
-        output_file = str(IC_COMPONENTS_DIR / "level2_half_adder.panda")
-        if not await self.save_circuit(output_file):
-            return False
-
-        await self.log(
-            f"✅ Successfully created HalfAdder IC ({self.element_count} elements, {self.connection_count} connections)"
-        )
-        await self.log(f"   Saved to: {output_file}")
-        return True
+        return await self.save_component("level2_half_adder")
 
 
 async def build(mcp) -> bool:
     """Entry point for the builder"""
-    builder = HalfAdderBuilder(mcp, verbose=True)
-    return await builder.create()
+    return await HalfAdderBuilder(mcp).create()
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "Half Adder IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "Half Adder IC")))

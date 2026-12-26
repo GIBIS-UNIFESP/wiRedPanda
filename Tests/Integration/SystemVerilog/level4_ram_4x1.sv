@@ -3,7 +3,7 @@
 // ==================================================================== //
 
 
-// Module for AddrDecoder (generated from level2_decoder_2to4.panda)
+// Module for WriteDecoder (generated from level2_decoder_2to4.panda)
 module level2_decoder_2to4 (
     input addr0,
     input addr1,
@@ -44,7 +44,7 @@ module level2_mux_4to1 (
     input sel0,
     input sel1,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -65,7 +65,7 @@ wire aux_and_2;
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
+assign out = aux_and_2;
 endmodule
 
 // Module for LEVEL4_RAM_4X1 (generated from level4_ram_4x1.panda)
@@ -79,56 +79,93 @@ module level4_ram_4x1_ic (
     output dataout
 );
 
-// IC instance: AddrDecoder (level2_decoder_2to4)
+// IC instance: WriteDecoder (level2_decoder_2to4)
 wire w_level2_decoder_2to4_inst_1_out0;
 wire w_level2_decoder_2to4_inst_1_out1;
 wire w_level2_decoder_2to4_inst_1_out2;
 wire w_level2_decoder_2to4_inst_1_out3;
 wire aux_not_2;
-wire aux_and_3;
-wire aux_and_4;
-wire aux_and_5;
-wire aux_and_6;
-reg aux_mux_7 = 1'b0;
+reg aux_mux_3 = 1'b0;
+reg aux_mux_4 = 1'b0;
+reg aux_mux_5 = 1'b0;
+reg aux_mux_6 = 1'b0;
+reg aux_d_flip_flop_7_0_q = 1'b0;
+reg aux_d_flip_flop_7_1_q = 1'b1;
 reg aux_d_flip_flop_8_0_q = 1'b0;
 reg aux_d_flip_flop_8_1_q = 1'b1;
-reg aux_mux_9 = 1'b0;
+reg aux_d_flip_flop_9_0_q = 1'b0;
+reg aux_d_flip_flop_9_1_q = 1'b1;
 reg aux_d_flip_flop_10_0_q = 1'b0;
 reg aux_d_flip_flop_10_1_q = 1'b1;
-reg aux_mux_11 = 1'b0;
-reg aux_d_flip_flop_12_0_q = 1'b0;
-reg aux_d_flip_flop_12_1_q = 1'b1;
-reg aux_mux_13 = 1'b0;
-reg aux_d_flip_flop_14_0_q = 1'b0;
-reg aux_d_flip_flop_14_1_q = 1'b1;
 // IC instance: ReadMux (level2_mux_4to1)
-wire w_level2_mux_4to1_inst_15_p_output;
+wire w_level2_mux_4to1_inst_11_out;
 
 // Internal logic
 level2_decoder_2to4 level2_decoder_2to4_inst_1 (
     .addr0(address0),
     .addr1(address1),
-    .enable(1'b1),
+    .enable(writeenable),
     .out0(w_level2_decoder_2to4_inst_1_out0),
     .out1(w_level2_decoder_2to4_inst_1_out1),
     .out2(w_level2_decoder_2to4_inst_1_out2),
     .out3(w_level2_decoder_2to4_inst_1_out3)
 );
 assign aux_not_2 = ~reset;
-assign aux_and_3 = (w_level2_decoder_2to4_inst_1_out0 & writeenable);
-assign aux_and_4 = (w_level2_decoder_2to4_inst_1_out1 & writeenable);
-assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out2 & writeenable);
-assign aux_and_6 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     //Multiplexer
     always @(*)
     begin
-        case({aux_and_3})
-            1'd0: aux_mux_7 = aux_d_flip_flop_8_0_q;
-            1'd1: aux_mux_7 = datain;
-            default: aux_mux_7 = 1'b0;
+        case({w_level2_decoder_2to4_inst_1_out0})
+            1'd0: aux_mux_3 = aux_d_flip_flop_7_0_q;
+            1'd1: aux_mux_3 = datain;
+            default: aux_mux_3 = 1'b0;
         endcase
     end
     //End of Multiplexer
+    //Multiplexer
+    always @(*)
+    begin
+        case({w_level2_decoder_2to4_inst_1_out1})
+            1'd0: aux_mux_4 = aux_d_flip_flop_8_0_q;
+            1'd1: aux_mux_4 = datain;
+            default: aux_mux_4 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+    //Multiplexer
+    always @(*)
+    begin
+        case({w_level2_decoder_2to4_inst_1_out2})
+            1'd0: aux_mux_5 = aux_d_flip_flop_9_0_q;
+            1'd1: aux_mux_5 = datain;
+            default: aux_mux_5 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+    //Multiplexer
+    always @(*)
+    begin
+        case({w_level2_decoder_2to4_inst_1_out3})
+            1'd0: aux_mux_6 = aux_d_flip_flop_10_0_q;
+            1'd1: aux_mux_6 = datain;
+            default: aux_mux_6 = 1'b0;
+        endcase
+    end
+    //End of Multiplexer
+    //D FlipFlop
+    always @(posedge clock or negedge aux_not_2)
+    begin
+        if (~aux_not_2)
+        begin
+            aux_d_flip_flop_7_0_q <= 1'b0;
+            aux_d_flip_flop_7_1_q <= 1'b1;
+        end
+        else
+        begin
+            aux_d_flip_flop_7_0_q <= aux_mux_3;
+            aux_d_flip_flop_7_1_q <= ~aux_mux_3;
+        end
+    end
+    //End of D FlipFlop
     //D FlipFlop
     always @(posedge clock or negedge aux_not_2)
     begin
@@ -139,21 +176,26 @@ assign aux_and_6 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
         end
         else
         begin
-            aux_d_flip_flop_8_0_q <= aux_mux_7;
-            aux_d_flip_flop_8_1_q <= ~aux_mux_7;
+            aux_d_flip_flop_8_0_q <= aux_mux_4;
+            aux_d_flip_flop_8_1_q <= ~aux_mux_4;
         end
     end
     //End of D FlipFlop
-    //Multiplexer
-    always @(*)
+    //D FlipFlop
+    always @(posedge clock or negedge aux_not_2)
     begin
-        case({aux_and_4})
-            1'd0: aux_mux_9 = aux_d_flip_flop_10_0_q;
-            1'd1: aux_mux_9 = datain;
-            default: aux_mux_9 = 1'b0;
-        endcase
+        if (~aux_not_2)
+        begin
+            aux_d_flip_flop_9_0_q <= 1'b0;
+            aux_d_flip_flop_9_1_q <= 1'b1;
+        end
+        else
+        begin
+            aux_d_flip_flop_9_0_q <= aux_mux_5;
+            aux_d_flip_flop_9_1_q <= ~aux_mux_5;
+        end
     end
-    //End of Multiplexer
+    //End of D FlipFlop
     //D FlipFlop
     always @(posedge clock or negedge aux_not_2)
     begin
@@ -164,73 +206,23 @@ assign aux_and_6 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
         end
         else
         begin
-            aux_d_flip_flop_10_0_q <= aux_mux_9;
-            aux_d_flip_flop_10_1_q <= ~aux_mux_9;
+            aux_d_flip_flop_10_0_q <= aux_mux_6;
+            aux_d_flip_flop_10_1_q <= ~aux_mux_6;
         end
     end
     //End of D FlipFlop
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_5})
-            1'd0: aux_mux_11 = aux_d_flip_flop_12_0_q;
-            1'd1: aux_mux_11 = datain;
-            default: aux_mux_11 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //D FlipFlop
-    always @(posedge clock or negedge aux_not_2)
-    begin
-        if (~aux_not_2)
-        begin
-            aux_d_flip_flop_12_0_q <= 1'b0;
-            aux_d_flip_flop_12_1_q <= 1'b1;
-        end
-        else
-        begin
-            aux_d_flip_flop_12_0_q <= aux_mux_11;
-            aux_d_flip_flop_12_1_q <= ~aux_mux_11;
-        end
-    end
-    //End of D FlipFlop
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_and_6})
-            1'd0: aux_mux_13 = aux_d_flip_flop_14_0_q;
-            1'd1: aux_mux_13 = datain;
-            default: aux_mux_13 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //D FlipFlop
-    always @(posedge clock or negedge aux_not_2)
-    begin
-        if (~aux_not_2)
-        begin
-            aux_d_flip_flop_14_0_q <= 1'b0;
-            aux_d_flip_flop_14_1_q <= 1'b1;
-        end
-        else
-        begin
-            aux_d_flip_flop_14_0_q <= aux_mux_13;
-            aux_d_flip_flop_14_1_q <= ~aux_mux_13;
-        end
-    end
-    //End of D FlipFlop
-level2_mux_4to1 level2_mux_4to1_inst_15 (
-    .data0(aux_d_flip_flop_8_0_q),
-    .data1(aux_d_flip_flop_10_0_q),
-    .data2(aux_d_flip_flop_12_0_q),
-    .data3(aux_d_flip_flop_14_0_q),
+level2_mux_4to1 level2_mux_4to1_inst_11 (
+    .data0(aux_d_flip_flop_7_0_q),
+    .data1(aux_d_flip_flop_8_0_q),
+    .data2(aux_d_flip_flop_9_0_q),
+    .data3(aux_d_flip_flop_10_0_q),
     .sel0(address0),
     .sel1(address1),
     .enable(1'b1),
-    .p_output(w_level2_mux_4to1_inst_15_p_output)
+    .out(w_level2_mux_4to1_inst_11_out)
 );
 
-assign dataout = w_level2_mux_4to1_inst_15_p_output;
+assign dataout = w_level2_mux_4to1_inst_11_out;
 endmodule
 
 module level4_ram_4x1 (

@@ -39,15 +39,15 @@ struct Register4bitFixture {
         builder.add(ic);
 
         builder.connect(clk, 0, ic, "Clock");
-        builder.connect(en, 0, ic, "Enable");
+        builder.connect(en, 0, ic, "WriteEnable");
         builder.connect(reset, 0, ic, "Reset");
 
         for (int i = 0; i < 4; ++i) {
             dataIn[i] = new InputSwitch();
             dataOut[i] = new Led();
             builder.add(dataIn[i], dataOut[i]);
-            builder.connect(dataIn[i], 0, ic, QString("D%1").arg(i));
-            builder.connect(ic, QString("Q%1").arg(i), dataOut[i], 0);
+            builder.connect(dataIn[i], 0, ic, QString("Data[%1]").arg(i));
+            builder.connect(ic, QString("Q[%1]").arg(i), dataOut[i], 0);
         }
 
         sim = builder.initSimulation();
@@ -138,7 +138,7 @@ void TestLevel4Register4Bit::test4BitRegister()
 }
 
 // Reset (active HIGH) clears the register asynchronously and overrides a
-// pending load (F52: the register previously had no reset at all).
+// pending load.
 void TestLevel4Register4Bit::test4BitRegisterReset()
 {
     auto &f = *s_level4Register4bit;

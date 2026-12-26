@@ -102,7 +102,7 @@ void TestLevel8ExecuteStage::testExecuteStage_data()
 
     QTest::newRow("ADD 0x42 + 0x33 = 0x75") << 0x42 << 0x33 << 0 << 0x75 << false << false;
     QTest::newRow("ADD 0xFF + 0x01 = 0x00 (zero)") << 0xFF << 0x01 << 0 << 0x00 << true << false;
-    QTest::newRow("ADD 0x80 + 0x80 = 0x00 (zero, sign)") << 0x80 << 0x80 << 0 << 0x00 << true << false;
+    QTest::newRow("ADD 0x80 + 0x80 = 0x00 (zero, no sign)") << 0x80 << 0x80 << 0 << 0x00 << true << false;
 
     QTest::newRow("SUB 0x50 - 0x30 = 0x20") << 0x50 << 0x30 << 1 << 0x20 << false << false;
     QTest::newRow("SUB 0x42 - 0x42 = 0x00 (zero)") << 0x42 << 0x42 << 1 << 0x00 << true << false;
@@ -215,8 +215,7 @@ void TestLevel8ExecuteStage::testExecuteStageStructure()
     auto &f = *s_level8ExecuteStage;
 
     QVERIFY(f.ic != nullptr);
-    // OperandA[8] + OperandB[8] + ALUOp[3] (F33: the unused Clock element
-    // and dead Reset switch were removed — the stage is purely combinational)
+    // OperandA[8] + OperandB[8] + ALUOp[3]: the stage is purely combinational
     QCOMPARE(f.ic->inputSize(), 19);
     QCOMPARE(f.ic->outputSize(), 10);
 }

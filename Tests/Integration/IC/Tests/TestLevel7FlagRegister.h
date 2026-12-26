@@ -18,4 +18,5 @@ private slots:
     void testFlagRegister();
 
     void testFlagRegisterStructure();
+    void testReset();
 };

@@ -20,4 +20,5 @@ private slots:
     void testProgramCounter4BitStructure();
     void testProgramCounter4BitReset();
     void testProgramCounter4BitLoadBeatsInc();
+    void testProgramCounter4BitHold();
 };

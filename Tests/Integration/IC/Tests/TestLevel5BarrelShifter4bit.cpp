@@ -36,7 +36,7 @@ struct BarrelShifter4bitFixture {
             ledOut[i] = new Led();
             builder.add(swData[i], ledOut[i]);
             builder.connect(swData[i], 0, ic, QString("Data[%1]").arg(i));
-            builder.connect(ic, QString("ShiftedData[%1]").arg(i), ledOut[i], 0);
+            builder.connect(ic, QString("Result[%1]").arg(i), ledOut[i], 0);
         }
         for (int i = 0; i < 2; ++i) {
             swShift[i] = new InputSwitch();
@@ -45,7 +45,7 @@ struct BarrelShifter4bitFixture {
         }
         swDir = new InputSwitch();
         builder.add(swDir);
-        builder.connect(swDir, 0, ic, "ShiftDirection");
+        builder.connect(swDir, 0, ic, "Direction");
 
         sim = builder.initSimulation();
         sim->update();

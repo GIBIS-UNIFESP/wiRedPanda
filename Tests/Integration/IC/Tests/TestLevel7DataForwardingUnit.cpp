@@ -17,18 +17,18 @@ using TestUtils::setMultiBitInput;
 using TestUtils::readMultiBitOutput;
 using CPUTestUtils::loadBuildingBlockIC;
 
+namespace {
+
 struct DataForwardingUnitFixture {
     std::unique_ptr<WorkSpace> workspace;
     IC *ic = nullptr;
-    QVector<InputSwitch *> dataAInputs;
-    QVector<InputSwitch *> dataBInputs;
-    QVector<InputSwitch *> dataCInputs;
-    QVector<InputSwitch *> dataDInputs;
-    QVector<InputSwitch *> selectInputs;
-    QVector<Led *> outputLeds;
+    QVector<InputSwitch *> sourceReg, registerData;
+    QVector<InputSwitch *> exReg, exRegWrite, exData;
+    QVector<InputSwitch *> memReg, memRegWrite, memData;
+    QVector<Led *> forwardedData;
     Simulation *sim = nullptr;
 
-    bool build()
+    void build()
     {
         workspace = std::make_unique<WorkSpace>();
         CircuitBuilder builder(workspace->scene());
@@ -36,161 +36,114 @@ struct DataForwardingUnitFixture {
         ic = loadBuildingBlockIC("level7_data_forwarding_unit.panda");
         builder.add(ic);
 
-        for (int i = 0; i < 8; i++) {
-            auto *a = new InputSwitch(); builder.add(a); dataAInputs.append(a);
-            auto *b = new InputSwitch(); builder.add(b); dataBInputs.append(b);
-            auto *c = new InputSwitch(); builder.add(c); dataCInputs.append(c);
-            auto *d = new InputSwitch(); builder.add(d); dataDInputs.append(d);
-            auto *led = new Led(); builder.add(led); outputLeds.append(led);
-        }
-
-        for (int i = 0; i < 2; i++) {
-            auto *sw = new InputSwitch(); builder.add(sw); selectInputs.append(sw);
-        }
-
-        for (int i = 0; i < 8; i++) {
-            builder.connect(dataAInputs[i], 0, ic, QString("DataA[%1]").arg(i));
-            builder.connect(dataBInputs[i], 0, ic, QString("DataB[%1]").arg(i));
-            builder.connect(dataCInputs[i], 0, ic, QString("DataC[%1]").arg(i));
-            builder.connect(dataDInputs[i], 0, ic, QString("DataD[%1]").arg(i));
-            builder.connect(ic, QString("ForwardedData[%1]").arg(i), outputLeds[i], 0);
-        }
-
-        for (int i = 0; i < 2; i++) {
-            builder.connect(selectInputs[i], 0, ic, QString("Select[%1]").arg(i));
+        const auto addBus = [&](QVector<InputSwitch *> &bus, const QString &name, int width) {
+            for (int i = 0; i < width; ++i) {
+                bus.append(new InputSwitch());
+                builder.add(bus.last());
+                builder.connect(bus.last(), 0, ic, (width == 1) ? name : QString("%1[%2]").arg(name).arg(i));
+            }
+        };
+        addBus(sourceReg, "SourceReg", 3);
+        addBus(registerData, "RegisterData", 8);
+        addBus(exReg, "ExReg", 3);
+        addBus(exRegWrite, "ExRegWrite", 1);
+        addBus(exData, "ExData", 8);
+        addBus(memReg, "MemReg", 3);
+        addBus(memRegWrite, "MemRegWrite", 1);
+        addBus(memData, "MemData", 8);
+        for (int i = 0; i < 8; ++i) {
+            forwardedData.append(new Led());
+            builder.add(forwardedData.last());
+            builder.connect(ic, QString("ForwardedData[%1]").arg(i), forwardedData.last(), 0);
         }
 
         sim = builder.initSimulation();
         sim->update();
-        return true;
     }
 
-    int readOutput()
+    void setData(int registerValue, int exValue, int memValue)
     {
-        return readMultiBitOutput(QVector<GraphicElement *>(outputLeds.begin(), outputLeds.end()), 0);
+        setMultiBitInput(registerData, registerValue);
+        setMultiBitInput(exData, exValue);
+        setMultiBitInput(memData, memValue);
     }
 };
 
-static std::unique_ptr<DataForwardingUnitFixture> s_level7DataFwd;
+std::unique_ptr<DataForwardingUnitFixture> s_unit;
+
+} // namespace
 
 void TestLevel7DataForwardingUnit::initTestCase()
 {
-    s_level7DataFwd = std::make_unique<DataForwardingUnitFixture>();
-    QVERIFY(s_level7DataFwd->build());
+    s_unit = std::make_unique<DataForwardingUnitFixture>();
+    s_unit->build();
 }
 
 void TestLevel7DataForwardingUnit::cleanupTestCase()
 {
-    s_level7DataFwd.reset();
+    s_unit.reset();
 }
 
-void TestLevel7DataForwardingUnit::cleanup()
+// Every combination of the three register numbers and the two write enables. The
+// three data values differ in every bit pair, so the wrong source always shows.
+void TestLevel7DataForwardingUnit::testHazardDetection()
 {
-    if (s_level7DataFwd && s_level7DataFwd->sim) {
-        s_level7DataFwd->sim->restart();
-        s_level7DataFwd->sim->update();
+    auto &f = *s_unit;
+
+    constexpr int registerValue = 0x0F;
+    constexpr int exValue = 0x33;
+    constexpr int memValue = 0x55;
+    f.setData(registerValue, exValue, memValue);
+
+    for (int source = 0; source < 8; ++source) {
+        setMultiBitInput(f.sourceReg, source);
+        for (int ex = 0; ex < 8; ++ex) {
+            setMultiBitInput(f.exReg, ex);
+            for (int mem = 0; mem < 8; ++mem) {
+                setMultiBitInput(f.memReg, mem);
+                for (int writes = 0; writes < 4; ++writes) {
+                    const bool exWrites = writes & 1;
+                    const bool memWrites = writes & 2;
+                    f.exRegWrite[0]->setOn(exWrites);
+                    f.memRegWrite[0]->setOn(memWrites);
+                    f.sim->update();
+
+                    // The instruction one stage ahead is the more recent writer.
+                    const int expected = (exWrites && ex == source)     ? exValue
+                                         : (memWrites && mem == source) ? memValue
+                                                                        : registerValue;
+                    QCOMPARE(readMultiBitOutput(f.forwardedData), expected);
+                }
+            }
+        }
     }
 }
 
-void TestLevel7DataForwardingUnit::testDataForwardingUnit_data()
+// Each data bit must travel on its own lane, from each of the three sources.
+void TestLevel7DataForwardingUnit::testDataLanes()
 {
-    QTest::addColumn<int>("dataA");
-    QTest::addColumn<int>("dataB");
-    QTest::addColumn<int>("dataC");
-    QTest::addColumn<int>("dataD");
-    QTest::addColumn<int>("select");
-    QTest::addColumn<int>("expectedOutput");
+    auto &f = *s_unit;
 
-    QTest::newRow("forward DataA (select=00)") << 0x11 << 0x22 << 0x33 << 0x44 << 0 << 0x11;
-    QTest::newRow("forward DataB (select=01)") << 0x11 << 0x22 << 0x33 << 0x44 << 1 << 0x22;
-    QTest::newRow("forward DataC (select=10)") << 0x11 << 0x22 << 0x33 << 0x44 << 2 << 0x33;
-    QTest::newRow("forward DataD (select=11)") << 0x11 << 0x22 << 0x33 << 0x44 << 3 << 0x44;
-    QTest::newRow("forward 0xFF from DataA")   << 0xFF << 0x00 << 0x00 << 0x00 << 0 << 0xFF;
-    QTest::newRow("forward 0xAA from DataD")   << 0x00 << 0x00 << 0x00 << 0xAA << 3 << 0xAA;
-}
-
-void TestLevel7DataForwardingUnit::testDataForwardingUnit()
-{
-    QFETCH(int, dataA);
-    QFETCH(int, dataB);
-    QFETCH(int, dataC);
-    QFETCH(int, dataD);
-    QFETCH(int, select);
-    QFETCH(int, expectedOutput);
-
-    auto &f = *s_level7DataFwd;
-
-    setMultiBitInput(f.dataAInputs, dataA);
-    setMultiBitInput(f.dataBInputs, dataB);
-    setMultiBitInput(f.dataCInputs, dataC);
-    setMultiBitInput(f.dataDInputs, dataD);
-    setMultiBitInput(f.selectInputs, select);
-    f.sim->update();
-
-    QCOMPARE(f.readOutput(), expectedOutput);
-}
-
-void TestLevel7DataForwardingUnit::testInputPortIsolation_data()
-{
-    QTest::addColumn<int>("bitPosition");
-    for (int i = 0; i < 8; ++i) {
-        QTest::newRow(QString("input_bit_%1").arg(i).toLatin1()) << i;
+    setMultiBitInput(f.sourceReg, 5);
+    setMultiBitInput(f.exReg, 5);
+    setMultiBitInput(f.memReg, 5);
+    for (int selected = 0; selected < 3; ++selected) {
+        f.exRegWrite[0]->setOn(selected == 1);
+        f.memRegWrite[0]->setOn(selected == 2);
+        for (int bit = 0; bit < 8; ++bit) {
+            for (const int value : {1 << bit, 0xFF ^ (1 << bit)}) {
+                const int other = value ^ 0xFF;
+                f.setData(selected == 0 ? value : other, selected == 1 ? value : other, selected == 2 ? value : other);
+                f.sim->update();
+                QCOMPARE(readMultiBitOutput(f.forwardedData), value);
+            }
+        }
     }
-}
-
-void TestLevel7DataForwardingUnit::testInputPortIsolation()
-{
-    QFETCH(int, bitPosition);
-
-    auto &f = *s_level7DataFwd;
-
-    // Route lane A (select = 00); a one-hot on DataA must forward to a one-hot
-    // output at the same position, with the other three lanes held at 0.
-    setMultiBitInput(f.dataAInputs, 1 << bitPosition);
-    setMultiBitInput(f.dataBInputs, 0x00);
-    setMultiBitInput(f.dataCInputs, 0x00);
-    setMultiBitInput(f.dataDInputs, 0x00);
-    setMultiBitInput(f.selectInputs, 0);
-
-    f.sim->update();
-
-    QCOMPARE(f.readOutput(), 1 << bitPosition);
-}
-
-void TestLevel7DataForwardingUnit::testOutputPortIsolation_data()
-{
-    QTest::addColumn<int>("bitPosition");
-    for (int i = 0; i < 8; ++i) {
-        QTest::newRow(QString("output_bit_%1").arg(i).toLatin1()) << i;
-    }
-}
-
-void TestLevel7DataForwardingUnit::testOutputPortIsolation()
-{
-    QFETCH(int, bitPosition);
-
-    auto &f = *s_level7DataFwd;
-
-    // Complementary check: a one-cold DataA (all bits high except bitPosition)
-    // must leave exactly that output bit low — each output bit is driven only by
-    // its own mux.
-    setMultiBitInput(f.dataAInputs, 0xFF ^ (1 << bitPosition));
-    setMultiBitInput(f.dataBInputs, 0x00);
-    setMultiBitInput(f.dataCInputs, 0x00);
-    setMultiBitInput(f.dataDInputs, 0x00);
-    setMultiBitInput(f.selectInputs, 0);
-
-    f.sim->update();
-
-    QCOMPARE(f.readOutput(), 0xFF ^ (1 << bitPosition));
 }
 
 void TestLevel7DataForwardingUnit::testDataForwardingUnitStructure()
 {
-    auto &f = *s_level7DataFwd;
-
-    QVERIFY(f.ic != nullptr);
-
-    QCOMPARE(f.ic->inputSize(), 34);
-    QCOMPARE(f.ic->outputSize(), 8);
+    // SourceReg[3] + 3 x data[8] + 2 x (register number[3] + write enable)
+    QCOMPARE(s_unit->ic->inputSize(), 35);
+    QCOMPARE(s_unit->ic->outputSize(), 8);
 }

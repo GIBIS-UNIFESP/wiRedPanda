@@ -185,11 +185,18 @@ void TestLevel4RAM4X1::testIsolation()
 {
     auto &f = *s_level4Ram4x1;
 
-    f.writeData(true, 0);
-    f.writeData(false, 1);
-
-    QCOMPARE(f.readData(0), true);
-    QCOMPARE(f.readData(1), false);
+    for (const bool walking : {true, false}) {
+        for (int addr = 0; addr < 4; ++addr) {
+            f.writeData(!walking, addr);
+        }
+        for (int marked = 0; marked < 4; ++marked) {
+            f.writeData(walking, marked);
+            for (int addr = 0; addr < 4; ++addr) {
+                QCOMPARE(f.readData(addr), (addr == marked) == walking);
+            }
+            f.writeData(!walking, marked);
+        }
+    }
 }
 
 void TestLevel4RAM4X1::testSequentialWrite()

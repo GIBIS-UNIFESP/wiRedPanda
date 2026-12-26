@@ -35,13 +35,13 @@ struct InstructionDecoder4bitFixture {
             auto *sw = new InputSwitch();
             builder.add(sw);
             instrInputs.append(sw);
-            builder.connect(sw, 0, ic, QString("instr[%1]").arg(i));
+            builder.connect(sw, 0, ic, QString("Instruction[%1]").arg(i));
         }
         for (int i = 0; i < 16; ++i) {
             auto *led = new Led();
             builder.add(led);
             opOutputs.append(led);
-            builder.connect(ic, QString("op[%1]").arg(i), led, 0);
+            builder.connect(ic, QString("Op[%1]").arg(i), led, 0);
         }
 
         sim = builder.initSimulation();

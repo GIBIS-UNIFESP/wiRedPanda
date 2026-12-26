@@ -26,6 +26,6 @@ private slots:
     void testBinaryCounterTimingEdgeCases();
 
     // Hold behavior extended tests (multi-cycle stability)
-    void testBinaryCounterHoldBehavior_data();
-    void testBinaryCounterHoldBehavior();
+    void testBinaryCounterManyCycles_data();
+    void testBinaryCounterManyCycles();
 };

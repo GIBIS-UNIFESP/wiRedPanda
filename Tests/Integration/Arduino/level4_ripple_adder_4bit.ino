@@ -51,79 +51,79 @@ bool aux_level4_ripple_adder_4bit_0_node_5 = LOW;
 bool aux_level4_ripple_adder_4bit_0_node_6 = LOW;
 bool aux_level4_ripple_adder_4bit_0_node_7 = LOW;
 bool aux_level4_ripple_adder_4bit_0_node_8 = LOW;
-// IC: FA[0]
-bool aux_level4_ripple_adder_4bit_0_fa0_9_sum = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_cout_1 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_node_0 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_node_1 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_node_2 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_xor_3 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_and_4 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_xor_5 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_and_6 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_or_7 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_node_8 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa0_9_node_9 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa0_9_0 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa0_9_1 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa0_9_2 = LOW;
-// End IC: FA[0]
-// IC: FA[1]
-bool aux_level4_ripple_adder_4bit_0_fa1_10_sum = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_cout_1 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_node_0 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_node_1 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_node_2 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_xor_3 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_and_4 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_xor_5 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_and_6 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_or_7 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_node_8 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa1_10_node_9 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa1_10_0 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa1_10_1 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa1_10_2 = LOW;
-// End IC: FA[1]
-// IC: FA[2]
-bool aux_level4_ripple_adder_4bit_0_fa2_11_sum = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_cout_1 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_node_0 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_node_1 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_node_2 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_xor_3 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_and_4 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_xor_5 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_and_6 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_or_7 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_node_8 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa2_11_node_9 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa2_11_0 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa2_11_1 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa2_11_2 = LOW;
-// End IC: FA[2]
-// IC: FA[3]
-bool aux_level4_ripple_adder_4bit_0_fa3_12_sum = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_cout_1 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_node_0 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_node_1 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_node_2 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_xor_3 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_and_4 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_xor_5 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_and_6 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_or_7 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_node_8 = LOW;
-bool aux_level4_ripple_adder_4bit_0_fa3_12_node_9 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa3_12_0 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa3_12_1 = LOW;
-bool aux_ic_input_level4_ripple_adder_4bit_0_fa3_12_2 = LOW;
-// End IC: FA[3]
+bool aux_level4_ripple_adder_4bit_0_node_9 = LOW;
+bool aux_level4_ripple_adder_4bit_0_node_10 = LOW;
+bool aux_level4_ripple_adder_4bit_0_node_11 = LOW;
+bool aux_level4_ripple_adder_4bit_0_node_12 = LOW;
 bool aux_level4_ripple_adder_4bit_0_node_13 = LOW;
-bool aux_level4_ripple_adder_4bit_0_node_14 = LOW;
-bool aux_level4_ripple_adder_4bit_0_node_15 = LOW;
-bool aux_level4_ripple_adder_4bit_0_node_16 = LOW;
-bool aux_level4_ripple_adder_4bit_0_node_17 = LOW;
+// IC: FA0
+bool aux_level4_ripple_adder_4bit_0_fa0_14_sum = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_carryout_1 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_node_0 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_node_1 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_node_2 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_xor_3 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_and_4 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_xor_5 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_and_6 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_or_7 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_node_8 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa0_14_node_9 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa0_14_0 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa0_14_1 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa0_14_2 = LOW;
+// End IC: FA0
+// IC: FA1
+bool aux_level4_ripple_adder_4bit_0_fa1_15_sum = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_carryout_1 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_node_0 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_node_1 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_node_2 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_xor_3 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_and_4 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_xor_5 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_and_6 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_or_7 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_node_8 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa1_15_node_9 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa1_15_0 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa1_15_1 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa1_15_2 = LOW;
+// End IC: FA1
+// IC: FA2
+bool aux_level4_ripple_adder_4bit_0_fa2_16_sum = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_carryout_1 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_node_0 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_node_1 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_node_2 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_xor_3 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_and_4 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_xor_5 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_and_6 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_or_7 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_node_8 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa2_16_node_9 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa2_16_0 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa2_16_1 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa2_16_2 = LOW;
+// End IC: FA2
+// IC: FA3
+bool aux_level4_ripple_adder_4bit_0_fa3_17_sum = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_carryout_1 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_node_0 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_node_1 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_node_2 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_xor_3 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_and_4 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_xor_5 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_and_6 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_or_7 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_node_8 = LOW;
+bool aux_level4_ripple_adder_4bit_0_fa3_17_node_9 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa3_17_0 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa3_17_1 = LOW;
+bool aux_ic_input_level4_ripple_adder_4bit_0_fa3_17_2 = LOW;
+// End IC: FA3
 bool aux_ic_input_level4_ripple_adder_4bit_0_0 = LOW;
 bool aux_ic_input_level4_ripple_adder_4bit_0_1 = LOW;
 bool aux_ic_input_level4_ripple_adder_4bit_0_2 = LOW;
@@ -173,84 +173,84 @@ void computeLogic() {
     aux_level4_ripple_adder_4bit_0_node_6 = aux_ic_input_level4_ripple_adder_4bit_0_6;
     aux_level4_ripple_adder_4bit_0_node_3 = aux_ic_input_level4_ripple_adder_4bit_0_3;
     aux_level4_ripple_adder_4bit_0_node_7 = aux_ic_input_level4_ripple_adder_4bit_0_7;
-    // IC: FA[0]
-    aux_ic_input_level4_ripple_adder_4bit_0_fa0_9_0 = aux_level4_ripple_adder_4bit_0_node_0;
-    aux_ic_input_level4_ripple_adder_4bit_0_fa0_9_1 = aux_level4_ripple_adder_4bit_0_node_4;
-    aux_ic_input_level4_ripple_adder_4bit_0_fa0_9_2 = aux_level4_ripple_adder_4bit_0_node_8;
-    aux_level4_ripple_adder_4bit_0_fa0_9_node_0 = aux_ic_input_level4_ripple_adder_4bit_0_fa0_9_0;
-    aux_level4_ripple_adder_4bit_0_fa0_9_node_1 = aux_ic_input_level4_ripple_adder_4bit_0_fa0_9_1;
-    aux_level4_ripple_adder_4bit_0_fa0_9_node_2 = aux_ic_input_level4_ripple_adder_4bit_0_fa0_9_2;
-    aux_level4_ripple_adder_4bit_0_fa0_9_xor_3 = aux_level4_ripple_adder_4bit_0_fa0_9_node_0 ^ aux_level4_ripple_adder_4bit_0_fa0_9_node_1;
-    aux_level4_ripple_adder_4bit_0_fa0_9_and_4 = aux_level4_ripple_adder_4bit_0_fa0_9_node_0 && aux_level4_ripple_adder_4bit_0_fa0_9_node_1;
-    aux_level4_ripple_adder_4bit_0_fa0_9_and_6 = aux_level4_ripple_adder_4bit_0_fa0_9_xor_3 && aux_level4_ripple_adder_4bit_0_fa0_9_node_2;
-    aux_level4_ripple_adder_4bit_0_fa0_9_xor_5 = aux_level4_ripple_adder_4bit_0_fa0_9_xor_3 ^ aux_level4_ripple_adder_4bit_0_fa0_9_node_2;
-    aux_level4_ripple_adder_4bit_0_fa0_9_or_7 = aux_level4_ripple_adder_4bit_0_fa0_9_and_4 || aux_level4_ripple_adder_4bit_0_fa0_9_and_6;
-    aux_level4_ripple_adder_4bit_0_fa0_9_node_8 = aux_level4_ripple_adder_4bit_0_fa0_9_xor_5;
-    aux_level4_ripple_adder_4bit_0_fa0_9_node_9 = aux_level4_ripple_adder_4bit_0_fa0_9_or_7;
-    aux_level4_ripple_adder_4bit_0_fa0_9_sum = aux_level4_ripple_adder_4bit_0_fa0_9_node_8;
-    aux_level4_ripple_adder_4bit_0_fa0_9_cout_1 = aux_level4_ripple_adder_4bit_0_fa0_9_node_9;
-    // End IC: FA[0]
-    // IC: FA[1]
-    aux_ic_input_level4_ripple_adder_4bit_0_fa1_10_0 = aux_level4_ripple_adder_4bit_0_node_1;
-    aux_ic_input_level4_ripple_adder_4bit_0_fa1_10_1 = aux_level4_ripple_adder_4bit_0_node_5;
-    aux_ic_input_level4_ripple_adder_4bit_0_fa1_10_2 = aux_level4_ripple_adder_4bit_0_fa0_9_cout_1;
-    aux_level4_ripple_adder_4bit_0_fa1_10_node_0 = aux_ic_input_level4_ripple_adder_4bit_0_fa1_10_0;
-    aux_level4_ripple_adder_4bit_0_fa1_10_node_1 = aux_ic_input_level4_ripple_adder_4bit_0_fa1_10_1;
-    aux_level4_ripple_adder_4bit_0_fa1_10_node_2 = aux_ic_input_level4_ripple_adder_4bit_0_fa1_10_2;
-    aux_level4_ripple_adder_4bit_0_fa1_10_xor_3 = aux_level4_ripple_adder_4bit_0_fa1_10_node_0 ^ aux_level4_ripple_adder_4bit_0_fa1_10_node_1;
-    aux_level4_ripple_adder_4bit_0_fa1_10_and_4 = aux_level4_ripple_adder_4bit_0_fa1_10_node_0 && aux_level4_ripple_adder_4bit_0_fa1_10_node_1;
-    aux_level4_ripple_adder_4bit_0_fa1_10_and_6 = aux_level4_ripple_adder_4bit_0_fa1_10_xor_3 && aux_level4_ripple_adder_4bit_0_fa1_10_node_2;
-    aux_level4_ripple_adder_4bit_0_fa1_10_xor_5 = aux_level4_ripple_adder_4bit_0_fa1_10_xor_3 ^ aux_level4_ripple_adder_4bit_0_fa1_10_node_2;
-    aux_level4_ripple_adder_4bit_0_fa1_10_or_7 = aux_level4_ripple_adder_4bit_0_fa1_10_and_4 || aux_level4_ripple_adder_4bit_0_fa1_10_and_6;
-    aux_level4_ripple_adder_4bit_0_fa1_10_node_8 = aux_level4_ripple_adder_4bit_0_fa1_10_xor_5;
-    aux_level4_ripple_adder_4bit_0_fa1_10_node_9 = aux_level4_ripple_adder_4bit_0_fa1_10_or_7;
-    aux_level4_ripple_adder_4bit_0_fa1_10_sum = aux_level4_ripple_adder_4bit_0_fa1_10_node_8;
-    aux_level4_ripple_adder_4bit_0_fa1_10_cout_1 = aux_level4_ripple_adder_4bit_0_fa1_10_node_9;
-    // End IC: FA[1]
-    // IC: FA[2]
-    aux_ic_input_level4_ripple_adder_4bit_0_fa2_11_0 = aux_level4_ripple_adder_4bit_0_node_2;
-    aux_ic_input_level4_ripple_adder_4bit_0_fa2_11_1 = aux_level4_ripple_adder_4bit_0_node_6;
-    aux_ic_input_level4_ripple_adder_4bit_0_fa2_11_2 = aux_level4_ripple_adder_4bit_0_fa1_10_cout_1;
-    aux_level4_ripple_adder_4bit_0_fa2_11_node_0 = aux_ic_input_level4_ripple_adder_4bit_0_fa2_11_0;
-    aux_level4_ripple_adder_4bit_0_fa2_11_node_1 = aux_ic_input_level4_ripple_adder_4bit_0_fa2_11_1;
-    aux_level4_ripple_adder_4bit_0_fa2_11_node_2 = aux_ic_input_level4_ripple_adder_4bit_0_fa2_11_2;
-    aux_level4_ripple_adder_4bit_0_fa2_11_xor_3 = aux_level4_ripple_adder_4bit_0_fa2_11_node_0 ^ aux_level4_ripple_adder_4bit_0_fa2_11_node_1;
-    aux_level4_ripple_adder_4bit_0_fa2_11_and_4 = aux_level4_ripple_adder_4bit_0_fa2_11_node_0 && aux_level4_ripple_adder_4bit_0_fa2_11_node_1;
-    aux_level4_ripple_adder_4bit_0_fa2_11_and_6 = aux_level4_ripple_adder_4bit_0_fa2_11_xor_3 && aux_level4_ripple_adder_4bit_0_fa2_11_node_2;
-    aux_level4_ripple_adder_4bit_0_fa2_11_xor_5 = aux_level4_ripple_adder_4bit_0_fa2_11_xor_3 ^ aux_level4_ripple_adder_4bit_0_fa2_11_node_2;
-    aux_level4_ripple_adder_4bit_0_fa2_11_or_7 = aux_level4_ripple_adder_4bit_0_fa2_11_and_4 || aux_level4_ripple_adder_4bit_0_fa2_11_and_6;
-    aux_level4_ripple_adder_4bit_0_fa2_11_node_8 = aux_level4_ripple_adder_4bit_0_fa2_11_xor_5;
-    aux_level4_ripple_adder_4bit_0_fa2_11_node_9 = aux_level4_ripple_adder_4bit_0_fa2_11_or_7;
-    aux_level4_ripple_adder_4bit_0_fa2_11_sum = aux_level4_ripple_adder_4bit_0_fa2_11_node_8;
-    aux_level4_ripple_adder_4bit_0_fa2_11_cout_1 = aux_level4_ripple_adder_4bit_0_fa2_11_node_9;
-    // End IC: FA[2]
-    // IC: FA[3]
-    aux_ic_input_level4_ripple_adder_4bit_0_fa3_12_0 = aux_level4_ripple_adder_4bit_0_node_3;
-    aux_ic_input_level4_ripple_adder_4bit_0_fa3_12_1 = aux_level4_ripple_adder_4bit_0_node_7;
-    aux_ic_input_level4_ripple_adder_4bit_0_fa3_12_2 = aux_level4_ripple_adder_4bit_0_fa2_11_cout_1;
-    aux_level4_ripple_adder_4bit_0_fa3_12_node_0 = aux_ic_input_level4_ripple_adder_4bit_0_fa3_12_0;
-    aux_level4_ripple_adder_4bit_0_fa3_12_node_1 = aux_ic_input_level4_ripple_adder_4bit_0_fa3_12_1;
-    aux_level4_ripple_adder_4bit_0_fa3_12_node_2 = aux_ic_input_level4_ripple_adder_4bit_0_fa3_12_2;
-    aux_level4_ripple_adder_4bit_0_fa3_12_xor_3 = aux_level4_ripple_adder_4bit_0_fa3_12_node_0 ^ aux_level4_ripple_adder_4bit_0_fa3_12_node_1;
-    aux_level4_ripple_adder_4bit_0_fa3_12_and_4 = aux_level4_ripple_adder_4bit_0_fa3_12_node_0 && aux_level4_ripple_adder_4bit_0_fa3_12_node_1;
-    aux_level4_ripple_adder_4bit_0_fa3_12_and_6 = aux_level4_ripple_adder_4bit_0_fa3_12_xor_3 && aux_level4_ripple_adder_4bit_0_fa3_12_node_2;
-    aux_level4_ripple_adder_4bit_0_fa3_12_xor_5 = aux_level4_ripple_adder_4bit_0_fa3_12_xor_3 ^ aux_level4_ripple_adder_4bit_0_fa3_12_node_2;
-    aux_level4_ripple_adder_4bit_0_fa3_12_or_7 = aux_level4_ripple_adder_4bit_0_fa3_12_and_4 || aux_level4_ripple_adder_4bit_0_fa3_12_and_6;
-    aux_level4_ripple_adder_4bit_0_fa3_12_node_8 = aux_level4_ripple_adder_4bit_0_fa3_12_xor_5;
-    aux_level4_ripple_adder_4bit_0_fa3_12_node_9 = aux_level4_ripple_adder_4bit_0_fa3_12_or_7;
-    aux_level4_ripple_adder_4bit_0_fa3_12_sum = aux_level4_ripple_adder_4bit_0_fa3_12_node_8;
-    aux_level4_ripple_adder_4bit_0_fa3_12_cout_1 = aux_level4_ripple_adder_4bit_0_fa3_12_node_9;
-    // End IC: FA[3]
-    aux_level4_ripple_adder_4bit_0_node_13 = aux_level4_ripple_adder_4bit_0_fa0_9_sum;
-    aux_level4_ripple_adder_4bit_0_node_14 = aux_level4_ripple_adder_4bit_0_fa1_10_sum;
-    aux_level4_ripple_adder_4bit_0_node_15 = aux_level4_ripple_adder_4bit_0_fa2_11_sum;
-    aux_level4_ripple_adder_4bit_0_node_16 = aux_level4_ripple_adder_4bit_0_fa3_12_sum;
-    aux_level4_ripple_adder_4bit_0_node_17 = aux_level4_ripple_adder_4bit_0_fa3_12_cout_1;
-    aux_level4_ripple_adder_4bit_0_sum0 = aux_level4_ripple_adder_4bit_0_node_13;
-    aux_level4_ripple_adder_4bit_0_sum1_1 = aux_level4_ripple_adder_4bit_0_node_14;
-    aux_level4_ripple_adder_4bit_0_sum2_2 = aux_level4_ripple_adder_4bit_0_node_15;
-    aux_level4_ripple_adder_4bit_0_sum3_3 = aux_level4_ripple_adder_4bit_0_node_16;
-    aux_level4_ripple_adder_4bit_0_carryout_4 = aux_level4_ripple_adder_4bit_0_node_17;
+    // IC: FA0
+    aux_ic_input_level4_ripple_adder_4bit_0_fa0_14_0 = aux_level4_ripple_adder_4bit_0_node_0;
+    aux_ic_input_level4_ripple_adder_4bit_0_fa0_14_1 = aux_level4_ripple_adder_4bit_0_node_4;
+    aux_ic_input_level4_ripple_adder_4bit_0_fa0_14_2 = aux_level4_ripple_adder_4bit_0_node_8;
+    aux_level4_ripple_adder_4bit_0_fa0_14_node_0 = aux_ic_input_level4_ripple_adder_4bit_0_fa0_14_0;
+    aux_level4_ripple_adder_4bit_0_fa0_14_node_1 = aux_ic_input_level4_ripple_adder_4bit_0_fa0_14_1;
+    aux_level4_ripple_adder_4bit_0_fa0_14_node_2 = aux_ic_input_level4_ripple_adder_4bit_0_fa0_14_2;
+    aux_level4_ripple_adder_4bit_0_fa0_14_xor_3 = aux_level4_ripple_adder_4bit_0_fa0_14_node_0 ^ aux_level4_ripple_adder_4bit_0_fa0_14_node_1;
+    aux_level4_ripple_adder_4bit_0_fa0_14_and_4 = aux_level4_ripple_adder_4bit_0_fa0_14_node_0 && aux_level4_ripple_adder_4bit_0_fa0_14_node_1;
+    aux_level4_ripple_adder_4bit_0_fa0_14_and_6 = aux_level4_ripple_adder_4bit_0_fa0_14_xor_3 && aux_level4_ripple_adder_4bit_0_fa0_14_node_2;
+    aux_level4_ripple_adder_4bit_0_fa0_14_xor_5 = aux_level4_ripple_adder_4bit_0_fa0_14_xor_3 ^ aux_level4_ripple_adder_4bit_0_fa0_14_node_2;
+    aux_level4_ripple_adder_4bit_0_fa0_14_or_7 = aux_level4_ripple_adder_4bit_0_fa0_14_and_4 || aux_level4_ripple_adder_4bit_0_fa0_14_and_6;
+    aux_level4_ripple_adder_4bit_0_fa0_14_node_8 = aux_level4_ripple_adder_4bit_0_fa0_14_xor_5;
+    aux_level4_ripple_adder_4bit_0_fa0_14_node_9 = aux_level4_ripple_adder_4bit_0_fa0_14_or_7;
+    aux_level4_ripple_adder_4bit_0_fa0_14_sum = aux_level4_ripple_adder_4bit_0_fa0_14_node_8;
+    aux_level4_ripple_adder_4bit_0_fa0_14_carryout_1 = aux_level4_ripple_adder_4bit_0_fa0_14_node_9;
+    // End IC: FA0
+    // IC: FA1
+    aux_ic_input_level4_ripple_adder_4bit_0_fa1_15_0 = aux_level4_ripple_adder_4bit_0_node_1;
+    aux_ic_input_level4_ripple_adder_4bit_0_fa1_15_1 = aux_level4_ripple_adder_4bit_0_node_5;
+    aux_ic_input_level4_ripple_adder_4bit_0_fa1_15_2 = aux_level4_ripple_adder_4bit_0_fa0_14_carryout_1;
+    aux_level4_ripple_adder_4bit_0_fa1_15_node_0 = aux_ic_input_level4_ripple_adder_4bit_0_fa1_15_0;
+    aux_level4_ripple_adder_4bit_0_fa1_15_node_1 = aux_ic_input_level4_ripple_adder_4bit_0_fa1_15_1;
+    aux_level4_ripple_adder_4bit_0_fa1_15_node_2 = aux_ic_input_level4_ripple_adder_4bit_0_fa1_15_2;
+    aux_level4_ripple_adder_4bit_0_fa1_15_xor_3 = aux_level4_ripple_adder_4bit_0_fa1_15_node_0 ^ aux_level4_ripple_adder_4bit_0_fa1_15_node_1;
+    aux_level4_ripple_adder_4bit_0_fa1_15_and_4 = aux_level4_ripple_adder_4bit_0_fa1_15_node_0 && aux_level4_ripple_adder_4bit_0_fa1_15_node_1;
+    aux_level4_ripple_adder_4bit_0_fa1_15_and_6 = aux_level4_ripple_adder_4bit_0_fa1_15_xor_3 && aux_level4_ripple_adder_4bit_0_fa1_15_node_2;
+    aux_level4_ripple_adder_4bit_0_fa1_15_xor_5 = aux_level4_ripple_adder_4bit_0_fa1_15_xor_3 ^ aux_level4_ripple_adder_4bit_0_fa1_15_node_2;
+    aux_level4_ripple_adder_4bit_0_fa1_15_or_7 = aux_level4_ripple_adder_4bit_0_fa1_15_and_4 || aux_level4_ripple_adder_4bit_0_fa1_15_and_6;
+    aux_level4_ripple_adder_4bit_0_fa1_15_node_8 = aux_level4_ripple_adder_4bit_0_fa1_15_xor_5;
+    aux_level4_ripple_adder_4bit_0_fa1_15_node_9 = aux_level4_ripple_adder_4bit_0_fa1_15_or_7;
+    aux_level4_ripple_adder_4bit_0_fa1_15_sum = aux_level4_ripple_adder_4bit_0_fa1_15_node_8;
+    aux_level4_ripple_adder_4bit_0_fa1_15_carryout_1 = aux_level4_ripple_adder_4bit_0_fa1_15_node_9;
+    // End IC: FA1
+    // IC: FA2
+    aux_ic_input_level4_ripple_adder_4bit_0_fa2_16_0 = aux_level4_ripple_adder_4bit_0_node_2;
+    aux_ic_input_level4_ripple_adder_4bit_0_fa2_16_1 = aux_level4_ripple_adder_4bit_0_node_6;
+    aux_ic_input_level4_ripple_adder_4bit_0_fa2_16_2 = aux_level4_ripple_adder_4bit_0_fa1_15_carryout_1;
+    aux_level4_ripple_adder_4bit_0_fa2_16_node_0 = aux_ic_input_level4_ripple_adder_4bit_0_fa2_16_0;
+    aux_level4_ripple_adder_4bit_0_fa2_16_node_1 = aux_ic_input_level4_ripple_adder_4bit_0_fa2_16_1;
+    aux_level4_ripple_adder_4bit_0_fa2_16_node_2 = aux_ic_input_level4_ripple_adder_4bit_0_fa2_16_2;
+    aux_level4_ripple_adder_4bit_0_fa2_16_xor_3 = aux_level4_ripple_adder_4bit_0_fa2_16_node_0 ^ aux_level4_ripple_adder_4bit_0_fa2_16_node_1;
+    aux_level4_ripple_adder_4bit_0_fa2_16_and_4 = aux_level4_ripple_adder_4bit_0_fa2_16_node_0 && aux_level4_ripple_adder_4bit_0_fa2_16_node_1;
+    aux_level4_ripple_adder_4bit_0_fa2_16_and_6 = aux_level4_ripple_adder_4bit_0_fa2_16_xor_3 && aux_level4_ripple_adder_4bit_0_fa2_16_node_2;
+    aux_level4_ripple_adder_4bit_0_fa2_16_xor_5 = aux_level4_ripple_adder_4bit_0_fa2_16_xor_3 ^ aux_level4_ripple_adder_4bit_0_fa2_16_node_2;
+    aux_level4_ripple_adder_4bit_0_fa2_16_or_7 = aux_level4_ripple_adder_4bit_0_fa2_16_and_4 || aux_level4_ripple_adder_4bit_0_fa2_16_and_6;
+    aux_level4_ripple_adder_4bit_0_fa2_16_node_8 = aux_level4_ripple_adder_4bit_0_fa2_16_xor_5;
+    aux_level4_ripple_adder_4bit_0_fa2_16_node_9 = aux_level4_ripple_adder_4bit_0_fa2_16_or_7;
+    aux_level4_ripple_adder_4bit_0_fa2_16_sum = aux_level4_ripple_adder_4bit_0_fa2_16_node_8;
+    aux_level4_ripple_adder_4bit_0_fa2_16_carryout_1 = aux_level4_ripple_adder_4bit_0_fa2_16_node_9;
+    // End IC: FA2
+    // IC: FA3
+    aux_ic_input_level4_ripple_adder_4bit_0_fa3_17_0 = aux_level4_ripple_adder_4bit_0_node_3;
+    aux_ic_input_level4_ripple_adder_4bit_0_fa3_17_1 = aux_level4_ripple_adder_4bit_0_node_7;
+    aux_ic_input_level4_ripple_adder_4bit_0_fa3_17_2 = aux_level4_ripple_adder_4bit_0_fa2_16_carryout_1;
+    aux_level4_ripple_adder_4bit_0_fa3_17_node_0 = aux_ic_input_level4_ripple_adder_4bit_0_fa3_17_0;
+    aux_level4_ripple_adder_4bit_0_fa3_17_node_1 = aux_ic_input_level4_ripple_adder_4bit_0_fa3_17_1;
+    aux_level4_ripple_adder_4bit_0_fa3_17_node_2 = aux_ic_input_level4_ripple_adder_4bit_0_fa3_17_2;
+    aux_level4_ripple_adder_4bit_0_fa3_17_xor_3 = aux_level4_ripple_adder_4bit_0_fa3_17_node_0 ^ aux_level4_ripple_adder_4bit_0_fa3_17_node_1;
+    aux_level4_ripple_adder_4bit_0_fa3_17_and_4 = aux_level4_ripple_adder_4bit_0_fa3_17_node_0 && aux_level4_ripple_adder_4bit_0_fa3_17_node_1;
+    aux_level4_ripple_adder_4bit_0_fa3_17_and_6 = aux_level4_ripple_adder_4bit_0_fa3_17_xor_3 && aux_level4_ripple_adder_4bit_0_fa3_17_node_2;
+    aux_level4_ripple_adder_4bit_0_fa3_17_xor_5 = aux_level4_ripple_adder_4bit_0_fa3_17_xor_3 ^ aux_level4_ripple_adder_4bit_0_fa3_17_node_2;
+    aux_level4_ripple_adder_4bit_0_fa3_17_or_7 = aux_level4_ripple_adder_4bit_0_fa3_17_and_4 || aux_level4_ripple_adder_4bit_0_fa3_17_and_6;
+    aux_level4_ripple_adder_4bit_0_fa3_17_node_8 = aux_level4_ripple_adder_4bit_0_fa3_17_xor_5;
+    aux_level4_ripple_adder_4bit_0_fa3_17_node_9 = aux_level4_ripple_adder_4bit_0_fa3_17_or_7;
+    aux_level4_ripple_adder_4bit_0_fa3_17_sum = aux_level4_ripple_adder_4bit_0_fa3_17_node_8;
+    aux_level4_ripple_adder_4bit_0_fa3_17_carryout_1 = aux_level4_ripple_adder_4bit_0_fa3_17_node_9;
+    // End IC: FA3
+    aux_level4_ripple_adder_4bit_0_node_9 = aux_level4_ripple_adder_4bit_0_fa0_14_sum;
+    aux_level4_ripple_adder_4bit_0_node_10 = aux_level4_ripple_adder_4bit_0_fa1_15_sum;
+    aux_level4_ripple_adder_4bit_0_node_11 = aux_level4_ripple_adder_4bit_0_fa2_16_sum;
+    aux_level4_ripple_adder_4bit_0_node_12 = aux_level4_ripple_adder_4bit_0_fa3_17_sum;
+    aux_level4_ripple_adder_4bit_0_node_13 = aux_level4_ripple_adder_4bit_0_fa3_17_carryout_1;
+    aux_level4_ripple_adder_4bit_0_sum0 = aux_level4_ripple_adder_4bit_0_node_9;
+    aux_level4_ripple_adder_4bit_0_sum1_1 = aux_level4_ripple_adder_4bit_0_node_10;
+    aux_level4_ripple_adder_4bit_0_sum2_2 = aux_level4_ripple_adder_4bit_0_node_11;
+    aux_level4_ripple_adder_4bit_0_sum3_3 = aux_level4_ripple_adder_4bit_0_node_12;
+    aux_level4_ripple_adder_4bit_0_carryout_4 = aux_level4_ripple_adder_4bit_0_node_13;
     // End IC: LEVEL4_RIPPLE_ADDER_4BIT
 }
 

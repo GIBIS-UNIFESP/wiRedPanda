@@ -21,4 +21,5 @@ private slots:
 
     void testMultiAddressStorage();
     void testDualReadPortsDifferentAddresses();
+    void testWriteEnableLowKeepsRegisters();
 };

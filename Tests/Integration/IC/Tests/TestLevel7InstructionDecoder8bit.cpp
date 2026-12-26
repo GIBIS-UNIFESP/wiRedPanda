@@ -42,7 +42,7 @@ struct InstrDecoder8bitFixture {
 
         // Connect all instruction inputs to decoder
         for (int i = 0; i < 8; i++) {
-            builder.connect(instrInputs[i], 0, ic, QString("instr[%1]").arg(i));
+            builder.connect(instrInputs[i], 0, ic, QString("Instruction[%1]").arg(i));
         }
 
         // Connect every one of the 256 output lines — testInstructionDecoder8BitOneHot()
@@ -51,7 +51,7 @@ struct InstrDecoder8bitFixture {
             auto *led = new Led();
             builder.add(led);
             led->setLabel(QString("op[%1]").arg(idx));
-            builder.connect(ic, QString("op[%1]").arg(idx), led, 0);
+            builder.connect(ic, QString("Op[%1]").arg(idx), led, 0);
             opOutputs[idx] = led;
         }
 

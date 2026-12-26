@@ -44,7 +44,7 @@ struct Register1bitFixture {
         builder.connect(writeEnable, 0, ic, "WriteEnable");
         builder.connect(reset, 0, ic, "Reset");
         builder.connect(ic, "Q", q, 0);
-        builder.connect(ic, "NotQ", notQ, 0);
+        builder.connect(ic, "Q_bar", notQ, 0);
 
         sim = builder.initSimulation();
         sim->update();
@@ -198,7 +198,7 @@ void TestLevel3Register1Bit::testRegisterWriteAfterResetReleased()
  *
  * Validates:
  * - IC has 4 input ports (Data, Clock, WriteEnable, Reset)
- * - IC has 2 output ports (Q, NotQ)
+ * - IC has 2 output ports (Q, Q_bar)
  * - IC can be loaded and instantiated
  */
 void TestLevel3Register1Bit::test1BitRegisterStructure() {
@@ -206,5 +206,5 @@ void TestLevel3Register1Bit::test1BitRegisterStructure() {
 
     QVERIFY(f.ic != nullptr);
     QCOMPARE(f.ic->inputSize(), 4);   // 4 input ports: Data, Clock, WriteEnable, Reset
-    QCOMPARE(f.ic->outputSize(), 2);  // 2 output ports: Q, NotQ
+    QCOMPARE(f.ic->outputSize(), 2);  // 2 output ports: Q, Q_bar
 }

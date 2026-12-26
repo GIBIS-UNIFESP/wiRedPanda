@@ -172,16 +172,24 @@ void TestLevel4RAM8X1::testHoldBehavior()
     QCOMPARE(inputStatus(f.dataOut), true);  // Should still hold 1
 }
 
-// Writing two different addresses must not corrupt each other's stored value.
+// A cell keeps its value whatever is written to the others: a 1, then a 0, walks
+// through the array.
 void TestLevel4RAM8X1::testIsolation()
 {
     auto &f = *s_level4Ram8x1;
 
-    f.writeData(true, 0);
-    f.writeData(false, 7);
-
-    QCOMPARE(f.readData(0), true);
-    QCOMPARE(f.readData(7), false);
+    for (const bool walking : {true, false}) {
+        for (int addr = 0; addr < 8; ++addr) {
+            f.writeData(!walking, addr);
+        }
+        for (int marked = 0; marked < 8; ++marked) {
+            f.writeData(walking, marked);
+            for (int addr = 0; addr < 8; ++addr) {
+                QCOMPARE(f.readData(addr), (addr == marked) == walking);
+            }
+            f.writeData(!walking, marked);
+        }
+    }
 }
 
 // Writing the same address repeatedly must have each write take effect.
@@ -196,7 +204,7 @@ void TestLevel4RAM8X1::testSequentialWrite()
     }
 }
 
-// Async Reset (F54): asserting Reset clears every cell to 0 without a clock
+// Async Reset: asserting Reset clears every cell to 0 without a clock
 // edge, and writes resume normally once Reset is released.
 void TestLevel4RAM8X1::testReset()
 {

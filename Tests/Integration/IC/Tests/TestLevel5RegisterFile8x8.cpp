@@ -56,19 +56,19 @@ struct RegFile8x8Fixture {
         }
 
         for (int i = 0; i < 3; ++i) {
-            builder.connect(writeAddr[i], 0, ic, QString("Write_Addr[%1]").arg(i));
-            builder.connect(readAddr[i], 0, ic, QString("Read_Addr1[%1]").arg(i));
-            builder.connect(readAddr2[i], 0, ic, QString("Read_Addr2[%1]").arg(i));
+            builder.connect(writeAddr[i], 0, ic, QString("WriteAddr[%1]").arg(i));
+            builder.connect(readAddr[i], 0, ic, QString("ReadAddr1[%1]").arg(i));
+            builder.connect(readAddr2[i], 0, ic, QString("ReadAddr2[%1]").arg(i));
         }
         for (int i = 0; i < 8; ++i) {
-            builder.connect(writeData[i], 0, ic, QString("Data_In[%1]").arg(i));
+            builder.connect(writeData[i], 0, ic, QString("DataIn[%1]").arg(i));
         }
         builder.connect(writeEnable, 0, ic, "WriteEnable");
         builder.connect(clock, 0, ic, "Clock");
 
         for (int i = 0; i < 8; ++i) {
-            builder.connect(ic, QString("Read_Data1[%1]").arg(i), readData[i], 0);
-            builder.connect(ic, QString("Read_Data2[%1]").arg(i), readData2[i], 0);
+            builder.connect(ic, QString("ReadData1[%1]").arg(i), readData[i], 0);
+            builder.connect(ic, QString("ReadData2[%1]").arg(i), readData2[i], 0);
         }
 
         sim = builder.initSimulation();
@@ -212,7 +212,7 @@ void TestLevel5RegisterFile8X8::testBoundary8x8()
 }
 
 // The register file has two independent read ports, but every other test reads
-// only port 1, leaving port 2 (Read_Addr2 / Read_Data2) unexercised. Write a
+// only port 1, leaving port 2 (ReadAddr2 / ReadData2) unexercised. Write a
 // distinct value to each of the 8 registers, then read every (port1, port2)
 // address pair concurrently and confirm each port returns its own register.
 void TestLevel5RegisterFile8X8::testDualReadPorts()
@@ -233,5 +233,32 @@ void TestLevel5RegisterFile8X8::testDualReadPorts()
             QCOMPARE(f.readReg(a), (a * 31 + 7) & 0xFF);   // port 1 → register a
             QCOMPARE(f.readPort2(), (b * 31 + 7) & 0xFF);  // port 2 → register b
         }
+    }
+}
+
+// A clock with WriteEnable low must leave every register alone.
+void TestLevel5RegisterFile8X8::testWriteEnableLowKeepsRegisters()
+{
+    auto &f = *s_level5RegFile8x8;
+
+    const auto valueFor = [](int reg) { return (reg * 5 + 3) & 0xff; };
+    for (int reg = 0; reg < 8; ++reg) {
+        f.writeReg(reg, valueFor(reg));
+    }
+
+    f.writeEnable->setOn(false);
+    for (int reg = 0; reg < 8; ++reg) {
+        for (int i = 0; i < 3; ++i) {
+            f.writeAddr[i]->setOn((reg >> i) & 1);
+        }
+        for (int i = 0; i < 8; ++i) {
+            f.writeData[i]->setOn(((valueFor(reg) ^ 0xff) >> i) & 1);
+        }
+        f.sim->update();
+        clockCycle(f.sim, f.clock);
+    }
+
+    for (int reg = 0; reg < 8; ++reg) {
+        QCOMPARE(f.readReg(reg), valueFor(reg));
     }
 }

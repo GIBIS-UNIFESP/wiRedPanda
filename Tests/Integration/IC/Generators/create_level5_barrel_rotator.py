@@ -14,7 +14,7 @@ Architecture:
 Left rotation:  output[i] = input[(i-rotate+4) % 4]
 Right rotation: output[i] = input[(i+rotate) % 4]
 
-Inputs: Data[0-3], Rotate_Amount[0-1], Direction (7 inputs)
+Inputs: Data[0-3], RotateAmount[0-1], Direction (7 inputs)
         Direction: 0=left, 1=right
 Outputs: Result[0-3] (4 outputs)
 
@@ -23,6 +23,7 @@ Usage:
 """
 
 import asyncio
+import sys
 
 from ic_builder_base import run_ic_builder
 from ic_builder_helpers import BarrelShiftBuilder
@@ -34,13 +35,4 @@ async def build(mcp) -> bool:
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "Barrel Rotator IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "Barrel Rotator IC")))

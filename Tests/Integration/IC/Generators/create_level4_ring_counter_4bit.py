@@ -5,42 +5,37 @@
 """
 Create 4-bit Ring Counter IC
 
-Inputs:
-  - CLK (Clock), Init (initialise to the valid seed state 0001 - active HIGH)
-  - CountEnable (active-HIGH; low = hold), Load (active-HIGH; synchronous parallel
-    load), Data[0:3] (value captured when Load=1)
-Outputs: Q[0:3] (Counter Output)
+Inputs (all active HIGH):
+  - Clock
+  - CountEnable: 1 counts, 0 holds the value
+  - Load: stores Data on the next clock edge, and wins over CountEnable
+  - Init: starts the sequence at 0001 at once, without a clock edge
+  - Data[0..3]: value to load
+Outputs: Q[0..3]
+
+Sequence, 4 clocks long: a single one goes around the ring.
+  0001, 0010, 0100, 1000, and 0001 again
 
 Circuit:
-- 4 D flip-flops cascaded in a ring (circular shift)
-- Preset input to initialize FF[0] to 1
-- Output of each FF feeds back to next FF's D input
-- FF[3] output feeds back to FF[0] input (circular)
-
-Ring Counter behavior (one-hot sequence):
-- Initialize with Init=1: Sets Q[0]=1, all others=0
-- Rotates single '1' around the ring: 0001→0010→0100→1000→0001
-- Period: 4 clock cycles
-- Used for sequencing and state machines
-
-Implementation:
-- 4 D Flip-Flops (DFlipFlop)
-- Simple circular interconnections
-- PRESET signal connected to FF[0] PRESET input (port 2)
+- 4 D flip-flops in a chain
+- The input of the first one is NOR(Q[0], Q[1], Q[2]). In the 4 states of the
+  sequence that equals Q[3], and it makes the counter correct itself: from any
+  other state (0000 at power-up, or a loaded value) the sequence is reached
+  within 4 clocks
+- Per bit, a multiplexer that counts or holds, and one that loads
 
 Usage:
     python create_level4_ring_counter_4bit.py
 """
 
 import asyncio
+import sys
 
 from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import IC_COMPONENTS_DIR, ICBuilderBase, run_ic_builder
+from ic_builder_base import ICBuilderBase, bus, run_ic_builder
 
-# Johnson and ring counters are the same shift-register-with-feedback topology,
-# differing only in the feedback tap (inverted vs straight). Their builders share
-# the FF chain and count-enable/load wiring scaffold; the duplication is kept
-# inline so each generator remains a self-contained, readable script.
+# The Johnson counter is the same chain with another feedback. The two scripts
+# repeat the common part so that each one can be read on its own.
 # pylint: disable=duplicate-code
 
 
@@ -50,202 +45,75 @@ class RingCounterBuilder(ICBuilderBase):
     async def create(self) -> bool:
         """Create the 4-bit Ring Counter IC"""
         await self.begin_build("4-bit Ring Counter")
-
-        # Create new circuit
         if not await self.create_new_circuit():
             return False
 
-        # Create input controls
-        # Single vertical column for all control + data switches (all at
-        # input_x). Order matches this IC's current port order -- derived from
-        # a Y-position sort of the old (broken, 0-40px-apart) coordinates:
-        # Load, CountEnable, Clock, Data[0], Data[1], Init, Data[2], Data[3] --
-        # preserved here (just with real VERTICAL_STAGE_SPACING clearance) so
-        # any embedder referencing ports by index doesn't silently break.
-        input_x = 50.0
-        load_id = await self.create_element("InputSwitch", input_x, 0.0, "Load")
-        if load_id is None:
+        x, y = 50.0, 100.0
+        controls = await self.create_column("InputSwitch", x, y, ["Clock", "CountEnable", "Load", "Init"])
+        data = await self.create_column("InputSwitch", x, y + (4 * VERTICAL_STAGE_SPACING), bus("Data", 4))
+        # Keeps the unused active-low Preset or Clear of each flip-flop inactive
+        vcc_id = await self.create_element("InputVcc", x, y + (8 * VERTICAL_STAGE_SPACING), "Vcc")
+        not_init_id = await self.create_element(
+            "Not", x - HORIZONTAL_GATE_SPACING, y + (3 * VERTICAL_STAGE_SPACING), "not_init"
+        )
+        if controls is None or data is None or vcc_id is None or not_init_id is None:
+            return False
+        clock_id, count_enable_id, load_id, init_id = controls
+        if not await self.connect(init_id, not_init_id):
             return False
 
-        # Control inputs (active-HIGH): CountEnable holds the value when low;
-        # Load synchronously captures Data[0-3] on the next edge. Tie CountEnable
-        # high and Load low for the normal one-hot rotation.
-        ce_id = await self.create_element("InputSwitch", input_x, VERTICAL_STAGE_SPACING, "CountEnable")
-        if ce_id is None:
-            return False
-
-        clk_id = await self.create_element("InputSwitch", input_x, 2 * VERTICAL_STAGE_SPACING, "Clock")
-        if clk_id is None:
-            return False
-        await self.log("  ✓ Created input CLK")
-
-        data_in_ids = []
-        for i in range(2):
-            # Data[0-1] sit between Clock and Init, matching the pre-fix Y-sort
-            # order (Data[2-3] follow Init below).
-            d_id = await self.create_element("InputSwitch", input_x, (3 + i) * VERTICAL_STAGE_SPACING, f"Data[{i}]")
-            if d_id is None:
+        # One column per bit: hold_mux, load_mux, flip-flop and output. The label
+        # of an IC is written sideways and hangs below its body, so the rows are
+        # two steps apart.
+        bit_x = x + (1.5 * HORIZONTAL_GATE_SPACING)
+        row_step = 2 * VERTICAL_STAGE_SPACING
+        ff_y = y + (2 * row_step)
+        hold_muxes = []
+        ffs = []
+        for bit in range(4):
+            column_x = bit_x + (bit * HORIZONTAL_GATE_SPACING)
+            hold_id = await self.instantiate_ic("level2_mux_2to1", column_x, y, f"hold_mux{bit}")
+            load_mux_id = await self.instantiate_ic("level2_mux_2to1", column_x, y + row_step, f"load_mux{bit}")
+            ff_id = await self.instantiate_ic("level1_d_flip_flop", column_x, ff_y, f"FF{bit}")
+            led_id = await self.create_element("Led", column_x, ff_y + row_step, f"Q[{bit}]")
+            if hold_id is None or load_mux_id is None or ff_id is None or led_id is None:
                 return False
-            data_in_ids.append(d_id)
-
-        init_id = await self.create_element("InputSwitch", input_x, 5 * VERTICAL_STAGE_SPACING, "Init")
-        if init_id is None:
-            return False
-        await self.log("  ✓ Created input Init")
-
-        for i in range(2, 4):
-            d_id = await self.create_element("InputSwitch", input_x, (4 + i) * VERTICAL_STAGE_SPACING, f"Data[{i}]")
-            if d_id is None:
-                return False
-            data_in_ids.append(d_id)
-
-        # Each bit's hold_mux -> load_mux -> FF -> output LED forms a single
-        # column (matching the actual D-input signal flow top-to-bottom),
-        # instead of the muxes stacking in their own column indexed by row
-        # while FF/LED were laid out in a row indexed by column -- that
-        # mismatch turned every same-bit wire into a diagonal that grew with
-        # bit index (FF3 to hold_mux3 was the worst case).
-        # level2_mux_2to1's rotated side label reaches well past its own body
-        # when stacked -- a flat 1x VERTICAL_STAGE_SPACING isn't enough
-        # clearance between hold_mux/load_mux/FF, so this column uses 2x.
-        bit_x_base = input_x + HORIZONTAL_GATE_SPACING
-        bit_row_step = 2 * VERTICAL_STAGE_SPACING
-        y_hold = 100.0
-        y_load = y_hold + bit_row_step
-        y_ff = y_load + bit_row_step
-        y_output = y_ff + bit_row_step
-
-        dff_ids = []
-        for i in range(4):
-            ff_id = await self.instantiate_ic(
-                "level1_d_flip_flop", bit_x_base + (i * HORIZONTAL_GATE_SPACING), y_ff, f"FF{i}"
-            )
-            if ff_id is None:
-                return False
-            dff_ids.append(ff_id)
-            await self.log(f"  ✓ Instantiated level1_d_flip_flop {i}")
-
-        # Vcc to hold each FF's unused Preset/Clear pin inactive (active-LOW ->
-        # HIGH). InputVcc is not a named IC port (routed to the IC's internal
-        # elements rather than sorted into the boundary port list), so it only
-        # needs clearance from its neighbors, not a preserved port rank.
-        vcc_id = await self.create_element("InputVcc", input_x, 8 * VERTICAL_STAGE_SPACING, "Vcc")
-        if vcc_id is None:
-            return False
-
-        # D-input mux chain per bit (same pattern as the binary counter):
-        #   hold_mux_i = mux(CE, Q_i,            shift_in_i)   CE=0 hold, =1 rotate
-        #   load_mux_i = mux(LD, hold_mux_i.Out, Data_i)       LD=1 parallel load
-        #   FF_i.D = load_mux_i.Out
-        # The ring wiring below feeds each hold_mux's Data[1].
-        hold_mux_ids = []
-        for i in range(4):
-            bit_x = bit_x_base + (i * HORIZONTAL_GATE_SPACING)
-            hm = await self.instantiate_ic("level2_mux_2to1", bit_x, y_hold, f"hold_mux{i}")
-            if hm is None:
-                return False
-            hold_mux_ids.append(hm)
-            if not await self.connect(dff_ids[i], hm, source_port_label="Q", target_port_label="Data[0]"):
-                return False
-            if not await self.connect(ce_id, hm, target_port_label="Sel[0]"):
-                return False
-
-            lm = await self.instantiate_ic("level2_mux_2to1", bit_x, y_load, f"load_mux{i}")
-            if lm is None:
-                return False
-            if not await self.connect(hm, lm, source_port_label="Output", target_port_label="Data[0]"):
-                return False
-            if not await self.connect(data_in_ids[i], lm, target_port_label="Data[1]"):
-                return False
-            if not await self.connect(load_id, lm, target_port_label="Sel[0]"):
-                return False
-            if not await self.connect(lm, dff_ids[i], source_port_label="Output", target_port_label="D"):
-                return False
-
-        # Create output LEDs (4-bit)
-        output_led_ids = []
-        for i in range(4):
-            led_id = await self.create_element("Led", bit_x_base + (i * HORIZONTAL_GATE_SPACING), y_output, f"Q{i}")
-            if led_id is None:
-                return False
-            output_led_ids.append(led_id)
-            await self.log(f"  ✓ Created output Q{i}")
-
-        # ========== Connect clock to all FFs ==========
-        for i in range(4):
-            if not await self.connect(clk_id, dff_ids[i], target_port_label="Clock"):
-                return False
-
-        # ========== Connect ring path (into the hold-mux shift input) ==========
-        for i in range(4):
-            next_idx = (i + 1) % 4
-            # Q[i] → hold_mux[i+1].Data[1] (the "rotate" input)
-            if not await self.connect(
-                dff_ids[i], hold_mux_ids[next_idx], source_port_label="Q", target_port_label="Data[1]"
+            hold_muxes.append(hold_id)
+            ffs.append(ff_id)
+            if not await self.connect_all(
+                ((ff_id, "Q"), (hold_id, "Data[0]")),
+                (count_enable_id, (hold_id, "Sel[0]")),
+                ((hold_id, "Out"), (load_mux_id, "Data[0]")),
+                (data[bit], (load_mux_id, "Data[1]")),
+                (load_id, (load_mux_id, "Sel[0]")),
+                ((load_mux_id, "Out"), (ff_id, "D")),
+                (clock_id, (ff_id, "Clock")),
+                # Init=1 sets Q[0] and clears the other bits
+                (not_init_id, (ff_id, "Preset" if bit == 0 else "Clear")),
+                (vcc_id, (ff_id, "Clear" if bit == 0 else "Preset")),
+                ((ff_id, "Q"), led_id),
             ):
                 return False
 
-        # ========== Connect FF outputs to LEDs ==========
-        for i in range(4):
-            if not await self.connect(dff_ids[i], output_led_ids[i], source_port_label="Q"):
+        # What each bit becomes when counting
+        nor_id = await self.create_element("Nor", bit_x + (4.5 * HORIZONTAL_GATE_SPACING), y, "next0")
+        if nor_id is None or await self.resize_input(nor_id, 3) is None:
+            return False
+        if not await self.connect(nor_id, hold_muxes[0], target_port_label="Data[1]"):
+            return False
+        for bit in range(3):
+            if not await self.connect_all(
+                ((ffs[bit], "Q"), (nor_id, bit)), ((ffs[bit], "Q"), (hold_muxes[bit + 1], "Data[1]"))
+            ):
                 return False
 
-        # ========== Seed the valid state 0001 from Init (boundary active-HIGH) ==========
-        # The level1 D-FF has active-LOW Preset/Clear, so invert Init: Init=1 ->
-        # init_not=0 drives FF0.Preset (Q0=1) and FF1-3.Clear (Q1-3=0) -> 0001.
-        # Each FF's other async pin is tied to Vcc (active-LOW inactive = HIGH).
-        # Placing this gate in the bit columns would land it inside the
-        # hold_mux/load_mux/FF stack, so it gets a dedicated column to the
-        # left of the control switches instead (at Init's row, since that's
-        # what it inverts).
-        init_not = await self.create_element(
-            "Not", input_x - HORIZONTAL_GATE_SPACING, 5 * VERTICAL_STAGE_SPACING, "init_not"
-        )
-        if init_not is None:
-            return False
-        if not await self.connect(init_id, init_not):
-            return False
-
-        # FF[0]: Init presets Q0 to 1; Clear held inactive.
-        if not await self.connect(init_not, dff_ids[0], target_port_label="Preset"):
-            return False
-        if not await self.connect(vcc_id, dff_ids[0], target_port_label="Clear"):
-            return False
-
-        # FF[1-3]: Init clears Qi to 0; Preset held inactive.
-        for i in range(1, 4):
-            if not await self.connect(vcc_id, dff_ids[i], target_port_label="Preset"):
-                return False
-            if not await self.connect(init_not, dff_ids[i], target_port_label="Clear"):
-                return False
-
-        # Save circuit as IC
-        output_file = str(IC_COMPONENTS_DIR / "level4_ring_counter_4bit.panda")
-        if not await self.save_circuit(output_file):
-            return False
-
-        await self.log(
-            f"✅ Successfully created 4-bit Ring Counter IC "
-            f"({self.element_count} elements, {self.connection_count} connections)"
-        )
-        await self.log(f"   Saved to: {output_file}")
-        return True
+        return await self.save_component("level4_ring_counter_4bit")
 
 
 async def build(mcp) -> bool:
     """Entry point for the builder"""
-    builder = RingCounterBuilder(mcp, verbose=True)
-    return await builder.create()
+    return await RingCounterBuilder(mcp).create()
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "4-bit Ring Counter IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "4-bit Ring Counter IC")))

@@ -14,15 +14,16 @@ Architecture:
 Left shift:  output[i] = input[i-shift] (or 0 if i-shift < 0)
 Right shift: output[i] = input[i+shift] (or 0 if i+shift >= 4)
 
-Inputs: Data[0-3], ShiftAmount[0-1], ShiftDirection (7 inputs)
-        ShiftDirection: 0=left, 1=right
-Outputs: ShiftedData[0-3] (4 outputs)
+Inputs: Data[0-3], ShiftAmount[0-1], Direction (7 inputs)
+        Direction: 0=left, 1=right
+Outputs: Result[0-3] (4 outputs)
 
 Usage:
     python create_level5_barrel_shifter_4bit.py
 """
 
 import asyncio
+import sys
 
 from ic_builder_base import run_ic_builder
 from ic_builder_helpers import BarrelShiftBuilder
@@ -34,13 +35,4 @@ async def build(mcp) -> bool:
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "Barrel Shifter 4-bit IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "Barrel Shifter 4-bit IC")))

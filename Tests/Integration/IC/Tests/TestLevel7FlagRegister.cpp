@@ -23,6 +23,7 @@ struct FlagRegisterFixture {
     IC *ic = nullptr;
     QVector<InputSwitch *> flagInputs;
     InputSwitch *load = nullptr;
+    InputSwitch *reset = nullptr;
     InputSwitch *clk = nullptr;
     QVector<Led *> flagOutputs;
     Simulation *sim = nullptr;
@@ -40,6 +41,7 @@ struct FlagRegisterFixture {
         }
 
         load = new InputSwitch(); builder.add(load);
+        reset = new InputSwitch(); builder.add(reset);
         clk = new InputSwitch(); builder.add(clk);
 
         for (int i = 0; i < 4; i++) {
@@ -48,11 +50,12 @@ struct FlagRegisterFixture {
 
         const QStringList flag_names = {"Zero", "Sign", "Carry", "Overflow"};
         for (int i = 0; i < 4; i++) {
-            builder.connect(flagInputs[i], 0, ic, QString("FlagIn[%1]_%2").arg(i).arg(flag_names[i]));
-            builder.connect(ic, QString("FlagOut[%1]_%2").arg(i).arg(flag_names[i]), flagOutputs[i], 0);
+            builder.connect(flagInputs[i], 0, ic, flag_names[i] + "In");
+            builder.connect(ic, flag_names[i], flagOutputs[i], 0);
         }
 
         builder.connect(load, 0, ic, "Load");
+        builder.connect(reset, 0, ic, "Reset");
         builder.connect(clk, 0, ic, "Clock");
 
         sim = builder.initSimulation();
@@ -146,6 +149,31 @@ void TestLevel7FlagRegister::testFlagRegisterStructure()
 
     QVERIFY(f.ic != nullptr);
 
-    QCOMPARE(f.ic->inputSize(), 6);
+    // ZeroIn + SignIn + CarryIn + OverflowIn + Load + Reset + Clock
+    QCOMPARE(f.ic->inputSize(), 7);
     QCOMPARE(f.ic->outputSize(), 4);
+}
+
+// Reset clears the flags without a clock edge, and wins over Load.
+void TestLevel7FlagRegister::testReset()
+{
+    auto &f = *s_level7FlagReg;
+
+    setMultiBitInput(f.flagInputs, 0xF);
+    f.load->setOn(true);
+    f.sim->update();
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readFlags(), 0xF);
+
+    f.reset->setOn(true);
+    f.sim->update();
+    QCOMPARE(f.readFlags(), 0x0);
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readFlags(), 0x0);
+
+    f.reset->setOn(false);
+    f.sim->update();
+    QCOMPARE(f.readFlags(), 0x0);
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readFlags(), 0xF);
 }

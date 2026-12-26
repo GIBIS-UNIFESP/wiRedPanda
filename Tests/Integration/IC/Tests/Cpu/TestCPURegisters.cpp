@@ -174,13 +174,14 @@ void TestCPURegisters::testInstructionRegister()
         sim->update();
         TestUtils::clockCycle(sim, clock);  // Complete clock cycle (HIGH→settle→LOW→settle)
         sim->update();
-        // Now test hold: disable load and verify value doesn't change
+        // Now test hold: with load off, a different instruction must not get in
         load->setOn(false);
+        for (int i = 0; i < 8; i++) {
+            instruction[i]->setOn(!((instructionValue >> i) & 1));
+        }
         sim->update();
-        TestUtils::clockCycle(sim, clock);  // Rising edge (with load disabled)
-        sim->update();
-        TestUtils::clockCycle(sim, clock);  // Falling edge
-        sim->update();
+        TestUtils::clockCycle(sim, clock);
+        TestUtils::clockCycle(sim, clock);
     }
     sim->update();
     int result = readMultiBitOutput(ir);

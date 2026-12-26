@@ -68,7 +68,7 @@ struct CpuPC8bitFixture {
         }
 
         for (int i = 0; i < 8; i++) {
-            builder.connect(dataInputs[i], 0, ic, QString("Data[%1]").arg(i));
+            builder.connect(dataInputs[i], 0, ic, QString("LoadValue[%1]").arg(i));
         }
         builder.connect(clock, 0, ic, "Clock");
         builder.connect(load, 0, ic, "Load");
@@ -76,7 +76,7 @@ struct CpuPC8bitFixture {
         builder.connect(reset, 0, ic, "Reset");
 
         for (int i = 0; i < 8; i++) {
-            builder.connect(ic, QString("Address[%1]").arg(i), addressOutputs[i], 0);
+            builder.connect(ic, QString("PC[%1]").arg(i), addressOutputs[i], 0);
         }
 
         sim = builder.initSimulation();
@@ -209,8 +209,25 @@ void TestLevel7CPUProgramCounter8Bit::testProgramCounter8BitStructure() {
 
     QVERIFY(f.ic != nullptr);
 
-    // Data[8] + Clock + Load + Inc + Reset (F26: the dangling WriteEnable
-    // input was removed — the level-6 PC derives write enable internally)
+    // LoadValue[8] + Load + Inc + Reset + Clock
     QCOMPARE(f.ic->inputSize(), 12);
     QCOMPARE(f.ic->outputSize(), 8);
+}
+
+// Load wins over Inc.
+void TestLevel7CPUProgramCounter8Bit::testLoadBeatsInc()
+{
+    auto &f = *s_level7CpuPC8bit;
+
+    f.reset->setOn(false);
+    f.load->setOn(true);
+    f.inc->setOn(true);
+    setMultiBitInput(f.dataInputs, 0x3C);
+    f.sim->update();
+    clockCycle(f.sim, f.clock);
+    QCOMPARE(f.readAddress(), 0x3C);
+    setMultiBitInput(f.dataInputs, 0xC3);
+    f.sim->update();
+    clockCycle(f.sim, f.clock);
+    QCOMPARE(f.readAddress(), 0xC3);
 }

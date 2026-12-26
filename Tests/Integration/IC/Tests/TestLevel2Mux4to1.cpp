@@ -48,7 +48,7 @@ struct Mux4to1Fixture {
         builder.connect(inputs[3], 0, ic, "Data[3]");
         builder.connect(selectBit0, 0, ic, "Sel[0]");
         builder.connect(selectBit1, 0, ic, "Sel[1]");
-        builder.connect(ic, "Output", output, 0);
+        builder.connect(ic, "Out", output, 0);
 
         sim = builder.initSimulation();
         sim->update();
@@ -81,49 +81,21 @@ void TestLevel2MUX4To1::cleanup()
 // 4-to-1 Multiplexer Tests
 // ============================================================
 
-void TestLevel2MUX4To1::testMultiplexer4to1_data()
-{
-    QTest::addColumn<int>("selectValue");
-
-    QTest::newRow("select_0") << 0;
-    QTest::newRow("select_1") << 1;
-    QTest::newRow("select_2") << 2;
-    QTest::newRow("select_3") << 3;
-    QTest::newRow("sequential") << -1;
-}
-
 void TestLevel2MUX4To1::testMultiplexer4to1()
 {
-    QFETCH(int, selectValue);
-
+    // Every data pattern with every select value
     auto &f = *s_level2Mux4to1;
 
-    // Reset input pattern
-    for (int i = 0; i < 4; ++i) {
-        f.inputs[i]->setOn(i % 2 == 0);
-    }
-    f.selectBit0->setOff();
-    f.selectBit1->setOff();
-    f.sim->update();
-
-    if (selectValue == -1) {
+    for (int data = 0; data < 16; ++data) {
+        for (int i = 0; i < 4; ++i) {
+            f.inputs[i]->setOn((data >> i) & 1);
+        }
         for (int s = 0; s < 4; ++s) {
-            f.selectBit0->setOn((s >> 0) & 1);
+            f.selectBit0->setOn(s & 1);
             f.selectBit1->setOn((s >> 1) & 1);
             f.sim->update();
-
-            bool expectedInput = f.inputs[s]->isOn();
-            bool actualOutput = inputStatus(f.output);
-            QCOMPARE(actualOutput, expectedInput);
+            QCOMPARE(inputStatus(f.output), ((data >> s) & 1) != 0);
         }
-    } else {
-        f.selectBit0->setOn((selectValue >> 0) & 1);
-        f.selectBit1->setOn((selectValue >> 1) & 1);
-        f.sim->update();
-
-        bool expectedInput = f.inputs[selectValue]->isOn();
-        bool actualOutput = inputStatus(f.output);
-        QCOMPARE(actualOutput, expectedInput);
     }
 }
 
@@ -154,7 +126,7 @@ void TestLevel2MUX4To1::testEnableGating()
     builder.connect(s0, 0, ic, "Sel[0]");
     builder.connect(s1, 0, ic, "Sel[1]");
     builder.connect(en, 0, ic, "Enable");
-    builder.connect(ic, "Output", out, 0);
+    builder.connect(ic, "Out", out, 0);
     auto *sim = builder.initSimulation();
 
     // Select Data[2]=1 (Sel=10); Enable low → output forced low.

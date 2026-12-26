@@ -2645,8 +2645,8 @@ void TestArduino::testArduinoSequentialMultiCycleCpu8Bit()
         return;
     }
     builder.add(ic);
-    // F80 added a programming interface (ProgAddr/ProgData/ProgWrite plus
-    // RegProgAddr/RegProgData/RegProgWrite), so the CPU now exposes 31 inputs.
+    // Clock + Reset + ProgAddr[8] + ProgData[8] + ProgWrite
+    //   + RegProgAddr[3] + RegProgData[8] + RegProgWrite
     QCOMPARE(ic->inputSize(), 31);
 
     // Drive Clock and Reset (by port label, robust to input ordering); hold the

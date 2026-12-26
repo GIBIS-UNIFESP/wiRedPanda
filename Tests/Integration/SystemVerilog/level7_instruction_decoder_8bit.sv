@@ -3,7 +3,7 @@
 // ==================================================================== //
 
 
-// Module for Decoder4to16_low (generated from level2_decoder_4to16.panda)
+// Module for DecoderLow (generated from level2_decoder_4to16.panda)
 module level2_decoder_4to16 (
     input addr0,
     input addr1,
@@ -91,14 +91,14 @@ endmodule
 
 // Module for LEVEL7_INSTRUCTION_DECODER_8BIT (generated from level7_instruction_decoder_8bit.panda)
 module level7_instruction_decoder_8bit_ic (
-    input instr0,
-    input instr1,
-    input instr2,
-    input instr3,
-    input instr4,
-    input instr5,
-    input instr6,
-    input instr7,
+    input instruction0,
+    input instruction1,
+    input instruction2,
+    input instruction3,
+    input instruction4,
+    input instruction5,
+    input instruction6,
+    input instruction7,
     output op0,
     output op1,
     output op2,
@@ -357,7 +357,7 @@ module level7_instruction_decoder_8bit_ic (
     output op255
 );
 
-// IC instance: Decoder4to16_low (level2_decoder_4to16)
+// IC instance: DecoderLow (level2_decoder_4to16)
 wire w_level2_decoder_4to16_inst_1_out0;
 wire w_level2_decoder_4to16_inst_1_out1;
 wire w_level2_decoder_4to16_inst_1_out2;
@@ -374,7 +374,7 @@ wire w_level2_decoder_4to16_inst_1_out12;
 wire w_level2_decoder_4to16_inst_1_out13;
 wire w_level2_decoder_4to16_inst_1_out14;
 wire w_level2_decoder_4to16_inst_1_out15;
-// IC instance: Decoder4to16_high (level2_decoder_4to16)
+// IC instance: DecoderHigh (level2_decoder_4to16)
 wire w_level2_decoder_4to16_inst_2_out0;
 wire w_level2_decoder_4to16_inst_2_out1;
 wire w_level2_decoder_4to16_inst_2_out2;
@@ -650,10 +650,10 @@ wire aux_and_258;
 
 // Internal logic
 level2_decoder_4to16 level2_decoder_4to16_inst_1 (
-    .addr0(instr0),
-    .addr1(instr1),
-    .addr2(instr2),
-    .addr3(instr3),
+    .addr0(instruction0),
+    .addr1(instruction1),
+    .addr2(instruction2),
+    .addr3(instruction3),
     .enable(1'b1),
     .out0(w_level2_decoder_4to16_inst_1_out0),
     .out1(w_level2_decoder_4to16_inst_1_out1),
@@ -673,10 +673,10 @@ level2_decoder_4to16 level2_decoder_4to16_inst_1 (
     .out15(w_level2_decoder_4to16_inst_1_out15)
 );
 level2_decoder_4to16 level2_decoder_4to16_inst_2 (
-    .addr0(instr4),
-    .addr1(instr5),
-    .addr2(instr6),
-    .addr3(instr7),
+    .addr0(instruction4),
+    .addr1(instruction5),
+    .addr2(instruction6),
+    .addr3(instruction7),
     .enable(1'b1),
     .out0(w_level2_decoder_4to16_inst_2_out0),
     .out1(w_level2_decoder_4to16_inst_2_out1),
@@ -1741,14 +1741,14 @@ wire w_level7_instruction_decoder_8bit_ic_inst_1_op255;
 
 // Assigning aux variables. //
 level7_instruction_decoder_8bit_ic level7_instruction_decoder_8bit_ic_inst_1 (
-    .instr0(input_switch1),
-    .instr1(input_switch2),
-    .instr2(input_switch3),
-    .instr3(input_switch4),
-    .instr4(input_switch5),
-    .instr5(input_switch6),
-    .instr6(input_switch7),
-    .instr7(input_switch8),
+    .instruction0(input_switch1),
+    .instruction1(input_switch2),
+    .instruction2(input_switch3),
+    .instruction3(input_switch4),
+    .instruction4(input_switch5),
+    .instruction5(input_switch6),
+    .instruction6(input_switch7),
+    .instruction7(input_switch8),
     .op0(w_level7_instruction_decoder_8bit_ic_inst_1_op0),
     .op1(w_level7_instruction_decoder_8bit_ic_inst_1_op1),
     .op2(w_level7_instruction_decoder_8bit_ic_inst_1_op2),

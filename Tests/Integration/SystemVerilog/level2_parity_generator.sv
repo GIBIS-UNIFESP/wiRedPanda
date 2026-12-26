@@ -10,6 +10,7 @@ module level2_parity_generator_ic (
     input data2,
     input data3,
     input cascadein,
+    output cascadeout,
     output parity
 );
 
@@ -17,14 +18,17 @@ wire aux_xor_1;
 wire aux_xor_2;
 wire aux_xor_3;
 wire aux_xor_4;
+wire aux_not_5;
 
 // Internal logic
 assign aux_xor_1 = (data0 ^ data1);
 assign aux_xor_2 = (data2 ^ data3);
 assign aux_xor_3 = (aux_xor_1 ^ aux_xor_2);
 assign aux_xor_4 = (aux_xor_3 ^ cascadein);
+assign aux_not_5 = ~aux_xor_4;
 
-assign parity = aux_xor_4;
+assign cascadeout = aux_xor_4;
+assign parity = aux_not_5;
 endmodule
 
 module level2_parity_generator (
@@ -36,10 +40,12 @@ input input_switch4,
 input input_switch5,
 
 /* ========= Outputs ========== */
-output led1_1
+output led1_1,
+output led2_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL2_PARITY_GENERATOR (level2_parity_generator_ic)
+wire w_level2_parity_generator_ic_inst_1_cascadeout;
 wire w_level2_parity_generator_ic_inst_1_parity;
 
 
@@ -50,9 +56,11 @@ level2_parity_generator_ic level2_parity_generator_ic_inst_1 (
     .data2(input_switch3),
     .data3(input_switch4),
     .cascadein(input_switch5),
+    .cascadeout(w_level2_parity_generator_ic_inst_1_cascadeout),
     .parity(w_level2_parity_generator_ic_inst_1_parity)
 );
 
 // Writing output data. //
-assign led1_1 = w_level2_parity_generator_ic_inst_1_parity;
+assign led1_1 = w_level2_parity_generator_ic_inst_1_cascadeout;
+assign led2_1 = w_level2_parity_generator_ic_inst_1_parity;
 endmodule

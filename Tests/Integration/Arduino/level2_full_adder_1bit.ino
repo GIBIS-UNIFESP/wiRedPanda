@@ -23,7 +23,7 @@ bool input_switch2_val = LOW;
 bool input_switch3_val = LOW;
 // IC: LEVEL2_FULL_ADDER_1BIT
 bool aux_level2_full_adder_1bit_0_sum = LOW;
-bool aux_level2_full_adder_1bit_0_cout_1 = LOW;
+bool aux_level2_full_adder_1bit_0_carryout_1 = LOW;
 bool aux_level2_full_adder_1bit_0_node_0 = LOW;
 bool aux_level2_full_adder_1bit_0_node_1 = LOW;
 bool aux_level2_full_adder_1bit_0_node_2 = LOW;
@@ -64,7 +64,7 @@ void computeLogic() {
     aux_level2_full_adder_1bit_0_node_8 = aux_level2_full_adder_1bit_0_xor_5;
     aux_level2_full_adder_1bit_0_node_9 = aux_level2_full_adder_1bit_0_or_7;
     aux_level2_full_adder_1bit_0_sum = aux_level2_full_adder_1bit_0_node_8;
-    aux_level2_full_adder_1bit_0_cout_1 = aux_level2_full_adder_1bit_0_node_9;
+    aux_level2_full_adder_1bit_0_carryout_1 = aux_level2_full_adder_1bit_0_node_9;
     // End IC: LEVEL2_FULL_ADDER_1BIT
 }
 
@@ -80,5 +80,5 @@ void loop() {
 
     // Writing output data. //
     digitalWrite(led1_1, aux_level2_full_adder_1bit_0_sum);
-    digitalWrite(led2_1, aux_level2_full_adder_1bit_0_cout_1);
+    digitalWrite(led2_1, aux_level2_full_adder_1bit_0_carryout_1);
 }

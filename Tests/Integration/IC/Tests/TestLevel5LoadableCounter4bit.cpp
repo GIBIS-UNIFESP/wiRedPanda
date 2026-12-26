@@ -44,7 +44,7 @@ struct LoadableCounter4bitFixture {
             dataIn[i] = new InputSwitch();
             counterOut[i] = new Led();
             builder.add(dataIn[i], counterOut[i]);
-            builder.connect(dataIn[i], 0, ic, QString("D[%1]").arg(i));
+            builder.connect(dataIn[i], 0, ic, QString("Data[%1]").arg(i));
             builder.connect(ic, QString("Q[%1]").arg(i), counterOut[i], 0);
         }
 
@@ -222,9 +222,9 @@ void TestLevel5LoadableCounter4Bit::testBinaryCounterTimingEdgeCases()
 }
 
 // ============================================================
-// Hold Behavior Extended - test counter stability across many consecutive cycles
+// Many consecutive cycles, checked one by one
 // ============================================================
-void TestLevel5LoadableCounter4Bit::testBinaryCounterHoldBehavior_data()
+void TestLevel5LoadableCounter4Bit::testBinaryCounterManyCycles_data()
 {
     QTest::addColumn<int>("startValue");
     QTest::addColumn<int>("cycleCount");
@@ -255,7 +255,7 @@ void TestLevel5LoadableCounter4Bit::testBinaryCounterHoldBehavior_data()
         << "From 0x0: Extended stability (100 cycles = 6+ wraps)";
 }
 
-void TestLevel5LoadableCounter4Bit::testBinaryCounterHoldBehavior()
+void TestLevel5LoadableCounter4Bit::testBinaryCounterManyCycles()
 {
     QFETCH(int, startValue);
     QFETCH(int, cycleCount);

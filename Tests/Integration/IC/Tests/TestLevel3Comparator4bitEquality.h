@@ -15,6 +15,5 @@ private slots:
     void cleanup();
 
     // 4-bit Equality Comparator Tests
-    void testComparator4BitEquality_data();
     void testComparator4BitEquality();
 };

@@ -19,4 +19,5 @@ private slots:
     void testClear();
     void testCountEnable();
     void testParallelLoad();
+    void testControlPriority();
 };

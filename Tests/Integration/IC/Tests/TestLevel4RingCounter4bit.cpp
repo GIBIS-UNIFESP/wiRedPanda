@@ -54,7 +54,7 @@ struct RingCounter4bitFixture {
         for (int i = 0; i < 4; ++i) {
             counterOut[i] = new Led();
             builder.add(counterOut[i]);
-            builder.connect(ic, QString("Q%1").arg(i), counterOut[i], 0);
+            builder.connect(ic, QString("Q[%1]").arg(i), counterOut[i], 0);
         }
 
         sim = builder.initSimulation();
@@ -190,4 +190,38 @@ void TestLevel4RingCounter4Bit::testParallelLoad()
 
     f.load->setOn(false);
     f.sim->update();
+}
+
+// From any of the 16 states the counter must reach its own sequence within
+// 4 clocks, and then stay in it.
+void TestLevel4RingCounter4Bit::testSelfCorrection()
+{
+    auto &f = *s_level4RingCounter4bit;
+    const QList<int> sequence{0x1, 0x2, 0x4, 0x8};
+
+    f.preset->setOn(false);
+    f.clk->setOn(false);
+    for (int start = 0; start < 16; ++start) {
+        f.tieRun();
+        for (int i = 0; i < 4; ++i) {
+            f.data[i]->setOn((start >> i) & 1);
+        }
+        f.load->setOn(true);
+        f.sim->update();
+        clockCycle(f.sim, f.clk);
+        QCOMPARE(f.readCount(), start);
+
+        f.load->setOn(false);
+        f.sim->update();
+        for (int i = 0; i < 4; ++i) {
+            clockCycle(f.sim, f.clk);
+        }
+        int state = f.readCount();
+        QVERIFY2(sequence.contains(state), qPrintable(QString("%1 led to %2").arg(start).arg(state)));
+        for (int i = 0; i < sequence.size(); ++i) {
+            clockCycle(f.sim, f.clk);
+            state = ((state << 1) | (state >> 3)) & 0xF;
+            QCOMPARE(f.readCount(), state);
+        }
+    }
 }

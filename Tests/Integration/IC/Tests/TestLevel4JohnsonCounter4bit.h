@@ -18,4 +18,5 @@ private slots:
     void testJohnsonCounter();
     void testCountEnableHold();
     void testParallelLoad();
+    void testSelfCorrection();
 };

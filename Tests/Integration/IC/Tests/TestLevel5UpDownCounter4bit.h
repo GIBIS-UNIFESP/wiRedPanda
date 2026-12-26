@@ -20,4 +20,6 @@ private slots:
     // Tests counting from a non-zero initial value
     void testUpDownCounterFromValue_data();
     void testUpDownCounterFromValue();
+    void testEveryTransition();
+    void testReset();
 };

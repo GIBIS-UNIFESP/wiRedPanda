@@ -3,53 +3,46 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """
-Create CPU Level 6: Stack Memory Interface IC
+Create Stack Memory Interface IC
 
-Composes the Stack Pointer with the 8×8 RAM and address multiplexing.
-
-This IC handles all stack memory operations:
-- Stack Pointer management (PUSH/POP)
-- Memory address selection (Program memory vs Stack memory)
-- Data path from register to memory
-- Data path from memory to register
+A stack pointer and a 64-word memory that can also be addressed directly.
 
 Inputs:
-  - SP_LoadValue[0..7] - Value to load into Stack Pointer
-  - SP_Load - Load Stack Pointer
-  - SP_Push - Decrement SP (PUSH operation)
-  - SP_Pop - Increment SP (POP operation)
-  - SP_Reset - Reset SP to 0xFF
-  - Address[0..7] - Memory address (from PC or other source)
-  - AddressSelect - 0=Use Address input, 1=Use SP
-  - DataIn[0..7] - Data to write to memory
-  - MemWrite - Memory write enable
-  - Clock - Clock signal
+  SPLoadValue[0..7]
+  SPLoad (SP becomes SPLoadValue on the next clock edge)
+  SPPush (SP becomes SP - 1 on the next clock edge)
+  SPPop (SP becomes SP + 1 on the next clock edge)
+  SPReset (SP becomes 0xFF at once; the memory keeps its contents)
+  Address[0..7] (used when AddressSelect=0)
+  AddressSelect (0 = Address, 1 = SP)
+  DataIn[0..7]
+  MemWrite (stores DataIn at FinalAddress on the next clock edge)
+  Clock
 
 Outputs:
-  - SP[0..7] - Current Stack Pointer value
-  - DataOut[0..7] - Data read from memory (asynchronous read — no MemRead
-                    gate needed; reads are always available)
-  - FinalAddress[0..7] - Selected memory address (Address or SP; the RAM
-                         decodes the low 3 bits — addresses alias modulo 8)
+  SP[0..7]
+  DataOut[0..7] (the word at FinalAddress, at any time)
+  FinalAddress[0..7] (Address or SP). The memory holds 64 words, so its bits 6
+                     and 7 are not decoded and addresses wrap modulo 64
 
-Architecture:
-- level6_stack_pointer_8bit.panda - 8-bit SP with PUSH/POP
-- level6_ram_8x8.panda - 8-word stack memory (partial address decode)
-- 8x 2-to-1 Multiplexer - Select between Address[i] and SP[i]
-- Data paths for read/write operations
-- Control signal distribution
+SP is the address of the value pushed last. With AddressSelect=1:
+- to push, lower SP with SPPush, and then store the value with MemWrite
+- to pop, read the value from DataOut, and then raise SP with SPPop
 
-(F26: the dangling MemRead and Enable inputs were removed — neither was
-connected to anything; reads are asynchronous and the SP has no enable.)
+Circuit:
+- level6_stack_pointer_8bit
+- level4_bus_mux_8bit picks Address or SP
+- level6_ram_64x8
 
 Usage:
-    python3 create_level6_stack_memory_interface.py
+    python create_level6_stack_memory_interface.py
 """
 
 import asyncio
+import sys
 
-from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import IC_COMPONENTS_DIR, ICBuilderBase, run_ic_builder
+from element_spacing import VERTICAL_STAGE_SPACING
+from ic_builder_base import ICBuilderBase, bus, run_ic_builder
 
 
 class StackMemoryInterfaceBuilder(ICBuilderBase):
@@ -58,236 +51,73 @@ class StackMemoryInterfaceBuilder(ICBuilderBase):
     async def create(self) -> bool:
         """Create the Stack Memory Interface IC"""
         await self.begin_build("Stack Memory Interface")
-
-        # Create new circuit
         if not await self.create_new_circuit():
             return False
 
-        # ========== INPUT ELEMENTS ==========
-
-        # Create input switches for all control and data signals
-        inputs = {}
-        input_labels = [
-            # Stack Pointer controls
-            "SP_LoadValue[0]",
-            "SP_LoadValue[1]",
-            "SP_LoadValue[2]",
-            "SP_LoadValue[3]",
-            "SP_LoadValue[4]",
-            "SP_LoadValue[5]",
-            "SP_LoadValue[6]",
-            "SP_LoadValue[7]",
-            "SP_Load",
-            "SP_Push",
-            "SP_Pop",
-            "SP_Reset",
-            # Address inputs
-            "Address[0]",
-            "Address[1]",
-            "Address[2]",
-            "Address[3]",
-            "Address[4]",
-            "Address[5]",
-            "Address[6]",
-            "Address[7]",
-            "AddressSelect",
-            # Data inputs
-            "DataIn[0]",
-            "DataIn[1]",
-            "DataIn[2]",
-            "DataIn[3]",
-            "DataIn[4]",
-            "DataIn[5]",
-            "DataIn[6]",
-            "DataIn[7]",
-            # Control signals (F26: MemRead/Enable removed — never consumed)
-            "MemWrite",
-            "Clock",
+        x = 50.0
+        row = await self.create_ic_row(
+            x,
+            0.0,
+            [
+                ("level6_stack_pointer_8bit", "StackPointer"),
+                ("level4_bus_mux_8bit", "AddressMux"),
+                ("level6_ram_64x8", "StackRAM"),
+            ],
+        )
+        if row is None:
+            return False
+        sp_id, mux_id, ram_id = row.ids
+        input_rows = [
+            bus("SPLoadValue", 8),
+            ["SPLoad", "SPPush", "SPPop", "SPReset"],
+            bus("Address", 8),
+            ["AddressSelect"],
+            bus("DataIn", 8),
+            ["MemWrite", "Clock"],
         ]
-
-        input_x = 50.0
-        for idx, label in enumerate(input_labels):
-            element_id = await self.create_element(
-                "InputSwitch", input_x, 100.0 + (idx * VERTICAL_STAGE_SPACING), label
-            )
-            if element_id is None:
-                return False
-            inputs[label] = element_id
-
-        # ========== MAJOR COMPONENTS ==========
-
-        # Instantiate Stack Pointer (just created)
-        await self.log("📦 Instantiating Stack Pointer 8-bit...")
-        sp_id = await self.instantiate_ic("level6_stack_pointer_8bit", 300.0, 200.0, "StackPointer")
-        if sp_id is None:
+        inputs = await self.create_rows(
+            "InputSwitch", x, row.above - ((len(input_rows) - 1) * VERTICAL_STAGE_SPACING), input_rows
+        )
+        outputs = await self.create_rows("Led", x, row.below, [bus("SP", 8), bus("DataOut", 8), bus("FinalAddress", 8)])
+        # The memory is never cleared
+        gnd_id = await self.create_element("InputGnd", row.right, 0.0, "Gnd")
+        if inputs is None or outputs is None or gnd_id is None:
             return False
 
-        # Create 8x 2-to-1 Multiplexers for address selection (Address vs SP)
-        await self.log("📦 Creating address multiplexers...")
-        address_muxes = []
-        mux_x = 600.0
-        for i in range(8):
-            element_id = await self.instantiate_ic(
-                "level2_mux_2to1",
-                mux_x + (i * HORIZONTAL_GATE_SPACING),
-                200.0,
-                f"AddrMux[{i}]",
-            )
-            if element_id is None:
-                return False
-            address_muxes.append(element_id)
-
-        # Instantiate RAM (8x8 stack memory) past the END of the full 8-wide
-        # address_muxes row -- the RAM's address inputs are fed by the mux
-        # outputs, so it belongs after them in left-to-right dataflow order.
-        # The old fixed x=750.0 fell inside the muxes' own span (600..1328).
-        await self.log("📦 Instantiating 8×8 stack RAM...")
-        ram_x = mux_x + 8 * HORIZONTAL_GATE_SPACING
-        ram_handle = await self.instantiate_ic_with_size("level6_ram_8x8", ram_x, 200.0, "StackRAM")
-        if ram_handle is None:
+        if not await self.connect_all(
+            (inputs["SPLoad"], (sp_id, "Load")),
+            (inputs["SPPush"], (sp_id, "Push")),
+            (inputs["SPPop"], (sp_id, "Pop")),
+            (inputs["SPReset"], (sp_id, "Reset")),
+            (inputs["Clock"], (sp_id, "Clock")),
+            (inputs["AddressSelect"], (mux_id, "Sel")),
+            (inputs["MemWrite"], (ram_id, "WriteEnable")),
+            (inputs["Clock"], (ram_id, "Clock")),
+            (gnd_id, (ram_id, "Reset")),
+        ):
             return False
-        ram_id = ram_handle.element_id
-
-        # Create output LEDs for outputs, past the RAM's real width so they
-        # can't alias back onto it regardless of how wide the RAM IC is.
-        await self.log("📦 Creating output LEDs...")
-        outputs = {}
-        out_x = ram_x + max(2 * HORIZONTAL_GATE_SPACING, ram_handle.width + HORIZONTAL_GATE_SPACING)
-        out_labels = [
-            "SP[0]",
-            "SP[1]",
-            "SP[2]",
-            "SP[3]",
-            "SP[4]",
-            "SP[5]",
-            "SP[6]",
-            "SP[7]",
-            "DataOut[0]",
-            "DataOut[1]",
-            "DataOut[2]",
-            "DataOut[3]",
-            "DataOut[4]",
-            "DataOut[5]",
-            "DataOut[6]",
-            "DataOut[7]",
-            "FinalAddress[0]",
-            "FinalAddress[1]",
-            "FinalAddress[2]",
-            "FinalAddress[3]",
-            "FinalAddress[4]",
-            "FinalAddress[5]",
-            "FinalAddress[6]",
-            "FinalAddress[7]",
-        ]
-
-        for idx, label in enumerate(out_labels):
-            element_id = await self.create_element("Led", out_x, 100.0 + (idx * VERTICAL_STAGE_SPACING), label)
-            if element_id is None:
-                return False
-            outputs[label] = element_id
-
-        # ========== CONNECTIONS ==========
-
-        await self.log(f"✓ Created {self.element_count} elements")
-        await self.log("🔌 Making connections...")
-
-        # Stack Pointer inputs
-        for i in range(8):
-            # SP_LoadValue[i] → Stack Pointer LoadValue[i]
-            if not await self.connect(inputs[f"SP_LoadValue[{i}]"], sp_id, target_port_label=f"LoadValue[{i}]"):
-                return False
-
-        # Stack Pointer control signals (using semantic port labels)
-        sp_control_mappings = {
-            "SP_Load": "Load",  # Load port on Stack Pointer
-            "SP_Push": "Push",  # Push port
-            "SP_Pop": "Pop",  # Pop port
-            "SP_Reset": "Reset",  # Reset port
-            "Clock": "Clock",  # Clock port
-        }
-
-        for ctrl_name, port_label in sp_control_mappings.items():
-            if not await self.connect(inputs[ctrl_name], sp_id, target_port_label=port_label):
-                return False
-
-        # Stack Pointer outputs (SP bits)
-        for i in range(8):
-            # Stack Pointer output[i] → Output LED SP[i]
-            if not await self.connect(sp_id, outputs[f"SP[{i}]"], source_port_label=f"SP[{i}]"):
-                return False
-
-            # Stack Pointer output[i] → Address Mux[i] input 1 (SP selection)
-            # Mux level2_mux_2to1: Data[0]=Address, Data[1]=SP, Sel[0]=AddressSelect
-            if not await self.connect(
-                sp_id, address_muxes[i], source_port_label=f"SP[{i}]", target_port_label="Data[1]"
+        for bit in range(8):
+            if not await self.connect_all(
+                (inputs[f"SPLoadValue[{bit}]"], (sp_id, f"LoadValue[{bit}]")),
+                (inputs[f"Address[{bit}]"], (mux_id, f"In0[{bit}]")),
+                ((sp_id, f"SP[{bit}]"), (mux_id, f"In1[{bit}]")),
+                (inputs[f"DataIn[{bit}]"], (ram_id, f"DataIn[{bit}]")),
+                ((sp_id, f"SP[{bit}]"), outputs[f"SP[{bit}]"]),
+                ((ram_id, f"DataOut[{bit}]"), outputs[f"DataOut[{bit}]"]),
+                ((mux_id, f"Out[{bit}]"), outputs[f"FinalAddress[{bit}]"]),
             ):
                 return False
-
-        # Address inputs
-        for i in range(8):
-            # Address[i] → Address Mux[i] input 0 (PC selection)
-            if not await self.connect(inputs[f"Address[{i}]"], address_muxes[i]):
+        for bit in range(6):
+            if not await self.connect_all(((mux_id, f"Out[{bit}]"), (ram_id, f"Address[{bit}]"))):
                 return False
 
-            # Address Mux control: AddressSelect → all muxes select input (Sel[0] port)
-            if not await self.connect(inputs["AddressSelect"], address_muxes[i], target_port_label="Sel[0]"):
-                return False
-
-            # Address Mux output → RAM address[i]. The backing memory holds
-            # 8 words; only the low 3 bits address it (partial decode — the
-            # full 8-bit selected address is still exposed on FinalAddress).
-            if i < 3 and not await self.connect(address_muxes[i], ram_id, target_port_label=f"Address[{i}]"):
-                return False
-
-            # Address Mux output → Output FinalAddress[i]
-            if not await self.connect(address_muxes[i], outputs[f"FinalAddress[{i}]"]):
-                return False
-
-        # Data write path
-        for i in range(8):
-            # DataIn[i] → RAM write data[i]
-            if not await self.connect(inputs[f"DataIn[{i}]"], ram_id, target_port_label=f"DataIn[{i}]"):
-                return False
-
-        # Data read path
-        for i in range(8):
-            # RAM read data[i] → DataOut[i]
-            if not await self.connect(ram_id, outputs[f"DataOut[{i}]"], source_port_label=f"DataOut[{i}]"):
-                return False
-
-        # Control signals to RAM
-        # RAM uses: WriteEnable (port label) and Clock (port label)
-        ram_control_map = {"MemWrite": "WriteEnable", "Clock": "Clock"}
-
-        for ctrl_name, ram_label in ram_control_map.items():
-            if not await self.connect(inputs[ctrl_name], ram_id, target_port_label=ram_label):
-                return False
-
-        await self.log(f"✓ Made {self.connection_count} connections")
-
-        # Save the IC
-        output_file = IC_COMPONENTS_DIR / "level6_stack_memory_interface.panda"
-        if not await self.save_circuit(str(output_file)):
-            return False
-
-        await self.log(f"✅ Successfully created Stack Memory Interface IC: {output_file}")
-        return True
+        return await self.save_component("level6_stack_memory_interface")
 
 
 async def build(mcp) -> bool:
-    """Build the Stack Memory Interface IC"""
-    builder = StackMemoryInterfaceBuilder(mcp, verbose=True)
-    return await builder.create()
+    """Entry point for the builder"""
+    return await StackMemoryInterfaceBuilder(mcp).create()
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "Stack Memory Interface"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "Stack Memory Interface IC")))

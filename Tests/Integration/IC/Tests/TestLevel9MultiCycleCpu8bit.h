@@ -23,10 +23,12 @@ private slots:
     void testResultRegisterReadable();
     void testInstructionStabilityAcrossPipelineStages();
 
-    // Real program execution (enabled by the new programming interface)
+    // Programs
     void testALUExecution_data();
     void testALUExecution();
     void testHighRegisterOperand();
     void testMultipleInstructions();
     void testStoreLoad();
+    void testLoadWritesAccumulator();
+    void testProgrammingPausesCPU();
 };

@@ -3,7 +3,7 @@
 // ==================================================================== //
 
 
-// Module for SP[0] (generated from level1_d_flip_flop.panda)
+// Module for FF0 (generated from level1_d_flip_flop.panda)
 module level1_d_flip_flop (
     input d,
     input clock,
@@ -54,13 +54,13 @@ assign q_bar = aux_nor_16;
 /* verilator lint_on UNOPTFLAT */
 endmodule
 
-// Module for FA[0] (generated from level2_full_adder_1bit.panda)
+// Module for FA0 (generated from level2_full_adder_1bit.panda)
 module level2_full_adder_1bit (
     input a,
     input b,
-    input cin,
+    input carryin,
     output sum,
-    output cout
+    output carryout
 );
 
 wire aux_xor_1;
@@ -72,71 +72,205 @@ wire aux_or_5;
 // Internal logic
 assign aux_xor_1 = (a ^ b);
 assign aux_and_2 = (a & b);
-assign aux_xor_3 = (aux_xor_1 ^ cin);
-assign aux_and_4 = (aux_xor_1 & cin);
+assign aux_xor_3 = (aux_xor_1 ^ carryin);
+assign aux_and_4 = (aux_xor_1 & carryin);
 assign aux_or_5 = (aux_and_2 | aux_and_4);
 
 assign sum = aux_xor_3;
-assign cout = aux_or_5;
+assign carryout = aux_or_5;
 endmodule
 
-// Module for SPMux[0] (generated from level2_priority_mux_3to1.panda)
-module level2_priority_mux_3to1 (
+// Module for Mux0 (generated from level2_mux_2to1.panda)
+module level2_mux_2to1 (
     input data0,
-    input sel0,
     input data1,
-    input sel1,
-    input data2,
+    input sel0,
+    input enable,
     output out
 );
 
 reg aux_mux_1 = 1'b0;
-reg aux_mux_2 = 1'b0;
+wire aux_and_2;
 
 // Internal logic
     //Multiplexer
     always @(*)
     begin
-        case({sel1})
-            1'd0: aux_mux_1 = data2;
+        case({sel0})
+            1'd0: aux_mux_1 = data0;
             1'd1: aux_mux_1 = data1;
             default: aux_mux_1 = 1'b0;
         endcase
     end
     //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({sel0})
-            1'd0: aux_mux_2 = aux_mux_1;
-            1'd1: aux_mux_2 = data0;
-            default: aux_mux_2 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
+assign aux_and_2 = (aux_mux_1 & enable);
 
-assign out = aux_mux_2;
+assign out = aux_and_2;
+endmodule
+
+// Module for MuxLow (generated from level4_bus_mux_4bit.panda)
+module level4_bus_mux_4bit (
+    input in00,
+    input in01,
+    input in02,
+    input in03,
+    input in10,
+    input in11,
+    input in12,
+    input in13,
+    input sel,
+    output out0,
+    output out1,
+    output out2,
+    output out3
+);
+
+// IC instance: Mux0 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_1_out;
+// IC instance: Mux1 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_2_out;
+// IC instance: Mux2 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_3_out;
+// IC instance: Mux3 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_4_out;
+
+// Internal logic
+level2_mux_2to1 level2_mux_2to1_inst_1 (
+    .data0(in00),
+    .data1(in10),
+    .sel0(sel),
+    .enable(1'b1),
+    .out(w_level2_mux_2to1_inst_1_out)
+);
+level2_mux_2to1 level2_mux_2to1_inst_2 (
+    .data0(in01),
+    .data1(in11),
+    .sel0(sel),
+    .enable(1'b1),
+    .out(w_level2_mux_2to1_inst_2_out)
+);
+level2_mux_2to1 level2_mux_2to1_inst_3 (
+    .data0(in02),
+    .data1(in12),
+    .sel0(sel),
+    .enable(1'b1),
+    .out(w_level2_mux_2to1_inst_3_out)
+);
+level2_mux_2to1 level2_mux_2to1_inst_4 (
+    .data0(in03),
+    .data1(in13),
+    .sel0(sel),
+    .enable(1'b1),
+    .out(w_level2_mux_2to1_inst_4_out)
+);
+
+assign out0 = w_level2_mux_2to1_inst_1_out;
+assign out1 = w_level2_mux_2to1_inst_2_out;
+assign out2 = w_level2_mux_2to1_inst_3_out;
+assign out3 = w_level2_mux_2to1_inst_4_out;
+endmodule
+
+// Module for CountMux (generated from level4_bus_mux_8bit.panda)
+module level4_bus_mux_8bit (
+    input in00,
+    input in01,
+    input in02,
+    input in03,
+    input in04,
+    input in05,
+    input in06,
+    input in07,
+    input in10,
+    input in11,
+    input in12,
+    input in13,
+    input in14,
+    input in15,
+    input in16,
+    input in17,
+    input sel,
+    output out0,
+    output out1,
+    output out2,
+    output out3,
+    output out4,
+    output out5,
+    output out6,
+    output out7
+);
+
+// IC instance: MuxLow (level4_bus_mux_4bit)
+wire w_level4_bus_mux_4bit_inst_1_out0;
+wire w_level4_bus_mux_4bit_inst_1_out1;
+wire w_level4_bus_mux_4bit_inst_1_out2;
+wire w_level4_bus_mux_4bit_inst_1_out3;
+// IC instance: MuxHigh (level4_bus_mux_4bit)
+wire w_level4_bus_mux_4bit_inst_2_out0;
+wire w_level4_bus_mux_4bit_inst_2_out1;
+wire w_level4_bus_mux_4bit_inst_2_out2;
+wire w_level4_bus_mux_4bit_inst_2_out3;
+
+// Internal logic
+level4_bus_mux_4bit level4_bus_mux_4bit_inst_1 (
+    .in00(in00),
+    .in01(in01),
+    .in02(in02),
+    .in03(in03),
+    .in10(in10),
+    .in11(in11),
+    .in12(in12),
+    .in13(in13),
+    .sel(sel),
+    .out0(w_level4_bus_mux_4bit_inst_1_out0),
+    .out1(w_level4_bus_mux_4bit_inst_1_out1),
+    .out2(w_level4_bus_mux_4bit_inst_1_out2),
+    .out3(w_level4_bus_mux_4bit_inst_1_out3)
+);
+level4_bus_mux_4bit level4_bus_mux_4bit_inst_2 (
+    .in00(in04),
+    .in01(in05),
+    .in02(in06),
+    .in03(in07),
+    .in10(in14),
+    .in11(in15),
+    .in12(in16),
+    .in13(in17),
+    .sel(sel),
+    .out0(w_level4_bus_mux_4bit_inst_2_out0),
+    .out1(w_level4_bus_mux_4bit_inst_2_out1),
+    .out2(w_level4_bus_mux_4bit_inst_2_out2),
+    .out3(w_level4_bus_mux_4bit_inst_2_out3)
+);
+
+assign out0 = w_level4_bus_mux_4bit_inst_1_out0;
+assign out1 = w_level4_bus_mux_4bit_inst_1_out1;
+assign out2 = w_level4_bus_mux_4bit_inst_1_out2;
+assign out3 = w_level4_bus_mux_4bit_inst_1_out3;
+assign out4 = w_level4_bus_mux_4bit_inst_2_out0;
+assign out5 = w_level4_bus_mux_4bit_inst_2_out1;
+assign out6 = w_level4_bus_mux_4bit_inst_2_out2;
+assign out7 = w_level4_bus_mux_4bit_inst_2_out3;
 endmodule
 
 // Module for Adder (generated from level6_ripple_adder_8bit.panda)
 module level6_ripple_adder_8bit (
     input a0,
-    input b0,
-    input carryin,
     input a1,
-    input b1,
     input a2,
-    input b2,
     input a3,
-    input b3,
     input a4,
-    input b4,
     input a5,
-    input b5,
     input a6,
-    input b6,
     input a7,
+    input b0,
+    input b1,
+    input b2,
+    input b3,
+    input b4,
+    input b5,
+    input b6,
     input b7,
+    input carryin,
     output sum0,
     output sum1,
     output sum2,
@@ -148,87 +282,87 @@ module level6_ripple_adder_8bit (
     output carryout
 );
 
-// IC instance: FA[0] (level2_full_adder_1bit)
+// IC instance: FA0 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_1_sum;
-wire w_level2_full_adder_1bit_inst_1_cout;
-// IC instance: FA[1] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_1_carryout;
+// IC instance: FA1 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_2_sum;
-wire w_level2_full_adder_1bit_inst_2_cout;
-// IC instance: FA[2] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_2_carryout;
+// IC instance: FA2 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_3_sum;
-wire w_level2_full_adder_1bit_inst_3_cout;
-// IC instance: FA[3] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_3_carryout;
+// IC instance: FA3 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_4_sum;
-wire w_level2_full_adder_1bit_inst_4_cout;
-// IC instance: FA[4] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_4_carryout;
+// IC instance: FA4 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_5_sum;
-wire w_level2_full_adder_1bit_inst_5_cout;
-// IC instance: FA[5] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_5_carryout;
+// IC instance: FA5 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_6_sum;
-wire w_level2_full_adder_1bit_inst_6_cout;
-// IC instance: FA[6] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_6_carryout;
+// IC instance: FA6 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_7_sum;
-wire w_level2_full_adder_1bit_inst_7_cout;
-// IC instance: FA[7] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_7_carryout;
+// IC instance: FA7 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_8_sum;
-wire w_level2_full_adder_1bit_inst_8_cout;
+wire w_level2_full_adder_1bit_inst_8_carryout;
 
 // Internal logic
 level2_full_adder_1bit level2_full_adder_1bit_inst_1 (
     .a(a0),
     .b(b0),
-    .cin(carryin),
+    .carryin(carryin),
     .sum(w_level2_full_adder_1bit_inst_1_sum),
-    .cout(w_level2_full_adder_1bit_inst_1_cout)
+    .carryout(w_level2_full_adder_1bit_inst_1_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_2 (
     .a(a1),
     .b(b1),
-    .cin(w_level2_full_adder_1bit_inst_1_cout),
+    .carryin(w_level2_full_adder_1bit_inst_1_carryout),
     .sum(w_level2_full_adder_1bit_inst_2_sum),
-    .cout(w_level2_full_adder_1bit_inst_2_cout)
+    .carryout(w_level2_full_adder_1bit_inst_2_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_3 (
     .a(a2),
     .b(b2),
-    .cin(w_level2_full_adder_1bit_inst_2_cout),
+    .carryin(w_level2_full_adder_1bit_inst_2_carryout),
     .sum(w_level2_full_adder_1bit_inst_3_sum),
-    .cout(w_level2_full_adder_1bit_inst_3_cout)
+    .carryout(w_level2_full_adder_1bit_inst_3_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_4 (
     .a(a3),
     .b(b3),
-    .cin(w_level2_full_adder_1bit_inst_3_cout),
+    .carryin(w_level2_full_adder_1bit_inst_3_carryout),
     .sum(w_level2_full_adder_1bit_inst_4_sum),
-    .cout(w_level2_full_adder_1bit_inst_4_cout)
+    .carryout(w_level2_full_adder_1bit_inst_4_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_5 (
     .a(a4),
     .b(b4),
-    .cin(w_level2_full_adder_1bit_inst_4_cout),
+    .carryin(w_level2_full_adder_1bit_inst_4_carryout),
     .sum(w_level2_full_adder_1bit_inst_5_sum),
-    .cout(w_level2_full_adder_1bit_inst_5_cout)
+    .carryout(w_level2_full_adder_1bit_inst_5_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_6 (
     .a(a5),
     .b(b5),
-    .cin(w_level2_full_adder_1bit_inst_5_cout),
+    .carryin(w_level2_full_adder_1bit_inst_5_carryout),
     .sum(w_level2_full_adder_1bit_inst_6_sum),
-    .cout(w_level2_full_adder_1bit_inst_6_cout)
+    .carryout(w_level2_full_adder_1bit_inst_6_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_7 (
     .a(a6),
     .b(b6),
-    .cin(w_level2_full_adder_1bit_inst_6_cout),
+    .carryin(w_level2_full_adder_1bit_inst_6_carryout),
     .sum(w_level2_full_adder_1bit_inst_7_sum),
-    .cout(w_level2_full_adder_1bit_inst_7_cout)
+    .carryout(w_level2_full_adder_1bit_inst_7_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_8 (
     .a(a7),
     .b(b7),
-    .cin(w_level2_full_adder_1bit_inst_7_cout),
+    .carryin(w_level2_full_adder_1bit_inst_7_carryout),
     .sum(w_level2_full_adder_1bit_inst_8_sum),
-    .cout(w_level2_full_adder_1bit_inst_8_cout)
+    .carryout(w_level2_full_adder_1bit_inst_8_carryout)
 );
 
 assign sum0 = w_level2_full_adder_1bit_inst_1_sum;
@@ -239,24 +373,24 @@ assign sum4 = w_level2_full_adder_1bit_inst_5_sum;
 assign sum5 = w_level2_full_adder_1bit_inst_6_sum;
 assign sum6 = w_level2_full_adder_1bit_inst_7_sum;
 assign sum7 = w_level2_full_adder_1bit_inst_8_sum;
-assign carryout = w_level2_full_adder_1bit_inst_8_cout;
+assign carryout = w_level2_full_adder_1bit_inst_8_carryout;
 endmodule
 
 // Module for LEVEL6_STACK_POINTER_8BIT (generated from level6_stack_pointer_8bit.panda)
 module level6_stack_pointer_8bit_ic (
     input loadvalue0,
-    input clock,
     input loadvalue1,
-    input load,
     input loadvalue2,
-    input push,
     input loadvalue3,
-    input pop,
     input loadvalue4,
-    input reset,
     input loadvalue5,
     input loadvalue6,
     input loadvalue7,
+    input load,
+    input push,
+    input pop,
+    input reset,
+    input clock,
     output sp0,
     output sp1,
     output sp2,
@@ -277,75 +411,70 @@ wire w_level6_ripple_adder_8bit_inst_1_sum5;
 wire w_level6_ripple_adder_8bit_inst_1_sum6;
 wire w_level6_ripple_adder_8bit_inst_1_sum7;
 wire w_level6_ripple_adder_8bit_inst_1_carryout;
-// IC instance: SP[0] (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_2_q;
-wire w_level1_d_flip_flop_inst_2_q_bar;
-// IC instance: SP[1] (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_3_q;
-wire w_level1_d_flip_flop_inst_3_q_bar;
-// IC instance: SP[2] (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_4_q;
-wire w_level1_d_flip_flop_inst_4_q_bar;
-// IC instance: SP[3] (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_5_q;
-wire w_level1_d_flip_flop_inst_5_q_bar;
-// IC instance: SP[4] (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_6_q;
-wire w_level1_d_flip_flop_inst_6_q_bar;
-// IC instance: SP[5] (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_7_q;
-wire w_level1_d_flip_flop_inst_7_q_bar;
-// IC instance: SP[6] (level1_d_flip_flop)
+// IC instance: CountMux (level4_bus_mux_8bit)
+wire w_level4_bus_mux_8bit_inst_2_out0;
+wire w_level4_bus_mux_8bit_inst_2_out1;
+wire w_level4_bus_mux_8bit_inst_2_out2;
+wire w_level4_bus_mux_8bit_inst_2_out3;
+wire w_level4_bus_mux_8bit_inst_2_out4;
+wire w_level4_bus_mux_8bit_inst_2_out5;
+wire w_level4_bus_mux_8bit_inst_2_out6;
+wire w_level4_bus_mux_8bit_inst_2_out7;
+// IC instance: LoadMux (level4_bus_mux_8bit)
+wire w_level4_bus_mux_8bit_inst_3_out0;
+wire w_level4_bus_mux_8bit_inst_3_out1;
+wire w_level4_bus_mux_8bit_inst_3_out2;
+wire w_level4_bus_mux_8bit_inst_3_out3;
+wire w_level4_bus_mux_8bit_inst_3_out4;
+wire w_level4_bus_mux_8bit_inst_3_out5;
+wire w_level4_bus_mux_8bit_inst_3_out6;
+wire w_level4_bus_mux_8bit_inst_3_out7;
+wire aux_xor_4;
+wire aux_not_5;
+// IC instance: FF0 (level1_d_flip_flop)
 wire w_level1_d_flip_flop_inst_8_q;
 wire w_level1_d_flip_flop_inst_8_q_bar;
-// IC instance: SP[7] (level1_d_flip_flop)
+// IC instance: FF1 (level1_d_flip_flop)
 wire w_level1_d_flip_flop_inst_9_q;
 wire w_level1_d_flip_flop_inst_9_q_bar;
-// IC instance: SPMux[0] (level2_priority_mux_3to1)
-wire w_level2_priority_mux_3to1_inst_18_out;
-// IC instance: SPMux[1] (level2_priority_mux_3to1)
-wire w_level2_priority_mux_3to1_inst_19_out;
-// IC instance: SPMux[2] (level2_priority_mux_3to1)
-wire w_level2_priority_mux_3to1_inst_20_out;
-// IC instance: SPMux[3] (level2_priority_mux_3to1)
-wire w_level2_priority_mux_3to1_inst_21_out;
-// IC instance: SPMux[4] (level2_priority_mux_3to1)
-wire w_level2_priority_mux_3to1_inst_22_out;
-// IC instance: SPMux[5] (level2_priority_mux_3to1)
-wire w_level2_priority_mux_3to1_inst_23_out;
-// IC instance: SPMux[6] (level2_priority_mux_3to1)
-wire w_level2_priority_mux_3to1_inst_24_out;
-// IC instance: SPMux[7] (level2_priority_mux_3to1)
-wire w_level2_priority_mux_3to1_inst_25_out;
-wire aux_or_26;
-reg aux_mux_27 = 1'b0;
-reg aux_mux_28 = 1'b0;
-reg aux_mux_29 = 1'b0;
-reg aux_mux_30 = 1'b0;
-reg aux_mux_31 = 1'b0;
-reg aux_mux_32 = 1'b0;
-reg aux_mux_33 = 1'b0;
-reg aux_mux_34 = 1'b0;
+// IC instance: FF2 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_10_q;
+wire w_level1_d_flip_flop_inst_10_q_bar;
+// IC instance: FF3 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_11_q;
+wire w_level1_d_flip_flop_inst_11_q_bar;
+// IC instance: FF4 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_12_q;
+wire w_level1_d_flip_flop_inst_12_q_bar;
+// IC instance: FF5 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_13_q;
+wire w_level1_d_flip_flop_inst_13_q_bar;
+// IC instance: FF6 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_14_q;
+wire w_level1_d_flip_flop_inst_14_q_bar;
+// IC instance: FF7 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_15_q;
+wire w_level1_d_flip_flop_inst_15_q_bar;
 
 // Internal logic
 level6_ripple_adder_8bit level6_ripple_adder_8bit_inst_1 (
-    .a0(w_level1_d_flip_flop_inst_2_q),
-    .b0(aux_or_26),
-    .carryin(1'b0),
-    .a1(w_level1_d_flip_flop_inst_3_q),
+    .a0(w_level1_d_flip_flop_inst_8_q),
+    .a1(w_level1_d_flip_flop_inst_9_q),
+    .a2(w_level1_d_flip_flop_inst_10_q),
+    .a3(w_level1_d_flip_flop_inst_11_q),
+    .a4(w_level1_d_flip_flop_inst_12_q),
+    .a5(w_level1_d_flip_flop_inst_13_q),
+    .a6(w_level1_d_flip_flop_inst_14_q),
+    .a7(w_level1_d_flip_flop_inst_15_q),
+    .b0(aux_xor_4),
     .b1(push),
-    .a2(w_level1_d_flip_flop_inst_4_q),
     .b2(push),
-    .a3(w_level1_d_flip_flop_inst_5_q),
     .b3(push),
-    .a4(w_level1_d_flip_flop_inst_6_q),
     .b4(push),
-    .a5(w_level1_d_flip_flop_inst_7_q),
     .b5(push),
-    .a6(w_level1_d_flip_flop_inst_8_q),
     .b6(push),
-    .a7(w_level1_d_flip_flop_inst_9_q),
     .b7(push),
+    .carryin(1'b0),
     .sum0(w_level6_ripple_adder_8bit_inst_1_sum0),
     .sum1(w_level6_ripple_adder_8bit_inst_1_sum1),
     .sum2(w_level6_ripple_adder_8bit_inst_1_sum2),
@@ -356,224 +485,135 @@ level6_ripple_adder_8bit level6_ripple_adder_8bit_inst_1 (
     .sum7(w_level6_ripple_adder_8bit_inst_1_sum7),
     .carryout(w_level6_ripple_adder_8bit_inst_1_carryout)
 );
-level1_d_flip_flop level1_d_flip_flop_inst_2 (
-    .d(w_level2_priority_mux_3to1_inst_18_out),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_2_q),
-    .q_bar(w_level1_d_flip_flop_inst_2_q_bar)
+level4_bus_mux_8bit level4_bus_mux_8bit_inst_2 (
+    .in00(w_level1_d_flip_flop_inst_8_q),
+    .in01(w_level1_d_flip_flop_inst_9_q),
+    .in02(w_level1_d_flip_flop_inst_10_q),
+    .in03(w_level1_d_flip_flop_inst_11_q),
+    .in04(w_level1_d_flip_flop_inst_12_q),
+    .in05(w_level1_d_flip_flop_inst_13_q),
+    .in06(w_level1_d_flip_flop_inst_14_q),
+    .in07(w_level1_d_flip_flop_inst_15_q),
+    .in10(w_level6_ripple_adder_8bit_inst_1_sum0),
+    .in11(w_level6_ripple_adder_8bit_inst_1_sum1),
+    .in12(w_level6_ripple_adder_8bit_inst_1_sum2),
+    .in13(w_level6_ripple_adder_8bit_inst_1_sum3),
+    .in14(w_level6_ripple_adder_8bit_inst_1_sum4),
+    .in15(w_level6_ripple_adder_8bit_inst_1_sum5),
+    .in16(w_level6_ripple_adder_8bit_inst_1_sum6),
+    .in17(w_level6_ripple_adder_8bit_inst_1_sum7),
+    .sel(aux_xor_4),
+    .out0(w_level4_bus_mux_8bit_inst_2_out0),
+    .out1(w_level4_bus_mux_8bit_inst_2_out1),
+    .out2(w_level4_bus_mux_8bit_inst_2_out2),
+    .out3(w_level4_bus_mux_8bit_inst_2_out3),
+    .out4(w_level4_bus_mux_8bit_inst_2_out4),
+    .out5(w_level4_bus_mux_8bit_inst_2_out5),
+    .out6(w_level4_bus_mux_8bit_inst_2_out6),
+    .out7(w_level4_bus_mux_8bit_inst_2_out7)
 );
-level1_d_flip_flop level1_d_flip_flop_inst_3 (
-    .d(w_level2_priority_mux_3to1_inst_19_out),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_3_q),
-    .q_bar(w_level1_d_flip_flop_inst_3_q_bar)
+level4_bus_mux_8bit level4_bus_mux_8bit_inst_3 (
+    .in00(w_level4_bus_mux_8bit_inst_2_out0),
+    .in01(w_level4_bus_mux_8bit_inst_2_out1),
+    .in02(w_level4_bus_mux_8bit_inst_2_out2),
+    .in03(w_level4_bus_mux_8bit_inst_2_out3),
+    .in04(w_level4_bus_mux_8bit_inst_2_out4),
+    .in05(w_level4_bus_mux_8bit_inst_2_out5),
+    .in06(w_level4_bus_mux_8bit_inst_2_out6),
+    .in07(w_level4_bus_mux_8bit_inst_2_out7),
+    .in10(loadvalue0),
+    .in11(loadvalue1),
+    .in12(loadvalue2),
+    .in13(loadvalue3),
+    .in14(loadvalue4),
+    .in15(loadvalue5),
+    .in16(loadvalue6),
+    .in17(loadvalue7),
+    .sel(load),
+    .out0(w_level4_bus_mux_8bit_inst_3_out0),
+    .out1(w_level4_bus_mux_8bit_inst_3_out1),
+    .out2(w_level4_bus_mux_8bit_inst_3_out2),
+    .out3(w_level4_bus_mux_8bit_inst_3_out3),
+    .out4(w_level4_bus_mux_8bit_inst_3_out4),
+    .out5(w_level4_bus_mux_8bit_inst_3_out5),
+    .out6(w_level4_bus_mux_8bit_inst_3_out6),
+    .out7(w_level4_bus_mux_8bit_inst_3_out7)
 );
-level1_d_flip_flop level1_d_flip_flop_inst_4 (
-    .d(w_level2_priority_mux_3to1_inst_20_out),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_4_q),
-    .q_bar(w_level1_d_flip_flop_inst_4_q_bar)
-);
-level1_d_flip_flop level1_d_flip_flop_inst_5 (
-    .d(w_level2_priority_mux_3to1_inst_21_out),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_5_q),
-    .q_bar(w_level1_d_flip_flop_inst_5_q_bar)
-);
-level1_d_flip_flop level1_d_flip_flop_inst_6 (
-    .d(w_level2_priority_mux_3to1_inst_22_out),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_6_q),
-    .q_bar(w_level1_d_flip_flop_inst_6_q_bar)
-);
-level1_d_flip_flop level1_d_flip_flop_inst_7 (
-    .d(w_level2_priority_mux_3to1_inst_23_out),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_7_q),
-    .q_bar(w_level1_d_flip_flop_inst_7_q_bar)
-);
+assign aux_xor_4 = (push ^ pop);
+assign aux_not_5 = ~reset;
 level1_d_flip_flop level1_d_flip_flop_inst_8 (
-    .d(w_level2_priority_mux_3to1_inst_24_out),
+    .d(w_level4_bus_mux_8bit_inst_3_out0),
     .clock(clock),
-    .preset(1'b1),
+    .preset(aux_not_5),
     .clear(1'b1),
     .q(w_level1_d_flip_flop_inst_8_q),
     .q_bar(w_level1_d_flip_flop_inst_8_q_bar)
 );
 level1_d_flip_flop level1_d_flip_flop_inst_9 (
-    .d(w_level2_priority_mux_3to1_inst_25_out),
+    .d(w_level4_bus_mux_8bit_inst_3_out1),
     .clock(clock),
-    .preset(1'b1),
+    .preset(aux_not_5),
     .clear(1'b1),
     .q(w_level1_d_flip_flop_inst_9_q),
     .q_bar(w_level1_d_flip_flop_inst_9_q_bar)
 );
-level2_priority_mux_3to1 level2_priority_mux_3to1_inst_18 (
-    .data0(1'b1),
-    .sel0(reset),
-    .data1(loadvalue0),
-    .sel1(load),
-    .data2(aux_mux_27),
-    .out(w_level2_priority_mux_3to1_inst_18_out)
+level1_d_flip_flop level1_d_flip_flop_inst_10 (
+    .d(w_level4_bus_mux_8bit_inst_3_out2),
+    .clock(clock),
+    .preset(aux_not_5),
+    .clear(1'b1),
+    .q(w_level1_d_flip_flop_inst_10_q),
+    .q_bar(w_level1_d_flip_flop_inst_10_q_bar)
 );
-level2_priority_mux_3to1 level2_priority_mux_3to1_inst_19 (
-    .data0(1'b1),
-    .sel0(reset),
-    .data1(loadvalue1),
-    .sel1(load),
-    .data2(aux_mux_28),
-    .out(w_level2_priority_mux_3to1_inst_19_out)
+level1_d_flip_flop level1_d_flip_flop_inst_11 (
+    .d(w_level4_bus_mux_8bit_inst_3_out3),
+    .clock(clock),
+    .preset(aux_not_5),
+    .clear(1'b1),
+    .q(w_level1_d_flip_flop_inst_11_q),
+    .q_bar(w_level1_d_flip_flop_inst_11_q_bar)
 );
-level2_priority_mux_3to1 level2_priority_mux_3to1_inst_20 (
-    .data0(1'b1),
-    .sel0(reset),
-    .data1(loadvalue2),
-    .sel1(load),
-    .data2(aux_mux_29),
-    .out(w_level2_priority_mux_3to1_inst_20_out)
+level1_d_flip_flop level1_d_flip_flop_inst_12 (
+    .d(w_level4_bus_mux_8bit_inst_3_out4),
+    .clock(clock),
+    .preset(aux_not_5),
+    .clear(1'b1),
+    .q(w_level1_d_flip_flop_inst_12_q),
+    .q_bar(w_level1_d_flip_flop_inst_12_q_bar)
 );
-level2_priority_mux_3to1 level2_priority_mux_3to1_inst_21 (
-    .data0(1'b1),
-    .sel0(reset),
-    .data1(loadvalue3),
-    .sel1(load),
-    .data2(aux_mux_30),
-    .out(w_level2_priority_mux_3to1_inst_21_out)
+level1_d_flip_flop level1_d_flip_flop_inst_13 (
+    .d(w_level4_bus_mux_8bit_inst_3_out5),
+    .clock(clock),
+    .preset(aux_not_5),
+    .clear(1'b1),
+    .q(w_level1_d_flip_flop_inst_13_q),
+    .q_bar(w_level1_d_flip_flop_inst_13_q_bar)
 );
-level2_priority_mux_3to1 level2_priority_mux_3to1_inst_22 (
-    .data0(1'b1),
-    .sel0(reset),
-    .data1(loadvalue4),
-    .sel1(load),
-    .data2(aux_mux_31),
-    .out(w_level2_priority_mux_3to1_inst_22_out)
+level1_d_flip_flop level1_d_flip_flop_inst_14 (
+    .d(w_level4_bus_mux_8bit_inst_3_out6),
+    .clock(clock),
+    .preset(aux_not_5),
+    .clear(1'b1),
+    .q(w_level1_d_flip_flop_inst_14_q),
+    .q_bar(w_level1_d_flip_flop_inst_14_q_bar)
 );
-level2_priority_mux_3to1 level2_priority_mux_3to1_inst_23 (
-    .data0(1'b1),
-    .sel0(reset),
-    .data1(loadvalue5),
-    .sel1(load),
-    .data2(aux_mux_32),
-    .out(w_level2_priority_mux_3to1_inst_23_out)
+level1_d_flip_flop level1_d_flip_flop_inst_15 (
+    .d(w_level4_bus_mux_8bit_inst_3_out7),
+    .clock(clock),
+    .preset(aux_not_5),
+    .clear(1'b1),
+    .q(w_level1_d_flip_flop_inst_15_q),
+    .q_bar(w_level1_d_flip_flop_inst_15_q_bar)
 );
-level2_priority_mux_3to1 level2_priority_mux_3to1_inst_24 (
-    .data0(1'b1),
-    .sel0(reset),
-    .data1(loadvalue6),
-    .sel1(load),
-    .data2(aux_mux_33),
-    .out(w_level2_priority_mux_3to1_inst_24_out)
-);
-level2_priority_mux_3to1 level2_priority_mux_3to1_inst_25 (
-    .data0(1'b1),
-    .sel0(reset),
-    .data1(loadvalue7),
-    .sel1(load),
-    .data2(aux_mux_34),
-    .out(w_level2_priority_mux_3to1_inst_25_out)
-);
-assign aux_or_26 = (push | pop);
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_26})
-            1'd0: aux_mux_27 = w_level1_d_flip_flop_inst_2_q;
-            1'd1: aux_mux_27 = w_level6_ripple_adder_8bit_inst_1_sum0;
-            default: aux_mux_27 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_26})
-            1'd0: aux_mux_28 = w_level1_d_flip_flop_inst_3_q;
-            1'd1: aux_mux_28 = w_level6_ripple_adder_8bit_inst_1_sum1;
-            default: aux_mux_28 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_26})
-            1'd0: aux_mux_29 = w_level1_d_flip_flop_inst_4_q;
-            1'd1: aux_mux_29 = w_level6_ripple_adder_8bit_inst_1_sum2;
-            default: aux_mux_29 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_26})
-            1'd0: aux_mux_30 = w_level1_d_flip_flop_inst_5_q;
-            1'd1: aux_mux_30 = w_level6_ripple_adder_8bit_inst_1_sum3;
-            default: aux_mux_30 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_26})
-            1'd0: aux_mux_31 = w_level1_d_flip_flop_inst_6_q;
-            1'd1: aux_mux_31 = w_level6_ripple_adder_8bit_inst_1_sum4;
-            default: aux_mux_31 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_26})
-            1'd0: aux_mux_32 = w_level1_d_flip_flop_inst_7_q;
-            1'd1: aux_mux_32 = w_level6_ripple_adder_8bit_inst_1_sum5;
-            default: aux_mux_32 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_26})
-            1'd0: aux_mux_33 = w_level1_d_flip_flop_inst_8_q;
-            1'd1: aux_mux_33 = w_level6_ripple_adder_8bit_inst_1_sum6;
-            default: aux_mux_33 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
-    //Multiplexer
-    always @(*)
-    begin
-        case({aux_or_26})
-            1'd0: aux_mux_34 = w_level1_d_flip_flop_inst_9_q;
-            1'd1: aux_mux_34 = w_level6_ripple_adder_8bit_inst_1_sum7;
-            default: aux_mux_34 = 1'b0;
-        endcase
-    end
-    //End of Multiplexer
 
-assign sp0 = w_level1_d_flip_flop_inst_2_q;
-assign sp1 = w_level1_d_flip_flop_inst_3_q;
-assign sp2 = w_level1_d_flip_flop_inst_4_q;
-assign sp3 = w_level1_d_flip_flop_inst_5_q;
-assign sp4 = w_level1_d_flip_flop_inst_6_q;
-assign sp5 = w_level1_d_flip_flop_inst_7_q;
-assign sp6 = w_level1_d_flip_flop_inst_8_q;
-assign sp7 = w_level1_d_flip_flop_inst_9_q;
+assign sp0 = w_level1_d_flip_flop_inst_8_q;
+assign sp1 = w_level1_d_flip_flop_inst_9_q;
+assign sp2 = w_level1_d_flip_flop_inst_10_q;
+assign sp3 = w_level1_d_flip_flop_inst_11_q;
+assign sp4 = w_level1_d_flip_flop_inst_12_q;
+assign sp5 = w_level1_d_flip_flop_inst_13_q;
+assign sp6 = w_level1_d_flip_flop_inst_14_q;
+assign sp7 = w_level1_d_flip_flop_inst_15_q;
 endmodule
 
 module level6_stack_pointer_8bit (
@@ -617,18 +657,18 @@ wire w_level6_stack_pointer_8bit_ic_inst_1_sp7;
 // Assigning aux variables. //
 level6_stack_pointer_8bit_ic level6_stack_pointer_8bit_ic_inst_1 (
     .loadvalue0(input_switch1),
-    .clock(input_switch2),
-    .loadvalue1(input_switch3),
-    .load(input_switch4),
-    .loadvalue2(input_switch5),
-    .push(input_switch6),
-    .loadvalue3(input_switch7),
-    .pop(input_switch8),
-    .loadvalue4(input_switch9),
-    .reset(input_switch10),
-    .loadvalue5(input_switch11),
-    .loadvalue6(input_switch12),
-    .loadvalue7(input_switch13),
+    .loadvalue1(input_switch2),
+    .loadvalue2(input_switch3),
+    .loadvalue3(input_switch4),
+    .loadvalue4(input_switch5),
+    .loadvalue5(input_switch6),
+    .loadvalue6(input_switch7),
+    .loadvalue7(input_switch8),
+    .load(input_switch9),
+    .push(input_switch10),
+    .pop(input_switch11),
+    .reset(input_switch12),
+    .clock(input_switch13),
     .sp0(w_level6_stack_pointer_8bit_ic_inst_1_sp0),
     .sp1(w_level6_stack_pointer_8bit_ic_inst_1_sp1),
     .sp2(w_level6_stack_pointer_8bit_ic_inst_1_sp2),

@@ -19,7 +19,7 @@ struct DFlipFlopFixture {
     Led *ledQ = nullptr, *ledQBar = nullptr;
     Simulation *sim = nullptr;
 
-    bool build()
+    bool build(bool connectPresetClear = true)
     {
         workspace = std::make_unique<WorkSpace>();
         CircuitBuilder builder(workspace->scene());
@@ -41,8 +41,10 @@ struct DFlipFlopFixture {
 
         builder.connect(dataIn, 0, ic, "D");
         builder.connect(clockIn, 0, ic, "Clock");
-        builder.connect(presetIn, 0, ic, "Preset");
-        builder.connect(clearIn, 0, ic, "Clear");
+        if (connectPresetClear) {
+            builder.connect(presetIn, 0, ic, "Preset");
+            builder.connect(clearIn, 0, ic, "Clear");
+        }
         builder.connect(ic, "Q", ledQ, 0);
         builder.connect(ic, "Q_bar", ledQBar, 0);
 
@@ -192,9 +194,8 @@ void TestLevel1DFlipFlop::testPresetClearOverrideClock()
 }
 
 // Async Preset/Clear must override the data path even while Clock=1 with the
-// master latch holding the opposite value (7474 semantics — F56: before the
-// fix, Preset/Clear were injected into the slave latch only, so this
-// scenario drove both slave NORs low: the invalid Q=Q_bar=0 state).
+// master latch holding the opposite value, like in the 7474. If they only forced
+// the slave latch, both of its NORs would be low here: the invalid Q=Q_bar=0 state.
 void TestLevel1DFlipFlop::testAsyncPresetClearUnderClockHigh()
 {
     auto &f = *s_level1DFlipFlop;
@@ -276,4 +277,19 @@ void TestLevel1DFlipFlop::testPresetClearBothAsserted()
     f.sim->update();
     QCOMPARE(inputStatus(f.ledQ), false);
     QCOMPARE(inputStatus(f.ledQBar), true);
+}
+
+// Preset and Clear are active low, so left unconnected they must read as high.
+void TestLevel1DFlipFlop::testUnconnectedPresetClear()
+{
+    DFlipFlopFixture f;
+    QVERIFY(f.build(false));
+
+    for (const bool data : {true, false, true}) {
+        f.dataIn->setOn(data);
+        f.sim->update();
+        TestUtils::clockCycle(f.sim, f.clockIn);
+        QCOMPARE(inputStatus(f.ledQ), data);
+        QCOMPARE(inputStatus(f.ledQBar), !data);
+    }
 }

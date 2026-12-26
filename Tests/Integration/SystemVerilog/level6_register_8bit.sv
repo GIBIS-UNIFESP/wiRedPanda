@@ -3,68 +3,66 @@
 // ==================================================================== //
 
 
-// Module for Reg[0] (generated from level3_register_1bit.panda)
+// Module for Reg0 (generated from level3_register_1bit.panda)
 module level3_register_1bit (
     input data,
     input clock,
     input writeenable,
     input reset,
     output q,
-    output notq
+    output q_bar
 );
 
-wire aux_not_1;
+reg aux_mux_1 = 1'b0;
 wire aux_not_2;
-reg aux_mux_3 = 1'b0;
 reg aux_d_flip_flop_4_0_q = 1'b0;
 reg aux_d_flip_flop_4_1_q = 1'b1;
 
 // Internal logic
-assign aux_not_1 = ~reset;
-assign aux_not_2 = ~writeenable;
     //Multiplexer
     always @(*)
     begin
-        case({aux_not_2})
-            1'd0: aux_mux_3 = data;
-            1'd1: aux_mux_3 = aux_d_flip_flop_4_0_q;
-            default: aux_mux_3 = 1'b0;
+        case({writeenable})
+            1'd0: aux_mux_1 = aux_d_flip_flop_4_0_q;
+            1'd1: aux_mux_1 = data;
+            default: aux_mux_1 = 1'b0;
         endcase
     end
     //End of Multiplexer
+assign aux_not_2 = ~reset;
     //D FlipFlop
-    always @(posedge clock or negedge aux_not_1)
+    always @(posedge clock or negedge aux_not_2)
     begin
-        if (~aux_not_1)
+        if (~aux_not_2)
         begin
             aux_d_flip_flop_4_0_q <= 1'b0;
             aux_d_flip_flop_4_1_q <= 1'b1;
         end
         else
         begin
-            aux_d_flip_flop_4_0_q <= aux_mux_3;
-            aux_d_flip_flop_4_1_q <= ~aux_mux_3;
+            aux_d_flip_flop_4_0_q <= aux_mux_1;
+            aux_d_flip_flop_4_1_q <= ~aux_mux_1;
         end
     end
     //End of D FlipFlop
 
 assign q = aux_d_flip_flop_4_0_q;
-assign notq = aux_d_flip_flop_4_1_q;
+assign q_bar = aux_d_flip_flop_4_1_q;
 endmodule
 
 // Module for LEVEL6_REGISTER_8BIT (generated from level6_register_8bit.panda)
 module level6_register_8bit_ic (
     input data0,
-    input clock,
     input data1,
-    input writeenable,
     input data2,
-    input reset,
     input data3,
     input data4,
     input data5,
     input data6,
     input data7,
+    input clock,
+    input writeenable,
+    input reset,
     output q0,
     output q1,
     output q2,
@@ -75,30 +73,30 @@ module level6_register_8bit_ic (
     output q7
 );
 
-// IC instance: Reg[0] (level3_register_1bit)
+// IC instance: Reg0 (level3_register_1bit)
 wire w_level3_register_1bit_inst_1_q;
-wire w_level3_register_1bit_inst_1_notq;
-// IC instance: Reg[1] (level3_register_1bit)
+wire w_level3_register_1bit_inst_1_q_bar;
+// IC instance: Reg1 (level3_register_1bit)
 wire w_level3_register_1bit_inst_2_q;
-wire w_level3_register_1bit_inst_2_notq;
-// IC instance: Reg[2] (level3_register_1bit)
+wire w_level3_register_1bit_inst_2_q_bar;
+// IC instance: Reg2 (level3_register_1bit)
 wire w_level3_register_1bit_inst_3_q;
-wire w_level3_register_1bit_inst_3_notq;
-// IC instance: Reg[3] (level3_register_1bit)
+wire w_level3_register_1bit_inst_3_q_bar;
+// IC instance: Reg3 (level3_register_1bit)
 wire w_level3_register_1bit_inst_4_q;
-wire w_level3_register_1bit_inst_4_notq;
-// IC instance: Reg[4] (level3_register_1bit)
+wire w_level3_register_1bit_inst_4_q_bar;
+// IC instance: Reg4 (level3_register_1bit)
 wire w_level3_register_1bit_inst_5_q;
-wire w_level3_register_1bit_inst_5_notq;
-// IC instance: Reg[5] (level3_register_1bit)
+wire w_level3_register_1bit_inst_5_q_bar;
+// IC instance: Reg5 (level3_register_1bit)
 wire w_level3_register_1bit_inst_6_q;
-wire w_level3_register_1bit_inst_6_notq;
-// IC instance: Reg[6] (level3_register_1bit)
+wire w_level3_register_1bit_inst_6_q_bar;
+// IC instance: Reg6 (level3_register_1bit)
 wire w_level3_register_1bit_inst_7_q;
-wire w_level3_register_1bit_inst_7_notq;
-// IC instance: Reg[7] (level3_register_1bit)
+wire w_level3_register_1bit_inst_7_q_bar;
+// IC instance: Reg7 (level3_register_1bit)
 wire w_level3_register_1bit_inst_8_q;
-wire w_level3_register_1bit_inst_8_notq;
+wire w_level3_register_1bit_inst_8_q_bar;
 
 // Internal logic
 level3_register_1bit level3_register_1bit_inst_1 (
@@ -107,7 +105,7 @@ level3_register_1bit level3_register_1bit_inst_1 (
     .writeenable(writeenable),
     .reset(reset),
     .q(w_level3_register_1bit_inst_1_q),
-    .notq(w_level3_register_1bit_inst_1_notq)
+    .q_bar(w_level3_register_1bit_inst_1_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_2 (
     .data(data1),
@@ -115,7 +113,7 @@ level3_register_1bit level3_register_1bit_inst_2 (
     .writeenable(writeenable),
     .reset(reset),
     .q(w_level3_register_1bit_inst_2_q),
-    .notq(w_level3_register_1bit_inst_2_notq)
+    .q_bar(w_level3_register_1bit_inst_2_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_3 (
     .data(data2),
@@ -123,7 +121,7 @@ level3_register_1bit level3_register_1bit_inst_3 (
     .writeenable(writeenable),
     .reset(reset),
     .q(w_level3_register_1bit_inst_3_q),
-    .notq(w_level3_register_1bit_inst_3_notq)
+    .q_bar(w_level3_register_1bit_inst_3_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_4 (
     .data(data3),
@@ -131,7 +129,7 @@ level3_register_1bit level3_register_1bit_inst_4 (
     .writeenable(writeenable),
     .reset(reset),
     .q(w_level3_register_1bit_inst_4_q),
-    .notq(w_level3_register_1bit_inst_4_notq)
+    .q_bar(w_level3_register_1bit_inst_4_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_5 (
     .data(data4),
@@ -139,7 +137,7 @@ level3_register_1bit level3_register_1bit_inst_5 (
     .writeenable(writeenable),
     .reset(reset),
     .q(w_level3_register_1bit_inst_5_q),
-    .notq(w_level3_register_1bit_inst_5_notq)
+    .q_bar(w_level3_register_1bit_inst_5_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_6 (
     .data(data5),
@@ -147,7 +145,7 @@ level3_register_1bit level3_register_1bit_inst_6 (
     .writeenable(writeenable),
     .reset(reset),
     .q(w_level3_register_1bit_inst_6_q),
-    .notq(w_level3_register_1bit_inst_6_notq)
+    .q_bar(w_level3_register_1bit_inst_6_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_7 (
     .data(data6),
@@ -155,7 +153,7 @@ level3_register_1bit level3_register_1bit_inst_7 (
     .writeenable(writeenable),
     .reset(reset),
     .q(w_level3_register_1bit_inst_7_q),
-    .notq(w_level3_register_1bit_inst_7_notq)
+    .q_bar(w_level3_register_1bit_inst_7_q_bar)
 );
 level3_register_1bit level3_register_1bit_inst_8 (
     .data(data7),
@@ -163,7 +161,7 @@ level3_register_1bit level3_register_1bit_inst_8 (
     .writeenable(writeenable),
     .reset(reset),
     .q(w_level3_register_1bit_inst_8_q),
-    .notq(w_level3_register_1bit_inst_8_notq)
+    .q_bar(w_level3_register_1bit_inst_8_q_bar)
 );
 
 assign q0 = w_level3_register_1bit_inst_1_q;
@@ -215,16 +213,16 @@ wire w_level6_register_8bit_ic_inst_1_q7;
 // Assigning aux variables. //
 level6_register_8bit_ic level6_register_8bit_ic_inst_1 (
     .data0(input_switch1),
-    .clock(input_switch2),
-    .data1(input_switch3),
-    .writeenable(input_switch4),
-    .data2(input_switch5),
-    .reset(input_switch6),
-    .data3(input_switch7),
-    .data4(input_switch8),
-    .data5(input_switch9),
-    .data6(input_switch10),
-    .data7(input_switch11),
+    .data1(input_switch2),
+    .data2(input_switch3),
+    .data3(input_switch4),
+    .data4(input_switch5),
+    .data5(input_switch6),
+    .data6(input_switch7),
+    .data7(input_switch8),
+    .clock(input_switch9),
+    .writeenable(input_switch10),
+    .reset(input_switch11),
     .q0(w_level6_register_8bit_ic_inst_1_q0),
     .q1(w_level6_register_8bit_ic_inst_1_q1),
     .q2(w_level6_register_8bit_ic_inst_1_q2),

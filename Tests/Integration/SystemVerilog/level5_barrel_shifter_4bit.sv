@@ -3,13 +3,13 @@
 // ==================================================================== //
 
 
-// Module for Mux[0] (generated from level2_mux_2to1.panda)
+// Module for Mux0 (generated from level2_mux_2to1.panda)
 module level2_mux_2to1 (
     input data0,
     input data1,
     input sel0,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -28,10 +28,10 @@ wire aux_and_2;
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
+assign out = aux_and_2;
 endmodule
 
-// Module for BusMux_Left_S1 (generated from level4_bus_mux_4bit.panda)
+// Module for LeftBy1 (generated from level4_bus_mux_4bit.panda)
 module level4_bus_mux_4bit (
     input in00,
     input in01,
@@ -48,14 +48,14 @@ module level4_bus_mux_4bit (
     output out3
 );
 
-// IC instance: Mux[0] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_1_p_output;
-// IC instance: Mux[1] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_2_p_output;
-// IC instance: Mux[2] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_3_p_output;
-// IC instance: Mux[3] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_4_p_output;
+// IC instance: Mux0 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_1_out;
+// IC instance: Mux1 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_2_out;
+// IC instance: Mux2 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_3_out;
+// IC instance: Mux3 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_4_out;
 
 // Internal logic
 level2_mux_2to1 level2_mux_2to1_inst_1 (
@@ -63,34 +63,34 @@ level2_mux_2to1 level2_mux_2to1_inst_1 (
     .data1(in10),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_1_p_output)
+    .out(w_level2_mux_2to1_inst_1_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_2 (
     .data0(in01),
     .data1(in11),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_2_p_output)
+    .out(w_level2_mux_2to1_inst_2_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_3 (
     .data0(in02),
     .data1(in12),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_3_p_output)
+    .out(w_level2_mux_2to1_inst_3_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_4 (
     .data0(in03),
     .data1(in13),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_4_p_output)
+    .out(w_level2_mux_2to1_inst_4_out)
 );
 
-assign out0 = w_level2_mux_2to1_inst_1_p_output;
-assign out1 = w_level2_mux_2to1_inst_2_p_output;
-assign out2 = w_level2_mux_2to1_inst_3_p_output;
-assign out3 = w_level2_mux_2to1_inst_4_p_output;
+assign out0 = w_level2_mux_2to1_inst_1_out;
+assign out1 = w_level2_mux_2to1_inst_2_out;
+assign out2 = w_level2_mux_2to1_inst_3_out;
+assign out3 = w_level2_mux_2to1_inst_4_out;
 endmodule
 
 // Module for LEVEL5_BARREL_SHIFTER_4BIT (generated from level5_barrel_shifter_4bit.panda)
@@ -101,41 +101,41 @@ module level5_barrel_shifter_4bit_ic (
     input data3,
     input shiftamount0,
     input shiftamount1,
-    input shiftdirection,
-    output shifteddata0,
-    output shifteddata1,
-    output shifteddata2,
-    output shifteddata3
+    input direction,
+    output result0,
+    output result1,
+    output result2,
+    output result3
 );
 
-// IC instance: BusMux_Left_S1 (level4_bus_mux_4bit)
+// IC instance: LeftBy1 (level4_bus_mux_4bit)
+wire w_level4_bus_mux_4bit_inst_1_out0;
+wire w_level4_bus_mux_4bit_inst_1_out1;
+wire w_level4_bus_mux_4bit_inst_1_out2;
+wire w_level4_bus_mux_4bit_inst_1_out3;
+// IC instance: LeftBy2 (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_2_out0;
 wire w_level4_bus_mux_4bit_inst_2_out1;
 wire w_level4_bus_mux_4bit_inst_2_out2;
 wire w_level4_bus_mux_4bit_inst_2_out3;
-// IC instance: BusMux_Left_S2 (level4_bus_mux_4bit)
+// IC instance: RightBy1 (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_3_out0;
 wire w_level4_bus_mux_4bit_inst_3_out1;
 wire w_level4_bus_mux_4bit_inst_3_out2;
 wire w_level4_bus_mux_4bit_inst_3_out3;
-// IC instance: BusMux_Right_S1 (level4_bus_mux_4bit)
+// IC instance: RightBy2 (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_4_out0;
 wire w_level4_bus_mux_4bit_inst_4_out1;
 wire w_level4_bus_mux_4bit_inst_4_out2;
 wire w_level4_bus_mux_4bit_inst_4_out3;
-// IC instance: BusMux_Right_S2 (level4_bus_mux_4bit)
+// IC instance: Direction (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_5_out0;
 wire w_level4_bus_mux_4bit_inst_5_out1;
 wire w_level4_bus_mux_4bit_inst_5_out2;
 wire w_level4_bus_mux_4bit_inst_5_out3;
-// IC instance: BusMux_Direction (level4_bus_mux_4bit)
-wire w_level4_bus_mux_4bit_inst_6_out0;
-wire w_level4_bus_mux_4bit_inst_6_out1;
-wire w_level4_bus_mux_4bit_inst_6_out2;
-wire w_level4_bus_mux_4bit_inst_6_out3;
 
 // Internal logic
-level4_bus_mux_4bit level4_bus_mux_4bit_inst_2 (
+level4_bus_mux_4bit level4_bus_mux_4bit_inst_1 (
     .in00(data0),
     .in01(data1),
     .in02(data2),
@@ -145,27 +145,27 @@ level4_bus_mux_4bit level4_bus_mux_4bit_inst_2 (
     .in12(data1),
     .in13(data2),
     .sel(shiftamount0),
+    .out0(w_level4_bus_mux_4bit_inst_1_out0),
+    .out1(w_level4_bus_mux_4bit_inst_1_out1),
+    .out2(w_level4_bus_mux_4bit_inst_1_out2),
+    .out3(w_level4_bus_mux_4bit_inst_1_out3)
+);
+level4_bus_mux_4bit level4_bus_mux_4bit_inst_2 (
+    .in00(w_level4_bus_mux_4bit_inst_1_out0),
+    .in01(w_level4_bus_mux_4bit_inst_1_out1),
+    .in02(w_level4_bus_mux_4bit_inst_1_out2),
+    .in03(w_level4_bus_mux_4bit_inst_1_out3),
+    .in10(1'b0),
+    .in11(1'b0),
+    .in12(w_level4_bus_mux_4bit_inst_1_out0),
+    .in13(w_level4_bus_mux_4bit_inst_1_out1),
+    .sel(shiftamount1),
     .out0(w_level4_bus_mux_4bit_inst_2_out0),
     .out1(w_level4_bus_mux_4bit_inst_2_out1),
     .out2(w_level4_bus_mux_4bit_inst_2_out2),
     .out3(w_level4_bus_mux_4bit_inst_2_out3)
 );
 level4_bus_mux_4bit level4_bus_mux_4bit_inst_3 (
-    .in00(w_level4_bus_mux_4bit_inst_2_out0),
-    .in01(w_level4_bus_mux_4bit_inst_2_out1),
-    .in02(w_level4_bus_mux_4bit_inst_2_out2),
-    .in03(w_level4_bus_mux_4bit_inst_2_out3),
-    .in10(1'b0),
-    .in11(1'b0),
-    .in12(w_level4_bus_mux_4bit_inst_2_out0),
-    .in13(w_level4_bus_mux_4bit_inst_2_out1),
-    .sel(shiftamount1),
-    .out0(w_level4_bus_mux_4bit_inst_3_out0),
-    .out1(w_level4_bus_mux_4bit_inst_3_out1),
-    .out2(w_level4_bus_mux_4bit_inst_3_out2),
-    .out3(w_level4_bus_mux_4bit_inst_3_out3)
-);
-level4_bus_mux_4bit level4_bus_mux_4bit_inst_4 (
     .in00(data0),
     .in01(data1),
     .in02(data2),
@@ -175,46 +175,46 @@ level4_bus_mux_4bit level4_bus_mux_4bit_inst_4 (
     .in12(data3),
     .in13(1'b0),
     .sel(shiftamount0),
+    .out0(w_level4_bus_mux_4bit_inst_3_out0),
+    .out1(w_level4_bus_mux_4bit_inst_3_out1),
+    .out2(w_level4_bus_mux_4bit_inst_3_out2),
+    .out3(w_level4_bus_mux_4bit_inst_3_out3)
+);
+level4_bus_mux_4bit level4_bus_mux_4bit_inst_4 (
+    .in00(w_level4_bus_mux_4bit_inst_3_out0),
+    .in01(w_level4_bus_mux_4bit_inst_3_out1),
+    .in02(w_level4_bus_mux_4bit_inst_3_out2),
+    .in03(w_level4_bus_mux_4bit_inst_3_out3),
+    .in10(w_level4_bus_mux_4bit_inst_3_out2),
+    .in11(w_level4_bus_mux_4bit_inst_3_out3),
+    .in12(1'b0),
+    .in13(1'b0),
+    .sel(shiftamount1),
     .out0(w_level4_bus_mux_4bit_inst_4_out0),
     .out1(w_level4_bus_mux_4bit_inst_4_out1),
     .out2(w_level4_bus_mux_4bit_inst_4_out2),
     .out3(w_level4_bus_mux_4bit_inst_4_out3)
 );
 level4_bus_mux_4bit level4_bus_mux_4bit_inst_5 (
-    .in00(w_level4_bus_mux_4bit_inst_4_out0),
-    .in01(w_level4_bus_mux_4bit_inst_4_out1),
-    .in02(w_level4_bus_mux_4bit_inst_4_out2),
-    .in03(w_level4_bus_mux_4bit_inst_4_out3),
-    .in10(w_level4_bus_mux_4bit_inst_4_out2),
-    .in11(w_level4_bus_mux_4bit_inst_4_out3),
-    .in12(1'b0),
-    .in13(1'b0),
-    .sel(shiftamount1),
+    .in00(w_level4_bus_mux_4bit_inst_2_out0),
+    .in01(w_level4_bus_mux_4bit_inst_2_out1),
+    .in02(w_level4_bus_mux_4bit_inst_2_out2),
+    .in03(w_level4_bus_mux_4bit_inst_2_out3),
+    .in10(w_level4_bus_mux_4bit_inst_4_out0),
+    .in11(w_level4_bus_mux_4bit_inst_4_out1),
+    .in12(w_level4_bus_mux_4bit_inst_4_out2),
+    .in13(w_level4_bus_mux_4bit_inst_4_out3),
+    .sel(direction),
     .out0(w_level4_bus_mux_4bit_inst_5_out0),
     .out1(w_level4_bus_mux_4bit_inst_5_out1),
     .out2(w_level4_bus_mux_4bit_inst_5_out2),
     .out3(w_level4_bus_mux_4bit_inst_5_out3)
 );
-level4_bus_mux_4bit level4_bus_mux_4bit_inst_6 (
-    .in00(w_level4_bus_mux_4bit_inst_3_out0),
-    .in01(w_level4_bus_mux_4bit_inst_3_out1),
-    .in02(w_level4_bus_mux_4bit_inst_3_out2),
-    .in03(w_level4_bus_mux_4bit_inst_3_out3),
-    .in10(w_level4_bus_mux_4bit_inst_5_out0),
-    .in11(w_level4_bus_mux_4bit_inst_5_out1),
-    .in12(w_level4_bus_mux_4bit_inst_5_out2),
-    .in13(w_level4_bus_mux_4bit_inst_5_out3),
-    .sel(shiftdirection),
-    .out0(w_level4_bus_mux_4bit_inst_6_out0),
-    .out1(w_level4_bus_mux_4bit_inst_6_out1),
-    .out2(w_level4_bus_mux_4bit_inst_6_out2),
-    .out3(w_level4_bus_mux_4bit_inst_6_out3)
-);
 
-assign shifteddata0 = w_level4_bus_mux_4bit_inst_6_out0;
-assign shifteddata1 = w_level4_bus_mux_4bit_inst_6_out1;
-assign shifteddata2 = w_level4_bus_mux_4bit_inst_6_out2;
-assign shifteddata3 = w_level4_bus_mux_4bit_inst_6_out3;
+assign result0 = w_level4_bus_mux_4bit_inst_5_out0;
+assign result1 = w_level4_bus_mux_4bit_inst_5_out1;
+assign result2 = w_level4_bus_mux_4bit_inst_5_out2;
+assign result3 = w_level4_bus_mux_4bit_inst_5_out3;
 endmodule
 
 module level5_barrel_shifter_4bit (
@@ -235,10 +235,10 @@ output led4_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL5_BARREL_SHIFTER_4BIT (level5_barrel_shifter_4bit_ic)
-wire w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata0;
-wire w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata1;
-wire w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata2;
-wire w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata3;
+wire w_level5_barrel_shifter_4bit_ic_inst_1_result0;
+wire w_level5_barrel_shifter_4bit_ic_inst_1_result1;
+wire w_level5_barrel_shifter_4bit_ic_inst_1_result2;
+wire w_level5_barrel_shifter_4bit_ic_inst_1_result3;
 
 
 // Assigning aux variables. //
@@ -249,16 +249,16 @@ level5_barrel_shifter_4bit_ic level5_barrel_shifter_4bit_ic_inst_1 (
     .data3(input_switch4),
     .shiftamount0(input_switch5),
     .shiftamount1(input_switch6),
-    .shiftdirection(input_switch7),
-    .shifteddata0(w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata0),
-    .shifteddata1(w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata1),
-    .shifteddata2(w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata2),
-    .shifteddata3(w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata3)
+    .direction(input_switch7),
+    .result0(w_level5_barrel_shifter_4bit_ic_inst_1_result0),
+    .result1(w_level5_barrel_shifter_4bit_ic_inst_1_result1),
+    .result2(w_level5_barrel_shifter_4bit_ic_inst_1_result2),
+    .result3(w_level5_barrel_shifter_4bit_ic_inst_1_result3)
 );
 
 // Writing output data. //
-assign led1_1 = w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata0;
-assign led2_1 = w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata1;
-assign led3_1 = w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata2;
-assign led4_1 = w_level5_barrel_shifter_4bit_ic_inst_1_shifteddata3;
+assign led1_1 = w_level5_barrel_shifter_4bit_ic_inst_1_result0;
+assign led2_1 = w_level5_barrel_shifter_4bit_ic_inst_1_result1;
+assign led3_1 = w_level5_barrel_shifter_4bit_ic_inst_1_result2;
+assign led4_1 = w_level5_barrel_shifter_4bit_ic_inst_1_result3;
 endmodule

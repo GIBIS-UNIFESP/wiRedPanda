@@ -47,12 +47,12 @@ struct RegFile32x16Fixture {
         }
 
         for (int i = 0; i < 5; ++i) {
-            builder.connect(writeAddr[i], 0, ic, QString("Write_Addr[%1]").arg(i));
-            builder.connect(readAddr1[i], 0, ic, QString("Read_Addr1[%1]").arg(i));
+            builder.connect(writeAddr[i], 0, ic, QString("WriteAddr[%1]").arg(i));
+            builder.connect(readAddr1[i], 0, ic, QString("ReadAddr1[%1]").arg(i));
         }
         for (int i = 0; i < 16; ++i) {
-            builder.connect(dataIn[i], 0, ic, QString("Data_In[%1]").arg(i));
-            builder.connect(ic, QString("Read_Data1[%1]").arg(i), readData1[i], 0);
+            builder.connect(dataIn[i], 0, ic, QString("DataIn[%1]").arg(i));
+            builder.connect(ic, QString("ReadData1[%1]").arg(i), readData1[i], 0);
         }
         builder.connect(we, 0, ic, "WriteEnable");
         builder.connect(clk, 0, ic, "Clock");
@@ -108,9 +108,9 @@ void TestLevel9RegisterFile32X16::testRegisterFileStructure()
 {
     auto &f = *s_level9RegFile32x16;
     QVERIFY(f.ic != nullptr);
-    // Write_Addr[5] + Read_Addr1[5] + Data_In[16] + WriteEnable + Clock
+    // WriteAddr[5] + ReadAddr1[5] + DataIn[16] + WriteEnable + Clock
     QCOMPARE(f.ic->inputSize(), 28);
-    // Read_Data1[16] -- single read port (num_read_ports=1: OperandA in the
+    // ReadData1[16] -- single read port (num_read_ports=1: OperandA in the
     // RISC CPU this was built for is always an immediate, never a register)
     QCOMPARE(f.ic->outputSize(), 16);
 }

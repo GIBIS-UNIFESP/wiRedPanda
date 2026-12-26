@@ -57,7 +57,7 @@ endmodule
 // Module for LEVEL4_SHIFT_REGISTER_SIPO (generated from level4_shift_register_sipo.panda)
 module level4_shift_register_sipo_ic (
     input clock,
-    input sin,
+    input serialin,
     output q0,
     output q1,
     output q2,
@@ -65,29 +65,21 @@ module level4_shift_register_sipo_ic (
 );
 
 // IC instance: FF0 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_1_q;
-wire w_level1_d_flip_flop_inst_1_q_bar;
-// IC instance: FF1 (level1_d_flip_flop)
 wire w_level1_d_flip_flop_inst_2_q;
 wire w_level1_d_flip_flop_inst_2_q_bar;
-// IC instance: FF2 (level1_d_flip_flop)
+// IC instance: FF1 (level1_d_flip_flop)
 wire w_level1_d_flip_flop_inst_3_q;
 wire w_level1_d_flip_flop_inst_3_q_bar;
-// IC instance: FF3 (level1_d_flip_flop)
+// IC instance: FF2 (level1_d_flip_flop)
 wire w_level1_d_flip_flop_inst_4_q;
 wire w_level1_d_flip_flop_inst_4_q_bar;
+// IC instance: FF3 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_5_q;
+wire w_level1_d_flip_flop_inst_5_q_bar;
 
 // Internal logic
-level1_d_flip_flop level1_d_flip_flop_inst_1 (
-    .d(sin),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_1_q),
-    .q_bar(w_level1_d_flip_flop_inst_1_q_bar)
-);
 level1_d_flip_flop level1_d_flip_flop_inst_2 (
-    .d(w_level1_d_flip_flop_inst_1_q),
+    .d(serialin),
     .clock(clock),
     .preset(1'b1),
     .clear(1'b1),
@@ -110,11 +102,19 @@ level1_d_flip_flop level1_d_flip_flop_inst_4 (
     .q(w_level1_d_flip_flop_inst_4_q),
     .q_bar(w_level1_d_flip_flop_inst_4_q_bar)
 );
+level1_d_flip_flop level1_d_flip_flop_inst_5 (
+    .d(w_level1_d_flip_flop_inst_4_q),
+    .clock(clock),
+    .preset(1'b1),
+    .clear(1'b1),
+    .q(w_level1_d_flip_flop_inst_5_q),
+    .q_bar(w_level1_d_flip_flop_inst_5_q_bar)
+);
 
-assign q0 = w_level1_d_flip_flop_inst_1_q;
-assign q1 = w_level1_d_flip_flop_inst_2_q;
-assign q2 = w_level1_d_flip_flop_inst_3_q;
-assign q3 = w_level1_d_flip_flop_inst_4_q;
+assign q0 = w_level1_d_flip_flop_inst_2_q;
+assign q1 = w_level1_d_flip_flop_inst_3_q;
+assign q2 = w_level1_d_flip_flop_inst_4_q;
+assign q3 = w_level1_d_flip_flop_inst_5_q;
 endmodule
 
 module level4_shift_register_sipo (
@@ -139,7 +139,7 @@ wire w_level4_shift_register_sipo_ic_inst_1_q3;
 // Assigning aux variables. //
 level4_shift_register_sipo_ic level4_shift_register_sipo_ic_inst_1 (
     .clock(input_switch1),
-    .sin(input_switch2),
+    .serialin(input_switch2),
     .q0(w_level4_shift_register_sipo_ic_inst_1_q0),
     .q1(w_level4_shift_register_sipo_ic_inst_1_q1),
     .q2(w_level4_shift_register_sipo_ic_inst_1_q2),

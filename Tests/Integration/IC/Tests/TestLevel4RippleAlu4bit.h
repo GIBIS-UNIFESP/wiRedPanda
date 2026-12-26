@@ -38,4 +38,5 @@ private slots:
     // above only ever exercises the fixed CarryIn=0/SubCarryIn=1 operating point.
     void testCarryInAndSubCarryInVariations_data();
     void testCarryInAndSubCarryInVariations();
+    void testUnconnectedCarryInputs();
 };

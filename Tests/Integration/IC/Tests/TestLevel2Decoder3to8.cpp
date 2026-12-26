@@ -36,12 +36,12 @@ struct Decoder3to8Fixture {
         ic = loadBuildingBlockIC("level2_decoder_3to8.panda");
         builder.add(ic);
 
-        builder.connect(swAddr[0], 0, ic, "addr[0]");
-        builder.connect(swAddr[1], 0, ic, "addr[1]");
-        builder.connect(swAddr[2], 0, ic, "addr[2]");
+        builder.connect(swAddr[0], 0, ic, "Addr[0]");
+        builder.connect(swAddr[1], 0, ic, "Addr[1]");
+        builder.connect(swAddr[2], 0, ic, "Addr[2]");
 
         for (int i = 0; i < 8; ++i) {
-            builder.connect(ic, QString("out[%1]").arg(i), ledOut[i], 0);
+            builder.connect(ic, QString("Out[%1]").arg(i), ledOut[i], 0);
         }
 
         sim = builder.initSimulation();
@@ -133,11 +133,11 @@ void TestLevel2Decoder3To8::testEnableGating()
     auto *ic = loadBuildingBlockIC("level2_decoder_3to8.panda");
     builder.add(ic);
     for (int i = 0; i < 3; ++i) {
-        builder.connect(addr[i], 0, ic, QString("addr[%1]").arg(i));
+        builder.connect(addr[i], 0, ic, QString("Addr[%1]").arg(i));
     }
     builder.connect(en, 0, ic, "Enable");
     for (int i = 0; i < 8; ++i) {
-        builder.connect(ic, QString("out[%1]").arg(i), outs[i], 0);
+        builder.connect(ic, QString("Out[%1]").arg(i), outs[i], 0);
     }
     auto *sim = builder.initSimulation();
 

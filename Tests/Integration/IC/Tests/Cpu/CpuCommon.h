@@ -28,16 +28,13 @@ enum InstructionOpcode : int {
     ISA_RESERVED_15 = 15
 };
 
-// ALU Operations
+// ALU operations of buildALU8bit() (level6_alu_8bit has its own encoding)
 enum ALUOperation : int {
     ALU_ADD = 0,
     ALU_SUB = 1,
     ALU_AND = 2,
     ALU_OR = 3,
-    ALU_XOR = 4,
-    ALU_NOT = 5,
-    ALU_SHL = 6,
-    ALU_SHR = 7
+    ALU_XOR = 4
 };
 
 // Control Unit States

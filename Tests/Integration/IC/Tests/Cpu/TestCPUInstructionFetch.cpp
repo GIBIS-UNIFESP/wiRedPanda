@@ -31,7 +31,8 @@ void TestCPUInstructionFetch::testInstructionFetch()
 {
     QFETCH(int, initialPC);
     QFETCH(int, cyclesPerFetch);
-    // This is an integration test combining PC + Memory + IR
+    // The program counter part of a fetch; TestLevel8FetchStage covers the memory
+    // and the instruction register
     QVector<InputSwitch *> pcLoadVal;
     QVector<Led *> pcOut;
     InputSwitch *pcLoad, *pcInc, *pcReset;
@@ -44,7 +45,6 @@ void TestCPUInstructionFetch::testInstructionFetch()
     pcInc = new InputSwitch();
     pcReset = new InputSwitch();
     clock = new InputSwitch();
-    // Build integrated fetch circuit
     std::unique_ptr<WorkSpace> workspace(buildProgramCounter8bit(pcLoadVal.data(), pcLoad, pcInc, pcReset, clock, pcOut.data()));
     auto *sim = workspace->simulation();
     pcInc->setOn(false);

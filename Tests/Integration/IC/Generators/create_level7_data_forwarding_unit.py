@@ -5,37 +5,39 @@
 """
 Create Data Forwarding Unit IC
 
-Implements a 4-to-1 data forwarding multiplexer for bypassing data
-between pipeline stages in a pipelined CPU architecture.
+Resolves Read-After-Write (RAW) hazards for one source operand of a pipelined
+processor: when an older instruction still in the pipeline is going to write the
+register being read, its result is used instead of the register file's old value.
 
 Inputs:
-  DataA[0..7] (8-bit data from pipeline stage 1)
-  DataB[0..7] (8-bit data from pipeline stage 2)
-  DataC[0..7] (8-bit data from pipeline stage 3)
-  DataD[0..7] (8-bit data from pipeline stage 4)
-  Select[0..1] (2-bit select signal: 00=A, 01=B, 10=C, 11=D)
+  SourceReg[0..2] (register the instruction reads)
+  RegisterData[0..7] (value the register file has for it)
+  ExReg[0..2], ExRegWrite, ExData[0..7] (destination register, write enable and
+    result of the instruction one stage ahead)
+  MemReg[0..2], MemRegWrite, MemData[0..7] (the same, two stages ahead)
 
 Outputs:
-  ForwardedData[0..7] (8-bit selected/forwarded data)
+  ForwardedData[0..7] (up-to-date value of SourceReg)
 
 Architecture:
-  - 4-to-1 multiplexer for each data bit (8 multiplexers total)
-  - Select signal determines which stage's data is forwarded
-  - All data bits use the same select signal
+  - 2 level3_comparator_4bit_equality ICs: SourceReg against ExReg and MemReg
+  - 2 AND gates: a match only counts if that instruction writes a register
+  - 8 level2_mux_4to1 ICs: Sel[1] = Ex match, Sel[0] = Mem match. When both
+    match, Ex wins, because it is the more recent write.
 
-Purpose:
-  Resolves Read-After-Write (RAW) data hazards in pipelined processors
-  by forwarding results from later pipeline stages to earlier stages,
-  avoiding stalls and improving pipeline throughput.
+A two-operand instruction needs one unit per operand. A load's data is not known
+until its memory stage, so a load directly followed by a reader of its register
+still needs a one-cycle stall, which is the job of the pipeline's control.
 
 Usage:
     python create_level7_data_forwarding_unit.py
 """
 
 import asyncio
+import sys
 
 from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import IC_COMPONENTS_DIR, ICBuilderBase, run_ic_builder
+from ic_builder_base import ICBuilderBase, run_ic_builder
 
 
 class DataForwardingUnitBuilder(ICBuilderBase):
@@ -48,156 +50,83 @@ class DataForwardingUnitBuilder(ICBuilderBase):
         if not await self.create_new_circuit():
             return False
 
-        # Input positions
-        input_x = 50.0
+        x, y = 50.0, 100.0
+        column = 1.5 * HORIZONTAL_GATE_SPACING
+        rows = [
+            [f"SourceReg[{i}]" for i in range(3)],
+            [f"RegisterData[{i}]" for i in range(8)],
+            [f"ExReg[{i}]" for i in range(3)] + ["ExRegWrite"],
+            [f"ExData[{i}]" for i in range(8)],
+            [f"MemReg[{i}]" for i in range(3)] + ["MemRegWrite"],
+            [f"MemData[{i}]" for i in range(8)],
+        ]
+        inputs = {}
+        for row, labels in enumerate(rows):
+            for i, label in enumerate(labels):
+                input_id = await self.create_element(
+                    "InputSwitch", x + (i * column), y + (row * VERTICAL_STAGE_SPACING), label
+                )
+                if input_id is None:
+                    return False
+                inputs[label] = input_id
+        await self.log("  ✓ Created inputs")
 
-        # Create DataA inputs (8-bit)
-        data_a_inputs = []
-        for i in range(8):
-            data_id = await self.create_element(
-                "InputSwitch", input_x + (i * HORIZONTAL_GATE_SPACING), 100.0, f"DataA[{i}]"
-            )
-            if data_id is None:
-                return False
-            data_a_inputs.append(data_id)
-        await self.log("  ✓ Created 8 DataA inputs")
-
-        # Create DataB inputs (8-bit)
-        data_b_inputs = []
-        for i in range(8):
-            data_id = await self.create_element(
-                "InputSwitch", input_x + (i * HORIZONTAL_GATE_SPACING), 100.0 + VERTICAL_STAGE_SPACING, f"DataB[{i}]"
-            )
-            if data_id is None:
-                return False
-            data_b_inputs.append(data_id)
-        await self.log("  ✓ Created 8 DataB inputs")
-
-        # Create DataC inputs (8-bit)
-        data_c_inputs = []
-        for i in range(8):
-            data_id = await self.create_element(
-                "InputSwitch",
-                input_x + (i * HORIZONTAL_GATE_SPACING),
-                100.0 + (2 * VERTICAL_STAGE_SPACING),
-                f"DataC[{i}]",
-            )
-            if data_id is None:
-                return False
-            data_c_inputs.append(data_id)
-        await self.log("  ✓ Created 8 DataC inputs")
-
-        # Create DataD inputs (8-bit)
-        data_d_inputs = []
-        for i in range(8):
-            data_id = await self.create_element(
-                "InputSwitch",
-                input_x + (i * HORIZONTAL_GATE_SPACING),
-                100.0 + (3 * VERTICAL_STAGE_SPACING),
-                f"DataD[{i}]",
-            )
-            if data_id is None:
-                return False
-            data_d_inputs.append(data_id)
-        await self.log("  ✓ Created 8 DataD inputs")
-
-        # Create Select inputs (2-bit)
-        select_inputs = []
-        for i in range(2):
-            sel_id = await self.create_element(
-                "InputSwitch",
-                input_x + (8 * HORIZONTAL_GATE_SPACING) + (i * HORIZONTAL_GATE_SPACING),
-                100.0 + VERTICAL_STAGE_SPACING,
-                f"Select[{i}]",
-            )
-            if sel_id is None:
-                return False
-            select_inputs.append(sel_id)
-        await self.log("  ✓ Created 2 Select inputs")
-
-        # Create 4-to-1 multiplexers for each bit using level2_mux_4to1 IC (8 total)
-        output_x = input_x + (12 * HORIZONTAL_GATE_SPACING)
-        mux_ids = []
-        for bit_idx in range(8):
-            # Instantiate level2_mux_4to1 IC for this bit
-            mux_id = await self.instantiate_ic(
-                "level2_mux_4to1",
-                output_x + (bit_idx * HORIZONTAL_GATE_SPACING),
-                250.0,
-                f"Mux4to1_{bit_idx}",
-            )
-            if mux_id is None:
-                return False
-            mux_ids.append(mux_id)
-
-            # Connect DataA[bit] to Mux Data[0] input
-            if not await self.connect(data_a_inputs[bit_idx], mux_id, target_port_label="Data[0]"):
-                return False
-
-            # Connect DataB[bit] to Mux Data[1] input
-            if not await self.connect(data_b_inputs[bit_idx], mux_id, target_port_label="Data[1]"):
-                return False
-
-            # Connect DataC[bit] to Mux Data[2] input
-            if not await self.connect(data_c_inputs[bit_idx], mux_id, target_port_label="Data[2]"):
-                return False
-
-            # Connect DataD[bit] to Mux Data[3] input
-            if not await self.connect(data_d_inputs[bit_idx], mux_id, target_port_label="Data[3]"):
-                return False
-
-            # Connect Select[0] to Mux Sel[0] input
-            if not await self.connect(select_inputs[0], mux_id, target_port_label="Sel[0]"):
-                return False
-
-            # Connect Select[1] to Mux Sel[1] input
-            if not await self.connect(select_inputs[1], mux_id, target_port_label="Sel[1]"):
-                return False
-
-            # Create output LED. "ForwardedData[N]" is wide enough that a bare
-            # 1x step between columns lets adjacent labels touch, so this row
-            # steps at 1.5x horizontal spacing instead.
-            led_id = await self.create_element(
-                "Led",
-                output_x + (10 * HORIZONTAL_GATE_SPACING) + (bit_idx * 1.5 * HORIZONTAL_GATE_SPACING),
-                250.0,
-                f"ForwardedData[{bit_idx}]",
-            )
-            if led_id is None:
-                return False
-
-            # Connect Mux output to LED
-            if not await self.connect(mux_id, led_id, source_port_label="Output"):
-                return False
-
-        await self.log("  ✓ Created 8-bit 4-to-1 multiplexer array using level2_mux_4to1 ICs")
-
-        output_file = str(IC_COMPONENTS_DIR / "level7_data_forwarding_unit.panda")
-        if not await self.save_circuit(output_file):
+        # Hazard detection
+        detect_x = x + (8.5 * column)
+        gnd_id = await self.create_element("InputGnd", detect_x, y + (6 * VERTICAL_STAGE_SPACING), "GND")
+        if gnd_id is None:
             return False
+        match_ids = {}
+        for stage, stage_y in (("Ex", y), ("Mem", y + (3 * VERTICAL_STAGE_SPACING))):
+            comparator_id = await self.instantiate_ic(
+                "level3_comparator_4bit_equality", detect_x, stage_y, f"{stage}Compare"
+            )
+            match_id = await self.create_element("And", detect_x + column, stage_y, f"{stage}Match")
+            if comparator_id is None or match_id is None:
+                return False
+            for i in range(3):
+                if not await self.connect_all(
+                    (inputs[f"SourceReg[{i}]"], (comparator_id, f"A[{i}]")),
+                    (inputs[f"{stage}Reg[{i}]"], (comparator_id, f"B[{i}]")),
+                ):
+                    return False
+            if not await self.connect_all(
+                (gnd_id, (comparator_id, "A[3]")),
+                (gnd_id, (comparator_id, "B[3]")),
+                ((comparator_id, "Equal"), match_id),
+                (inputs[f"{stage}RegWrite"], (match_id, 1)),
+            ):
+                return False
+            match_ids[stage] = match_id
+        await self.log("  ✓ Created hazard detection")
 
-        await self.log(
-            f"✅ Successfully created Data Forwarding Unit IC"
-            f"({self.element_count} elements, {self.connection_count} connections)"
-        )
-        await self.log(f"   Saved to: {output_file}")
-        return True
+        # Data selection, one multiplexer per bit
+        select_x = detect_x + (2.5 * column)
+        for i in range(8):
+            row_y = y + (i * 2 * VERTICAL_STAGE_SPACING)
+            mux_id = await self.instantiate_ic("level2_mux_4to1", select_x, row_y, f"Mux{i}")
+            led_id = await self.create_element("Led", select_x + (2 * column), row_y, f"ForwardedData[{i}]")
+            if mux_id is None or led_id is None:
+                return False
+            if not await self.connect_all(
+                (inputs[f"RegisterData[{i}]"], (mux_id, "Data[0]")),
+                (inputs[f"MemData[{i}]"], (mux_id, "Data[1]")),
+                (inputs[f"ExData[{i}]"], (mux_id, "Data[2]")),
+                (inputs[f"ExData[{i}]"], (mux_id, "Data[3]")),
+                (match_ids["Mem"], (mux_id, "Sel[0]")),
+                (match_ids["Ex"], (mux_id, "Sel[1]")),
+                ((mux_id, "Out"), led_id),
+            ):
+                return False
+        await self.log("  ✓ Created data multiplexers and outputs")
+
+        return await self.save_component("level7_data_forwarding_unit")
 
 
 async def build(mcp) -> bool:
     """Entry point for the builder"""
-    builder = DataForwardingUnitBuilder(mcp, verbose=True)
-    return await builder.create()
+    return await DataForwardingUnitBuilder(mcp).create()
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "Data Forwarding Unit IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "Data Forwarding Unit IC")))

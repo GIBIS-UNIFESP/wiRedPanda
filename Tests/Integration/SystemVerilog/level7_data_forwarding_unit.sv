@@ -3,7 +3,7 @@
 // ==================================================================== //
 
 
-// Module for Mux4to1_0 (generated from level2_mux_4to1.panda)
+// Module for Mux0 (generated from level2_mux_4to1.panda)
 module level2_mux_4to1 (
     input data0,
     input data1,
@@ -12,7 +12,7 @@ module level2_mux_4to1 (
     input sel0,
     input sel1,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -33,45 +33,75 @@ wire aux_and_2;
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
+assign out = aux_and_2;
+endmodule
+
+// Module for ExCompare (generated from level3_comparator_4bit_equality.panda)
+module level3_comparator_4bit_equality (
+    input a0,
+    input a1,
+    input a2,
+    input a3,
+    input b0,
+    input b1,
+    input b2,
+    input b3,
+    output equal
+);
+
+wire aux_xnor_1;
+wire aux_xnor_2;
+wire aux_xnor_3;
+wire aux_xnor_4;
+wire aux_and_5;
+
+// Internal logic
+assign aux_xnor_1 = ~(a0 ^ b0);
+assign aux_xnor_2 = ~(a1 ^ b1);
+assign aux_xnor_3 = ~(a2 ^ b2);
+assign aux_xnor_4 = ~(a3 ^ b3);
+assign aux_and_5 = (aux_xnor_1 & aux_xnor_2 & aux_xnor_3 & aux_xnor_4);
+
+assign equal = aux_and_5;
 endmodule
 
 // Module for LEVEL7_DATA_FORWARDING_UNIT (generated from level7_data_forwarding_unit.panda)
 module level7_data_forwarding_unit_ic (
-    input dataa0,
-    input dataa1,
-    input dataa2,
-    input dataa3,
-    input dataa4,
-    input dataa5,
-    input dataa6,
-    input dataa7,
-    input datab0,
-    input datab1,
-    input datab2,
-    input datab3,
-    input datab4,
-    input datab5,
-    input datab6,
-    input datab7,
-    input select0,
-    input select1,
-    input datac0,
-    input datac1,
-    input datac2,
-    input datac3,
-    input datac4,
-    input datac5,
-    input datac6,
-    input datac7,
-    input datad0,
-    input datad1,
-    input datad2,
-    input datad3,
-    input datad4,
-    input datad5,
-    input datad6,
-    input datad7,
+    input sourcereg0,
+    input sourcereg1,
+    input sourcereg2,
+    input registerdata0,
+    input registerdata1,
+    input registerdata2,
+    input registerdata3,
+    input registerdata4,
+    input registerdata5,
+    input registerdata6,
+    input registerdata7,
+    input exreg0,
+    input exreg1,
+    input exreg2,
+    input exregwrite,
+    input exdata0,
+    input exdata1,
+    input exdata2,
+    input exdata3,
+    input exdata4,
+    input exdata5,
+    input exdata6,
+    input exdata7,
+    input memreg0,
+    input memreg1,
+    input memreg2,
+    input memregwrite,
+    input memdata0,
+    input memdata1,
+    input memdata2,
+    input memdata3,
+    input memdata4,
+    input memdata5,
+    input memdata6,
+    input memdata7,
     output forwardeddata0,
     output forwardeddata1,
     output forwardeddata2,
@@ -82,113 +112,143 @@ module level7_data_forwarding_unit_ic (
     output forwardeddata7
 );
 
-// IC instance: Mux4to1_0 (level2_mux_4to1)
-wire w_level2_mux_4to1_inst_1_p_output;
-// IC instance: Mux4to1_1 (level2_mux_4to1)
-wire w_level2_mux_4to1_inst_2_p_output;
-// IC instance: Mux4to1_2 (level2_mux_4to1)
-wire w_level2_mux_4to1_inst_3_p_output;
-// IC instance: Mux4to1_3 (level2_mux_4to1)
-wire w_level2_mux_4to1_inst_4_p_output;
-// IC instance: Mux4to1_4 (level2_mux_4to1)
-wire w_level2_mux_4to1_inst_5_p_output;
-// IC instance: Mux4to1_5 (level2_mux_4to1)
-wire w_level2_mux_4to1_inst_6_p_output;
-// IC instance: Mux4to1_6 (level2_mux_4to1)
-wire w_level2_mux_4to1_inst_7_p_output;
-// IC instance: Mux4to1_7 (level2_mux_4to1)
-wire w_level2_mux_4to1_inst_8_p_output;
+// IC instance: ExCompare (level3_comparator_4bit_equality)
+wire w_level3_comparator_4bit_equality_inst_2_equal;
+wire aux_and_3;
+// IC instance: MemCompare (level3_comparator_4bit_equality)
+wire w_level3_comparator_4bit_equality_inst_4_equal;
+wire aux_and_5;
+// IC instance: Mux0 (level2_mux_4to1)
+wire w_level2_mux_4to1_inst_6_out;
+// IC instance: Mux1 (level2_mux_4to1)
+wire w_level2_mux_4to1_inst_7_out;
+// IC instance: Mux2 (level2_mux_4to1)
+wire w_level2_mux_4to1_inst_8_out;
+// IC instance: Mux3 (level2_mux_4to1)
+wire w_level2_mux_4to1_inst_9_out;
+// IC instance: Mux4 (level2_mux_4to1)
+wire w_level2_mux_4to1_inst_10_out;
+// IC instance: Mux5 (level2_mux_4to1)
+wire w_level2_mux_4to1_inst_11_out;
+// IC instance: Mux6 (level2_mux_4to1)
+wire w_level2_mux_4to1_inst_12_out;
+// IC instance: Mux7 (level2_mux_4to1)
+wire w_level2_mux_4to1_inst_13_out;
 
 // Internal logic
-level2_mux_4to1 level2_mux_4to1_inst_1 (
-    .data0(dataa0),
-    .data1(datab0),
-    .data2(datac0),
-    .data3(datad0),
-    .sel0(select0),
-    .sel1(select1),
-    .enable(1'b1),
-    .p_output(w_level2_mux_4to1_inst_1_p_output)
+level3_comparator_4bit_equality level3_comparator_4bit_equality_inst_2 (
+    .a0(sourcereg0),
+    .a1(sourcereg1),
+    .a2(sourcereg2),
+    .a3(1'b0),
+    .b0(exreg0),
+    .b1(exreg1),
+    .b2(exreg2),
+    .b3(1'b0),
+    .equal(w_level3_comparator_4bit_equality_inst_2_equal)
 );
-level2_mux_4to1 level2_mux_4to1_inst_2 (
-    .data0(dataa1),
-    .data1(datab1),
-    .data2(datac1),
-    .data3(datad1),
-    .sel0(select0),
-    .sel1(select1),
-    .enable(1'b1),
-    .p_output(w_level2_mux_4to1_inst_2_p_output)
+assign aux_and_3 = (w_level3_comparator_4bit_equality_inst_2_equal & exregwrite);
+level3_comparator_4bit_equality level3_comparator_4bit_equality_inst_4 (
+    .a0(sourcereg0),
+    .a1(sourcereg1),
+    .a2(sourcereg2),
+    .a3(1'b0),
+    .b0(memreg0),
+    .b1(memreg1),
+    .b2(memreg2),
+    .b3(1'b0),
+    .equal(w_level3_comparator_4bit_equality_inst_4_equal)
 );
-level2_mux_4to1 level2_mux_4to1_inst_3 (
-    .data0(dataa2),
-    .data1(datab2),
-    .data2(datac2),
-    .data3(datad2),
-    .sel0(select0),
-    .sel1(select1),
-    .enable(1'b1),
-    .p_output(w_level2_mux_4to1_inst_3_p_output)
-);
-level2_mux_4to1 level2_mux_4to1_inst_4 (
-    .data0(dataa3),
-    .data1(datab3),
-    .data2(datac3),
-    .data3(datad3),
-    .sel0(select0),
-    .sel1(select1),
-    .enable(1'b1),
-    .p_output(w_level2_mux_4to1_inst_4_p_output)
-);
-level2_mux_4to1 level2_mux_4to1_inst_5 (
-    .data0(dataa4),
-    .data1(datab4),
-    .data2(datac4),
-    .data3(datad4),
-    .sel0(select0),
-    .sel1(select1),
-    .enable(1'b1),
-    .p_output(w_level2_mux_4to1_inst_5_p_output)
-);
+assign aux_and_5 = (w_level3_comparator_4bit_equality_inst_4_equal & memregwrite);
 level2_mux_4to1 level2_mux_4to1_inst_6 (
-    .data0(dataa5),
-    .data1(datab5),
-    .data2(datac5),
-    .data3(datad5),
-    .sel0(select0),
-    .sel1(select1),
+    .data0(registerdata0),
+    .data1(memdata0),
+    .data2(exdata0),
+    .data3(exdata0),
+    .sel0(aux_and_5),
+    .sel1(aux_and_3),
     .enable(1'b1),
-    .p_output(w_level2_mux_4to1_inst_6_p_output)
+    .out(w_level2_mux_4to1_inst_6_out)
 );
 level2_mux_4to1 level2_mux_4to1_inst_7 (
-    .data0(dataa6),
-    .data1(datab6),
-    .data2(datac6),
-    .data3(datad6),
-    .sel0(select0),
-    .sel1(select1),
+    .data0(registerdata1),
+    .data1(memdata1),
+    .data2(exdata1),
+    .data3(exdata1),
+    .sel0(aux_and_5),
+    .sel1(aux_and_3),
     .enable(1'b1),
-    .p_output(w_level2_mux_4to1_inst_7_p_output)
+    .out(w_level2_mux_4to1_inst_7_out)
 );
 level2_mux_4to1 level2_mux_4to1_inst_8 (
-    .data0(dataa7),
-    .data1(datab7),
-    .data2(datac7),
-    .data3(datad7),
-    .sel0(select0),
-    .sel1(select1),
+    .data0(registerdata2),
+    .data1(memdata2),
+    .data2(exdata2),
+    .data3(exdata2),
+    .sel0(aux_and_5),
+    .sel1(aux_and_3),
     .enable(1'b1),
-    .p_output(w_level2_mux_4to1_inst_8_p_output)
+    .out(w_level2_mux_4to1_inst_8_out)
+);
+level2_mux_4to1 level2_mux_4to1_inst_9 (
+    .data0(registerdata3),
+    .data1(memdata3),
+    .data2(exdata3),
+    .data3(exdata3),
+    .sel0(aux_and_5),
+    .sel1(aux_and_3),
+    .enable(1'b1),
+    .out(w_level2_mux_4to1_inst_9_out)
+);
+level2_mux_4to1 level2_mux_4to1_inst_10 (
+    .data0(registerdata4),
+    .data1(memdata4),
+    .data2(exdata4),
+    .data3(exdata4),
+    .sel0(aux_and_5),
+    .sel1(aux_and_3),
+    .enable(1'b1),
+    .out(w_level2_mux_4to1_inst_10_out)
+);
+level2_mux_4to1 level2_mux_4to1_inst_11 (
+    .data0(registerdata5),
+    .data1(memdata5),
+    .data2(exdata5),
+    .data3(exdata5),
+    .sel0(aux_and_5),
+    .sel1(aux_and_3),
+    .enable(1'b1),
+    .out(w_level2_mux_4to1_inst_11_out)
+);
+level2_mux_4to1 level2_mux_4to1_inst_12 (
+    .data0(registerdata6),
+    .data1(memdata6),
+    .data2(exdata6),
+    .data3(exdata6),
+    .sel0(aux_and_5),
+    .sel1(aux_and_3),
+    .enable(1'b1),
+    .out(w_level2_mux_4to1_inst_12_out)
+);
+level2_mux_4to1 level2_mux_4to1_inst_13 (
+    .data0(registerdata7),
+    .data1(memdata7),
+    .data2(exdata7),
+    .data3(exdata7),
+    .sel0(aux_and_5),
+    .sel1(aux_and_3),
+    .enable(1'b1),
+    .out(w_level2_mux_4to1_inst_13_out)
 );
 
-assign forwardeddata0 = w_level2_mux_4to1_inst_1_p_output;
-assign forwardeddata1 = w_level2_mux_4to1_inst_2_p_output;
-assign forwardeddata2 = w_level2_mux_4to1_inst_3_p_output;
-assign forwardeddata3 = w_level2_mux_4to1_inst_4_p_output;
-assign forwardeddata4 = w_level2_mux_4to1_inst_5_p_output;
-assign forwardeddata5 = w_level2_mux_4to1_inst_6_p_output;
-assign forwardeddata6 = w_level2_mux_4to1_inst_7_p_output;
-assign forwardeddata7 = w_level2_mux_4to1_inst_8_p_output;
+assign forwardeddata0 = w_level2_mux_4to1_inst_6_out;
+assign forwardeddata1 = w_level2_mux_4to1_inst_7_out;
+assign forwardeddata2 = w_level2_mux_4to1_inst_8_out;
+assign forwardeddata3 = w_level2_mux_4to1_inst_9_out;
+assign forwardeddata4 = w_level2_mux_4to1_inst_10_out;
+assign forwardeddata5 = w_level2_mux_4to1_inst_11_out;
+assign forwardeddata6 = w_level2_mux_4to1_inst_12_out;
+assign forwardeddata7 = w_level2_mux_4to1_inst_13_out;
 endmodule
 
 module level7_data_forwarding_unit (
@@ -227,6 +287,7 @@ input input_switch31,
 input input_switch32,
 input input_switch33,
 input input_switch34,
+input input_switch35,
 
 /* ========= Outputs ========== */
 output led1_1,
@@ -252,40 +313,41 @@ wire w_level7_data_forwarding_unit_ic_inst_1_forwardeddata7;
 
 // Assigning aux variables. //
 level7_data_forwarding_unit_ic level7_data_forwarding_unit_ic_inst_1 (
-    .dataa0(input_switch1),
-    .dataa1(input_switch2),
-    .dataa2(input_switch3),
-    .dataa3(input_switch4),
-    .dataa4(input_switch5),
-    .dataa5(input_switch6),
-    .dataa6(input_switch7),
-    .dataa7(input_switch8),
-    .datab0(input_switch9),
-    .datab1(input_switch10),
-    .datab2(input_switch11),
-    .datab3(input_switch12),
-    .datab4(input_switch13),
-    .datab5(input_switch14),
-    .datab6(input_switch15),
-    .datab7(input_switch16),
-    .select0(input_switch17),
-    .select1(input_switch18),
-    .datac0(input_switch19),
-    .datac1(input_switch20),
-    .datac2(input_switch21),
-    .datac3(input_switch22),
-    .datac4(input_switch23),
-    .datac5(input_switch24),
-    .datac6(input_switch25),
-    .datac7(input_switch26),
-    .datad0(input_switch27),
-    .datad1(input_switch28),
-    .datad2(input_switch29),
-    .datad3(input_switch30),
-    .datad4(input_switch31),
-    .datad5(input_switch32),
-    .datad6(input_switch33),
-    .datad7(input_switch34),
+    .sourcereg0(input_switch1),
+    .sourcereg1(input_switch2),
+    .sourcereg2(input_switch3),
+    .registerdata0(input_switch4),
+    .registerdata1(input_switch5),
+    .registerdata2(input_switch6),
+    .registerdata3(input_switch7),
+    .registerdata4(input_switch8),
+    .registerdata5(input_switch9),
+    .registerdata6(input_switch10),
+    .registerdata7(input_switch11),
+    .exreg0(input_switch12),
+    .exreg1(input_switch13),
+    .exreg2(input_switch14),
+    .exregwrite(input_switch15),
+    .exdata0(input_switch16),
+    .exdata1(input_switch17),
+    .exdata2(input_switch18),
+    .exdata3(input_switch19),
+    .exdata4(input_switch20),
+    .exdata5(input_switch21),
+    .exdata6(input_switch22),
+    .exdata7(input_switch23),
+    .memreg0(input_switch24),
+    .memreg1(input_switch25),
+    .memreg2(input_switch26),
+    .memregwrite(input_switch27),
+    .memdata0(input_switch28),
+    .memdata1(input_switch29),
+    .memdata2(input_switch30),
+    .memdata3(input_switch31),
+    .memdata4(input_switch32),
+    .memdata5(input_switch33),
+    .memdata6(input_switch34),
+    .memdata7(input_switch35),
     .forwardeddata0(w_level7_data_forwarding_unit_ic_inst_1_forwardeddata0),
     .forwardeddata1(w_level7_data_forwarding_unit_ic_inst_1_forwardeddata1),
     .forwardeddata2(w_level7_data_forwarding_unit_ic_inst_1_forwardeddata2),

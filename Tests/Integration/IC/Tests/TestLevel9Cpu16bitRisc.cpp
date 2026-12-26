@@ -11,10 +11,12 @@
 #include "App/Element/IC.h"
 #include "App/Scene/Workspace.h"
 #include "Tests/Common/TestUtils.h"
+#include "Tests/Integration/IC/Tests/Cpu/Cpu8bitIsa.h"
 #include "Tests/Integration/IC/Tests/CpuTestUtils.h"
 
 using TestUtils::readMultiBitOutput;
 using TestUtils::setMultiBitInput;
+using TestUtils::inputStatus;
 using TestUtils::clockCycle;
 using CPUTestUtils::loadBuildingBlockIC;
 
@@ -33,6 +35,8 @@ struct Cpu16bitRiscFixture {
     QVector<Led *> resultLeds;
     QVector<Led *> instrLeds;
     QVector<Led *> opcodeLeds;
+    Led *zeroLed = nullptr;
+    Led *signLed = nullptr;
     Simulation *sim = nullptr;
 
     bool build()
@@ -70,11 +74,15 @@ struct Cpu16bitRiscFixture {
         for (int i = 0; i < 5; i++) {
             auto *o = new Led(); builder.add(o); opcodeLeds.append(o);
         }
+        zeroLed = new Led(); builder.add(zeroLed);
+        signLed = new Led(); builder.add(signLed);
 
         builder.connect(clk, 0, ic, "Clock");
         builder.connect(reset, 0, ic, "Reset");
         builder.connect(progWrite, 0, ic, "ProgWrite");
         builder.connect(regProgWrite, 0, ic, "RegProgWrite");
+        builder.connect(ic, "Zero", zeroLed, 0);
+        builder.connect(ic, "Sign", signLed, 0);
 
         for (int i = 0; i < 8; i++) {
             builder.connect(ic, QString("PC[%1]").arg(i), pcLeds[i], 0);
@@ -109,13 +117,10 @@ struct Cpu16bitRiscFixture {
         sim->update();
     }
 
-    // Hold reset while programming instruction memory. PCInc/InstrLoad are
-    // unconditionally live (tied to Vcc in the generator, no phase counter to gate
-    // them), so without an asserted Reset each clock pulse used to write a word
-    // would also advance the fetch PC; Reset's async override on the PC/instruction
-    // register keeps them pinned at 0 for the whole programming window (same
-    // mechanism the multi-cycle CPU documents for its own phase counter). Call
-    // run() to release Reset and start execution from PC=0.
+    // Hold Reset while programming, so that the program starts from PC=0 with an empty
+    // data memory. The CPU also pauses while a write input is 1 (see
+    // testProgrammingPausesCPU), but Reset keeps it still between two writes as well.
+    // Call run() to release Reset and start execution.
     void beginProgramming()
     {
         progWrite->setOn(false);
@@ -188,11 +193,11 @@ void TestLevel9CPU16BitRISC::testCPUStructure()
 {
     auto &f = *s_level9Cpu16bitRisc;
     QVERIFY(f.ic != nullptr);
-    // Clock + Reset + ProgAddr[8] + ProgData[16] + ProgWrite (F53)
-    //   + RegProgAddr[5] + RegProgData[16] + RegProgWrite (real register file)
+    // Clock + Reset + ProgAddr[8] + ProgData[16] + ProgWrite
+    //   + RegProgAddr[5] + RegProgData[16] + RegProgWrite
     QCOMPARE(f.ic->inputSize(), 49);
-    // PC[8] + Result[16] + Instruction[16] + OpCode[5]
-    QCOMPARE(f.ic->outputSize(), 45);
+    // PC[8] + Instruction[16] + OpCode[5] + Result[16] + Zero + Sign
+    QCOMPARE(f.ic->outputSize(), 47);
 }
 
 void TestLevel9CPU16BitRISC::testCPUExecution_data()
@@ -239,11 +244,7 @@ void TestLevel9CPU16BitRISC::testCPUReset()
     QCOMPARE(f.readPC(), 0);
 }
 
-// PCInc is unconditionally tied to Vcc in the generator (no phase counter to gate
-// it like the multi-cycle 8-bit CPU has), so the fetch PC only stays at 0 across a
-// multi-word programming sequence because beginProgramming()'s asserted Reset
-// overrides PCInc on every one of those clock pulses. Confirms the fix for the
-// PC-drift-during-programming finding.
+// Programming several words with Reset held leaves the program counter at 0.
 void TestLevel9CPU16BitRISC::testPCDoesNotDriftDuringProgramming()
 {
     auto &f = *s_level9Cpu16bitRisc;
@@ -257,20 +258,50 @@ void TestLevel9CPU16BitRISC::testPCDoesNotDriftDuringProgramming()
     QCOMPARE(f.readPC(), 0);
 }
 
+// Without Reset, programming pauses the CPU instead of running: the clock edges
+// that write a register or an instruction must not run the instruction at PC.
+void TestLevel9CPU16BitRISC::testProgrammingPausesCPU()
+{
+    auto &f = *s_level9Cpu16bitRisc;
+
+    f.beginProgramming();
+    f.programRegister(3, 0x1000);
+    f.programWord(0, (ADD << 11) | (3 << 6) | 0x01);
+    f.programWord(1, (ADD << 11) | (3 << 6) | 0x01);
+    f.programWord(2, (SHL << 11) | (3 << 6));
+    f.run();
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readPC(), 1);   // R3 = 0x1001
+
+    // Replace the next instruction, and write another register
+    f.programWord(1, (OR << 11) | (3 << 6) | 0x30);
+    f.programRegister(4, 0x5555);
+    QCOMPARE(f.readPC(), 1);
+    QCOMPARE(f.readInstr(), (OR << 11) | (3 << 6) | 0x30);
+    QCOMPARE(f.readResult(), 0x1031);
+
+    // It goes on from there
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readPC(), 2);
+    QCOMPARE(f.readResult(), 0x2062);
+}
+
 void TestLevel9CPU16BitRISC::testInstrWordVisible()
 {
     auto &f = *s_level9Cpu16bitRisc;
 
-    // Program a distinctive, byte-asymmetric instruction word and confirm the
-    // registered Instruction output reflects exactly what was stored (this also
-    // exercises the two-byte-lane instruction memory: low byte 0x34, high 0x12).
-    // No other test checks readInstr() against a programmed word.
+    // A distinctive, byte-asymmetric instruction word (low byte 0x34, high 0x12)
+    // must show up on Instruction while PC still points at it.
     f.beginProgramming();
     f.programWord(0x00, 0x1234);
+    f.programWord(0x01, 0xEDCB);
     f.run();
-    clockCycle(f.sim, f.clk);   // latch imem[0] into the instruction register
 
+    QCOMPARE(f.readPC(), 0);
     QCOMPARE(f.readInstr(), 0x1234);
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readPC(), 1);
+    QCOMPARE(f.readInstr(), 0xEDCB);
 }
 
 void TestLevel9CPU16BitRISC::testOpCodeInValidRange()
@@ -283,7 +314,6 @@ void TestLevel9CPU16BitRISC::testOpCodeInValidRange()
     f.beginProgramming();
     f.programWord(0x00, (OPCODE << 11) | (0x0A << 6) | 0x15);
     f.run();
-    clockCycle(f.sim, f.clk);   // OpCode is decoded from the registered instruction
 
     QCOMPARE(f.readOpCode(), OPCODE);
 }
@@ -293,15 +323,14 @@ void TestLevel9CPU16BitRISC::testResultRegisterReadable()
     auto &f = *s_level9Cpu16bitRisc;
 
     // Program a real SUB instruction and confirm the ALU result output:
-    // OperandA = SrcBits = 0x20, OperandB = Reg[5] = 0x05 (DestReg addresses
-    // the register file now), SUB -> 0x1B.
+    // SUB R5, 0x20 computes Reg[5] - 0x20.
     f.beginProgramming();
-    f.programRegister(5, 0x05);
+    f.programRegister(5, 0x1234);
     f.programWord(0x00, (1 << 11) | (0x05 << 6) | 0x20);
     f.run();
 
     // Single-cycle decode is combinational from RawInstr — valid without a clock.
-    QCOMPARE(f.readResult(), 0x1B);
+    QCOMPARE(f.readResult(), 0x1214);
 }
 
 void TestLevel9CPU16BitRISC::testInstrOpCodeFieldConsistency()
@@ -316,83 +345,119 @@ void TestLevel9CPU16BitRISC::testInstrOpCodeFieldConsistency()
     }
     f.run();
 
-    for (int cycle = 0; cycle < 5; ++cycle) {
+    for (int addr = 0; addr < 5; ++addr) {
+        QCOMPARE(f.readInstr(), ((addr + 3) << 11) | (addr << 6) | addr);
+        QCOMPARE(f.readOpCode(), addr + 3);
         clockCycle(f.sim, f.clk);
-
-        int instrWord = f.readInstr();
-        int opcode = f.readOpCode();
-
-        int expectedOpCode = (instrWord >> 11) & 0x1F;
-        QCOMPARE(opcode, expectedOpCode);
     }
 }
 
-// Program real instructions and verify the ALU computes on the decoded
-// fields (F53: the fields used to reach the ALU bit-reversed, and with no
-// programming interface this was untestable — memory was always blank).
-// Word layout: [15:11]=OpCode, [10:6]=DestReg, [5:0]=SrcBits.
-// The ALU computes ALUOp(SrcBits, Reg[DestReg]) with ALUOp = OpCode's low 3
-// bits: 000 ADD, 001 SUB, 010 AND, 011 OR, 100 XOR. DestReg addresses the
-// register file now (it used to be a raw zero-extended ALU operand) — every
-// row pre-loads register R1 with the value the old "destReg" column meant as
-// an operand, and the instruction's DestReg field is fixed at 1, so the
-// expectedResult values below are unchanged from before the register-file
-// rework.
+// OpCode[4:3] selects the instruction class: 00 and 01 = ALU, 10 = Load,
+// 11 = Store.
+static int encodeMemInstr(bool isStore, int destReg, int srcBits)
+{
+    const int opClass = isStore ? 0x18 : 0x10;
+    return (opClass << 11) | (destReg << 6) | srcBits;
+}
+
+// Rd = Rd op imm for every ALU operation: the live Result must be right, and the
+// same value must land in Rd (read back by the next instruction, ADD Rd, 0).
+// Word layout: [15:11]=OpCode, [10:6]=DestReg, [5:0]=SrcBits (immediate).
 void TestLevel9CPU16BitRISC::testCPUComputesOnDecodedFields_data()
 {
     QTest::addColumn<int>("opcode");
-    QTest::addColumn<int>("operandB");
-    QTest::addColumn<int>("srcBits");
-    QTest::addColumn<int>("expectedResult");
+    QTest::addColumn<int>("rd");
+    QTest::addColumn<int>("imm");
+    QTest::addColumn<int>("expected");
 
-    QTest::newRow("add_9_plus_5") << 0 << 5 << 9 << 14;
-    QTest::newRow("add_63_plus_31") << 0 << 31 << 63 << 94;
-    QTest::newRow("sub_9_minus_5") << 1 << 5 << 9 << 4;
-    QTest::newRow("and_0x2A_0x0A") << 2 << 0x0A << 0x2A << 0x0A;
-    QTest::newRow("or_0x15_0x0A") << 3 << 0x0A << 0x15 << 0x1F;
-    QTest::newRow("xor_0x3F_0x15") << 4 << 0x15 << 0x3F << 0x2A;
-
-    // Unary ops (Reg[DestReg] ignored). The 16-bit ALU computes on OperandA =
-    // zero-extended SrcBits: NOT is the full 16-bit complement; SHL/SHR fill
-    // with 0 (verified against the level-7 ALU semantics).
-    QTest::newRow("not_0x3F") << 5 << 0 << 0x3F << 0xFFC0;
-    QTest::newRow("not_0x00") << 5 << 0 << 0x00 << 0xFFFF;
-    QTest::newRow("shl_0x3F") << 6 << 0 << 0x3F << 0x7E;
-    QTest::newRow("shl_0x01") << 6 << 0 << 0x01 << 0x02;
-    QTest::newRow("shr_0x3E") << 7 << 0 << 0x3E << 0x1F;
-    QTest::newRow("shr_0x08") << 7 << 0 << 0x08 << 0x04;
+    QTest::newRow("ADD") << 0 << 0x1234 << 0x15 << 0x1249;
+    QTest::newRow("ADD carries across the byte boundary") << 0 << 0x00FF << 0x01 << 0x0100;
+    QTest::newRow("ADD wraps") << 0 << 0xFFFF << 0x01 << 0x0000;
+    QTest::newRow("SUB is Rd - imm") << 1 << 9 << 5 << 4;
+    QTest::newRow("SUB borrows across the byte boundary") << 1 << 0x0100 << 0x01 << 0x00FF;
+    QTest::newRow("SUB below zero") << 1 << 5 << 9 << 0xFFFC;
+    QTest::newRow("AND") << 2 << 0xABCD << 0x2A << 0x0008;
+    QTest::newRow("OR") << 3 << 0xAB00 << 0x15 << 0xAB15;
+    QTest::newRow("XOR") << 4 << 0xABFF << 0x3F << 0xABC0;
+    QTest::newRow("NOT acts on Rd") << 5 << 0x1234 << 0x3F << 0xEDCB;
+    QTest::newRow("SHL acts on Rd") << 6 << 0x4081 << 0x3F << 0x8102;
+    QTest::newRow("SHL drops bit 15") << 6 << 0x8000 << 0x3F << 0x0000;
+    QTest::newRow("SHR acts on Rd") << 7 << 0x8102 << 0x3F << 0x4081;
+    QTest::newRow("SHR drops bit 0") << 7 << 0x0001 << 0x3F << 0x0000;
+    QTest::newRow("class 01 is ALU too: SUB") << 0x09 << 9 << 5 << 4;
 }
 
 void TestLevel9CPU16BitRISC::testCPUComputesOnDecodedFields()
 {
     QFETCH(int, opcode);
-    QFETCH(int, operandB);
-    QFETCH(int, srcBits);
-    QFETCH(int, expectedResult);
+    QFETCH(int, rd);
+    QFETCH(int, imm);
+    QFETCH(int, expected);
 
     auto &f = *s_level9Cpu16bitRisc;
 
     constexpr int destReg = 1;
 
     f.beginProgramming();
-    f.programRegister(destReg, operandB);
-    f.programWord(0x00, (opcode << 11) | (destReg << 6) | srcBits);
+    f.programRegister(destReg, rd);
+    f.programWord(0x00, (opcode << 11) | (destReg << 6) | imm);
+    f.programWord(0x01, destReg << 6);   // ADD Rd, 0
     f.run();
 
-    // PC=0 after reset; the single-cycle datapath decodes RawInstr
-    // combinationally — the result is valid without a clock edge.
-    QCOMPARE(f.readResult(), expectedResult);
+    QCOMPARE(f.readResult(), expected);  // live, before any clock edge
+    QCOMPARE(inputStatus(f.zeroLed), expected == 0);
+    QCOMPARE(inputStatus(f.signLed), expected >= 0x8000);
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readResult(), expected);  // read back from Rd
 }
 
-// The two previously-dead OpCode high bits ([4:3]) now select instruction
-// class (level8_decode_stage's existing MemRead/MemWrite derivation): 00=ALU
-// (tested above), 10=Load, 11=Store. Setting them to a non-ALU class must
-// stop the ALU's low-3-bits op from reaching Result and switch to memory
-// behavior instead — the inverse of what the old dead-bits test checked.
-static int encodeMemInstr(bool isStore, int destReg, int srcBits)
+// All 32 registers: give each one its own value through an executed instruction,
+// then read them all back. Fails if any DestReg bit is stuck, or if a write
+// touches another register.
+void TestLevel9CPU16BitRISC::testEveryRegister()
 {
-    const int opClass = isStore ? 0x18 : 0x10;  // OpCode[4:3] = 11 (Store) or 10 (Load)
-    return (opClass << 11) | (destReg << 6) | srcBits;
+    auto &f = *s_level9Cpu16bitRisc;
+
+    f.beginProgramming();
+    for (int reg = 0; reg < 32; ++reg) {
+        f.programRegister(reg, 0x0100 * reg);
+        f.programWord(reg, (reg << 6) | (63 - reg));   // ADD Rreg, 63 - reg
+        f.programWord(32 + reg, reg << 6);             // ADD Rreg, 0
+    }
+    f.run();
+
+    for (int i = 0; i < 64; ++i) {
+        const int reg = i % 32;
+        QCOMPARE(f.readResult(), 0x0100 * reg + 63 - reg);
+        clockCycle(f.sim, f.clk);
+    }
+}
+
+// Load and Store reach all 64 words the 6-bit address field can name.
+void TestLevel9CPU16BitRISC::testEveryDataWord()
+{
+    auto &f = *s_level9Cpu16bitRisc;
+
+    // Two passes over the memory in blocks of 32: the data memory is cleared by
+    // Reset, so a block's stores and loads have to be one program.
+    for (int block = 0; block < 2; ++block) {
+        f.beginProgramming();
+        for (int i = 0; i < 32; ++i) {
+            const int addr = block * 32 + i;
+            f.programRegister(i, 0xA500 + addr * 3);
+            f.programWord(i, encodeMemInstr(true, i, addr));
+            f.programWord(32 + i, encodeMemInstr(false, 31 - i, addr));
+        }
+        f.run();
+
+        for (int i = 0; i < 32; ++i) {
+            clockCycle(f.sim, f.clk);
+        }
+        for (int i = 0; i < 32; ++i) {
+            QCOMPARE(f.readResult(), 0xA500 + (block * 32 + i) * 3);
+            clockCycle(f.sim, f.clk);
+        }
+    }
 }
 
 void TestLevel9CPU16BitRISC::testISA_Store()
@@ -401,12 +466,8 @@ void TestLevel9CPU16BitRISC::testISA_Store()
 
     f.beginProgramming();
     f.programRegister(3, 0xABCD);
-    // Store Reg[3] to mem[5] (SrcBits low 3 bits alias modulo 8) at addr 0,
-    // then a Load from the same address at addr 1 — both written up front,
-    // inside the same held-Reset programming window (calling programWord()
-    // again after run() would re-trigger the PC/address-mux-drift problem
-    // testPCDoesNotDriftDuringProgramming guards against, just mid-execution
-    // instead of at the very start).
+    // Store Reg[3] to mem[5] at addr 0,
+    // then a Load from the same address at addr 1.
     f.programWord(0x00, encodeMemInstr(true, 3, 5));
     f.programWord(0x01, encodeMemInstr(false, 4, 5));  // Load mem[5] -> Reg[4]
     f.run();
@@ -432,10 +493,7 @@ void TestLevel9CPU16BitRISC::testISA_Load()
     QCOMPARE(f.readResult(), 0x0000);
 }
 
-// The fix for the "Load never persists anywhere" gap found during review:
-// level8_decode_stage's own RegWrite output excludes Load (it's NOT(OpCode[4]),
-// true for ALU ops only), so this CPU derives its own write-back enable —
-// NOT(MemWrite) — instead. Confirms Load actually writes Reg[DestReg].
+// Load must write Reg[DestReg], not only the Result output.
 void TestLevel9CPU16BitRISC::testLoadWritesBackToRegister()
 {
     auto &f = *s_level9Cpu16bitRisc;
@@ -444,8 +502,7 @@ void TestLevel9CPU16BitRISC::testLoadWritesBackToRegister()
     f.programRegister(6, 0x1357);
     f.programWord(0x00, encodeMemInstr(true, 6, 1));   // mem[1] = Reg[6] = 0x1357
     f.programWord(0x01, encodeMemInstr(false, 7, 1));  // Reg[7] = mem[1]
-    // ADD SrcBits=0 with DestReg=7 reads Reg[7] combinationally as OperandB
-    // (OperandA=0), so its live Result equals whatever Reg[7] holds.
+    // ADD R7, 0: its live Result equals whatever Reg[7] holds.
     f.programWord(0x02, (0 << 11) | (7 << 6) | 0);
     f.run();
 
@@ -462,8 +519,8 @@ void TestLevel9CPU16BitRISC::testStoreDoesNotWriteBackToRegister()
     f.beginProgramming();
     f.programRegister(2, 0x2222);
     f.programWord(0x00, encodeMemInstr(true, 2, 3));  // Store Reg[2] to mem[3]
-    // ADD SrcBits=0 with DestReg=2 reads Reg[2] back; if Store had clobbered
-    // it, this would no longer read 0x2222.
+    // ADD R2, 0 reads Reg[2] back; if Store had clobbered it, this would no
+    // longer read 0x2222.
     f.programWord(0x01, (0 << 11) | (2 << 6) | 0);
     f.run();
 

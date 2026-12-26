@@ -877,8 +877,8 @@ void TestSimulation::testWirelessInsideIC()
     QCOMPARE(txCount, 1);
     QCOMPARE(rxCount, 1);
 
-    builder.connect(&outerSw, 0, ic, 0);
-    builder.connect(ic, 0, &outerLed, 0);
+    builder.connect(&outerSw, 0, ic, "In");
+    builder.connect(ic, "Out", &outerLed, 0);
 
     auto *sim = builder.initSimulation();
 

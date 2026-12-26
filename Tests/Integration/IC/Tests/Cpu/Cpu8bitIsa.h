@@ -28,7 +28,7 @@ inline int encodeStore(int regAddr)
 }
 
 /// Encode a LOAD instruction: read data memory at address regAddr.
-/// Bit 7 = 1, bit 6 = 0 → MemRead=1, RegWrite=0.
+/// Bit 7 = 1, bit 6 = 0 → MemRead=1, RegWrite=1 (the word goes to R0).
 inline int encodeLoad(int regAddr)
 {
     return 0x80 | (regAddr & 0x7);

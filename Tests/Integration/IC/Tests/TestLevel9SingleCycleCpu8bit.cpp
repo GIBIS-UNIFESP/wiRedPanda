@@ -157,12 +157,10 @@ struct CPUFixture {
         sim->update();
     }
 
-    /// Hold reset while programming instruction memory/registers. PCInc/InstrLoad are
-    /// unconditionally live (tied to Vcc in the generator), so without an asserted Reset
-    /// each clock pulse used to write a word would also advance the fetch PC; Reset's
-    /// async override on the PC/instruction-register keeps them pinned at 0 for the whole
-    /// programming window (same mechanism the multi-cycle CPU documents for its own phase
-    /// counter). Call run() to release Reset and start execution from PC=0.
+    /// Hold Reset while programming, so that the program starts from PC=0 with an empty
+    /// data memory. The CPU also pauses while a write input is 1 (see
+    /// testProgrammingPausesCPU), but Reset keeps it still between two writes as well.
+    /// Call run() to release Reset and start execution.
     void beginProgramming()
     {
         progWrite->setOn(false);
@@ -252,11 +250,7 @@ void TestLevel9SingleCycleCPU8Bit::testPCIncrement()
     QCOMPARE(f.readPC(), 5);
 }
 
-// PCInc is unconditionally tied to Vcc in the generator (no phase counter to gate
-// it like the multi-cycle CPU has), so the fetch PC only stays at 0 across a
-// multi-word programming sequence because beginProgramming()'s asserted Reset
-// overrides PCInc on every one of those clock pulses. Confirms the fix for the
-// PC-drift-during-programming finding.
+// Programming several words with Reset held leaves the program counter at 0.
 void TestLevel9SingleCycleCPU8Bit::testPCDoesNotDriftDuringProgramming()
 {
     auto &f = *s_cpu;
@@ -269,6 +263,36 @@ void TestLevel9SingleCycleCPU8Bit::testPCDoesNotDriftDuringProgramming()
     f.run();
 
     QCOMPARE(f.readPC(), 0);
+}
+
+// Without Reset, programming pauses the CPU instead of running: the clock edges
+// that write a register or an instruction must not run the instruction at PC.
+void TestLevel9SingleCycleCPU8Bit::testProgrammingPausesCPU()
+{
+    auto &f = *s_cpu;
+
+    f.beginProgramming();
+    f.programRegister(0, 0x10);
+    f.programRegister(1, 0x01);
+    f.programInstruction(0, encodeInstruction(ADD, 1));
+    f.programInstruction(1, encodeInstruction(ADD, 1));
+    f.programInstruction(2, encodeInstruction(SHL, 0));
+    f.run();
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readPC(), 1);   // R0 = 0x11
+
+    // Replace the next instruction, and the register that it reads
+    f.programInstruction(1, encodeInstruction(OR, 2));
+    f.programRegister(2, 0x60);
+    f.sim->update();
+    QCOMPARE(f.readPC(), 1);
+    QCOMPARE(f.readInstruction(), encodeInstruction(OR, 2));
+    QCOMPARE(f.readResult(), 0x71);
+
+    // It goes on from there
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readPC(), 2);
+    QCOMPARE(f.readResult(), 0xE2);
 }
 
 // ---------------------------------------------------------------------------
@@ -612,7 +636,7 @@ void TestLevel9SingleCycleCPU8Bit::testMultipleInstructions()
 // ---------------------------------------------------------------------------
 // High register operands: the ISA tests only ever address R1/R2, so the high
 // register-address bit (instruction bit 2 -> RawInstr[2] -> register file
-// Read_Addr2[2]) was never exercised. Drive operands from R3/R5/R6/R7 so a
+// ReadAddr2[2]) was never exercised. Drive operands from R3/R5/R6/R7 so a
 // stuck or miswired high address bit would be caught.
 // ---------------------------------------------------------------------------
 
@@ -639,9 +663,8 @@ void TestLevel9SingleCycleCPU8Bit::testHighRegisterOperand()
 }
 
 // ---------------------------------------------------------------------------
-// Instruction output: the registered Instruction[0-7] port reflects the word
-// fetched at the current PC (the fixture exposed readInstruction() but no test
-// asserted it).
+// All outputs belong to the same instruction: PC is its address, Instruction its
+// word and Result what it computes, before the clock edge that commits it.
 // ---------------------------------------------------------------------------
 
 void TestLevel9SingleCycleCPU8Bit::testInstructionOutput()
@@ -650,14 +673,22 @@ void TestLevel9SingleCycleCPU8Bit::testInstructionOutput()
     f.sim->restart();
     f.sim->update();
 
-    const int instr = encodeInstruction(XOR, 3);
     f.beginProgramming();
-    f.programInstruction(0, instr);
+    f.programRegister(0, 0x0F);
+    f.programRegister(3, 0x35);
+    const int program[] = {encodeInstruction(XOR, 3), encodeInstruction(ADD, 3), encodeInstruction(NOT, 0)};
+    const int results[] = {0x3A, 0x6F, 0x90};
+    for (int addr = 0; addr < 3; ++addr) {
+        f.programInstruction(addr, program[addr]);
+    }
     f.run();
-    clockCycle(f.sim, f.clk);   // latch the fetched word into the instruction register
-    f.sim->update();
 
-    QCOMPARE(f.readInstruction(), instr);
+    for (int addr = 0; addr < 3; ++addr) {
+        QCOMPARE(f.readPC(), addr);
+        QCOMPARE(f.readInstruction(), program[addr]);
+        QCOMPARE(f.readResult(), results[addr]);
+        clockCycle(f.sim, f.clk);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -761,4 +792,62 @@ void TestLevel9SingleCycleCPU8Bit::testISA_StoreLoad()
 
     // instruction@5=LOAD 3 is live. Result = mem[3].
     QCOMPARE(f.readResult(), 0xCD);
+}
+
+// ---------------------------------------------------------------------------
+// Load must reach the accumulator, not only the Result output
+// ---------------------------------------------------------------------------
+
+void TestLevel9SingleCycleCPU8Bit::testLoadWritesAccumulator()
+{
+    auto &f = *s_cpu;
+
+    f.beginProgramming();
+    f.programRegister(0, 0x42);
+    f.programRegister(1, 0x05);
+    f.programInstruction(0, encodeStore(6));            // mem[6] = 0x42
+    f.programInstruction(1, encodeInstruction(XOR, 0)); // R0 = 0
+    f.programInstruction(2, encodeLoad(6));             // R0 = 0x42
+    f.programInstruction(3, encodeInstruction(ADD, 1)); // R0 = 0x47
+    f.programInstruction(4, encodeStore(7));            // mem[7] = 0x47, R0 unchanged
+    f.programInstruction(5, encodeInstruction(SUB, 1)); // R0 = 0x42
+    f.programInstruction(6, encodeLoad(7));             // R0 = 0x47
+    f.run();
+
+    const int expected[] = {-1, 0x00, 0x42, 0x47, -1, 0x42, 0x47};
+    for (const int result : expected) {
+        if (result >= 0) {
+            QCOMPARE(f.readResult(), result);
+        }
+        clockCycle(f.sim, f.clk);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// A program that fills the whole instruction memory
+// ---------------------------------------------------------------------------
+
+void TestLevel9SingleCycleCPU8Bit::testFullLengthProgram()
+{
+    auto &f = *s_cpu;
+
+    // Alternate two operations with different operands, so that running any word
+    // out of order or twice changes the outcome.
+    f.beginProgramming();
+    f.programRegister(0, 0x01);
+    f.programRegister(1, 0x1D);
+    f.programRegister(2, 0x63);
+    for (int addr = 0; addr < 64; ++addr) {
+        f.programInstruction(addr, (addr % 3 == 2) ? encodeInstruction(XOR, 2) : encodeInstruction(ADD, 1));
+    }
+    f.run();
+
+    int accumulator = 0x01;
+    for (int step = 0; step < 70; ++step) {
+        const int addr = step % 64;   // the program starts over after address 63
+        accumulator = (addr % 3 == 2) ? (accumulator ^ 0x63) : ((accumulator + 0x1D) & 0xFF);
+        QCOMPARE(f.readPC(), step);
+        QCOMPARE(f.readResult(), accumulator);
+        clockCycle(f.sim, f.clk);
+    }
 }

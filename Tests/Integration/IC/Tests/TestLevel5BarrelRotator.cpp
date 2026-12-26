@@ -48,7 +48,7 @@ struct BarrelRotatorFixture {
             builder.connect(ic, QString("Result[%1]").arg(i), resultOutputs[i], 0);
         }
         for (int i = 0; i < 2; ++i) {
-            builder.connect(rotateAmountInputs[i], 0, ic, QString("Rotate_Amount[%1]").arg(i));
+            builder.connect(rotateAmountInputs[i], 0, ic, QString("RotateAmount[%1]").arg(i));
         }
         builder.connect(directionInput, 0, ic, "Direction");
 

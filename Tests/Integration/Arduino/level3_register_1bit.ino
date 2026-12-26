@@ -25,22 +25,21 @@ bool input_switch3_val = LOW;
 bool input_switch4_val = LOW;
 // IC: LEVEL3_REGISTER_1BIT
 bool aux_level3_register_1bit_0_q = LOW;
-bool aux_level3_register_1bit_0_notq_1 = LOW;
+bool aux_level3_register_1bit_0_q_bar_1 = LOW;
 bool aux_level3_register_1bit_0_node_0 = LOW;
 bool aux_level3_register_1bit_0_node_1 = LOW;
 bool aux_level3_register_1bit_0_node_2 = LOW;
 bool aux_level3_register_1bit_0_node_3 = LOW;
-bool aux_level3_register_1bit_0_not_4 = LOW;
+bool aux_level3_register_1bit_0_mux_4 = LOW;
 bool aux_level3_register_1bit_0_not_5 = LOW;
-bool aux_level3_register_1bit_0_mux_6 = LOW;
 bool aux_level3_register_1bit_0_d_flip_flop_7_0_q = LOW;
 bool aux_level3_register_1bit_0_d_flip_flop_7_0_q_next = LOW;
 bool aux_level3_register_1bit_0_d_flip_flop_7_1_q = HIGH;
 bool aux_level3_register_1bit_0_d_flip_flop_7_1_q_next = HIGH;
 bool aux_level3_register_1bit_0_d_flip_flop_7_0_q_inclk = HIGH;
 bool aux_level3_register_1bit_0_d_flip_flop_7_0_q_last = LOW;
+bool aux_level3_register_1bit_0_node_8 = LOW;
 bool aux_level3_register_1bit_0_node_9 = LOW;
-bool aux_level3_register_1bit_0_node_10 = LOW;
 bool aux_ic_input_level3_register_1bit_0_0 = LOW;
 bool aux_ic_input_level3_register_1bit_0_1 = LOW;
 bool aux_ic_input_level3_register_1bit_0_2 = LOW;
@@ -65,21 +64,20 @@ void computeLogic() {
     aux_ic_input_level3_register_1bit_0_1 = input_switch2_val;
     aux_ic_input_level3_register_1bit_0_2 = input_switch3_val;
     aux_ic_input_level3_register_1bit_0_3 = input_switch4_val;
-    aux_level3_register_1bit_0_node_2 = aux_ic_input_level3_register_1bit_0_2;
     aux_level3_register_1bit_0_node_0 = aux_ic_input_level3_register_1bit_0_0;
+    aux_level3_register_1bit_0_node_2 = aux_ic_input_level3_register_1bit_0_2;
     aux_level3_register_1bit_0_node_3 = aux_ic_input_level3_register_1bit_0_3;
     aux_level3_register_1bit_0_node_1 = aux_ic_input_level3_register_1bit_0_1;
-    aux_level3_register_1bit_0_not_5 = !aux_level3_register_1bit_0_node_2;
-    aux_level3_register_1bit_0_not_4 = !aux_level3_register_1bit_0_node_3;
     //Multiplexer
-    if ((aux_level3_register_1bit_0_not_5) == 0) {
-        aux_level3_register_1bit_0_mux_6 = aux_level3_register_1bit_0_node_0;
-    } else if ((aux_level3_register_1bit_0_not_5) == 1) {
-        aux_level3_register_1bit_0_mux_6 = aux_level3_register_1bit_0_d_flip_flop_7_0_q;
+    if ((aux_level3_register_1bit_0_node_2) == 0) {
+        aux_level3_register_1bit_0_mux_4 = aux_level3_register_1bit_0_d_flip_flop_7_0_q;
+    } else if ((aux_level3_register_1bit_0_node_2) == 1) {
+        aux_level3_register_1bit_0_mux_4 = aux_level3_register_1bit_0_node_0;
     } else {
-        aux_level3_register_1bit_0_mux_6 = LOW;
+        aux_level3_register_1bit_0_mux_4 = LOW;
     }
     //End of Multiplexer
+    aux_level3_register_1bit_0_not_5 = !aux_level3_register_1bit_0_node_3;
     //D FlipFlop
     if (g_sample) {
     aux_level3_register_1bit_0_d_flip_flop_7_0_q_next = aux_level3_register_1bit_0_d_flip_flop_7_0_q;
@@ -88,23 +86,23 @@ void computeLogic() {
         aux_level3_register_1bit_0_d_flip_flop_7_0_q_next = aux_level3_register_1bit_0_d_flip_flop_7_0_q_last;
         aux_level3_register_1bit_0_d_flip_flop_7_1_q_next = !aux_level3_register_1bit_0_d_flip_flop_7_0_q_last;
     }
-    if (!HIGH || !aux_level3_register_1bit_0_not_4) { 
+    if (!HIGH || !aux_level3_register_1bit_0_not_5) { 
         aux_level3_register_1bit_0_d_flip_flop_7_0_q_next = !HIGH; //Preset
-        aux_level3_register_1bit_0_d_flip_flop_7_1_q_next = !aux_level3_register_1bit_0_not_4; //Clear
+        aux_level3_register_1bit_0_d_flip_flop_7_1_q_next = !aux_level3_register_1bit_0_not_5; //Clear
     }
     }
     //End of D FlipFlop
-    aux_level3_register_1bit_0_node_9 = aux_level3_register_1bit_0_d_flip_flop_7_0_q;
-    aux_level3_register_1bit_0_node_10 = aux_level3_register_1bit_0_d_flip_flop_7_1_q;
-    aux_level3_register_1bit_0_q = aux_level3_register_1bit_0_node_9;
-    aux_level3_register_1bit_0_notq_1 = aux_level3_register_1bit_0_node_10;
+    aux_level3_register_1bit_0_node_8 = aux_level3_register_1bit_0_d_flip_flop_7_0_q;
+    aux_level3_register_1bit_0_node_9 = aux_level3_register_1bit_0_d_flip_flop_7_1_q;
+    aux_level3_register_1bit_0_q = aux_level3_register_1bit_0_node_8;
+    aux_level3_register_1bit_0_q_bar_1 = aux_level3_register_1bit_0_node_9;
     // End IC: LEVEL3_REGISTER_1BIT
 }
 
 void commitFlipFlops() {
     // Clocks and data at the end of this tick, for the next one to compare with. //
     aux_level3_register_1bit_0_d_flip_flop_7_0_q_inclk = aux_level3_register_1bit_0_node_1;
-    aux_level3_register_1bit_0_d_flip_flop_7_0_q_last = aux_level3_register_1bit_0_mux_6;
+    aux_level3_register_1bit_0_d_flip_flop_7_0_q_last = aux_level3_register_1bit_0_mux_4;
     // All outputs at once. //
     aux_level3_register_1bit_0_d_flip_flop_7_0_q = aux_level3_register_1bit_0_d_flip_flop_7_0_q_next;
     aux_level3_register_1bit_0_d_flip_flop_7_1_q = aux_level3_register_1bit_0_d_flip_flop_7_1_q_next;
@@ -127,5 +125,5 @@ void loop() {
 
     // Writing output data. //
     digitalWrite(led1_1, aux_level3_register_1bit_0_q);
-    digitalWrite(led2_1, aux_level3_register_1bit_0_notq_1);
+    digitalWrite(led2_1, aux_level3_register_1bit_0_q_bar_1);
 }

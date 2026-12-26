@@ -15,14 +15,12 @@ module level5_controller_4bit_ic (
     output ctrl3
 );
 
-wire aux_or_1;
 
 // Internal logic
-assign aux_or_1 = (opcode3 | opcode2);
 
 assign ctrl0 = opcode0;
 assign ctrl1 = opcode1;
-assign ctrl2 = aux_or_1;
+assign ctrl2 = opcode2;
 assign ctrl3 = opcode3;
 endmodule
 

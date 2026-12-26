@@ -3,13 +3,13 @@
 // ==================================================================== //
 
 
-// Module for Mux[0] (generated from level2_mux_2to1.panda)
+// Module for Mux0 (generated from level2_mux_2to1.panda)
 module level2_mux_2to1 (
     input data0,
     input data1,
     input sel0,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -28,10 +28,10 @@ wire aux_and_2;
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
+assign out = aux_and_2;
 endmodule
 
-// Module for BusMux_Left_S1 (generated from level4_bus_mux_4bit.panda)
+// Module for LeftBy1 (generated from level4_bus_mux_4bit.panda)
 module level4_bus_mux_4bit (
     input in00,
     input in01,
@@ -48,14 +48,14 @@ module level4_bus_mux_4bit (
     output out3
 );
 
-// IC instance: Mux[0] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_1_p_output;
-// IC instance: Mux[1] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_2_p_output;
-// IC instance: Mux[2] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_3_p_output;
-// IC instance: Mux[3] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_4_p_output;
+// IC instance: Mux0 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_1_out;
+// IC instance: Mux1 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_2_out;
+// IC instance: Mux2 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_3_out;
+// IC instance: Mux3 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_4_out;
 
 // Internal logic
 level2_mux_2to1 level2_mux_2to1_inst_1 (
@@ -63,34 +63,34 @@ level2_mux_2to1 level2_mux_2to1_inst_1 (
     .data1(in10),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_1_p_output)
+    .out(w_level2_mux_2to1_inst_1_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_2 (
     .data0(in01),
     .data1(in11),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_2_p_output)
+    .out(w_level2_mux_2to1_inst_2_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_3 (
     .data0(in02),
     .data1(in12),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_3_p_output)
+    .out(w_level2_mux_2to1_inst_3_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_4 (
     .data0(in03),
     .data1(in13),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_4_p_output)
+    .out(w_level2_mux_2to1_inst_4_out)
 );
 
-assign out0 = w_level2_mux_2to1_inst_1_p_output;
-assign out1 = w_level2_mux_2to1_inst_2_p_output;
-assign out2 = w_level2_mux_2to1_inst_3_p_output;
-assign out3 = w_level2_mux_2to1_inst_4_p_output;
+assign out0 = w_level2_mux_2to1_inst_1_out;
+assign out1 = w_level2_mux_2to1_inst_2_out;
+assign out2 = w_level2_mux_2to1_inst_3_out;
+assign out3 = w_level2_mux_2to1_inst_4_out;
 endmodule
 
 // Module for LEVEL5_BARREL_ROTATOR (generated from level5_barrel_rotator.panda)
@@ -99,8 +99,8 @@ module level5_barrel_rotator_ic (
     input data1,
     input data2,
     input data3,
-    input rotate_amount0,
-    input rotate_amount1,
+    input rotateamount0,
+    input rotateamount1,
     input direction,
     output result0,
     output result1,
@@ -108,27 +108,27 @@ module level5_barrel_rotator_ic (
     output result3
 );
 
-// IC instance: BusMux_Left_S1 (level4_bus_mux_4bit)
+// IC instance: LeftBy1 (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_1_out0;
 wire w_level4_bus_mux_4bit_inst_1_out1;
 wire w_level4_bus_mux_4bit_inst_1_out2;
 wire w_level4_bus_mux_4bit_inst_1_out3;
-// IC instance: BusMux_Left_S2 (level4_bus_mux_4bit)
+// IC instance: LeftBy2 (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_2_out0;
 wire w_level4_bus_mux_4bit_inst_2_out1;
 wire w_level4_bus_mux_4bit_inst_2_out2;
 wire w_level4_bus_mux_4bit_inst_2_out3;
-// IC instance: BusMux_Right_S1 (level4_bus_mux_4bit)
+// IC instance: RightBy1 (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_3_out0;
 wire w_level4_bus_mux_4bit_inst_3_out1;
 wire w_level4_bus_mux_4bit_inst_3_out2;
 wire w_level4_bus_mux_4bit_inst_3_out3;
-// IC instance: BusMux_Right_S2 (level4_bus_mux_4bit)
+// IC instance: RightBy2 (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_4_out0;
 wire w_level4_bus_mux_4bit_inst_4_out1;
 wire w_level4_bus_mux_4bit_inst_4_out2;
 wire w_level4_bus_mux_4bit_inst_4_out3;
-// IC instance: BusMux_Direction (level4_bus_mux_4bit)
+// IC instance: Direction (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_5_out0;
 wire w_level4_bus_mux_4bit_inst_5_out1;
 wire w_level4_bus_mux_4bit_inst_5_out2;
@@ -144,7 +144,7 @@ level4_bus_mux_4bit level4_bus_mux_4bit_inst_1 (
     .in11(data0),
     .in12(data1),
     .in13(data2),
-    .sel(rotate_amount0),
+    .sel(rotateamount0),
     .out0(w_level4_bus_mux_4bit_inst_1_out0),
     .out1(w_level4_bus_mux_4bit_inst_1_out1),
     .out2(w_level4_bus_mux_4bit_inst_1_out2),
@@ -159,7 +159,7 @@ level4_bus_mux_4bit level4_bus_mux_4bit_inst_2 (
     .in11(w_level4_bus_mux_4bit_inst_1_out3),
     .in12(w_level4_bus_mux_4bit_inst_1_out0),
     .in13(w_level4_bus_mux_4bit_inst_1_out1),
-    .sel(rotate_amount1),
+    .sel(rotateamount1),
     .out0(w_level4_bus_mux_4bit_inst_2_out0),
     .out1(w_level4_bus_mux_4bit_inst_2_out1),
     .out2(w_level4_bus_mux_4bit_inst_2_out2),
@@ -174,7 +174,7 @@ level4_bus_mux_4bit level4_bus_mux_4bit_inst_3 (
     .in11(data2),
     .in12(data3),
     .in13(data0),
-    .sel(rotate_amount0),
+    .sel(rotateamount0),
     .out0(w_level4_bus_mux_4bit_inst_3_out0),
     .out1(w_level4_bus_mux_4bit_inst_3_out1),
     .out2(w_level4_bus_mux_4bit_inst_3_out2),
@@ -189,7 +189,7 @@ level4_bus_mux_4bit level4_bus_mux_4bit_inst_4 (
     .in11(w_level4_bus_mux_4bit_inst_3_out3),
     .in12(w_level4_bus_mux_4bit_inst_3_out0),
     .in13(w_level4_bus_mux_4bit_inst_3_out1),
-    .sel(rotate_amount1),
+    .sel(rotateamount1),
     .out0(w_level4_bus_mux_4bit_inst_4_out0),
     .out1(w_level4_bus_mux_4bit_inst_4_out1),
     .out2(w_level4_bus_mux_4bit_inst_4_out2),
@@ -247,8 +247,8 @@ level5_barrel_rotator_ic level5_barrel_rotator_ic_inst_1 (
     .data1(input_switch2),
     .data2(input_switch3),
     .data3(input_switch4),
-    .rotate_amount0(input_switch5),
-    .rotate_amount1(input_switch6),
+    .rotateamount0(input_switch5),
+    .rotateamount1(input_switch6),
     .direction(input_switch7),
     .result0(w_level5_barrel_rotator_ic_inst_1_result0),
     .result1(w_level5_barrel_rotator_ic_inst_1_result1),

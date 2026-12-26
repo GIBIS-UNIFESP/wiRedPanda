@@ -89,48 +89,23 @@ void TestLevel3Comparator4Bit::cleanup()
     }
 }
 
-void TestLevel3Comparator4Bit::testComparator4Bit_data()
-{
-    QTest::addColumn<int>("valueA");
-    QTest::addColumn<int>("valueB");
-    QTest::addColumn<bool>("expectedGreater");
-    QTest::addColumn<bool>("expectedEqual");
-    QTest::addColumn<bool>("expectedLess");
-
-    QTest::newRow("5 > 3") << 5 << 3 << true << false << false;
-    QTest::newRow("3 < 5") << 3 << 5 << false << false << true;
-    QTest::newRow("5 == 5") << 5 << 5 << false << true << false;
-    QTest::newRow("0 == 0") << 0 << 0 << false << true << false;
-    QTest::newRow("15 > 0") << 15 << 0 << true << false << false;
-    QTest::newRow("0 < 15") << 0 << 15 << false << false << true;
-    QTest::newRow("7 == 7") << 7 << 7 << false << true << false;
-    QTest::newRow("12 > 8") << 12 << 8 << true << false << false;
-    QTest::newRow("8 < 12") << 8 << 12 << false << false << true;
-    QTest::newRow("15 == 15") << 15 << 15 << false << true << false;
-    QTest::newRow("10 < 11") << 10 << 11 << false << false << true;
-    QTest::newRow("11 > 10") << 11 << 10 << true << false << false;
-}
-
 void TestLevel3Comparator4Bit::testComparator4Bit()
 {
-    QFETCH(int, valueA);
-    QFETCH(int, valueB);
-    QFETCH(bool, expectedGreater);
-    QFETCH(bool, expectedEqual);
-    QFETCH(bool, expectedLess);
-
     auto &f = *s_level3Comparator4bit;
 
     f.tieStandalone();
-    for (int i = 0; i < 4; ++i) {
-        f.swA[i]->setOn((valueA >> i) & 1);
-        f.swB[i]->setOn((valueB >> i) & 1);
+    for (int a = 0; a < 16; ++a) {
+        for (int b = 0; b < 16; ++b) {
+            for (int i = 0; i < 4; ++i) {
+                f.swA[i]->setOn((a >> i) & 1);
+                f.swB[i]->setOn((b >> i) & 1);
+            }
+            f.sim->update();
+            QCOMPARE(inputStatus(f.ledGreater), a > b);
+            QCOMPARE(inputStatus(f.ledEqual), a == b);
+            QCOMPARE(inputStatus(f.ledLess), a < b);
+        }
     }
-    f.sim->update();
-
-    QCOMPARE(inputStatus(f.ledGreater), expectedGreater);
-    QCOMPARE(inputStatus(f.ledEqual), expectedEqual);
-    QCOMPARE(inputStatus(f.ledLess), expectedLess);
 }
 
 // 74LS85 cascade behaviour: when the two nibbles are EQUAL the result follows

@@ -71,41 +71,18 @@ void TestLevel3Comparator4BitEquality::cleanup()
     }
 }
 
-void TestLevel3Comparator4BitEquality::testComparator4BitEquality_data()
-{
-    QTest::addColumn<int>("valueA");
-    QTest::addColumn<int>("valueB");
-    QTest::addColumn<bool>("expectedEqual");
-
-    // Equal cases
-    QTest::newRow("eq_0000_0000") << 0 << 0 << true;
-    QTest::newRow("eq_1111_1111") << 15 << 15 << true;
-    QTest::newRow("eq_0101_0101") << 5 << 5 << true;
-    QTest::newRow("eq_1010_1010") << 10 << 10 << true;
-
-    // Not-equal cases
-    QTest::newRow("neq_0000_0001") << 0 << 1 << false;
-    QTest::newRow("neq_1000_0000") << 8 << 0 << false;
-    QTest::newRow("neq_0101_1010") << 5 << 10 << false;
-    QTest::newRow("neq_1111_0000") << 15 << 0 << false;
-    QTest::newRow("neq_0011_0101") << 3 << 5 << false;
-    QTest::newRow("neq_0111_0001") << 7 << 1 << false;
-    QTest::newRow("neq_1111_1110") << 15 << 14 << false;
-}
-
 void TestLevel3Comparator4BitEquality::testComparator4BitEquality()
 {
-    QFETCH(int, valueA);
-    QFETCH(int, valueB);
-    QFETCH(bool, expectedEqual);
-
     auto &f = *s_level3Comparator4bitEquality;
 
-    for (int i = 0; i < 4; ++i) {
-        f.inputA[i]->setOn((valueA >> i) & 1);
-        f.inputB[i]->setOn((valueB >> i) & 1);
+    for (int a = 0; a < 16; ++a) {
+        for (int b = 0; b < 16; ++b) {
+            for (int i = 0; i < 4; ++i) {
+                f.inputA[i]->setOn((a >> i) & 1);
+                f.inputB[i]->setOn((b >> i) & 1);
+            }
+            f.sim->update();
+            QCOMPARE(inputStatus(f.ledEqual), a == b);
+        }
     }
-    f.sim->update();
-
-    QCOMPARE(inputStatus(f.ledEqual), expectedEqual);
 }

@@ -3,13 +3,13 @@
 // ==================================================================== //
 
 
-// Module for Mux[0] (generated from level2_mux_2to1.panda)
+// Module for Mux0 (generated from level2_mux_2to1.panda)
 module level2_mux_2to1 (
     input data0,
     input data1,
     input sel0,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -28,10 +28,10 @@ wire aux_and_2;
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
+assign out = aux_and_2;
 endmodule
 
-// Module for BusMux[0-3] (generated from level4_bus_mux_4bit.panda)
+// Module for MuxLow (generated from level4_bus_mux_4bit.panda)
 module level4_bus_mux_4bit (
     input in00,
     input in01,
@@ -48,14 +48,14 @@ module level4_bus_mux_4bit (
     output out3
 );
 
-// IC instance: Mux[0] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_1_p_output;
-// IC instance: Mux[1] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_2_p_output;
-// IC instance: Mux[2] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_3_p_output;
-// IC instance: Mux[3] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_4_p_output;
+// IC instance: Mux0 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_1_out;
+// IC instance: Mux1 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_2_out;
+// IC instance: Mux2 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_3_out;
+// IC instance: Mux3 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_4_out;
 
 // Internal logic
 level2_mux_2to1 level2_mux_2to1_inst_1 (
@@ -63,34 +63,34 @@ level2_mux_2to1 level2_mux_2to1_inst_1 (
     .data1(in10),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_1_p_output)
+    .out(w_level2_mux_2to1_inst_1_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_2 (
     .data0(in01),
     .data1(in11),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_2_p_output)
+    .out(w_level2_mux_2to1_inst_2_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_3 (
     .data0(in02),
     .data1(in12),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_3_p_output)
+    .out(w_level2_mux_2to1_inst_3_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_4 (
     .data0(in03),
     .data1(in13),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_4_p_output)
+    .out(w_level2_mux_2to1_inst_4_out)
 );
 
-assign out0 = w_level2_mux_2to1_inst_1_p_output;
-assign out1 = w_level2_mux_2to1_inst_2_p_output;
-assign out2 = w_level2_mux_2to1_inst_3_p_output;
-assign out3 = w_level2_mux_2to1_inst_4_p_output;
+assign out0 = w_level2_mux_2to1_inst_1_out;
+assign out1 = w_level2_mux_2to1_inst_2_out;
+assign out2 = w_level2_mux_2to1_inst_3_out;
+assign out3 = w_level2_mux_2to1_inst_4_out;
 endmodule
 
 // Module for LEVEL4_BUS_MUX_8BIT (generated from level4_bus_mux_8bit.panda)
@@ -122,12 +122,12 @@ module level4_bus_mux_8bit_ic (
     output out7
 );
 
-// IC instance: BusMux[0-3] (level4_bus_mux_4bit)
+// IC instance: MuxLow (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_1_out0;
 wire w_level4_bus_mux_4bit_inst_1_out1;
 wire w_level4_bus_mux_4bit_inst_1_out2;
 wire w_level4_bus_mux_4bit_inst_1_out3;
-// IC instance: BusMux[4-7] (level4_bus_mux_4bit)
+// IC instance: MuxHigh (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_2_out0;
 wire w_level4_bus_mux_4bit_inst_2_out1;
 wire w_level4_bus_mux_4bit_inst_2_out2;

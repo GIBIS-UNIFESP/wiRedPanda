@@ -19,10 +19,11 @@ Level Structure:
 - Level 3: Enhanced Logic & 1-bit Systems (5 generators)
 - Level 4: 4-bit Arithmetic & Systems (13 generators)
 - Level 5: 4-bit Control & Advanced (11 generators)
-- Level 6: 8-bit Arithmetic & Storage (8 generators)
+- Level 6: 8-bit Arithmetic & Storage (9 generators)
 - Level 7: CPU Building Blocks (8 generators)
 - Level 8: Pipeline Stages (4 generators)
 - Level 9: Complete CPUs (6 generators)
+- Not part of the CPU: wireless_passthrough
 """
 
 import ast
@@ -47,53 +48,20 @@ def discover_generators(generators_dir: Path) -> list[str]:
     return generators
 
 
-def extract_component_names(script_path: Path) -> list[str]:
-    """Extract all output component names from a generator script.
-
-    Reads the output_file assignment from the script, or derives the name from
-    the script's own file name when the path is built elsewhere (the generators
-    that only configure a shared builder).
-
-    Returns a list of component names (without .panda extension).
-    """
-    try:
-        content = script_path.read_text(encoding="utf-8")
-
-        # Look for literal string: output_file = ... / "component.panda"
-        match = re.search(r'output_file\s*=\s*(?:str\()?\s*[^"]*?[/\\]\s*["\']([^"\']+)\.panda["\']', content)
-        if match:
-            return [match.group(1)]
-
-        # Look for simple string without .panda extension
-        match = re.search(r'output_file\s*=\s*str\([^)]*[/\\]\s*["\']([^"\']+)["\']', content)
-        if match:
-            return [match.group(1)]
-
-        # Fallback to script name
-        match = re.match(r"create_(.+?)\.py$", script_path.name)
-        return [match.group(1)] if match else []
-    except OSError as e:
-        print(f"⚠️  Could not read {script_path.name}: {e}")
-        match = re.match(r"create_(.+?)\.py$", script_path.name)
-        return [match.group(1)] if match else []
+def component_name(script: str) -> str:
+    """Name of the component that a generator script makes: create_X.py makes X.panda."""
+    return script.removeprefix("create_").removesuffix(".py")
 
 
 def extract_dependencies(script_path: Path) -> set[str]:
     """Extract IC component dependencies from a generator script.
 
-    Dependencies are always written as plain string literals naming another
-    component, e.g. ``instantiate_ic(str(IC_COMPONENTS_DIR / "level2_full_adder_1bit"))``.
-    We parse the script with ``ast`` and scan only *value* string literals,
-    skipping docstrings (a bare string-expression statement) and ignoring
-    comments for free. This is why we don't strip text by hand: a single-line
-    docstring opens and closes a triple-quoted string on one line, which
-    defeats naive line-by-line toggling — that would flip the "inside a string"
-    state and silently drop every dependency in the rest of the file.
-
-    The script's own output components are excluded.
+    A generator names the components it uses as plain string literals, e.g.
+    ``instantiate_ic("level2_full_adder_1bit", ...)``. Those are looked for in the
+    parsed script, because comments and docstrings also mention components, but
+    are not dependencies. The script's own component is excluded.
     """
     dependencies: set[str] = set()
-    output_components = set(extract_component_names(script_path))
     component_pattern = re.compile(r"level\d+_[a-z0-9_]+")
 
     try:
@@ -108,9 +76,8 @@ def extract_dependencies(script_path: Path) -> set[str]:
         print(f"⚠️  Could not parse {script_path.name}: {e}")
         return dependencies
 
-    # Collect docstring nodes (the first statement of a module/class/function
-    # when it is a bare string literal) so prose like "Level 9: Complete CPUs"
-    # is never mistaken for a dependency.
+    # Docstring: the first statement of a module, class or function, when it is
+    # only a string
     docstring_nodes = set()
     for node in ast.walk(tree):
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -124,11 +91,9 @@ def extract_dependencies(script_path: Path) -> set[str]:
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str) and node not in docstring_nodes:
-            for match in component_pattern.findall(node.value):
-                if match not in output_components:
-                    dependencies.add(match)
+            dependencies.update(component_pattern.findall(node.value))
 
-    return dependencies
+    return dependencies - {component_name(script_path.name)}
 
 
 def build_dependency_graph(
@@ -140,18 +105,8 @@ def build_dependency_graph(
     - Dict mapping generator script name to set of components it depends on
     - Dict mapping component name to generator script that produces it
     """
-    dep_graph = {}
-    component_to_gen = {}
-
-    for script in generator_scripts:
-        script_path = generators_dir / script
-        deps = extract_dependencies(script_path)
-        dep_graph[script] = deps
-
-        # Track which generator produces which component(s)
-        for component in extract_component_names(script_path):
-            component_to_gen[component] = script
-
+    dep_graph = {script: extract_dependencies(generators_dir / script) for script in generator_scripts}
+    component_to_gen = {component_name(script): script for script in generator_scripts}
     return dep_graph, component_to_gen
 
 
@@ -180,22 +135,13 @@ def topological_sort(
         in_degree[gen] = 0
 
     # Build edges: if generator A depends on component from B, add edge B -> A
-    # Track edges as a set to avoid inflating in_degree when a generator
-    # depends on multiple outputs from the same producer (e.g. register_file
-    # depends on decoder_2to4, decoder_3to8, decoder_4to16 all from decoder_nbit)
-    seen_edges: set[tuple[str, str]] = set()
     missing_deps: dict[str, set[str]] = {}
 
     for gen in generators:
         for component_dep in dependency_graph[gen]:
             if component_dep in component_to_gen:
-                producer = component_to_gen[component_dep]
-                if producer != gen and producer in gen_graph:
-                    edge = (producer, gen)
-                    if edge not in seen_edges:
-                        seen_edges.add(edge)
-                        gen_graph[producer].add(gen)
-                        in_degree[gen] += 1
+                gen_graph[component_to_gen[component_dep]].add(gen)
+                in_degree[gen] += 1
             else:
                 # Track missing dependencies for reporting
                 if gen not in missing_deps:
@@ -252,8 +198,7 @@ async def outdated_components(saved_dir: Path, generated_dir: Path) -> list[str]
     compare their elements, positions and connections, because a new application
     version can write the same circuit differently.
     """
-    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "MCP" / "Client"))
-    from mcp_client.mcp_infrastructure import MCPInfrastructure
+    from ic_builder_base import MCPInfrastructure
 
     saved = {path.name: path for path in saved_dir.glob("*.panda")}
     generated = {path.name: path for path in generated_dir.glob("*.panda")}
@@ -326,8 +271,8 @@ class GeneratorRunner:
         self.jobs = jobs
         self.generators_dir = Path(__file__).parent
         self.results: dict[str, tuple[bool, str]] = {}
-        self.start_time = None
-        self.end_time = None
+        self.start_time: datetime | None = None
+        self.end_time: datetime | None = None
         self.dependency_graph: dict[str, set[str]] = {}
         self.component_to_gen: dict[str, str] = {}
 
@@ -369,14 +314,15 @@ class GeneratorRunner:
 
     async def run_all(self, generators: list[str]) -> dict[str, tuple[bool, str]]:
         """Run all generators in dependency order"""
-        self.start_time = datetime.now()
+        start_time = datetime.now()
+        self.start_time = start_time
 
         # Build dependency graph and sort generators
         self.dependency_graph, self.component_to_gen = build_dependency_graph(self.generators_dir, generators)
         sorted_generators = topological_sort(generators, self.dependency_graph, self.component_to_gen)
 
         print(f"🚀 Running {len(generators)} IC generators...")
-        print(f"   Start time: {self.start_time.strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"   Start time: {start_time.strftime('%Y-%m-%d %H:%M:%S')}")
         print("   Execution order: Dependency-based (topologically sorted)")
         print()
 
@@ -570,5 +516,4 @@ async def main():
 
 
 if __name__ == "__main__":
-    exit_code = asyncio.run(main())
-    sys.exit(exit_code)
+    sys.exit(asyncio.run(main()))

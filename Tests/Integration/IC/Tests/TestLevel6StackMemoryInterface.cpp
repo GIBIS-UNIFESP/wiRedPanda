@@ -22,6 +22,7 @@ struct StackMemoryInterfaceFixture {
     IC *ic = nullptr;
     InputSwitch *dataInSwitches[8] = {};
     InputSwitch *addressSwitches[8] = {};
+    InputSwitch *spLoadValue[8] = {};
     InputSwitch *spLoad = nullptr;
     InputSwitch *spPush = nullptr;
     InputSwitch *spPop = nullptr;
@@ -53,6 +54,8 @@ struct StackMemoryInterfaceFixture {
                     memWrite, clk, ic);
 
         for (int i = 0; i < 8; ++i) {
+            spLoadValue[i] = new InputSwitch();
+            builder.add(spLoadValue[i]);
             dataInSwitches[i] = new InputSwitch();
             addressSwitches[i] = new InputSwitch();
             spOut[i] = new Led();
@@ -62,6 +65,7 @@ struct StackMemoryInterfaceFixture {
         }
 
         for (int i = 0; i < 8; ++i) {
+            builder.connect(spLoadValue[i], 0, ic, QString("SPLoadValue[%1]").arg(i));
             builder.connect(dataInSwitches[i], 0, ic, QString("DataIn[%1]").arg(i));
             builder.connect(addressSwitches[i], 0, ic, QString("Address[%1]").arg(i));
             builder.connect(ic, QString("SP[%1]").arg(i), spOut[i], 0);
@@ -69,10 +73,10 @@ struct StackMemoryInterfaceFixture {
             builder.connect(ic, QString("FinalAddress[%1]").arg(i), finalAddrLeds[i], 0);
         }
 
-        builder.connect(spLoad, 0, ic, "SP_Load");
-        builder.connect(spPush, 0, ic, "SP_Push");
-        builder.connect(spPop, 0, ic, "SP_Pop");
-        builder.connect(spReset, 0, ic, "SP_Reset");
+        builder.connect(spLoad, 0, ic, "SPLoad");
+        builder.connect(spPush, 0, ic, "SPPush");
+        builder.connect(spPop, 0, ic, "SPPop");
+        builder.connect(spReset, 0, ic, "SPReset");
         builder.connect(addressSelect, 0, ic, "AddressSelect");
         builder.connect(memWrite, 0, ic, "MemWrite");
         builder.connect(clk, 0, ic, "Clock");
@@ -191,8 +195,8 @@ void TestLevel6StackMemoryInterface::testStackMemoryInterface()
     f.sim->update();
     clockCycle(f.sim, f.clk);
 
-    // Disable write; reads are always active (F26: the dangling MemRead
-    // input was removed — DataOut continuously reflects the addressed word)
+    // Disable write; reads are always active: DataOut continuously reflects the
+    // addressed word
     f.memWrite->setOn(false);
     f.sim->update();
     clockCycle(f.sim, f.clk);
@@ -207,6 +211,7 @@ void TestLevel6StackMemoryInterface::testStackMemoryInterface()
 
     int expectedAddress = useStackPointer ? 0xFF : externalAddress;
     QCOMPARE(finalAddress & 0xFF, expectedAddress & 0xFF);
+    QCOMPARE(f.readDataOut(), dataToWrite);
 }
 
 // End-to-end stack semantics through this IC: push decrements SP, a write lands
@@ -254,4 +259,61 @@ void TestLevel6StackMemoryInterface::testStackLifoRoundTrip()
     // Pop -> SP = 0xFF (stack emptied back to its reset top)
     f.pulse(f.spPop);
     QCOMPARE(f.readSP(), 0xFF);
+}
+
+// Fill the whole 64-word stack from its reset position and unwind it: every
+// value must come back, in reverse order.
+void TestLevel6StackMemoryInterface::testFullStackDepth()
+{
+    auto &f = *s_level6StackMemIface;
+
+    f.addressSelect->setOn(true);
+    f.pulse(f.spReset);
+
+    const auto patternFor = [](int depth) { return (depth * 37 + 0x5B) & 0xFF; };
+    for (int depth = 0; depth < 64; ++depth) {
+        f.pulse(f.spPush);
+        const int value = patternFor(depth);
+        for (int i = 0; i < 8; ++i) {
+            f.dataInSwitches[i]->setOn((value >> i) & 1);
+        }
+        f.sim->update();
+        f.pulse(f.memWrite);
+    }
+    QCOMPARE(f.readSP(), 0xFF - 64);
+
+    for (int depth = 63; depth >= 0; --depth) {
+        QCOMPARE(f.readDataOut(), patternFor(depth));
+        f.pulse(f.spPop);
+    }
+    QCOMPARE(f.readSP(), 0xFF);
+}
+
+// SPLoadValue moves the stack; SPReset brings it back without a clock edge and
+// leaves the memory alone.
+void TestLevel6StackMemoryInterface::testLoadAndAsyncReset()
+{
+    auto &f = *s_level6StackMemIface;
+
+    f.addressSelect->setOn(true);
+    f.pulse(f.spReset);
+    for (int i = 0; i < 8; ++i) {
+        f.dataInSwitches[i]->setOn((0x6E >> i) & 1);
+        f.spLoadValue[i]->setOn((0xA5 >> i) & 1);
+    }
+    f.sim->update();
+    f.pulse(f.memWrite);
+    QCOMPARE(f.readDataOut(), 0x6E);
+
+    f.pulse(f.spLoad);
+    QCOMPARE(f.readSP(), 0xA5);
+    QCOMPARE(f.readDataOut(), 0x00);
+
+    f.spReset->setOn(true);
+    f.sim->update();
+    QCOMPARE(f.readSP(), 0xFF);
+    f.spReset->setOn(false);
+    f.sim->update();
+    QCOMPARE(f.readSP(), 0xFF);
+    QCOMPARE(f.readDataOut(), 0x6E);
 }

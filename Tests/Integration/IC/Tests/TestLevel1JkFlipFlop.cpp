@@ -19,7 +19,7 @@ using CPUTestUtils::loadBuildingBlockIC;
 // Inputs: J, K, Clock, Preset (active LOW), Clear (active LOW)
 // Outputs: Q, Q_bar
 //
-// Classic pulse-triggered master-slave JK (7476-style, F55): the master
+// Classic pulse-triggered master-slave JK (like the 7476): the master
 // samples J/K (with slave feedback) while Clock=1; Q changes on the FALLING
 // edge, i.e. by the end of a full clock pulse:
 //   J=0, K=0 -> Hold (Q unchanged)
@@ -39,7 +39,7 @@ struct JkFlipFlopFixture {
     Led *ledQ = nullptr, *ledQBar = nullptr;
     Simulation *sim = nullptr;
 
-    bool build()
+    bool build(bool connectPresetClear = true)
     {
         workspace = std::make_unique<WorkSpace>();
         CircuitBuilder builder(workspace->scene());
@@ -60,8 +60,10 @@ struct JkFlipFlopFixture {
         builder.connect(jIn, 0, ic, "J");
         builder.connect(kIn, 0, ic, "K");
         builder.connect(clockIn, 0, ic, "Clock");
-        builder.connect(presetIn, 0, ic, "Preset");
-        builder.connect(clearIn, 0, ic, "Clear");
+        if (connectPresetClear) {
+            builder.connect(presetIn, 0, ic, "Preset");
+            builder.connect(clearIn, 0, ic, "Clear");
+        }
         builder.connect(ic, "Q", ledQ, 0);
         builder.connect(ic, "Q_bar", ledQBar, 0);
 
@@ -214,9 +216,7 @@ void TestLevel1JKFlipFlop::testToggle()
 }
 
 // Q must not change while the clock is held high, even if J/K flip during
-// the high phase — the slave is locked until the falling edge. (Before F55
-// the slave was transparent during CLK=1, so J/K changes leaked straight
-// to Q.)
+// the high phase — the slave is locked until the falling edge.
 void TestLevel1JKFlipFlop::testHoldDuringClockHigh()
 {
     auto &f = *s_level1JkFlipFlop;
@@ -336,11 +336,11 @@ void TestLevel1JKFlipFlop::testPresetClearOverrideClock()
 }
 
 // Async Preset/Clear asserted *while the clock is held HIGH*, then carried
-// through the falling edge (F65). For the JK, Clock=1 opens the MASTER and
+// through the falling edge. For the JK, Clock=1 opens the MASTER and
 // locks the slave — the opposite phase from the D-FF. So the async injection
-// must force the slave directly (visible immediately) AND force the master
-// (F56 dual-latch injection), otherwise the master would carry a stale value
-// that corrupts Q on the falling-edge transfer. With J=K=0 there is no
+// must force the slave directly (visible immediately) AND force the master,
+// otherwise the master would carry a stale value that corrupts Q on the
+// falling-edge transfer. With J=K=0 there is no
 // competing command, so the forced value must survive the edge.
 void TestLevel1JKFlipFlop::testAsyncPresetClearUnderClockHigh()
 {
@@ -432,4 +432,20 @@ void TestLevel1JKFlipFlop::testPresetClearBothAsserted()
     f.sim->update();
     QCOMPARE(f.q(), false);
     QCOMPARE(f.qBar(), true);
+}
+
+// Preset and Clear are active low, so left unconnected they must read as high.
+void TestLevel1JKFlipFlop::testUnconnectedPresetClear()
+{
+    JkFlipFlopFixture f;
+    QVERIFY(f.build(false));
+
+    for (const bool set : {true, false, true}) {
+        f.jIn->setOn(set);
+        f.kIn->setOn(!set);
+        f.sim->update();
+        f.clockPulse();
+        QCOMPARE(f.q(), set);
+        QCOMPARE(f.qBar(), !set);
+    }
 }

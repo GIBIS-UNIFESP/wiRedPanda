@@ -48,7 +48,7 @@ struct Mux8to1Fixture {
         for (int i = 0; i < 3; ++i) {
             builder.connect(selectBit[i], 0, ic, QString("Sel[%1]").arg(i));
         }
-        builder.connect(ic, "Output", output, 0);
+        builder.connect(ic, "Out", output, 0);
 
         sim = builder.initSimulation();
         sim->update();
@@ -81,31 +81,23 @@ void TestLevel2MUX8To1::cleanup()
 // 8-to-1 Multiplexer Tests
 // ============================================================
 
-void TestLevel2MUX8To1::testMultiplexer8to1_data()
-{
-    QTest::addColumn<int>("selectValue");
-
-    for (int i = 0; i < 8; i++) {
-        QTest::newRow(qPrintable(QString("select_%1").arg(i))) << i;
-    }
-}
-
 void TestLevel2MUX8To1::testMultiplexer8to1()
 {
-    QFETCH(int, selectValue);
-
+    // Every data pattern with every select value
     auto &f = *s_level2Mux8to1;
 
-    for (int i = 0; i < 8; ++i) {
-        f.inputs[i]->setOn(i % 2 == 0);
+    for (int data = 0; data < 256; ++data) {
+        for (int i = 0; i < 8; ++i) {
+            f.inputs[i]->setOn((data >> i) & 1);
+        }
+        for (int s = 0; s < 8; ++s) {
+            for (int b = 0; b < 3; ++b) {
+                f.selectBit[b]->setOn((s >> b) & 1);
+            }
+            f.sim->update();
+            QCOMPARE(inputStatus(f.output), ((data >> s) & 1) != 0);
+        }
     }
-    for (int i = 0; i < 3; ++i) {
-        f.selectBit[i]->setOn((selectValue >> i) & 1);
-    }
-    f.sim->update();
-
-    bool expectedOutput = f.inputs[selectValue]->isOn();
-    QCOMPARE(inputStatus(f.output), expectedOutput);
 }
 
 // Active-high Enable (74153-style strobe): Enable=0 forces the output low;
@@ -139,7 +131,7 @@ void TestLevel2MUX8To1::testEnableGating()
         builder.connect(sel[i], 0, ic, QString("Sel[%1]").arg(i));
     }
     builder.connect(en, 0, ic, "Enable");
-    builder.connect(ic, "Output", out, 0);
+    builder.connect(ic, "Out", out, 0);
     auto *sim = builder.initSimulation();
 
     // Select Data[5]=1 (Sel=101); Enable low → output forced low.

@@ -46,7 +46,7 @@ struct BinaryCounter4bitFixture {
         for (int i = 0; i < 4; ++i) {
             counterOut[i] = new Led();
             builder.add(counterOut[i]);
-            builder.connect(ic, QString("Q%1").arg(i), counterOut[i], 0);
+            builder.connect(ic, QString("Q[%1]").arg(i), counterOut[i], 0);
         }
         builder.connect(clk, 0, ic, "Clock");
         builder.connect(ce, 0, ic, "CountEnable");
@@ -226,4 +226,29 @@ void TestLevel4BinaryCounter4Bit::testParallelLoad()
     f.sim->update();
     clockCycle(f.sim, f.clk);
     QCOMPARE(f.readCount(), 0xB);
+}
+
+// Load works while counting is off, and the asynchronous Reset wins over Load.
+void TestLevel4BinaryCounter4Bit::testControlPriority()
+{
+    auto &f = *s_level4BinaryCounter4bit;
+    f.tieFreeRun();
+    f.asyncClear();
+
+    f.ce->setOn(false);
+    f.load->setOn(true);
+    for (int i = 0; i < 4; ++i) {
+        f.data[i]->setOn((0x5 >> i) & 1);
+    }
+    f.sim->update();
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readCount(), 0x5);
+
+    f.clear->setOn(true);
+    f.sim->update();
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readCount(), 0x0);
+    f.clear->setOn(false);
+    f.load->setOn(false);
+    f.sim->update();
 }

@@ -43,12 +43,12 @@ struct ShiftRegisterPisoFixture {
         for (int i = 0; i < 4; ++i) {
             dataIn[i] = new InputSwitch();
             builder.add(dataIn[i]);
-            builder.connect(dataIn[i], 0, ic, QString("D%1").arg(i));
+            builder.connect(dataIn[i], 0, ic, QString("Data[%1]").arg(i));
         }
 
         serialOut = new Led();
         builder.add(serialOut);
-        builder.connect(ic, "SOUT", serialOut, 0);
+        builder.connect(ic, "SerialOut", serialOut, 0);
 
         sim = builder.initSimulation();
         sim->update();

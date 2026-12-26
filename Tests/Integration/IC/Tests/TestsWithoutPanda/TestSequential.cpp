@@ -471,10 +471,12 @@ void TestSequential::testShiftRegisterAsyncClear()
         int afterRelease = readMultiBitOutput(QVector<GraphicElement *>({
             &dataOut[0], &dataOut[1], &dataOut[2], &dataOut[3]
         }));
-        // Should have some non-zero value after continuing to shift
-        // (exact value depends on what we shifted, but not 0)
-        QVERIFY2(afterRelease != 0,
-            qPrintable(QString("Shift register should contain data after clear release, got %1").arg(afterRelease)));
+        // Only the bits shifted in after the clear are there, the last one in stage 0
+        int expected = 0;
+        for (int bit = shiftCount; bit < shiftInSequence.size(); ++bit) {
+            expected = ((expected << 1) | (shiftInSequence[bit] ? 1 : 0)) & 0xF;
+        }
+        QCOMPARE(afterRelease, expected);
     }
 }
 
@@ -549,9 +551,8 @@ void TestSequential::testSimpleStateMachine()
 }
 
 // ============================================================
-// ============================================================
 // Purpose: Verify all meaningful state transitions in 2-state FSM
-// Tests: 8 parametric cases covering transition patterns
+// Tests: Covering transition patterns
 
 void TestSequential::testFsmStateTransitions_data()
 {
@@ -641,9 +642,8 @@ void TestSequential::testFsmStateTransitions()
 }
 
 // ============================================================
-// ============================================================
 // Purpose: Verify setup/hold timing and rapid state changes
-// Tests: 4 parametric cases with rapid transitions
+// Tests: With rapid transitions
 
 void TestSequential::testFsmTimingEdgeCases_data()
 {
@@ -729,9 +729,8 @@ void TestSequential::testFsmTimingEdgeCases()
 }
 
 // ============================================================
-// ============================================================
 // Purpose: Verify FSM behavior over complex multi-cycle sequences
-// Tests: 6 parametric cases with varied sequences
+// Tests: With varied sequences
 
 void TestSequential::testFsmExtendedSequences_data()
 {
@@ -824,9 +823,8 @@ void TestSequential::testFsmExtendedSequences()
 }
 
 // ============================================================
-// ============================================================
 // Purpose: Verify that Q_not is always the complement of Q
-// Tests: 8 parametric cases verifying Q=!Q_not across state transitions
+// Tests: Verifying Q=!Q_not across state transitions
 
 void TestSequential::testFsmQnotComplementarity_data()
 {
@@ -891,7 +889,6 @@ void TestSequential::testFsmQnotComplementarity()
     QVERIFY2(complementViolations == 0, qPrintable(violationDetails.join("\n")));
 }
 
-// ============================================================
 // ============================================================
 // Purpose: Verify FSM remains stable over extended 100+ cycle sequences
 // Tests: Alternating pattern sustained for 100 cycles
@@ -967,9 +964,8 @@ void TestSequential::testFsmLongSequenceStability()
 }
 
 // ============================================================
-// ============================================================
-// Purpose: Verify that setting trigger=1 then trigger=0 locks state
-// Tests: Once set to 1, trigger=0 should hold state
+// Purpose: Verify that the state only changes on a clock edge
+// Tests: Trigger changes without a clock leave the state alone, both ways
 
 void TestSequential::testFsmStateLock()
 {
@@ -1015,7 +1011,6 @@ void TestSequential::testFsmStateLock()
     QCOMPARE(Q_no_clock, 0);  // Q still locked at 0
 }
 
-// ============================================================
 // ============================================================
 // Purpose: Verify FSM behavior with back-to-back clock edges (no settle)
 // Tests: Clock edges without settling between them
@@ -1067,7 +1062,6 @@ void TestSequential::testFsmRapidClockNoSettle()
     QCOMPARE(stateErrors, 0);
 }
 
-// ============================================================
 // ============================================================
 // Purpose: Verify FSM behavior when trigger changes during clock transition
 // Tests: Trigger change DURING rising/falling edge
@@ -1123,7 +1117,6 @@ void TestSequential::testFsmTriggerDuringClock()
     QCOMPARE(Q_after_clock, initialTrigger);
 }
 
-// ============================================================
 // ============================================================
 // Purpose: Verify FSM stability over very long sequences with state changes
 // Tests: 500+ cycle sequence with various patterns
@@ -1263,20 +1256,23 @@ void TestSequential::testTFlipFlopToggle()
 // Verifies set and reset functionality with clock synchronization
 void TestSequential::testSRFlipFlopSetReset_data()
 {
+    QTest::addColumn<bool>("startQ");
     QTest::addColumn<bool>("sInput");
     QTest::addColumn<bool>("rInput");
     QTest::addColumn<bool>("expectedQ");
 
-    // S=1, R=0: Set -> Q=1
-    QTest::newRow("Set (S=1,R=0)") << true << false << true;
-    // S=0, R=1: Reset -> Q=0
-    QTest::newRow("Reset (S=0,R=1)") << false << true << false;
-    // S=0, R=0: Hold (no change)
-    QTest::newRow("Hold (S=0,R=0)") << false << false << false;
+    // Each operation from both states, so none can pass by doing nothing
+    for (const bool startQ : {false, true}) {
+        const QByteArray from = startQ ? " from 1" : " from 0";
+        QTest::newRow("Set (S=1,R=0)" + from) << startQ << true << false << true;
+        QTest::newRow("Reset (S=0,R=1)" + from) << startQ << false << true << false;
+        QTest::newRow("Hold (S=0,R=0)" + from) << startQ << false << false << startQ;
+    }
 }
 
 void TestSequential::testSRFlipFlopSetReset()
 {
+    QFETCH(bool, startQ);
     QFETCH(bool, sInput);
     QFETCH(bool, rInput);
     QFETCH(bool, expectedQ);
@@ -1305,11 +1301,12 @@ void TestSequential::testSRFlipFlopSetReset()
     rSwitch.setOn(false);
     simulation->update();
 
-    // Pre-set to known state: Reset (R=1)
-    rSwitch.setOn(true);
+    // Put it in the start state
+    sSwitch.setOn(startQ);
+    rSwitch.setOn(!startQ);
     simulation->update();
     clockCycle(simulation, &clockSwitch);
-    rSwitch.setOn(false);  // Release reset for test
+    QCOMPARE(inputStatus(&ledQ), startQ);
 
     // Now apply test inputs
     sSwitch.setOn(sInput);

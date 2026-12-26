@@ -47,13 +47,13 @@ struct PriorityEncoder8to3Fixture {
         builder.add(ic);
 
         for (int i = 0; i < 8; ++i) {
-            builder.connect(inputs[i], 0, ic, QString("data[%1]").arg(i));
+            builder.connect(inputs[i], 0, ic, QString("Data[%1]").arg(i));
         }
         builder.connect(ei, 0, ic, "EI");
         for (int i = 0; i < 3; ++i) {
-            builder.connect(ic, QString("addr[%1]").arg(i), outLeds[i], 0);
+            builder.connect(ic, QString("Addr[%1]").arg(i), outLeds[i], 0);
         }
-        builder.connect(ic, "valid", validLed, 0);
+        builder.connect(ic, "Valid", validLed, 0);
         builder.connect(ic, "EO", eoLed, 0);
 
         sim = builder.initSimulation();

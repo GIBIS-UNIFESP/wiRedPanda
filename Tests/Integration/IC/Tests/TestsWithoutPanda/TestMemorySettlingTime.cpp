@@ -253,7 +253,7 @@ void TestMemorySettlingTime::testDecoderSettlingTime_cascaded()
              qPrintable(QString("cascaded decode of 0x%1 is not one-hot").arg(addressValue, 0, 16)));
 }
 
-void TestMemorySettlingTime::testReadMuxSettlingTime_data()
+void TestMemorySettlingTime::testDecoderTopologiesAgree_data()
 {
     QTest::addColumn<int>("addressValue");
 
@@ -263,7 +263,7 @@ void TestMemorySettlingTime::testReadMuxSettlingTime_data()
     QTest::newRow("addr_0x3F") << 0x3F;
 }
 
-void TestMemorySettlingTime::testReadMuxSettlingTime()
+void TestMemorySettlingTime::testDecoderTopologiesAgree()
 {
     QFETCH(int, addressValue);
 

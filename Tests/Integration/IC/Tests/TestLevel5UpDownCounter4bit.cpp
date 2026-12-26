@@ -20,7 +20,7 @@ using CPUTestUtils::loadBuildingBlockIC;
 struct UpDownCounter4bitFixture {
     std::unique_ptr<WorkSpace> workspace;
     IC *ic = nullptr;
-    InputSwitch *clk = nullptr, *dir = nullptr, *en = nullptr;
+    InputSwitch *clk = nullptr, *dir = nullptr, *en = nullptr, *reset = nullptr;
     Led *counterOut[4] = {};
     Simulation *sim = nullptr;
 
@@ -32,7 +32,8 @@ struct UpDownCounter4bitFixture {
         clk = new InputSwitch();
         dir = new InputSwitch();
         en = new InputSwitch();
-        builder.add(clk, dir, en);
+        reset = new InputSwitch();
+        builder.add(clk, dir, en, reset);
 
         ic = loadBuildingBlockIC("level5_up_down_counter_4bit.panda");
         builder.add(ic);
@@ -40,6 +41,7 @@ struct UpDownCounter4bitFixture {
         builder.connect(clk, 0, ic, "Clock");
         builder.connect(dir, 0, ic, "Direction");
         builder.connect(en, 0, ic, "Enable");
+        builder.connect(reset, 0, ic, "Reset");
 
         for (int i = 0; i < 4; ++i) {
             counterOut[i] = new Led();
@@ -64,8 +66,10 @@ struct UpDownCounter4bitFixture {
         clk->setOn(false);
         en->setOn(true);
         dir->setOn(true);
+        reset->setOn(true);
         sim->update();
-        clockCycle(sim, clk);
+        reset->setOn(false);
+        sim->update();
 
         for (int i = 0; i < targetValue; ++i) {
             clockCycle(sim, clk);
@@ -170,4 +174,47 @@ void TestLevel5UpDownCounter4Bit::testUpDownCounterFromValue()
     }
 
     QCOMPARE(f.readValue(), expectedValue & 0xF);
+}
+
+// Every count, in both directions, enabled and held.
+void TestLevel5UpDownCounter4Bit::testEveryTransition()
+{
+    auto &f = *s_level5UpDownCounter4bit;
+
+    for (int value = 0; value < 16; ++value) {
+        for (const bool up : {false, true}) {
+            f.initializeToValue(value);
+            QCOMPARE(f.readValue(), value);
+
+            f.dir->setOn(up);
+            f.en->setOn(false);
+            f.sim->update();
+            clockCycle(f.sim, f.clk);
+            QCOMPARE(f.readValue(), value);
+
+            f.en->setOn(true);
+            f.sim->update();
+            clockCycle(f.sim, f.clk);
+            QCOMPARE(f.readValue(), (value + (up ? 1 : 15)) % 16);
+        }
+    }
+}
+
+void TestLevel5UpDownCounter4Bit::testReset()
+{
+    auto &f = *s_level5UpDownCounter4bit;
+
+    f.initializeToValue(11);
+    QCOMPARE(f.readValue(), 11);
+
+    // Asynchronous, and it overrides counting.
+    f.reset->setOn(true);
+    f.sim->update();
+    QCOMPARE(f.readValue(), 0);
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readValue(), 0);
+    f.reset->setOn(false);
+    f.sim->update();
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readValue(), 1);
 }

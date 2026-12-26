@@ -5,25 +5,24 @@
 """
 Create 8-to-1 Multiplexer IC
 
-Selects one of 8 data inputs based on 3 select bits.
-
 Inputs:
-  - Data[0] to Data[7]: 8 data inputs
-  - Sel[0], Sel[1], Sel[2]: 3 select bits
-  - Enable: 74153-style strobe, defaults high
+  - Data[0..7]
+  - Sel[0..2]: number of the data input that goes to the output
+  - Enable: 0 forces the output to 0. It is 1 when unconnected
 
-Outputs:
-  - Output: selected data bit
+Output:
+  - Out
 
-Architecture:
-  - Single Mux element with inputSize=11 (8 data + 3 select)
-  - AND gate gates the Mux output with Enable
+Circuit (MuxNto1Builder, shared with the 2-to-1 and 4-to-1 ones):
+  - A Mux element with 8 data inputs and 3 select inputs
+  - An AND gate combines its output with Enable
 
 Usage:
     python create_level2_mux_8to1.py
 """
 
 import asyncio
+import sys
 
 from ic_builder_base import run_ic_builder
 from ic_builder_helpers import MuxNto1Builder
@@ -35,13 +34,4 @@ async def build(mcp) -> bool:
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "8-to-1 Multiplexer IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "8-to-1 Multiplexer IC")))

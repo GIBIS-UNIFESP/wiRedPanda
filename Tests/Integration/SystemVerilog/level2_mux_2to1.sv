@@ -9,7 +9,7 @@ module level2_mux_2to1_ic (
     input data1,
     input sel0,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -28,7 +28,7 @@ wire aux_and_2;
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
+assign out = aux_and_2;
 endmodule
 
 module level2_mux_2to1 (
@@ -43,7 +43,7 @@ output led1_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL2_MUX_2TO1 (level2_mux_2to1_ic)
-wire w_level2_mux_2to1_ic_inst_1_p_output;
+wire w_level2_mux_2to1_ic_inst_1_out;
 
 
 // Assigning aux variables. //
@@ -52,9 +52,9 @@ level2_mux_2to1_ic level2_mux_2to1_ic_inst_1 (
     .data1(input_switch2),
     .sel0(input_switch3),
     .enable(input_switch4),
-    .p_output(w_level2_mux_2to1_ic_inst_1_p_output)
+    .out(w_level2_mux_2to1_ic_inst_1_out)
 );
 
 // Writing output data. //
-assign led1_1 = w_level2_mux_2to1_ic_inst_1_p_output;
+assign led1_1 = w_level2_mux_2to1_ic_inst_1_out;
 endmodule

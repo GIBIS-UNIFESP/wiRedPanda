@@ -55,7 +55,7 @@ struct ExecutionDatapathFixture {
             builder.connect(ic, QString("Result[%1]").arg(i), resultLeds[i], 0);
         }
         for (int i = 0; i < 3; i++) {
-            builder.connect(opcodeInputs[i], 0, ic, QString("OpCode[%1]").arg(i));
+            builder.connect(opcodeInputs[i], 0, ic, QString("ALUOp[%1]").arg(i));
         }
         builder.connect(ic, "Zero", zeroLed, 0);
         builder.connect(ic, "Sign", signLed, 0);
@@ -168,7 +168,7 @@ void TestLevel7ExecutionDatapath::testInputPortIsolation()
 
     auto &f = *s_level7ExecDatapath;
 
-    // AND (OpCode 010): a one-hot OperandA gated against OperandB = 0xFF must
+    // AND (ALUOp 010): a one-hot OperandA gated against OperandB = 0xFF must
     // yield a one-hot result at the same position (no bit-lane cross-wiring).
     setMultiBitInput(f.operandBInputs, 0xFF);
     for (int i = 0; i < 8; ++i) {
@@ -195,7 +195,7 @@ void TestLevel7ExecutionDatapath::testOutputPortIsolation()
 
     auto &f = *s_level7ExecDatapath;
 
-    // OR (OpCode 011) with OperandB = 0x00: a one-hot OperandA drives exactly
+    // OR (ALUOp 011) with OperandB = 0x00: a one-hot OperandA drives exactly
     // one result bit; every other result bit must stay low.
     setMultiBitInput(f.operandBInputs, 0x00);
     for (int i = 0; i < 8; ++i) {

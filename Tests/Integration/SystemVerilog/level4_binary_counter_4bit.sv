@@ -54,13 +54,13 @@ assign q_bar = aux_nor_16;
 /* verilator lint_on UNOPTFLAT */
 endmodule
 
-// Module for hold_mux0 (generated from level2_mux_2to1.panda)
+// Module for load_mux0 (generated from level2_mux_2to1.panda)
 module level2_mux_2to1 (
     input data0,
     input data1,
     input sel0,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -79,16 +79,16 @@ wire aux_and_2;
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
+assign out = aux_and_2;
 endmodule
 
 // Module for LEVEL4_BINARY_COUNTER_4BIT (generated from level4_binary_counter_4bit.panda)
 module level4_binary_counter_4bit_ic (
-    input reset,
-    input load,
-    input countenable,
-    input data0,
     input clock,
+    input countenable,
+    input load,
+    input reset,
+    input data0,
     input data1,
     input data2,
     input data3,
@@ -99,166 +99,108 @@ module level4_binary_counter_4bit_ic (
 );
 
 wire aux_not_2;
-wire aux_not_3;
-wire aux_not_4;
-wire aux_not_5;
-wire aux_and_6;
-wire aux_and_7;
-wire aux_not_8;
-wire aux_not_9;
-wire aux_not_10;
-wire aux_and_11;
-wire aux_and_12;
-wire aux_and_13;
-wire aux_and_14;
-wire aux_and_15;
-wire aux_and_16;
-wire aux_or_17;
-wire aux_or_18;
-wire aux_or_19;
-// IC instance: FF0 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_20_q;
-wire w_level1_d_flip_flop_inst_20_q_bar;
-// IC instance: FF1 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_21_q;
-wire w_level1_d_flip_flop_inst_21_q_bar;
-// IC instance: FF2 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_22_q;
-wire w_level1_d_flip_flop_inst_22_q_bar;
-// IC instance: FF3 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_23_q;
-wire w_level1_d_flip_flop_inst_23_q_bar;
-// IC instance: hold_mux0 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_24_p_output;
+wire aux_xor_3;
 // IC instance: load_mux0 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_25_p_output;
-// IC instance: hold_mux1 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_26_p_output;
+wire w_level2_mux_2to1_inst_4_out;
+// IC instance: FF0 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_5_q;
+wire w_level1_d_flip_flop_inst_5_q_bar;
+wire aux_xor_6;
 // IC instance: load_mux1 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_27_p_output;
-// IC instance: hold_mux2 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_28_p_output;
+wire w_level2_mux_2to1_inst_7_out;
+// IC instance: FF1 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_8_q;
+wire w_level1_d_flip_flop_inst_8_q_bar;
+wire aux_and_9;
+wire aux_xor_10;
 // IC instance: load_mux2 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_29_p_output;
-// IC instance: hold_mux3 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_30_p_output;
+wire w_level2_mux_2to1_inst_11_out;
+// IC instance: FF2 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_12_q;
+wire w_level1_d_flip_flop_inst_12_q_bar;
+wire aux_and_13;
+wire aux_xor_14;
 // IC instance: load_mux3 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_31_p_output;
-wire aux_not_32;
+wire w_level2_mux_2to1_inst_15_out;
+// IC instance: FF3 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_16_q;
+wire w_level1_d_flip_flop_inst_16_q_bar;
+wire aux_and_17;
 
 // Internal logic
-assign aux_not_2 = ~w_level1_d_flip_flop_inst_20_q;
-assign aux_not_3 = ~w_level1_d_flip_flop_inst_21_q;
-assign aux_not_4 = ~w_level1_d_flip_flop_inst_22_q;
-assign aux_not_5 = ~w_level1_d_flip_flop_inst_23_q;
-assign aux_and_6 = (w_level1_d_flip_flop_inst_20_q & w_level1_d_flip_flop_inst_21_q);
-assign aux_and_7 = (aux_and_6 & w_level1_d_flip_flop_inst_22_q);
-assign aux_not_8 = ~w_level1_d_flip_flop_inst_20_q;
-assign aux_not_9 = ~aux_and_6;
-assign aux_not_10 = ~aux_and_7;
-assign aux_and_11 = (aux_not_3 & w_level1_d_flip_flop_inst_20_q);
-assign aux_and_12 = (w_level1_d_flip_flop_inst_21_q & aux_not_8);
-assign aux_and_13 = (aux_not_4 & aux_and_6);
-assign aux_and_14 = (w_level1_d_flip_flop_inst_22_q & aux_not_9);
-assign aux_and_15 = (aux_not_5 & aux_and_7);
-assign aux_and_16 = (w_level1_d_flip_flop_inst_23_q & aux_not_10);
-assign aux_or_17 = (aux_and_11 | aux_and_12);
-assign aux_or_18 = (aux_and_13 | aux_and_14);
-assign aux_or_19 = (aux_and_15 | aux_and_16);
-level1_d_flip_flop level1_d_flip_flop_inst_20 (
-    .d(w_level2_mux_2to1_inst_25_p_output),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(aux_not_32),
-    .q(w_level1_d_flip_flop_inst_20_q),
-    .q_bar(w_level1_d_flip_flop_inst_20_q_bar)
-);
-level1_d_flip_flop level1_d_flip_flop_inst_21 (
-    .d(w_level2_mux_2to1_inst_27_p_output),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(aux_not_32),
-    .q(w_level1_d_flip_flop_inst_21_q),
-    .q_bar(w_level1_d_flip_flop_inst_21_q_bar)
-);
-level1_d_flip_flop level1_d_flip_flop_inst_22 (
-    .d(w_level2_mux_2to1_inst_29_p_output),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(aux_not_32),
-    .q(w_level1_d_flip_flop_inst_22_q),
-    .q_bar(w_level1_d_flip_flop_inst_22_q_bar)
-);
-level1_d_flip_flop level1_d_flip_flop_inst_23 (
-    .d(w_level2_mux_2to1_inst_31_p_output),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(aux_not_32),
-    .q(w_level1_d_flip_flop_inst_23_q),
-    .q_bar(w_level1_d_flip_flop_inst_23_q_bar)
-);
-level2_mux_2to1 level2_mux_2to1_inst_24 (
-    .data0(w_level1_d_flip_flop_inst_20_q),
-    .data1(aux_not_2),
-    .sel0(countenable),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_24_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_25 (
-    .data0(w_level2_mux_2to1_inst_24_p_output),
+assign aux_not_2 = ~reset;
+assign aux_xor_3 = (w_level1_d_flip_flop_inst_5_q ^ countenable);
+level2_mux_2to1 level2_mux_2to1_inst_4 (
+    .data0(aux_xor_3),
     .data1(data0),
     .sel0(load),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_25_p_output)
+    .out(w_level2_mux_2to1_inst_4_out)
 );
-level2_mux_2to1 level2_mux_2to1_inst_26 (
-    .data0(w_level1_d_flip_flop_inst_21_q),
-    .data1(aux_or_17),
-    .sel0(countenable),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_26_p_output)
+level1_d_flip_flop level1_d_flip_flop_inst_5 (
+    .d(w_level2_mux_2to1_inst_4_out),
+    .clock(clock),
+    .preset(1'b1),
+    .clear(aux_not_2),
+    .q(w_level1_d_flip_flop_inst_5_q),
+    .q_bar(w_level1_d_flip_flop_inst_5_q_bar)
 );
-level2_mux_2to1 level2_mux_2to1_inst_27 (
-    .data0(w_level2_mux_2to1_inst_26_p_output),
+assign aux_xor_6 = (w_level1_d_flip_flop_inst_8_q ^ aux_and_9);
+level2_mux_2to1 level2_mux_2to1_inst_7 (
+    .data0(aux_xor_6),
     .data1(data1),
     .sel0(load),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_27_p_output)
+    .out(w_level2_mux_2to1_inst_7_out)
 );
-level2_mux_2to1 level2_mux_2to1_inst_28 (
-    .data0(w_level1_d_flip_flop_inst_22_q),
-    .data1(aux_or_18),
-    .sel0(countenable),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_28_p_output)
+level1_d_flip_flop level1_d_flip_flop_inst_8 (
+    .d(w_level2_mux_2to1_inst_7_out),
+    .clock(clock),
+    .preset(1'b1),
+    .clear(aux_not_2),
+    .q(w_level1_d_flip_flop_inst_8_q),
+    .q_bar(w_level1_d_flip_flop_inst_8_q_bar)
 );
-level2_mux_2to1 level2_mux_2to1_inst_29 (
-    .data0(w_level2_mux_2to1_inst_28_p_output),
+assign aux_and_9 = (countenable & w_level1_d_flip_flop_inst_5_q);
+assign aux_xor_10 = (w_level1_d_flip_flop_inst_12_q ^ aux_and_13);
+level2_mux_2to1 level2_mux_2to1_inst_11 (
+    .data0(aux_xor_10),
     .data1(data2),
     .sel0(load),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_29_p_output)
+    .out(w_level2_mux_2to1_inst_11_out)
 );
-level2_mux_2to1 level2_mux_2to1_inst_30 (
-    .data0(w_level1_d_flip_flop_inst_23_q),
-    .data1(aux_or_19),
-    .sel0(countenable),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_30_p_output)
+level1_d_flip_flop level1_d_flip_flop_inst_12 (
+    .d(w_level2_mux_2to1_inst_11_out),
+    .clock(clock),
+    .preset(1'b1),
+    .clear(aux_not_2),
+    .q(w_level1_d_flip_flop_inst_12_q),
+    .q_bar(w_level1_d_flip_flop_inst_12_q_bar)
 );
-level2_mux_2to1 level2_mux_2to1_inst_31 (
-    .data0(w_level2_mux_2to1_inst_30_p_output),
+assign aux_and_13 = (aux_and_9 & w_level1_d_flip_flop_inst_8_q);
+assign aux_xor_14 = (w_level1_d_flip_flop_inst_16_q ^ aux_and_17);
+level2_mux_2to1 level2_mux_2to1_inst_15 (
+    .data0(aux_xor_14),
     .data1(data3),
     .sel0(load),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_31_p_output)
+    .out(w_level2_mux_2to1_inst_15_out)
 );
-assign aux_not_32 = ~reset;
+level1_d_flip_flop level1_d_flip_flop_inst_16 (
+    .d(w_level2_mux_2to1_inst_15_out),
+    .clock(clock),
+    .preset(1'b1),
+    .clear(aux_not_2),
+    .q(w_level1_d_flip_flop_inst_16_q),
+    .q_bar(w_level1_d_flip_flop_inst_16_q_bar)
+);
+assign aux_and_17 = (aux_and_13 & w_level1_d_flip_flop_inst_12_q);
 
-assign q0 = w_level1_d_flip_flop_inst_20_q;
-assign q1 = w_level1_d_flip_flop_inst_21_q;
-assign q2 = w_level1_d_flip_flop_inst_22_q;
-assign q3 = w_level1_d_flip_flop_inst_23_q;
+assign q0 = w_level1_d_flip_flop_inst_5_q;
+assign q1 = w_level1_d_flip_flop_inst_8_q;
+assign q2 = w_level1_d_flip_flop_inst_12_q;
+assign q3 = w_level1_d_flip_flop_inst_16_q;
 endmodule
 
 module level4_binary_counter_4bit (
@@ -288,11 +230,11 @@ wire w_level4_binary_counter_4bit_ic_inst_1_q3;
 
 // Assigning aux variables. //
 level4_binary_counter_4bit_ic level4_binary_counter_4bit_ic_inst_1 (
-    .reset(input_switch1),
-    .load(input_switch2),
-    .countenable(input_switch3),
-    .data0(input_switch4),
-    .clock(input_switch5),
+    .clock(input_switch1),
+    .countenable(input_switch2),
+    .load(input_switch3),
+    .reset(input_switch4),
+    .data0(input_switch5),
     .data1(input_switch6),
     .data2(input_switch7),
     .data3(input_switch8),

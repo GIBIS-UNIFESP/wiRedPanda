@@ -187,7 +187,7 @@ void TestLevel9MemoryStage16Bit::testMemoryStageStructure()
 }
 
 // Reset clears the backing memory (both byte lanes), same convention as
-// level8_memory_stage's own Reset (F54): async clear down the RAM stack.
+// level8_memory_stage's own Reset: async clear down the RAM stack.
 void TestLevel9MemoryStage16Bit::testMemoryStageReset()
 {
     auto &f = *s_level9MemoryStage16bit;
@@ -219,10 +219,8 @@ void TestLevel9MemoryStage16Bit::testMemoryStageReset()
     QCOMPARE(f.readDataOut(), 0x0000);
 }
 
-// Distinct words must be stored at distinct addresses and read back
-// independently, and the documented partial decode (only Address[0:2] reach
-// the two 8-word RAM lanes; high bits alias mod 8) must hold for the full
-// 16-bit word (both byte lanes), not just one.
+// Every one of the 64 words must be stored and read back independently, and the
+// two address bits the memory does not decode must be ignored.
 void TestLevel9MemoryStage16Bit::testMultiAddressStorage()
 {
     auto &f = *s_level9MemoryStage16bit;
@@ -248,15 +246,13 @@ void TestLevel9MemoryStage16Bit::testMultiAddressStorage()
         return v;
     };
 
-    writeAt(0x02, 0x1111);
-    writeAt(0x05, 0x2222);
-
-    // Each address holds its own word
-    QCOMPARE(readAt(0x02), 0x1111);
-    QCOMPARE(readAt(0x05), 0x2222);
-
-    // Partial decode: Address[3..7] are ignored, so 0x0A (= 0x02 + 8) aliases 0x02
-    QCOMPARE(readAt(0x0A), 0x1111);
+    const auto patternFor = [](int addr) { return (addr * 9973 + 0x5BA7) & 0xFFFF; };
+    for (int addr = 0; addr < 64; ++addr) {
+        writeAt(addr, patternFor(addr));
+    }
+    for (int addr = 0; addr < 256; ++addr) {
+        QCOMPARE(readAt(addr), patternFor(addr % 64));
+    }
 }
 
 void TestLevel9MemoryStage16Bit::testResultPassthroughBitIsolation_data()

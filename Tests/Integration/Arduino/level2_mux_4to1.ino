@@ -29,7 +29,7 @@ bool input_switch5_val = LOW;
 bool input_switch6_val = LOW;
 bool input_switch7_val = LOW;
 // IC: LEVEL2_MUX_4TO1
-bool aux_level2_mux_4to1_0_output = LOW;
+bool aux_level2_mux_4to1_0_out = LOW;
 bool aux_level2_mux_4to1_0_node_0 = LOW;
 bool aux_level2_mux_4to1_0_node_1 = LOW;
 bool aux_level2_mux_4to1_0_node_2 = LOW;
@@ -92,7 +92,7 @@ void computeLogic() {
     //End of Multiplexer
     aux_level2_mux_4to1_0_and_8 = aux_level2_mux_4to1_0_mux_6 && aux_level2_mux_4to1_0_node_7;
     aux_level2_mux_4to1_0_node_9 = aux_level2_mux_4to1_0_and_8;
-    aux_level2_mux_4to1_0_output = aux_level2_mux_4to1_0_node_9;
+    aux_level2_mux_4to1_0_out = aux_level2_mux_4to1_0_node_9;
     // End IC: LEVEL2_MUX_4TO1
 }
 
@@ -111,5 +111,5 @@ void loop() {
     computeLogic();
 
     // Writing output data. //
-    digitalWrite(led1_1, aux_level2_mux_4to1_0_output);
+    digitalWrite(led1_1, aux_level2_mux_4to1_0_out);
 }

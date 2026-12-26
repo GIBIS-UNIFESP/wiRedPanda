@@ -42,12 +42,12 @@ struct PriorityMux3to1Fixture {
         builder.add(ic);
 
         for (int i = 0; i < 3; ++i) {
-            builder.connect(data[i], 0, ic, QString("data%1").arg(i));
+            builder.connect(data[i], 0, ic, QString("Data[%1]").arg(i));
         }
         for (int i = 0; i < 2; ++i) {
-            builder.connect(sel[i], 0, ic, QString("sel%1").arg(i));
+            builder.connect(sel[i], 0, ic, QString("Sel[%1]").arg(i));
         }
-        builder.connect(ic, "out", output, 0);
+        builder.connect(ic, "Out", output, 0);
 
         sim = builder.initSimulation();
         sim->update();
@@ -76,54 +76,22 @@ void TestLevel2PriorityMUX3To1::cleanup()
     }
 }
 
-void TestLevel2PriorityMUX3To1::testPriorityMux3to1_data()
-{
-    QTest::addColumn<int>("sel0");
-    QTest::addColumn<int>("sel1");
-    QTest::addColumn<int>("data0");
-    QTest::addColumn<int>("data1");
-    QTest::addColumn<int>("data2");
-    QTest::addColumn<int>("expected");
-
-    // Test truth table for 3-way priority multiplexer
-    // Logic: output = sel0 ? data0 : (sel1 ? data1 : data2)
-
-    // sel0=0, sel1=0 → output = data2
-    QTest::newRow("sel0=0, sel1=0, data2=0 -> 0") << 0 << 0 << 0 << 0 << 0 << 0;
-    QTest::newRow("sel0=0, sel1=0, data2=1 -> 1") << 0 << 0 << 1 << 1 << 1 << 1;
-    QTest::newRow("sel0=0, sel1=0, data2=1 (ignore data0, data1) -> 1") << 0 << 0 << 0 << 0 << 1 << 1;
-
-    // sel0=0, sel1=1 → output = data1
-    QTest::newRow("sel0=0, sel1=1, data1=0 -> 0") << 0 << 1 << 0 << 0 << 0 << 0;
-    QTest::newRow("sel0=0, sel1=1, data1=1 -> 1") << 0 << 1 << 0 << 1 << 0 << 1;
-    QTest::newRow("sel0=0, sel1=1, data1=1 (ignore data2) -> 1") << 0 << 1 << 1 << 1 << 0 << 1;
-
-    // sel0=1 → output = data0 (highest priority)
-    QTest::newRow("sel0=1, data0=0 (ignore sel1, data1, data2) -> 0") << 1 << 0 << 0 << 0 << 0 << 0;
-    QTest::newRow("sel0=1, data0=1 (ignore sel1, data1, data2) -> 1") << 1 << 0 << 1 << 0 << 0 << 1;
-    QTest::newRow("sel0=1, data0=1 (sel0 overrides sel1) -> 1") << 1 << 1 << 1 << 0 << 0 << 1;
-}
-
 void TestLevel2PriorityMUX3To1::testPriorityMux3to1()
 {
+    // output = sel0 ? data0 : (sel1 ? data1 : data2), for every input combination
     auto &f = *s_level2PriorityMux3to1;
 
-    QFETCH(int, sel0);
-    QFETCH(int, sel1);
-    QFETCH(int, data0);
-    QFETCH(int, data1);
-    QFETCH(int, data2);
-    QFETCH(int, expected);
+    for (int value = 0; value < 32; ++value) {
+        for (int i = 0; i < 3; ++i) {
+            f.data[i]->setOn((value >> i) & 1);
+        }
+        const bool sel0 = (value >> 3) & 1;
+        const bool sel1 = (value >> 4) & 1;
+        f.sel[0]->setOn(sel0);
+        f.sel[1]->setOn(sel1);
+        f.sim->update();
 
-    f.data[0]->setOn(data0);
-    f.data[1]->setOn(data1);
-    f.data[2]->setOn(data2);
-    f.sel[0]->setOn(sel0);
-    f.sel[1]->setOn(sel1);
-
-    f.sim->update();
-
-    bool result = inputStatus(f.output, 0);
-
-    QCOMPARE(result, static_cast<bool>(expected));
+        const int selected = sel0 ? 0 : (sel1 ? 1 : 2);
+        QCOMPARE(inputStatus(f.output), ((value >> selected) & 1) != 0);
+    }
 }

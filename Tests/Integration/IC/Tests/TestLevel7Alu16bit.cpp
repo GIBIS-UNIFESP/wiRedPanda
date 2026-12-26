@@ -26,6 +26,7 @@ struct Alu16bitFixture {
     Led *zeroFlag = nullptr;
     Led *signFlag = nullptr;
     Led *carryFlag = nullptr;
+    Led *subCarryOut = nullptr;
     Simulation *sim = nullptr;
 
     bool build()
@@ -38,7 +39,8 @@ struct Alu16bitFixture {
         zeroFlag = new Led();
         signFlag = new Led();
         carryFlag = new Led();
-        builder.add(ic, zeroFlag, signFlag, carryFlag);
+        subCarryOut = new Led();
+        builder.add(ic, zeroFlag, signFlag, carryFlag, subCarryOut);
 
         for (int i = 0; i < 16; ++i) {
             opAIn[i] = new InputSwitch();
@@ -52,8 +54,8 @@ struct Alu16bitFixture {
         }
 
         for (int i = 0; i < 16; ++i) {
-            builder.connect(opAIn[i], 0, ic, QString("OperandA[%1]").arg(i));
-            builder.connect(opBIn[i], 0, ic, QString("OperandB[%1]").arg(i));
+            builder.connect(opAIn[i], 0, ic, QString("A[%1]").arg(i));
+            builder.connect(opBIn[i], 0, ic, QString("B[%1]").arg(i));
             builder.connect(ic, QString("Result[%1]").arg(i), resultOut[i], 0);
         }
 
@@ -63,7 +65,8 @@ struct Alu16bitFixture {
 
         builder.connect(ic, "Zero", zeroFlag, 0);
         builder.connect(ic, "Sign", signFlag, 0);
-        builder.connect(ic, "Carry", carryFlag, 0);
+        builder.connect(ic, "CarryOut", carryFlag, 0);
+        builder.connect(ic, "SubCarryOut", subCarryOut, 0);
 
         sim = builder.initSimulation();
         sim->update();
@@ -102,8 +105,7 @@ void TestLevel7ALU16Bit::testALU16Bit_data()
     QTest::newRow("add_0x1000_0x2000") << 0x1000 << 0x2000 << 0 << 0x3000;
     QTest::newRow("add_0x0100_0x0200") << 0x0100 << 0x0200 << 0 << 0x0300;
 
-    // Cross-byte carry propagation (F26: the byte halves' carry chains are
-    // now connected, so a low-byte carry reaches the high byte)
+    // Cross-byte carry propagation: a low-byte carry reaches the high byte
     QTest::newRow("add_carry_0x00FF_0x0001") << 0x00FF << 0x0001 << 0 << 0x0100;
     QTest::newRow("add_carry_0x80FF_0x0101") << 0x80FF << 0x0101 << 0 << 0x8200;
 
@@ -122,13 +124,12 @@ void TestLevel7ALU16Bit::testALU16Bit_data()
     QTest::newRow("xor_0x1234_0x5678") << 0x1234 << 0x5678 << 4 << 0x444C;
 
     // NOT (op 5): ~A, B ignored. Each half NOTs its own byte independently, so
-    // there is no cross-byte interaction — but the op was untested at 16-bit.
+    // there is no cross-byte interaction.
     QTest::newRow("not_0xAAAA") << 0xAAAA << 0x0000 << 5 << 0x5555;
     QTest::newRow("not_0x0000") << 0x0000 << 0x0000 << 5 << 0xFFFF;
 
-    // Cross-byte shift propagation (F61: the byte halves used to shift
-    // independently with zero fill, losing A[7] -> Result[8] on SHL and
-    // A[8] -> Result[7] on SHR)
+    // Cross-byte shift propagation: A[7] -> Result[8] on SHL, and
+    // A[8] -> Result[7] on SHR
     QTest::newRow("shl_cross_byte_0x0080") << 0x0080 << 0x0000 << 6 << 0x0100;
     QTest::newRow("shl_0x4321") << 0x4321 << 0x0000 << 6 << 0x8642;
     QTest::newRow("shr_cross_byte_0x0100") << 0x0100 << 0x0000 << 7 << 0x0080;
@@ -173,7 +174,7 @@ void TestLevel7ALU16Bit::testFlags16Bit_data()
     QTest::addColumn<bool>("expectedSign");
     QTest::addColumn<bool>("expectedCarry");
 
-    // Zero asserts only when BOTH byte halves are zero (F26: AND of the per-half
+    // Zero asserts only when BOTH byte halves are zero (an AND of the per-half
     // Zero flags). A high-byte-only zero must NOT raise the 16-bit Zero flag.
     // (Carry is wired from the high ALU's ADD carry-out, so it is meaningful only
     // for ADD and reads 0 during SUB.)
@@ -281,5 +282,26 @@ void TestLevel7ALU16Bit::testOutputPortIsolation()
 
     for (int i = 0; i < 16; ++i) {
         QCOMPARE(inputStatus(f.resultOut[i]), i == bitPosition);
+    }
+}
+
+// SubCarryOut is high when the subtraction does not borrow: A >= B, unsigned.
+void TestLevel7ALU16Bit::testSubCarryOut()
+{
+    auto &f = *s_level7Alu16bit;
+
+    for (int i = 0; i < 3; ++i) {
+        f.opIn[i]->setOn(i == 0);   // SUB
+    }
+    const int values[] = {0x0000, 0x0001, 0x00FF, 0x0100, 0x7FFF, 0x8000, 0xFFFF};
+    for (const int a : values) {
+        for (const int b : values) {
+            for (int i = 0; i < 16; ++i) {
+                f.opAIn[i]->setOn((a >> i) & 1);
+                f.opBIn[i]->setOn((b >> i) & 1);
+            }
+            f.sim->update();
+            QCOMPARE(inputStatus(f.subCarryOut), a >= b);
+        }
     }
 }

@@ -84,16 +84,16 @@ inline std::unique_ptr<WorkSpace> buildProgramCounter8bit(InputSwitch* loadValue
 
     // Connect inputs to IC using semantic port labels
     for (int i = 0; i < 8; i++) {
-        builder.connect(loadValue[i], 0, pcIC, QString("loadValue[%1]").arg(i));
+        builder.connect(loadValue[i], 0, pcIC, QString("LoadValue[%1]").arg(i));
     }
     builder.connect(load, 0, pcIC, "Load");
     builder.connect(inc, 0, pcIC, "Inc");
-    builder.connect(reset, 0, pcIC, "reset");
+    builder.connect(reset, 0, pcIC, "Reset");
     builder.connect(clock, 0, pcIC, "Clock");
 
     // Connect IC outputs to LEDs
     for (int i = 0; i < 8; i++) {
-        builder.connect(pcIC, QString("pc[%1]").arg(i), pc[i], 0);
+        builder.connect(pcIC, QString("PC[%1]").arg(i), pc[i], 0);
     }
 
     builder.initSimulation();
@@ -210,12 +210,12 @@ inline std::unique_ptr<WorkSpace> buildInstructionDecoder4to16(InputSwitch* opco
 
     // Connect opcode inputs to decoder (semantic port labels)
     for (int i = 0; i < 4; i++) {
-        builder.connect(opcode[i], 0, decoder, QString("addr[%1]").arg(i));
+        builder.connect(opcode[i], 0, decoder, QString("Addr[%1]").arg(i));
     }
 
     // Connect decoder outputs to LEDs (semantic port labels)
     for (int i = 0; i < 16; i++) {
-        builder.connect(decoder, QString("out[%1]").arg(i), decodedOpcode[i], 0);
+        builder.connect(decoder, QString("Out[%1]").arg(i), decodedOpcode[i], 0);
     }
 
     builder.initSimulation();
@@ -329,12 +329,10 @@ inline std::unique_ptr<WorkSpace> buildALU8bit(InputSwitch* a[8],
     QVector<And *> andGates;
     QVector<Or *> orGates;
     QVector<Xor *> xorGates;
-    QVector<Mux *> resultMuxes;
     for (int i = 0; i < 8; i++) {
         andGates.append(new And());
         orGates.append(new Or());
         xorGates.append(new Xor());
-        resultMuxes.append(new Mux());
     }
 
     // Ripple-carry adder logic:
@@ -346,43 +344,30 @@ inline std::unique_ptr<WorkSpace> buildALU8bit(InputSwitch* a[8],
     QVector<Mux *> bMux;          // Select between B and NOT(B)
     QVector<Xor *> adderXor;      // A XOR (B or NOT B) for sum generation
     QVector<And *> adderAnd1;     // A AND (B or NOT B) for carry generation
-    QVector<Xor *> adderXor2;     // (A XOR B) for carry with cin
     QVector<And *> adderAnd2;     // (A XOR B) AND carry_in
     QVector<Or *> adderCarryOr;   // Carry output: (A AND B) OR ((A XOR B) AND carry_in)
     QVector<Xor *> adderSum;      // Final sum: (A XOR B) XOR carry_in
-    QVector<Or *> carryChain;     // Carry propagation
 
     for (int i = 0; i < 8; i++) {
         notB.append(new Not());
         bMux.append(new Mux());
         adderXor.append(new Xor());
         adderAnd1.append(new And());
-        adderXor2.append(new Xor());
         adderAnd2.append(new And());
         adderCarryOr.append(new Or());
         adderSum.append(new Xor());
-        carryChain.append(new Or());  // For multi-bit carries
     }
 
     // Add all elements to workspace
     for (int i = 0; i < 8; i++) {
         builder.add(a[i], b[i], result[i], andGates[i], orGates[i], xorGates[i],
-                    resultMuxes[i], notB[i], bMux[i], adderXor[i], adderAnd1[i], adderXor2[i],
+                    notB[i], bMux[i], adderXor[i], adderAnd1[i],
                     adderAnd2[i], adderCarryOr[i], adderSum[i]);
-        builder.add(carryChain[i]);
     }
     for (int i = 0; i < 3; i++) {
         builder.add(aluOp[i]);
     }
     builder.add(zeroFlag, signFlag, carryFlag, overflowFlag);
-
-    // 8-bit ALU with operation selection
-    // aluOp encoding:
-    //   000 = ADD
-    //   001 = SUB
-    //   010 = AND
-    //   011 = OR
-    //   100 = XOR
 
     // Use ALUSelector5way IC for 5-to-1 operation selection per bit
     // aluOp encoding:
@@ -464,9 +449,6 @@ inline std::unique_ptr<WorkSpace> buildALU8bit(InputSwitch* a[8],
         // adderAnd1[i] output = A AND (B or NOT B)
 
         // Step 3: Calculate (A XOR (B or NOT B)) AND carry_in (propagate signal for carry)
-        builder.connect(adderXor[i], 0, adderXor2[i], 0);  // A XOR (B or NOT B)
-        // adderXor2[i] needs carry_in connected below
-
         builder.connect(adderXor[i], 0, adderAnd2[i], 0);  // A XOR (B or NOT B)
         // adderAnd2[i] needs carry_in connected below
 
@@ -478,9 +460,6 @@ inline std::unique_ptr<WorkSpace> buildALU8bit(InputSwitch* a[8],
             builder.connect(adderXor[i], 0, adderSum[i], 0);  // (A XOR (B or NOT B))
             builder.connect(aluOp[0], 0, adderSum[i], 1);     // carry_in for 2's complement SUB
 
-            // For adderAnd2 to compute ((A XOR B) AND carry_in)
-            // Second input should be carry_in, not connected yet - fix this
-            builder.connect(aluOp[0], 0, adderXor2[i], 1);    // carry_in to adderXor2
             builder.connect(aluOp[0], 0, adderAnd2[i], 1);    // carry_in to adderAnd2
 
             // carry_out[0] = (A AND B) OR ((A XOR B) AND carry_in)
@@ -495,7 +474,6 @@ inline std::unique_ptr<WorkSpace> buildALU8bit(InputSwitch* a[8],
     // Complete carry propagation chain for bits 1-7
     for (int i = 1; i < 8; i++) {
         // Carry-in for bit i comes from carry-out of bit i-1
-        builder.connect(adderCarryOr[i-1], 0, adderXor2[i], 1);  // carry_in to (A XOR B)
         builder.connect(adderCarryOr[i-1], 0, adderAnd2[i], 1);  // carry_in to ((A XOR B) AND carry_in)
 
         // Sum calculation: (A XOR B) XOR carry_in
@@ -514,28 +492,30 @@ inline std::unique_ptr<WorkSpace> buildALU8bit(InputSwitch* a[8],
         IC *selector = aluSelectors[i];
 
         // Connect the 5 operation results to ALUSelector5way IC
-        // Inputs 0-4: result0 (ADD), result1 (SUB), result2 (AND), result3 (OR), result4 (XOR)
-        builder.connect(adderSum[i], 0, selector, "result0");   // input 0: ADD result
-        builder.connect(adderSum[i], 0, selector, "result1");   // input 1: SUB result (same output, correct by design)
-        builder.connect(andGates[i], 0, selector, "result2");   // input 2: AND result
-        builder.connect(orGates[i], 0, selector, "result3");    // input 3: OR result
-        builder.connect(xorGates[i], 0, selector, "result4");   // input 4: XOR result
+        // Inputs 0-4: Result[0] (ADD), Result[1] (SUB), Result[2] (AND), Result[3] (OR), Result[4] (XOR)
+        builder.connect(adderSum[i], 0, selector, "Result[0]");   // input 0: ADD result
+        builder.connect(adderSum[i], 0, selector, "Result[1]");   // input 1: SUB result (same output, correct by design)
+        builder.connect(andGates[i], 0, selector, "Result[2]");   // input 2: AND result
+        builder.connect(orGates[i], 0, selector, "Result[3]");    // input 3: OR result
+        builder.connect(xorGates[i], 0, selector, "Result[4]");   // input 4: XOR result
 
         // Connect opcode bits to ALUSelector5way IC
-        // Inputs 5-7: op0, op1, op2 (3-bit opcode)
-        builder.connect(aluOp[0], 0, selector, "op0");      // input 5: op0
-        builder.connect(aluOp[1], 0, selector, "op1");      // input 6: op1
-        builder.connect(aluOp[2], 0, selector, "op2");      // input 7: op2
+        // Inputs 5-7: ALUOp[0], ALUOp[1], ALUOp[2]
+        builder.connect(aluOp[0], 0, selector, "ALUOp[0]");  // input 5: ALUOp[0]
+        builder.connect(aluOp[1], 0, selector, "ALUOp[1]");  // input 6: ALUOp[1]
+        builder.connect(aluOp[2], 0, selector, "ALUOp[2]");  // input 7: ALUOp[2]
 
         // Connect IC output to result LED
-        builder.connect(selector, "out", result[i], 0);
+        builder.connect(selector, "Out", result[i], 0);
     }
 
     // Flag generation
     // Zero flag: result == 0 — NOR tree over all 8 result bits
     // Sign flag: result[7] (MSB)
-    // Carry flag: carry-out of MSB adder
-    // Overflow flag: carry-out XOR carry into MSB (simplified to carry-out)
+    // Carry flag: carry-out of MSB adder (after SUB, 1 means no borrow)
+    // Overflow flag: carry-out XOR carry into MSB
+    // Carry and Overflow come from the adder whatever the operation is, so they
+    // only mean something after ADD and SUB.
 
     // Zero flag: OR tree (4 → 2 → 1) then NOT
     Or *zOr0 = new Or(); Or *zOr1 = new Or(); Or *zOr2 = new Or(); Or *zOr3 = new Or();
@@ -689,11 +669,11 @@ inline std::unique_ptr<WorkSpace> buildControlUnit(InputSwitch* reset,
     builder.connect(notWrap, 0, gateIncBit2, 1);      // NOT(wrap_enable)
 
     // Mux selection logic:
-    // Port 0: Q (current state)
+    // Port 0: 0 (reset)
     // Port 1: Next state (gated incremented - 0 when state==4)
     // Port 2: Select signal
     //   When reset=0: select port 1 (increment or wrap)
-    //   When reset=1: select port 0 (hold Q, which gets overridden by reset D logic)
+    //   When reset=1: select port 0 (clear the state)
 
     Not *resetNot = new Not();
     builder.add(resetNot);
@@ -719,7 +699,7 @@ inline std::unique_ptr<WorkSpace> buildControlUnit(InputSwitch* reset,
     builder.connect(gateIncBit1, 0, stateMuxes[1], 1);     // Bit 1: (bit1 XOR bit0) AND NOT(wrap)
     builder.connect(gateIncBit2, 0, stateMuxes[2], 1);     // Bit 2: (bit2 XOR carry) AND NOT(wrap)
 
-    // Connect select signal (high=select increment, low=select hold)
+    // Connect select signal (high=select increment, low=clear)
     for (int i = 0; i < 3; i++) {
         builder.connect(resetNot, 0, stateMuxes[i], 2);   // Select line
     }
@@ -760,19 +740,9 @@ inline std::unique_ptr<WorkSpace> buildControlUnit(InputSwitch* reset,
     builder.connect(stateReg[0], 0, detectWriteback, 2);
     builder.connect(detectWriteback, 0, regWrite, 0);
 
-    // FlagWrite signal: assert during EXECUTE state (state 2 = 010)
-    // EXECUTE = NOT(bit2) AND bit1 AND NOT(bit0)
+    // The flags are written in EXECUTE too.
     if (flagWrite) {
-        Not *notBit2 = new Not();
-        And *detectExecute = new And();
-        detectExecute->setInputSize(3);  // 3-input AND gate
-
-        builder.add(notBit2, detectExecute);
-        builder.connect(stateReg[2], 0, notBit2, 0);      // NOT(bit2)
-        builder.connect(notBit2, 0, detectExecute, 0);    // NOT(bit2)
-        builder.connect(stateReg[1], 0, detectExecute, 1); // bit1
-        builder.connect(notBit0, 0, detectExecute, 2);    // NOT(bit0) - reuse existing
-        builder.connect(detectExecute, 0, flagWrite, 0);  // Output to flagWrite LED
+        builder.connect(detectExecuteCs, 0, flagWrite, 0);
     }
 
     builder.initSimulation();
@@ -817,8 +787,8 @@ inline std::unique_ptr<WorkSpace> buildDecoder3to8Debug(InputSwitch* addr[3],
     }
 
     // Verify IC has correct port counts (3 address + 1 Enable inputs, 8 outputs).
-    // Enable is left unconnected below — it defaults high, so the decoder stays
-    // enabled and behaves exactly as before this test was written.
+    // Enable is left unconnected below: it is 1 by default, so the decoder stays
+    // enabled.
     if (decoder->inputSize() != 4 || decoder->outputSize() != 8) {
         throw std::runtime_error(QString("Decoder IC has incorrect port counts: %1 inputs, %2 outputs")
                                 .arg(decoder->inputSize())
@@ -829,13 +799,13 @@ inline std::unique_ptr<WorkSpace> buildDecoder3to8Debug(InputSwitch* addr[3],
     // Connect external address inputs to IC using semantic port labels
     for (int i = 0; i < 3; i++) {
         builder.add(addr[i]);
-        builder.connect(addr[i], 0, decoder, QString("addr[%1]").arg(i));
+        builder.connect(addr[i], 0, decoder, QString("Addr[%1]").arg(i));
     }
 
     // Connect IC outputs to external LEDs using semantic port labels
     for (int i = 0; i < 8; i++) {
         builder.add(outputs[i]);
-        builder.connect(decoder, QString("out[%1]").arg(i), outputs[i], 0);
+        builder.connect(decoder, QString("Out[%1]").arg(i), outputs[i], 0);
     }
 
     builder.initSimulation();
@@ -1058,12 +1028,12 @@ inline std::unique_ptr<WorkSpace> buildRegisterBank8x8(InputSwitch* writeAddr[3]
     builder.add(writeEnable, clock);
 
     // Connect write path to ClockGatedDecoder IC using semantic port labels
-    // Inputs: addr0, addr1, addr2, clock, writeEnable
+    // Inputs: Addr[0], Addr[1], Addr[2], WriteEnable, Clock
     for (int i = 0; i < 3; i++) {
-        builder.connect(writeAddr[i], 0, clockGatedDecoder, QString("addr%1").arg(i));
+        builder.connect(writeAddr[i], 0, clockGatedDecoder, QString("Addr[%1]").arg(i));
     }
     builder.connect(clock, 0, clockGatedDecoder, "Clock");
-    builder.connect(writeEnable, 0, clockGatedDecoder, "writeEnable");
+    builder.connect(writeEnable, 0, clockGatedDecoder, "WriteEnable");
 
     // Connect each Register8bit IC to receive:
     // - Data inputs (8 bits)
@@ -1078,7 +1048,7 @@ inline std::unique_ptr<WorkSpace> buildRegisterBank8x8(InputSwitch* writeAddr[3]
         }
 
         // Connect gated clock from ClockGatedDecoder to register using semantic label
-        builder.connect(clockGatedDecoder, QString("out%1").arg(r), reg, "Clock");
+        builder.connect(clockGatedDecoder, QString("Out[%1]").arg(r), reg, "Clock");
 
         // Connect writeEnable to register using semantic label
         builder.connect(writeEnable, 0, reg, "WriteEnable");
@@ -1132,7 +1102,8 @@ inline std::unique_ptr<WorkSpace> buildRegisterBank8x8(InputSwitch* writeAddr[3]
  *
  * Architecture:
  * - 64 memory locations (addresses 0x00-0x3F), each 8 bits wide
- * - 6-bit address decoder using 7-input AND gates (6 address bits + memWrite)
+ * - 6-bit address decoder using 7-input AND gates (6 address bits + write)
+ * - A write needs memEnable and memWrite; dataOut is 0 unless memEnable and memRead
  * - Single-stage decoder for fast settling (~10 cycles vs ~45 cascaded)
  * - 64:1 read mux using cascaded 8:1 multiplexers (3 levels)
  */
@@ -1158,14 +1129,14 @@ inline std::unique_ptr<WorkSpace> buildMemoryInterface(InputSwitch* address[8],
     }
 
     // 6-bit address decoder: 64 AND gates with 7 inputs each
-    // Input pattern: 6 address bits (direct or inverted) + memWrite
+    // Input pattern: 6 address bits (direct or inverted) + write select
     QVector<And *> addressDecoders;      // 64 decoder outputs
     QVector<And *> writeClockGates;      // Clock gating for each address
     QVector<Not *> notGatesAddr;         // 6 inverted address bits
 
     for (int i = 0; i < 64; i++) {
         And *decoder = new And();
-        decoder->setInputSize(7);       // 6 address bits + memWrite
+        decoder->setInputSize(7);       // 6 address bits + write select
         addressDecoders.append(decoder);
         writeClockGates.append(new And());
     }
@@ -1237,6 +1208,14 @@ inline std::unique_ptr<WorkSpace> buildMemoryInterface(InputSwitch* address[8],
     }
     builder.add(memRead, memWrite, memEnable, clock);
 
+    And *writeSelect = new And();  // memEnable AND memWrite
+    And *readSelect = new And();   // memEnable AND memRead
+    builder.add(writeSelect, readSelect);
+    builder.connect(memEnable, 0, writeSelect, 0);
+    builder.connect(memWrite, 0, writeSelect, 1);
+    builder.connect(memEnable, 0, readSelect, 0);
+    builder.connect(memRead, 0, readSelect, 1);
+
     // Create NOT gates for address bits [5:0]
     for (int i = 0; i < 6; i++) {
         builder.connect(address[i], 0, notGatesAddr[i], 0);
@@ -1245,7 +1224,7 @@ inline std::unique_ptr<WorkSpace> buildMemoryInterface(InputSwitch* address[8],
     // 6-bit address decoder: Direct single-stage decoding
     // For each address a (0-63), create 7-input AND:
     //   inputs 0-5: address bits (direct if bit set, inverted if clear)
-    //   input 6: memWrite
+    //   input 6: memEnable AND memWrite
     for (int a = 0; a < 64; a++) {
         And *decoder = addressDecoders[a];
 
@@ -1259,8 +1238,8 @@ inline std::unique_ptr<WorkSpace> buildMemoryInterface(InputSwitch* address[8],
             }
         }
 
-        // Connect memWrite as 7th input
-        builder.connect(memWrite, 0, decoder, 6);
+        // The 7th input is the write select
+        builder.connect(writeSelect, 0, decoder, 6);
     }
 
     // Write clock gating: AND(decoder[a], clock) for each address
@@ -1315,8 +1294,12 @@ inline std::unique_ptr<WorkSpace> buildMemoryInterface(InputSwitch* address[8],
         builder.connect(address[4], 0, muxL1, 9);
         builder.connect(address[5], 0, muxL1, 10);
 
-        // Connect L1 output to dataOut
-        builder.connect(muxL1, 0, dataOut[b], 0);
+        // dataOut is gated by the read select
+        And *readGate = new And();
+        builder.add(readGate);
+        builder.connect(muxL1, 0, readGate, 0);
+        builder.connect(readSelect, 0, readGate, 1);
+        builder.connect(readGate, 0, dataOut[b], 0);
     }
 
     builder.initSimulation();

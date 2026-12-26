@@ -15,7 +15,7 @@ using TestUtils::inputStatus;
 using CPUTestUtils::loadBuildingBlockIC;
 
 // The ALU computes all four operations in parallel: 10 inputs (A[0-3], B[0-3],
-// CarryIn, SubCarryIn), 18 outputs (Result_{ADD,SUB,AND,OR}[0-3] + CarryOut +
+// CarryIn, SubCarryIn), 18 outputs (Result{Add,Sub,And,Or}[0-3] + CarryOut +
 // SubCarryOut). One shared fixture wires every output once; each test reads
 // the lanes for its operation.
 struct RippleAlu4bitFixture {
@@ -27,7 +27,7 @@ struct RippleAlu4bitFixture {
     Led *ledCarryOut = nullptr, *ledSubCarryOut = nullptr;
     Simulation *sim = nullptr;
 
-    bool build()
+    bool build(bool connectCarryInputs = true)
     {
         workspace = std::make_unique<WorkSpace>();
         CircuitBuilder builder(workspace->scene());
@@ -53,13 +53,15 @@ struct RippleAlu4bitFixture {
         for (int i = 0; i < 4; ++i) {
             builder.connect(swA[i], 0, ic, QString("A[%1]").arg(i));
             builder.connect(swB[i], 0, ic, QString("B[%1]").arg(i));
-            builder.connect(ic, QString("Result_ADD[%1]").arg(i), ledAdd[i], 0);
-            builder.connect(ic, QString("Result_SUB[%1]").arg(i), ledSub[i], 0);
-            builder.connect(ic, QString("Result_AND[%1]").arg(i), ledAnd[i], 0);
-            builder.connect(ic, QString("Result_OR[%1]").arg(i), ledOr[i], 0);
+            builder.connect(ic, QString("ResultAdd[%1]").arg(i), ledAdd[i], 0);
+            builder.connect(ic, QString("ResultSub[%1]").arg(i), ledSub[i], 0);
+            builder.connect(ic, QString("ResultAnd[%1]").arg(i), ledAnd[i], 0);
+            builder.connect(ic, QString("ResultOr[%1]").arg(i), ledOr[i], 0);
         }
-        builder.connect(swCarryIn, 0, ic, "CarryIn");
-        builder.connect(swSubCarryIn, 0, ic, "SubCarryIn");
+        if (connectCarryInputs) {
+            builder.connect(swCarryIn, 0, ic, "CarryIn");
+            builder.connect(swSubCarryIn, 0, ic, "SubCarryIn");
+        }
         builder.connect(ic, "CarryOut", ledCarryOut, 0);
         builder.connect(ic, "SubCarryOut", ledSubCarryOut, 0);
 
@@ -69,7 +71,7 @@ struct RippleAlu4bitFixture {
     }
 
     // Standard operating point: CarryIn=0 (plain ADD), SubCarryIn=1 (the
-    // two's-complement +1 so Result_SUB = A - B).
+    // two's-complement +1 so ResultSub = A - B).
     void setOperands(int a, int b)
     {
         swCarryIn->setOn(false);
@@ -129,7 +131,7 @@ void TestLevel4RippleALU4Bit::testAluAdd_data()
     QTest::addColumn<int>("inputB");
     QTest::addColumn<int>("expectedResult");
 
-    // ADD operation (Result_ADD output)
+    // ADD operation (ResultAdd output)
     QTest::newRow("ADD: 3 + 5 = 8") << 3 << 5 << 8;
     QTest::newRow("ADD: 15 + 1 = 0 (wrap)") << 15 << 1 << 0;
     QTest::newRow("ADD: 0 + 0 = 0") << 0 << 0 << 0;
@@ -158,7 +160,7 @@ void TestLevel4RippleALU4Bit::testAluAnd_data()
     QTest::addColumn<int>("inputB");
     QTest::addColumn<int>("expectedResult");
 
-    // AND operation (Result_AND output)
+    // AND operation (ResultAnd output)
     QTest::newRow("AND: 15 & 7 = 7") << 15 << 7 << 7;
     QTest::newRow("AND: 12 & 10 = 8") << 12 << 10 << 8;
     QTest::newRow("AND: 0 & 15 = 0") << 0 << 15 << 0;
@@ -186,7 +188,7 @@ void TestLevel4RippleALU4Bit::testAluOr_data()
     QTest::addColumn<int>("inputB");
     QTest::addColumn<int>("expectedResult");
 
-    // OR operation (Result_OR output)
+    // OR operation (ResultOr output)
     QTest::newRow("OR: 12 | 3 = 15") << 12 << 3 << 15;
     QTest::newRow("OR: 8 | 4 = 12") << 8 << 4 << 12;
     QTest::newRow("OR: 0 | 0 = 0") << 0 << 0 << 0;
@@ -214,7 +216,7 @@ void TestLevel4RippleALU4Bit::testAluSub_data()
     QTest::addColumn<int>("inputB");
     QTest::addColumn<int>("expectedResult");
 
-    // SUB operation (Result_SUB output)
+    // SUB operation (ResultSub output)
     QTest::newRow("SUB: 5 - 3 = 2") << 5 << 3 << 2;
     QTest::newRow("SUB: 8 - 8 = 0") << 8 << 8 << 0;
     QTest::newRow("SUB: 10 - 7 = 3") << 10 << 7 << 3;
@@ -298,22 +300,22 @@ void TestLevel4RippleALU4Bit::testCarryInAndSubCarryInVariations_data()
     QTest::addColumn<int>("expectedSub");
     QTest::addColumn<bool>("expectedSubCarryOut");
 
-    // Result_ADD = (A + B + CarryIn) & 0xF, CarryOut = (A + B + CarryIn) > 0xF.
-    // Result_SUB = (A + ~B + SubCarryIn) & 0xF, SubCarryOut = (A + ~B + SubCarryIn) > 0xF.
+    // ResultAdd = (A + B + CarryIn) & 0xF, CarryOut = (A + B + CarryIn) > 0xF.
+    // ResultSub = (A + ~B + SubCarryIn) & 0xF, SubCarryOut = (A + ~B + SubCarryIn) > 0xF.
     auto addRow = [](const char *tag, int a, int b, bool cin, bool subCin) {
         const int add = (a + b + (cin ? 1 : 0));
         const int sub = (a + (~b & 0xF) + (subCin ? 1 : 0));
         QTest::newRow(tag) << a << b << cin << subCin << (add & 0xF) << (add > 0xF) << (sub & 0xF) << (sub > 0xF);
     };
 
-    // CarryIn=1 (chained addition): must actually change Result_ADD/CarryOut versus the
+    // CarryIn=1 (chained addition): must actually change ResultAdd/CarryOut versus the
     // fixed CarryIn=0 operating point every other test in this file uses.
     addRow("CarryIn=1: 5+5+1=11, no carry out", 5, 5, true, true);
     addRow("CarryIn=1: 15+0+1=0, carry out", 15, 0, true, true);
     addRow("CarryIn=1: 7+8+1=0, carry out (vs 7+8+0=15, no carry)", 7, 8, true, true);
 
     // SubCarryIn=0 (not the two's-complement +1, i.e. "subtract with borrow-in"): must
-    // actually change Result_SUB/SubCarryOut versus the fixed SubCarryIn=1 operating point.
+    // actually change ResultSub/SubCarryOut versus the fixed SubCarryIn=1 operating point.
     addRow("SubCarryIn=0: 5-5-1=15 (borrow), vs SubCarryIn=1's exact 0", 5, 5, false, false);
     addRow("SubCarryIn=0: 8-3-1=4, vs SubCarryIn=1's 5", 8, 3, false, false);
     addRow("SubCarryIn=0: 0-0-1=15 (borrow), vs SubCarryIn=1's exact 0", 0, 0, false, false);
@@ -342,4 +344,19 @@ void TestLevel4RippleALU4Bit::testCarryInAndSubCarryInVariations()
     QCOMPARE(inputStatus(f.ledCarryOut), expectedCarryOut);
     QCOMPARE(f.readLanes(f.ledSub), expectedSub);
     QCOMPARE(inputStatus(f.ledSubCarryOut), expectedSubCarryOut);
+}
+
+// With both carry inputs unconnected, ADD must be A + B and SUB must be A - B.
+void TestLevel4RippleALU4Bit::testUnconnectedCarryInputs()
+{
+    RippleAlu4bitFixture f;
+    QVERIFY(f.build(false));
+
+    for (int a = 0; a < 16; ++a) {
+        for (int b = 0; b < 16; ++b) {
+            f.setOperands(a, b);
+            QCOMPARE(f.readLanes(f.ledAdd), (a + b) & 0xF);
+            QCOMPARE(f.readLanes(f.ledSub), (a - b) & 0xF);
+        }
+    }
 }

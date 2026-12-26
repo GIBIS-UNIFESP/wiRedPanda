@@ -25,7 +25,7 @@ private slots:
     void testReset();
     void testHold();
 
-    // Per-bit lane isolation on the two data paths: PCData -> PC, and
+    // Per-bit lane isolation on the two data paths: PCLoadValue -> PC, and
     // ProgData -> memory -> RawInstr/Instruction.
     void testPCDataBitIsolation_data();
     void testPCDataBitIsolation();

@@ -15,6 +15,7 @@
 
 using TestUtils::clockCycle;
 using TestUtils::inputStatus;
+using TestUtils::setMultiBitInput;
 using CPUTestUtils::loadBuildingBlockIC;
 
 struct StackPointer8bitFixture {
@@ -198,12 +199,79 @@ void TestLevel6StackPointer8Bit::testStackPointerReset()
     clockCycle(f.sim, f.clk);
     QCOMPARE(readSP(), 0x42);
 
-    // Reset has the highest priority (even with Load still asserted) and
-    // initializes the stack pointer to 0xFF (top of descending stack)
+    // Reset is asynchronous: it sets 0xFF (top of descending stack) before any
+    // clock edge, and wins over Load when an edge does come.
     f.reset->setOn(true);
     f.sim->update();
+    QCOMPARE(readSP(), 0xFF);
     clockCycle(f.sim, f.clk);
     QCOMPARE(readSP(), 0xFF);
+
+    // Releasing it changes nothing until the next edge, which loads 0x42 again.
+    f.reset->setOn(false);
+    f.sim->update();
+    QCOMPARE(readSP(), 0xFF);
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(readSP(), 0x42);
+
+    // It also works while the clock is high.
+    f.clk->setOn(true);
+    f.sim->update();
+    f.reset->setOn(true);
+    f.sim->update();
+    QCOMPARE(readSP(), 0xFF);
+    f.reset->setOn(false);
+    f.clk->setOn(false);
+    f.sim->update();
+    QCOMPARE(readSP(), 0xFF);
+}
+
+// Every combination of Load, Push and Pop from the same starting value.
+void TestLevel6StackPointer8Bit::testStackPointerControlPriority_data()
+{
+    QTest::addColumn<bool>("load");
+    QTest::addColumn<bool>("push");
+    QTest::addColumn<bool>("pop");
+    QTest::addColumn<int>("expected");
+
+    QTest::newRow("hold") << false << false << false << 0x50;
+    QTest::newRow("push") << false << true << false << 0x4F;
+    QTest::newRow("pop") << false << false << true << 0x51;
+    QTest::newRow("push and pop cancel out") << false << true << true << 0x50;
+    QTest::newRow("load") << true << false << false << 0xA3;
+    QTest::newRow("load over push") << true << true << false << 0xA3;
+    QTest::newRow("load over pop") << true << false << true << 0xA3;
+    QTest::newRow("load over both") << true << true << true << 0xA3;
+}
+
+void TestLevel6StackPointer8Bit::testStackPointerControlPriority()
+{
+    QFETCH(bool, load);
+    QFETCH(bool, push);
+    QFETCH(bool, pop);
+    QFETCH(int, expected);
+
+    auto &f = *s_level6StackPtr8bit;
+    const QVector<InputSwitch *> loadValue(std::begin(f.loadVal), std::end(f.loadVal));
+
+    f.clk->setOn(false);
+    f.reset->setOn(false);
+    f.push->setOn(false);
+    f.pop->setOn(false);
+    f.load->setOn(true);
+    setMultiBitInput(loadValue, 0x50);
+    f.sim->update();
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(readSP(), 0x50);
+
+    setMultiBitInput(loadValue, 0xA3);
+    f.load->setOn(load);
+    f.push->setOn(push);
+    f.pop->setOn(pop);
+    f.sim->update();
+    QCOMPARE(readSP(), 0x50);
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(readSP(), expected);
 }
 
 // testStackPointerPushPop only exercises Push/Pop away from the 0x00/0xFF

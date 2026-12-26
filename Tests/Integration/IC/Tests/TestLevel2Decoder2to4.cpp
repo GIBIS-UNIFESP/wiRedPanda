@@ -38,10 +38,10 @@ struct Decoder2to4Fixture {
         ic = loadBuildingBlockIC("level2_decoder_2to4.panda");
         builder.add(ic);
 
-        builder.connect(addressBits[0], 0, ic, "addr[0]");
-        builder.connect(addressBits[1], 0, ic, "addr[1]");
+        builder.connect(addressBits[0], 0, ic, "Addr[0]");
+        builder.connect(addressBits[1], 0, ic, "Addr[1]");
         for (int i = 0; i < 4; ++i) {
-            builder.connect(ic, QString("out[%1]").arg(i), outputs[i], 0);
+            builder.connect(ic, QString("Out[%1]").arg(i), outputs[i], 0);
         }
 
         sim = builder.initSimulation();
@@ -157,11 +157,11 @@ void TestLevel2Decoder2To4::testEnableGating()
 
     auto *ic = loadBuildingBlockIC("level2_decoder_2to4.panda");
     builder.add(ic);
-    builder.connect(a0, 0, ic, "addr[0]");
-    builder.connect(a1, 0, ic, "addr[1]");
+    builder.connect(a0, 0, ic, "Addr[0]");
+    builder.connect(a1, 0, ic, "Addr[1]");
     builder.connect(en, 0, ic, "Enable");
     for (int i = 0; i < 4; ++i) {
-        builder.connect(ic, QString("out[%1]").arg(i), outs[i], 0);
+        builder.connect(ic, QString("Out[%1]").arg(i), outs[i], 0);
     }
     auto *sim = builder.initSimulation();
 

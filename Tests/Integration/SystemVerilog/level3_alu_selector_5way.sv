@@ -3,13 +3,13 @@
 // ==================================================================== //
 
 
-// Module for l1_mux1 (generated from level2_mux_2to1.panda)
+// Module for low (generated from level2_mux_2to1.panda)
 module level2_mux_2to1 (
     input data0,
     input data1,
     input sel0,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -28,7 +28,7 @@ wire aux_and_2;
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
+assign out = aux_and_2;
 endmodule
 
 // Module for LEVEL3_ALU_SELECTOR_5WAY (generated from level3_alu_selector_5way.panda)
@@ -38,52 +38,52 @@ module level3_alu_selector_5way_ic (
     input result2,
     input result3,
     input result4,
-    input op0,
-    input op1,
-    input op2,
+    input aluop0,
+    input aluop1,
+    input aluop2,
     output out
 );
 
-// IC instance: l1_mux1 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_1_p_output;
-// IC instance: l1_mux2 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_2_p_output;
-// IC instance: l2_mux1 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_3_p_output;
-// IC instance: l3_mux (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_4_p_output;
+// IC instance: low (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_1_out;
+// IC instance: high (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_2_out;
+// IC instance: pair (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_3_out;
+// IC instance: last (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_4_out;
 
 // Internal logic
 level2_mux_2to1 level2_mux_2to1_inst_1 (
     .data0(result0),
     .data1(result1),
-    .sel0(op0),
+    .sel0(aluop0),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_1_p_output)
+    .out(w_level2_mux_2to1_inst_1_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_2 (
     .data0(result2),
     .data1(result3),
-    .sel0(op0),
+    .sel0(aluop0),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_2_p_output)
+    .out(w_level2_mux_2to1_inst_2_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_3 (
-    .data0(w_level2_mux_2to1_inst_1_p_output),
-    .data1(w_level2_mux_2to1_inst_2_p_output),
-    .sel0(op1),
+    .data0(w_level2_mux_2to1_inst_1_out),
+    .data1(w_level2_mux_2to1_inst_2_out),
+    .sel0(aluop1),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_3_p_output)
+    .out(w_level2_mux_2to1_inst_3_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_4 (
-    .data0(w_level2_mux_2to1_inst_3_p_output),
+    .data0(w_level2_mux_2to1_inst_3_out),
     .data1(result4),
-    .sel0(op2),
+    .sel0(aluop2),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_4_p_output)
+    .out(w_level2_mux_2to1_inst_4_out)
 );
 
-assign out = w_level2_mux_2to1_inst_4_p_output;
+assign out = w_level2_mux_2to1_inst_4_out;
 endmodule
 
 module level3_alu_selector_5way (
@@ -112,9 +112,9 @@ level3_alu_selector_5way_ic level3_alu_selector_5way_ic_inst_1 (
     .result2(input_switch3),
     .result3(input_switch4),
     .result4(input_switch5),
-    .op0(input_switch6),
-    .op1(input_switch7),
-    .op2(input_switch8),
+    .aluop0(input_switch6),
+    .aluop1(input_switch7),
+    .aluop2(input_switch8),
     .out(w_level3_alu_selector_5way_ic_inst_1_out)
 );
 

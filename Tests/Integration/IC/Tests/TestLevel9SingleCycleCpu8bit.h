@@ -18,6 +18,7 @@ private slots:
     void testCPUReset();
     void testPCIncrement();
     void testPCDoesNotDriftDuringProgramming();
+    void testProgrammingPausesCPU();
 
     void testISA_ADD_data();
     void testISA_ADD();
@@ -48,4 +49,6 @@ private slots:
     void testISA_STORE();
     void testISA_LOAD();
     void testISA_StoreLoad();
+    void testLoadWritesAccumulator();
+    void testFullLengthProgram();
 };

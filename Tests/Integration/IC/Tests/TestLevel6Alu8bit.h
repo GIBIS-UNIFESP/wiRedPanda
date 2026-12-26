@@ -19,6 +19,7 @@ private slots:
     // Arithmetic (ADD/SUB across the nibble boundary) + Zero/Negative/Carry flags
     void testArithmetic_data();
     void testArithmetic();
+    void testChainInputs();
 
     // Structure Tests
     void testALU8BitStructure();

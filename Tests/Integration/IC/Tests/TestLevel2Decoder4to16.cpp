@@ -37,10 +37,10 @@ struct Decoder4to16Fixture {
         builder.add(ic);
 
         for (int i = 0; i < 4; ++i) {
-            builder.connect(swAddr[i], 0, ic, QString("addr[%1]").arg(i));
+            builder.connect(swAddr[i], 0, ic, QString("Addr[%1]").arg(i));
         }
         for (int i = 0; i < 16; ++i) {
-            builder.connect(ic, QString("out[%1]").arg(i), ledOut[i], 0);
+            builder.connect(ic, QString("Out[%1]").arg(i), ledOut[i], 0);
         }
 
         sim = builder.initSimulation();
@@ -172,11 +172,11 @@ void TestLevel2Decoder4To16::testEnableGating()
     auto *ic = loadBuildingBlockIC("level2_decoder_4to16.panda");
     builder.add(ic);
     for (int i = 0; i < 4; ++i) {
-        builder.connect(addr[i], 0, ic, QString("addr[%1]").arg(i));
+        builder.connect(addr[i], 0, ic, QString("Addr[%1]").arg(i));
     }
     builder.connect(en, 0, ic, "Enable");
     for (int i = 0; i < 16; ++i) {
-        builder.connect(ic, QString("out[%1]").arg(i), outs[i], 0);
+        builder.connect(ic, QString("Out[%1]").arg(i), outs[i], 0);
     }
     auto *sim = builder.initSimulation();
 

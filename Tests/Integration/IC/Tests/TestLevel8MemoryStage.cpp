@@ -182,9 +182,8 @@ void TestLevel8MemoryStage::testMemoryStageStructure()
     QCOMPARE(f.ic->outputSize(), 8);
 }
 
-// Reset clears the backing memory (F54: the Reset input used to be dead —
-// created and documented but wired to nothing). Implemented as an async
-// clear down the RAM stack (the ram_8x1 cells' ~Clear).
+// Reset clears the backing memory. Implemented as an async clear of the RAM (its
+// cells' ~Clear).
 void TestLevel8MemoryStage::testMemoryStageReset()
 {
     auto &f = *s_level8MemoryStage;
@@ -216,10 +215,8 @@ void TestLevel8MemoryStage::testMemoryStageReset()
     QCOMPARE(f.readDataOut(), 0x00);
 }
 
-// Distinct words must be stored at distinct addresses and read back
-// independently — the existing tests only ever round-trip a single address, so a
-// bug aliasing all addresses to one word would pass. Also asserts the documented
-// partial decode (only Address[0:2] reach the 8-word RAM; high bits alias mod 8).
+// Every one of the 64 words must be stored and read back independently, and the
+// two address bits the memory does not decode must be ignored.
 void TestLevel8MemoryStage::testMultiAddressStorage()
 {
     auto &f = *s_level8MemoryStage;
@@ -245,15 +242,13 @@ void TestLevel8MemoryStage::testMultiAddressStorage()
         return v;
     };
 
-    writeAt(0x02, 0x11);
-    writeAt(0x05, 0x22);
-
-    // Each address holds its own word
-    QCOMPARE(readAt(0x02), 0x11);
-    QCOMPARE(readAt(0x05), 0x22);
-
-    // Partial decode: Address[3..7] are ignored, so 0x0A (= 0x02 + 8) aliases 0x02
-    QCOMPARE(readAt(0x0A), 0x11);
+    const auto patternFor = [](int addr) { return (addr * 37 + 0x5B) & 0xFF; };
+    for (int addr = 0; addr < 64; ++addr) {
+        writeAt(addr, patternFor(addr));
+    }
+    for (int addr = 0; addr < 256; ++addr) {
+        QCOMPARE(readAt(addr), patternFor(addr % 64));
+    }
 }
 
 void TestLevel8MemoryStage::testResultPassthroughBitIsolation_data()

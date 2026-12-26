@@ -56,19 +56,19 @@ struct RegFile4x4Fixture {
         }
 
         for (int i = 0; i < 2; ++i) {
-            builder.connect(writeAddr[i], 0, ic, QString("Write_Addr[%1]").arg(i));
-            builder.connect(readAddr[i], 0, ic, QString("Read_Addr1[%1]").arg(i));
-            builder.connect(readAddr2[i], 0, ic, QString("Read_Addr2[%1]").arg(i));
+            builder.connect(writeAddr[i], 0, ic, QString("WriteAddr[%1]").arg(i));
+            builder.connect(readAddr[i], 0, ic, QString("ReadAddr1[%1]").arg(i));
+            builder.connect(readAddr2[i], 0, ic, QString("ReadAddr2[%1]").arg(i));
         }
         for (int i = 0; i < 4; ++i) {
-            builder.connect(writeData[i], 0, ic, QString("Data_In[%1]").arg(i));
+            builder.connect(writeData[i], 0, ic, QString("DataIn[%1]").arg(i));
         }
         builder.connect(writeEnable, 0, ic, "WriteEnable");
         builder.connect(clock, 0, ic, "Clock");
 
         for (int i = 0; i < 4; ++i) {
-            builder.connect(ic, QString("Read_Data1[%1]").arg(i), readData[i], 0);
-            builder.connect(ic, QString("Read_Data2[%1]").arg(i), readData2[i], 0);
+            builder.connect(ic, QString("ReadData1[%1]").arg(i), readData[i], 0);
+            builder.connect(ic, QString("ReadData2[%1]").arg(i), readData2[i], 0);
         }
 
         sim = builder.initSimulation();
@@ -405,14 +405,14 @@ void TestLevel5RegisterFile4X4::testMemoryTiming_data()
     QTest::newRow("rapid_reads") << 3;
     QTest::newRow("address_change_mid") << 4;
     QTest::newRow("we_glitch") << 5;
-    QTest::newRow("setup_violation") << 6;
+    QTest::newRow("address_changed_before_edge") << 6;
     QTest::newRow("hold_violation") << 7;
     QTest::newRow("multi_cycle_hold") << 8;
     QTest::newRow("long_sequence") << 9;
     QTest::newRow("concurrent_write_read") << 10;
-    QTest::newRow("we_setup_violation") << 11;
+    QTest::newRow("we_dropped_before_edge") << 11;
     QTest::newRow("we_hold_violation") << 12;
-    QTest::newRow("data_setup_violation") << 13;
+    QTest::newRow("data_changed_before_edge") << 13;
     QTest::newRow("multi_register_retention") << 14;
     QTest::newRow("bitpattern_0x55") << 15;
     QTest::newRow("bitpattern_0xAA") << 16;
@@ -433,14 +433,14 @@ enum MemoryTimingScenario {
     kRapidReads = 3,
     kAddressChangeMid = 4,
     kWeGlitch = 5,
-    kSetupViolation = 6,
+    kAddressChangedBeforeEdge = 6,
     kHoldViolation = 7,
     kMultiCycleHold = 8,
     kLongSequence = 9,
     kConcurrentWriteRead = 10,
-    kWeSetupViolation = 11,
+    kWeDroppedBeforeEdge = 11,
     kWeHoldViolation = 12,
-    kDataSetupViolation = 13,
+    kDataChangedBeforeEdge = 13,
     kMultiRegisterRetention = 14,
     kBitpattern0x55 = 15,
     kBitpattern0xAA = 16,
@@ -653,15 +653,17 @@ void TestLevel5RegisterFile4X4::testMemoryTiming()
             }
         }
         QCOMPARE(readValue, 12);
-    } else if (timingTest == kSetupViolation) {
+    } else if (timingTest == kAddressChangedBeforeEdge) {
         f.sim->update();
 
-        f.writeAddr[0]->setOn(false);
-        f.writeAddr[1]->setOn(false);
+        f.writeReg(1, 2);
+        f.setWriteAddr(1);
         for (int bit = 0; bit < 4; ++bit) {
             f.writeData[bit]->setOn((4 >> bit) & 1);
         }
         f.writeEnable->setOn(true);
+        f.sim->update();
+        f.setWriteAddr(0);
         f.sim->update();
 
         f.clock->setOn(true);
@@ -682,7 +684,8 @@ void TestLevel5RegisterFile4X4::testMemoryTiming()
                 readValue |= (1 << bit);
             }
         }
-        QVERIFY((readValue == 4) || (readValue == 0));
+        QCOMPARE(readValue, 4);
+        QCOMPARE(f.readReg(1), 2);
     } else if (timingTest == kHoldViolation) {
         f.sim->update();
 
@@ -838,9 +841,10 @@ void TestLevel5RegisterFile4X4::testMemoryTiming()
             }
         }
         QCOMPARE(readVal1, 7);
-    } else if (timingTest == kWeSetupViolation) {
+    } else if (timingTest == kWeDroppedBeforeEdge) {
         f.sim->update();
 
+        f.writeReg(0, 3);
         f.writeAddr[0]->setOn(false);
         f.writeAddr[1]->setOn(false);
         for (int bit = 0; bit < 4; ++bit) {
@@ -848,13 +852,12 @@ void TestLevel5RegisterFile4X4::testMemoryTiming()
         }
         f.writeEnable->setOn(true);
         f.sim->update();
+        f.writeEnable->setOff();
+        f.sim->update();
 
         f.clock->setOn(true);
         f.sim->update();
         f.clock->setOn(false);
-        f.sim->update();
-
-        f.writeEnable->setOff();
         f.sim->update();
 
         f.readAddr[0]->setOn(false);
@@ -867,7 +870,7 @@ void TestLevel5RegisterFile4X4::testMemoryTiming()
                 readValue |= (1 << bit);
             }
         }
-        QVERIFY((readValue == 6) || (readValue == 0));
+        QCOMPARE(readValue, 3);
     } else if (timingTest == kWeHoldViolation) {
         f.sim->update();
 
@@ -897,7 +900,7 @@ void TestLevel5RegisterFile4X4::testMemoryTiming()
             }
         }
         QCOMPARE(readValue, 9);
-    } else if (timingTest == kDataSetupViolation) {
+    } else if (timingTest == kDataChangedBeforeEdge) {
         f.sim->update();
 
         f.writeAddr[0]->setOn(false);
@@ -932,7 +935,7 @@ void TestLevel5RegisterFile4X4::testMemoryTiming()
                 readValue |= (1 << bit);
             }
         }
-        QVERIFY((readValue == 5) || (readValue == 13));
+        QCOMPARE(readValue, 13);
     } else if (timingTest == kMultiRegisterRetention) {
         f.sim->update();
 
@@ -1384,7 +1387,7 @@ void TestLevel5RegisterFile4X4::testRegisterFileTimingEdges()
 }
 
 // The register file has two independent read ports. Every other test reads only
-// port 1, leaving port 2 (Read_Addr2 / Read_Data2) entirely unexercised. Write
+// port 1, leaving port 2 (ReadAddr2 / ReadData2) entirely unexercised. Write
 // distinct values to all four registers, then read two different registers
 // through the two ports simultaneously and confirm each port returns its own
 // addressed register's value (independent, concurrent reads).
@@ -1407,5 +1410,32 @@ void TestLevel5RegisterFile4X4::testDualReadPorts()
             QCOMPARE(f.readReg(a), values[a]);   // port 1 → register a
             QCOMPARE(f.readPort2(), values[b]);  // port 2 → register b, concurrently
         }
+    }
+}
+
+// A clock with WriteEnable low must leave every register alone.
+void TestLevel5RegisterFile4X4::testWriteEnableLowKeepsRegisters()
+{
+    auto &f = *s_level5RegFile4x4;
+
+    const auto valueFor = [](int reg) { return (reg * 5 + 3) & 0xf; };
+    for (int reg = 0; reg < 4; ++reg) {
+        f.writeReg(reg, valueFor(reg));
+    }
+
+    f.writeEnable->setOn(false);
+    for (int reg = 0; reg < 4; ++reg) {
+        for (int i = 0; i < 2; ++i) {
+            f.writeAddr[i]->setOn((reg >> i) & 1);
+        }
+        for (int i = 0; i < 4; ++i) {
+            f.writeData[i]->setOn(((valueFor(reg) ^ 0xf) >> i) & 1);
+        }
+        f.sim->update();
+        clockCycle(f.sim, f.clock);
+    }
+
+    for (int reg = 0; reg < 4; ++reg) {
+        QCOMPARE(f.readReg(reg), valueFor(reg));
     }
 }

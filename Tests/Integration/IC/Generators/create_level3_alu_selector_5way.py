@@ -5,27 +5,26 @@
 """
 Create 5-way ALU Result Selector IC (1-bit)
 
-Inputs: result0, result1, result2, result3, result4 (5 ALU result bits)
-        op0, op1, op2 (3-bit opcode for selecting result)
-Output: out (selected_result - 1 output bit)
+Inputs: Result[0..4] (one bit from each of 5 operations), ALUOp[0..2]
+Output: Out (the bit of the operation picked by ALUOp)
 
-Circuit:
-- 3-level cascaded mux structure to select from 5 inputs
-  - Level 1: 2 muxes to reduce first 4 inputs to 2 using op0
-  - Level 2: 1 mux to reduce level 1 outputs to 1 using op1
-  - Level 3: 1 mux to select between level 2 output and result4 using op2
+Circuit: 2-to-1 multiplexers in three levels
+- Level 1: Result[0] or Result[1], and Result[2] or Result[3], chosen by ALUOp[0]
+- Level 2: one of those two, chosen by ALUOp[1]
+- Level 3: level 2 or Result[4], chosen by ALUOp[2]
 
-Logic: Select one of 5 inputs based on 3-bit opcode
-- Used for selecting between 5 different ALU operations per bit
+ALUOp[2]=1 selects Result[4] whatever ALUOp[1] and ALUOp[0] are, so operations
+101 to 111 do too.
 
 Usage:
     python create_level3_alu_selector_5way.py
 """
 
 import asyncio
+import sys
 
 from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import IC_COMPONENTS_DIR, ICBuilderBase, run_ic_builder
+from ic_builder_base import ICBuilderBase, bus, run_ic_builder
 
 
 class ALUSelector5wayBuilder(ICBuilderBase):
@@ -34,155 +33,55 @@ class ALUSelector5wayBuilder(ICBuilderBase):
     async def create(self) -> bool:
         """Create the 5-way ALU Result Selector IC"""
         await self.begin_build("ALU Selector 5-way")
-
-        # Create new circuit
         if not await self.create_new_circuit():
             return False
 
-        # Position hierarchy
-        input_x = 50.0
-        input_y = 100.0
-        opcode_x = input_x + (5 * HORIZONTAL_GATE_SPACING) + HORIZONTAL_GATE_SPACING
-        level1_x = input_x + HORIZONTAL_GATE_SPACING
-        level2_x = level1_x + HORIZONTAL_GATE_SPACING
-        level3_x = level2_x + HORIZONTAL_GATE_SPACING
-        output_x = level3_x + HORIZONTAL_GATE_SPACING
-
-        # Create input switches for 5 ALU result bits
-        result_inputs = []
-        for i in range(5):
-            result_id = await self.create_element(
-                "InputSwitch", input_x + (i * HORIZONTAL_GATE_SPACING), input_y, f"result{i}"
-            )
-            if result_id is None:
-                return False
-            result_inputs.append(result_id)
-
-        # Create input switches for 3-bit opcode
-        op_inputs = []
-        for i in range(3):
-            op_id = await self.create_element(
-                "InputSwitch", opcode_x + (i * HORIZONTAL_GATE_SPACING), input_y, f"op{i}"
-            )
-            if op_id is None:
-                return False
-            op_inputs.append(op_id)
-
-        # Build 3-level cascaded mux to select from 5 inputs
-        # Level 1: Two 2:1 muxes to reduce 4 inputs to 2
-        # Level 2: One 2:1 mux to reduce 2 inputs to 1
-        # Result selected: opcode[2:0] determines which of 5 inputs (only need 5 of 8 possible positions)
-
-        # Level 1: 2:1 mux between result0/result1 using op0
-        l1_mux1 = await self.instantiate_ic("level2_mux_2to1", level1_x, input_y + VERTICAL_STAGE_SPACING, "l1_mux1")
-        if l1_mux1 is None:
+        x, y = 50.0, 100.0
+        inputs = await self.create_rows("InputSwitch", x, y, [bus("Result", 5), bus("ALUOp", 3)])
+        if inputs is None:
             return False
 
-        # Level 1: 2:1 mux between result2/result3 using op0
-        # l1_mux1/l1_mux2 are level2_mux_2to1 ICs stacked in the same column;
-        # their real footprint is taller than the flat 1x step, so use a
-        # wider gap here to keep l1_mux1's label clear of l1_mux2's body.
-        l1_mux2 = await self.instantiate_ic(
-            "level2_mux_2to1", level1_x, input_y + (2.5 * VERTICAL_STAGE_SPACING), "l1_mux2"
+        # The label of a multiplexer IC is written sideways and hangs below its
+        # body, so ICs above each other need more than one step.
+        mux_y = y + (2.5 * VERTICAL_STAGE_SPACING)
+        low_id = await self.instantiate_ic("level2_mux_2to1", x, mux_y, "low")
+        high_id = await self.instantiate_ic("level2_mux_2to1", x, mux_y + (2 * VERTICAL_STAGE_SPACING), "high")
+        pair_id = await self.instantiate_ic(
+            "level2_mux_2to1", x + (1.5 * HORIZONTAL_GATE_SPACING), mux_y + VERTICAL_STAGE_SPACING, "pair"
         )
-        if l1_mux2 is None:
-            return False
-
-        # Connect level 1 muxes
-        port_labels = ["Data[0]", "Data[1]"]
-        for source_id, mux_id, port in [
-            (result_inputs[0], l1_mux1, 0),  # result0 to l1_mux1 Data[0]
-            (result_inputs[1], l1_mux1, 1),  # result1 to l1_mux1 Data[1]
-            (result_inputs[2], l1_mux2, 0),  # result2 to l1_mux2 Data[0]
-            (result_inputs[3], l1_mux2, 1),  # result3 to l1_mux2 Data[1]
-        ]:
-            if not await self.connect(source_id, mux_id, target_port_label=port_labels[port]):
-                return False
-
-        # Connect op0 to both level 1 muxes select line
-        for mux_id in [l1_mux1, l1_mux2]:
-            if not await self.connect(op_inputs[0], mux_id, target_port_label="Sel[0]"):
-                return False
-
-        await self.log("  Created level 1: two 2:1 muxes")
-
-        # Level 2: Mux between l1_mux1, l1_mux2, result4 (need special logic for 5 inputs)
-        # Use cascaded structure: first select between l1_mux1 and l1_mux2 using op1
-        l2_mux1 = await self.instantiate_ic(
-            "level2_mux_2to1", level2_x, input_y + (1.5 * VERTICAL_STAGE_SPACING), "l2_mux1"
+        last_id = await self.instantiate_ic(
+            "level2_mux_2to1", x + (3 * HORIZONTAL_GATE_SPACING), mux_y + VERTICAL_STAGE_SPACING, "last"
         )
-        if l2_mux1 is None:
-            return False
-
-        # Connect l1 mux outputs to l2_mux1
-        if not await self.connect(l1_mux1, l2_mux1, source_port_label="Output", target_port_label="Data[0]"):
-            return False
-
-        if not await self.connect(l1_mux2, l2_mux1, source_port_label="Output", target_port_label="Data[1]"):
-            return False
-
-        if not await self.connect(op_inputs[1], l2_mux1, target_port_label="Sel[0]"):
-            return False
-
-        await self.log("  Created level 2: select between 4-input results")
-
-        # Level 3: Mux between l2_mux1 and result4 using op2
-        l3_mux = await self.instantiate_ic(
-            "level2_mux_2to1", level3_x, input_y + (1.5 * VERTICAL_STAGE_SPACING), "l3_mux"
+        out_id = await self.create_element(
+            "Led", x + (4.5 * HORIZONTAL_GATE_SPACING), mux_y + VERTICAL_STAGE_SPACING, "Out"
         )
-        if l3_mux is None:
+        if low_id is None or high_id is None or pair_id is None or last_id is None or out_id is None:
             return False
 
-        # Connect final level
-        if not await self.connect(l2_mux1, l3_mux, source_port_label="Output", target_port_label="Data[0]"):
+        if not await self.connect_all(
+            (inputs["Result[0]"], (low_id, "Data[0]")),
+            (inputs["Result[1]"], (low_id, "Data[1]")),
+            (inputs["ALUOp[0]"], (low_id, "Sel[0]")),
+            (inputs["Result[2]"], (high_id, "Data[0]")),
+            (inputs["Result[3]"], (high_id, "Data[1]")),
+            (inputs["ALUOp[0]"], (high_id, "Sel[0]")),
+            ((low_id, "Out"), (pair_id, "Data[0]")),
+            ((high_id, "Out"), (pair_id, "Data[1]")),
+            (inputs["ALUOp[1]"], (pair_id, "Sel[0]")),
+            ((pair_id, "Out"), (last_id, "Data[0]")),
+            (inputs["Result[4]"], (last_id, "Data[1]")),
+            (inputs["ALUOp[2]"], (last_id, "Sel[0]")),
+            ((last_id, "Out"), out_id),
+        ):
             return False
 
-        if not await self.connect(result_inputs[4], l3_mux, target_port_label="Data[1]"):
-            return False
-
-        if not await self.connect(op_inputs[2], l3_mux, target_port_label="Sel[0]"):
-            return False
-
-        await self.log("  Created level 3: final 2:1 mux for result4")
-
-        # Create output LED
-        output_led = await self.create_element("Led", output_x, input_y + (1.5 * VERTICAL_STAGE_SPACING), "out")
-        if output_led is None:
-            return False
-
-        # Connect final output
-        if not await self.connect(l3_mux, output_led, source_port_label="Output"):
-            return False
-
-        await self.log("  Created output LED")
-
-        # Save circuit as IC
-        output_file = str(IC_COMPONENTS_DIR / "level3_alu_selector_5way.panda")
-        if not await self.save_circuit(output_file):
-            return False
-
-        await self.log(
-            f"✅ Successfully created ALUSelector5way IC "
-            f"({self.element_count} elements, {self.connection_count} connections)"
-        )
-        await self.log(f"   Saved to: {output_file}")
-        return True
+        return await self.save_component("level3_alu_selector_5way")
 
 
 async def build(mcp) -> bool:
     """Entry point for the builder"""
-    builder = ALUSelector5wayBuilder(mcp, verbose=True)
-    return await builder.create()
+    return await ALUSelector5wayBuilder(mcp).create()
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "ALU Selector 5-way IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "ALU Selector 5-way IC")))

@@ -105,15 +105,7 @@ void TestLevel7InstructionMemoryInterface::testInstructionMemoryInterface_data()
     QTest::addColumn<int>("address");
     QTest::addColumn<int>("expectedInstruction");
 
-    // Test various addresses to verify memory interface read capability
-    // All expected values are 0x00 because the instruction memory IC returns uninitialized/default data
-    // This tests that the IC correctly:
-    // 1. Accepts address inputs on all 8 Address[0-7] ports
-    // 2. Routes the address input to internal memory
-    // 3. Returns the memory contents on Instruction[0-7] outputs
-    // NOTE: For a complete memory test with actual data, the .panda file would need pre-programmed values
-    // or the test would need to exercise a write-enable path (not currently implemented)
-
+    // Every word reads 0x00 until it is programmed.
     QTest::newRow("address 0x00") << 0x00 << 0x00;
     QTest::newRow("address 0x01") << 0x01 << 0x00;
     QTest::newRow("address 0x10") << 0x10 << 0x00;
@@ -133,27 +125,19 @@ void TestLevel7InstructionMemoryInterface::testInstructionMemoryInterface()
     QCOMPARE(f.readAt(address), expectedInstruction);
 }
 
-// The read-only test above only sees uninitialized memory (all 0x00) and never
-// wires DataIn/WriteEnable, so the write port — the whole reason the interface
-// exposes one — went unexercised. Program two words through the write port, then
-// read each back, and confirm the documented partial-decode aliasing (only
-// Address[0..2] reach the 8-word RAM, so addresses repeat modulo 8).
+// Program all 64 words through the write port and read them all back, then check
+// that the two address bits the memory does not decode are ignored.
 void TestLevel7InstructionMemoryInterface::testInstructionMemoryWriteRead()
 {
     auto &f = *s_level7InstrMemInterface;
 
-    // Program two distinct words at two distinct low addresses
-    f.writeWord(0x02, 0xAB);
-    f.writeWord(0x05, 0xCD);
-
-    // Each reads back independently — proving the write port stores and the
-    // async read returns the addressed word
-    QCOMPARE(f.readAt(0x02), 0xAB);
-    QCOMPARE(f.readAt(0x05), 0xCD);
-
-    // Partial decode: Address[3..7] are ignored, so 0x0A (= 0x02 + 8) aliases
-    // the word written at 0x02
-    QCOMPARE(f.readAt(0x0A), 0xAB);
+    const auto patternFor = [](int addr) { return (addr * 37 + 0x5B) & 0xFF; };
+    for (int addr = 0; addr < 64; ++addr) {
+        f.writeWord(addr, patternFor(addr));
+    }
+    for (int addr = 0; addr < 256; ++addr) {
+        QCOMPARE(f.readAt(addr), patternFor(addr % 64));
+    }
 }
 
 void TestLevel7InstructionMemoryInterface::testInstructionMemoryInterfaceStructure()

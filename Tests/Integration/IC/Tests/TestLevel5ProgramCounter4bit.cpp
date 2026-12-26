@@ -56,8 +56,8 @@ struct ProgramCounter4bitFixture {
 
         for (int i = 0; i < 4; ++i) {
             builder.connect(loadValueInputs[i], 0, ic, QString("LoadValue[%1]").arg(i));
-            builder.connect(ic, QString("pc[%1]").arg(i), pcOutputs[i], 0);
-            builder.connect(ic, QString("pc_plus_1[%1]").arg(i), pcPlus1Outputs[i], 0);
+            builder.connect(ic, QString("PC[%1]").arg(i), pcOutputs[i], 0);
+            builder.connect(ic, QString("PCPlus1[%1]").arg(i), pcPlus1Outputs[i], 0);
         }
         builder.connect(clock, 0, ic, "Clock");
         builder.connect(load, 0, ic, "Load");
@@ -150,9 +150,8 @@ void TestLevel5ProgramCounter4Bit::testProgramCounter4BitStructure()
     QCOMPARE(f.ic->outputSize(), 8);
 }
 
-// Reset must force PC to 0 (F52: the reset input used to be dead — created
-// and documented but wired to nothing). The register clears asynchronously
-// (~Clear path), mirroring the 8-bit PC family.
+// Reset must force PC to 0. The register clears asynchronously (~Clear path),
+// mirroring the 8-bit PC family.
 void TestLevel5ProgramCounter4Bit::testProgramCounter4BitReset()
 {
     auto &f = *s_level5ProgramCounter4bit;
@@ -190,8 +189,7 @@ void TestLevel5ProgramCounter4Bit::testProgramCounter4BitReset()
     QCOMPARE(f.readPC(), 0x1);
 }
 
-// load must beat inc when both are asserted ("Priority: load > increment >
-// hold" — F52: the old mux order gave increment priority).
+// Load must beat Inc when both are asserted.
 void TestLevel5ProgramCounter4Bit::testProgramCounter4BitLoadBeatsInc()
 {
     auto &f = *s_level5ProgramCounter4bit;
@@ -211,4 +209,26 @@ void TestLevel5ProgramCounter4Bit::testProgramCounter4BitLoadBeatsInc()
     f.sim->update();
     clockCycle(f.sim, f.clock);
     QCOMPARE(f.readPC(), 0x7);
+}
+
+// With Load and Inc off, clock edges change nothing, whatever LoadValue is.
+void TestLevel5ProgramCounter4Bit::testProgramCounter4BitHold()
+{
+    auto &f = *s_level5ProgramCounter4bit;
+
+    f.reset->setOn(false);
+    f.inc->setOn(false);
+    for (const int held : {0x6, 0x9}) {
+        setMultiBitInput(f.loadValueInputs, held);
+        f.load->setOn(true);
+        f.sim->update();
+        clockCycle(f.sim, f.clock);
+        f.load->setOn(false);
+        setMultiBitInput(f.loadValueInputs, held ^ 0xF);
+        f.sim->update();
+        clockCycle(f.sim, f.clock);
+        clockCycle(f.sim, f.clock);
+        QCOMPARE(f.readPC(), held);
+        QCOMPARE(f.readPCPlus1(), held + 1);
+    }
 }

@@ -19,12 +19,15 @@ private slots:
     void testCPUExecution();
     void testCPUReset();
     void testPCDoesNotDriftDuringProgramming();
+    void testProgrammingPausesCPU();
     void testInstrWordVisible();
     void testOpCodeInValidRange();
     void testResultRegisterReadable();
     void testInstrOpCodeFieldConsistency();
     void testCPUComputesOnDecodedFields_data();
     void testCPUComputesOnDecodedFields();
+    void testEveryRegister();
+    void testEveryDataWord();
 
     void testISA_Store();
     void testISA_Load();

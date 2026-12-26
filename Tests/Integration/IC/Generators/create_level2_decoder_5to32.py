@@ -5,20 +5,26 @@
 """
 Create 5-to-32 Decoder IC
 
-Inputs: addr[0] to addr[4], Enable (74138-style chip select, defaults high)
-Outputs: out[0] to out[31]
+The output whose number is on the address inputs is 1, and the others are 0.
 
-Circuit:
-- 5 NOT gates (invert address bits)
-- 32 AND gates (6-input: 5 address bits + Enable, one-hot encoding)
-  - Each AND combines 5 inputs (direct or inverted) plus Enable
-  - For output i: bit pattern of i determines which inputs to use
+Inputs:
+  - Addr[0..4]
+  - Enable: 0 forces all outputs to 0. It is 1 when unconnected
+
+Outputs:
+  - Out[0..31]
+
+Circuit (DecoderBuilder, shared by all the decoders):
+  - 5 NOT gates invert the address
+  - 32 AND gates, one per output, combine Enable with each address bit or its
+    inverse
 
 Usage:
     python create_level2_decoder_5to32.py
 """
 
 import asyncio
+import sys
 
 from ic_builder_base import run_ic_builder
 from ic_builder_helpers import DecoderBuilder
@@ -30,13 +36,4 @@ async def build(mcp) -> bool:
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "5-to-32 Decoder IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "5-to-32 Decoder IC")))

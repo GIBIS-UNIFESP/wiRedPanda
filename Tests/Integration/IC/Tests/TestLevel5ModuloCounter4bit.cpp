@@ -22,6 +22,7 @@ struct ModuloCounter4bitFixture {
     std::unique_ptr<WorkSpace> workspace;
     IC *ic = nullptr;
     InputSwitch *clk = nullptr;
+    InputSwitch *reset = nullptr;
     InputSwitch *moduloIn[4] = {};
     Led *counterOut[4] = {};
     Led *overflowOut = nullptr;
@@ -33,12 +34,14 @@ struct ModuloCounter4bitFixture {
         CircuitBuilder builder(workspace->scene());
 
         clk = new InputSwitch();
-        builder.add(clk);
+        reset = new InputSwitch();
+        builder.add(clk, reset);
 
         ic = loadBuildingBlockIC("level5_modulo_counter_4bit.panda");
         builder.add(ic);
 
         builder.connect(clk, 0, ic, "Clock");
+        builder.connect(reset, 0, ic, "Reset");
 
         for (int i = 0; i < 4; ++i) {
             moduloIn[i] = new InputSwitch();
@@ -56,11 +59,21 @@ struct ModuloCounter4bitFixture {
         return true;
     }
 
+    void setModulo(int modulo)
+    {
+        for (int i = 0; i < 4; ++i) {
+            moduloIn[i]->setOn((modulo >> i) & 1);
+        }
+        sim->update();
+    }
+
     void resetCounter()
     {
         clk->setOn(false);
+        reset->setOn(true);
         sim->update();
-        clockCycle(sim, clk);
+        reset->setOn(false);
+        sim->update();
     }
 
     int readValue()
@@ -95,61 +108,70 @@ void TestLevel5ModuloCounter4Bit::cleanup()
 void TestLevel5ModuloCounter4Bit::testModuloCounter_data()
 {
     QTest::addColumn<int>("modulo");
-    QTest::addColumn<int>("cycles");
-    QTest::addColumn<int>("expectedPattern");
 
-    QTest::newRow("mod5_cycle6") << 5 << 6 << 1;
-    QTest::newRow("mod5_complete") << 5 << 5 << 0;
-    QTest::newRow("mod10_to_9") << 10 << 9 << 9;
-    QTest::newRow("mod10_wrap") << 10 << 11 << 1;
+    for (int modulo = 0; modulo < 16; ++modulo) {
+        QTest::addRow("modulo %d", modulo) << modulo;
+    }
 }
 
+// Two full periods for every Modulo value. 0 stands for 16.
 void TestLevel5ModuloCounter4Bit::testModuloCounter()
 {
     QFETCH(int, modulo);
-    QFETCH(int, cycles);
-    QFETCH(int, expectedPattern);
 
     auto &f = *s_level5ModuloCounter4bit;
+    const int period = (modulo == 0) ? 16 : modulo;
 
-    for (int i = 0; i < 4; ++i) {
-        f.moduloIn[i]->setOn((modulo >> i) & 1);
-    }
-    f.sim->update();
-
+    f.setModulo(modulo);
     f.resetCounter();
-
-    for (int cycle = 0; cycle < cycles; ++cycle) {
+    for (int cycle = 0; cycle <= 2 * period; ++cycle) {
+        QCOMPARE(f.readValue(), cycle % period);
+        QCOMPARE(inputStatus(f.overflowOut), cycle % period == period - 1);
         clockCycle(f.sim, f.clk);
     }
-
-    QCOMPARE(f.readValue(), expectedPattern & 0xF);
 }
 
-// The Overflow output (= comparator Equal = "next value would reach Modulo")
-// must be asserted exactly when the count holds Modulo-1, the cycle before the
-// wrap, and clear at every other count. Walk two full mod-5 periods and check
-// the invariant at each step — robust to the counter's warm-up offset since it
-// correlates Overflow against the actually-observed count.
-void TestLevel5ModuloCounter4Bit::testOverflow()
+// Lowering Modulo to the current count or below must wrap on the next clock, not
+// let the counter run on to 15.
+void TestLevel5ModuloCounter4Bit::testModuloLoweredBelowCount()
 {
     auto &f = *s_level5ModuloCounter4bit;
 
-    const int modulo = 5;
-    for (int i = 0; i < 4; ++i) {
-        f.moduloIn[i]->setOn((modulo >> i) & 1);
-    }
-    f.sim->update();
-    f.resetCounter();
+    for (int modulo = 1; modulo <= 12; ++modulo) {
+        f.setModulo(0);
+        f.resetCounter();
+        for (int i = 0; i < 12; ++i) {
+            clockCycle(f.sim, f.clk);
+        }
+        QCOMPARE(f.readValue(), 12);
 
-    bool sawTerminalCount = false;
-    for (int step = 0; step < 12; ++step) {
-        const int q = f.readValue();
-        const bool overflow = inputStatus(f.overflowOut);
-        QCOMPARE(overflow, q == modulo - 1);
-        sawTerminalCount = sawTerminalCount || overflow;
+        f.setModulo(modulo);
+        QCOMPARE(f.readValue(), 12);
+        QVERIFY(inputStatus(f.overflowOut));
+        clockCycle(f.sim, f.clk);
+        QCOMPARE(f.readValue(), 0);
+    }
+}
+
+void TestLevel5ModuloCounter4Bit::testReset()
+{
+    auto &f = *s_level5ModuloCounter4bit;
+
+    f.setModulo(10);
+    f.resetCounter();
+    for (int i = 0; i < 7; ++i) {
         clockCycle(f.sim, f.clk);
     }
-    // Sanity: across two periods the terminal-count pulse must have occurred.
-    QVERIFY(sawTerminalCount);
+    QCOMPARE(f.readValue(), 7);
+
+    // Asynchronous, and held for as long as it is asserted.
+    f.reset->setOn(true);
+    f.sim->update();
+    QCOMPARE(f.readValue(), 0);
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readValue(), 0);
+    f.reset->setOn(false);
+    f.sim->update();
+    clockCycle(f.sim, f.clk);
+    QCOMPARE(f.readValue(), 1);
 }

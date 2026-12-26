@@ -10,46 +10,44 @@ module level3_register_1bit_ic (
     input writeenable,
     input reset,
     output q,
-    output notq
+    output q_bar
 );
 
-wire aux_not_1;
+reg aux_mux_1 = 1'b0;
 wire aux_not_2;
-reg aux_mux_3 = 1'b0;
 reg aux_d_flip_flop_4_0_q = 1'b0;
 reg aux_d_flip_flop_4_1_q = 1'b1;
 
 // Internal logic
-assign aux_not_1 = ~reset;
-assign aux_not_2 = ~writeenable;
     //Multiplexer
     always @(*)
     begin
-        case({aux_not_2})
-            1'd0: aux_mux_3 = data;
-            1'd1: aux_mux_3 = aux_d_flip_flop_4_0_q;
-            default: aux_mux_3 = 1'b0;
+        case({writeenable})
+            1'd0: aux_mux_1 = aux_d_flip_flop_4_0_q;
+            1'd1: aux_mux_1 = data;
+            default: aux_mux_1 = 1'b0;
         endcase
     end
     //End of Multiplexer
+assign aux_not_2 = ~reset;
     //D FlipFlop
-    always @(posedge clock or negedge aux_not_1)
+    always @(posedge clock or negedge aux_not_2)
     begin
-        if (~aux_not_1)
+        if (~aux_not_2)
         begin
             aux_d_flip_flop_4_0_q <= 1'b0;
             aux_d_flip_flop_4_1_q <= 1'b1;
         end
         else
         begin
-            aux_d_flip_flop_4_0_q <= aux_mux_3;
-            aux_d_flip_flop_4_1_q <= ~aux_mux_3;
+            aux_d_flip_flop_4_0_q <= aux_mux_1;
+            aux_d_flip_flop_4_1_q <= ~aux_mux_1;
         end
     end
     //End of D FlipFlop
 
 assign q = aux_d_flip_flop_4_0_q;
-assign notq = aux_d_flip_flop_4_1_q;
+assign q_bar = aux_d_flip_flop_4_1_q;
 endmodule
 
 module level3_register_1bit (
@@ -66,7 +64,7 @@ output led2_1
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL3_REGISTER_1BIT (level3_register_1bit_ic)
 wire w_level3_register_1bit_ic_inst_1_q;
-wire w_level3_register_1bit_ic_inst_1_notq;
+wire w_level3_register_1bit_ic_inst_1_q_bar;
 
 
 // Assigning aux variables. //
@@ -76,10 +74,10 @@ level3_register_1bit_ic level3_register_1bit_ic_inst_1 (
     .writeenable(input_switch3),
     .reset(input_switch4),
     .q(w_level3_register_1bit_ic_inst_1_q),
-    .notq(w_level3_register_1bit_ic_inst_1_notq)
+    .q_bar(w_level3_register_1bit_ic_inst_1_q_bar)
 );
 
 // Writing output data. //
 assign led1_1 = w_level3_register_1bit_ic_inst_1_q;
-assign led2_1 = w_level3_register_1bit_ic_inst_1_notq;
+assign led2_1 = w_level3_register_1bit_ic_inst_1_q_bar;
 endmodule

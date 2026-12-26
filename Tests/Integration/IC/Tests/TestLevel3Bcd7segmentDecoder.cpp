@@ -39,8 +39,8 @@ struct Bcd7segFixture {
         for (int i = 0; i < 4; ++i) {
             builder.connect(bcdInputs[i], 0, ic, QString("BCD[%1]").arg(i));
         }
-        const char *segLabels[] = {"segment_a", "segment_b", "segment_c", "segment_d",
-                                   "segment_e", "segment_f", "segment_g"};
+        const char *segLabels[] = {"SegmentA", "SegmentB", "SegmentC", "SegmentD",
+                                   "SegmentE", "SegmentF", "SegmentG"};
         for (int i = 0; i < 7; ++i) {
             builder.connect(ic, segLabels[i], segmentOutputs[i], 0);
         }

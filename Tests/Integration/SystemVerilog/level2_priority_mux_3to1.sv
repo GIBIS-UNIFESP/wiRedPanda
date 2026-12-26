@@ -6,10 +6,10 @@
 // Module for LEVEL2_PRIORITY_MUX_3TO1 (generated from level2_priority_mux_3to1.panda)
 module level2_priority_mux_3to1_ic (
     input data0,
-    input sel0,
     input data1,
-    input sel1,
     input data2,
+    input sel0,
+    input sel1,
     output out
 );
 
@@ -60,10 +60,10 @@ wire w_level2_priority_mux_3to1_ic_inst_1_out;
 // Assigning aux variables. //
 level2_priority_mux_3to1_ic level2_priority_mux_3to1_ic_inst_1 (
     .data0(input_switch1),
-    .sel0(input_switch2),
-    .data1(input_switch3),
-    .sel1(input_switch4),
-    .data2(input_switch5),
+    .data1(input_switch2),
+    .data2(input_switch3),
+    .sel0(input_switch4),
+    .sel1(input_switch5),
     .out(w_level2_priority_mux_3to1_ic_inst_1_out)
 );
 

@@ -6,16 +6,16 @@
 Create Register File 8x8 IC (8 registers, 8 bits wide)
 
 Inputs:
-  - Write_Addr[0..2]: Write address (3-bit)
-  - Read_Addr1[0..2]: Read port 1 address (3-bit)
-  - Read_Addr2[0..2]: Read port 2 address (3-bit)
-  - Data_In[0..7]: Write data (8-bit)
-  - Write_Enable: Write control signal
+  - WriteAddr[0..2]: Write address (3-bit)
+  - ReadAddr1[0..2]: Read port 1 address (3-bit)
+  - ReadAddr2[0..2]: Read port 2 address (3-bit)
+  - DataIn[0..7]: Write data (8-bit)
+  - WriteEnable: Write control signal
   - Clock: Clock signal for synchronous write
 
 Outputs:
-  - Read_Data1[0..7]: Read port 1 data (8-bit)
-  - Read_Data2[0..7]: Read port 2 data (8-bit)
+  - ReadData1[0..7]: Read port 1 data (8-bit)
+  - ReadData2[0..7]: Read port 2 data (8-bit)
 
 Architecture:
   - Write decoder: level2_decoder_3to8 IC
@@ -28,6 +28,7 @@ Usage:
 """
 
 import asyncio
+import sys
 
 from ic_builder_base import run_ic_builder
 from ic_builder_helpers import RegisterFileBuilder
@@ -41,13 +42,4 @@ async def build(mcp) -> bool:
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "Register File 8×8 IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "Register File 8×8 IC")))

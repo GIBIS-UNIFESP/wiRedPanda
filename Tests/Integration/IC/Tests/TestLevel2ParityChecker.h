@@ -14,7 +14,6 @@ private slots:
     void cleanupTestCase();
     void cleanup();
 
-    void testOddParityChecker_data();
     void testOddParityChecker();
     void testCascadeIn();
 };

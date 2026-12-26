@@ -36,7 +36,8 @@ void TestCPUInstructionExecute::testInstructionExecute()
     QFETCH(bool, expectedSign);
     QFETCH(bool, expectedCarry);
     QFETCH(bool, expectedOverflow);
-    // Integration test: Register Bank + ALU
+    // The ALU part of execute, result and flags; TestLevel8ExecuteStage covers
+    // the register bank
     QVector<InputSwitch *> a, b, op;
     QVector<Led *> result;
     Led *zeroFlag, *signFlag, *carryFlag, *overflowFlag;

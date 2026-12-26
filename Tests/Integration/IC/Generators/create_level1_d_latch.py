@@ -23,12 +23,13 @@ Usage:
 """
 
 import asyncio
+import sys
 
 from element_spacing import (
     HORIZONTAL_GATE_SPACING,
     VERTICAL_STAGE_SPACING,
 )
-from ic_builder_base import IC_COMPONENTS_DIR, ICBuilderBase, run_ic_builder
+from ic_builder_base import ICBuilderBase, run_ic_builder
 
 
 class DLatchBuilder(ICBuilderBase):
@@ -90,7 +91,7 @@ class DLatchBuilder(ICBuilderBase):
             return False
         await self.log(f"  ✓ Created NOR1 gate (id={nor1_id})")
 
-        # NOR2: (R, Q_out) -> Q_bar
+        # NOR2: (S, Q_out) -> Q_bar
         nor2_id = await self.create_element("Nor", nor_x, bottom_y, "nor_qbar")
         if nor2_id is None:
             return False
@@ -160,32 +161,13 @@ class DLatchBuilder(ICBuilderBase):
         if not await self.connect(nor2_id, qbar_id):
             return False
 
-        # Save circuit as IC
-        output_file = str(IC_COMPONENTS_DIR / "level1_d_latch.panda")
-        if not await self.save_circuit(output_file):
-            return False
-
-        await self.log(
-            f"✅ Successfully created DLatch IC ({self.element_count} elements, {self.connection_count} connections)"
-        )
-        await self.log(f"   Saved to: {output_file}")
-        return True
+        return await self.save_component("level1_d_latch")
 
 
 async def build(mcp) -> bool:
     """Entry point for the builder"""
-    builder = DLatchBuilder(mcp, verbose=True)
-    return await builder.create()
+    return await DLatchBuilder(mcp).create()
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "D Latch IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "D Latch IC")))

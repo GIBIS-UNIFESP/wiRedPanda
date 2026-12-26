@@ -55,15 +55,15 @@ struct RegFile6_8x8Fixture {
         }
 
         for (int i = 0; i < 3; ++i) {
-            builder.connect(writeAddr[i], 0, ic, QString("Write_Addr[%1]").arg(i));
-            builder.connect(readAddr1In[i], 0, ic, QString("Read_Addr1[%1]").arg(i));
-            builder.connect(readAddr2In[i], 0, ic, QString("Read_Addr2[%1]").arg(i));
+            builder.connect(writeAddr[i], 0, ic, QString("WriteAddr[%1]").arg(i));
+            builder.connect(readAddr1In[i], 0, ic, QString("ReadAddr1[%1]").arg(i));
+            builder.connect(readAddr2In[i], 0, ic, QString("ReadAddr2[%1]").arg(i));
         }
 
         for (int i = 0; i < 8; ++i) {
-            builder.connect(dataIn[i], 0, ic, QString("Data_In[%1]").arg(i));
-            builder.connect(ic, QString("Read_Data1[%1]").arg(i), readData1[i], 0);
-            builder.connect(ic, QString("Read_Data2[%1]").arg(i), readData2[i], 0);
+            builder.connect(dataIn[i], 0, ic, QString("DataIn[%1]").arg(i));
+            builder.connect(ic, QString("ReadData1[%1]").arg(i), readData1[i], 0);
+            builder.connect(ic, QString("ReadData2[%1]").arg(i), readData2[i], 0);
         }
 
         builder.connect(we, 0, ic, "WriteEnable");
@@ -204,13 +204,13 @@ void TestLevel6RegisterFile8X8::testRegisterFileStructure()
 
     QVERIFY(f.ic != nullptr);
 
-    // Write_Addr[3] + Read_Addr1[3] + Read_Addr2[3] + Data_In[8] + WriteEnable + Clock
+    // WriteAddr[3] + ReadAddr1[3] + ReadAddr2[3] + DataIn[8] + WriteEnable + Clock
     QCOMPARE(f.ic->inputSize(), 19);
-    // Read_Data1[8] + Read_Data2[8]
+    // ReadData1[8] + ReadData2[8]
     QCOMPARE(f.ic->outputSize(), 16);
 }
 
-// The only other test always sets Write_Addr == Read_Addr1 == Read_Addr2 to the
+// The only other test always sets WriteAddr == ReadAddr1 == ReadAddr2 to the
 // same address per row, and resets between rows — so it never proves that two
 // different addresses hold independent values. A bug that aliased every
 // address to one shared storage cell would still pass every existing row.
@@ -264,4 +264,31 @@ void TestLevel6RegisterFile8X8::testDualReadPortsDifferentAddresses()
 
     QCOMPARE(readValue1, 0x33);
     QCOMPARE(readValue2, 0x44);
+}
+
+// A clock with WriteEnable low must leave every register alone.
+void TestLevel6RegisterFile8X8::testWriteEnableLowKeepsRegisters()
+{
+    auto &f = *s_level6RegFile8x8;
+
+    const auto valueFor = [](int reg) { return (reg * 5 + 3) & 0xff; };
+    for (int reg = 0; reg < 8; ++reg) {
+        f.writeReg(reg, valueFor(reg));
+    }
+
+    f.we->setOn(false);
+    for (int reg = 0; reg < 8; ++reg) {
+        for (int i = 0; i < 3; ++i) {
+            f.writeAddr[i]->setOn((reg >> i) & 1);
+        }
+        for (int i = 0; i < 8; ++i) {
+            f.dataIn[i]->setOn(((valueFor(reg) ^ 0xff) >> i) & 1);
+        }
+        f.sim->update();
+        clockCycle(f.sim, f.clk);
+    }
+
+    for (int reg = 0; reg < 8; ++reg) {
+        QCOMPARE(f.readPort1(reg), valueFor(reg));
+    }
 }

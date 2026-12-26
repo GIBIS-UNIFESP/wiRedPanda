@@ -3,6 +3,8 @@
 
 #include "Tests/Integration/IC/Tests/TestLevel2ParityChecker.h"
 
+#include <QtAlgorithms>
+
 #include "App/Core/Common.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
@@ -17,8 +19,7 @@ using CPUTestUtils::loadBuildingBlockIC;
 struct ParityCheckerFixture {
     std::unique_ptr<WorkSpace> workspace;
     IC *ic = nullptr;
-    InputSwitch *swD[4] = {};
-    InputSwitch *swP = nullptr;
+    InputSwitch *data[8] = {};
     InputSwitch *cascadeIn = nullptr;
     Led *ledResult = nullptr;
     Simulation *sim = nullptr;
@@ -28,24 +29,22 @@ struct ParityCheckerFixture {
         workspace = std::make_unique<WorkSpace>();
         CircuitBuilder builder(workspace->scene());
 
-        for (int i = 0; i < 4; ++i) {
-            swD[i] = new InputSwitch();
-            builder.add(swD[i]);
+        for (auto &sw : data) {
+            sw = new InputSwitch();
+            builder.add(sw);
         }
-        swP = new InputSwitch();
         cascadeIn = new InputSwitch();
         ledResult = new Led();
-        builder.add(swP, cascadeIn, ledResult);
+        builder.add(cascadeIn, ledResult);
 
         ic = loadBuildingBlockIC("level2_parity_checker.panda");
         builder.add(ic);
 
-        for (int i = 0; i < 4; ++i) {
-            builder.connect(swD[i], 0, ic, QString("data[%1]").arg(i));
+        for (int i = 0; i < 8; ++i) {
+            builder.connect(data[i], 0, ic, QString("Data[%1]").arg(i));
         }
-        builder.connect(swP, 0, ic, "data[4]");
         builder.connect(cascadeIn, 0, ic, "CascadeIn");
-        builder.connect(ic, "parity", ledResult, 0);
+        builder.connect(ic, "Parity", ledResult, 0);
 
         sim = builder.initSimulation();
         sim->update();
@@ -74,52 +73,19 @@ void TestLevel2ParityChecker::cleanup()
     }
 }
 
-void TestLevel2ParityChecker::testOddParityChecker_data()
-{
-    QTest::addColumn<int>("dataInput");    // 4 data bits (D0-D3)
-    QTest::addColumn<int>("parityBit");    // 1 parity bit
-    QTest::addColumn<int>("expectedResult"); // 1 = valid odd parity, 0 = error detected
-
-    // Valid odd parity cases: total 1's should be ODD
-    // Data: 0000, Parity: 1 (total = 1 one = ODD) ✓
-    QTest::newRow("0000 + P1 = valid") << 0x0 << 1 << 1;
-    // Data: 0001, Parity: 0 (total = 1 one = ODD) ✓
-    QTest::newRow("0001 + P0 = valid") << 0x1 << 0 << 1;
-    // Data: 0011, Parity: 0 (total = 2 ones = EVEN) ✗ (but with parity → 2 = error)
-    QTest::newRow("0011 + P0 = error") << 0x3 << 0 << 0;
-    // Data: 0011, Parity: 1 (total = 3 ones = ODD) ✓
-    QTest::newRow("0011 + P1 = valid") << 0x3 << 1 << 1;
-    // Data: 0101, Parity: 1 (total = 3 ones = ODD) ✓
-    QTest::newRow("0101 + P1 = valid") << 0x5 << 1 << 1;
-    // Data: 0111, Parity: 0 (total = 3 ones = ODD) ✓
-    QTest::newRow("0111 + P0 = valid") << 0x7 << 0 << 1;
-    // Data: 1111, Parity: 1 (total = 5 ones = ODD) ✓
-    QTest::newRow("1111 + P1 = valid") << 0xF << 1 << 1;
-    // Data: 1111, Parity: 0 (total = 4 ones = EVEN) ✗
-    QTest::newRow("1111 + P0 = error") << 0xF << 0 << 0;
-    // Data: 0000, Parity: 0 (total = 0 ones = EVEN) ✗
-    QTest::newRow("0000 + P0 = error") << 0x0 << 0 << 0;
-    // Data: 1001, Parity: 0 (total = 2 ones = EVEN) ✗
-    QTest::newRow("1001 + P0 = error") << 0x9 << 0 << 0;
-    // Data: 1010, Parity: 1 (total = 3 ones = ODD) ✓
-    QTest::newRow("1010 + P1 = valid") << 0xA << 1 << 1;
-}
-
 void TestLevel2ParityChecker::testOddParityChecker()
 {
-    QFETCH(int, dataInput);
-    QFETCH(int, parityBit);
-    QFETCH(int, expectedResult);
-
+    // 1 when the number of ones, CascadeIn included, is odd
     auto &f = *s_level2ParityChecker;
 
-    for (int i = 0; i < 4; ++i) {
-        f.swD[i]->setOn(static_cast<bool>(dataInput & (1 << i)));
+    for (int value = 0; value < 512; ++value) {
+        for (int i = 0; i < 8; ++i) {
+            f.data[i]->setOn((value >> i) & 1);
+        }
+        f.cascadeIn->setOn((value >> 8) & 1);
+        f.sim->update();
+        QCOMPARE(inputStatus(f.ledResult), qPopulationCount(static_cast<quint32>(value)) % 2 == 1);
     }
-    f.swP->setOn(static_cast<bool>(parityBit));
-    f.sim->update();
-
-    QCOMPARE(inputStatus(f.ledResult) ? 1 : 0, expectedResult);
 }
 
 // 74180 cascade-in XORs a chained parity bit into the check result, so toggling
@@ -128,11 +94,10 @@ void TestLevel2ParityChecker::testCascadeIn()
 {
     auto &f = *s_level2ParityChecker;
 
-    // Single 1 on the parity bit → tree parity = 1.
-    for (int i = 0; i < 4; ++i) {
-        f.swD[i]->setOn(false);
+    // A single 1 → tree parity = 1.
+    for (int i = 0; i < 8; ++i) {
+        f.data[i]->setOn(i == 4);
     }
-    f.swP->setOn(true);
 
     f.cascadeIn->setOn(false);
     f.sim->update();

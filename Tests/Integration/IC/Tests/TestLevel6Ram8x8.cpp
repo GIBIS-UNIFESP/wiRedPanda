@@ -173,10 +173,8 @@ void TestLevel6RAM8X8::testRAMStructure()
     QCOMPARE(f.ic->outputSize(), 8);
 }
 
-// Reset (F54) is fanned out to every ram_8x1 column's own async clear, but no
-// test in this file ever asserted it — only level8_memory_stage's Reset test
-// exercises it, two IC layers away. Verify it directly: a written word must
-// clear when Reset is asserted.
+// Reset is fanned out to every ram_8x1 column's own async clear: a written word
+// must clear when Reset is asserted.
 void TestLevel6RAM8X8::testRAMReset()
 {
     auto &f = *s_level6Ram8x8;

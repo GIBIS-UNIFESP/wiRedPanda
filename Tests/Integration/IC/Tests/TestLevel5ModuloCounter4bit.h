@@ -16,5 +16,6 @@ private slots:
 
     void testModuloCounter_data();
     void testModuloCounter();
-    void testOverflow();
+    void testModuloLoweredBelowCount();
+    void testReset();
 };

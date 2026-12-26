@@ -19,5 +19,7 @@ private slots:
 
     void testStackPointerPushPop();
     void testStackPointerReset();
+    void testStackPointerControlPriority_data();
+    void testStackPointerControlPriority();
     void testStackPointerPushPopWraparound();
 };

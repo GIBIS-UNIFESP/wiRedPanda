@@ -5,29 +5,27 @@
 """
 Create Parity Checker IC (8-bit)
 
-Given up to 8 bits (data + parity), checks if odd parity is satisfied.
-Output is 1 when the total number of 1-bits is odd (valid odd parity).
+Tells whether the number of 1-bits in a word is odd, as it has to be in a word that
+carries an odd-parity bit.
 
 Inputs:
-  - data[0] to data[7]: 8 input bits (data + parity bit)
-  - CascadeIn: 74180-style cascade input, XORed into the result. Tie low for
-    standalone use; for a wider parity tree feed another block's parity here.
+  - Data[0..7]: the word, with its parity bit
+  - CascadeIn: cascade input, XORed into the result. It is 0 when
+    unconnected. To check a wider word, the Parity of another checker goes here
 
 Outputs:
-  - parity: 1-bit check result (1 = valid odd parity, 0 = error)
+  - Parity: 1 = odd (valid), 0 = error
 
-Architecture:
-  - Binary tree of XOR gates (3 stages)
-  - Stage 1: 4 XOR gates (parallel pairs)
-  - Stage 2: 2 XOR gates
-  - Stage 3: 1 XOR gate (final)
-  - Output LED
+Circuit (ParityBuilder, shared with the parity generator):
+  - A tree of 7 XOR gates combines the data bits two by two
+  - Another XOR gate adds CascadeIn
 
 Usage:
     python create_level2_parity_checker.py
 """
 
 import asyncio
+import sys
 
 from ic_builder_base import run_ic_builder
 from ic_builder_helpers import ParityBuilder
@@ -39,13 +37,4 @@ async def build(mcp) -> bool:
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "Parity Checker IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "Parity Checker IC")))

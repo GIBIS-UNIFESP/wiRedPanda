@@ -17,12 +17,16 @@ Dependencies:
   Or set: PYTHONPATH=/path/to/wiredpanda/MCP/Client:$PYTHONPATH
 """
 
+import asyncio
+import re
 import sys
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from beartype import beartype
+from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
 
 try:
     from mcp_client.mcp_infrastructure import MCPInfrastructure
@@ -46,15 +50,57 @@ except ImportError:
 IC_COMPONENTS_DIR = Path(__file__).parent.parent / "Components"
 IC_COMPONENTS_DIR.mkdir(parents=True, exist_ok=True)
 
+# Seconds to wait for one reply. Embedding a large IC loads all of its nested
+# circuits, which takes far longer than the client's default in a debug or
+# sanitizer build.
+COMMAND_TIMEOUT = 120.0
+
+# Elements that become pins when a circuit is used as an IC. InputVcc and
+# InputGnd do not: they stay inside.
+INPUT_PIN_TYPES = ("InputSwitch", "Clock")
+OUTPUT_PIN_TYPES = ("Led",)
+
+# A pin is named "Enable", "Q_bar" or, for a bit of a bus, "DataIn[0]".
+PIN_NAME = re.compile(r"(?P<name>[A-Z][A-Za-z0-9]*(_bar)?)(\[(?P<bit>\d+)\])?")
+
+# Labels longer than this do not fit in one horizontal step.
+MAX_LABEL_IN_ONE_STEP = 11
+
+
+def bus(name: str, width: int) -> "list[str]":
+    """Names of the bits of a bus, lowest first: bus("A", 2) is A[0], A[1]."""
+    return [f"{name}[{bit}]" for bit in range(width)]
+
+
+def pin_problem(pins: "list[tuple[float, float, str]]") -> "str | None":
+    """Say what is wrong with the names or the order of the pins on one side of an IC.
+
+    pins holds the (y, x, label) of each switch or LED. The app orders the pins
+    of an IC by those positions, top to bottom and then left to right, so the
+    bits of a bus are only together and in order on the chip if they were placed
+    that way.
+    """
+    seen: set[str] = set()
+    previous, previous_name, previous_bit = "", "", -1
+    for _y, _x, label in sorted(pins, key=lambda pin: pin[:2]):
+        match = PIN_NAME.fullmatch(label)
+        if match is None:
+            return f"'{label}' is not named like 'DataIn' or 'DataIn[0]'"
+        if label in seen:
+            return f"two pins are named '{label}'"
+        seen.add(label)
+        name, bit = match["name"], -1 if match["bit"] is None else int(match["bit"])
+        if bit >= 0 and bit != (previous_bit + 1 if name == previous_name else 0):
+            return f"'{label}' comes right after '{previous}'"
+        previous, previous_name, previous_bit = label, name, bit
+    return None
+
 
 @dataclass(frozen=True)
 class ElementHandle:
-    """A placed element/IC plus its real rendered size (from the server's own
-    boundingRect(), not a Python-side approximation of Qt's port-layout math).
+    """A placed element or IC, and its size on the canvas as the app measures it.
 
-    Used by call sites that need to react to an element's true footprint
-    (e.g. a Mux or IC whose height grows with port count) instead of assuming
-    a flat spacing constant is always enough clearance.
+    Elements with many ports, such as a Mux or an IC, are taller than one step.
     """
 
     element_id: int
@@ -62,37 +108,18 @@ class ElementHandle:
     height: float
 
 
-class ErrorContext:
-    """Context manager for improved error messages with step tracking"""
+@dataclass(frozen=True)
+class IcRow:
+    """ICs placed side by side, and the space around them.
 
-    def __init__(self) -> None:
-        self.ic_name = ""
-        self.current_step = 0
-        self.total_steps = 0
+    A row of switches or gates at ``above`` clears the ICs, and so does one at
+    ``below`` or a column at ``right``.
+    """
 
-    def set_context(self, ic_name: str, current_step: int = 0, total_steps: int = 0) -> None:
-        """Set the context for error reporting"""
-        self.ic_name = ic_name
-        self.current_step = current_step
-        self.total_steps = total_steps
-
-    def format_error(self, operation: str, error_detail: Any = None) -> str:
-        """Format an error message with context information"""
-        location = ""
-        if self.ic_name:
-            location = f" [{self.ic_name}"
-            if self.total_steps > 0:
-                location += f" Step {self.current_step}/{self.total_steps}"
-            location += "]"
-
-        detail_str = ""
-        if error_detail:
-            if isinstance(error_detail, dict):
-                detail_str = f": {error_detail.get('message', str(error_detail))}"
-            else:
-                detail_str = f": {error_detail}"
-
-        return f"❌ {operation}{location}{detail_str}"
+    ids: "list[int]"
+    above: float
+    below: float
+    right: float
 
 
 class ICBuilderBase:
@@ -102,17 +129,11 @@ class ICBuilderBase:
     def __init__(self, mcp: MCPInfrastructure, verbose: bool = True) -> None:
         self.mcp = mcp
         self.verbose = verbose
+        self.component_name = ""
         self.element_count = 0
         self.connection_count = 0
-        self.error_context = ErrorContext()
-
-    def check_dependency(self, ic_name: str) -> bool:
-        """Verify that a required IC .panda file exists before instantiation."""
-        panda_file = Path(ic_name + ".panda")
-        if not panda_file.exists():
-            self.log_error(f"Missing dependency: {panda_file.name} (run its generator first)")
-            return False
-        return True
+        self.input_pins: list[tuple[float, float, str]] = []
+        self.output_pins: list[tuple[float, float, str]] = []
 
     @beartype
     async def log(self, message: str) -> None:
@@ -121,169 +142,247 @@ class ICBuilderBase:
             print(message)
 
     def log_error(self, operation: str, detail: Any = None) -> None:
-        """Log an error. Always prints regardless of verbose setting."""
-        print(self.error_context.format_error(operation, detail))
+        """Say which operation failed and why. Always prints, regardless of verbose."""
+        reason = detail.get("message", detail) if isinstance(detail, dict) else detail
+        print(f"❌ {operation} [{self.component_name}]" + (f": {reason}" if reason else ""))
 
     async def begin_build(self, component_name: str) -> None:
         """Initialise builder state and log the start of a build."""
-        self.error_context.set_context(component_name)
+        self.component_name = component_name
         self.element_count = 0
         self.connection_count = 0
+        self.input_pins = []
+        self.output_pins = []
         await self.log(f"🔧 Creating {component_name} IC...")
 
-    async def create_element(self, elem_type: str, x: float, y: float, label: str = "") -> "int | None":
-        """Create a graphic element. Returns element_id, or None on failure."""
-        response = await self.mcp.send_command("create_element", {"type": elem_type, "x": x, "y": y, "label": label})
+    async def request(self, command: str, operation: str, **parameters: Any) -> "dict[str, Any] | None":
+        """Send a command to the app. Returns its result, or None on failure.
+
+        operation says what the command is for, in the error message.
+        """
+        response = await self.mcp.send_command(command, parameters, timeout=COMMAND_TIMEOUT)
         if not response.success:
-            self.log_error(f"create {elem_type} '{label}'")
+            self.log_error(operation, response.error)
             return None
-        elem_id = response.result.get("element_id") if response.result else None
-        if elem_id is not None:
-            self.element_count += 1
-        return elem_id
+        return response.result or {}
+
+    async def create_new_circuit(self) -> bool:
+        """Create a new circuit. Returns True on success."""
+        return await self.request("new_circuit", "create new circuit") is not None
 
     async def create_element_with_size(
         self, elem_type: str, x: float, y: float, label: str = ""
     ) -> "ElementHandle | None":
-        """Like create_element, but also returns the element's real rendered
-        width/height (from the server's boundingRect()). Use this instead of
-        create_element for elements whose size varies (e.g. a Mux later resized
-        via change_input_size/change_output_size) and whose neighbors need to
-        react to the real footprint rather than a flat spacing constant.
+        """Create a graphic element. Returns its id and its real size, or None on failure.
+
+        For elements whose neighbors have to be placed clear of them. Most do not
+        need that: see create_element.
         """
-        response = await self.mcp.send_command("create_element", {"type": elem_type, "x": x, "y": y, "label": label})
-        if not response.success:
-            self.log_error(f"create {elem_type} '{label}'")
-            return None
-        if response.result is None:
-            return None
-        elem_id = response.result.get("element_id")
-        if elem_id is None:
+        result = await self.request(
+            "create_element", f"create {elem_type} '{label}'", type=elem_type, x=x, y=y, label=label
+        )
+        if result is None:
             return None
         self.element_count += 1
-        return ElementHandle(elem_id, response.result.get("width", 64.0), response.result.get("height", 64.0))
+        if elem_type in INPUT_PIN_TYPES:
+            self.input_pins.append((y, x, label))
+        elif elem_type in OUTPUT_PIN_TYPES:
+            self.output_pins.append((y, x, label))
+        return ElementHandle(result["element_id"], result["width"], result["height"])
+
+    async def create_element(self, elem_type: str, x: float, y: float, label: str = "") -> "int | None":
+        """Create a graphic element. Returns its id, or None on failure."""
+        handle = await self.create_element_with_size(elem_type, x, y, label)
+        return None if handle is None else handle.element_id
+
+    async def create_high_input(self, x: float, y: float, label: str) -> "int | None":
+        """Create an InputSwitch that is saved on.
+
+        The saved state is what an unconnected IC input reads, so this gives
+        active-low and carry-like inputs a harmless default.
+        """
+        switch_id = await self.create_element("InputSwitch", x, y, label)
+        if switch_id is None:
+            return None
+        result = await self.request("set_input_value", f"default {label} high", element_id=switch_id, value=True)
+        return None if result is None else switch_id
+
+    async def create_elements(self, elements: "list[tuple[str, float, float, str]]") -> "list[int] | None":
+        """Create one element per (type, x, y, label). Returns their ids, or None on failure."""
+        ids = []
+        for elem_type, x, y, label in elements:
+            element_id = await self.create_element(elem_type, x, y, label)
+            if element_id is None:
+                return None
+            ids.append(element_id)
+        return ids
+
+    async def create_column(self, elem_type: str, x: float, y: float, labels: "list[str]") -> "list[int] | None":
+        """Create one element per label, top to bottom. Returns their ids, or None on failure."""
+        return await self.create_elements(
+            [(elem_type, x, y + (row * VERTICAL_STAGE_SPACING), label) for row, label in enumerate(labels)]
+        )
+
+    async def create_rows(self, elem_type: str, x: float, y: float, rows: "list[list[str]]") -> "dict[str, int] | None":
+        """Create one row of elements per list of labels, top to bottom.
+
+        Used for the inputs and the outputs of an IC: one bus per row gives pins
+        in the order of the rows. Returns the ids by label, or None on failure.
+        """
+        elements = []
+        for row, labels in enumerate(rows):
+            wide = max(len(label) for label in labels) > MAX_LABEL_IN_ONE_STEP
+            step = (1.5 if wide else 1) * HORIZONTAL_GATE_SPACING
+            for column, label in enumerate(labels):
+                elements.append((elem_type, x + (column * step), y + (row * VERTICAL_STAGE_SPACING), label))
+        ids = await self.create_elements(elements)
+        if ids is None:
+            return None
+        return dict(zip((label for *_, label in elements), ids, strict=True))
+
+    async def create_clocked_inputs(self, x: float, y: float, rows: "list[list[str]]") -> "dict[str, int] | None":
+        """Like create_rows for inputs, below a first row with a running Clock and Reset.
+
+        For the circuits that are also opened on their own, where the clock is a
+        clock and not a switch.
+        """
+        clock_id = await self.create_element("Clock", x, y, "Clock")
+        reset_id = await self.create_element("InputSwitch", x + HORIZONTAL_GATE_SPACING, y, "Reset")
+        ids = await self.create_rows("InputSwitch", x, y + VERTICAL_STAGE_SPACING, rows)
+        if clock_id is None or reset_id is None or ids is None:
+            return None
+        return {"Clock": clock_id, "Reset": reset_id, **ids}
 
     async def resize_input(self, element_id: int, size: int) -> "ElementHandle | None":
-        """Change an element's input port count and return its updated size.
+        """Change the number of inputs of an element. Returns its new size, or None on failure.
 
-        Geometry must be re-queried after a resize rather than trusted from
-        creation time -- a Mux created then grown via change_input_size (as
-        RegisterFileBuilder does) has a taller boundingRect() only after this
-        call, not at create_element time.
+        An element grows with its inputs, so the size it was created with is no
+        longer valid.
         """
-        response = await self.mcp.send_command("change_input_size", {"element_id": element_id, "size": size})
-        if not response.success:
-            self.log_error(f"resize input of element {element_id} to {size}")
-            return None
-        if response.result is None:
-            return None
-        return ElementHandle(element_id, response.result.get("width", 64.0), response.result.get("height", 64.0))
-
-    async def resize_output(self, element_id: int, size: int) -> "ElementHandle | None":
-        """Change an element's output port count and return its updated size. See resize_input."""
-        response = await self.mcp.send_command("change_output_size", {"element_id": element_id, "size": size})
-        if not response.success:
-            self.log_error(f"resize output of element {element_id} to {size}")
-            return None
-        if response.result is None:
-            return None
-        return ElementHandle(element_id, response.result.get("width", 64.0), response.result.get("height", 64.0))
-
-    async def instantiate_ic(self, component: str, x: float, y: float, label: str = "") -> "int | None":
-        """Instantiate an IC component by bare name (e.g. "level1_d_flip_flop").
-
-        Resolves the name under IC_COMPONENTS_DIR and verifies the dependency
-        exists before instantiating, so every call site is a single uniform line
-        and the dependency check can't be forgotten. Returns element_id, or None
-        on failure (missing dependency or MCP error).
-        """
-        ic_path = str(IC_COMPONENTS_DIR / component)
-        if not self.check_dependency(ic_path):
-            return None
-        response = await self.mcp.send_command("instantiate_ic", {"ic_name": ic_path, "x": x, "y": y, "label": label})
-        if not response.success:
-            self.log_error(f"instantiate IC '{label}' ({component})")
-            return None
-        elem_id = response.result.get("element_id") if response.result else None
-        if elem_id is not None:
-            self.element_count += 1
-        return elem_id
+        result = await self.request(
+            "change_input_size", f"resize input of element {element_id} to {size}", element_id=element_id, size=size
+        )
+        return None if result is None else ElementHandle(element_id, result["width"], result["height"])
 
     async def instantiate_ic_with_size(
         self, component: str, x: float, y: float, label: str = ""
     ) -> "ElementHandle | None":
-        """Like instantiate_ic, but also returns the IC's real rendered width/height
-        (which grows with its own input/output port count). Use this instead of
-        instantiate_ic when a neighboring element's placement needs to clear the
-        embedded IC's true footprint rather than a flat spacing constant.
+        """Place an IC component by name (e.g. "level1_d_flip_flop").
+
+        Returns its id and its real size, which grows with its number of pins, or
+        None on failure. See instantiate_ic for when the size does not matter.
         """
-        ic_path = str(IC_COMPONENTS_DIR / component)
-        if not self.check_dependency(ic_path):
+        ic_path = IC_COMPONENTS_DIR / component
+        if not ic_path.with_suffix(".panda").exists():
+            self.log_error(f"Missing dependency: {component}.panda (run its generator first)")
             return None
-        response = await self.mcp.send_command("instantiate_ic", {"ic_name": ic_path, "x": x, "y": y, "label": label})
-        if not response.success:
-            self.log_error(f"instantiate IC '{label}' ({component})")
-            return None
-        if response.result is None:
-            return None
-        elem_id = response.result.get("element_id")
-        if elem_id is None:
+        result = await self.request(
+            "instantiate_ic", f"instantiate IC '{label}' ({component})", ic_name=str(ic_path), x=x, y=y, label=label
+        )
+        if result is None:
             return None
         self.element_count += 1
-        return ElementHandle(elem_id, response.result.get("width", 64.0), response.result.get("height", 64.0))
+        return ElementHandle(result["element_id"], result["width"], result["height"])
+
+    async def instantiate_ic(self, component: str, x: float, y: float, label: str = "") -> "int | None":
+        """Place an IC component by name. Returns its id, or None on failure."""
+        handle = await self.instantiate_ic_with_size(component, x, y, label)
+        return None if handle is None else handle.element_id
+
+    async def create_ic_row(self, x: float, y: float, ics: "list[tuple[str, str]]") -> "IcRow | None":
+        """Place (component, label) ICs from left to right, clear of each other.
+
+        An IC grows up and down from y with its number of pins, so rows above
+        and below it have to be placed from the returned positions.
+        """
+        ids = []
+        tallest = 0.0
+        for component, label in ics:
+            handle = await self.instantiate_ic_with_size(component, x, y, label)
+            if handle is None:
+                return None
+            ids.append(handle.element_id)
+            tallest = max(tallest, handle.height)
+            x += max(2 * HORIZONTAL_GATE_SPACING, handle.width + HORIZONTAL_GATE_SPACING)
+        # An IC's label is written sideways and hangs below its body.
+        return IcRow(
+            ids, y - (tallest / 2) - VERTICAL_STAGE_SPACING, y + (tallest / 2) + (2 * VERTICAL_STAGE_SPACING), x
+        )
 
     async def connect(
         self,
         source_id: int,
         target_id: int,
-        source_port: "int | None" = 0,
-        target_port: "int | None" = 0,
+        source_port: int = 0,
+        target_port: int = 0,
         source_port_label: "str | None" = None,
         target_port_label: "str | None" = None,
-        description: str = "",
     ) -> bool:
-        """Connect two elements. Returns True on success.
+        """Connect an output of an element to an input of another. Returns True on success.
 
-        Port resolution (per side): label takes priority over numeric index.
-        Both source_port and target_port default to 0 for the common case.
-        Pass source_port=None / target_port=None to omit when using labels.
+        On each side, the port is the one with the label if there is one, and the
+        one with the index otherwise.
         """
-        params: dict = {"source_id": source_id, "target_id": target_id}
-        if source_port_label is not None:
-            params["source_port_label"] = source_port_label
-        elif source_port is not None:
-            params["source_port"] = source_port
-        if target_port_label is not None:
-            params["target_port_label"] = target_port_label
-        elif target_port is not None:
-            params["target_port"] = target_port
-
-        conn = await self.mcp.send_command("connect_elements", params)
-        if not conn.success:
-            self.log_error(description or f"connect {source_id} to {target_id}")
+        source = source_port if source_port_label is None else source_port_label
+        target = target_port if target_port_label is None else target_port_label
+        ports = {
+            "source_port" if source_port_label is None else "source_port_label": source,
+            "target_port" if target_port_label is None else "target_port_label": target,
+        }
+        result = await self.request(
+            "connect_elements",
+            f"connect {source_id}:{source} to {target_id}:{target}",
+            source_id=source_id,
+            target_id=target_id,
+            **ports,
+        )
+        if result is None:
             return False
         self.connection_count += 1
         return True
 
-    async def create_new_circuit(self) -> bool:
-        """Create a new circuit. Returns True on success."""
-        response = await self.mcp.send_command("new_circuit", {})
-        if not response.success:
-            self.log_error("create new circuit")
-            return False
+    async def connect_all(self, *connections: tuple) -> bool:
+        """Make several (source, target) connections, stopping at the first failure.
+
+        Each side is an element id, meaning its port 0, or an (id, port) pair
+        whose port is a label or an index.
+        """
+        for source, target in connections:
+            source_id, source_port = source if isinstance(source, tuple) else (source, 0)
+            target_id, target_port = target if isinstance(target, tuple) else (target, 0)
+            ports: dict = {}
+            for side, port in (("source", source_port), ("target", target_port)):
+                ports[f"{side}_port_label" if isinstance(port, str) else f"{side}_port"] = port
+            if not await self.connect(source_id, target_id, **ports):
+                return False
         return True
 
-    async def save_circuit(self, output_file: str) -> bool:
-        """Save the circuit to file. Returns True on success."""
-        response = await self.mcp.send_command("save_circuit", {"filename": output_file})
+    async def save_component(self, component: str) -> bool:
+        """Check the pins and save the circuit as the file of an IC component (e.g. "level1_d_flip_flop")."""
+        for side, pins in (("input", self.input_pins), ("output", self.output_pins)):
+            problem = pin_problem(pins)
+            if problem is not None:
+                self.log_error(f"check the {side} pins", problem)
+                return False
+
+        filename = str(IC_COMPONENTS_DIR / f"{component}.panda")
+        response = await self.mcp.send_command("save_circuit", {"filename": filename}, timeout=COMMAND_TIMEOUT)
+        # On Windows, a file that was just written can be locked for a moment by a virus
+        # scanner or the search indexer, and cannot be replaced until they are done.
+        for _attempt in range(5 if sys.platform == "win32" else 0):
+            if response.success:
+                break
+            await asyncio.sleep(1)
+            response = await self.mcp.send_command("save_circuit", {"filename": filename}, timeout=COMMAND_TIMEOUT)
         if not response.success:
             self.log_error("save IC", response.error)
             return False
+        await self.log(f"✅ Saved {component} ({self.element_count} elements, {self.connection_count} connections)")
         return True
 
 
 @beartype
-async def run_ic_builder(builder_func, ic_name: str) -> int:
+async def run_ic_builder(builder_func: Callable[[MCPInfrastructure], Awaitable[bool]], ic_name: str) -> int:
     """
     Common main entry point for IC builder scripts.
 
@@ -295,23 +394,19 @@ async def run_ic_builder(builder_func, ic_name: str) -> int:
         Exit code (0 for success, 1 for failure)
     """
     mcp = MCPInfrastructure(enable_validation=True, verbose=False)
+    exit_code = 1
 
     try:
         print(f"🚀 Starting MCP process for {ic_name}...")
         if not await mcp.start_mcp():
             print("❌ Failed to start MCP process")
-            return 1
-
-        print()
-
-        if not await builder_func(mcp):
+        elif not await builder_func(mcp):
             print(f"❌ Failed to create {ic_name}")
-            return 1
-
-        print()
-        print(f"✨ {ic_name} generation complete!")
-        return 0
-
+        else:
+            print(f"\n✨ {ic_name} generation complete!")
+            exit_code = 0
     finally:
         print("🛑 Stopping MCP process...")
         await mcp.stop_mcp()
+
+    return exit_code

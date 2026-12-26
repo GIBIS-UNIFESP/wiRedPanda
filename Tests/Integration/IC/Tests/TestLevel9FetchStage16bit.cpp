@@ -82,7 +82,7 @@ struct FetchStage16bitFixture {
         builder.connect(instrLoad, 0, ic, "InstrLoad");
 
         for (int i = 0; i < 8; ++i) {
-            builder.connect(pcDataIn[i], 0, ic, QString("PCData[%1]").arg(i));
+            builder.connect(pcDataIn[i], 0, ic, QString("PCLoadValue[%1]").arg(i));
             builder.connect(ic, QString("PC[%1]").arg(i), pc[i], 0);
             builder.connect(progAddr[i], 0, ic, QString("ProgAddr[%1]").arg(i));
         }
@@ -208,7 +208,7 @@ void TestLevel9FetchStage16Bit::testCPUStructure()
 {
     auto &f = *s_level9FetchStage16bit;
     QVERIFY(f.ic != nullptr);
-    // Clock + Reset + PCLoad + PCInc + InstrLoad + PCData[8] + ProgAddr[8] + ProgData[16] + ProgWrite (F53)
+    // Clock + Reset + PCLoad + PCInc + InstrLoad + PCLoadValue[8] + ProgAddr[8] + ProgData[16] + ProgWrite
     QCOMPARE(f.ic->inputSize(), 38);
     // PC[8] + Instruction[16] + RawInstr[16] + OpCode[5] + DestReg[5] + SrcBits[6]
     QCOMPARE(f.ic->outputSize(), 56);
@@ -286,10 +286,7 @@ void TestLevel9FetchStage16Bit::testPCLoadValue()
     QCOMPARE(f.readPC(), TARGET_PC);
 }
 
-// Program a known word and verify the fetched fields are decoded LSB-first
-// (F53: the fields used to be emitted MSB-first, and with no programming
-// interface the memory was always blank, so the old field assertions only
-// ever compared 0 == 0).
+// Program a known word and verify the fetched fields are decoded LSB-first.
 void TestLevel9FetchStage16Bit::testInstructionFieldsDecoded()
 {
     auto &f = *s_level9FetchStage16bit;
@@ -336,8 +333,7 @@ void TestLevel9FetchStage16Bit::testInstructionFieldsDecoded()
 }
 
 // The instruction register holds its word while InstrLoad=0 and loads the
-// fetched word on the next rising edge when InstrLoad=1 (F53: InstrLoad
-// used to be a dead input — there was no IR at all).
+// fetched word on the next rising edge when InstrLoad=1.
 void TestLevel9FetchStage16Bit::testInstructionRegisterHold()
 {
     auto &f = *s_level9FetchStage16bit;
@@ -397,17 +393,9 @@ void TestLevel9FetchStage16Bit::testSrcBitsMatchInstruction()
         int instrWord = f.readInstr();
         int srcBitsVal = f.readSrcBits();
 
-        // Ground truth: identify which programmed address this instruction word actually came
-        // from, rather than re-deriving the expectation from instrWord's own low bits -- that
-        // would trivially match regardless of whether the wrong instruction got loaded, since
-        // SrcBits and instrWord's low bits are definitionally the same field.
-        int matchedAddr = static_cast<int>(programmedWords.indexOf(instrWord));
-        QVERIFY2(matchedAddr >= 0,
-                 qPrintable(QString("readInstr() 0x%1 at step %2 does not match any programmed word")
-                                .arg(instrWord, 0, 16).arg(pc_state)));
-
-        int expectedSrcBits = 0x3F - matchedAddr;
-        QCOMPARE(srcBitsVal, expectedSrcBits);
+        // The words come out in program order, each with its own SrcBits
+        QCOMPARE(instrWord, programmedWords[pc_state]);
+        QCOMPARE(srcBitsVal, 0x3F - pc_state);
     }
 }
 

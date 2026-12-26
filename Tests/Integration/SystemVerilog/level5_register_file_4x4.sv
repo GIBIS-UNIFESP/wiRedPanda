@@ -37,26 +37,26 @@ endmodule
 
 // Module for LEVEL5_REGISTER_FILE_4X4 (generated from level5_register_file_4x4.panda)
 module level5_register_file_4x4_ic (
-    input write_addr0,
-    input write_addr1,
-    input read_addr10,
-    input read_addr11,
-    input read_addr20,
-    input read_addr21,
-    input data_in0,
-    input data_in1,
-    input data_in2,
-    input data_in3,
+    input writeaddr0,
+    input writeaddr1,
+    input readaddr10,
+    input readaddr11,
+    input readaddr20,
+    input readaddr21,
+    input datain0,
+    input datain1,
+    input datain2,
+    input datain3,
     input writeenable,
     input clock,
-    output read_data10,
-    output read_data11,
-    output read_data12,
-    output read_data13,
-    output read_data20,
-    output read_data21,
-    output read_data22,
-    output read_data23
+    output readdata10,
+    output readdata11,
+    output readdata12,
+    output readdata13,
+    output readdata20,
+    output readdata21,
+    output readdata22,
+    output readdata23
 );
 
 // IC instance: Write_Decoder (level2_decoder_2to4)
@@ -127,8 +127,8 @@ reg aux_mux_45 = 1'b0;
 
 // Internal logic
 level2_decoder_2to4 level2_decoder_2to4_inst_1 (
-    .addr0(write_addr0),
-    .addr1(write_addr1),
+    .addr0(writeaddr0),
+    .addr1(writeaddr1),
     .enable(1'b1),
     .out0(w_level2_decoder_2to4_inst_1_out0),
     .out1(w_level2_decoder_2to4_inst_1_out1),
@@ -172,7 +172,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_2})
             1'd0: aux_mux_10 = aux_d_flip_flop_6_0_q;
-            1'd1: aux_mux_10 = data_in0;
+            1'd1: aux_mux_10 = datain0;
             default: aux_mux_10 = 1'b0;
         endcase
     end
@@ -182,7 +182,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_2})
             1'd0: aux_mux_11 = aux_d_flip_flop_7_0_q;
-            1'd1: aux_mux_11 = data_in1;
+            1'd1: aux_mux_11 = datain1;
             default: aux_mux_11 = 1'b0;
         endcase
     end
@@ -192,7 +192,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_2})
             1'd0: aux_mux_12 = aux_d_flip_flop_8_0_q;
-            1'd1: aux_mux_12 = data_in2;
+            1'd1: aux_mux_12 = datain2;
             default: aux_mux_12 = 1'b0;
         endcase
     end
@@ -202,7 +202,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_2})
             1'd0: aux_mux_13 = aux_d_flip_flop_9_0_q;
-            1'd1: aux_mux_13 = data_in3;
+            1'd1: aux_mux_13 = datain3;
             default: aux_mux_13 = 1'b0;
         endcase
     end
@@ -240,7 +240,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_3})
             1'd0: aux_mux_18 = aux_d_flip_flop_14_0_q;
-            1'd1: aux_mux_18 = data_in0;
+            1'd1: aux_mux_18 = datain0;
             default: aux_mux_18 = 1'b0;
         endcase
     end
@@ -250,7 +250,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_3})
             1'd0: aux_mux_19 = aux_d_flip_flop_15_0_q;
-            1'd1: aux_mux_19 = data_in1;
+            1'd1: aux_mux_19 = datain1;
             default: aux_mux_19 = 1'b0;
         endcase
     end
@@ -260,7 +260,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_3})
             1'd0: aux_mux_20 = aux_d_flip_flop_16_0_q;
-            1'd1: aux_mux_20 = data_in2;
+            1'd1: aux_mux_20 = datain2;
             default: aux_mux_20 = 1'b0;
         endcase
     end
@@ -270,7 +270,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_3})
             1'd0: aux_mux_21 = aux_d_flip_flop_17_0_q;
-            1'd1: aux_mux_21 = data_in3;
+            1'd1: aux_mux_21 = datain3;
             default: aux_mux_21 = 1'b0;
         endcase
     end
@@ -308,7 +308,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_4})
             1'd0: aux_mux_26 = aux_d_flip_flop_22_0_q;
-            1'd1: aux_mux_26 = data_in0;
+            1'd1: aux_mux_26 = datain0;
             default: aux_mux_26 = 1'b0;
         endcase
     end
@@ -318,7 +318,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_4})
             1'd0: aux_mux_27 = aux_d_flip_flop_23_0_q;
-            1'd1: aux_mux_27 = data_in1;
+            1'd1: aux_mux_27 = datain1;
             default: aux_mux_27 = 1'b0;
         endcase
     end
@@ -328,7 +328,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_4})
             1'd0: aux_mux_28 = aux_d_flip_flop_24_0_q;
-            1'd1: aux_mux_28 = data_in2;
+            1'd1: aux_mux_28 = datain2;
             default: aux_mux_28 = 1'b0;
         endcase
     end
@@ -338,7 +338,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_4})
             1'd0: aux_mux_29 = aux_d_flip_flop_25_0_q;
-            1'd1: aux_mux_29 = data_in3;
+            1'd1: aux_mux_29 = datain3;
             default: aux_mux_29 = 1'b0;
         endcase
     end
@@ -376,7 +376,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_5})
             1'd0: aux_mux_34 = aux_d_flip_flop_30_0_q;
-            1'd1: aux_mux_34 = data_in0;
+            1'd1: aux_mux_34 = datain0;
             default: aux_mux_34 = 1'b0;
         endcase
     end
@@ -386,7 +386,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_5})
             1'd0: aux_mux_35 = aux_d_flip_flop_31_0_q;
-            1'd1: aux_mux_35 = data_in1;
+            1'd1: aux_mux_35 = datain1;
             default: aux_mux_35 = 1'b0;
         endcase
     end
@@ -396,7 +396,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_5})
             1'd0: aux_mux_36 = aux_d_flip_flop_32_0_q;
-            1'd1: aux_mux_36 = data_in2;
+            1'd1: aux_mux_36 = datain2;
             default: aux_mux_36 = 1'b0;
         endcase
     end
@@ -406,7 +406,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     begin
         case({aux_and_5})
             1'd0: aux_mux_37 = aux_d_flip_flop_33_0_q;
-            1'd1: aux_mux_37 = data_in3;
+            1'd1: aux_mux_37 = datain3;
             default: aux_mux_37 = 1'b0;
         endcase
     end
@@ -414,7 +414,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     //Multiplexer
     always @(*)
     begin
-        case({read_addr11, read_addr10})
+        case({readaddr11, readaddr10})
             2'd0: aux_mux_38 = aux_d_flip_flop_6_0_q;
             2'd1: aux_mux_38 = aux_d_flip_flop_14_0_q;
             2'd2: aux_mux_38 = aux_d_flip_flop_22_0_q;
@@ -426,7 +426,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     //Multiplexer
     always @(*)
     begin
-        case({read_addr21, read_addr20})
+        case({readaddr21, readaddr20})
             2'd0: aux_mux_39 = aux_d_flip_flop_6_0_q;
             2'd1: aux_mux_39 = aux_d_flip_flop_14_0_q;
             2'd2: aux_mux_39 = aux_d_flip_flop_22_0_q;
@@ -438,7 +438,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     //Multiplexer
     always @(*)
     begin
-        case({read_addr11, read_addr10})
+        case({readaddr11, readaddr10})
             2'd0: aux_mux_40 = aux_d_flip_flop_7_0_q;
             2'd1: aux_mux_40 = aux_d_flip_flop_15_0_q;
             2'd2: aux_mux_40 = aux_d_flip_flop_23_0_q;
@@ -450,7 +450,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     //Multiplexer
     always @(*)
     begin
-        case({read_addr21, read_addr20})
+        case({readaddr21, readaddr20})
             2'd0: aux_mux_41 = aux_d_flip_flop_7_0_q;
             2'd1: aux_mux_41 = aux_d_flip_flop_15_0_q;
             2'd2: aux_mux_41 = aux_d_flip_flop_23_0_q;
@@ -462,7 +462,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     //Multiplexer
     always @(*)
     begin
-        case({read_addr11, read_addr10})
+        case({readaddr11, readaddr10})
             2'd0: aux_mux_42 = aux_d_flip_flop_8_0_q;
             2'd1: aux_mux_42 = aux_d_flip_flop_16_0_q;
             2'd2: aux_mux_42 = aux_d_flip_flop_24_0_q;
@@ -474,7 +474,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     //Multiplexer
     always @(*)
     begin
-        case({read_addr21, read_addr20})
+        case({readaddr21, readaddr20})
             2'd0: aux_mux_43 = aux_d_flip_flop_8_0_q;
             2'd1: aux_mux_43 = aux_d_flip_flop_16_0_q;
             2'd2: aux_mux_43 = aux_d_flip_flop_24_0_q;
@@ -486,7 +486,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     //Multiplexer
     always @(*)
     begin
-        case({read_addr11, read_addr10})
+        case({readaddr11, readaddr10})
             2'd0: aux_mux_44 = aux_d_flip_flop_9_0_q;
             2'd1: aux_mux_44 = aux_d_flip_flop_17_0_q;
             2'd2: aux_mux_44 = aux_d_flip_flop_25_0_q;
@@ -498,7 +498,7 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     //Multiplexer
     always @(*)
     begin
-        case({read_addr21, read_addr20})
+        case({readaddr21, readaddr20})
             2'd0: aux_mux_45 = aux_d_flip_flop_9_0_q;
             2'd1: aux_mux_45 = aux_d_flip_flop_17_0_q;
             2'd2: aux_mux_45 = aux_d_flip_flop_25_0_q;
@@ -508,14 +508,14 @@ assign aux_and_5 = (w_level2_decoder_2to4_inst_1_out3 & writeenable);
     end
     //End of Multiplexer
 
-assign read_data10 = aux_mux_38;
-assign read_data11 = aux_mux_40;
-assign read_data12 = aux_mux_42;
-assign read_data13 = aux_mux_44;
-assign read_data20 = aux_mux_39;
-assign read_data21 = aux_mux_41;
-assign read_data22 = aux_mux_43;
-assign read_data23 = aux_mux_45;
+assign readdata10 = aux_mux_38;
+assign readdata11 = aux_mux_40;
+assign readdata12 = aux_mux_42;
+assign readdata13 = aux_mux_44;
+assign readdata20 = aux_mux_39;
+assign readdata21 = aux_mux_41;
+assign readdata22 = aux_mux_43;
+assign readdata23 = aux_mux_45;
 endmodule
 
 module level5_register_file_4x4 (
@@ -545,47 +545,47 @@ output led8_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL5_REGISTER_FILE_4X4 (level5_register_file_4x4_ic)
-wire w_level5_register_file_4x4_ic_inst_1_read_data10;
-wire w_level5_register_file_4x4_ic_inst_1_read_data11;
-wire w_level5_register_file_4x4_ic_inst_1_read_data12;
-wire w_level5_register_file_4x4_ic_inst_1_read_data13;
-wire w_level5_register_file_4x4_ic_inst_1_read_data20;
-wire w_level5_register_file_4x4_ic_inst_1_read_data21;
-wire w_level5_register_file_4x4_ic_inst_1_read_data22;
-wire w_level5_register_file_4x4_ic_inst_1_read_data23;
+wire w_level5_register_file_4x4_ic_inst_1_readdata10;
+wire w_level5_register_file_4x4_ic_inst_1_readdata11;
+wire w_level5_register_file_4x4_ic_inst_1_readdata12;
+wire w_level5_register_file_4x4_ic_inst_1_readdata13;
+wire w_level5_register_file_4x4_ic_inst_1_readdata20;
+wire w_level5_register_file_4x4_ic_inst_1_readdata21;
+wire w_level5_register_file_4x4_ic_inst_1_readdata22;
+wire w_level5_register_file_4x4_ic_inst_1_readdata23;
 
 
 // Assigning aux variables. //
 level5_register_file_4x4_ic level5_register_file_4x4_ic_inst_1 (
-    .write_addr0(input_switch1),
-    .write_addr1(input_switch2),
-    .read_addr10(input_switch3),
-    .read_addr11(input_switch4),
-    .read_addr20(input_switch5),
-    .read_addr21(input_switch6),
-    .data_in0(input_switch7),
-    .data_in1(input_switch8),
-    .data_in2(input_switch9),
-    .data_in3(input_switch10),
+    .writeaddr0(input_switch1),
+    .writeaddr1(input_switch2),
+    .readaddr10(input_switch3),
+    .readaddr11(input_switch4),
+    .readaddr20(input_switch5),
+    .readaddr21(input_switch6),
+    .datain0(input_switch7),
+    .datain1(input_switch8),
+    .datain2(input_switch9),
+    .datain3(input_switch10),
     .writeenable(input_switch11),
     .clock(input_switch12),
-    .read_data10(w_level5_register_file_4x4_ic_inst_1_read_data10),
-    .read_data11(w_level5_register_file_4x4_ic_inst_1_read_data11),
-    .read_data12(w_level5_register_file_4x4_ic_inst_1_read_data12),
-    .read_data13(w_level5_register_file_4x4_ic_inst_1_read_data13),
-    .read_data20(w_level5_register_file_4x4_ic_inst_1_read_data20),
-    .read_data21(w_level5_register_file_4x4_ic_inst_1_read_data21),
-    .read_data22(w_level5_register_file_4x4_ic_inst_1_read_data22),
-    .read_data23(w_level5_register_file_4x4_ic_inst_1_read_data23)
+    .readdata10(w_level5_register_file_4x4_ic_inst_1_readdata10),
+    .readdata11(w_level5_register_file_4x4_ic_inst_1_readdata11),
+    .readdata12(w_level5_register_file_4x4_ic_inst_1_readdata12),
+    .readdata13(w_level5_register_file_4x4_ic_inst_1_readdata13),
+    .readdata20(w_level5_register_file_4x4_ic_inst_1_readdata20),
+    .readdata21(w_level5_register_file_4x4_ic_inst_1_readdata21),
+    .readdata22(w_level5_register_file_4x4_ic_inst_1_readdata22),
+    .readdata23(w_level5_register_file_4x4_ic_inst_1_readdata23)
 );
 
 // Writing output data. //
-assign led1_1 = w_level5_register_file_4x4_ic_inst_1_read_data10;
-assign led2_1 = w_level5_register_file_4x4_ic_inst_1_read_data11;
-assign led3_1 = w_level5_register_file_4x4_ic_inst_1_read_data12;
-assign led4_1 = w_level5_register_file_4x4_ic_inst_1_read_data13;
-assign led5_1 = w_level5_register_file_4x4_ic_inst_1_read_data20;
-assign led6_1 = w_level5_register_file_4x4_ic_inst_1_read_data21;
-assign led7_1 = w_level5_register_file_4x4_ic_inst_1_read_data22;
-assign led8_1 = w_level5_register_file_4x4_ic_inst_1_read_data23;
+assign led1_1 = w_level5_register_file_4x4_ic_inst_1_readdata10;
+assign led2_1 = w_level5_register_file_4x4_ic_inst_1_readdata11;
+assign led3_1 = w_level5_register_file_4x4_ic_inst_1_readdata12;
+assign led4_1 = w_level5_register_file_4x4_ic_inst_1_readdata13;
+assign led5_1 = w_level5_register_file_4x4_ic_inst_1_readdata20;
+assign led6_1 = w_level5_register_file_4x4_ic_inst_1_readdata21;
+assign led7_1 = w_level5_register_file_4x4_ic_inst_1_readdata22;
+assign led8_1 = w_level5_register_file_4x4_ic_inst_1_readdata23;
 endmodule

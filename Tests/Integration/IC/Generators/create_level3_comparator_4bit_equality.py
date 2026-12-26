@@ -10,16 +10,17 @@ Outputs: Equal (1 if A==B, 0 otherwise)
 
 Circuit:
 - 4 XNOR gates (equality check per bit)
-- AND gate tree (all bits equal)
+- One 4-input AND gate (all bits equal)
 
 Usage:
     python create_level3_comparator_4bit_equality.py
 """
 
 import asyncio
+import sys
 
 from element_spacing import HORIZONTAL_GATE_SPACING, VERTICAL_STAGE_SPACING
-from ic_builder_base import IC_COMPONENTS_DIR, ICBuilderBase, run_ic_builder
+from ic_builder_base import ICBuilderBase, run_ic_builder
 
 
 class Comparator4BitEqualityBuilder(ICBuilderBase):
@@ -74,7 +75,7 @@ class Comparator4BitEqualityBuilder(ICBuilderBase):
 
         await self.log("  ✓ Created 4 XNOR gates")
 
-        # OPTIMIZED: Create single 4-input AND gate instead of cascading 3 AND gates
+        # One AND gate with 4 inputs combines the bits
         and_x = xnor_x + HORIZONTAL_GATE_SPACING * 4
         final_and_x = and_x + HORIZONTAL_GATE_SPACING
         and_gate_final = await self.create_element("And", final_and_x, 100.0 + VERTICAL_STAGE_SPACING, "andGateEqual")
@@ -82,9 +83,7 @@ class Comparator4BitEqualityBuilder(ICBuilderBase):
             return False
 
         # Set AND gate to 4-input size
-        set_props = await self.mcp.send_command("change_input_size", {"element_id": and_gate_final, "size": 4})
-        if not set_props.success:
-            self.log_error("Failed to set input_size=4 for equality AND gate")
+        if await self.resize_input(and_gate_final, 4) is None:
             return False
 
         # Connect all 4 XNOR gates directly to the 4-input AND
@@ -92,7 +91,7 @@ class Comparator4BitEqualityBuilder(ICBuilderBase):
             if not await self.connect(xnor_gates[i], and_gate_final, target_port=i):
                 return False
 
-        await self.log("  ✓ Created optimized 4-input AND gate for equality")
+        await self.log("  ✓ Created 4-input AND gate for equality")
 
         # Create output LED
         # "andGateEqual" is a long label; at the standard 1x gap its text
@@ -109,33 +108,13 @@ class Comparator4BitEqualityBuilder(ICBuilderBase):
 
         await self.log("  ✓ Created output LED")
 
-        # Save circuit as IC
-        output_file = str(IC_COMPONENTS_DIR / "level3_comparator_4bit_equality.panda")
-        if not await self.save_circuit(output_file):
-            return False
-
-        await self.log(
-            f"✅ Successfully created Comparator4BitEquality IC"
-            f"({self.element_count} elements, {self.connection_count} connections)"
-        )
-        await self.log(f"   Saved to: {output_file}")
-        return True
+        return await self.save_component("level3_comparator_4bit_equality")
 
 
 async def build(mcp) -> bool:
     """Entry point for the builder"""
-    builder = Comparator4BitEqualityBuilder(mcp, verbose=True)
-    return await builder.create()
+    return await Comparator4BitEqualityBuilder(mcp).create()
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "Comparator 4-bit Equality IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "Comparator 4-bit Equality IC")))

@@ -5,22 +5,28 @@
 """
 Create 4-bit Comparator IC (Level 4)
 
-Compares two 4-bit values A and B using cascading magnitude comparison.
+Compares two 4-bit unsigned numbers. The same circuit as level3_comparator_4bit,
+saved under a name of its own.
 
 Inputs: A[0-3], B[0-3] (two 4-bit values)
-Outputs: Greater, Equal, Less (exactly one asserted)
+        GreaterIn, EqualIn, LessIn (74LS85-style cascade: the outputs of the
+        comparator of the less significant bits; unconnected they read 0, 1, 0)
+Outputs: Greater, Equal, Less (exactly one is 1, if exactly one of the cascade
+         inputs is)
 
-Architecture:
-  - 4 XNOR gates for bit-wise equality
-  - 8 AND gates for greater/less conditions per bit
-  - 4 cascade AND gates for equality propagation
-  - OR gates to combine comparison results
+Circuit (ComparatorBuilder, shared by both levels):
+  - Per bit, an XNOR gate finds if A and B are equal, and two AND gates find which
+    one is greater
+  - From bit 0 to bit 3, a bit that differs decides, and one that is equal passes on
+    the result of the bits below it
+  - The cascade inputs decide when all 4 bits are equal
 
 Usage:
     python create_level4_comparator_4bit.py
 """
 
 import asyncio
+import sys
 
 from ic_builder_base import run_ic_builder
 from ic_builder_helpers import ComparatorBuilder
@@ -32,13 +38,4 @@ async def build(mcp) -> bool:
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "4-bit Comparator IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "4-bit Comparator IC")))

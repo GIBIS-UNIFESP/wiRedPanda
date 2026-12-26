@@ -3,13 +3,13 @@
 // ==================================================================== //
 
 
-// Module for FA[0] (generated from level2_full_adder_1bit.panda)
+// Module for FA0 (generated from level2_full_adder_1bit.panda)
 module level2_full_adder_1bit (
     input a,
     input b,
-    input cin,
+    input carryin,
     output sum,
-    output cout
+    output carryout
 );
 
 wire aux_xor_1;
@@ -21,12 +21,12 @@ wire aux_or_5;
 // Internal logic
 assign aux_xor_1 = (a ^ b);
 assign aux_and_2 = (a & b);
-assign aux_xor_3 = (aux_xor_1 ^ cin);
-assign aux_and_4 = (aux_xor_1 & cin);
+assign aux_xor_3 = (aux_xor_1 ^ carryin);
+assign aux_and_4 = (aux_xor_1 & carryin);
 assign aux_or_5 = (aux_and_2 | aux_and_4);
 
 assign sum = aux_xor_3;
-assign cout = aux_or_5;
+assign carryout = aux_or_5;
 endmodule
 
 // Module for LEVEL4_RIPPLE_ADDER_4BIT (generated from level4_ripple_adder_4bit.panda)
@@ -47,54 +47,54 @@ module level4_ripple_adder_4bit_ic (
     output carryout
 );
 
-// IC instance: FA[0] (level2_full_adder_1bit)
+// IC instance: FA0 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_1_sum;
-wire w_level2_full_adder_1bit_inst_1_cout;
-// IC instance: FA[1] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_1_carryout;
+// IC instance: FA1 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_2_sum;
-wire w_level2_full_adder_1bit_inst_2_cout;
-// IC instance: FA[2] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_2_carryout;
+// IC instance: FA2 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_3_sum;
-wire w_level2_full_adder_1bit_inst_3_cout;
-// IC instance: FA[3] (level2_full_adder_1bit)
+wire w_level2_full_adder_1bit_inst_3_carryout;
+// IC instance: FA3 (level2_full_adder_1bit)
 wire w_level2_full_adder_1bit_inst_4_sum;
-wire w_level2_full_adder_1bit_inst_4_cout;
+wire w_level2_full_adder_1bit_inst_4_carryout;
 
 // Internal logic
 level2_full_adder_1bit level2_full_adder_1bit_inst_1 (
     .a(a0),
     .b(b0),
-    .cin(carryin),
+    .carryin(carryin),
     .sum(w_level2_full_adder_1bit_inst_1_sum),
-    .cout(w_level2_full_adder_1bit_inst_1_cout)
+    .carryout(w_level2_full_adder_1bit_inst_1_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_2 (
     .a(a1),
     .b(b1),
-    .cin(w_level2_full_adder_1bit_inst_1_cout),
+    .carryin(w_level2_full_adder_1bit_inst_1_carryout),
     .sum(w_level2_full_adder_1bit_inst_2_sum),
-    .cout(w_level2_full_adder_1bit_inst_2_cout)
+    .carryout(w_level2_full_adder_1bit_inst_2_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_3 (
     .a(a2),
     .b(b2),
-    .cin(w_level2_full_adder_1bit_inst_2_cout),
+    .carryin(w_level2_full_adder_1bit_inst_2_carryout),
     .sum(w_level2_full_adder_1bit_inst_3_sum),
-    .cout(w_level2_full_adder_1bit_inst_3_cout)
+    .carryout(w_level2_full_adder_1bit_inst_3_carryout)
 );
 level2_full_adder_1bit level2_full_adder_1bit_inst_4 (
     .a(a3),
     .b(b3),
-    .cin(w_level2_full_adder_1bit_inst_3_cout),
+    .carryin(w_level2_full_adder_1bit_inst_3_carryout),
     .sum(w_level2_full_adder_1bit_inst_4_sum),
-    .cout(w_level2_full_adder_1bit_inst_4_cout)
+    .carryout(w_level2_full_adder_1bit_inst_4_carryout)
 );
 
 assign sum0 = w_level2_full_adder_1bit_inst_1_sum;
 assign sum1 = w_level2_full_adder_1bit_inst_2_sum;
 assign sum2 = w_level2_full_adder_1bit_inst_3_sum;
 assign sum3 = w_level2_full_adder_1bit_inst_4_sum;
-assign carryout = w_level2_full_adder_1bit_inst_4_cout;
+assign carryout = w_level2_full_adder_1bit_inst_4_carryout;
 endmodule
 
 module level4_ripple_adder_4bit (

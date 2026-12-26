@@ -5,20 +5,26 @@
 """
 Create 2-to-4 Decoder IC
 
-Inputs: addr[0], addr[1], Enable (74138-style chip select, defaults high)
-Outputs: out[0] to out[3]
+The output whose number is on the address inputs is 1, and the others are 0.
 
-Circuit:
-- 2 NOT gates (invert address bits)
-- 4 AND gates (one-hot encoding)
-  - Each AND combines 3 inputs: 2 address bits (direct or inverted) + Enable
-  - For output i: bit pattern of i determines which address inputs to use
+Inputs:
+  - Addr[0..1]
+  - Enable: 0 forces all outputs to 0. It is 1 when unconnected
+
+Outputs:
+  - Out[0..3]
+
+Circuit (DecoderBuilder, shared by all the decoders):
+  - 2 NOT gates invert the address
+  - 4 AND gates, one per output, combine Enable with each address bit or its
+    inverse
 
 Usage:
     python create_level2_decoder_2to4.py
 """
 
 import asyncio
+import sys
 
 from ic_builder_base import run_ic_builder
 from ic_builder_helpers import DecoderBuilder
@@ -30,13 +36,4 @@ async def build(mcp) -> bool:
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "2-to-4 Decoder IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "2-to-4 Decoder IC")))

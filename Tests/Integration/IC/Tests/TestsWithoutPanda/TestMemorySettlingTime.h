@@ -25,8 +25,8 @@ private slots:
     void testDecoderSettlingTime_cascaded();
 
     // T6.3: Address decoder vs mux settling comparison
-    void testReadMuxSettlingTime_data();
-    void testReadMuxSettlingTime();
+    void testDecoderTopologiesAgree_data();
+    void testDecoderTopologiesAgree();
 
     // T6.4: Performance benchmark summary
     void testSettlingTimeBenchmarkSummary();

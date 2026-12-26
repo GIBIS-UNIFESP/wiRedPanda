@@ -113,7 +113,7 @@ void TestCPUProgramCounter::testProgramCounter_data()
     QTest::addColumn<int>("incrementCount");
     QTest::addColumn<int>("expectedResult");
     // Basic tests
-    QTest::newRow("pc_reset") << 0 << true << false << 0 << 0 << 0;
+    QTest::newRow("pc_reset") << 0x5A << true << false << 0 << 0 << 0;
     QTest::newRow("pc_increment_0_to_1") << 0 << false << false << 0 << 1 << 1;
     QTest::newRow("pc_increment_sequence") << 0 << false << false << 0 << 3 << 3;
     QTest::newRow("pc_hold") << 0x10 << false << false << 0 << 0 << 0x10;
@@ -151,6 +151,20 @@ void TestCPUProgramCounter::testProgramCounterPriority()
         loadValueBits[i]->setOn(bit);
     }
     sim->update();
+    // Load a start value with every bit pair mixed, so that clearing, holding
+    // and incrementing all give different results
+    for (int i = 0; i < 8; i++) {
+        loadValueBits[i]->setOn((0x99 >> i) & 1);
+    }
+    loadSwitch->setOn(true);
+    sim->update();
+    TestUtils::clockCycle(sim, clock);
+    loadSwitch->setOn(false);
+    for (int i = 0; i < 8; i++) {
+        loadValueBits[i]->setOn((loadValue >> i) & 1);
+    }
+    sim->update();
+    QCOMPARE(readMultiBitOutput(pcBits), 0x99);
     // Test simultaneous control activation (NOT sequential)
     // Set all controls that should be active
     resetSwitch->setOn(reset);
@@ -179,6 +193,6 @@ void TestCPUProgramCounter::testProgramCounterPriority_data()
     QTest::newRow("priority_reset_over_all") << true << true << true << 0x42 << 0x00;
     QTest::newRow("priority_load_alone") << false << true << false << 0x42 << 0x42;
     QTest::newRow("priority_load_over_inc") << false << true << true << 0x42 << 0x42;
-    QTest::newRow("priority_inc_alone") << false << false << true << 0x00 << 0x01;
-    QTest::newRow("priority_hold") << false << false << false << 0x00 << 0x00;
+    QTest::newRow("priority_inc_alone") << false << false << true << 0x00 << 0x9A;
+    QTest::newRow("priority_hold") << false << false << false << 0x00 << 0x99;
 }

@@ -3,13 +3,13 @@
 // ==================================================================== //
 
 
-// Module for Mux[0] (generated from level2_mux_2to1.panda)
+// Module for Mux0 (generated from level2_mux_2to1.panda)
 module level2_mux_2to1 (
     input data0,
     input data1,
     input sel0,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -28,10 +28,10 @@ wire aux_and_2;
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
+assign out = aux_and_2;
 endmodule
 
-// Module for BusMux_LoadHold (generated from level4_bus_mux_4bit.panda)
+// Module for WriteMux (generated from level4_bus_mux_4bit.panda)
 module level4_bus_mux_4bit (
     input in00,
     input in01,
@@ -48,14 +48,14 @@ module level4_bus_mux_4bit (
     output out3
 );
 
-// IC instance: Mux[0] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_1_p_output;
-// IC instance: Mux[1] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_2_p_output;
-// IC instance: Mux[2] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_3_p_output;
-// IC instance: Mux[3] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_4_p_output;
+// IC instance: Mux0 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_1_out;
+// IC instance: Mux1 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_2_out;
+// IC instance: Mux2 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_3_out;
+// IC instance: Mux3 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_4_out;
 
 // Internal logic
 level2_mux_2to1 level2_mux_2to1_inst_1 (
@@ -63,150 +63,148 @@ level2_mux_2to1 level2_mux_2to1_inst_1 (
     .data1(in10),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_1_p_output)
+    .out(w_level2_mux_2to1_inst_1_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_2 (
     .data0(in01),
     .data1(in11),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_2_p_output)
+    .out(w_level2_mux_2to1_inst_2_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_3 (
     .data0(in02),
     .data1(in12),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_3_p_output)
+    .out(w_level2_mux_2to1_inst_3_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_4 (
     .data0(in03),
     .data1(in13),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_4_p_output)
+    .out(w_level2_mux_2to1_inst_4_out)
 );
 
-assign out0 = w_level2_mux_2to1_inst_1_p_output;
-assign out1 = w_level2_mux_2to1_inst_2_p_output;
-assign out2 = w_level2_mux_2to1_inst_3_p_output;
-assign out3 = w_level2_mux_2to1_inst_4_p_output;
+assign out0 = w_level2_mux_2to1_inst_1_out;
+assign out1 = w_level2_mux_2to1_inst_2_out;
+assign out2 = w_level2_mux_2to1_inst_3_out;
+assign out3 = w_level2_mux_2to1_inst_4_out;
 endmodule
 
 // Module for LEVEL4_REGISTER_4BIT (generated from level4_register_4bit.panda)
 module level4_register_4bit_ic (
+    input data0,
+    input data1,
+    input data2,
+    input data3,
     input clock,
-    input enable,
+    input writeenable,
     input reset,
-    input d0,
-    input d1,
-    input d2,
-    input d3,
     output q0,
     output q1,
     output q2,
     output q3
 );
 
-// IC instance: BusMux_LoadHold (level4_bus_mux_4bit)
+// IC instance: WriteMux (level4_bus_mux_4bit)
 wire w_level4_bus_mux_4bit_inst_1_out0;
 wire w_level4_bus_mux_4bit_inst_1_out1;
 wire w_level4_bus_mux_4bit_inst_1_out2;
 wire w_level4_bus_mux_4bit_inst_1_out3;
-reg aux_d_flip_flop_2_0_q = 1'b0;
-reg aux_d_flip_flop_2_1_q = 1'b1;
+wire aux_not_2;
 reg aux_d_flip_flop_3_0_q = 1'b0;
 reg aux_d_flip_flop_3_1_q = 1'b1;
 reg aux_d_flip_flop_4_0_q = 1'b0;
 reg aux_d_flip_flop_4_1_q = 1'b1;
 reg aux_d_flip_flop_5_0_q = 1'b0;
 reg aux_d_flip_flop_5_1_q = 1'b1;
-wire aux_not_6;
-wire aux_not_7;
+reg aux_d_flip_flop_6_0_q = 1'b0;
+reg aux_d_flip_flop_6_1_q = 1'b1;
 
 // Internal logic
 level4_bus_mux_4bit level4_bus_mux_4bit_inst_1 (
-    .in00(d0),
-    .in01(d1),
-    .in02(d2),
-    .in03(d3),
-    .in10(aux_d_flip_flop_2_0_q),
-    .in11(aux_d_flip_flop_3_0_q),
-    .in12(aux_d_flip_flop_4_0_q),
-    .in13(aux_d_flip_flop_5_0_q),
-    .sel(aux_not_7),
+    .in00(aux_d_flip_flop_3_0_q),
+    .in01(aux_d_flip_flop_4_0_q),
+    .in02(aux_d_flip_flop_5_0_q),
+    .in03(aux_d_flip_flop_6_0_q),
+    .in10(data0),
+    .in11(data1),
+    .in12(data2),
+    .in13(data3),
+    .sel(writeenable),
     .out0(w_level4_bus_mux_4bit_inst_1_out0),
     .out1(w_level4_bus_mux_4bit_inst_1_out1),
     .out2(w_level4_bus_mux_4bit_inst_1_out2),
     .out3(w_level4_bus_mux_4bit_inst_1_out3)
 );
+assign aux_not_2 = ~reset;
     //D FlipFlop
-    always @(posedge clock or negedge aux_not_6)
+    always @(posedge clock or negedge aux_not_2)
     begin
-        if (~aux_not_6)
-        begin
-            aux_d_flip_flop_2_0_q <= 1'b0;
-            aux_d_flip_flop_2_1_q <= 1'b1;
-        end
-        else
-        begin
-            aux_d_flip_flop_2_0_q <= w_level4_bus_mux_4bit_inst_1_out0;
-            aux_d_flip_flop_2_1_q <= ~w_level4_bus_mux_4bit_inst_1_out0;
-        end
-    end
-    //End of D FlipFlop
-    //D FlipFlop
-    always @(posedge clock or negedge aux_not_6)
-    begin
-        if (~aux_not_6)
+        if (~aux_not_2)
         begin
             aux_d_flip_flop_3_0_q <= 1'b0;
             aux_d_flip_flop_3_1_q <= 1'b1;
         end
         else
         begin
-            aux_d_flip_flop_3_0_q <= w_level4_bus_mux_4bit_inst_1_out1;
-            aux_d_flip_flop_3_1_q <= ~w_level4_bus_mux_4bit_inst_1_out1;
+            aux_d_flip_flop_3_0_q <= w_level4_bus_mux_4bit_inst_1_out0;
+            aux_d_flip_flop_3_1_q <= ~w_level4_bus_mux_4bit_inst_1_out0;
         end
     end
     //End of D FlipFlop
     //D FlipFlop
-    always @(posedge clock or negedge aux_not_6)
+    always @(posedge clock or negedge aux_not_2)
     begin
-        if (~aux_not_6)
+        if (~aux_not_2)
         begin
             aux_d_flip_flop_4_0_q <= 1'b0;
             aux_d_flip_flop_4_1_q <= 1'b1;
         end
         else
         begin
-            aux_d_flip_flop_4_0_q <= w_level4_bus_mux_4bit_inst_1_out2;
-            aux_d_flip_flop_4_1_q <= ~w_level4_bus_mux_4bit_inst_1_out2;
+            aux_d_flip_flop_4_0_q <= w_level4_bus_mux_4bit_inst_1_out1;
+            aux_d_flip_flop_4_1_q <= ~w_level4_bus_mux_4bit_inst_1_out1;
         end
     end
     //End of D FlipFlop
     //D FlipFlop
-    always @(posedge clock or negedge aux_not_6)
+    always @(posedge clock or negedge aux_not_2)
     begin
-        if (~aux_not_6)
+        if (~aux_not_2)
         begin
             aux_d_flip_flop_5_0_q <= 1'b0;
             aux_d_flip_flop_5_1_q <= 1'b1;
         end
         else
         begin
-            aux_d_flip_flop_5_0_q <= w_level4_bus_mux_4bit_inst_1_out3;
-            aux_d_flip_flop_5_1_q <= ~w_level4_bus_mux_4bit_inst_1_out3;
+            aux_d_flip_flop_5_0_q <= w_level4_bus_mux_4bit_inst_1_out2;
+            aux_d_flip_flop_5_1_q <= ~w_level4_bus_mux_4bit_inst_1_out2;
         end
     end
     //End of D FlipFlop
-assign aux_not_6 = ~reset;
-assign aux_not_7 = ~enable;
+    //D FlipFlop
+    always @(posedge clock or negedge aux_not_2)
+    begin
+        if (~aux_not_2)
+        begin
+            aux_d_flip_flop_6_0_q <= 1'b0;
+            aux_d_flip_flop_6_1_q <= 1'b1;
+        end
+        else
+        begin
+            aux_d_flip_flop_6_0_q <= w_level4_bus_mux_4bit_inst_1_out3;
+            aux_d_flip_flop_6_1_q <= ~w_level4_bus_mux_4bit_inst_1_out3;
+        end
+    end
+    //End of D FlipFlop
 
-assign q0 = aux_d_flip_flop_2_0_q;
-assign q1 = aux_d_flip_flop_3_0_q;
-assign q2 = aux_d_flip_flop_4_0_q;
-assign q3 = aux_d_flip_flop_5_0_q;
+assign q0 = aux_d_flip_flop_3_0_q;
+assign q1 = aux_d_flip_flop_4_0_q;
+assign q2 = aux_d_flip_flop_5_0_q;
+assign q3 = aux_d_flip_flop_6_0_q;
 endmodule
 
 module level4_register_4bit (
@@ -235,13 +233,13 @@ wire w_level4_register_4bit_ic_inst_1_q3;
 
 // Assigning aux variables. //
 level4_register_4bit_ic level4_register_4bit_ic_inst_1 (
-    .clock(input_switch1),
-    .enable(input_switch2),
-    .reset(input_switch3),
-    .d0(input_switch4),
-    .d1(input_switch5),
-    .d2(input_switch6),
-    .d3(input_switch7),
+    .data0(input_switch1),
+    .data1(input_switch2),
+    .data2(input_switch3),
+    .data3(input_switch4),
+    .clock(input_switch5),
+    .writeenable(input_switch6),
+    .reset(input_switch7),
     .q0(w_level4_register_4bit_ic_inst_1_q0),
     .q1(w_level4_register_4bit_ic_inst_1_q1),
     .q2(w_level4_register_4bit_ic_inst_1_q2),

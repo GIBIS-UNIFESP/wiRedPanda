@@ -6,23 +6,23 @@
 Create JK Flip-Flop IC with Preset and Clear
 
 Inputs: J (Set), K (Reset), Clock, Preset (active LOW), Clear (active LOW)
+        Preset and Clear are inactive (high) when left unconnected
 Outputs: Q, Q_bar
 
-Circuit (textbook pulse-triggered master-slave JK, 7476-style — F55):
+Circuit (textbook pulse-triggered master-slave JK, like the 7476):
 - Master latch is transparent while Clock=1 and takes its J/K feedback from
   the SLAVE outputs (S_m = J AND Q_bar_slave, R_m = K AND Q_slave), which are
-  locked during the high phase — so J=K=1 is a clean toggle with no
-  combinational race (the old circuit fed the master back its own outputs,
-  leaving the J=K=1 master with no stable state).
+  locked during the high phase. So J=K=1 is a clean toggle: fed back from its
+  own outputs, the master would have no stable state.
 - Slave latch transfers the master state while Clock=0: Q changes on the
   FALLING edge (end of the clock pulse).
 - When J=1, K=0: Set Q=1
 - When J=0, K=1: Reset Q=0
 - When J=1, K=1: Toggle Q
 - When J=0, K=0: Hold Q
-- Preset/Clear override normal operation (asynchronous), injected into BOTH
-  latches (matches the F56 D flip-flop fix) so they work under any clock
-  level and the forced value survives release.
+- Preset/Clear override normal operation (asynchronous). They force both latches,
+  as in level1_d_flip_flop, so that they work whatever the level of the clock is
+  and the forced value stays after they are released.
 - Classic master-slave caveat (textbook "1's catching"): J/K pulses during
   the clock-high phase are caught by the master; Q itself only changes on
   the falling edge.
@@ -50,12 +50,13 @@ Usage:
 """
 
 import asyncio
+import sys
 
 from element_spacing import (
     HORIZONTAL_GATE_SPACING,
     VERTICAL_STAGE_SPACING,
 )
-from ic_builder_base import IC_COMPONENTS_DIR, ICBuilderBase, run_ic_builder
+from ic_builder_base import ICBuilderBase, run_ic_builder
 
 
 class JKFlipFlopBuilder(ICBuilderBase):
@@ -69,7 +70,7 @@ class JKFlipFlopBuilder(ICBuilderBase):
         if not await self.create_new_circuit():
             return False
 
-        # Position calculation with proper spacing (7 stages horizontally + clock control)
+        # Position calculation with proper spacing
         input_x = 50.0
         not_clk_x = input_x + HORIZONTAL_GATE_SPACING
         master_and_x = not_clk_x + HORIZONTAL_GATE_SPACING
@@ -78,8 +79,7 @@ class JKFlipFlopBuilder(ICBuilderBase):
         # reach into its neighbor, so both of these steps get a wider gap.
         master_gate_x = master_and_x + HORIZONTAL_GATE_SPACING * 1.5
         master_nor_x = master_gate_x + HORIZONTAL_GATE_SPACING * 1.5
-        slave_and_x = master_nor_x + HORIZONTAL_GATE_SPACING
-        slave_gate_x = slave_and_x + HORIZONTAL_GATE_SPACING
+        slave_gate_x = master_nor_x + (2 * HORIZONTAL_GATE_SPACING)
         # slave_gate_s/slave_nor_q needs the same wider gap as the master
         # stage above -- a standard 1x step is close enough that a platform
         # with slightly wider label rendering (observed on Windows CI) tips
@@ -114,13 +114,13 @@ class JKFlipFlopBuilder(ICBuilderBase):
         await self.log(f"  ✓ Created input Clock (id={input_clk_id})")
 
         # Create PRESET input (active LOW)
-        input_preset_id = await self.create_element("InputSwitch", input_x, preset_y, "Preset")
+        input_preset_id = await self.create_high_input(input_x, preset_y, "Preset")
         if input_preset_id is None:
             return False
         await self.log(f"  ✓ Created input Preset (id={input_preset_id})")
 
         # Create CLEAR input (active LOW)
-        input_clear_id = await self.create_element("InputSwitch", input_x, clear_y, "Clear")
+        input_clear_id = await self.create_high_input(input_x, clear_y, "Clear")
         if input_clear_id is None:
             return False
         await self.log(f"  ✓ Created input Clear (id={input_clear_id})")
@@ -143,24 +143,24 @@ class JKFlipFlopBuilder(ICBuilderBase):
         if not_clear_id is None:
             return False
 
-        # OR gate for S (slave_gate_r OR NOT(clear))
-        # When Clear=0: NOT(0)=1 -> OR forces slave NOR Q input high -> Q=0
-        or_s_id = await self.create_element(
-            "Or", slave_gate_x + (HORIZONTAL_GATE_SPACING / 2), row1_y + (VERTICAL_STAGE_SPACING * 2), "or_s"
-        )
-        if or_s_id is None:
-            return False
-
-        # OR gate for R (slave_gate_s OR NOT(preset))
-        # When Preset=0: NOT(0)=1 -> OR forces slave NOR Q_bar input high -> Q_bar=0 -> Q=1
+        # OR gate for R (slave_gate_r OR NOT Clear)
+        # Clear=0 -> the OR is 1 -> the Q NOR is forced low -> Q=0
         or_r_id = await self.create_element(
-            "Or", slave_gate_x + (HORIZONTAL_GATE_SPACING / 2), row1_y + (VERTICAL_STAGE_SPACING * 3), "or_r"
+            "Or", slave_gate_x + (HORIZONTAL_GATE_SPACING / 2), row1_y + (VERTICAL_STAGE_SPACING * 2), "or_r"
         )
         if or_r_id is None:
             return False
 
-        # Master-side injection (F56-consistent): force BOTH latches on
-        # Preset/Clear so async controls work under any clock level.
+        # OR gate for S (slave_gate_s OR NOT Preset)
+        # Preset=0 -> the OR is 1 -> the Q_bar NOR is forced low -> Q_bar=0 -> Q=1
+        or_s_id = await self.create_element(
+            "Or", slave_gate_x + (HORIZONTAL_GATE_SPACING / 2), row1_y + (VERTICAL_STAGE_SPACING * 3), "or_s"
+        )
+        if or_s_id is None:
+            return False
+
+        # The same for the master, so that Preset and Clear work whatever the
+        # level of the clock is.
         master_or_s_id = await self.create_element(
             "Or", master_gate_x + (HORIZONTAL_GATE_SPACING / 2), row1_y + (VERTICAL_STAGE_SPACING * 2), "master_or_s"
         )
@@ -212,10 +212,8 @@ class JKFlipFlopBuilder(ICBuilderBase):
             return False
 
         # ========== Slave Stage ==========
-        # (F55: the old slave_and_s/slave_and_r J/K-gated transfer gates are
-        # gone — a textbook slave just transfers the master state.)
 
-        # Slave gate AND gates
+        # AND gates that let the master state through while Clock=0
         slave_gate_s_id = await self.create_element("And", slave_gate_x, row1_y, "slave_gate_s")
         if slave_gate_s_id is None:
             return False
@@ -261,8 +259,8 @@ class JKFlipFlopBuilder(ICBuilderBase):
         if not await self.connect(master_and_s_id, master_gate_s_id):
             return False
 
-        # Connect Clock to master gate S port 1 (master transparent when
-        # CLK=1 — classic pulse-triggered MS-JK; F55)
+        # Connect Clock to master gate S port 1 (the master is transparent
+        # while Clock=1)
         if not await self.connect(input_clk_id, master_gate_s_id, target_port=1):
             return False
 
@@ -275,7 +273,7 @@ class JKFlipFlopBuilder(ICBuilderBase):
             return False
 
         # Master R path: OR(gated reset path, NOT(Clear)) into the Q-producing
-        # NOR — Clear forces the master low too (F56-consistent)
+        # NOR — Clear forces the master low too
         if not await self.connect(master_gate_r_id, master_or_r_id):
             return False
 
@@ -290,7 +288,7 @@ class JKFlipFlopBuilder(ICBuilderBase):
             return False
 
         # Master S path: OR(gated set path, NOT(Preset)) into the
-        # Q_bar-producing NOR — Preset forces the master high too (F56)
+        # Q_bar-producing NOR — Preset forces the master high too
         if not await self.connect(master_gate_s_id, master_or_s_id):
             return False
 
@@ -305,7 +303,7 @@ class JKFlipFlopBuilder(ICBuilderBase):
             return False
 
         # ========== Connect Slave Stage via Master Outputs ==========
-        # The slave just transfers the master state while CLK=0 (F55):
+        # The slave just transfers the master state while CLK=0:
         #   S_slave = Qm AND NOT(CLK), R_slave = Q_bar_m AND NOT(CLK)
 
         # Connect master NOR Q to slave gate S port 0 (transfer Qm)
@@ -326,36 +324,36 @@ class JKFlipFlopBuilder(ICBuilderBase):
 
         # ========== Preset/Clear OR Gate Injection into Slave Latch ==========
 
-        # Connect slave gate R to OR S gate (input 0)
-        # Normal path: slave gate R drives slave NOR Q via OR S
-        if not await self.connect(slave_gate_r_id, or_s_id):
+        # Connect slave gate R to OR R gate (input 0)
+        # Normal path: slave gate R drives slave NOR Q via OR R
+        if not await self.connect(slave_gate_r_id, or_r_id):
             return False
 
-        # Connect NOT Clear to OR S gate (input 1)
+        # Connect NOT Clear to OR R gate (input 1)
         # When Clear=0: NOT(0)=1 -> OR=1 -> slave NOR Q forced low -> Q=0
-        if not await self.connect(not_clear_id, or_s_id, target_port=1):
+        if not await self.connect(not_clear_id, or_r_id, target_port=1):
             return False
 
-        # Connect OR S to slave NOR Q port 0 (replaces direct slave gate R connection)
-        if not await self.connect(or_s_id, slave_nor_q_id):
+        # Connect OR R to slave NOR Q port 0
+        if not await self.connect(or_r_id, slave_nor_q_id):
             return False
 
         # Connect slave NOR Q_bar to slave NOR Q port 1 (feedback)
         if not await self.connect(slave_nor_qbar_id, slave_nor_q_id, target_port=1):
             return False
 
-        # Connect slave gate S to OR R gate (input 0)
-        # Normal path: slave gate S drives slave NOR Q_bar via OR R
-        if not await self.connect(slave_gate_s_id, or_r_id):
+        # Connect slave gate S to OR S gate (input 0)
+        # Normal path: slave gate S drives slave NOR Q_bar via OR S
+        if not await self.connect(slave_gate_s_id, or_s_id):
             return False
 
-        # Connect NOT Preset to OR R gate (input 1)
+        # Connect NOT Preset to OR S gate (input 1)
         # When Preset=0: NOT(0)=1 -> OR=1 -> slave NOR Q_bar forced low -> Q_bar=0 -> Q=1
-        if not await self.connect(not_preset_id, or_r_id, target_port=1):
+        if not await self.connect(not_preset_id, or_s_id, target_port=1):
             return False
 
-        # Connect OR R to slave NOR Q_bar port 0 (replaces direct slave gate S connection)
-        if not await self.connect(or_r_id, slave_nor_qbar_id):
+        # Connect OR S to slave NOR Q_bar port 0
+        if not await self.connect(or_s_id, slave_nor_qbar_id):
             return False
 
         # Connect slave NOR Q to slave NOR Q_bar port 1 (feedback)
@@ -364,7 +362,7 @@ class JKFlipFlopBuilder(ICBuilderBase):
 
         # ========== Connect Final Feedback ==========
         # Textbook JK feedback comes from the SLAVE outputs (locked while the
-        # master is transparent), so J=K=1 toggles without a race (F55).
+        # master is transparent), so J=K=1 toggles without a race.
 
         # Connect slave NOR Q_bar to master AND S port 1
         if not await self.connect(slave_nor_qbar_id, master_and_s_id, target_port=1):
@@ -384,27 +382,13 @@ class JKFlipFlopBuilder(ICBuilderBase):
         if not await self.connect(slave_nor_qbar_id, qbar_id):
             return False
 
-        # Save circuit as IC
-        output_file = str(IC_COMPONENTS_DIR / "level1_jk_flip_flop.panda")
-        if not await self.save_circuit(output_file):
-            return False
-
-        await self.log(
-            f"✅ Successfully created JK Flip-Flop IC "
-            f"({self.element_count} elements, {self.connection_count} connections)"
-        )
-        await self.log(f"   Saved to: {output_file}")
-        return True
+        return await self.save_component("level1_jk_flip_flop")
 
 
 async def build(mcp) -> bool:
     """Entry point for the builder"""
-    builder = JKFlipFlopBuilder(mcp, verbose=True)
-    return await builder.create()
+    return await JKFlipFlopBuilder(mcp).create()
 
 
 if __name__ == "__main__":
-    import sys
-
-    exit_code = asyncio.run(run_ic_builder(build, "JK Flip-Flop IC"))
-    sys.exit(exit_code)
+    sys.exit(asyncio.run(run_ic_builder(build, "JK Flip-Flop IC")))

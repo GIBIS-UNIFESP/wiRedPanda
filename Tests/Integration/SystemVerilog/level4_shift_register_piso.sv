@@ -54,13 +54,13 @@ assign q_bar = aux_nor_16;
 /* verilator lint_on UNOPTFLAT */
 endmodule
 
-// Module for Mux[0] (generated from level2_mux_2to1.panda)
+// Module for Mux0 (generated from level2_mux_2to1.panda)
 module level2_mux_2to1 (
     input data0,
     input data1,
     input sel0,
     input enable,
-    output p_output
+    output out
 );
 
 reg aux_mux_1 = 1'b0;
@@ -79,10 +79,10 @@ wire aux_and_2;
     //End of Multiplexer
 assign aux_and_2 = (aux_mux_1 & enable);
 
-assign p_output = aux_and_2;
+assign out = aux_and_2;
 endmodule
 
-// Module for BusMux_Load (generated from level4_bus_mux_4bit.panda)
+// Module for LoadMux (generated from level4_bus_mux_4bit.panda)
 module level4_bus_mux_4bit (
     input in00,
     input in01,
@@ -99,14 +99,14 @@ module level4_bus_mux_4bit (
     output out3
 );
 
-// IC instance: Mux[0] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_1_p_output;
-// IC instance: Mux[1] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_2_p_output;
-// IC instance: Mux[2] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_3_p_output;
-// IC instance: Mux[3] (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_4_p_output;
+// IC instance: Mux0 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_1_out;
+// IC instance: Mux1 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_2_out;
+// IC instance: Mux2 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_3_out;
+// IC instance: Mux3 (level2_mux_2to1)
+wire w_level2_mux_2to1_inst_4_out;
 
 // Internal logic
 level2_mux_2to1 level2_mux_2to1_inst_1 (
@@ -114,99 +114,83 @@ level2_mux_2to1 level2_mux_2to1_inst_1 (
     .data1(in10),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_1_p_output)
+    .out(w_level2_mux_2to1_inst_1_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_2 (
     .data0(in01),
     .data1(in11),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_2_p_output)
+    .out(w_level2_mux_2to1_inst_2_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_3 (
     .data0(in02),
     .data1(in12),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_3_p_output)
+    .out(w_level2_mux_2to1_inst_3_out)
 );
 level2_mux_2to1 level2_mux_2to1_inst_4 (
     .data0(in03),
     .data1(in13),
     .sel0(sel),
     .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_4_p_output)
+    .out(w_level2_mux_2to1_inst_4_out)
 );
 
-assign out0 = w_level2_mux_2to1_inst_1_p_output;
-assign out1 = w_level2_mux_2to1_inst_2_p_output;
-assign out2 = w_level2_mux_2to1_inst_3_p_output;
-assign out3 = w_level2_mux_2to1_inst_4_p_output;
+assign out0 = w_level2_mux_2to1_inst_1_out;
+assign out1 = w_level2_mux_2to1_inst_2_out;
+assign out2 = w_level2_mux_2to1_inst_3_out;
+assign out3 = w_level2_mux_2to1_inst_4_out;
 endmodule
 
 // Module for LEVEL4_SHIFT_REGISTER_PISO (generated from level4_shift_register_piso.panda)
 module level4_shift_register_piso_ic (
     input clock,
     input load,
-    input d0,
-    input d1,
-    input d2,
-    input d3,
-    output sout
+    input data0,
+    input data1,
+    input data2,
+    input data3,
+    output serialout
 );
 
-wire aux_not_1;
+// IC instance: LoadMux (level4_bus_mux_4bit)
+wire w_level4_bus_mux_4bit_inst_1_out0;
+wire w_level4_bus_mux_4bit_inst_1_out1;
+wire w_level4_bus_mux_4bit_inst_1_out2;
+wire w_level4_bus_mux_4bit_inst_1_out3;
 // IC instance: FF0 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_2_q;
-wire w_level1_d_flip_flop_inst_2_q_bar;
-// IC instance: FF1 (level1_d_flip_flop)
-wire w_level1_d_flip_flop_inst_3_q;
-wire w_level1_d_flip_flop_inst_3_q_bar;
-// IC instance: FF2 (level1_d_flip_flop)
 wire w_level1_d_flip_flop_inst_4_q;
 wire w_level1_d_flip_flop_inst_4_q_bar;
-// IC instance: FF3 (level1_d_flip_flop)
+// IC instance: FF1 (level1_d_flip_flop)
 wire w_level1_d_flip_flop_inst_5_q;
 wire w_level1_d_flip_flop_inst_5_q_bar;
-// IC instance: BusMux_Load (level4_bus_mux_4bit)
-wire w_level4_bus_mux_4bit_inst_6_out0;
-wire w_level4_bus_mux_4bit_inst_6_out1;
-wire w_level4_bus_mux_4bit_inst_6_out2;
-wire w_level4_bus_mux_4bit_inst_6_out3;
-// IC instance: BusMux_Shift (level4_bus_mux_4bit)
-wire w_level4_bus_mux_4bit_inst_7_out0;
-wire w_level4_bus_mux_4bit_inst_7_out1;
-wire w_level4_bus_mux_4bit_inst_7_out2;
-wire w_level4_bus_mux_4bit_inst_7_out3;
-// IC instance: mux_sel0 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_8_p_output;
-// IC instance: mux_sel1 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_9_p_output;
-// IC instance: mux_sel2 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_10_p_output;
-// IC instance: mux_sel3 (level2_mux_2to1)
-wire w_level2_mux_2to1_inst_11_p_output;
+// IC instance: FF2 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_6_q;
+wire w_level1_d_flip_flop_inst_6_q_bar;
+// IC instance: FF3 (level1_d_flip_flop)
+wire w_level1_d_flip_flop_inst_7_q;
+wire w_level1_d_flip_flop_inst_7_q_bar;
 
 // Internal logic
-assign aux_not_1 = ~load;
-level1_d_flip_flop level1_d_flip_flop_inst_2 (
-    .d(w_level2_mux_2to1_inst_8_p_output),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_2_q),
-    .q_bar(w_level1_d_flip_flop_inst_2_q_bar)
-);
-level1_d_flip_flop level1_d_flip_flop_inst_3 (
-    .d(w_level2_mux_2to1_inst_9_p_output),
-    .clock(clock),
-    .preset(1'b1),
-    .clear(1'b1),
-    .q(w_level1_d_flip_flop_inst_3_q),
-    .q_bar(w_level1_d_flip_flop_inst_3_q_bar)
+level4_bus_mux_4bit level4_bus_mux_4bit_inst_1 (
+    .in00(w_level1_d_flip_flop_inst_5_q),
+    .in01(w_level1_d_flip_flop_inst_6_q),
+    .in02(w_level1_d_flip_flop_inst_7_q),
+    .in03(1'b0),
+    .in10(data0),
+    .in11(data1),
+    .in12(data2),
+    .in13(data3),
+    .sel(load),
+    .out0(w_level4_bus_mux_4bit_inst_1_out0),
+    .out1(w_level4_bus_mux_4bit_inst_1_out1),
+    .out2(w_level4_bus_mux_4bit_inst_1_out2),
+    .out3(w_level4_bus_mux_4bit_inst_1_out3)
 );
 level1_d_flip_flop level1_d_flip_flop_inst_4 (
-    .d(w_level2_mux_2to1_inst_10_p_output),
+    .d(w_level4_bus_mux_4bit_inst_1_out0),
     .clock(clock),
     .preset(1'b1),
     .clear(1'b1),
@@ -214,73 +198,31 @@ level1_d_flip_flop level1_d_flip_flop_inst_4 (
     .q_bar(w_level1_d_flip_flop_inst_4_q_bar)
 );
 level1_d_flip_flop level1_d_flip_flop_inst_5 (
-    .d(w_level2_mux_2to1_inst_11_p_output),
+    .d(w_level4_bus_mux_4bit_inst_1_out1),
     .clock(clock),
     .preset(1'b1),
     .clear(1'b1),
     .q(w_level1_d_flip_flop_inst_5_q),
     .q_bar(w_level1_d_flip_flop_inst_5_q_bar)
 );
-level4_bus_mux_4bit level4_bus_mux_4bit_inst_6 (
-    .in00(1'b0),
-    .in01(1'b0),
-    .in02(1'b0),
-    .in03(1'b0),
-    .in10(d0),
-    .in11(d1),
-    .in12(d2),
-    .in13(d3),
-    .sel(load),
-    .out0(w_level4_bus_mux_4bit_inst_6_out0),
-    .out1(w_level4_bus_mux_4bit_inst_6_out1),
-    .out2(w_level4_bus_mux_4bit_inst_6_out2),
-    .out3(w_level4_bus_mux_4bit_inst_6_out3)
+level1_d_flip_flop level1_d_flip_flop_inst_6 (
+    .d(w_level4_bus_mux_4bit_inst_1_out2),
+    .clock(clock),
+    .preset(1'b1),
+    .clear(1'b1),
+    .q(w_level1_d_flip_flop_inst_6_q),
+    .q_bar(w_level1_d_flip_flop_inst_6_q_bar)
 );
-level4_bus_mux_4bit level4_bus_mux_4bit_inst_7 (
-    .in00(1'b0),
-    .in01(1'b0),
-    .in02(1'b0),
-    .in03(1'b0),
-    .in10(w_level1_d_flip_flop_inst_3_q),
-    .in11(w_level1_d_flip_flop_inst_4_q),
-    .in12(w_level1_d_flip_flop_inst_5_q),
-    .in13(1'b0),
-    .sel(aux_not_1),
-    .out0(w_level4_bus_mux_4bit_inst_7_out0),
-    .out1(w_level4_bus_mux_4bit_inst_7_out1),
-    .out2(w_level4_bus_mux_4bit_inst_7_out2),
-    .out3(w_level4_bus_mux_4bit_inst_7_out3)
-);
-level2_mux_2to1 level2_mux_2to1_inst_8 (
-    .data0(w_level4_bus_mux_4bit_inst_7_out0),
-    .data1(w_level4_bus_mux_4bit_inst_6_out0),
-    .sel0(load),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_8_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_9 (
-    .data0(w_level4_bus_mux_4bit_inst_7_out1),
-    .data1(w_level4_bus_mux_4bit_inst_6_out1),
-    .sel0(load),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_9_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_10 (
-    .data0(w_level4_bus_mux_4bit_inst_7_out2),
-    .data1(w_level4_bus_mux_4bit_inst_6_out2),
-    .sel0(load),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_10_p_output)
-);
-level2_mux_2to1 level2_mux_2to1_inst_11 (
-    .data0(w_level4_bus_mux_4bit_inst_7_out3),
-    .data1(w_level4_bus_mux_4bit_inst_6_out3),
-    .sel0(load),
-    .enable(1'b1),
-    .p_output(w_level2_mux_2to1_inst_11_p_output)
+level1_d_flip_flop level1_d_flip_flop_inst_7 (
+    .d(w_level4_bus_mux_4bit_inst_1_out3),
+    .clock(clock),
+    .preset(1'b1),
+    .clear(1'b1),
+    .q(w_level1_d_flip_flop_inst_7_q),
+    .q_bar(w_level1_d_flip_flop_inst_7_q_bar)
 );
 
-assign sout = w_level1_d_flip_flop_inst_2_q;
+assign serialout = w_level1_d_flip_flop_inst_4_q;
 endmodule
 
 module level4_shift_register_piso (
@@ -297,20 +239,20 @@ output led1_1
 );
 /* ====== Aux. Variables ====== */
 // IC instance: LEVEL4_SHIFT_REGISTER_PISO (level4_shift_register_piso_ic)
-wire w_level4_shift_register_piso_ic_inst_1_sout;
+wire w_level4_shift_register_piso_ic_inst_1_serialout;
 
 
 // Assigning aux variables. //
 level4_shift_register_piso_ic level4_shift_register_piso_ic_inst_1 (
     .clock(input_switch1),
     .load(input_switch2),
-    .d0(input_switch3),
-    .d1(input_switch4),
-    .d2(input_switch5),
-    .d3(input_switch6),
-    .sout(w_level4_shift_register_piso_ic_inst_1_sout)
+    .data0(input_switch3),
+    .data1(input_switch4),
+    .data2(input_switch5),
+    .data3(input_switch6),
+    .serialout(w_level4_shift_register_piso_ic_inst_1_serialout)
 );
 
 // Writing output data. //
-assign led1_1 = w_level4_shift_register_piso_ic_inst_1_sout;
+assign led1_1 = w_level4_shift_register_piso_ic_inst_1_serialout;
 endmodule

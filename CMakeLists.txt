@@ -901,6 +901,7 @@ add_test(NAME TestLevel5RegisterFile8X8 COMMAND test_wiredpanda TestLevel5Regist
 add_test(NAME TestLevel5UpDownCounter4Bit COMMAND test_wiredpanda TestLevel5UpDownCounter4Bit WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestLevel6ALU8Bit COMMAND test_wiredpanda TestLevel6ALU8Bit WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestLevel6ProgramCounter8BitArithmetic COMMAND test_wiredpanda TestLevel6ProgramCounter8BitArithmetic WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME TestLevel6RAM64X8 COMMAND test_wiredpanda TestLevel6RAM64X8 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestLevel6RAM8X8 COMMAND test_wiredpanda TestLevel6RAM8X8 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestLevel6Register8Bit COMMAND test_wiredpanda TestLevel6Register8Bit WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME TestLevel6RegisterFile8X8 COMMAND test_wiredpanda TestLevel6RegisterFile8X8 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -1019,41 +1020,41 @@ add_test(NAME TestUpdateChecker COMMAND test_wiredpanda TestUpdateChecker WORKIN
 # Labels: unit (fast unit tests), integration (system/IC tests)
 
 # CPU Tests - Integration category (high complexity)
-foreach(TEST TestCPUAlu TestCPUBranch TestCPUControlUnit TestCPUDecoders 
-        TestCPUInstructionExecute TestCPUInstructionFetch TestCPUIntegration 
+foreach(TEST TestCPUAlu TestCPUBranch TestCPUControlUnit TestCPUDecoders
+        TestCPUInstructionExecute TestCPUInstructionFetch TestCPUIntegration
         TestCPUMemoryInterface TestCPUProgramCounter TestCPURegisterBank TestCPURegisters)
     set_tests_properties(${TEST} PROPERTIES LABELS "integration")
 endforeach()
 
 # Level Tests - Integration category (IC-level hierarchical tests)
-foreach(TEST TestLevel1DFlipFlop TestLevel1DLatch TestLevel1JKFlipFlop TestLevel1SRLatch 
+foreach(TEST TestLevel1DFlipFlop TestLevel1DLatch TestLevel1JKFlipFlop TestLevel1SRLatch
         TestLevel2Decoder2To4 TestLevel2Decoder3To8 TestLevel2Decoder4To16 TestLevel2Decoder5To32
         TestLevel2FullAdder1Bit TestLevel2HalfAdder TestLevel2MUX2To1 TestLevel2MUX4To1
-        TestLevel2MUX8To1 TestLevel2ParityChecker TestLevel2ParityGenerator 
-        TestLevel2PriorityEncoder8To3 TestLevel2PriorityMUX3To1 TestLevel3ALUSelector5Way 
-        TestLevel3BCD7SegmentDecoder TestLevel3Comparator4Bit TestLevel3Comparator4BitEquality 
-        TestLevel3Register1Bit TestLevel4BinaryCounter4Bit TestLevel4BusMUX4Bit 
-        TestLevel4BusMUX8Bit TestLevel4Comparator4Bit TestLevel4JohnsonCounter4Bit 
-        TestLevel4RAM4X1 TestLevel4RAM8X1 TestLevel4Register4Bit TestLevel4RingCounter4Bit 
-        TestLevel4RippleAdder4Bit TestLevel4RippleALU4Bit TestLevel4ShiftRegisterPISO 
-        TestLevel4ShiftRegisterSIPO TestLevel5BarrelRotator TestLevel5BarrelShifter4Bit 
-        TestLevel5ClockGatedDecoder TestLevel5Controller4Bit TestLevel5InstructionDecoder4Bit 
-        TestLevel5LoadableCounter4Bit TestLevel5ModuloCounter4Bit TestLevel5ProgramCounter4Bit 
-        TestLevel5RegisterFile4X4 TestLevel5RegisterFile8X8 TestLevel5UpDownCounter4Bit 
-        TestLevel6ALU8Bit TestLevel6ProgramCounter8BitArithmetic TestLevel6RAM8X8 
-        TestLevel6Register8Bit TestLevel6RegisterFile8X8 TestLevel6RippleAdder8Bit 
-        TestLevel6StackMemoryInterface TestLevel6StackPointer8Bit TestLevel7ALU16Bit 
-        TestLevel7CPUProgramCounter8Bit TestLevel7DataForwardingUnit TestLevel7ExecutionDatapath 
-        TestLevel7FlagRegister TestLevel7InstructionDecoder8Bit 
-        TestLevel7InstructionMemoryInterface TestLevel7InstructionRegister8Bit 
-        TestLevel8DecodeStage TestLevel8ExecuteStage TestLevel8FetchStage TestLevel8MemoryStage 
+        TestLevel2MUX8To1 TestLevel2ParityChecker TestLevel2ParityGenerator
+        TestLevel2PriorityEncoder8To3 TestLevel2PriorityMUX3To1 TestLevel3ALUSelector5Way
+        TestLevel3BCD7SegmentDecoder TestLevel3Comparator4Bit TestLevel3Comparator4BitEquality
+        TestLevel3Register1Bit TestLevel4BinaryCounter4Bit TestLevel4BusMUX4Bit
+        TestLevel4BusMUX8Bit TestLevel4Comparator4Bit TestLevel4JohnsonCounter4Bit
+        TestLevel4RAM4X1 TestLevel4RAM8X1 TestLevel4Register4Bit TestLevel4RingCounter4Bit
+        TestLevel4RippleAdder4Bit TestLevel4RippleALU4Bit TestLevel4ShiftRegisterPISO
+        TestLevel4ShiftRegisterSIPO TestLevel5BarrelRotator TestLevel5BarrelShifter4Bit
+        TestLevel5ClockGatedDecoder TestLevel5Controller4Bit TestLevel5InstructionDecoder4Bit
+        TestLevel5LoadableCounter4Bit TestLevel5ModuloCounter4Bit TestLevel5ProgramCounter4Bit
+        TestLevel5RegisterFile4X4 TestLevel5RegisterFile8X8 TestLevel5UpDownCounter4Bit
+        TestLevel6ALU8Bit TestLevel6ProgramCounter8BitArithmetic TestLevel6RAM64X8 TestLevel6RAM8X8
+        TestLevel6Register8Bit TestLevel6RegisterFile8X8 TestLevel6RippleAdder8Bit
+        TestLevel6StackMemoryInterface TestLevel6StackPointer8Bit TestLevel7ALU16Bit
+        TestLevel7CPUProgramCounter8Bit TestLevel7DataForwardingUnit TestLevel7ExecutionDatapath
+        TestLevel7FlagRegister TestLevel7InstructionDecoder8Bit
+        TestLevel7InstructionMemoryInterface TestLevel7InstructionRegister8Bit
+        TestLevel8DecodeStage TestLevel8ExecuteStage TestLevel8FetchStage TestLevel8MemoryStage
         TestLevel9CPU16BitRISC TestLevel9FetchStage16Bit TestLevel9MemoryStage16Bit
         TestLevel9MultiCycleCPU8Bit TestLevel9RegisterFile32X16 TestLevel9SingleCycleCPU8Bit)
     set_tests_properties(${TEST} PROPERTIES LABELS "integration")
 endforeach()
 
 # IC-specific deep tests - Integration category
-foreach(TEST TestDecoder8To256 TestMemorySettlingTime TestMUXDEMUXComprehensive TestRAMCell1Bit 
+foreach(TEST TestDecoder8To256 TestMemorySettlingTime TestMUXDEMUXComprehensive TestRAMCell1Bit
         TestSequential)
     set_tests_properties(${TEST} PROPERTIES LABELS "integration")
 endforeach()
@@ -1080,7 +1081,7 @@ foreach(TEST TestElementFactory TestElementLogic TestElementLogicErrors TestNode
 endforeach()
 
 # Connection and Scene Tests - Integration category
-foreach(TEST TestConnections TestConnectionSerialization TestConnectionValidity TestScene 
+foreach(TEST TestConnections TestConnectionSerialization TestConnectionValidity TestScene
         TestSceneConnections TestSceneState TestSceneUndoredo)
     set_tests_properties(${TEST} PROPERTIES LABELS "integration")
 endforeach()
@@ -1133,7 +1134,7 @@ set(ALL_TESTS
     TestLevel5Controller4Bit TestLevel5InstructionDecoder4Bit TestLevel5LoadableCounter4Bit
     TestLevel5ModuloCounter4Bit TestLevel5ProgramCounter4Bit TestLevel5RegisterFile4X4
     TestLevel5RegisterFile8X8 TestLevel6StackMemoryInterface TestLevel5UpDownCounter4Bit
-    TestLevel6ALU8Bit TestLevel6ProgramCounter8BitArithmetic TestLevel6RAM8X8
+    TestLevel6ALU8Bit TestLevel6ProgramCounter8BitArithmetic TestLevel6RAM64X8 TestLevel6RAM8X8
     TestLevel6Register8Bit TestLevel6RegisterFile8X8 TestLevel6RippleAdder8Bit
     TestLevel6StackPointer8Bit
     TestLevel7ALU16Bit TestLevel7CPUProgramCounter8Bit TestLevel7DataForwardingUnit

@@ -18,4 +18,5 @@ private slots:
     void testParityGenerator_data();
     void testParityGenerator();
     void testCascadeIn();
+    void testGeneratorFeedsChecker();
 };

@@ -39,9 +39,9 @@ struct FullAdder1bitFixture {
 
         builder.connect(a, 0, ic, "A");
         builder.connect(b, 0, ic, "B");
-        builder.connect(carryIn, 0, ic, "Cin");
+        builder.connect(carryIn, 0, ic, "CarryIn");
         builder.connect(ic, "Sum", sum, 0);
-        builder.connect(ic, "Cout", carryOut, 0);
+        builder.connect(ic, "CarryOut", carryOut, 0);
 
         sim = builder.initSimulation();
         sim->update();
@@ -74,11 +74,11 @@ void TestLevel2FullAdder1Bit::cleanup()
 // Test: Full Adder Truth Table (Parameterized)
 // ============================================================
 
-// Full Adder: A + B + Cin -> (Sum, Cout)
+// Full Adder: A + B + CarryIn -> (Sum, CarryOut)
 // Uses 2 Half Adders + 1 OR gate
 // HA1: A + B -> (s1, c1)
-// HA2: s1 + Cin -> (Sum, c2)
-// Cout = c1 OR c2
+// HA2: s1 + CarryIn -> (Sum, c2)
+// CarryOut = c1 OR c2
 void TestLevel2FullAdder1Bit::testFullAdder_data()
 {
     QTest::addColumn<bool>("inputA");
@@ -124,8 +124,8 @@ void TestLevel2FullAdder1Bit::testFullAdder()
  * Test: Verify 1-bit Full Adder IC structure and port count
  *
  * Validates:
- * - IC has 3 input ports (A, B, Cin)
- * - IC has 2 output ports (Sum, Cout)
+ * - IC has 3 input ports (A, B, CarryIn)
+ * - IC has 2 output ports (Sum, CarryOut)
  * - IC can be loaded and instantiated
  * - Port connections work correctly
  */
@@ -134,6 +134,6 @@ void TestLevel2FullAdder1Bit::testStructure()
     auto &f = *s_level2FullAdder1bit;
 
     QVERIFY(f.ic != nullptr);
-    QCOMPARE(f.ic->inputSize(), 3);   // 3 input ports: A, B, Cin
-    QCOMPARE(f.ic->outputSize(), 2);  // 2 output ports: Sum, Cout
+    QCOMPARE(f.ic->inputSize(), 3);   // 3 input ports: A, B, CarryIn
+    QCOMPARE(f.ic->outputSize(), 2);  // 2 output ports: Sum, CarryOut
 }

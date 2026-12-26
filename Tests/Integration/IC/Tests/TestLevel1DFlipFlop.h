@@ -19,4 +19,5 @@ private slots:
     void testPresetClearOverrideClock();
     void testAsyncPresetClearUnderClockHigh();
     void testPresetClearBothAsserted();
+    void testUnconnectedPresetClear();
 };

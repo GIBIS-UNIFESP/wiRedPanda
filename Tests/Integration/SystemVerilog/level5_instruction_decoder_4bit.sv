@@ -3,7 +3,7 @@
 // ==================================================================== //
 
 
-// Module for Decoder4to16 (generated from level2_decoder_4to16.panda)
+// Module for Decoder (generated from level2_decoder_4to16.panda)
 module level2_decoder_4to16 (
     input addr0,
     input addr1,
@@ -91,10 +91,10 @@ endmodule
 
 // Module for LEVEL5_INSTRUCTION_DECODER_4BIT (generated from level5_instruction_decoder_4bit.panda)
 module level5_instruction_decoder_4bit_ic (
-    input instr0,
-    input instr1,
-    input instr2,
-    input instr3,
+    input instruction0,
+    input instruction1,
+    input instruction2,
+    input instruction3,
     output op0,
     output op1,
     output op2,
@@ -113,7 +113,7 @@ module level5_instruction_decoder_4bit_ic (
     output op15
 );
 
-// IC instance: Decoder4to16 (level2_decoder_4to16)
+// IC instance: Decoder (level2_decoder_4to16)
 wire w_level2_decoder_4to16_inst_1_out0;
 wire w_level2_decoder_4to16_inst_1_out1;
 wire w_level2_decoder_4to16_inst_1_out2;
@@ -133,10 +133,10 @@ wire w_level2_decoder_4to16_inst_1_out15;
 
 // Internal logic
 level2_decoder_4to16 level2_decoder_4to16_inst_1 (
-    .addr0(instr0),
-    .addr1(instr1),
-    .addr2(instr2),
-    .addr3(instr3),
+    .addr0(instruction0),
+    .addr1(instruction1),
+    .addr2(instruction2),
+    .addr3(instruction3),
     .enable(1'b1),
     .out0(w_level2_decoder_4to16_inst_1_out0),
     .out1(w_level2_decoder_4to16_inst_1_out1),
@@ -221,10 +221,10 @@ wire w_level5_instruction_decoder_4bit_ic_inst_1_op15;
 
 // Assigning aux variables. //
 level5_instruction_decoder_4bit_ic level5_instruction_decoder_4bit_ic_inst_1 (
-    .instr0(input_switch1),
-    .instr1(input_switch2),
-    .instr2(input_switch3),
-    .instr3(input_switch4),
+    .instruction0(input_switch1),
+    .instruction1(input_switch2),
+    .instruction2(input_switch3),
+    .instruction3(input_switch4),
     .op0(w_level5_instruction_decoder_4bit_ic_inst_1_op0),
     .op1(w_level5_instruction_decoder_4bit_ic_inst_1_op1),
     .op2(w_level5_instruction_decoder_4bit_ic_inst_1_op2),

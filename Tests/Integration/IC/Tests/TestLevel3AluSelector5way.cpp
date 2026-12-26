@@ -42,12 +42,12 @@ struct AluSelector5wayFixture {
         builder.add(ic);
 
         for (int i = 0; i < 5; ++i) {
-            builder.connect(in[i], 0, ic, QString("result%1").arg(i));
+            builder.connect(in[i], 0, ic, QString("Result[%1]").arg(i));
         }
         for (int i = 0; i < 3; ++i) {
-            builder.connect(sel[i], 0, ic, QString("op%1").arg(i));
+            builder.connect(sel[i], 0, ic, QString("ALUOp[%1]").arg(i));
         }
-        builder.connect(ic, "out", output, 0);
+        builder.connect(ic, "Out", output, 0);
 
         sim = builder.initSimulation();
         sim->update();

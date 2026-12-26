@@ -25,11 +25,18 @@ struct Alu8bitFixture {
     QVector<InputSwitch *> opcodeInputs;
     QVector<Led *> resultOutputs;
     Led *zeroFlag = nullptr;
-    Led *negativeFlag = nullptr;
+    Led *signFlag = nullptr;
     Led *carryFlag = nullptr;
+    Led *subCarryOut = nullptr;
+    // Chain inputs. testArithmetic() relies on their unconnected defaults, so
+    // they are only connected on request.
+    InputSwitch *carryIn = nullptr;
+    InputSwitch *subCarryIn = nullptr;
+    InputSwitch *shrIn = nullptr;
+    InputSwitch *shlIn = nullptr;
     Simulation *sim = nullptr;
 
-    bool build()
+    bool build(bool connectChainInputs = false)
     {
         workspace = std::make_unique<WorkSpace>();
         CircuitBuilder builder(workspace->scene());
@@ -52,7 +59,7 @@ struct Alu8bitFixture {
         for (int i = 0; i < 3; i++) {
             auto *op = new InputSwitch();
             builder.add(op);
-            op->setLabel(QString("OpCode[%1]").arg(i));
+            op->setLabel(QString("ALUOp[%1]").arg(i));
             opcodeInputs.append(op);
         }
 
@@ -67,28 +74,43 @@ struct Alu8bitFixture {
         builder.add(zeroFlag);
         zeroFlag->setLabel("Zero");
 
-        negativeFlag = new Led();
-        builder.add(negativeFlag);
-        negativeFlag->setLabel("Negative");
+        signFlag = new Led();
+        builder.add(signFlag);
+        signFlag->setLabel("Sign");
 
         carryFlag = new Led();
         builder.add(carryFlag);
-        carryFlag->setLabel("Carry");
+        carryFlag->setLabel("CarryOut");
 
         for (int i = 0; i < 8; i++) {
             builder.connect(aInputs[i], 0, ic, QString("A[%1]").arg(i));
             builder.connect(bInputs[i], 0, ic, QString("B[%1]").arg(i));
         }
         for (int i = 0; i < 3; i++) {
-            builder.connect(opcodeInputs[i], 0, ic, QString("OpCode[%1]").arg(i));
+            builder.connect(opcodeInputs[i], 0, ic, QString("ALUOp[%1]").arg(i));
         }
 
         for (int i = 0; i < 8; i++) {
             builder.connect(ic, QString("Result[%1]").arg(i), resultOutputs[i], 0);
         }
         builder.connect(ic, "Zero", zeroFlag, 0);
-        builder.connect(ic, "Negative", negativeFlag, 0);
-        builder.connect(ic, "Carry", carryFlag, 0);
+        builder.connect(ic, "Sign", signFlag, 0);
+        builder.connect(ic, "CarryOut", carryFlag, 0);
+        subCarryOut = new Led();
+        builder.add(subCarryOut);
+        builder.connect(ic, "SubCarryOut", subCarryOut, 0);
+
+        if (connectChainInputs) {
+            carryIn = new InputSwitch();
+            subCarryIn = new InputSwitch();
+            shrIn = new InputSwitch();
+            shlIn = new InputSwitch();
+            builder.add(carryIn, subCarryIn, shrIn, shlIn);
+            builder.connect(carryIn, 0, ic, "CarryIn");
+            builder.connect(subCarryIn, 0, ic, "SubCarryIn");
+            builder.connect(shrIn, 0, ic, "ShrIn");
+            builder.connect(shlIn, 0, ic, "ShlIn");
+        }
 
         sim = builder.initSimulation();
         sim->update();
@@ -136,7 +158,7 @@ void TestLevel6ALU8Bit::cleanup()
 void TestLevel6ALU8Bit::testALU8Bit() {
     auto &f = *s_level6Alu8bit;
 
-    // Test 1: AND operation (OpCode = 010 = 2)
+    // Test 1: AND operation (ALUOp = 010 = 2)
     setMultiBitInput(f.aInputs, CPUTestUtils::PATTERN_LOWER_NIBBLE);
     setMultiBitInput(f.bInputs, CPUTestUtils::PATTERN_UPPER_NIBBLE);
 
@@ -146,20 +168,20 @@ void TestLevel6ALU8Bit::testALU8Bit() {
     int result_and = f.readResult();
     QCOMPARE(result_and, CPUTestUtils::PATTERN_ALL_ZEROS);
 
-    // Test 2: OR operation (OpCode = 011 = 3)
+    // Test 2: OR operation (ALUOp = 011 = 3)
     f.setOpCode(3);
     f.sim->update();
 
     int result_or = f.readResult();
     QCOMPARE(result_or, CPUTestUtils::PATTERN_ALL_ONES);
 
-    // Test 3: XOR operation (OpCode = 100 = 4)
+    // Test 3: XOR operation (ALUOp = 100 = 4)
     f.setOpCode(4);
     f.sim->update();
     int result_xor = f.readResult();
     QCOMPARE(result_xor, CPUTestUtils::PATTERN_ALL_ONES);
 
-    // Test 4: NOT operation (OpCode = 101 = 5, NOT A)
+    // Test 4: NOT operation (ALUOp = 101 = 5, NOT A)
     setMultiBitInput(f.aInputs, 0xAA);
     setMultiBitInput(f.bInputs, 0x00);
     f.setOpCode(5);
@@ -167,7 +189,7 @@ void TestLevel6ALU8Bit::testALU8Bit() {
     int result_not = f.readResult();
     QCOMPARE(result_not, 0x55);
 
-    // Test 5: Shift Left operation (OpCode = 110 = 6, A << 1)
+    // Test 5: Shift Left operation (ALUOp = 110 = 6, A << 1)
     setMultiBitInput(f.aInputs, 0x42);
     setMultiBitInput(f.bInputs, 0x00);
     f.setOpCode(6);
@@ -175,7 +197,7 @@ void TestLevel6ALU8Bit::testALU8Bit() {
     int result_shl = f.readResult();
     QCOMPARE(result_shl, 0x84);
 
-    // Test 6: Shift Right operation (OpCode = 111 = 7, A >> 1)
+    // Test 6: Shift Right operation (ALUOp = 111 = 7, A >> 1)
     setMultiBitInput(f.aInputs, 0x85);
     setMultiBitInput(f.bInputs, 0x00);
     f.setOpCode(7);
@@ -189,9 +211,9 @@ void TestLevel6ALU8Bit::testALU8BitStructure() {
 
     QVERIFY(f.ic != nullptr);
 
-    // A[8] + B[8] + OpCode[3] + CarryIn + SubCarryIn (F26) + ShrIn + ShlIn (F61)
+    // A[8] + B[8] + ALUOp[3] + CarryIn + SubCarryIn + ShrIn + ShlIn
     QCOMPARE(f.ic->inputSize(), 23);
-    // Result[8] + Zero + Negative + Carry + SubCarryOut (F26)
+    // Result[8] + Zero + Sign + CarryOut + SubCarryOut
     QCOMPARE(f.ic->outputSize(), 12);
 }
 
@@ -211,7 +233,7 @@ void TestLevel6ALU8Bit::testALU8BitInputPortIsolation()
 
     auto &f = *s_level6Alu8bit;
 
-    // Set OpCode = 010 (binary) = 2 (decimal) for AND operation
+    // Set ALUOp = 010 (binary) = 2 (decimal) for AND operation
     f.setOpCode(2);
 
     // Set B to all 1s (0xFF)
@@ -248,7 +270,7 @@ void TestLevel6ALU8Bit::testALU8BitOutputPortIsolation()
 
     auto &f = *s_level6Alu8bit;
 
-    // Set OpCode = 011 (binary) = 3 (decimal) for OR operation
+    // Set ALUOp = 011 (binary) = 3 (decimal) for OR operation
     f.setOpCode(3);
 
     // Test: Set A[bitPosition]=1, all other A bits=0, B=all 0s
@@ -317,8 +339,48 @@ void TestLevel6ALU8Bit::testArithmetic()
 
     QCOMPARE(f.readResult(), expectedResult);
     QCOMPARE(inputStatus(f.zeroFlag), expectedZero);
-    QCOMPARE(inputStatus(f.negativeFlag), expectedNegative);
+    QCOMPARE(inputStatus(f.signFlag), expectedNegative);
     if (expectedCarry >= 0) {
         QCOMPARE(inputStatus(f.carryFlag), expectedCarry != 0);
+    }
+}
+
+// Every operation with every combination of the four chain inputs: each one must
+// change its own operation and no other.
+void TestLevel6ALU8Bit::testChainInputs()
+{
+    Alu8bitFixture f;
+    QVERIFY(f.build(true));
+
+    const int operands[][2] = {{0x00, 0x00}, {0x5A, 0xA5}, {0xA5, 0x5A}, {0xFF, 0x01}, {0x0F, 0xF0}, {0x80, 0x80}};
+    for (const auto &operand : operands) {
+        const int a = operand[0];
+        const int b = operand[1];
+        setMultiBitInput(f.aInputs, a);
+        setMultiBitInput(f.bInputs, b);
+        for (int chain = 0; chain < 16; ++chain) {
+            const int carryIn = chain & 1;
+            const int subCarryIn = (chain >> 1) & 1;
+            const int shrIn = (chain >> 2) & 1;
+            const int shlIn = (chain >> 3) & 1;
+            f.carryIn->setOn(carryIn);
+            f.subCarryIn->setOn(subCarryIn);
+            f.shrIn->setOn(shrIn);
+            f.shlIn->setOn(shlIn);
+
+            const int sum = a + b + carryIn;
+            const int difference = a + (b ^ 0xFF) + subCarryIn;
+            const int expected[] = {sum & 0xFF, difference & 0xFF, a & b, a | b, a ^ b, a ^ 0xFF,
+                                    ((a << 1) & 0xFF) | shlIn, (a >> 1) | (shrIn << 7)};
+            for (int opcode = 0; opcode < 8; ++opcode) {
+                f.setOpCode(opcode);
+                f.sim->update();
+                QCOMPARE(f.readResult(), expected[opcode]);
+                QCOMPARE(inputStatus(f.zeroFlag), expected[opcode] == 0);
+                QCOMPARE(inputStatus(f.signFlag), (expected[opcode] & 0x80) != 0);
+                QCOMPARE(inputStatus(f.carryFlag), sum > 0xFF);
+                QCOMPARE(inputStatus(f.subCarryOut), difference > 0xFF);
+            }
+        }
     }
 }

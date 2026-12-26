@@ -18,4 +18,5 @@ private slots:
     void testRingCounter();
     void testCountEnableHold();
     void testParallelLoad();
+    void testSelfCorrection();
 };

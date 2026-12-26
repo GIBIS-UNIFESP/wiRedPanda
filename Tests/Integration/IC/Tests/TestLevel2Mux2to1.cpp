@@ -37,7 +37,7 @@ struct Mux2to1Fixture {
         builder.connect(in0, 0, ic, "Data[0]");
         builder.connect(in1, 0, ic, "Data[1]");
         builder.connect(select, 0, ic, "Sel[0]");
-        builder.connect(ic, "Output", output, 0);
+        builder.connect(ic, "Out", output, 0);
 
         sim = builder.initSimulation();
         sim->update();
@@ -131,7 +131,7 @@ void TestLevel2MUX2To1::testEnableGating()
     builder.connect(d1, 0, ic, "Data[1]");
     builder.connect(sel, 0, ic, "Sel[0]");
     builder.connect(en, 0, ic, "Enable");
-    builder.connect(ic, "Output", out, 0);
+    builder.connect(ic, "Out", out, 0);
     auto *sim = builder.initSimulation();
 
     // Select Data[1]=1; Enable low → output forced low.

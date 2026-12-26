@@ -6,6 +6,7 @@
 Create D Flip-Flop IC with Preset and Clear
 
 Inputs: D (Data), Clock, Preset (active LOW), Clear (active LOW)
+        Preset and Clear are inactive (high) when left unconnected
 Outputs: Q, Q_bar
 
 Circuit:
@@ -18,8 +19,8 @@ Circuit:
 Implementation:
 - 1 NOT gate (invert clock for master/slave control)
 - 2 NOT gates (invert Preset and Clear for OR logic)
-- 4 OR gates (inject Preset/Clear into BOTH latches' S/R — 7474 forces
-  master and slave, so async controls work under any clock level; F56)
+- 4 OR gates (inject Preset/Clear into the S/R of both latches, as in the 7474,
+  so that they work whatever the level of the clock is)
 - 2 D Latches (master and slave)
 
 D Flip-Flop behavior:
@@ -34,12 +35,13 @@ Usage:
 """
 
 import asyncio
+import sys
 
 from element_spacing import (
     HORIZONTAL_GATE_SPACING,
     VERTICAL_STAGE_SPACING,
 )
-from ic_builder_base import IC_COMPONENTS_DIR, ICBuilderBase, run_ic_builder
+from ic_builder_base import ICBuilderBase, run_ic_builder
 
 
 class DFlipFlopBuilder(ICBuilderBase):
@@ -85,15 +87,13 @@ class DFlipFlopBuilder(ICBuilderBase):
         await self.log(f"  ✓ Created input Clock (id={input_clk_id})")
 
         # Create PRESET input (active LOW)
-        input_preset_id = await self.create_element("InputSwitch", input_x, bottom_y + VERTICAL_STAGE_SPACING, "Preset")
+        input_preset_id = await self.create_high_input(input_x, bottom_y + VERTICAL_STAGE_SPACING, "Preset")
         if input_preset_id is None:
             return False
         await self.log(f"  ✓ Created input Preset (id={input_preset_id})")
 
         # Create CLEAR input (active LOW)
-        input_clear_id = await self.create_element(
-            "InputSwitch", input_x, bottom_y + (2 * VERTICAL_STAGE_SPACING), "Clear"
-        )
+        input_clear_id = await self.create_high_input(input_x, bottom_y + (2 * VERTICAL_STAGE_SPACING), "Clear")
         if input_clear_id is None:
             return False
         await self.log(f"  ✓ Created input Clear (id={input_clear_id})")
@@ -117,8 +117,7 @@ class DFlipFlopBuilder(ICBuilderBase):
             return False
 
         # OR gate for R: injects the data reset path and NOT(Clear) into the
-        # Q NOR — driving it high forces Q=0. (F31: this gate was labelled
-        # "or_s" although it performs the Reset function.)
+        # Q NOR — driving it high forces Q=0.
         or_r_id = await self.create_element("Or", master_not_x, bottom_y + (2 * VERTICAL_STAGE_SPACING), "or_r")
         if or_r_id is None:
             return False
@@ -129,10 +128,9 @@ class DFlipFlopBuilder(ICBuilderBase):
         if or_s_id is None:
             return False
 
-        # Master-side injection (F56): a 7474 forces BOTH latches. Without
-        # these, asserting Preset/Clear while Clock=1 contends with the open
-        # slave's data path (master holding the opposite value drives the
-        # invalid Q=Q_bar=0 state, and the forced level is lost on release).
+        # The same for the master. If only the slave were forced while Clock=1, a
+        # master holding the opposite value would drive the open slave against
+        # it: both outputs would be 0, and the forced value lost on release.
         master_or_r_id = await self.create_element(
             "Or", master_not_x, bottom_y + (4 * VERTICAL_STAGE_SPACING), "master_or_r"
         )
@@ -170,12 +168,12 @@ class DFlipFlopBuilder(ICBuilderBase):
         if master_and2_id is None:
             return False
 
-        # Master NOR1: (S, Q_bar) -> Qm
+        # Master NOR1: (R, Q_bar) -> Qm
         master_nor1_id = await self.create_element("Nor", master_nor_x, top_y, "master_nor_q")
         if master_nor1_id is None:
             return False
 
-        # Master NOR2: (R, Q) -> Qm_bar
+        # Master NOR2: (S, Q) -> Qm_bar
         master_nor2_id = await self.create_element("Nor", master_nor_x, bottom_y, "master_nor_qbar")
         if master_nor2_id is None:
             return False
@@ -196,12 +194,12 @@ class DFlipFlopBuilder(ICBuilderBase):
         if slave_and2_id is None:
             return False
 
-        # Slave NOR1: (S, Q_bar) -> Q
+        # Slave NOR1: (R, Q_bar) -> Q
         slave_nor1_id = await self.create_element("Nor", slave_nor_x, top_y, "slave_nor_q")
         if slave_nor1_id is None:
             return False
 
-        # Slave NOR2: (R, Q) -> Q_bar
+        # Slave NOR2: (S, Q) -> Q_bar
         slave_nor2_id = await self.create_element("Nor", slave_nor_x, bottom_y, "slave_nor_qbar")
         if slave_nor2_id is None:
             return False
@@ -242,7 +240,7 @@ class DFlipFlopBuilder(ICBuilderBase):
         if not await self.connect(not_id, master_and2_id, target_port=1):
             return False
 
-        # Master R path: OR(data reset path, NOT(Clear)) into the Q NOR (F56)
+        # Master R path: OR(data reset path, NOT(Clear)) into the Q NOR
         if not await self.connect(master_and2_id, master_or_r_id):
             return False
 
@@ -256,7 +254,7 @@ class DFlipFlopBuilder(ICBuilderBase):
         if not await self.connect(master_nor2_id, master_nor1_id, target_port=1):
             return False
 
-        # Master S path: OR(data set path, NOT(Preset)) into the Q_bar NOR (F56)
+        # Master S path: OR(data set path, NOT(Preset)) into the Q_bar NOR
         if not await self.connect(master_and1_id, master_or_s_id):
             return False
 
@@ -330,32 +328,13 @@ class DFlipFlopBuilder(ICBuilderBase):
         if not await self.connect(slave_nor2_id, qbar_id):
             return False
 
-        # Save circuit as IC
-        output_file = str(IC_COMPONENTS_DIR / "level1_d_flip_flop.panda")
-        if not await self.save_circuit(output_file):
-            return False
-
-        await self.log(
-            f"✅ Successfully created DFlipFlop IC ({self.element_count} elements, {self.connection_count} connections)"
-        )
-        await self.log(f"   Saved to: {output_file}")
-        return True
+        return await self.save_component("level1_d_flip_flop")
 
 
 async def build(mcp) -> bool:
     """Entry point for the builder"""
-    builder = DFlipFlopBuilder(mcp, verbose=True)
-    return await builder.create()
+    return await DFlipFlopBuilder(mcp).create()
 
 
 if __name__ == "__main__":
-    import sys
-    import traceback
-
-    try:
-        exit_code = asyncio.run(run_ic_builder(build, "D Flip-Flop IC"))
-        sys.exit(exit_code)
-    except Exception as e:
-        print(f"Error: {e}")
-        traceback.print_exc()
-        sys.exit(1)
+    sys.exit(asyncio.run(run_ic_builder(build, "D Flip-Flop IC")))

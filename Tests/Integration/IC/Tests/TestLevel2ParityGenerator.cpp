@@ -5,11 +5,13 @@
 
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Element/GraphicElements/Xor.h"
 #include "App/Element/IC.h"
 #include "Tests/Common/TestUtils.h"
 #include "Tests/Integration/IC/Tests/CpuTestUtils.h"
 
 using TestUtils::inputStatus;
+using TestUtils::setMultiBitInput;
 using CPUTestUtils::loadBuildingBlockIC;
 
 struct ParityGeneratorFixture {
@@ -17,6 +19,7 @@ struct ParityGeneratorFixture {
     IC *ic = nullptr;
     InputSwitch *dataInputs[4] = {};
     InputSwitch *cascadeIn = nullptr;
+    Led *cascadeOutput = nullptr;
     Led *parityOutput = nullptr;
     Simulation *sim = nullptr;
 
@@ -32,7 +35,8 @@ struct ParityGeneratorFixture {
         cascadeIn = new InputSwitch();
         builder.add(cascadeIn);
         parityOutput = new Led();
-        builder.add(parityOutput);
+        cascadeOutput = new Led();
+        builder.add(parityOutput, cascadeOutput);
 
         ic = loadBuildingBlockIC("level2_parity_generator.panda");
         builder.add(ic);
@@ -42,6 +46,7 @@ struct ParityGeneratorFixture {
         }
         builder.connect(cascadeIn, 0, ic, "CascadeIn");
         builder.connect(ic, "Parity", parityOutput, 0);
+        builder.connect(ic, "CascadeOut", cascadeOutput, 0);
 
         sim = builder.initSimulation();
         sim->update();
@@ -80,24 +85,24 @@ void TestLevel2ParityGenerator::testParityGenerator_data()
     QTest::addColumn<bool>("expectedParity");
 
     // Test all 16 possible 4-bit values
-    // Parity = XOR of all bits (even parity: 1 if odd number of 1s, 0 if even)
+    // Odd parity: the parity bit makes the total number of 1s (data + parity) odd
 
-    QTest::newRow("0000 (0 ones) → parity 0") << 0x0 << false;      // Even number of 1s
-    QTest::newRow("0001 (1 ones) → parity 1") << 0x1 << true;       // Odd number of 1s
-    QTest::newRow("0010 (1 ones) → parity 1") << 0x2 << true;       // Odd number of 1s
-    QTest::newRow("0011 (2 ones) → parity 0") << 0x3 << false;      // Even number of 1s
-    QTest::newRow("0100 (1 ones) → parity 1") << 0x4 << true;       // Odd number of 1s
-    QTest::newRow("0101 (2 ones) → parity 0") << 0x5 << false;      // Even number of 1s
-    QTest::newRow("0110 (2 ones) → parity 0") << 0x6 << false;      // Even number of 1s
-    QTest::newRow("0111 (3 ones) → parity 1") << 0x7 << true;       // Odd number of 1s
-    QTest::newRow("1000 (1 ones) → parity 1") << 0x8 << true;       // Odd number of 1s
-    QTest::newRow("1001 (2 ones) → parity 0") << 0x9 << false;      // Even number of 1s
-    QTest::newRow("1010 (2 ones) → parity 0") << 0xA << false;      // Even number of 1s
-    QTest::newRow("1011 (3 ones) → parity 1") << 0xB << true;       // Odd number of 1s
-    QTest::newRow("1100 (2 ones) → parity 0") << 0xC << false;      // Even number of 1s
-    QTest::newRow("1101 (3 ones) → parity 1") << 0xD << true;       // Odd number of 1s
-    QTest::newRow("1110 (3 ones) → parity 1") << 0xE << true;       // Odd number of 1s
-    QTest::newRow("1111 (4 ones) → parity 0") << 0xF << false;      // Even number of 1s
+    QTest::newRow("0000 (0 ones) → parity 1") << 0x0 << true;      // Even number of 1s
+    QTest::newRow("0001 (1 ones) → parity 0") << 0x1 << false;       // Odd number of 1s
+    QTest::newRow("0010 (1 ones) → parity 0") << 0x2 << false;       // Odd number of 1s
+    QTest::newRow("0011 (2 ones) → parity 1") << 0x3 << true;      // Even number of 1s
+    QTest::newRow("0100 (1 ones) → parity 0") << 0x4 << false;       // Odd number of 1s
+    QTest::newRow("0101 (2 ones) → parity 1") << 0x5 << true;      // Even number of 1s
+    QTest::newRow("0110 (2 ones) → parity 1") << 0x6 << true;      // Even number of 1s
+    QTest::newRow("0111 (3 ones) → parity 0") << 0x7 << false;       // Odd number of 1s
+    QTest::newRow("1000 (1 ones) → parity 0") << 0x8 << false;       // Odd number of 1s
+    QTest::newRow("1001 (2 ones) → parity 1") << 0x9 << true;      // Even number of 1s
+    QTest::newRow("1010 (2 ones) → parity 1") << 0xA << true;      // Even number of 1s
+    QTest::newRow("1011 (3 ones) → parity 0") << 0xB << false;       // Odd number of 1s
+    QTest::newRow("1100 (2 ones) → parity 1") << 0xC << true;      // Even number of 1s
+    QTest::newRow("1101 (3 ones) → parity 0") << 0xD << false;       // Odd number of 1s
+    QTest::newRow("1110 (3 ones) → parity 0") << 0xE << false;       // Odd number of 1s
+    QTest::newRow("1111 (4 ones) → parity 1") << 0xF << true;      // Even number of 1s
 }
 
 void TestLevel2ParityGenerator::testParityGenerator()
@@ -113,24 +118,74 @@ void TestLevel2ParityGenerator::testParityGenerator()
     f.sim->update();
 
     QCOMPARE(inputStatus(f.parityOutput), expectedParity);
+    QCOMPARE(inputStatus(f.cascadeOutput), !expectedParity);
 }
 
-// 74180 cascade-in XORs a chained parity bit into this block's parity, so
-// toggling CascadeIn flips the output for any fixed data.
+// CascadeIn is XORed into the running parity, so toggling it flips both outputs.
 void TestLevel2ParityGenerator::testCascadeIn()
 {
     auto &f = *s_level2ParityGenerator;
 
-    // Fixed data 0x1 → tree parity = 1 (odd number of ones).
+    // Fixed data 0x1: one 1-bit, so the odd-parity bit is 0.
     for (int i = 0; i < 4; ++i) {
         f.dataInputs[i]->setOn(i == 0);
     }
 
     f.cascadeIn->setOn(false);
     f.sim->update();
-    QCOMPARE(inputStatus(f.parityOutput), true);    // 1 XOR 0 = 1
+    QCOMPARE(inputStatus(f.parityOutput), false);
+    QCOMPARE(inputStatus(f.cascadeOutput), true);
 
     f.cascadeIn->setOn(true);
     f.sim->update();
-    QCOMPARE(inputStatus(f.parityOutput), false);   // 1 XOR 1 = 0
+    QCOMPARE(inputStatus(f.parityOutput), true);
+    QCOMPARE(inputStatus(f.cascadeOutput), false);
+}
+
+// Two generators chained through CascadeOut cover 8 data bits, and two chained
+// checkers must accept what they emit and reject any single flipped bit.
+void TestLevel2ParityGenerator::testGeneratorFeedsChecker()
+{
+    WorkSpace workspace;
+    CircuitBuilder builder(workspace.scene());
+
+    IC *low = loadBuildingBlockIC("level2_parity_generator.panda");
+    IC *high = loadBuildingBlockIC("level2_parity_generator.panda");
+    IC *checkLow = loadBuildingBlockIC("level2_parity_checker.panda");
+    IC *checkHigh = loadBuildingBlockIC("level2_parity_checker.panda");
+    auto *valid = new Led();
+    auto *flipBit = new InputSwitch();
+    auto *received = new Xor();
+    builder.add(low, high, checkLow, checkHigh, valid, flipBit, received);
+
+    QVector<InputSwitch *> data;
+    for (int i = 0; i < 8; ++i) {
+        auto *bit = new InputSwitch();
+        data.append(bit);
+        builder.add(bit);
+        builder.connect(bit, 0, (i < 4) ? low : high, QString("Data[%1]").arg(i % 4));
+        // Data bit 0 reaches the checker through an XOR that can corrupt it.
+        if (i == 0) {
+            builder.connect(bit, 0, received, 0);
+            builder.connect(flipBit, 0, received, 1);
+            builder.connect(received, 0, checkLow, "Data[0]");
+        } else {
+            builder.connect(bit, 0, (i < 4) ? checkLow : checkHigh, QString("Data[%1]").arg(i % 4));
+        }
+    }
+    builder.connect(low, "CascadeOut", high, "CascadeIn");
+    builder.connect(high, "Parity", checkHigh, "Data[4]");
+    builder.connect(checkLow, "Parity", checkHigh, "CascadeIn");
+    builder.connect(checkHigh, "Parity", valid, 0);
+
+    auto *sim = builder.initSimulation();
+    for (int value = 0; value < 256; ++value) {
+        setMultiBitInput(data, value);
+        flipBit->setOn(false);
+        sim->update();
+        QVERIFY2(inputStatus(valid), qPrintable(QString("0x%1 rejected").arg(value, 2, 16, QChar('0'))));
+        flipBit->setOn(true);
+        sim->update();
+        QVERIFY2(!inputStatus(valid), qPrintable(QString("0x%1: corrupted bit accepted").arg(value, 2, 16, QChar('0'))));
+    }
 }

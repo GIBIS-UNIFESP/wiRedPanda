@@ -3,7 +3,7 @@
 // ==================================================================== //
 
 
-// Module for Decoder_3to8 (generated from level2_decoder_3to8.panda)
+// Module for Decoder (generated from level2_decoder_3to8.panda)
 module level2_decoder_3to8 (
     input addr0,
     input addr1,
@@ -59,8 +59,8 @@ module level5_clock_gated_decoder_ic (
     input addr0,
     input addr1,
     input addr2,
-    input clock,
     input writeenable,
+    input clock,
     output out0,
     output out1,
     output out2,
@@ -71,7 +71,7 @@ module level5_clock_gated_decoder_ic (
     output out7
 );
 
-// IC instance: Decoder_3to8 (level2_decoder_3to8)
+// IC instance: Decoder (level2_decoder_3to8)
 wire w_level2_decoder_3to8_inst_1_out0;
 wire w_level2_decoder_3to8_inst_1_out1;
 wire w_level2_decoder_3to8_inst_1_out2;
@@ -88,21 +88,13 @@ wire aux_and_6;
 wire aux_and_7;
 wire aux_and_8;
 wire aux_and_9;
-wire aux_and_10;
-wire aux_and_11;
-wire aux_and_12;
-wire aux_and_13;
-wire aux_and_14;
-wire aux_and_15;
-wire aux_and_16;
-wire aux_and_17;
 
 // Internal logic
 level2_decoder_3to8 level2_decoder_3to8_inst_1 (
     .addr0(addr0),
     .addr1(addr1),
     .addr2(addr2),
-    .enable(1'b1),
+    .enable(writeenable),
     .out0(w_level2_decoder_3to8_inst_1_out0),
     .out1(w_level2_decoder_3to8_inst_1_out1),
     .out2(w_level2_decoder_3to8_inst_1_out2),
@@ -120,23 +112,15 @@ assign aux_and_6 = (w_level2_decoder_3to8_inst_1_out4 & clock);
 assign aux_and_7 = (w_level2_decoder_3to8_inst_1_out5 & clock);
 assign aux_and_8 = (w_level2_decoder_3to8_inst_1_out6 & clock);
 assign aux_and_9 = (w_level2_decoder_3to8_inst_1_out7 & clock);
-assign aux_and_10 = (aux_and_2 & writeenable);
-assign aux_and_11 = (aux_and_3 & writeenable);
-assign aux_and_12 = (aux_and_4 & writeenable);
-assign aux_and_13 = (aux_and_5 & writeenable);
-assign aux_and_14 = (aux_and_6 & writeenable);
-assign aux_and_15 = (aux_and_7 & writeenable);
-assign aux_and_16 = (aux_and_8 & writeenable);
-assign aux_and_17 = (aux_and_9 & writeenable);
 
-assign out0 = aux_and_10;
-assign out1 = aux_and_11;
-assign out2 = aux_and_12;
-assign out3 = aux_and_13;
-assign out4 = aux_and_14;
-assign out5 = aux_and_15;
-assign out6 = aux_and_16;
-assign out7 = aux_and_17;
+assign out0 = aux_and_2;
+assign out1 = aux_and_3;
+assign out2 = aux_and_4;
+assign out3 = aux_and_5;
+assign out4 = aux_and_6;
+assign out5 = aux_and_7;
+assign out6 = aux_and_8;
+assign out7 = aux_and_9;
 endmodule
 
 module level5_clock_gated_decoder (
@@ -174,8 +158,8 @@ level5_clock_gated_decoder_ic level5_clock_gated_decoder_ic_inst_1 (
     .addr0(input_switch1),
     .addr1(input_switch2),
     .addr2(input_switch3),
-    .clock(input_switch4),
-    .writeenable(input_switch5),
+    .writeenable(input_switch4),
+    .clock(input_switch5),
     .out0(w_level5_clock_gated_decoder_ic_inst_1_out0),
     .out1(w_level5_clock_gated_decoder_ic_inst_1_out1),
     .out2(w_level5_clock_gated_decoder_ic_inst_1_out2),
