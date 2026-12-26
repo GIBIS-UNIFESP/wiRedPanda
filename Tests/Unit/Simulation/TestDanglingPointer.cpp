@@ -3,8 +3,9 @@
 
 // Regression tests for the Sentry cluster headed by WIREDPANDA-H2. Each
 // test is derived from the analysis in
-// .claude/SENTRY_CRASH_ANALYSIS_WIREDPANDA-H2.md and is expected to fail
-// on the current tree — the tests ARE the specification of the bugs.
+// .claude/SENTRY_CRASH_ANALYSIS_WIREDPANDA-H2.md. The bugs are fixed; the
+// tests keep them from coming back. Those that read the source text check
+// for a guard whose absence only shows as a rare crash.
 //
 // Ordering note: non-crash assertions run first so ctest still reports
 // them even when a later death-test tears the process down.

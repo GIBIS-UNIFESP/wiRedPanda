@@ -816,7 +816,7 @@ void TestSimulation::testWirelessMultiRxFanOut()
 
 void TestSimulation::testWirelessOrphanedRx()
 {
-    // An Rx node with no matching Tx should output its default (Inactive) status.
+    // An Rx node with no matching Tx has nothing driving it: its output is Unknown.
     // Circuit: Rx("ORPHAN") → LED  (no Tx with label "ORPHAN" exists)
     WorkSpace workspace;
     CircuitBuilder builder(workspace.scene());
@@ -833,11 +833,11 @@ void TestSimulation::testWirelessOrphanedRx()
     auto *sim = builder.initSimulation();
 
     sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 
     // Multiple updates must remain stable.
     sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 }
 
 void TestSimulation::testWirelessInsideIC()
@@ -973,12 +973,12 @@ void TestSimulation::testWirelessEmptyLabelIgnored()
 
     auto *sim = builder.initSimulation();
 
-    // Empty labels are skipped — Rx has no Tx match, LED stays inactive.
+    // Empty labels are skipped — Rx has no Tx match, so nothing drives the LED.
     sw.setOn(true); sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 
     sw.setOn(false); sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 }
 
 void TestSimulation::testWirelessLabelMismatchIsolation()
@@ -1005,10 +1005,10 @@ void TestSimulation::testWirelessLabelMismatchIsolation()
     auto *sim = builder.initSimulation();
 
     sw.setOn(true); sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 
     sw.setOn(false); sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 }
 
 void TestSimulation::testWirelessMultipleIndependentChannels()
@@ -1063,7 +1063,7 @@ void TestSimulation::testWirelessMultipleIndependentChannels()
 void TestSimulation::testWirelessTxUnconnectedInput()
 {
     // A Tx node with no physical wire on its input port propagates Unknown.
-    // The Rx must stay inactive (Unknown → false).
+    // The Rx passes that on.
     // Circuit: Tx("OPEN") (unconnected input) ... Rx("OPEN") → LED
     WorkSpace workspace;
     CircuitBuilder builder(workspace.scene());
@@ -1084,11 +1084,11 @@ void TestSimulation::testWirelessTxUnconnectedInput()
     auto *sim = builder.initSimulation();
 
     sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 
     // Must remain stable across updates.
     sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 }
 
 void TestSimulation::testWirelessLabelCaseSensitive()
@@ -1115,10 +1115,10 @@ void TestSimulation::testWirelessLabelCaseSensitive()
     auto *sim = builder.initSimulation();
 
     sw.setOn(true); sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 
     sw.setOn(false); sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 }
 
 void TestSimulation::testWirelessNoneModeNodeDoesNotInterfere()
@@ -1433,8 +1433,8 @@ void TestSimulation::testWirelessUnicodeLabels()
 void TestSimulation::testUnconnectedRequiredInputGraceful()
 {
     // An AND gate with no inputs connected is invalid in the logic layer.
-    // The simulation must not crash, and the downstream LED must stay inactive
-    // (the unknown element and its successors receive Status::Unknown).
+    // The simulation must not crash; the element and its successors, here the
+    // LED, receive Status::Unknown.
     WorkSpace workspace;
     CircuitBuilder builder(workspace.scene());
 
@@ -1448,12 +1448,11 @@ void TestSimulation::testUnconnectedRequiredInputGraceful()
     sim->update();
 
     // AND gate logic is unknown (required inputs unconnected); cascade propagates Unknown to LED.
-    // LED input port receives Status::Unknown → inputStatus returns false.
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 
     // A second update must also be stable (no crash, no state change).
     sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 }
 
 void TestSimulation::testPartiallyConnectedCircuitIsolation()
@@ -1512,10 +1511,10 @@ void TestSimulation::testDanglingConnectionGraceful()
     sim->update();
 
     // AND gate has one dangling connection (no predecessor) and one unconnected input:
-    // logic is unknown → LED input stays inactive.
-    QCOMPARE(inputStatus(&led), false);
+    // logic is unknown, and so is the LED input.
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 
     // A second update must also be stable.
     sim->update();
-    QCOMPARE(inputStatus(&led), false);
+    QCOMPARE(led.inputPort(0)->status(), Status::Unknown);
 }

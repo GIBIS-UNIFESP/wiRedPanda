@@ -9,6 +9,7 @@
 
 #include <QEnterEvent>
 #include <QFile>
+#include <QFileInfo>
 #include <QGraphicsSceneEvent>
 #include <QGraphicsSceneMouseEvent>
 #include <QImage>
@@ -178,6 +179,16 @@ void TestICUnit::testICNestedSaveLoad()
     QCOMPARE(ic2.file(), ic.file());
     QCOMPARE(ic2.inputSize(), ic.inputSize());
     QCOMPARE(ic2.outputSize(), ic.outputSize());
+
+    // And load the saved element itself back
+    IC ic3;
+    QDataStream in(&data, QIODevice::ReadOnly);
+    QHash<quint64, Port *> portMap;
+    SerializationContext ctx = {portMap, FormatRev::current, SerializationPurpose::PortableFile, subDir.path()};
+    ic3.load(in, ctx);
+    QCOMPARE(QFileInfo(ic3.file()).fileName(), QStringLiteral("nested_outer.panda"));
+    QCOMPARE(ic3.inputSize(), 1);
+    QCOMPARE(ic3.outputSize(), 1);
 }
 
 void TestICUnit::testICInvalidFile()

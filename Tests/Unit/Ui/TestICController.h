@@ -45,6 +45,7 @@ private slots:
     void testExtractICByBlobNameNoOpWhenProjectNotSavedAndDeclined();
     void testExtractICByBlobNameNoOpWhenDialogCancelled();
     void testExtractICByBlobNameSucceeds();
+    void testExtractICByBlobNameOverwritesExistingFile();
 
     void testMakeSelfContainedNoOpWithNoFileBackedICs();
     void testMakeSelfContainedNoOpWhenProjectNotSavedAndDeclined();

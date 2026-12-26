@@ -325,12 +325,10 @@ void TestIC::testICStatusPropagation()
     WorkSpace workspace;
     CircuitBuilder builder(workspace.scene());
 
-    // Create input switch and simple logic to feed it
-    InputSwitch inputSwitch;
+    InputSwitch preset, j, clock, k, clear;
     IC *ic = new IC();
-    Led outputLed;
-
-    builder.add(&inputSwitch, ic, &outputLed);
+    Led ledQ, ledNotQ;
+    builder.add(&preset, &j, &clock, &k, &clear, ic, &ledQ, &ledNotQ);
 
     // Load JK flip-flop IC
     const QString icFile = TestUtils::examplesDir() + "jkflipflop.panda";
@@ -342,50 +340,61 @@ void TestIC::testICStatusPropagation()
 
     QCOMPARE(ic->outputSize(), 2);  // Q and ~Q outputs
 
-    // Connect: InputSwitch → IC first input → LED
-    builder.connect(&inputSwitch, 0, ic, 0);
-    builder.connect(ic, 0, &outputLed, 0);
+    builder.connect(&preset, 0, ic, "-Preset");
+    builder.connect(&j, 0, ic, "J");
+    builder.connect(&clock, 0, ic, "C");
+    builder.connect(&k, 0, ic, "K");
+    builder.connect(&clear, 0, ic, "-Clear");
+    builder.connect(ic, 0, &ledQ, 0);
+    builder.connect(ic, 1, &ledNotQ, 0);
 
     // Verify connection topology
     QCOMPARE(ic->inputPort(0)->connections().size(), 1);
-    QCOMPARE(outputLed.inputPort(0)->connections().size(), 1);
+    QCOMPARE(ledQ.inputPort(0)->connections().size(), 1);
 
-    // Initialize simulation
     auto *sim = builder.initSimulation();
     QVERIFY2(sim != nullptr, "Simulation should initialize successfully");
 
-    // IC input port 0 is "-Preset" (active-low, async): switch OFF drives it Inactive/low,
-    // asserting preset and forcing Q high; switch ON drives it Active/high, deasserting
-    // preset. With the clock (C) left unconnected (defaultValue, never edges), Q tracks
-    // -Preset directly -- confirmed empirically: off->true, on->false, off->true.
+    const auto checkQ = [&](const bool expected) {
+        QCOMPARE(TestUtils::inputStatus(&ledQ), expected);
+        QCOMPARE(TestUtils::inputStatus(&ledNotQ), !expected);
+    };
 
-    // Test 1: Set switch OFF (preset asserted) -- Q must be forced high.
-    inputSwitch.setOn(false);
+    // -Preset and -Clear are active-low and need no clock; Q is held after each.
+    clear.setOn(true);
+    preset.setOn(false);
     sim->update();
-    bool ledStateWhenSwitchOff = TestUtils::inputStatus(&outputLed);
-    QVERIFY2(ledStateWhenSwitchOff, "Asserting -Preset (switch off) must force the Q output high");
+    checkQ(true);
+    preset.setOn(true);
+    sim->update();
+    checkQ(true);
+    clear.setOn(false);
+    sim->update();
+    checkQ(false);
+    clear.setOn(true);
+    sim->update();
+    checkQ(false);
 
-    // Test 2: Set switch ON (preset deasserted) -- Q must actually change, not just hold.
-    inputSwitch.setOn(true);
+    // J sets and K resets, each on a clock pulse only
+    j.setOn(true);
     sim->update();
-    QVERIFY2(!TestUtils::inputStatus(&outputLed), "Deasserting -Preset must change Q, not leave it stuck at the forced value");
+    checkQ(false);
+    TestUtils::clockCycle(sim, &clock);
+    checkQ(true);
+    j.setOn(false);
+    k.setOn(true);
+    sim->update();
+    checkQ(true);
+    TestUtils::clockCycle(sim, &clock);
+    checkQ(false);
 
-    // Test 3: Toggle back to OFF (preset re-asserted) -- Q must be forced high again.
-    inputSwitch.setOn(false);
+    // Both toggle
+    j.setOn(true);
     sim->update();
-    bool ledStateSecondOff = TestUtils::inputStatus(&outputLed);
-    QVERIFY2(ledStateSecondOff, "Re-asserting -Preset must force Q high again");
-    QCOMPARE(ledStateSecondOff, ledStateWhenSwitchOff);
-
-    // Test 4: With only 1 of 5 IC inputs connected, the IC produces deterministic
-    // outputs from its internal master-slave flip-flop circuitry. The exact values
-    // depend on the IC's internal gate-level behavior with 4-state domination rules.
-    // Verify outputs are stable across repeated updates (no oscillation).
-    const bool q0 = TestUtils::outputStatus(ic, 0);
-    const bool q1 = TestUtils::outputStatus(ic, 1);
-    sim->update();
-    QCOMPARE(TestUtils::outputStatus(ic, 0), q0);
-    QCOMPARE(TestUtils::outputStatus(ic, 1), q1);
+    TestUtils::clockCycle(sim, &clock);
+    checkQ(true);
+    TestUtils::clockCycle(sim, &clock);
+    checkQ(false);
 }
 
 void TestIC::testICRequiredPorts()
@@ -448,15 +457,22 @@ void TestIC::testICDefaultValues()
         QFAIL(qPrintable(QString("Failed to load IC file: %1").arg(e.what())));
     }
 
-    // All unconnected optional ports should have default status
-    for (int i = 0; i < ic->inputSize(); ++i) {
-        auto *port = ic->inputPort(i);
-        if (port->connections().empty() && !port->isRequired()) {
-            // Port should have a defined default status (Inactive or Active)
-            const auto status = port->status();
-            QVERIFY2(status != Status::Unknown, "Port status should be valid");
+    // A default is the state the switch was saved in. The active-low controls must rest high, or an unconnected flip-flop would be held set or cleared
+    const QHash<QString, Status> expected = {
+        {QStringLiteral("-Preset"), Status::Active},
+        {QStringLiteral("J"), Status::Inactive},
+        {QStringLiteral("K"), Status::Active},
+        {QStringLiteral("-Clear"), Status::Active},
+    };
+    int checked = 0;
+    for (auto *port : ic->inputs()) {
+        if (!port->isRequired()) {
+            QVERIFY2(expected.contains(port->name()), qPrintable(port->name()));
+            QCOMPARE(port->status(), expected.value(port->name()));
+            ++checked;
         }
     }
+    QCOMPARE(checked, expected.size());
 }
 
 // Error Handling Tests

@@ -72,13 +72,15 @@
 
 namespace MainWindowGuiHelpers {
 
+/// A switch wired to an LED, so that as an IC its output follows its input.
 static void createMWFixture(const QString &path)
 {
     WorkSpace ws;
     auto *sw = new InputSwitch();
     auto *led = new Led();
-    ws.scene()->addItem(sw);
-    ws.scene()->addItem(led);
+    CircuitBuilder builder(ws.scene());
+    builder.add(sw, led);
+    builder.connect(sw, 0, led, 0);
     ws.save(path);
 }
 
@@ -1701,12 +1703,12 @@ void TestMainWindowGui::testEmbeddedICSimulationAfterDeleteUndo()
     swA->setOn(false);
     swB->setOn(false);
     sim->update();
-    bool outputOff = TestUtils::inputStatus(led);
+    QCOMPARE(TestUtils::inputStatus(led), false);
 
     // Also test with inputs ON to verify IC is actually processing signals
     swA->setOn(true);
     sim->update();
-    bool outputOn = TestUtils::inputStatus(led);
+    QCOMPARE(TestUtils::inputStatus(led), true);
 
     // Delete IC, undo, re-simulate
     clickElement(view, ic);
@@ -1717,12 +1719,12 @@ void TestMainWindowGui::testEmbeddedICSimulationAfterDeleteUndo()
     swA->setOn(false);
     swB->setOn(false);
     sim->update();
-    QCOMPARE(TestUtils::inputStatus(led), outputOff);
+    QCOMPARE(TestUtils::inputStatus(led), false);
 
     // Verify with inputs ON — IC must be functionally processing signals
     swA->setOn(true);
     sim->update();
-    QCOMPARE(TestUtils::inputStatus(led), outputOn);
+    QCOMPARE(TestUtils::inputStatus(led), true);
 }
 
 void TestMainWindowGui::testEmbeddedICMultipleTypesDeleteOne()

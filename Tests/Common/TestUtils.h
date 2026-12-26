@@ -185,7 +185,8 @@ QString systemVerilogExpectedDir();
  * @brief Helper to get input status as bool
  * @param elm Element to check
  * @param port Port index (default 0)
- * @return true if port status is Active
+ * @return true if port status is Active; Unknown and Error fail the running test,
+ *         so read port->status() where one of them is what is expected
  */
 bool inputStatus(GraphicElement *elm, int port = 0);
 
@@ -193,7 +194,8 @@ bool inputStatus(GraphicElement *elm, int port = 0);
  * @brief Helper to get output status as bool
  * @param elm Element to check
  * @param port Port index (default 0)
- * @return true if port status is Active
+ * @return true if port status is Active; Unknown and Error fail the running test,
+ *         so read port->status() where one of them is what is expected
  */
 bool outputStatus(GraphicElement *elm, int port = 0);
 
@@ -547,13 +549,15 @@ struct DiffStep {
  * Inputs listed in @a asyncLowIdx are treated as active-low async controls
  * (preset/clear). A cross-coupled flip-flop powers on into a free-running
  * bistable state the engine and a faithful gate-level export resolve oppositely,
- * so the run opens with a RECORDED reset preamble: assert ALL async controls
- * (the input events drive the export's seeded latch off its metastable (0,0)
- * point — a single assert can't, and a clock pulse there only corrupts it), then
- * release all but one, leaving one control asserted to force a defined state both
- * agree on. During random stimulus at most ONE of them is asserted per step —
- * never the forbidden both-low contention, whose release is undefined. The
- * synchronous data path (where edge polarity matters) is fully exercised.
+ * so the run opens with a reset preamble: assert ALL async controls (the input
+ * events drive the export's seeded latch off its metastable (0,0) point — a
+ * single assert can't, and a clock pulse there only corrupts it), then release
+ * all but one, leaving one control asserted to force a defined state both agree
+ * on. The testbench replays the preamble without checking it.
+ *
+ * During the random stimulus the async controls are inactive, except that every
+ * few steps one of them is asserted for a whole clock pulse and released, with
+ * every phase checked. Never two at once: releasing both together is undefined.
  *
  * @param switches     Input switches (the IC's inputs, in codegen order).
  * @param leds         Output LEDs (the IC's outputs, in codegen order).
@@ -564,8 +568,7 @@ struct DiffStep {
  *                     boundary input that drives the embedded flip-flops to a
  *                     defined state when asserted HIGH. The preamble pulses them
  *                     to establish that state (which the engine and a faithful
- *                     gate-level export agree on) before the checked stimulus,
- *                     then holds them inactive (LOW) through the random body.
+ *                     gate-level export agree on) before the checked stimulus.
  * @param seed         RNG seed for reproducibility.
  * @param numSteps     Number of stimulus steps (each clocked step emits three samples).
  */
@@ -578,6 +581,22 @@ QVector<DiffStep> generateDifferentialVectors(
     const QVector<int> &asyncHighIdx,
     quint32 seed,
     int numSteps);
+
+/// Differential stimulus for one IC, with what a testbench must know to replay it.
+struct DiffStimulus {
+    QVector<int> holdInactive; ///< Active-low async controls, which start HIGH.
+    QVector<DiffStep> steps;   ///< Empty if the IC is neither clocked nor a latch.
+};
+
+/**
+ * @brief Finds the clock, preset/clear and reset inputs of @a ic by port name and
+ *        runs generateDifferentialVectors() with a fixed seed.
+ *
+ * @param switches One input switch per IC input, in port order.
+ * @param leds     One LED per IC output, in port order.
+ */
+DiffStimulus generateDifferentialStimulus(IC *ic, const QVector<InputSwitch *> &switches,
+                                          const QVector<Led *> &leds, Simulation *sim);
 
 } // namespace TestUtils
 
@@ -716,7 +735,7 @@ private:
      * @param element The IC element
      * @param label Port label to search for
      * @return Port index (0-based)
-     * @throws std::runtime_error if port not found
+     * @note Calls qFatal(), which ends the test program, if the port is not found.
      */
     int inputPortByLabel(GraphicElement *element, const QString &label);
 
@@ -725,7 +744,7 @@ private:
      * @param element The IC element
      * @param label Port label to search for
      * @return Port index (0-based)
-     * @throws std::runtime_error if port not found
+     * @note Calls qFatal(), which ends the test program, if the port is not found.
      */
     int outputPortByLabel(GraphicElement *element, const QString &label);
 };

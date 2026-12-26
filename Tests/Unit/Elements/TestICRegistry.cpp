@@ -17,6 +17,7 @@
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
+#include "Tests/Common/ICTestHelpers.h"
 #include "Tests/Common/TestUtils.h"
 
 namespace {
@@ -106,6 +107,12 @@ void TestICRegistry::testICRegistration()
     WorkSpace workspace;
     ICRegistry registry(workspace.scene());
     QVERIFY(registry.blobMap().isEmpty());
+
+    const QByteArray bytes = ICTestHelpers::minimalPandaBytes();
+    registry.registerBlob("first", bytes);
+    registry.registerBlob("second", bytes);
+    QCOMPARE(registry.blobMap().keys(), QStringList({"first", "second"}));
+    QCOMPARE(registry.blob("first"), bytes);
 }
 
 void TestICRegistry::testICFileWatcher()
@@ -214,7 +221,15 @@ void TestICRegistry::testICValidation()
 {
     WorkSpace workspace;
     ICRegistry registry(workspace.scene());
-    QVERIFY(!registry.hasBlob("nonexistent"));
+    QVERIFY(!registry.hasBlob("name"));
+    QVERIFY(registry.blob("name").isEmpty());
+
+    registry.registerBlob("name", ICTestHelpers::minimalPandaBytes());
+    QVERIFY(registry.hasBlob("name"));
+    QVERIFY(!registry.hasBlob("Name"));
+
+    registry.removeBlob("name");
+    QVERIFY(!registry.hasBlob("name"));
 }
 
 void TestICRegistry::testCachedFileBytesReturnsEmptyForMissingFile()

@@ -159,7 +159,6 @@ private slots:
     void testEmbedICByDropConversion();
     void testEmbedICByDropCollisionAutoSuffix();
     void testExtractICByDropConversion();
-    void testExtractICByDropFileCollision();
 
     // --- Migrated: Batch 10 — Undo/redo and position ---
 
@@ -223,7 +222,7 @@ private slots:
 
     // --- Edge cases: rollback, rename, and missing deps ---
 
-    void testChildBlobSavedPartialFailureRollback();
+    void testChildBlobSavedCorruptBlobRollback();
     void testRenameBlobUpdatesNestedMetadata();
     void testRegisterBlobMissingFileDepWarns();
 

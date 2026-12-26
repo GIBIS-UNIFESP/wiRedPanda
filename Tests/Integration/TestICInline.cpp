@@ -635,6 +635,7 @@ void TestICInline::testFlattenBlobNoConversion()
     QVERIFY(!bytes.isEmpty());
 
     reg->registerBlob("no_deps", bytes);
+    QCOMPARE(reg->blob("no_deps"), bytes);
 
     // Blob should still be loadable after registerBlob flattening
     IC verifyIC;
@@ -1282,28 +1283,20 @@ void TestICInline::testBlobNameSpecialCharacters()
 
 void TestICInline::testBlobVersionMigrationPath()
 {
-    // Blobs are raw .panda file bytes. Verify that blobs are loadable
-    // and stable across multiple embed operations.
+    // A blob is the bytes of a .panda file, so one written by an older version
+    // must still load, with the same ports as the file itself.
+    const QString oldDir = TestUtils::backwardCompatibilityDir() + "v4.1.9";
+    const QByteArray oldBytes = readFile(oldDir + "/jkflipflop.panda");
+    QVERIFY(!oldBytes.isEmpty());
 
-    QByteArray pandaBytes = readFile(m_fixtureDir + "/simple_and.panda");
-    QVERIFY(!pandaBytes.isEmpty());
+    IC fromFile;
+    fromFile.loadFile(oldDir + "/jkflipflop.panda", oldDir);
 
-    const QByteArray &blob1 = pandaBytes;
-    QVERIFY(!blob1.isEmpty());
-
-    IC ic1;
-    ic1.loadFromBlob(blob1, m_fixtureDir);
-    QVERIFY(ic1.inputSize() > 0);
-    QVERIFY(ic1.outputSize() > 0);
-
-    // Second embed of the same file should produce identical blob
-    const QByteArray &blob2 = pandaBytes;
-    QCOMPARE(blob1, blob2);
-
-    IC ic2;
-    ic2.loadFromBlob(blob2, m_fixtureDir);
-    QCOMPARE(ic2.inputSize(), ic1.inputSize());
-    QCOMPARE(ic2.outputSize(), ic1.outputSize());
+    IC fromBlob;
+    fromBlob.loadFromBlob(oldBytes, oldDir);
+    QVERIFY(fromBlob.inputSize() > 0);
+    QCOMPARE(fromBlob.inputSize(), fromFile.inputSize());
+    QCOMPARE(fromBlob.outputSize(), fromFile.outputSize());
 }
 
 // ===========================================================================
@@ -2087,9 +2080,9 @@ void TestICInline::testOnChildICBlobSavedPortCountWithConnections()
     QVERIFY(updatedIC);
     QVERIFY(updatedIC->inputSize() < origInputs);
 
-    // Some connections may have been destroyed
-    int connAfter = TestUtils::countConnections(ws.scene());
-    QVERIFY(connAfter <= 3);
+    // The wire to the input that is gone goes with it; the other two stay
+    QCOMPARE(updatedIC->inputSize(), 1);
+    QCOMPARE(TestUtils::countConnections(ws.scene()), 2);
 
     // Undo restores original connections
     ws.scene()->undoStack()->undo();
@@ -3325,7 +3318,6 @@ void TestICInline::testContextMenuICActionConditions()
         ic->setBlobName("test");
         ic->loadFromBlob(blob, m_fixtureDir);
         auto caps = computeCapabilities({ic.get()});
-        QVERIFY(caps.isEmbedded || caps.isFileBacked);
         QVERIFY(!caps.isFileBacked);
         QVERIFY(caps.isEmbedded);
     }
@@ -3335,7 +3327,6 @@ void TestICInline::testContextMenuICActionConditions()
         std::unique_ptr<IC> ic(new IC());
         ic->loadFile(m_fixtureDir + "/simple_and.panda", m_fixtureDir);
         auto caps = computeCapabilities({ic.get()});
-        QVERIFY(caps.isEmbedded || caps.isFileBacked);
         QVERIFY(caps.isFileBacked);
         QVERIFY(!caps.isEmbedded);
     }
@@ -4144,52 +4135,6 @@ void TestICInline::testExtractICByDropConversion()
     QFile::remove(fileName);
 }
 
-void TestICInline::testExtractICByDropFileCollision()
-{
-    // When extracting, if blobName.panda already exists on disk,
-    // the collision should be detectable.
-
-    QByteArray blob = readFile(m_fixtureDir + "/simple_and.panda");
-    QVERIFY(!blob.isEmpty());
-
-    WorkSpace ws;
-    ws.scene()->setContextDir(m_fixtureDir);
-    auto *reg = ws.scene()->icRegistry();
-    reg->setBlob("collision_test", blob);
-
-    auto *ic = new IC();
-    ic->setBlobName("collision_test");
-    ic->loadFromBlob(blob, m_fixtureDir);
-    ic->setPos(100, 100);
-    ws.scene()->addItem(ic);
-
-    const QString targetPath = m_fixtureDir + "/collision_test.panda";
-    auto cleanupTarget = qScopeGuard([&targetPath] { QFile::remove(targetPath); });
-
-    // Pre-create the file to simulate collision
-    {
-        QFile preExisting(targetPath);
-        QVERIFY(preExisting.open(QIODevice::WriteOnly));
-        preExisting.write("dummy data");
-        preExisting.close();
-    }
-    QVERIFY(QFile::exists(targetPath));
-
-    // Overwrite with real data
-    {
-        QSaveFile sf(targetPath);
-        QVERIFY(sf.open(QIODevice::WriteOnly));
-        sf.write(blob);
-        QVERIFY(sf.commit());
-    }
-
-    QFile result(targetPath);
-    QVERIFY(result.open(QIODevice::ReadOnly));
-    QByteArray contents = result.readAll();
-    result.close();
-    QVERIFY(contents != "dummy data");
-}
-
 // ===========================================================================
 // Migrated: Batch 10 — Undo/redo and position
 // ===========================================================================
@@ -4408,50 +4353,34 @@ void TestICInline::testSceneAddItemMimeDataThrowCleansUp()
 
 void TestICInline::testBlobRegistryMergeConflictSkipsExisting()
 {
-    // ClipboardManager::paste() uses skip-if-exists semantics:
-    //   if (!registry->hasBlob(it.key())) { registry->setBlob(it.key(), it.value()); }
-    // Verify this at the registry level: when a blob with the same name
-    // already exists, importing from another source should NOT overwrite it.
-    WorkSpace wsSource;
-    auto *regSource = wsSource.scene()->icRegistry();
-
-    WorkSpace wsDest;
-    auto *regDest = wsDest.scene()->icRegistry();
-
-    QByteArray blobA = readFile(m_fixtureDir + "/simple_and.panda");
-    QByteArray blobB = readFile(m_fixtureDir + "/nested_and.panda");
+    // Pasting an embedded IC into a scene that already has a different blob of the
+    // same name must not overwrite that blob.
+    const QByteArray blobA = readFile(m_fixtureDir + "/simple_and.panda");
+    const QByteArray blobB = readFile(m_fixtureDir + "/chain_c.panda");
     QVERIFY(!blobA.isEmpty());
     QVERIFY(!blobB.isEmpty());
-    QVERIFY(blobA != blobB);
 
-    // Destination already has "shared_name" with blobA
-    regDest->setBlob("shared_name", blobA);
-    QCOMPARE(regDest->blob("shared_name"), blobA);
+    Scene source;
+    source.setContextDir(m_fixtureDir);
+    auto *ic = new IC();
+    embedIC(ic, blobB, "shared_name", m_fixtureDir, source.icRegistry());
+    source.addItem(ic);
+    ic->setSelected(true);
+    source.copyAction();
 
-    // Source has "shared_name" with blobB (different data)
-    regSource->setBlob("shared_name", blobB);
+    Scene target;
+    target.setContextDir(m_fixtureDir);
+    target.icRegistry()->setBlob("shared_name", blobA);
+    target.pasteAction();
 
-    // Simulate the merge that ClipboardManager::paste() performs
-    const auto &srcMap = regSource->blobMap();
-    for (auto it = srcMap.cbegin(); it != srcMap.cend(); ++it) {
-        if (!regDest->hasBlob(it.key())) {
-            regDest->setBlob(it.key(), it.value());
-        }
-    }
+    QCOMPARE(static_cast<int>(target.elements().size()), 1);
+    QCOMPARE(target.icRegistry()->blob("shared_name"), blobA);
 
-    // Destination's blob should be preserved (blobA), not overwritten
-    QCOMPARE(regDest->blob("shared_name"), blobA);
-
-    // But a new name should still be importable
-    regSource->setBlob("unique_name", blobB);
-    const auto &srcMap2 = regSource->blobMap();
-    for (auto it = srcMap2.cbegin(); it != srcMap2.cend(); ++it) {
-        if (!regDest->hasBlob(it.key())) {
-            regDest->setBlob(it.key(), it.value());
-        }
-    }
-    QVERIFY(regDest->hasBlob("unique_name"));
-    QCOMPARE(regDest->blob("unique_name"), blobB);
+    // Without a conflict the blob comes along
+    Scene empty;
+    empty.setContextDir(m_fixtureDir);
+    empty.pasteAction();
+    QCOMPARE(empty.icRegistry()->blob("shared_name"), blobB);
 }
 
 void TestICInline::testUniqueNameCollision()
@@ -4793,7 +4722,7 @@ void TestICInline::testRegisterBlobFlattensDeeplyNested()
 void TestICInline::testLoadICWithMissingBlobFallsBackToFile()
 {
     // When an IC's name doesn't match any blob in the registry, IC::load()
-    // falls back to file-based loading.  Verify the fallback works.
+    // falls back to file-based loading, which throws when there is no such file.
     QByteArray blob = readFile(m_fixtureDir + "/simple_and.panda");
     QVERIFY(!blob.isEmpty());
 
@@ -5433,11 +5362,11 @@ void TestICInline::testExtractToFileUsesContextDir()
 // Edge cases: rollback, rename, and missing deps
 // ============================================================================
 
-void TestICInline::testChildBlobSavedPartialFailureRollback()
+void TestICInline::testChildBlobSavedCorruptBlobRollback()
 {
-    // onChildICBlobSaved with a blob that fails partway through multiple targets
-    // must roll back all already-updated ICs and restore the original blob in the
-    // registry, leaving the scene in a consistent state.
+    // onChildICBlobSaved with a blob that cannot be loaded must restore the
+    // original blob in the registry and leave every IC as it was. All targets get
+    // the same bytes, so the first one already fails.
 
     QByteArray andBlob = readFile(m_fixtureDir + "/simple_and.panda");
     QVERIFY(!andBlob.isEmpty());
@@ -5632,14 +5561,6 @@ void TestICInline::testInlineSaveConvertsFileBackedToEmbedded()
 
     QVERIFY2(savedIC->isEmbedded(), "IC should be embedded after inline save");
     QCOMPARE(savedIC->blobName(), QString("simple_and"));
-
-    // Verify the pixmap reflects embedded state (blue body color)
-    // generatePixmap uses isEmbedded() to pick body color — if the pixmap wasn't
-    // regenerated, the IC still looks gray (file-backed) visually.
-    // We can't inspect pixel colors easily, but we can check that generatePixmap
-    // would pick the right color by verifying isEmbedded() is true (already done above).
-    // The real test: was loadFromBlob called so the pixmap was regenerated?
-    // If only setBlobName was called without loadFromBlob, the pixmap is stale.
 
     // --- Step 6: Verify the saved blob is valid and re-loadable ---
     const QByteArray savedBlob = saveSpy.at(0).at(1).toByteArray();

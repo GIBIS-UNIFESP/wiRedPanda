@@ -468,6 +468,32 @@ void TestICController::testExtractICByBlobNameSucceeds()
     QCOMPARE(f.host.statusMessages.size(), 1);
 }
 
+void TestICController::testExtractICByBlobNameOverwritesExistingFile()
+{
+    // The save dialog has already asked about overwriting
+    ICControllerFixture f;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    saveProject(f.tab, f.host, dir);
+    f.tab.scene()->icRegistry()->setBlob(QStringLiteral("myblob"), minimalPandaBytes());
+
+    const QString path = dir.filePath("taken.panda");
+    {
+        QFile existing(path);
+        QVERIFY(existing.open(QIODevice::WriteOnly));
+        existing.write("dummy data");
+    }
+
+    ICController controller(f.host);
+    ScopedFileDialogStub dialogStub;
+    dialogStub.stub.saveResult.fileName = path;
+    controller.extractICByBlobName(QStringLiteral("myblob"));
+
+    QFile result(path);
+    QVERIFY(result.open(QIODevice::ReadOnly));
+    QCOMPARE(result.readAll(), minimalPandaBytes());
+}
+
 void TestICController::testMakeSelfContainedNoOpWithNoFileBackedICs()
 {
     ICControllerFixture f;

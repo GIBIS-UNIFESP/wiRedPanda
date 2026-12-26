@@ -20,6 +20,7 @@
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
+#include "App/Element/IC.h"
 #include "App/Simulation/Simulation.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
@@ -125,6 +126,20 @@ QString systemVerilogExpectedDir()
     return QString(QUOTE(CURRENTDIR)) + "/Integration/SystemVerilog/";
 }
 
+/// Fails the running test when \a status is neither 0 nor 1, instead of letting a
+/// floating or conflicting wire pass for a 0.
+static bool knownStatus(const Status status, GraphicElement *elm, const char *side, int port)
+{
+    if (status == Status::Unknown || status == Status::Error) {
+        const QString message = QStringLiteral("%1 '%2': %3 port %4 is %5, not 0 or 1")
+                                    .arg(elm->metaObject()->className(), elm->label(), QLatin1String(side))
+                                    .arg(port)
+                                    .arg(status == Status::Unknown ? QStringLiteral("Unknown") : QStringLiteral("Error"));
+        QTest::qFail(qPrintable(message), __FILE__, __LINE__);
+    }
+    return status == Status::Active;
+}
+
 bool inputStatus(GraphicElement *elm, int port)
 {
     // Unreachable in any correctly-written test: this guards against a test-author mistake
@@ -140,7 +155,7 @@ bool inputStatus(GraphicElement *elm, int port)
                "  Use outputStatus() to read output ports, or read downstream elements to verify signal propagation.", // LCOV_EXCL_LINE
                port, qPrintable(elm->objectName()), elm->metaObject()->className()); // LCOV_EXCL_LINE
     } // LCOV_EXCL_LINE
-    return inputPort->status() == Status::Active;
+    return knownStatus(inputPort->status(), elm, "input", port);
 }
 
 bool outputStatus(GraphicElement *elm, int port)
@@ -155,7 +170,7 @@ bool outputStatus(GraphicElement *elm, int port)
                "  Check that the port index is within valid range for this element type", // LCOV_EXCL_LINE
                port, qPrintable(elm->objectName()), elm->metaObject()->className()); // LCOV_EXCL_LINE
     } // LCOV_EXCL_LINE
-    return outputPort->status() == Status::Active;
+    return knownStatus(outputPort->status(), elm, "output", port);
 }
 
 int countConnections(Scene *scene)
@@ -481,6 +496,28 @@ QVector<DiffStep> generateDifferentialVectors(
         recordSetup();
     }
 
+    // Every kAsyncPeriod steps, assert one async control for a whole clock pulse
+    // and release it, checking each phase. Only ever one at a time: preset and
+    // clear together is the forbidden state, whose release is undefined.
+    const QVector<int> asyncIdx = asyncLowIdx + asyncHighIdx;
+    constexpr int kAsyncPeriod = 6;
+    auto pulseAsync = [&](const int idx) {
+        const bool activeLevel = asyncHighSet.contains(idx);
+        switches[idx]->setOn(activeLevel);
+        settle();
+        record();
+        if (clockIdx >= 0) {
+            for (const bool level : {true, false}) {
+                switches[clockIdx]->setOn(level);
+                settle();
+                record();
+            }
+        }
+        switches[idx]->setOn(!activeLevel);
+        settle();
+        record();
+    };
+
     for (int s = 0; s < numSteps; ++s) {
         // Randomise non-clock, non-async inputs (stable across the clock pulse so
         // an edge-triggered element captures a defined value).
@@ -489,18 +526,6 @@ QVector<DiffStep> generateDifferentialVectors(
                 continue;
             }
             switches[i]->setOn((rng.generate() & 1U) != 0U);
-        }
-        // Hold async controls inactive during synchronous operation: the preamble
-        // already established a defined state, so the random body exercises the
-        // clocked data path. (Asserting async mid-run only adds metastable corners
-        // where iverilog's comb-loop evaluation and the engine's settle diverge on
-        // undefined behaviour — not export defects.)
-        for (const int idx : asyncLowIdx) {
-            switches[idx]->setOn(true);
-        }
-        // Hold active-high reset/seed inactive (LOW) during synchronous operation.
-        for (const int idx : asyncHighIdx) {
-            switches[idx]->setOn(false);
         }
 
         if (clockIdx >= 0) {
@@ -522,9 +547,43 @@ QVector<DiffStep> generateDifferentialVectors(
             settle();
             record();
         }
+
+        if (!asyncIdx.isEmpty() && s % kAsyncPeriod == kAsyncPeriod - 1) {
+            pulseAsync(asyncIdx[(s / kAsyncPeriod) % asyncIdx.size()]);
+        }
     }
 
     return steps;
+}
+
+DiffStimulus generateDifferentialStimulus(IC *ic, const QVector<InputSwitch *> &switches,
+                                          const QVector<Led *> &leds, Simulation *sim)
+{
+    constexpr quint32 seed = 0x5EEDC0DEU;
+    constexpr int numSteps = 48;
+
+    QStringList inputs;
+    for (int i = 0; i < ic->inputSize(); ++i) {
+        inputs << ic->inputPort(i)->name().toLower().trimmed();
+    }
+    const int clockIdx = static_cast<int>(inputs.indexOf("clock"));
+    const bool isLatch = inputs == QStringList{"s", "r"} || inputs == QStringList{"d", "enable"};
+
+    DiffStimulus result;
+    if (clockIdx < 0 && !isLatch) {
+        return result;
+    }
+
+    QVector<int> asyncHighReset;
+    for (int i = 0; i < inputs.size(); ++i) {
+        if (inputs.at(i) == "preset" || inputs.at(i) == "clear") {
+            result.holdInactive.append(i);
+        } else if (inputs.at(i) == "reset" || inputs.at(i) == "sp_reset" || inputs.at(i) == "init") {
+            asyncHighReset.append(i);
+        }
+    }
+    result.steps = generateDifferentialVectors(switches, leds, sim, clockIdx, result.holdInactive, asyncHighReset, seed, numSteps);
+    return result;
 }
 } // namespace TestUtils
 

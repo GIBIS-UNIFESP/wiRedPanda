@@ -940,6 +940,12 @@ void TestICHandler::testHandleExtractIcOverwritesExistingFileWhenRequested()
     const QJsonObject response = handler.handleCommand(
         "extract_ic", {{"blob_name", "blobexist2"}, {"file_name", "existing2.panda"}, {"overwrite", true}}, 1);
     QVERIFY2(response.contains("result"), qPrintable(QJsonDocument(response).toJson()));
+
+    QFile result(targetPath);
+    QVERIFY(result.open(QIODevice::ReadOnly));
+    QVERIFY2(result.readAll() != "x", "the existing file must have been replaced");
+    IC extracted;
+    extracted.loadFile(targetPath, tmpDir.path());
 }
 
 void TestICHandler::testHandleExtractIcExtractsRealFileWithDefaultName()

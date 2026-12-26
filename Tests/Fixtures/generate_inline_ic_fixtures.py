@@ -14,8 +14,10 @@ Creates:
     Tests/Fixtures/chain_c.panda           — NOT gate (leaf in A→B→C chain)
     Tests/Fixtures/chain_b.panda           — AND → IC(chain_c) (middle layer)
     Tests/Fixtures/chain_a.panda           — IC(chain_b) (top, references B→C)
-    Tests/Fixtures/circular_a.panda        — IC(circular_b) (circular reference pair)
-    Tests/Fixtures/circular_b.panda        — IC(circular_a) (circular reference pair)
+    Examples/nested.panda                  — embedded IC(chain_b), which embeds chain_c
+
+Each fixture is only written once it is complete, so a failure leaves the
+previous file in place.
 """
 
 import asyncio
@@ -34,6 +36,7 @@ except ImportError:
 
 project_root = Path(__file__).resolve().parent.parent.parent
 FIXTURES_DIR = project_root / "Tests" / "Fixtures"
+CONTEXT_FILE = FIXTURES_DIR / "_context.panda"
 
 
 def _result(resp: MCPResponse) -> dict:
@@ -104,17 +107,10 @@ async def create_nested_and(mcp: MCPInfrastructure) -> bool:
         print("  FAIL: simple_and.panda not found (must be created first)")
         return False
 
-    # Save a temporary circuit to the fixtures dir to set currentDir() context.
+    # Save a scratch circuit to the fixtures dir to set currentDir() context.
     # instantiate_ic resolves IC files relative to currentDir().
-    resp = await mcp.send_command("new_circuit", {})
-    if not resp.success:
-        print(f"  FAIL new_circuit: {resp.message}")
-        return False
-
-    nested_path = str(FIXTURES_DIR / "nested_and.panda")
-    resp = await mcp.send_command("save_circuit", {"filename": nested_path})
-    if not resp.success:
-        print(f"  FAIL initial save: {resp.message}")
+    if not await set_fixtures_context(mcp):
+        print("  FAIL set context")
         return False
 
     # Create input switches
@@ -172,16 +168,8 @@ async def create_parent_inline_ic(mcp: MCPInfrastructure) -> bool:
         print("  FAIL: simple_and.panda not found")
         return False
 
-    # Save temporary circuit to fixtures dir to set context
-    resp = await mcp.send_command("new_circuit", {})
-    if not resp.success:
-        print(f"  FAIL new_circuit: {resp.message}")
-        return False
-
-    parent_path = str(FIXTURES_DIR / "parent_inline_ic.panda")
-    resp = await mcp.send_command("save_circuit", {"filename": parent_path})
-    if not resp.success:
-        print(f"  FAIL initial save: {resp.message}")
+    if not await set_fixtures_context(mcp):
+        print("  FAIL set context")
         return False
 
     # Create input switches
@@ -206,9 +194,10 @@ async def create_parent_inline_ic(mcp: MCPInfrastructure) -> bool:
 
     # Verify it was embedded
     if _result(ic).get("inline"):
-        print(f"  Embedded IC created: blobName={_result(ic).get('blobName')}")
+        print(f"  Embedded IC created: blob_name={_result(ic).get('blob_name')}")
     else:
-        print("  WARNING: IC was not created as inline")
+        print("  FAIL: IC was not created as inline")
+        return False
 
     # Connect: IN_A→IC.0, IN_B→IC.1, IC→LED
     conns = [
@@ -233,12 +222,15 @@ async def create_parent_inline_ic(mcp: MCPInfrastructure) -> bool:
     return True
 
 
-async def set_fixtures_context(mcp: MCPInfrastructure, filename: str) -> bool:
-    """Save a blank circuit to the fixtures dir to set currentDir() context."""
+async def set_fixtures_context(mcp: MCPInfrastructure) -> bool:
+    """Start a blank circuit saved in the fixtures dir, which sets currentDir().
+
+    It goes to a scratch file, which main() deletes, so no fixture is blanked.
+    """
     resp = await mcp.send_command("new_circuit", {})
     if not resp.success:
         return False
-    resp = await mcp.send_command("save_circuit", {"filename": str(FIXTURES_DIR / filename)})
+    resp = await mcp.send_command("save_circuit", {"filename": str(CONTEXT_FILE)})
     return resp.success
 
 
@@ -301,7 +293,7 @@ async def create_chain_b(mcp: MCPInfrastructure) -> bool:
     """
     print("\n=== Creating chain_b.panda ===")
 
-    if not await set_fixtures_context(mcp, "chain_b.panda"):
+    if not await set_fixtures_context(mcp):
         print("  FAIL: could not set context dir")
         return False
 
@@ -367,7 +359,7 @@ async def create_chain_a(mcp: MCPInfrastructure) -> bool:
     """
     print("\n=== Creating chain_a.panda ===")
 
-    if not await set_fixtures_context(mcp, "chain_a.panda"):
+    if not await set_fixtures_context(mcp):
         print("  FAIL: could not set context dir")
         return False
 
@@ -435,7 +427,7 @@ async def create_example_nested(mcp: MCPInfrastructure) -> bool:
     examples_dir.mkdir(parents=True, exist_ok=True)
 
     # Set context to fixtures dir where chain_b/chain_c live
-    if not await set_fixtures_context(mcp, "dummy_ctx.panda"):
+    if not await set_fixtures_context(mcp):
         print("  FAIL: could not set context dir")
         return False
 
@@ -444,7 +436,7 @@ async def create_example_nested(mcp: MCPInfrastructure) -> bool:
     if not ic_nand.success:
         print(f"  FAIL instantiate chain_b inline: {ic_nand.message}")
         return False
-    print(f"  Embedded NAND: blobName={_result(ic_nand).get('blobName')}")
+    print(f"  Embedded chain_b: blob_name={_result(ic_nand).get('blob_name')}")
     print("    (chain_b blob contains chain_c, recursively flattened)")
 
     # Create input switches and LED
@@ -490,12 +482,7 @@ async def create_example_nested(mcp: MCPInfrastructure) -> bool:
         print(f"  FAIL save: {r.message}")
         return False
 
-    # Clean up the dummy context file
-    dummy = FIXTURES_DIR / "dummy_ctx.panda"
-    if dummy.exists():
-        dummy.unlink()
-
-    print(f"  OK → {path}  (2 embedded ICs: simple_and + chain_c)")
+    print(f"  OK → {path}  (2 embedded ICs: chain_b + chain_c)")
     return True
 
 
@@ -528,6 +515,7 @@ async def main() -> int:
 
     finally:
         await mcp.stop_mcp()
+        CONTEXT_FILE.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
