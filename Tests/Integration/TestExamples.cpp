@@ -12,6 +12,7 @@
 #include <QList>
 #include <QMap>
 #include <QMetaMethod>
+#include <QPointF>
 #include <QSet>
 #include <QString>
 #include <QStringList>
@@ -19,9 +20,11 @@
 
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElementInput.h"
+#include "App/Element/IC.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
 #include "App/Simulation/Simulation.h"
+#include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
 #include "Tests/Common/TestUtils.h"
 
@@ -1367,4 +1370,214 @@ void TestExamples::testElevator()
     QVERIFY(!serve().contains(-1));
     QVERIFY(waiting().isEmpty());
     QCOMPARE(broken, 0);
+}
+
+void TestExamples::testTicTacToe()
+{
+    Example example("tic-tac-toe/tic-tac-toe", 1); // One update is enough: the flip-flops share one clock
+    auto *clock = example.all(ElementType::Clock).first();
+    auto *circuitStarts = example.all(ElementType::InputSwitch).first();
+    QMap<QString, GraphicElement *> keys; // From 1 to 9 as on a numeric keypad, and 0 for a new game
+    for (auto *button : example.all(ElementType::InputButton)) {
+        keys.insert(button->trigger().toString(), button);
+    }
+    QCOMPARE(keys.keys().join(""), QString("0123456789"));
+    QList<GraphicElement *> squares; // From the top: 7 8 9, 4 5 6 and 1 2 3
+    QList<GraphicElement *> rules;
+    GraphicElement *plate = nullptr; // The message under the squares
+    for (auto *led : example.all(ElementType::Led)) {
+        if (led->inputSize() == 4) {
+            plate = led;
+        } else if (led->inputSize() == 2) {
+            squares.append(led);
+        } else {
+            rules.append(led);
+        }
+    }
+    const QString numbers = "789456123";
+    QCOMPARE(squares.size(), 9);
+    QCOMPARE(rules.size(), 5);
+    QVERIFY(plate != nullptr);
+    for (int i = 0; i < 9; ++i) {
+        // Each button is over the square with its mark
+        const QPointF distance = keys.value(QString(numbers.at(i)))->pos() - squares.at(i)->pos();
+        QVERIFY(qAbs(distance.x()) < 16);
+        QVERIFY(qAbs(distance.y()) < 16);
+    }
+
+    // B is bamboo, the player. P is panda, the circuit, and W is a panda in the line that wins
+    const auto marks = [&] {
+        QString result;
+        for (auto *square : std::as_const(squares)) {
+            const int bamboo = Example::value(square, 0);
+            const int panda = Example::value(square, 1);
+            if (bamboo < 0 || panda < 0) {
+                result.append("?");
+            } else if (panda == 1) {
+                result.append(bamboo == 1 ? "W" : "P");
+            } else {
+                result.append(bamboo == 1 ? "B" : ".");
+            }
+        }
+        return result;
+    };
+    const auto message = [&] {
+        static const QMap<QString, QString> messages{
+            {"0000", "thinks"}, {"1000", "your turn"}, {"0100", "circuit won"}, {"0010", "draw"}, {"0001", "you won"}};
+        QString inputs;
+        for (int port = 0; port < 4; ++port) {
+            inputs.append(QString::number(Example::value(plate, port)));
+        }
+        return messages.value(inputs, inputs);
+    };
+    // The number of the rule that is lit, 0 if there is none, or -1 if there are several
+    const auto usedRule = [&] {
+        int number = 0;
+        for (int i = 0; i < 5; ++i) {
+            if (Example::value(rules.at(i)) != 0) {
+                number = (number == 0) ? i + 1 : -1;
+            }
+        }
+        return number;
+    };
+
+    // Changes a button or the switch. The next turn of the clock updates the circuit
+    const auto put = [](GraphicElement *input, const bool value) {
+        dynamic_cast<GraphicElementInput &>(*input).setOn(value);
+    };
+    const auto turn = [&](const int count) {
+        for (int i = 0; i < count; ++i) {
+            example.set(clock, false);
+            example.set(clock, true);
+        }
+    };
+    const auto newGame = [&] {
+        example.set(clock, false);
+        example.pulse(keys.value("0"));
+    };
+
+    const QString empty = ".........";
+    QCOMPARE(marks(), empty);
+    QCOMPARE(message(), QString("your turn"));
+    QCOMPARE(usedRule(), 0);
+
+    // A button that is held counts once. The circuit answers after 32 turns of the clock, and the player can't move before that
+    put(keys.value("7"), true);
+    turn(1);
+    QCOMPARE(marks(), QString("B........"));
+    QCOMPARE(message(), QString("thinks"));
+    turn(10);
+    put(keys.value("7"), false);
+    turn(1);
+    put(keys.value("9"), true);
+    turn(1);
+    put(keys.value("9"), false);
+    turn(19);
+    QCOMPARE(marks(), QString("B........"));
+    QCOMPARE(message(), QString("thinks"));
+    turn(1);
+    QCOMPARE(marks(), QString("B...P...."));
+    QCOMPARE(message(), QString("your turn"));
+    QCOMPARE(usedRule(), 5);
+
+    // The rest is without the pause, which would take most of the time of this test: the wire that asks for a move now
+    // goes where the pause gave its answer
+    IC *pause = nullptr;
+    for (auto *element : example.all(ElementType::IC)) {
+        auto *chip = dynamic_cast<IC *>(element);
+        if (chip && chip->displayName() == "pause.panda") {
+            pause = chip;
+        }
+    }
+    QVERIFY(pause != nullptr);
+    auto *think = pause->inputPort(1)->connections().first();
+    auto *play = pause->outputPort(0)->connections().first();
+    play->setStartPort(think->startPort());
+    dynamic_cast<Scene &>(*pause->scene()).simulation()->restart();
+    turn(1);
+    QCOMPARE(marks(), empty); // A restart is a new game too
+
+    const auto click = [&](const QString &buttons) {
+        for (const QChar button : buttons) {
+            put(keys.value(QString(button)), true);
+        }
+        turn(1);
+        for (const QChar button : buttons) {
+            put(keys.value(QString(button)), false);
+        }
+    };
+
+    // A new game while the circuit thinks
+    click("1");
+    QCOMPARE(message(), QString("thinks"));
+    newGame();
+    turn(2);
+    QCOMPARE(marks(), empty);
+    QCOMPARE(message(), QString("your turn"));
+
+    // Only one of three buttons counts, and the switch does nothing in the middle of a game
+    click("239");
+    QCOMPARE(marks(), QString("........B"));
+    put(circuitStarts, true);
+    turn(1);
+    QCOMPARE(marks(), QString("....P...B"));
+    QCOMPARE(message(), QString("your turn"));
+
+    // Nobody can take a square that is taken
+    click("5");
+    turn(1);
+    click("3");
+    turn(1);
+    QCOMPARE(marks(), QString("....P...B"));
+    QCOMPARE(message(), QString("your turn"));
+
+    // Plays a game, and returns each answer of the circuit with the number of its rule, and how the game ended
+    const auto game = [&](const bool circuitFirst, const QString &moves) {
+        put(circuitStarts, circuitFirst);
+        newGame();
+        QStringList result;
+        QString old = empty;
+        const auto answer = [&] {
+            turn(1);
+            const QString now = marks();
+            for (int i = 0; i < 9; ++i) {
+                if (old.at(i) == '.' && (now.at(i) == 'P' || now.at(i) == 'W')) {
+                    result.append(QString(numbers.at(i)) + "/" + QString::number(usedRule()));
+                }
+            }
+            old = now;
+        };
+        if (circuitFirst) {
+            answer();
+        }
+        for (const QChar move : moves) {
+            click(QString(move));
+            answer();
+        }
+        result.append(message());
+        return result.join(" ");
+    };
+
+    // With each side starting: every rule, five different lines and two draws
+    QCOMPARE(game(true, "12"), QString("5/5 3/5 7/1 circuit won"));
+    QCOMPARE(game(true, "23"), QString("5/5 1/5 9/1 circuit won"));
+    QCOMPARE(game(false, "1278"), QString("5/5 3/2 4/2 6/1 circuit won"));
+    QCOMPARE(game(false, "1436"), QString("5/5 7/2 2/2 8/1 circuit won"));
+    QCOMPARE(game(true, "2974"), QString("5/5 1/5 3/4 8/2 6/5 draw"));
+    QCOMPARE(game(false, "2397"), QString("5/5 1/2 6/2 4/1 circuit won"));
+    QCOMPARE(game(false, "3784"), QString("5/5 2/3 9/2 1/1 circuit won"));
+    QCOMPARE(game(false, "182"), QString("5/5 7/4 3/1 circuit won"));
+    QCOMPARE(game(false, "574"), QString("1/5 3/2 2/1 circuit won"));
+    QCOMPARE(game(true, "1762"), QString("5/5 3/5 4/2 9/4 8/5 draw"));
+    QCOMPARE(game(false, "243"), QString("5/5 1/4 9/1 circuit won"));
+
+    // After the end nobody can play, until a new game
+    const QString end = marks();
+    QVERIFY(end.contains('.'));
+    click(QString(numbers.at(end.indexOf('.'))));
+    turn(2);
+    QCOMPARE(marks(), end);
+    newGame();
+    QCOMPARE(marks(), empty);
+    QCOMPARE(usedRule(), 0);
 }

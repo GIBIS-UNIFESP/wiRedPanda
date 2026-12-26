@@ -46,4 +46,5 @@ private slots:
     void testPandaSays();
     void testGameOfLife();
     void testElevator();
+    void testTicTacToe();
 };
