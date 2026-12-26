@@ -64,4 +64,5 @@ private slots:
     void testMicrowave();
     void testDigitalClock();
     void testGoodNight();
+    void testMessageSign();
 };

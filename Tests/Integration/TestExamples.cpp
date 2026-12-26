@@ -4584,3 +4584,140 @@ void TestExamples::testGoodNight()
         QCOMPARE(lit(), 0);
     }
 }
+
+void TestExamples::testMessageSign()
+{
+    Example example("message-sign/message-sign", 1); // One clock for all: one update is enough for a change to go through everything
+    auto *clock = example.all(ElementType::Clock).first();
+    const auto switches = example.all(ElementType::InputSwitch);
+    QCOMPARE(switches.size(), 2);
+    auto *moveSwitch = switches.first();
+    auto *readSwitch = switches.last();
+    QCOMPARE(moveSwitch->label(), QString("Move"));
+    QCOMPARE(readSwitch->label(), QString("Read"));
+
+    // HELLO FROM THE RED PANDA, the face of a panda and a heart. Each column is a row of the truth table
+    const QStringList message{
+        "#..#.###.#...#....##....###.###...##..#...#...###.#..#.###...###..###.###....###...##..#..#.###...##......#.....#.....#.#.......",
+        "#..#.#...#...#...#..#...#...#..#.#..#.##.##....#..#..#.#.....#..#.#...#..#...#..#.#..#.##.#.#..#.#..#.....#######....#####......",
+        "####.##..#...#...#..#...##..###..#..#.#.#.#....#..####.##....###..##..#..#...###..####.#.##.#..#.####.....#.###.#....#####......",
+        "#..#.#...#...#...#..#...#...#.#..#..#.#...#....#..#..#.#.....#.#..#...#..#...#....#..#.#..#.#..#.#..#.....###.###.....###.......",
+        "#..#.###.###.###..##....#...#..#..##..#...#....#..#..#.###...#..#.###.###....#....#..#.#..#.###..#..#......#####.......#........"};
+    constexpr int length = 128;
+    constexpr int height = 5;
+    constexpr int width = 25;
+    constexpr int pitch = 48; // From one dot to the next
+    QCOMPARE(message.size(), height);
+    for (const auto &line : message) {
+        QCOMPARE(line.size(), length);
+    }
+
+    // Most lights have three dots, with the middle one at the first input, then the left one, and then the right one. The column at the
+    // right has one light for each dot. The front of the sign and the picture of a letter are lights too, in other places
+    const auto lights = example.across(ElementType::Led);
+    qreal left = 1e6;
+    qreal top = 1e6;
+    for (auto *light : lights) {
+        if (light->inputSize() == 3) {
+            left = qMin(left, light->pos().x());
+            top = qMin(top, light->pos().y());
+        }
+    }
+    QList<GraphicElement *> dots(height * width, nullptr);
+    Values ports(height * width, 0);
+    for (auto *light : lights) {
+        const int column = qRound((light->pos().x() - left) / pitch);
+        const int row = qRound((light->pos().y() - top) / pitch);
+        if (light->inputSize() == 3) {
+            const Values places{1, 0, 2};
+            for (int port = 0; port < 3; ++port) {
+                const int dot = row * width + column + places.at(port);
+                QVERIFY(dot < height * width);
+                dots[dot] = light;
+                ports[dot] = port;
+            }
+        } else if (column == width - 1 && row >= 0 && row < height) {
+            dots[row * width + column] = light;
+        }
+    }
+    for (auto *dot : dots) {
+        QVERIFY(dot != nullptr);
+    }
+
+    const auto seen = [&] {
+        QStringList picture;
+        for (int row = 0; row < height; ++row) {
+            QString line;
+            for (int column = 0; column < width; ++column) {
+                const int dot = row * width + column;
+                const int value = Example::value(dots.at(dot), ports.at(dot));
+                line.append(QChar(value == 1 ? '#' : (value == 0 ? '.' : '?')));
+            }
+            picture.append(line);
+        }
+        return picture;
+    };
+    // After some steps, each column is the row of the table that came in that number of steps before
+    const auto expected = [&](const int steps) {
+        QStringList picture;
+        for (int row = 0; row < height; ++row) {
+            QString line;
+            for (int column = 0; column < width; ++column) {
+                const int step = steps - width + column;
+                line.append(step < 0 ? QChar('.') : message.at(row).at(step % length));
+            }
+            picture.append(line);
+        }
+        return picture;
+    };
+
+    // It opens empty. The message comes in from the right, and begins again without a jump
+    int steps = 0;
+    QCOMPARE(seen(), expected(steps));
+    while (steps < length + 12) {
+        example.pulse(clock);
+        ++steps;
+        QCOMPARE(seen(), expected(steps));
+    }
+
+    // Move stops it
+    example.set(moveSwitch, false);
+    for (int i = 0; i < 3; ++i) {
+        example.pulse(clock);
+        QCOMPARE(seen(), expected(steps));
+    }
+    example.set(moveSwitch, true);
+    QCOMPARE(seen(), expected(steps));
+
+    // While the clock is 1, turning Move off and on again is one more step, for the counter and for all the columns
+    example.set(clock, true);
+    ++steps;
+    QCOMPARE(seen(), expected(steps));
+    example.set(moveSwitch, false);
+    QCOMPARE(seen(), expected(steps));
+    example.set(moveSwitch, true);
+    ++steps;
+    QCOMPARE(seen(), expected(steps));
+    example.set(clock, false);
+    QCOMPARE(seen(), expected(steps));
+
+    // Without Read, the columns go round: the one that leaves at the left comes back at the right
+    example.set(readSwitch, false);
+    auto picture = seen();
+    for (int i = 0; i < width; ++i) {
+        example.pulse(clock);
+        for (auto &line : picture) {
+            line = line.mid(1) + line.at(0);
+        }
+        QCOMPARE(seen(), picture);
+    }
+    QCOMPARE(picture, expected(steps));
+
+    // Then the message goes on where it stopped
+    example.set(readSwitch, true);
+    for (int i = 0; i < 6; ++i) {
+        example.pulse(clock);
+        ++steps;
+        QCOMPARE(seen(), expected(steps));
+    }
+}
