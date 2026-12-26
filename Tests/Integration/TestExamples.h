@@ -39,4 +39,6 @@ private slots:
     void testRegister();
     void testSerialize();
     void testSequential();
+
+    void testFlappyPanda();
 };

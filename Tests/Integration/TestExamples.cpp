@@ -7,7 +7,10 @@
 #include <stdexcept>
 
 #include <QDir>
+#include <QList>
 #include <QMetaMethod>
+#include <QString>
+#include <QStringList>
 #include <QTest>
 
 #include "App/Element/GraphicElement.h"
@@ -26,7 +29,9 @@ using Values = QList<int>;
 class Example
 {
 public:
-    explicit Example(const QString &name)
+    /// The number of updates must be enough for a change to pass through the whole circuit.
+    explicit Example(const QString &name, const int updates = 12)
+        : m_updates(updates)
     {
         m_workspace.load(TestUtils::examplesDir() + name + ".panda");
         m_workspace.simulation()->stop();
@@ -117,13 +122,22 @@ public:
         return static_cast<int>(shapes.indexOf(shape));
     }
 
+    /// The number on some outputs of a chip, the first port being its highest bit.
+    static int output(GraphicElement *chip, const int firstPort, const int size)
+    {
+        int number = 0;
+        for (int port = firstPort; port < firstPort + size; ++port) {
+            number = 2 * number + (chip->outputPort(port)->status() == Status::Active ? 1 : 0);
+        }
+        return number;
+    }
+
     int digit(const int display = 0) const { return digit(across(ElementType::Display7).at(display)); }
 
 private:
     void settle()
     {
-        // Enough for a change to pass through all the flip-flops of the longest counter
-        for (int i = 0; i < 12; ++i) {
+        for (int i = 0; i < m_updates; ++i) {
             m_workspace.simulation()->update();
         }
     }
@@ -142,6 +156,7 @@ private:
     }
 
     WorkSpace m_workspace;
+    int m_updates;
 };
 
 /// What a flip-flop's LEDs must show: Q and its inverse.
@@ -550,4 +565,93 @@ void TestExamples::testSequential()
             example.pulse(fast);
         }
     }
+}
+
+void TestExamples::testFlappyPanda()
+{
+    Example example("flappy-panda/flappy-panda", 3); // Its flip-flops share one clock
+    auto *button = example.all(ElementType::InputButton).first();
+    auto *clock = example.all(ElementType::Clock).first();
+    constexpr int waiting = 0b100, playing = 0b010, over = 0b001;
+    constexpr int start = 128, floor = 208; // Heights, counted down from the top of the screen
+    constexpr int panda = 27;               // Its last place of the screen, counted from the right
+
+    auto *game = example.labeled("GAME");
+    auto *heightChip = example.labeled("HEIGHT");
+    auto *tens = example.labeled("TENS");
+    auto *ones = example.labeled("ONES");
+    QList<GraphicElement *> places;
+    for (int place = 0; place <= panda + 1; ++place) {
+        places.append(example.labeled(QString::number(place)));
+    }
+
+    const auto state = [&] { return Example::output(game, 0, 3); };
+    const auto height = [&] { return Example::output(heightChip, 0, 8); };
+    const auto score = [&] { return 10 * Example::output(tens, 0, 4) + Example::output(ones, 0, 4); };
+    const auto flap = [&] {
+        example.set(button, true);
+        example.pulse(clock);
+        example.set(button, false);
+        example.pulse(clock);
+    };
+    // The height of the middle of the next gap, or of the screen if no pipe is coming
+    const auto nextGap = [&] {
+        for (int place = panda + 1; place >= 0; --place) {
+            const int pipe = Example::output(places.at(place), 0, 4);
+            if (pipe & 0b1000) {
+                return 16 * (pipe & 0b111) + 60;
+            }
+        }
+        return start;
+    };
+
+    // It waits for the player, however long that takes
+    for (int turn = 0; turn < 5; ++turn) {
+        example.pulse(clock);
+    }
+    QCOMPARE(state(), waiting);
+    QCOMPARE(height(), start);
+    QCOMPARE(score(), 0);
+
+    // A flap starts the game, and the panda goes up before it falls
+    flap();
+    QCOMPARE(state(), playing);
+    example.pulse(clock);
+    example.pulse(clock);
+    QVERIFY(height() < start);
+
+    // Without another flap it falls to the ground, and stays there
+    for (int turn = 0; turn < 60 && state() == playing; ++turn) {
+        example.pulse(clock);
+    }
+    QCOMPARE(state(), over);
+    const int fallen = height();
+    QVERIFY(fallen >= floor);
+    example.pulse(clock);
+    QCOMPARE(height(), fallen);
+
+    // A flap goes back to the start
+    flap();
+    example.pulse(clock);
+    QCOMPARE(state(), waiting);
+    QCOMPARE(height(), start);
+
+    // Flapping whenever the panda is about to be too low takes it through the first gap
+    flap();
+    for (int turn = 0; turn < 200 && score() == 0; ++turn) {
+        const int before = height();
+        example.pulse(clock);
+        if (height() + 2 * (height() - before) > nextGap()) {
+            flap();
+        }
+    }
+    QCOMPARE(score(), 1);
+    QCOMPARE(state(), playing);
+
+    // Flapping all the time takes it to the top of the screen, and into the next pipe
+    for (int turn = 0; turn < 60 && state() == playing; ++turn) {
+        flap();
+    }
+    QCOMPARE(state(), over);
+    QVERIFY(height() < floor);
 }
