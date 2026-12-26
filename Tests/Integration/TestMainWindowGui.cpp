@@ -3828,6 +3828,40 @@ void TestMainWindowGui::testExamplesMenuHiddenWhenNoExamplesDirectoryFound()
     QVERIFY(!menuExamples->menuAction()->isVisible());
 }
 
+void TestMainWindowGui::testExamplesMenuListsFoldersAsOneExample()
+{
+    // The menu looks for Examples/ from the current directory: give it one of our own
+    const QString originalCwd = QDir::currentPath();
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    for (const auto *folder : {"Examples/big-game", "Examples/only-chips"}) {
+        QVERIFY(QDir(dir.path()).mkpath(folder));
+    }
+    for (const auto *name : {"adder.panda", "zebra.panda", "big-game/big-game.panda", "big-game/chip.panda",
+                             "only-chips/chip.panda"}) {
+        QFile file(dir.path() + "/Examples/" + name);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+    }
+    QVERIFY(QDir::setCurrent(dir.path()));
+
+    Settings::setLanguage("en");
+    std::unique_ptr<MainWindow> window(new MainWindow());
+
+    QVERIFY(QDir::setCurrent(originalCwd));
+
+    auto *menuExamples = window->findChild<QMenu *>("menuExamples");
+    QVERIFY(menuExamples);
+    QStringList titles;
+    QStringList files;
+    const auto actions = menuExamples->actions();
+    for (const auto *action : actions) {
+        titles.append(action->text());
+        files.append(action->data().toString());
+    }
+    QCOMPARE(titles, QStringList({"Adder", "Big Game", "Zebra"}));
+    QCOMPARE(files.at(1), QString("Examples/big-game/big-game.panda"));
+}
+
 void TestMainWindowGui::testPopulateContentMenuOpenFolderAction()
 {
     std::unique_ptr<MainWindow> window(createMW());

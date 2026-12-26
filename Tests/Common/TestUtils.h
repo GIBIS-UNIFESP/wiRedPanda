@@ -23,6 +23,7 @@
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
 #include <QFile>
+#include <QFileInfo>
 #include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -156,6 +157,12 @@ std::unique_ptr<WorkSpace> createWorkspace();
  * @return QString path to examples
  */
 QString examplesDir();
+
+/**
+ * @brief Get the example circuits the Examples menu lists
+ * @return Every circuit in the examples directory, and in each of its folders the one named after it
+ */
+QFileInfoList exampleFiles();
 
 /**
  * @brief Get the path to the backward compatibility test directory

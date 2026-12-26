@@ -180,7 +180,7 @@ void TestExamples::testEveryExampleHasATest()
     for (int i = 0; i < metaObject()->methodCount(); ++i) {
         tests.append(QString::fromLatin1(metaObject()->method(i).name()).toLower());
     }
-    const auto files = QDir(TestUtils::examplesDir()).entryInfoList({"*.panda"});
+    const auto files = TestUtils::exampleFiles();
     QVERIFY(!files.isEmpty());
     for (const auto &file : files) {
         const QString name = "test" + file.baseName().remove('-').remove('_').toLower();

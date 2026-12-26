@@ -241,9 +241,21 @@ void MainWindow::setupExamplesMenu()
     const QString examplesPath = InstallRelativePaths::resolve(QStringLiteral("Examples"));
 
     if (!examplesPath.isEmpty()) {
-        const auto entryList = QDir(examplesPath).entryList({"*.panda"}, QDir::Files);
+        const QDir examplesDir(examplesPath);
+        QStringList entryList = examplesDir.entryList({"*.panda"}, QDir::Files);
 
-        for (const auto &entry : entryList) {
+        // An example made of several files has its own folder, where only the circuit named
+        // after the folder is the example: the others are its chips.
+        const auto folders = examplesDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        for (const auto &folder : folders) {
+            const QString entry = folder + "/" + folder + ".panda";
+            if (examplesDir.exists(entry)) {
+                entryList.append(entry);
+            }
+        }
+        entryList.sort();
+
+        for (const auto &entry : std::as_const(entryList)) {
             // Show a prettified title ("display-4bits-counter.panda" -> "Display 4bits
             // Counter") but keep the real path in setData() so the lookup never depends on
             // the (translatable, prettified) label — same pattern as the Recent Files menu.

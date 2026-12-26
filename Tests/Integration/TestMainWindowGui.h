@@ -224,6 +224,7 @@ private slots:
 
     void testConstructorWithFileNameArgumentLoadsFile();
     void testExamplesMenuHiddenWhenNoExamplesDirectoryFound();
+    void testExamplesMenuListsFoldersAsOneExample();
     void testPopulateContentMenuOpenFolderAction();
     void testPopulateContentMenuOpenFolderActionShowsWarningWhenUnwritable();
     void testEditSubcircuitRequestedOpensICTab();

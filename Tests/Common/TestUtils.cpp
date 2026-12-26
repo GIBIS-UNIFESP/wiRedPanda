@@ -106,6 +106,20 @@ QString examplesDir()
     return QString(QUOTE(CURRENTDIR)) + "/../Examples/";
 }
 
+QFileInfoList exampleFiles()
+{
+    const QDir dir(examplesDir());
+    auto files = dir.entryInfoList({"*.panda"}, QDir::Files);
+    const auto folders = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const auto &folder : folders) {
+        const QFileInfo file(dir.filePath(folder + "/" + folder + ".panda"));
+        if (file.exists()) {
+            files.append(file);
+        }
+    }
+    return files;
+}
+
 QString backwardCompatibilityDir()
 {
     return QString(QUOTE(CURRENTDIR)) + "/../Tests/BackwardCompatibility/";

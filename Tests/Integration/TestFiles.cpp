@@ -15,8 +15,7 @@ void TestFiles::testFiles_data()
 {
     QTest::addColumn<QString>("filePath");
 
-    const QDir examplesDir(TestUtils::examplesDir());
-    const auto files = examplesDir.entryInfoList(QStringList("*.panda"));
+    const auto files = TestUtils::exampleFiles();
     QVERIFY2(!files.empty(), "No .panda example files found in examples directory");
 
     for (const auto &fileInfo : files) {
