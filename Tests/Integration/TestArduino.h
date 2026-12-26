@@ -178,4 +178,8 @@ private slots:
 
     /// The clocks of a sketch change as often as the ones in the app, however long loop() takes.
     void testExportedClocksKeepTheirSpeed();
+
+    /// Every flip-flop of a sketch stores the data from before the edge, and takes a clock that is high when the board
+    /// turns on for no edge, as in the app.
+    void testExportedFlipFlopsStoreWhatTheAppStores();
 };

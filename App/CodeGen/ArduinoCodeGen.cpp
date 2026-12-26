@@ -145,7 +145,7 @@ void ArduinoCodeGen::generate()
 {
     try {
         m_txInputPorts = Scene::wirelessTxInputPorts(m_elements);
-        m_hasSequential = hasNativeMemory(m_elements);
+        m_hasSequential = !nativeMemory(m_elements).isEmpty();
 
         int requiredInputPins = 0;
         int requiredOutputPins = 0;
@@ -330,10 +330,7 @@ void ArduinoCodeGen::declareAuxVariablesRec(const QVector<GraphicElement *> &ele
                         portVarName += "_out" + QString::number(i); // LCOV_EXCL_LINE -- needs an IC whose external output port has no name; deferred
                     }
                     m_varMap[externalPort] = portVarName;
-                    if (!m_declaredVariables.contains(portVarName)) {
-                        m_stream << "bool " << portVarName << " = " << highLow(externalPort->defaultValue()) << ";" << Qt::endl;
-                        m_declaredVariables.append(portVarName);
-                    }
+                    declareVariable(portVarName, externalPort->defaultValue());
                 }
             }
 
@@ -346,10 +343,7 @@ void ArduinoCodeGen::declareAuxVariablesRec(const QVector<GraphicElement *> &ele
                     if (m_varMap.value(internalPort).isEmpty()) {
                         const QString portVarName = QString("aux_ic_input_%1%2_%3_%4").arg(icPrefix, removeForbiddenChars(ic->label()), QString::number(counter - 1), QString::number(i));
                         m_varMap[internalPort] = portVarName;
-                        if (!m_declaredVariables.contains(portVarName)) {
-                            m_stream << "bool " << portVarName << " = LOW;" << Qt::endl;
-                            m_declaredVariables.append(portVarName);
-                        }
+                        declareVariable(portVarName, Status::Inactive);
                     }
                 }
             }
@@ -396,67 +390,30 @@ void ArduinoCodeGen::declareAuxVariablesRec(const QVector<GraphicElement *> &ele
 
         for (auto *port : outputs) {
             const QString varName2 = m_varMap.value(port);
-            if (!m_declaredVariables.contains(varName2)) {
-                m_stream << "bool " << varName2 << " = " << highLow(port->defaultValue()) << ";" << Qt::endl;
-                m_declaredVariables.append(varName2);
-            }
+            declareVariable(varName2, port->defaultValue());
 
             // Staging variable for non-blocking sequential commit (see emitTickDriver).
             if (elm->elementGroup() == ElementGroup::Memory) {
                 m_stream << "bool " << varName2 << "_next = " << highLow(port->defaultValue()) << ";" << Qt::endl;
             }
 
-            switch (elm->elementType()) {
-            case ElementType::Clock: {
-                if (!isBox) {
-                    declareClockTimer(elm, varName2);
-                }
-                break;
-            }
-            case ElementType::DFlipFlop: {
-                m_stream << "bool " << varName2 << "_inclk = LOW;" << Qt::endl;
-                m_stream << "bool " << varName2 << "_last = LOW;" << Qt::endl;
-                break;
-            }
-            case ElementType::TFlipFlop:
-            case ElementType::SRFlipFlop:
-            case ElementType::JKFlipFlop: {
-                m_stream << "bool " << varName2 << "_inclk = LOW;" << Qt::endl;
-                break;
-            }
-            case ElementType::And:
-            case ElementType::AudioBox:
-            case ElementType::Buzzer:
-            case ElementType::DLatch:
-            case ElementType::Demux:
-            case ElementType::Display14:
-            case ElementType::Display16:
-            case ElementType::Display7:
-            case ElementType::IC:
-            case ElementType::InputButton:
-            case ElementType::InputGnd:
-            case ElementType::InputRotary:
-            case ElementType::InputSwitch:
-            case ElementType::InputVcc:
-            case ElementType::JKLatch:
-            case ElementType::Led:
-            case ElementType::Line:
-            case ElementType::Mux:
-            case ElementType::Nand:
-            case ElementType::Node:
-            case ElementType::Nor:
-            case ElementType::Not:
-            case ElementType::Or:
-            case ElementType::SRLatch:
-            case ElementType::Text:
-            case ElementType::TruthTable:
-            case ElementType::Unknown:
-            case ElementType::Xnor:
-            case ElementType::Xor:
-                break;
+            if ((elm->elementType() == ElementType::Clock) && !isBox) {
+                declareClockTimer(elm, varName2);
             }
         }
+
+        declarePreviousInputs(elm);
     }
+}
+
+void ArduinoCodeGen::declareVariable(const QString &name, const Status initial)
+{
+    const auto isDeclared = [&name](const auto &variable) { return variable.first == name; };
+    if (std::any_of(m_declaredVariables.cbegin(), m_declaredVariables.cend(), isDeclared)) {
+        return;
+    }
+    m_stream << "bool " << name << " = " << highLow(initial) << ";" << Qt::endl;
+    m_declaredVariables.append({name, highLow(initial)});
 }
 
 void ArduinoCodeGen::declareClockTimer(const GraphicElement *clock, const QString &varName)
@@ -508,98 +465,69 @@ void ArduinoCodeGen::declareSequentialStateRec(const QVector<GraphicElement *> &
             continue; // LCOV_EXCL_LINE
         }
 
-        switch (elm->elementType()) {
-        case ElementType::Clock:
-            // Mirror declareAuxVariablesRec: only top-level clocks are time-driven.
-            if (topLevel) {
-                declareClockTimer(elm, varName);
-            }
-            break;
-        case ElementType::DFlipFlop:
-            m_stream << "bool " << varName << "_inclk = LOW;" << Qt::endl;
-            m_stream << "bool " << varName << "_last = LOW;" << Qt::endl;
-            break;
-        case ElementType::TFlipFlop:
-        case ElementType::SRFlipFlop:
-        case ElementType::JKFlipFlop:
-            m_stream << "bool " << varName << "_inclk = LOW;" << Qt::endl;
-            break;
-        case ElementType::And:
-        case ElementType::AudioBox:
-        case ElementType::Buzzer:
-        case ElementType::DLatch:
-        case ElementType::Demux:
-        case ElementType::Display14:
-        case ElementType::Display16:
-        case ElementType::Display7:
-        case ElementType::IC:
-        case ElementType::InputButton:
-        case ElementType::InputGnd:
-        case ElementType::InputRotary:
-        case ElementType::InputSwitch:
-        case ElementType::InputVcc:
-        case ElementType::JKLatch:
-        case ElementType::Led:
-        case ElementType::Line:
-        case ElementType::Mux:
-        case ElementType::Nand:
-        case ElementType::Node:
-        case ElementType::Nor:
-        case ElementType::Not:
-        case ElementType::Or:
-        case ElementType::SRLatch:
-        case ElementType::Text:
-        case ElementType::TruthTable:
-        case ElementType::Unknown:
-        case ElementType::Xnor:
-        case ElementType::Xor:
-            break;
+        // Mirror declareAuxVariablesRec: only top-level clocks are time-driven.
+        if ((elm->elementType() == ElementType::Clock) && topLevel) {
+            declareClockTimer(elm, varName);
         }
+        declarePreviousInputs(elm);
     }
 }
 
-bool ArduinoCodeGen::hasNativeMemory(const QVector<GraphicElement *> &elements)
+QList<std::pair<int, QString>> ArduinoCodeGen::previousInputs(const ElementType type)
 {
-    for (auto *elm : elements) {
-        if (elm->elementGroup() == ElementGroup::Memory) {
-            return true;
-        }
-        if (elm->elementType() == ElementType::IC) {
-            if (auto *ic = qobject_cast<IC *>(elm)) {
-                if (hasNativeMemory(ic->internalElements())) {
-                    return true;
-                }
-            }
-        }
+    if ((type == ElementType::DFlipFlop) || (type == ElementType::TFlipFlop)) {
+        return {{1, "_inclk"}, {0, "_last"}};
     }
-    return false;
+    if (type == ElementType::JKFlipFlop) {
+        return {{1, "_inclk"}, {0, "_last_j"}, {2, "_last_k"}};
+    }
+    if (type == ElementType::SRFlipFlop) {
+        return {{1, "_inclk"}, {0, "_last_s"}, {2, "_last_r"}};
+    }
+    return {};
 }
 
-void ArduinoCodeGen::emitCommitFlipFlopsRec(const QVector<GraphicElement *> &elements)
+void ArduinoCodeGen::declarePreviousInputs(const GraphicElement *elm)
 {
+    for (const auto &[index, suffix] : previousInputs(elm->elementType())) {
+        // The clock starts HIGH: if it is high when the board turns on, that is no edge
+        m_stream << "bool " << m_varMap.value(elm->outputPort(0)) << suffix << " = " << (index == 1 ? "HIGH" : "LOW") << ";" << Qt::endl;
+    }
+}
+
+QVector<GraphicElement *> ArduinoCodeGen::nativeMemory(const QVector<GraphicElement *> &elements)
+{
+    QVector<GraphicElement *> found;
     for (auto *elm : elements) {
-        if (elm->elementType() == ElementType::IC) {
-            if (auto *ic = qobject_cast<IC *>(elm)) {
-                emitCommitFlipFlopsRec(ic->internalElements());
-            }
-            continue;
-        }
-        if (elm->elementGroup() != ElementGroup::Memory) {
-            continue;
-        }
-        for (auto *port : elm->outputs()) {
-            const QString varName = m_varMap.value(port);
-            if (!varName.isEmpty()) {
-                m_stream << "    " << varName << " = " << varName << "_next;" << Qt::endl;
-            }
+        if (auto *ic = qobject_cast<IC *>(elm)) {
+            found += nativeMemory(ic->internalElements());
+        } else if (elm->elementGroup() == ElementGroup::Memory) {
+            found += elm;
         }
     }
+    return found;
 }
 
 void ArduinoCodeGen::emitCommitFlipFlops()
 {
+    const auto memory = nativeMemory(m_elements);
     m_stream << "void commitFlipFlops() {" << Qt::endl;
-    emitCommitFlipFlopsRec(m_elements);
+
+    // All of these before any output changes: one flip-flop's output can be the clock or the data of another
+    m_stream << "    // Clocks and data at the end of this tick, for the next one to compare with. //" << Qt::endl;
+    for (auto *elm : memory) {
+        for (const auto &[index, suffix] : previousInputs(elm->elementType())) {
+            m_stream << "    " << m_varMap.value(elm->outputPort(0)) << suffix << " = " << otherPortName(elm->inputPort(index)) << ";" << Qt::endl;
+        }
+    }
+
+    m_stream << "    // All outputs at once. //" << Qt::endl;
+    for (auto *elm : memory) {
+        for (auto *port : elm->outputs()) {
+            const QString varName = m_varMap.value(port);
+            m_stream << "    " << varName << " = " << varName << "_next;" << Qt::endl;
+        }
+    }
     m_stream << "}" << Qt::endl << Qt::endl;
 }
 
@@ -625,58 +553,53 @@ void ArduinoCodeGen::declareAuxVariables()
     m_stream << "/* ====== Aux. Variables ====== */" << Qt::endl;
 
     for (const auto &pin : std::as_const(m_inputMap)) {
-        const QString valVarName = pin.m_varName + "_val";
-        if (!m_declaredVariables.contains(valVarName)) {
-            m_stream << "bool " << valVarName << " = LOW;" << Qt::endl;
-            m_declaredVariables.append(valVarName);
-        }
+        declareVariable(pin.m_varName + "_val", Status::Inactive);
     }
 
     declareAuxVariablesRec(m_elements, false, {});
     m_stream << Qt::endl;
 }
 
-void ArduinoCodeGen::emitFlipFlopBlock(GraphicElement *elm, const QString &typeName, const QString &firstOut,
-                                       const QString &secondOut, int clockInputIndex, int presetInputIndex,
-                                       int clearInputIndex, const std::function<void()> &edgeLogic,
-                                       const std::function<void()> &stateEpilogue)
+void ArduinoCodeGen::emitMemoryBlock(GraphicElement *elm, const QString &typeName, const std::function<void()> &rules)
 {
-    QString clk = otherPortName(elm->inputPort(clockInputIndex));
-    QString inclk = firstOut + "_inclk";
-    QString firstOutNext = firstOut + "_next";
-    QString secondOutNext = secondOut + "_next";
-
-    m_stream << QString("    //%1 FlipFlop").arg(typeName) << Qt::endl;
+    m_stream << "    //" << typeName << Qt::endl;
     // Sample only during the settle phase (g_sample); the post-commit re-settle
     // re-evaluates combinational logic without re-clocking. Outputs are staged to
     // <out>_next and published together by commitFlipFlops() — non-blocking
     // semantics so gated clocks read pre-edge state, matching the engine.
-    m_stream << QString("    if (g_sample) {") << Qt::endl;
-    m_stream << QString("    if (%1 && !%2) { ").arg(clk, inclk) << Qt::endl;
-
-    // Type-specific edge behavior (writes the _next staging variables).
-    edgeLogic();
-
-    m_stream << QString("    }") << Qt::endl;
-
-    // Preset/Clear logic (common to all edge-triggered flip-flops), staged.
-    QString prst = otherPortName(elm->inputPort(presetInputIndex));
-    QString clr = otherPortName(elm->inputPort(clearInputIndex));
-    m_stream << QString("    if (!%1 || !%2) { ").arg(prst, clr) << Qt::endl;
-    m_stream << QString("        %1 = !%2; //Preset").arg(firstOutNext, prst) << Qt::endl;
-    m_stream << QString("        %1 = !%2; //Clear").arg(secondOutNext, clr) << Qt::endl;
-    m_stream << QString("    }") << Qt::endl;
-
-    // Clock-level update for edge detection.
-    m_stream << "    " << inclk << " = " << clk << ";" << Qt::endl;
-
-    // Per-sample epilogue (e.g. the one-tick data latch for D/T flip-flops).
-    if (stateEpilogue) {
-        stateEpilogue();
+    m_stream << "    if (g_sample) {" << Qt::endl;
+    // Every pass starts from the outputs before the tick, so only the last one, with everything settled, counts:
+    // a clock that goes through gates can move on the way there, and that is no edge.
+    for (auto *port : elm->outputs()) {
+        const QString varName = m_varMap.value(port);
+        m_stream << "    " << varName << "_next = " << varName << ";" << Qt::endl;
     }
+    rules();
+    m_stream << "    }" << Qt::endl; // end if (g_sample)
+    m_stream << "    //End of " << typeName << Qt::endl;
+}
 
-    m_stream << QString("    }") << Qt::endl; // end if (g_sample)
-    m_stream << QString("    //End of %1 FlipFlop").arg(typeName) << Qt::endl;
+void ArduinoCodeGen::emitFlipFlopBlock(GraphicElement *elm, const QString &typeName, const QString &firstOut,
+                                       const QString &secondOut, int clockInputIndex, int presetInputIndex,
+                                       int clearInputIndex, const std::function<void()> &edgeLogic)
+{
+    emitMemoryBlock(elm, typeName + " FlipFlop", [&] {
+        const QString clk = otherPortName(elm->inputPort(clockInputIndex));
+        m_stream << QString("    if (%1 && !%2_inclk) { ").arg(clk, firstOut) << Qt::endl;
+
+        // Type-specific edge behavior (writes the _next staging variables).
+        edgeLogic();
+
+        m_stream << QString("    }") << Qt::endl;
+
+        // Preset/Clear logic (common to all edge-triggered flip-flops), staged.
+        const QString prst = otherPortName(elm->inputPort(presetInputIndex));
+        const QString clr = otherPortName(elm->inputPort(clearInputIndex));
+        m_stream << QString("    if (!%1 || !%2) { ").arg(prst, clr) << Qt::endl;
+        m_stream << QString("        %1_next = !%2; //Preset").arg(firstOut, prst) << Qt::endl;
+        m_stream << QString("        %1_next = !%2; //Clear").arg(secondOut, clr) << Qt::endl;
+        m_stream << QString("    }") << Qt::endl;
+    });
 }
 
 void ArduinoCodeGen::setup()
@@ -800,127 +723,99 @@ void ArduinoCodeGen::emitDFlipFlop(GraphicElement *elm, const QString &firstOut)
 {
     auto *outputPort1 = elm->outputPort(1);
     if (!outputPort1) return;
-    QString secondOut = m_varMap.value(outputPort1);
-    QString firstOutNext = firstOut + "_next";
-    QString secondOutNext = secondOut + "_next";
-    QString data = otherPortName(elm->inputPort(0));
-    QString last = firstOut + "_last";
-    emitFlipFlopBlock(elm, "D", firstOut, secondOut, /*clk*/1, /*preset*/2, /*clear*/3,
-        [this, &last, &firstOutNext, &secondOutNext]() {
-            m_stream << QString("        %1 = %2;").arg(firstOutNext, last) << Qt::endl;
-            m_stream << QString("        %1 = !%2;").arg(secondOutNext, last) << Qt::endl;
-        },
-        [this, &last, &data]() {
-            m_stream << "        " << last << " = " << data << ";" << Qt::endl;
-        });
+    const QString secondOut = m_varMap.value(outputPort1);
+    const QString last = firstOut + "_last";
+    emitFlipFlopBlock(elm, "D", firstOut, secondOut, /*clk*/1, /*preset*/2, /*clear*/3, [&] {
+        m_stream << QString("        %1_next = %2;").arg(firstOut, last) << Qt::endl;
+        m_stream << QString("        %1_next = !%2;").arg(secondOut, last) << Qt::endl;
+    });
 }
 
 void ArduinoCodeGen::emitDLatch(GraphicElement *elm, const QString &firstOut)
 {
     auto *outputPort1 = elm->outputPort(1);
     if (!outputPort1) return;
-    QString secondOut = m_varMap.value(outputPort1);
-    QString firstOutNext = firstOut + "_next";
-    QString secondOutNext = secondOut + "_next";
-    QString data = otherPortName(elm->inputPort(0));
-    QString clk = otherPortName(elm->inputPort(1));
-    m_stream << QString("    //D Latch") << Qt::endl;
-    m_stream << QString("    if (g_sample) {") << Qt::endl;
-    m_stream << QString("    if (%1) { ").arg(clk) << Qt::endl;
-    m_stream << QString("        %1 = %2;").arg(firstOutNext, data) << Qt::endl;
-    m_stream << QString("        %1 = !%2;").arg(secondOutNext, data) << Qt::endl;
-    m_stream << QString("    }") << Qt::endl;
-    m_stream << QString("    }") << Qt::endl;
-    m_stream << QString("    //End of D Latch") << Qt::endl;
+    const QString secondOut = m_varMap.value(outputPort1);
+    const QString data = otherPortName(elm->inputPort(0));
+    const QString enable = otherPortName(elm->inputPort(1));
+    emitMemoryBlock(elm, "D Latch", [&] {
+        m_stream << QString("    if (%1) { ").arg(enable) << Qt::endl;
+        m_stream << QString("        %1_next = %2;").arg(firstOut, data) << Qt::endl;
+        m_stream << QString("        %1_next = !%2;").arg(secondOut, data) << Qt::endl;
+        m_stream << QString("    }") << Qt::endl;
+    });
 }
 
 void ArduinoCodeGen::emitJKFlipFlop(GraphicElement *elm, const QString &firstOut)
 {
     auto *outputPort1 = elm->outputPort(1);
     if (!outputPort1) return;
-    QString secondOut = m_varMap.value(outputPort1);
-    QString firstOutNext = firstOut + "_next";
-    QString secondOutNext = secondOut + "_next";
-    QString j = otherPortName(elm->inputPort(0));
-    QString k = otherPortName(elm->inputPort(2));
-    emitFlipFlopBlock(elm, "JK", firstOut, secondOut, /*clk*/1, /*preset*/3, /*clear*/4,
-        [this, &j, &k, &firstOut, &secondOut, &firstOutNext, &secondOutNext]() {
-            m_stream << QString("        if (%1 && %2) { ").arg(j, k) << Qt::endl;
-            m_stream << QString("            bool aux = %1;").arg(firstOut) << Qt::endl;
-            m_stream << QString("            %1 = %2;").arg(firstOutNext, secondOut) << Qt::endl;
-            m_stream << QString("            %1 = aux;").arg(secondOutNext) << Qt::endl;
-            m_stream << QString("        } else if (%1) {").arg(j) << Qt::endl;
-            m_stream << QString("            %1 = 1;").arg(firstOutNext) << Qt::endl;
-            m_stream << QString("            %1 = 0;").arg(secondOutNext) << Qt::endl;
-            m_stream << QString("        } else if (%1) {").arg(k) << Qt::endl;
-            m_stream << QString("            %1 = 0;").arg(firstOutNext) << Qt::endl;
-            m_stream << QString("            %1 = 1;").arg(secondOutNext) << Qt::endl;
-            m_stream << QString("        }") << Qt::endl;
-        });
+    const QString secondOut = m_varMap.value(outputPort1);
+    const QString j = firstOut + "_last_j";
+    const QString k = firstOut + "_last_k";
+    emitFlipFlopBlock(elm, "JK", firstOut, secondOut, /*clk*/1, /*preset*/3, /*clear*/4, [&] {
+        m_stream << QString("        if (%1 && %2) { ").arg(j, k) << Qt::endl;
+        m_stream << QString("            %1_next = %2;").arg(firstOut, secondOut) << Qt::endl;
+        m_stream << QString("            %1_next = %2;").arg(secondOut, firstOut) << Qt::endl;
+        m_stream << QString("        } else if (%1) {").arg(j) << Qt::endl;
+        m_stream << QString("            %1_next = 1;").arg(firstOut) << Qt::endl;
+        m_stream << QString("            %1_next = 0;").arg(secondOut) << Qt::endl;
+        m_stream << QString("        } else if (%1) {").arg(k) << Qt::endl;
+        m_stream << QString("            %1_next = 0;").arg(firstOut) << Qt::endl;
+        m_stream << QString("            %1_next = 1;").arg(secondOut) << Qt::endl;
+        m_stream << QString("        }") << Qt::endl;
+    });
 }
 
 void ArduinoCodeGen::emitSRFlipFlop(GraphicElement *elm, const QString &firstOut)
 {
     auto *outputPort1 = elm->outputPort(1);
     if (!outputPort1) return;
-    QString secondOut = m_varMap.value(outputPort1);
-    QString firstOutNext = firstOut + "_next";
-    QString secondOutNext = secondOut + "_next";
-    QString s = otherPortName(elm->inputPort(0));
-    QString r = otherPortName(elm->inputPort(2));
-    emitFlipFlopBlock(elm, "SR", firstOut, secondOut, /*clk*/1, /*preset*/3, /*clear*/4,
-        [this, &s, &r, &firstOutNext, &secondOutNext]() {
-            m_stream << QString("        if (%1 && %2) { ").arg(s, r) << Qt::endl;
-            m_stream << QString("            %1 = 1;").arg(firstOutNext) << Qt::endl;
-            m_stream << QString("            %1 = 1;").arg(secondOutNext) << Qt::endl;
-            m_stream << QString("        } else if (%1 != %2) {").arg(s, r) << Qt::endl;
-            m_stream << QString("            %1 = %2;").arg(firstOutNext, s) << Qt::endl;
-            m_stream << QString("            %1 = %2;").arg(secondOutNext, r) << Qt::endl;
-            m_stream << QString("        }") << Qt::endl;
-        });
+    const QString secondOut = m_varMap.value(outputPort1);
+    const QString s = firstOut + "_last_s";
+    const QString r = firstOut + "_last_r";
+    emitFlipFlopBlock(elm, "SR", firstOut, secondOut, /*clk*/1, /*preset*/3, /*clear*/4, [&] {
+        // Both on gives 1 and 1, as in the app
+        m_stream << QString("        if (%1 || %2) { ").arg(s, r) << Qt::endl;
+        m_stream << QString("            %1_next = %2;").arg(firstOut, s) << Qt::endl;
+        m_stream << QString("            %1_next = %2;").arg(secondOut, r) << Qt::endl;
+        m_stream << QString("        }") << Qt::endl;
+    });
 }
 
 void ArduinoCodeGen::emitTFlipFlop(GraphicElement *elm, const QString &firstOut)
 {
     auto *outputPort1 = elm->outputPort(1);
     if (!outputPort1) return;
-    QString secondOut = m_varMap.value(outputPort1);
-    QString firstOutNext = firstOut + "_next";
-    QString secondOutNext = secondOut + "_next";
-    QString t = otherPortName(elm->inputPort(0));
-    emitFlipFlopBlock(elm, "T", firstOut, secondOut, /*clk*/1, /*preset*/2, /*clear*/3,
-        [this, &t, &firstOut, &firstOutNext, &secondOutNext]() {
-            // Toggle reading the pre-edge Q: Q' = !Q, ~Q' = Q (old).
-            m_stream << QString("        if (%1) { ").arg(t) << Qt::endl;
-            m_stream << QString("            %1 = !%2;").arg(firstOutNext, firstOut) << Qt::endl;
-            m_stream << QString("            %1 = %2;").arg(secondOutNext, firstOut) << Qt::endl;
-            m_stream << QString("        }") << Qt::endl;
-        });
+    const QString secondOut = m_varMap.value(outputPort1);
+    const QString last = firstOut + "_last";
+    emitFlipFlopBlock(elm, "T", firstOut, secondOut, /*clk*/1, /*preset*/2, /*clear*/3, [&] {
+        m_stream << QString("        if (%1) { ").arg(last) << Qt::endl;
+        m_stream << QString("            %1_next = !%1;").arg(firstOut) << Qt::endl;
+        m_stream << QString("            %1_next = !%1;").arg(secondOut) << Qt::endl;
+        m_stream << QString("        }") << Qt::endl;
+    });
 }
 
 void ArduinoCodeGen::emitSRLatch(GraphicElement *elm, const QString &firstOut)
 {
     auto *outputPort1 = elm->outputPort(1);
     if (!outputPort1) return;
-    QString secondOut = m_varMap.value(outputPort1);
-    QString firstOutNext = firstOut + "_next";
-    QString secondOutNext = secondOut + "_next";
-    QString s = otherPortName(elm->inputPort(0));
-    QString r = otherPortName(elm->inputPort(1));
-    m_stream << QString("    //SR Latch") << Qt::endl;
-    m_stream << QString("    if (g_sample) {") << Qt::endl;
-    m_stream << QString("    if (%1 && %2) { ").arg(s, r) << Qt::endl;
-    m_stream << QString("        %1 = LOW;").arg(firstOutNext) << Qt::endl;
-    m_stream << QString("        %1 = LOW;").arg(secondOutNext) << Qt::endl;
-    m_stream << QString("    } else if (%1) { ").arg(s) << Qt::endl;
-    m_stream << QString("        %1 = HIGH;").arg(firstOutNext) << Qt::endl;
-    m_stream << QString("        %1 = LOW;").arg(secondOutNext) << Qt::endl;
-    m_stream << QString("    } else if (%1) { ").arg(r) << Qt::endl;
-    m_stream << QString("        %1 = LOW;").arg(firstOutNext) << Qt::endl;
-    m_stream << QString("        %1 = HIGH;").arg(secondOutNext) << Qt::endl;
-    m_stream << QString("    }") << Qt::endl;
-    m_stream << QString("    }") << Qt::endl;
-    m_stream << QString("    //End of SR Latch") << Qt::endl;
+    const QString secondOut = m_varMap.value(outputPort1);
+    const QString s = otherPortName(elm->inputPort(0));
+    const QString r = otherPortName(elm->inputPort(1));
+    emitMemoryBlock(elm, "SR Latch", [&] {
+        m_stream << QString("    if (%1 && %2) { ").arg(s, r) << Qt::endl;
+        m_stream << QString("        %1_next = LOW;").arg(firstOut) << Qt::endl;
+        m_stream << QString("        %1_next = LOW;").arg(secondOut) << Qt::endl;
+        m_stream << QString("    } else if (%1) { ").arg(s) << Qt::endl;
+        m_stream << QString("        %1_next = HIGH;").arg(firstOut) << Qt::endl;
+        m_stream << QString("        %1_next = LOW;").arg(secondOut) << Qt::endl;
+        m_stream << QString("    } else if (%1) { ").arg(r) << Qt::endl;
+        m_stream << QString("        %1_next = LOW;").arg(firstOut) << Qt::endl;
+        m_stream << QString("        %1_next = HIGH;").arg(secondOut) << Qt::endl;
+        m_stream << QString("    }") << Qt::endl;
+    });
 }
 
 void ArduinoCodeGen::emitMux(GraphicElement *elm)
@@ -1318,7 +1213,7 @@ void ArduinoCodeGen::generateTestbench(const QString &tbFileName, const QVector<
 
     QIODevice *savedDevice = m_stream.device();
     m_stream.setDevice(&tbFile);
-    m_hasSequential = hasNativeMemory(m_elements);
+    m_hasSequential = !nativeMemory(m_elements).isEmpty();
 
     try {
         m_stream << "// ============================================================ //" << Qt::endl;
@@ -1345,8 +1240,8 @@ void ArduinoCodeGen::generateTestbench(const QString &tbFileName, const QVector<
 
         // Aux variable declarations (same as production sketch)
         m_stream << "/* ====== Aux. Variables ====== */" << Qt::endl;
-        for (const auto &varName : std::as_const(m_declaredVariables)) {
-            m_stream << "bool " << varName << " = LOW;" << Qt::endl;
+        for (const auto &[varName, value] : std::as_const(m_declaredVariables)) {
+            m_stream << "bool " << varName << " = " << value << ";" << Qt::endl;
         }
         // Extra state variables for clocks and flip-flops, including those nested
         // inside ICs — computeLogic() recurses into them, so their _inclk/_last

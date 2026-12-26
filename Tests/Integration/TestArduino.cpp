@@ -29,6 +29,7 @@ QString TestArduino::s_cliCachePath;
 #include "App/Element/ElementFactory.h"
 #include "App/Element/GraphicElement.h"
 #include "App/Element/GraphicElementInput.h"
+#include "App/Element/GraphicElements/DFlipFlop.h"
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/GraphicElements/Node.h"
@@ -2948,6 +2949,7 @@ namespace {
 /// C++ over `bool` globals; only the pin calls and the elapsedMillis type come from the board.
 constexpr auto kArduinoStubs = R"CPP(
 #include <cstdio>
+#include <initializer_list>
 #define HIGH true
 #define LOW  false
 #define INPUT 0
@@ -2957,12 +2959,12 @@ static const pin_t A0 = 14, A1 = 15, A2 = 16, A3 = 17, A4 = 18, A5 = 19;
 static bool g_clockPin = false;
 inline void pinMode(pin_t, int) {}
 inline bool digitalRead(pin_t) { return g_clockPin; }
+static bool g_levels[80] = {};
 static int g_changes[80] = {}; // how often each pin changed
 inline void digitalWrite(pin_t pin, bool level)
 {
-    static bool levels[80] = {};
-    g_changes[pin] += (levels[pin] != level);
-    levels[pin] = level;
+    g_changes[pin] += (g_levels[pin] != level);
+    g_levels[pin] = level;
 }
 )CPP";
 
@@ -3178,4 +3180,100 @@ int main()
         QVERIFY2(std::abs(changes.at(i) - expected) <= 1 + expected / 1000,
                  qPrintable(QString("%1 Hz changed %2 times in 20 s, not %3").arg(frequencies.at(i)).arg(changes.at(i)).arg(expected)));
     }
+}
+
+void TestArduino::testExportedFlipFlopsStoreWhatTheAppStores()
+{
+    // Checked at run time: after an unconditional skip, the compiler reports the rest as unreachable
+    if (QSysInfo::kernelType() != QLatin1String("linux")) {
+        QSKIP("running the sketch needs a host C++ compiler (Linux only)");
+    }
+    if (QStandardPaths::findExecutable("g++").isEmpty()) {
+        QSKIP("g++ not available");
+    }
+
+    // Two flip-flops change together on each edge of the switch. One is the clock of all the others and the other one
+    // their data, straight and inverted: the data has already changed when they see the edge
+    std::unique_ptr<WorkSpace> workspace = TestUtils::createWorkspace();
+    CircuitBuilder builder(workspace->scene());
+    auto *clockPin = new InputSwitch();
+    auto *clock = new DFlipFlop();
+    auto *data = new DFlipFlop();
+    builder.add(clockPin, clock, data);
+    for (auto *flipFlop : {clock, data}) {
+        builder.connect(clockPin, 0, flipFlop, 1);
+        builder.connect(flipFlop, 1, flipFlop, 0);
+    }
+    QList<GraphicElement *> flipFlops;
+    for (const auto type : {ElementType::DFlipFlop, ElementType::TFlipFlop, ElementType::JKFlipFlop, ElementType::SRFlipFlop}) {
+        for (const int side : {0, 1}) {
+            auto *flipFlop = ElementFactory::buildElement(type);
+            auto *led = new Led();
+            led->setLabel(QString("Q%1").arg(flipFlops.size()));
+            led->setPos(400, 100 * static_cast<int>(flipFlops.size()));
+            builder.add(flipFlop, led);
+            builder.connect(data, side, flipFlop, 0);
+            builder.connect(clock, 0, flipFlop, 1);
+            if ((type == ElementType::JKFlipFlop) || (type == ElementType::SRFlipFlop)) {
+                builder.connect(data, 1 - side, flipFlop, 2);
+            }
+            builder.connect(flipFlop, 0, led, 0);
+            flipFlops << flipFlop;
+        }
+    }
+
+    // The pin is high from the start, then changes every third tick
+    constexpr int ticks = 48;
+    const auto levelAt = [](const int tick) { return (tick / 3) % 2 == 0; };
+    clockPin->setOn(levelAt(0));
+    auto *sim = builder.initSimulation();
+    QStringList app;
+    for (int tick = 0; tick < ticks; ++tick) {
+        clockPin->setOn(levelAt(tick));
+        sim->update();
+        QString levels;
+        for (auto *flipFlop : std::as_const(flipFlops)) {
+            levels += (flipFlop->outputValue(0) == Status::Active) ? '1' : '0';
+        }
+        app << levels;
+    }
+    QCOMPARE(app.first(), QString("00000000"));
+    QVERIFY(QSet<QString>(app.cbegin(), app.cend()).size() > 2); // the circuit does something
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    ArduinoCodeGen generator(dir.filePath("sketch.ino"), workspace->scene()->elements());
+    generator.generate();
+    QFile sketch(dir.filePath("sketch.ino"));
+    QVERIFY(sketch.open(QIODevice::ReadOnly | QIODevice::Text));
+    const QString text = QString::fromUtf8(sketch.readAll());
+    QStringList pins;
+    for (int i = 0; i < static_cast<int>(flipFlops.size()); ++i) {
+        const auto match = QRegularExpression(QString("const int \\w+_q%1_\\w+ = (\\w+);").arg(i)).match(text);
+        QVERIFY2(match.hasMatch(), qPrintable(text));
+        pins << match.captured(1);
+    }
+
+    QString harness = QString::fromUtf8(kArduinoStubs);
+    harness += "#include \"sketch.ino\"\n";
+    harness += QString(R"CPP(
+int main()
+{
+    g_clockPin = true;
+    setup();
+    for (int tick = 0; tick < %1; ++tick) {
+        g_clockPin = (tick / 3) % 2 == 0;
+        loop();
+        for (int pin : {%2}) { printf("%d", g_levels[pin] ? 1 : 0); }
+        printf(" ");
+    }
+    return 0;
+}
+)CPP").replace("%1", QString::number(ticks)).replace("%2", pins.join(", "));
+    QString printed;
+    runSketch(dir, harness, printed);
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+    QCOMPARE(printed, app.join(' '));
 }

@@ -7,6 +7,9 @@
 
 #pragma once
 
+#include <functional>
+#include <utility>
+
 #include <QCoreApplication>
 #include <QFile>
 #include <QHash>
@@ -125,19 +128,20 @@ private:
     /// Returns the variable name of the signal driving \a port.
     QString otherPortName(Port *port);
     QString otherPortNameImpl(Port *port, QSet<Port *> &visited);
+    /// Emits one evaluation of a flip-flop or latch, whose \a rules write each output's `<out>_next`.
+    void emitMemoryBlock(GraphicElement *elm, const QString &typeName, const std::function<void()> &rules);
+    /// Emits an edge-triggered flip-flop: \a edgeLogic on a rising clock, then preset and clear.
     void emitFlipFlopBlock(GraphicElement *elm, const QString &typeName, const QString &firstOut,
                            const QString &secondOut, int clockInputIndex, int presetInputIndex,
-                           int clearInputIndex, const std::function<void()> &edgeLogic,
-                           const std::function<void()> &stateEpilogue = {});
-    /// Returns true if \a elements contains (recursively, through ICs) any native
-    /// sequential element (ElementGroup::Memory). When true the sketch uses the
-    /// non-blocking tick driver (sample → commit → re-settle).
-    static bool hasNativeMemory(const QVector<GraphicElement *> &elements);
-    /// Emits the commitFlipFlops() function: publishes every staged `<out>_next`
-    /// onto `<out>` across the hierarchy (the Arduino analogue of the engine's
-    /// synchronous sequential commit).
+                           int clearInputIndex, const std::function<void()> &edgeLogic);
+    /// Returns every native sequential element (ElementGroup::Memory) in \a elements, through ICs too.
+    /// With any, the sketch uses the non-blocking tick driver (sample → commit → re-settle).
+    static QVector<GraphicElement *> nativeMemory(const QVector<GraphicElement *> &elements);
+    /// Emits the commitFlipFlops() function, which ends a tick: it keeps the inputs that
+    /// the next one compares with, and publishes every staged `<out>_next` onto `<out>`
+    /// across the hierarchy (the Arduino analogue of the engine's synchronous
+    /// sequential commit).
     void emitCommitFlipFlops();
-    void emitCommitFlipFlopsRec(const QVector<GraphicElement *> &elements);
     /// Emits the per-tick driver (settle computeLogic → commitFlipFlops →
     /// re-settle) for sequential sketches, or a single computeLogic() otherwise.
     void emitTickDriver();
@@ -160,6 +164,13 @@ private:
     void declareAuxVariables();
     /// Recursive helper: emits auxiliary variable declarations for \a elements.
     void declareAuxVariablesRec(const QVector<GraphicElement *> &elements, const bool isBox, const QString &icPrefix);
+    /// Emits the declaration of a variable, unless it already has one, and keeps it for the testbench.
+    void declareVariable(const QString &name, Status initial);
+    /// The inputs that a flip-flop of \a type compares with, or captures, as the previous tick left them: the index of
+    /// each, and the suffix of its variable. A latch has none.
+    static QList<std::pair<int, QString>> previousInputs(ElementType type);
+    /// Emits the declarations of previousInputs() for \a elm, named after its first output.
+    void declarePreviousInputs(const GraphicElement *elm);
     /// Emits the time counter of \a clock and the time between its changes, named after \a varName.
     void declareClockTimer(const GraphicElement *clock, const QString &varName);
     /// Recursive helper: emits the per-element sequential state variables
@@ -181,7 +192,7 @@ private:
     QHash<Port *, QString> m_varMap;        ///< Port → generated variable name mapping.
     QHash<QString, InputPort *> m_txInputPorts; ///< Wireless Tx label → input port mapping.
     QStringList m_availablePins;               ///< Remaining unassigned GPIO pin labels.
-    QStringList m_declaredVariables;           ///< Names of already-declared variables (duplicate guard).
+    QList<std::pair<QString, QString>> m_declaredVariables; ///< Already-declared variables and the values they start with.
     QTextStream m_stream;                      ///< Text stream writing to m_file.
     QVector<MappedPin> m_inputMap;             ///< Final input pin mappings.
     QVector<MappedPin> m_outputMap;            ///< Final output pin mappings.

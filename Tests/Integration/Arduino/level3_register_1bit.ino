@@ -35,12 +35,10 @@ bool aux_level3_register_1bit_0_not_5 = LOW;
 bool aux_level3_register_1bit_0_mux_6 = LOW;
 bool aux_level3_register_1bit_0_d_flip_flop_7_0_q = LOW;
 bool aux_level3_register_1bit_0_d_flip_flop_7_0_q_next = LOW;
-bool aux_level3_register_1bit_0_d_flip_flop_7_0_q_inclk = LOW;
-bool aux_level3_register_1bit_0_d_flip_flop_7_0_q_last = LOW;
 bool aux_level3_register_1bit_0_d_flip_flop_7_1_q = HIGH;
 bool aux_level3_register_1bit_0_d_flip_flop_7_1_q_next = HIGH;
-bool aux_level3_register_1bit_0_d_flip_flop_7_1_q_inclk = LOW;
-bool aux_level3_register_1bit_0_d_flip_flop_7_1_q_last = LOW;
+bool aux_level3_register_1bit_0_d_flip_flop_7_0_q_inclk = HIGH;
+bool aux_level3_register_1bit_0_d_flip_flop_7_0_q_last = LOW;
 bool aux_level3_register_1bit_0_node_9 = LOW;
 bool aux_level3_register_1bit_0_node_10 = LOW;
 bool aux_ic_input_level3_register_1bit_0_0 = LOW;
@@ -84,6 +82,8 @@ void computeLogic() {
     //End of Multiplexer
     //D FlipFlop
     if (g_sample) {
+    aux_level3_register_1bit_0_d_flip_flop_7_0_q_next = aux_level3_register_1bit_0_d_flip_flop_7_0_q;
+    aux_level3_register_1bit_0_d_flip_flop_7_1_q_next = aux_level3_register_1bit_0_d_flip_flop_7_1_q;
     if (aux_level3_register_1bit_0_node_1 && !aux_level3_register_1bit_0_d_flip_flop_7_0_q_inclk) { 
         aux_level3_register_1bit_0_d_flip_flop_7_0_q_next = aux_level3_register_1bit_0_d_flip_flop_7_0_q_last;
         aux_level3_register_1bit_0_d_flip_flop_7_1_q_next = !aux_level3_register_1bit_0_d_flip_flop_7_0_q_last;
@@ -92,8 +92,6 @@ void computeLogic() {
         aux_level3_register_1bit_0_d_flip_flop_7_0_q_next = !HIGH; //Preset
         aux_level3_register_1bit_0_d_flip_flop_7_1_q_next = !aux_level3_register_1bit_0_not_4; //Clear
     }
-    aux_level3_register_1bit_0_d_flip_flop_7_0_q_inclk = aux_level3_register_1bit_0_node_1;
-        aux_level3_register_1bit_0_d_flip_flop_7_0_q_last = aux_level3_register_1bit_0_mux_6;
     }
     //End of D FlipFlop
     aux_level3_register_1bit_0_node_9 = aux_level3_register_1bit_0_d_flip_flop_7_0_q;
@@ -104,6 +102,10 @@ void computeLogic() {
 }
 
 void commitFlipFlops() {
+    // Clocks and data at the end of this tick, for the next one to compare with. //
+    aux_level3_register_1bit_0_d_flip_flop_7_0_q_inclk = aux_level3_register_1bit_0_node_1;
+    aux_level3_register_1bit_0_d_flip_flop_7_0_q_last = aux_level3_register_1bit_0_mux_6;
+    // All outputs at once. //
     aux_level3_register_1bit_0_d_flip_flop_7_0_q = aux_level3_register_1bit_0_d_flip_flop_7_0_q_next;
     aux_level3_register_1bit_0_d_flip_flop_7_1_q = aux_level3_register_1bit_0_d_flip_flop_7_1_q_next;
 }

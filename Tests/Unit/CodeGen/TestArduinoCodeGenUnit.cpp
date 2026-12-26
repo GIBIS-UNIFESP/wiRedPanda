@@ -306,9 +306,22 @@ void TestArduinoCodeGenUnit::testGenerateTestbenchDeclaresSequentialState()
     // generateTestbench() (not the main sketch).
     QVERIFY2(content.contains("elapsedMillis") && content.contains("_interval = 500;"),
              "Top-level Clock state must be declared in the testbench");
-    QCOMPARE(content.count("_inclk = LOW;"), 4); // D, T, JK, SR flip-flops each declare one
-    QCOMPARE(content.count("_last = LOW;"), 1);  // only DFlipFlop declares this
+    QCOMPARE(content.count("_inclk = HIGH;"), 4); // D, T, JK, SR flip-flops each declare one
+    QCOMPARE(content.count("_last = LOW;"), 2);   // D and T
+    QCOMPARE(content.count(QRegularExpression("_last_[jksr] = LOW;")), 4); // JK and SR, two each
     QVERIFY2(content.contains("g_sample = true;"), "Sequential testbench must use the non-blocking tick driver");
+
+    // Every variable starts as in the sketch: a flip-flop's ~Q, for one, is HIGH
+    QFile sketchFile(sketchPath);
+    QVERIFY(sketchFile.open(QIODevice::ReadOnly | QIODevice::Text));
+    const auto declarations = [](const QString &text) {
+        QStringList lines = text.split('\n').filter(QRegularExpression("^bool \\w+ = \\w+;$"));
+        lines.sort();
+        return lines;
+    };
+    const QStringList expected = declarations(sketchFile.readAll());
+    QVERIFY(!expected.filter(QRegularExpression("_1_\\w+ = HIGH;$")).isEmpty());
+    QCOMPARE(declarations(content), expected);
 }
 
 void TestArduinoCodeGenUnit::testTooManyInputRotaryPositionsThrowsPinOverflow()
