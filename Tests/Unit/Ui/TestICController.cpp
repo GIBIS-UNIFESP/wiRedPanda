@@ -12,11 +12,13 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 
 #include "App/Element/GraphicElements/And.h"
 #include "App/Element/IC.h"
+#include "App/IO/FileUtils.h"
 #include "App/Scene/ICRegistry.h"
 #include "App/Scene/Scene.h"
 #include "App/Scene/Workspace.h"
@@ -970,40 +972,33 @@ void TestICController::testRemoveICFileNoOpWithNoCurrentTab()
 
 void TestICController::testRemoveICFileThrowsWhenTrashFails()
 {
-#if defined(Q_OS_MACOS)
-    // macOS has no /etc/hostname at all (confirmed: it configures the hostname via scutil/
-    // Open Directory instead of a plain file) -- unlike the Linux case below, there's no
-    // verified-safe substitute file to point at without live access to the exact runner image,
-    // so skip rather than guess at another system path and risk the same failure again.
-    QSKIP("No verified-safe root-only file to target on macOS (see comment)");
-#elif defined(Q_OS_WIN)
-    // Windows has no /etc directory at all, so this resolves to a nonexistent path instead
-    // of a real permission-denied one -- there's no equivalent "definitely inaccessible to
-    // this process" file without real ACL manipulation (see the QSKIP precedent already
-    // established in TestArduino.cpp for the same underlying POSIX-permissions-vs-ACLs gap).
-    QSKIP("QFile::moveToTrash() failure can't be simulated via a fixed path on Windows (uses ACLs, not Unix permission bits)");
-#else
-    // Locking the containing directory (chmod'ing out write access) does NOT make
-    // QFile::moveToTrash() fail in this sandbox -- confirmed empirically: its XDG trash
-    // implementation still succeeds regardless, and neither does stripping the file's own
-    // permission bits (still the file's owner). What does reliably fail is a file this
-    // process genuinely cannot write to at all: a real root-owned file in a root-only-writable
-    // directory. /etc/hostname (not /usr/bin/ls or similar) specifically, so that even if this
-    // assumption were ever wrong in some other environment, the blast radius is a harmless,
-    // purely informational file rather than a core system binary.
+    const auto restoreTrash = qScopeGuard([previous = FileUtils::moveToTrash] { FileUtils::moveToTrash = previous; });
+    FileUtils::moveToTrash = [](QFile &) { return false; };
+
     ICControllerFixture f;
-    f.host.currentDirValue = QDir(QStringLiteral("/etc"));
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    f.host.currentDirValue = QDir(dir.path());
+
+    QFile icFile(dir.filePath("dep.panda"));
+    QVERIFY(icFile.open(QIODevice::WriteOnly));
+    icFile.write(minimalPandaBytes());
+    icFile.close();
+
+    selectFileBackedIC(f.tab, QStringLiteral("dep.panda"));
 
     ICController controller(f.host);
     bool threw = false;
     try {
-        controller.removeICFile(QStringLiteral("hostname"));
+        controller.removeICFile(QStringLiteral("dep.panda"));
     } catch (const std::exception &) {
         threw = true;
     }
 
-    QVERIFY2(threw, "a failed moveToTrash() must throw rather than silently proceed");
-#endif
+    QVERIFY2(threw, "a file that can't be moved to the trash must throw rather than silently proceed");
+    QVERIFY(icFile.exists());
+    QCOMPARE(f.tab.scene()->elements().size(), 1);
+    QCOMPARE(f.host.requestSaveCallCount, 0);
 }
 
 void TestICController::testRemoveICFileDeletesInstancesAndSaves()
@@ -1025,6 +1020,7 @@ void TestICController::testRemoveICFileDeletesInstancesAndSaves()
     ICController controller(f.host);
     controller.removeICFile(QStringLiteral("dep.panda"));
 
+    QVERIFY(!icFile.exists());
     QCOMPARE(f.tab.scene()->elements().size(), 1);
     QVERIFY(f.tab.scene()->elements().constFirst() == gate);
     QCOMPARE(f.host.requestSaveCallCount, 1);

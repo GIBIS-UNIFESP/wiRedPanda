@@ -22,6 +22,7 @@
 #include "App/Element/GraphicElements/InputSwitch.h"
 #include "App/Element/GraphicElements/Led.h"
 #include "App/Element/IC.h"
+#include "App/IO/FileUtils.h"
 #include "App/Simulation/Simulation.h"
 #include "App/Wiring/Connection.h"
 #include "App/Wiring/Port.h"
@@ -73,6 +74,9 @@ void setupTestEnvironment()
     // ~/.local/share/GIBIS-UNIFESP/wiRedPanda — confirmed accumulating thousands of
     // leaked autosave files and stray test-category folders across real test runs.
     QStandardPaths::setTestModeEnabled(true);
+
+    // Delete instead of filling the developer's real trash (see FileUtils::moveToTrash)
+    FileUtils::moveToTrash = [](QFile &file) { return file.remove(); };
 
     // Force Qt's own dialog widgets everywhere. The AutoDismisser infrastructure drives
     // dialogs by qobject_cast-ing shown widgets -- QMessageBox here, QFileDialog in the

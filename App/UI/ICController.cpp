@@ -142,7 +142,7 @@ void ICController::removeICFile(const QString &icFileName)
     // (unlike a hard delete), and bailing out here on failure means the scene instances are
     // never deleted while the file is still present.
     QFile file(m_host.currentDir().absolutePath() + "/" + icFileName);
-    if (file.exists() && !file.moveToTrash()) {
+    if (file.exists() && !FileUtils::moveToTrash(file)) {
         throw PANDACEPTION("Error moving file to trash: %1", file.errorString());
     }
 

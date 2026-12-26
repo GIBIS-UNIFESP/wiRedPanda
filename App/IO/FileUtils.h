@@ -12,6 +12,11 @@
 
 namespace FileUtils {
 
+/// Moves a file to the system's trash, and returns whether it worked. A variable, because the tests
+/// replace it: on Windows, the first use in a process has the shell look for the recycle bins of every
+/// drive in the background, and a process that ends meanwhile can hang in the driver of a cloud drive.
+inline bool (*moveToTrash)(QFile &file) = [](QFile &file) { return file.moveToTrash(); };
+
 /// Copies the file at \a srcPath into \a destDir if it does not already exist there.
 /// No-op for empty paths, resource paths (":/..."), or files already in \a destDir.
 inline void copyToDir(const QString &srcPath, const QString &destDir)
