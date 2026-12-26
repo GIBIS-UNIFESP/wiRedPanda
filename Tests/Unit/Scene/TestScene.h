@@ -147,6 +147,7 @@ private slots:
     void testPressOnOccupiedInputPortDetachesWire();
     void testRightClickOnElementOpensContextMenu();
     void testDraggingElementPastTimerThresholdEnsuresVisible();
+    void testDraggingTheTopOfTwoOverlappingElementsCanBeUndone();
     void testCtrlDoubleClickOnWireDoesNotInsertNode();
     void testDoubleClickOnConnectedWireInsertsSplitNode();
 

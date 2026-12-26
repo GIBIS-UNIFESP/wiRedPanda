@@ -2327,6 +2327,38 @@ void TestScene::testDraggingElementPastTimerThresholdEnsuresVisible()
     QTest::mouseRelease(view->viewport(), Qt::LeftButton, Qt::NoModifier, farPos);
 }
 
+void TestScene::testDraggingTheTopOfTwoOverlappingElementsCanBeUndone()
+{
+    // Qt gives the press to the element on top, which the drag moves. itemAt() used to answer the one at the bottom, so
+    // the drag recorded that one, found that it hadn't moved, and left nothing to undo.
+    WorkSpace workspace;
+    Scene *scene = workspace.scene();
+    GraphicsView *view = workspace.view();
+
+    auto *bottom = new And();
+    auto *top = new And();
+    scene->addItem(bottom);
+    scene->addItem(top);
+    bottom->setPos(0, 0);
+    top->setPos(16, 16);
+    const QPointF grab(40, 40);
+    QCOMPARE(scene->itemAt(grab), top);
+
+    const QPoint from = view->mapFromScene(grab);
+    const QPoint to = view->mapFromScene(grab + QPointF(64, 0));
+    QTest::mousePress(view->viewport(), Qt::LeftButton, Qt::NoModifier, from);
+    QMouseEvent move(QEvent::MouseMove, to, view->viewport()->mapToGlobal(to), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(view->viewport(), &move);
+    QTest::mouseRelease(view->viewport(), Qt::LeftButton, Qt::NoModifier, to);
+
+    QCOMPARE(top->pos(), QPointF(80, 16));
+    QCOMPARE(bottom->pos(), QPointF(0, 0));
+    QCOMPARE(scene->undoStack()->count(), 1);
+    scene->undoStack()->undo();
+    QCOMPARE(top->pos(), QPointF(16, 16));
+    QCOMPARE(bottom->pos(), QPointF(0, 0));
+}
+
 void TestScene::testCtrlDoubleClickOnWireDoesNotInsertNode()
 {
     WorkSpace workspace;

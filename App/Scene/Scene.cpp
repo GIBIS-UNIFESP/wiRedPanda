@@ -440,7 +440,8 @@ const QList<GraphicElement *> Scene::selectedElements() const
 
 QGraphicsItem *Scene::itemAt(const QPointF pos) const
 {
-    auto items_ = items(pos);
+    // Topmost first, as Qt does when it chooses which item gets the mouse
+    auto items_ = items(pos, Qt::IntersectsItemShape, Qt::DescendingOrder);
     // Also check a small surrounding rectangle so port hit-testing works when
     // the cursor is near but not exactly on the port's bounding box
     items_.append(itemsAt(pos));
