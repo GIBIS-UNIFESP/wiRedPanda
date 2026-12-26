@@ -4,11 +4,15 @@
 #include "Tests/Integration/TestExamples.h"
 
 #include <algorithm>
+#include <iterator>
 #include <stdexcept>
+#include <utility>
 
 #include <QDir>
 #include <QList>
+#include <QMap>
 #include <QMetaMethod>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QTest>
@@ -564,6 +568,171 @@ void TestExamples::testSequential()
         for (int i = 0; i < 4; ++i) {
             example.pulse(fast);
         }
+    }
+}
+
+void TestExamples::testTrafficLights()
+{
+    Example example("traffic-lights", 3); // Its flip-flops share one clock, and the button is the clock of another one
+    auto *clock = example.all(ElementType::Clock).first();
+    auto *button = example.all(ElementType::InputButton).first();
+
+    // The lights of the cars are in the first column, and the ones of the pedestrians in the second.
+    // Some texts have the same words as the labels, so the lights are not looked up by label alone
+    QMap<qreal, QList<GraphicElement *>> columns;
+    QList<GraphicElement *> code;
+    QList<GraphicElement *> timer;
+    GraphicElement *waitLight = nullptr;
+    for (auto *led : example.all(ElementType::Led)) {
+        columns[led->pos().x()].append(led);
+        if (led->label() == "WAIT") {
+            waitLight = led;
+        } else if (!led->label().isEmpty()) {
+            code.append(led); // A, B and C
+        } else if (led->color() == "Purple") {
+            timer.append(led);
+        }
+    }
+    QVERIFY(waitLight != nullptr);
+    QCOMPARE(code.size(), 3);
+    QCOMPARE(timer.size(), 4);
+    const auto cars = columns.first();
+    const auto pedestrians = std::next(columns.cbegin()).value();
+    QCOMPARE(cars.size(), 3);
+    QCOMPARE(pedestrians.size(), 2);
+    QList<GraphicElement *> stateLights;
+    for (const auto &column : std::as_const(columns)) {
+        if (column.size() == 6) {
+            stateLights = column;
+        }
+    }
+    QCOMPARE(stateLights.size(), 6);
+
+    // For each state: its lights from top to bottom, its code, and how long it lasts
+    struct Rule {
+        int cars;
+        int pedestrians;
+        int code;
+        int seconds;
+    };
+    const QList<Rule> rules{{0b001, 0b10, 0b000, 5},  // Cars green, until somebody asks
+                            {0b010, 0b10, 0b100, 2},  // Cars yellow
+                            {0b100, 0b10, 0b110, 1},  // Everyone red
+                            {0b100, 0b01, 0b111, 5},  // Pedestrians green
+                            {0b100, 0b01, 0b011, 3},  // The same, blinking
+                            {0b100, 0b10, 0b001, 1}}; // Everyone red
+    constexpr int green = 0;
+    constexpr int walk = 3;
+    constexpr int blinking = 4;
+    int state = green;
+    int seconds = 0;
+    bool asked = false;
+
+    const auto expected = [&](const bool high) {
+        const Rule rule = rules.at(state);
+        const bool dark = (state == blinking) && !high; // It blinks with the clock
+        return bits(rule.cars, 3) + bits(dark ? 0 : rule.pedestrians, 2) + Values{int(asked)} + bits(rule.code, 3)
+               + bits(32 >> state, 6) + bits(15 - (15 >> qMin(seconds, 4)), 4);
+    };
+    const auto seen = [&] {
+        return Values{Example::value(cars.at(0)), Example::value(cars.at(1), 1), Example::value(cars.at(2))}
+               + Example::values(pedestrians) + Values{Example::value(waitLight)} + Example::values(code)
+               + Example::values(stateLights) + Example::values(timer);
+    };
+    const auto press = [&] {
+        example.pulse(button);
+        asked = asked || (state != walk); // While they have green, there is nothing to ask for
+    };
+    const auto second = [&] {
+        ++seconds;
+        if (seconds >= rules.at(state).seconds && (state != green || asked)) {
+            state = (state + 1) % 6;
+            seconds = 0;
+        }
+        if (state == walk) {
+            asked = false;
+        }
+    };
+
+    // It opens with green for the cars, and stays there while nobody asks
+    QCOMPARE(seen(), expected(false));
+    for (int i = 0; i < 9; ++i) {
+        example.set(clock, true);
+        second();
+        QCOMPARE(seen(), expected(true));
+        example.set(clock, false);
+        QCOMPARE(seen(), expected(false));
+    }
+    QCOMPARE(state, green);
+
+    // A whole turn takes 17 seconds. With a press every 7, there is one in each second of the turn
+    QSet<int> pressed;
+    int delay = 0;
+    for (int i = 0; i < 7 * 17; ++i) {
+        if (i % 7 == 0) {
+            pressed.insert(10 * state + qMin(seconds, 4));
+            press();
+            QCOMPARE(seen(), expected(false));
+        }
+        example.set(clock, true);
+        second();
+        QCOMPARE(seen(), expected(true));
+        // An LED with three inputs is yellow when they are 0, 1 and 1
+        QCOMPARE(Example::value(cars.at(1), 0), 0);
+        QCOMPARE(Example::value(cars.at(1), 2), Example::value(cars.at(1), 1));
+        example.set(clock, false);
+        QCOMPARE(seen(), expected(false));
+        delay = asked ? delay + 1 : 0;
+        QVERIFY(delay < 12); // Everybody who asks gets green in 12 seconds or less
+    }
+    QCOMPARE(pressed.size(), 17);
+
+    // Nobody asks again: it ends with green for the cars
+    for (int i = 0; i < 30; ++i) {
+        example.set(clock, true);
+        second();
+        QCOMPARE(seen(), expected(true));
+        example.set(clock, false);
+        QCOMPARE(seen(), expected(false));
+    }
+    QCOMPARE(state, green);
+    QVERIFY(!asked);
+
+    // Two codes belong to no state. They are forced here with the presets and the clears, which are free inputs
+    // and act when they are 0. Everyone has red for one second, and then a normal state comes
+    const auto flipFlops = example.all(ElementType::JKFlipFlop); // A, B and C
+    QCOMPARE(flipFlops.size(), 3);
+    const QList<std::pair<int, int>> unusedCodes{{0b010, 4}, {0b101, 1}}; // The code, and the state that follows
+    for (const auto &unused : unusedCodes) {
+        for (int i = 0; i < 3; ++i) {
+            const bool one = ((unused.first >> (2 - i)) & 1) == 1;
+            flipFlops.at(i)->inputPort(one ? 3 : 4)->setDefaultStatus(Status::Inactive);
+        }
+        example.set(button, true); // The simulation only looks at them when an input changes
+        for (auto *flipFlop : flipFlops) {
+            flipFlop->inputPort(3)->setDefaultStatus(Status::Active);
+            flipFlop->inputPort(4)->setDefaultStatus(Status::Active);
+        }
+        example.set(button, false);
+        QCOMPARE(Example::values(code), bits(unused.first, 3));
+        QCOMPARE(seen().first(6), Values({1, 0, 0, 1, 0, 1})); // Two reds, and the press was stored
+
+        state = unused.second;
+        seconds = 0;
+        asked = true;
+        example.set(clock, true);
+        QCOMPARE(seen(), expected(true));
+        example.set(clock, false);
+        QCOMPARE(seen(), expected(false));
+        for (int i = 0; i < 30; ++i) {
+            example.set(clock, true);
+            second();
+            QCOMPARE(seen(), expected(true));
+            example.set(clock, false);
+            QCOMPARE(seen(), expected(false));
+        }
+        QCOMPARE(state, green); // The request was served, and nobody asked again
+        QVERIFY(!asked);
     }
 }
 

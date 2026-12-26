@@ -39,6 +39,7 @@ private slots:
     void testRegister();
     void testSerialize();
     void testSequential();
+    void testTrafficLights();
 
     void testFlappyPanda();
     void testSmallCpu();
