@@ -40,8 +40,7 @@ public:
     void resetZoom();
 
     /// Scales and centres the view so the whole circuit — or the current selection, if any —
-    /// fits, snapping to the nearest discrete zoom step that still fits so the level ladder
-    /// (canZoomIn()/zoomIn()/zoomOut()) stays consistent.
+    /// fills it, whether or not that is one of the steps of zoomIn() and zoomOut().
     void zoomToFit();
 
     /// Shows the whole circuit, for when a file has just been opened. Like zoomToFit(), but never
@@ -53,10 +52,10 @@ public:
     /// Updates the texts to the current language.
     void retranslateUi();
 
-    /// Increases the view magnification by one zoom step.
+    /// Increases the view magnification to the next zoom step.
     void zoomIn();
 
-    /// Decreases the view magnification by one zoom step.
+    /// Decreases the view magnification to the next zoom step.
     void zoomOut();
 
     // --- Settings ---
@@ -97,13 +96,16 @@ protected:
     /// \reimp
     void wheelEvent(QWheelEvent *event) override;
 
-    // --- Members ---
-
-    int m_zoomLevel = 0;        ///< Current zoom step (0 = 1:1, positive = zoomed in).
-
 private:
+    /// Returns the current zoom in steps: 0 is 1:1, and more is zoomed in. It is between two steps
+    /// after a fit.
+    double zoomLevel() const;
+
+    /// Scales the view to \a level, or as near as the zoom goes.
+    void setZoomLevel(double level);
+
     /// Fits \a target in the view, with a zoom level of at most \a maxLevel.
-    void fitTarget(QRectF target, int maxLevel);
+    void fitTarget(const QRectF &target, double maxLevel);
 
     /// Returns the area that the whole circuit covers.
     QRectF circuitRect() const;

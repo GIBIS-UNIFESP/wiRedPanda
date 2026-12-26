@@ -37,6 +37,11 @@ private slots:
     void testZoomToFitWithEmptySceneIsNoOp();
     void testZoomToFitIgnoresTheOrigin();
 
+    // A fit fills the view, and zooming goes on to the steps from there.
+    void testFitFillsTheView_data();
+    void testFitFillsTheView();
+    void testZoomGoesFromAFitToTheNextStep();
+
     // showWholeCircuit(): run when a file is opened.
     void testShowWholeCircuitZoomsOutAndCentres();
     void testShowWholeCircuitNeverEnlarges();

@@ -3,6 +3,7 @@
 
 #include "App/Scene/GraphicsView.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include <QApplication>
@@ -17,10 +18,12 @@
 #include "App/Scene/Scene.h"
 
 namespace {
-// Zoom step ladder (factor 1.25 per step). The range is deliberately asymmetric: elements
-// stay useful when tiny, so we allow far more zoom-out than in.
-constexpr int kMaxViewZoomLevel = 7;   ///< 1.25^7 ≈ 4.8× — close enough to wire small ports/pins.
-constexpr int kMinViewZoomLevel = -9;  ///< 0.8^9 ≈ 0.13× — below this the grid dots merge.
+// The range is deliberately asymmetric: elements stay useful when tiny, so we allow far more
+// zoom-out than in.
+constexpr double kZoomStep = 1.25;          ///< How much larger everything gets with each level.
+constexpr double kMaxViewZoomLevel = 7.0;   ///< 1.25^7 ≈ 4.8× — close enough to wire small ports/pins.
+constexpr double kMinViewZoomLevel = -9.0;  ///< 0.8^9 ≈ 0.13× — below this the grid dots merge.
+constexpr double kLevelTolerance = 1e-6;    ///< Levels that differ by less are the same, but for rounding.
 } // namespace
 
 GraphicsView::GraphicsView(QWidget *parent)
@@ -62,12 +65,23 @@ void GraphicsView::paintEvent(QPaintEvent *event)
 
 bool GraphicsView::canZoomIn() const
 {
-    return m_zoomLevel < kMaxViewZoomLevel;
+    return zoomLevel() < kMaxViewZoomLevel - kLevelTolerance;
 }
 
 bool GraphicsView::canZoomOut() const
 {
-    return m_zoomLevel > kMinViewZoomLevel;
+    return zoomLevel() > kMinViewZoomLevel + kLevelTolerance;
+}
+
+double GraphicsView::zoomLevel() const
+{
+    return std::log(transform().m11()) / std::log(kZoomStep);
+}
+
+void GraphicsView::setZoomLevel(const double level)
+{
+    const double factor = std::pow(kZoomStep, std::clamp(level, kMinViewZoomLevel, kMaxViewZoomLevel));
+    setTransform(QTransform::fromScale(factor, factor));
 }
 
 void GraphicsView::enterEvent(QEnterEvent *event)
@@ -206,26 +220,21 @@ void GraphicsView::setFastMode(const bool fastMode)
 
 void GraphicsView::zoomIn()
 {
-    // 1.25 and 0.8 are reciprocals (1/1.25 == 0.8) so zoom-in then zoom-out
-    // returns to exactly the original scale without floating-point drift
-    scale(1.25, 1.25);
-    ++m_zoomLevel;
-    sentryBreadcrumb("ui", QStringLiteral("Zoom in: level %1").arg(m_zoomLevel));
+    setZoomLevel(std::floor(zoomLevel() + kLevelTolerance) + 1.0);
+    sentryBreadcrumb("ui", QStringLiteral("Zoom in: level %1").arg(zoomLevel()));
     emit zoomChanged();
 }
 
 void GraphicsView::zoomOut()
 {
-    scale(0.8, 0.8);
-    m_zoomLevel--;
-    sentryBreadcrumb("ui", QStringLiteral("Zoom out: level %1").arg(m_zoomLevel));
+    setZoomLevel(std::ceil(zoomLevel() - kLevelTolerance) - 1.0);
+    sentryBreadcrumb("ui", QStringLiteral("Zoom out: level %1").arg(zoomLevel()));
     emit zoomChanged();
 }
 
 void GraphicsView::resetZoom()
 {
-    resetTransform();
-    m_zoomLevel = 0;
+    setZoomLevel(0.0);
     sentryBreadcrumb("ui", QStringLiteral("Zoom reset"));
     emit zoomChanged();
 }
@@ -258,7 +267,7 @@ void GraphicsView::showWholeCircuit()
 
     m_showWholeCircuitWhenShown = !isVisible();
     if (!m_showWholeCircuitWhenShown) {
-        fitTarget(circuitRect(), 0);
+        fitTarget(circuitRect(), 0.0);
         m_wholeCircuitSize = size();
         m_wholeCircuitTransform = transform();
         m_wholeCircuitScroll = scrollPosition();
@@ -311,36 +320,29 @@ QRectF GraphicsView::circuitRect() const
     return scene_ ? scene_->circuitBoundingRect() : scene()->itemsBoundingRect();
 }
 
-void GraphicsView::fitTarget(QRectF target, const int maxLevel)
+void GraphicsView::fitTarget(const QRectF &target, const double maxLevel)
 {
     if (!target.isValid() || target.isEmpty()) {
         return;
     }
 
-    // A little breathing room around the content.
-    target.adjust(-16.0, -16.0, 16.0, 16.0);
+    // Twice, because the first time can bring up the scrollbars, and they leave less room
+    for (int i = 0; i < 2; ++i) {
+        constexpr double gap = 16.0; // on each side, in pixels
+        const double width = (std::max)(viewport()->width() - 2 * gap, 1.0);
+        const double height = (std::max)(viewport()->height() - 2 * gap, 1.0);
+        const double factor = (std::min)(width / target.width(), height / target.height());
+        setZoomLevel((std::min)(std::log(factor) / std::log(kZoomStep), maxLevel));
 
-    // fitInView gives the ideal continuous scale; snap it DOWN to the nearest discrete zoom step
-    // so the whole target still fits (floor never overshoots the viewport) and the level ladder
-    // stays consistent with zoomIn()/zoomOut()/canZoom*(). The step is clamped to the same range
-    // those methods enforce.
-    fitInView(target, Qt::KeepAspectRatio);
-    const double fitScale = transform().m11();
-    const int level = qBound(kMinViewZoomLevel, static_cast<int>(std::floor(std::log(fitScale) / std::log(1.25))), maxLevel);
+        // The view can't scroll past the scene rect, so make sure that there is room to centre the
+        // target. The margin keeps the scrollbars usable: see Scene::resizeScene().
+        constexpr qreal margin = 100.0;
+        QRectF visible(QPointF(), QSizeF(viewport()->size()) / transform().m11());
+        visible.moveCenter(target.center());
+        scene()->setSceneRect(scene()->sceneRect().united(visible.adjusted(-margin, -margin, margin, margin)));
+        centerOn(target.center());
+    }
 
-    resetTransform();
-    const double scaleFactor = std::pow(1.25, level);
-    scale(scaleFactor, scaleFactor);
-    m_zoomLevel = level;
-
-    // The view can't scroll past the scene rect, so make sure that there is room to centre the
-    // target. The margin keeps the scrollbars usable: see Scene::resizeScene().
-    constexpr qreal margin = 100.0;
-    QRectF visible(QPointF(), QSizeF(viewport()->size()) / scaleFactor);
-    visible.moveCenter(target.center());
-    scene()->setSceneRect(scene()->sceneRect().united(visible.adjusted(-margin, -margin, margin, margin)));
-    centerOn(target.center());
-
-    sentryBreadcrumb("ui", QStringLiteral("Zoom to fit: level %1").arg(m_zoomLevel));
+    sentryBreadcrumb("ui", QStringLiteral("Zoom to fit: level %1").arg(zoomLevel()));
     emit zoomChanged();
 }

@@ -3,6 +3,8 @@
 
 #include "Tests/Unit/Scene/TestGraphicsView.h"
 
+#include <algorithm>
+
 #include <QApplication>
 #include <QGraphicsScene>
 #include <QKeyEvent>
@@ -289,6 +291,97 @@ void TestGraphicsView::testZoomToFitIgnoresTheOrigin()
     // one far from there was shown tiny, in a corner.
     QVERIFY(workspace.view()->transform().m11() > 1.0);
     QVERIFY(circuitIsCentred(workspace));
+}
+
+void TestGraphicsView::testFitFillsTheView_data()
+{
+    QTest::addColumn<QPointF>("ledPos");
+    QTest::addColumn<bool>("opening");
+    QTest::addColumn<bool>("fills"); // or stays at 1:1, as a small circuit that has just been opened
+
+    for (const bool opening : {true, false}) {
+        const char *how = opening ? "opened" : "button";
+        QTest::addRow("%s: a little too wide", how) << QPointF(760, 50) << opening << true;
+        QTest::addRow("%s: a little too high", how) << QPointF(50, 560) << opening << true;
+        QTest::addRow("%s: very wide", how) << QPointF(4000, 500) << opening << true;
+        QTest::addRow("%s: very high", how) << QPointF(500, 3000) << opening << true;
+        QTest::addRow("%s: small", how) << QPointF(300, 200) << opening << !opening;
+    }
+}
+
+void TestGraphicsView::testFitFillsTheView()
+{
+    QFETCH(QPointF, ledPos);
+    QFETCH(bool, opening);
+    QFETCH(bool, fills);
+    WorkSpace workspace;
+    workspace.resize(800, 600);
+    workspace.show();
+    addSwitchAndLed(workspace.scene(), {0, 0}, ledPos);
+    auto *view = workspace.view();
+
+    // The first time brings up the scrollbars. The second time, they are already there.
+    double first = 0;
+    for (int i = 0; i < 2; ++i) {
+        opening ? view->showWholeCircuit() : view->zoomToFit();
+        QVERIFY(circuitIsCentred(workspace));
+        const QRect circuit = view->mapFromScene(workspace.scene()->circuitBoundingRect()).boundingRect();
+        const QSize free = view->viewport()->size() - circuit.size();
+        const int gap = (std::min)(free.width(), free.height()); // of both sides
+        const QString found = QString("%1 pixels free at %2").arg(gap).arg(view->transform().m11());
+        QVERIFY2(fills ? (qAbs(gap - 32) <= 3) : (gap > 100), qPrintable(found));
+        QCOMPARE(qFuzzyCompare(view->transform().m11(), 1.0), !fills);
+        if (i == 0) {
+            first = view->transform().m11();
+        }
+        QCOMPARE(view->transform().m11(), first);
+    }
+}
+
+void TestGraphicsView::testZoomGoesFromAFitToTheNextStep()
+{
+    WorkSpace workspace;
+    workspace.resize(800, 600);
+    workspace.show();
+    addSwitchAndLed(workspace.scene(), {0, 0}, {760, 50});
+    auto *view = workspace.view();
+
+    view->zoomToFit();
+    const double fitted = view->transform().m11();
+    QVERIFY2(fitted > 0.8 && fitted < 1.0, qPrintable(QString::number(fitted)));
+
+    view->zoomIn();
+    QCOMPARE(view->transform().m11(), 1.0);
+    view->zoomIn();
+    QCOMPARE(view->transform().m11(), 1.25);
+
+    view->zoomToFit();
+    QCOMPARE(view->transform().m11(), fitted);
+    view->zoomOut();
+    QCOMPARE(view->transform().m11(), 0.8);
+    view->zoomOut();
+    QCOMPARE(view->transform().m11(), 0.64);
+
+    // Every step is the same on the way in and on the way out, and none is left out
+    QList<double> steps;
+    while (view->canZoomOut()) {
+        view->zoomOut();
+    }
+    for (steps << view->transform().m11(); view->canZoomIn(); steps << view->transform().m11()) {
+        view->zoomIn();
+    }
+    QCOMPARE(steps.size(), 17); // 9 below 1:1 and 7 above
+    QVERIFY(steps.contains(1.0));
+    for (auto step = steps.crbegin() + 1; step != steps.crend(); ++step) {
+        view->zoomOut();
+        QCOMPARE(view->transform().m11(), *step);
+    }
+
+    // The zoom ends where the buttons do
+    view->zoomOut();
+    QCOMPARE(view->transform().m11(), steps.constFirst());
+    view->resetZoom();
+    QCOMPARE(view->transform().m11(), 1.0);
 }
 
 void TestGraphicsView::testShowWholeCircuitZoomsOutAndCentres()
